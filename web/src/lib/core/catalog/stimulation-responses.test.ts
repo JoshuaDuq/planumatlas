@@ -125,10 +125,11 @@ test('the published file validates against CDMD; the thalamus takes the three po
   const triangular = labelsOf(data, 'destrieux:left:14')!;
   assert.equal(triangular.basis, 'contacts');
   assert.deepEqual(triangular.labels, ['LFC']);
-  // 76 899 of the 240 319 tested pairs responded, as the paper reports.
+  // The classed pairs whose sites lie more than 5 mm apart, from the 26 people who have any.
+  assert.equal(data.subjects, 26);
   const totals = data.pairs.reduce(
     (sum, item) => [sum[0]! + item.responded, sum[1]! + item.tested],
     [0, 0],
   );
-  assert.deepEqual(totals, [76899, 240319]);
+  assert.deepEqual(totals, [75217, 238577]);
 });

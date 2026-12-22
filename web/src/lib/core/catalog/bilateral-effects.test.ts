@@ -12,7 +12,7 @@ const volume = studyGrid(m, data, 'volume', 'en');
 const cortex = studyGrid(m, data, 'thickness', 'en');
 const find = (id: string) => volume.studies.find((s) => s.disorder.id === id)!;
 
-test('both anatomies agree on the identity, coverage and threshold decisions for all 22 tables', () => {
+test('both anatomies agree on the identity, coverage and threshold decisions for all 21 tables', () => {
   for (const lang of ['en', 'fr'] as const) {
     const anatomy = lang === 'en' ? m : readModel<Manifest>('mni152/manifest.json');
     const effects =
@@ -22,25 +22,56 @@ test('both anatomies agree on the identity, coverage and threshold decisions for
       ...studyGrid(anatomy, effects, 'thickness', lang).studies,
     ];
     const estimates = all.flatMap((s) => [...s.values.values()]);
-    assert.equal(all.length, 22);
-    assert.equal(estimates.length, 922);
-    assert.equal(estimates.filter((v) => v.significant).length, 431);
+    assert.equal(all.length, 21);
+    assert.equal(estimates.length, 906);
+    assert.equal(estimates.filter((v) => v.significant).length, 425);
     assert.equal(all.filter((s) => s.bh).length, 7);
     // One value on both sides throughout: these studies pooled the hemispheres.
     assert.deepEqual(
-      all.filter((s) => s.pooled).map((s) => s.disorder.id + ' ' + s.measure),
+      all.filter((s) => s.meta.pooled).map((s) => s.disorder.id + ' ' + s.measure),
       [
         'bipolar volume',
         'depression volume',
         'ocd volume',
         'adhd volume',
-        'autism volume',
         'adhd thickness',
         'autism thickness',
       ],
     );
     assert.ok(all.every((s) => s.sha256.length === 64));
   }
+});
+
+test('a withheld table gives its reason and is not a failed verification', () => {
+  assert.equal(
+    volume.studies.some((s) => s.disorder.id === 'autism'),
+    false,
+  );
+  assert.equal(volume.omitted, 0);
+  assert.deepEqual(volume.withheld, [
+    'Autism spectrum disorder: volumes withheld. The ENIGMA Toolbox table does not match the results in its paper.',
+  ]);
+  assert.deepEqual(cortex.withheld, []);
+});
+
+test('a significant row that fails its paper’s own correction is marked, in the table and the CSV', () => {
+  const beyond = (grid: typeof volume, id: string) => {
+    const values = [...grid.studies.find((s) => s.disorder.id === id)!.values.values()];
+    return [
+      values.filter((v) => v.significant).length,
+      values.filter((v) => v.significant && v.inPaper === false).length,
+    ];
+  };
+  assert.deepEqual(beyond(cortex, 'parkinson'), [53, 15]);
+  assert.deepEqual(beyond(volume, 'parkinson'), [9, 5]);
+  assert.deepEqual(beyond(volume, 'bipolar'), [8, 2]);
+  assert.deepEqual(beyond(volume, 'schizophrenia'), [12, 0]);
+  const csv = studyCsv(data, rowsFor(volume, 'study', 'parkinson'));
+  assert.match(csv, /Left-Putamen,left,-0\.136,passed_fdr,[^\n]*,true,false,/);
+  assert.match(csv, /Left-Caudate,left,-0\.071,passed_fdr,[^\n]*,false,false,/);
+  const copy = structuredClone(data);
+  copy.disorders.find((d) => d.id === 'parkinson')!.beyond_paper!.pop();
+  assert.equal(studyGrid(m, copy, 'volume', 'en').omitted, 1);
 });
 
 test('a different source revision, threshold, failed original gate or ambiguous label blocks the affected data', () => {
@@ -57,7 +88,7 @@ test('a different source revision, threshold, failed original gate or ambiguous 
 });
 
 test('quarantine a single study on a changed estimate, flag, row, cohort, route or source file', () => {
-  type Table = (typeof archived.disorders)[number]['measures']['volume'];
+  type Table = NonNullable<(typeof archived.disorders)[number]['measures']['volume']>;
   for (const breakTable of [
     (t: Table) => {
       t.rows[0]!.d += 0.04;
@@ -88,7 +119,7 @@ test('quarantine a single study on a changed estimate, flag, row, cohort, route 
     },
   ]) {
     const copy = structuredClone(archived);
-    breakTable(copy.disorders[0]!.measures.volume);
+    breakTable(copy.disorders[0]!.measures.volume!);
     const result = studyGrid(m, data, 'volume', 'en', copy);
     assert.equal(result.omitted, 1);
     assert.equal(
@@ -101,16 +132,24 @@ test('quarantine a single study on a changed estimate, flag, row, cohort, route 
 
 test('a reported zero, a missing estimate and an estimate below the display threshold remain distinct', () => {
   const adhd = find('adhd');
-  assert.deepEqual(adhd.values.get('aseg:left:13'), { d: 0, significant: false });
+  assert.deepEqual(adhd.values.get('aseg:left:13'), { d: 0, significant: false, inPaper: null });
   assert.equal(adhd.values.has('aseg:right:43'), false);
   assert.equal(adhd.values.has('aseg:left:4'), false);
-  assert.deepEqual(find('tle-left').values.get('aseg:right:53'), { d: -0.204, significant: false });
-  assert.deepEqual(find('tle-left').values.get('aseg:left:17'), { d: -1.728, significant: true });
+  assert.deepEqual(find('tle-left').values.get('aseg:right:53'), {
+    d: -0.204,
+    significant: false,
+    inPaper: null,
+  });
+  assert.deepEqual(find('tle-left').values.get('aseg:left:17'), {
+    d: -1.728,
+    significant: true,
+    inPaper: null,
+  });
 });
 
 test('pivoting uses each source label and side, including missing paired reports and French names', () => {
   const rows = rowsFor(volume, 'pair', 'hippo');
-  assert.equal(rows.length, 11);
+  assert.equal(rows.length, 10);
   assert.deepEqual(
     [rows[0]!.pair.left.id, rows[0]!.pair.right.id],
     ['aseg:left:17', 'aseg:right:53'],
@@ -137,6 +176,10 @@ test('study-specific populations, correction notices and adjustment methods stay
   assert.equal(find('tle-left').corrections.length, 0);
   assert.deepEqual(find('schizophrenia').moved, ['LLatVent', 'Lpal', 'Lput', 'Lthal']);
   assert.equal(volume.studies.filter((s) => s.moved.length).length, 1);
+  assert.deepEqual(
+    [...volume.studies, ...cortex.studies].filter((s) => s.swapped).map((s) => s.disorder.id),
+    ['autism'],
+  );
 });
 
 test('one centred scale covers both extrema and keeps equal effects aligned', () => {

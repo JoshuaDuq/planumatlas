@@ -1,3 +1,5 @@
+import json
+
 import nibabel as nib
 import numpy as np
 import pytest
@@ -30,9 +32,20 @@ def test_a_malformed_definition_is_refused(tmp_path, change):
         read_changed_definition(stroke_cases, tmp_path / "d.yaml", change)
 
 
-def test_the_lesion_is_dated_by_its_t2_the_second_session_day():
-    assert stroke_cases.facts_of("wsub-M2004_ses-755x524_lesion.nii.gz", row())["scan_day"] == 524
+def test_the_lesion_is_dated_by_its_t2_the_first_session_day():
+    # OpenNeuro holds M2004's T2 and lesion mask in ses-755, and M2016's in ses-2721.
+    assert stroke_cases.facts_of("wsub-M2004_ses-755x524_lesion.nii.gz", row())["scan_day"] == 755
+    assert stroke_cases.facts_of("wsub-M2016_ses-2721x5378_lesion.nii.gz", row())["scan_day"] == 2721
     assert stroke_cases.facts_of("wsub-M2012_ses-1158_lesion.nii.gz", row())["scan_day"] == 1158
+
+
+def test_every_published_case_is_dated_by_its_lesion_files_first_day():
+    days = {}
+    for name in stroke_cases.lesion_digests(stroke_cases.read_definition()):
+        subject, first, _ = stroke_cases.SESSION.fullmatch(name).groups()
+        days[subject] = int(first)
+    stored = json.loads(stroke_cases.FACTS.read_text(encoding="utf-8"))["cases"]
+    assert {case["id"]: case["scan_day"] for case in stored} == days
 
 
 def test_an_unrecorded_type_keeps_the_score_and_an_unknown_one_fails():

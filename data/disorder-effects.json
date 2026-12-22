@@ -12,6 +12,8 @@
      "route": "published FDR",
      "intervals_checked": false,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 4392,
      "controls": 5033,
      "fdr_agreement": 1.0,
@@ -572,6 +574,8 @@
       "Lput",
       "Lthal"
      ],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": null,
      "controls": null,
      "fdr_agreement": null,
@@ -716,6 +720,8 @@
      "route": "published FDR",
      "intervals_checked": false,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 1834,
      "controls": 2574,
      "fdr_agreement": 0.9264705882352942,
@@ -1271,6 +1277,8 @@
      "route": "Benjamini–Hochberg over the published p",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": true,
      "patients": 1304,
      "controls": 2522,
      "fdr_agreement": null,
@@ -1281,7 +1289,8 @@
         "accumb"
        ],
        "d": -0.094,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1289,7 +1298,8 @@
         "amyg"
        ],
        "d": -0.117,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -1297,7 +1307,8 @@
         "caud"
        ],
        "d": -0.098,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1305,7 +1316,8 @@
         "hippo"
        ],
        "d": -0.203,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -1313,7 +1325,8 @@
         "pal"
        ],
        "d": -0.067,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1321,7 +1334,8 @@
         "put"
        ],
        "d": -0.033,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1329,7 +1343,8 @@
         "thal"
        ],
        "d": -0.144,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1337,7 +1352,8 @@
         "LatVent"
        ],
        "d": 0.251,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -1345,7 +1361,8 @@
         "accumb"
        ],
        "d": -0.094,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1353,7 +1370,8 @@
         "amyg"
        ],
        "d": -0.117,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -1361,7 +1379,8 @@
         "caud"
        ],
        "d": -0.098,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1369,7 +1388,8 @@
         "hippo"
        ],
        "d": -0.203,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -1377,7 +1397,8 @@
         "pal"
        ],
        "d": -0.067,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1385,7 +1406,8 @@
         "put"
        ],
        "d": -0.033,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1393,7 +1415,8 @@
         "thal"
        ],
        "d": -0.144,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -1401,7 +1424,8 @@
         "LatVent"
        ],
        "d": 0.251,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       }
      ]
     }
@@ -1415,6 +1439,8 @@
      "route": "published FDR",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 1896,
      "controls": 7645,
      "fdr_agreement": 1.0,
@@ -1970,6 +1996,8 @@
      "route": "Benjamini–Hochberg over the published p",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": true,
      "patients": 1682,
      "controls": 7037,
      "fdr_agreement": null,
@@ -2114,6 +2142,8 @@
      "route": "published FDR",
      "intervals_checked": false,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 1478,
      "controls": 1420,
      "fdr_agreement": 1.0,
@@ -2669,6 +2699,8 @@
      "route": "Benjamini–Hochberg over the published p",
      "intervals_checked": false,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": true,
      "patients": 1442,
      "controls": 1421,
      "fdr_agreement": null,
@@ -2813,6 +2845,8 @@
      "route": "published FDR",
      "intervals_checked": false,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": true,
      "patients": 2234,
      "controls": 1926,
      "fdr_agreement": 1.0,
@@ -3368,6 +3402,8 @@
      "route": "Benjamini–Hochberg over the published p",
      "intervals_checked": false,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": true,
      "patients": 1651,
      "controls": 1471,
      "fdr_agreement": null,
@@ -3496,8 +3532,10 @@
      "route": "published FDR",
      "intervals_checked": false,
      "p_moved": [],
-     "patients": 1058,
-     "controls": 976,
+     "groups_swapped": true,
+     "pooled": true,
+     "patients": 976,
+     "controls": 1058,
      "fdr_agreement": null,
      "rows": [
       {
@@ -4042,145 +4080,6 @@
         "insula"
        ],
        "d": -0.09,
-       "significant": true
-      }
-     ]
-    },
-    "volume": {
-     "file": "asd_meta-analysis_case-controls_SubVol.csv",
-     "route": "published FDR",
-     "intervals_checked": false,
-     "p_moved": [],
-     "patients": 984,
-     "controls": 1070,
-     "fdr_agreement": null,
-     "rows": [
-      {
-       "region": [
-        "left",
-        "accumb"
-       ],
-       "d": -0.05,
-       "significant": false
-      },
-      {
-       "region": [
-        "left",
-        "amyg"
-       ],
-       "d": -0.06,
-       "significant": false
-      },
-      {
-       "region": [
-        "left",
-        "caud"
-       ],
-       "d": -0.05,
-       "significant": false
-      },
-      {
-       "region": [
-        "left",
-        "hippo"
-       ],
-       "d": -0.03,
-       "significant": false
-      },
-      {
-       "region": [
-        "left",
-        "pal"
-       ],
-       "d": -0.03,
-       "significant": false
-      },
-      {
-       "region": [
-        "left",
-        "put"
-       ],
-       "d": -0.03,
-       "significant": true
-      },
-      {
-       "region": [
-        "left",
-        "thal"
-       ],
-       "d": -0.09,
-       "significant": true
-      },
-      {
-       "region": [
-        "left",
-        "LatVent"
-       ],
-       "d": 0.11,
-       "significant": true
-      },
-      {
-       "region": [
-        "right",
-        "accumb"
-       ],
-       "d": -0.05,
-       "significant": false
-      },
-      {
-       "region": [
-        "right",
-        "amyg"
-       ],
-       "d": -0.06,
-       "significant": false
-      },
-      {
-       "region": [
-        "right",
-        "caud"
-       ],
-       "d": -0.05,
-       "significant": false
-      },
-      {
-       "region": [
-        "right",
-        "hippo"
-       ],
-       "d": -0.03,
-       "significant": false
-      },
-      {
-       "region": [
-        "right",
-        "pal"
-       ],
-       "d": -0.03,
-       "significant": false
-      },
-      {
-       "region": [
-        "right",
-        "put"
-       ],
-       "d": -0.03,
-       "significant": true
-      },
-      {
-       "region": [
-        "right",
-        "thal"
-       ],
-       "d": -0.09,
-       "significant": true
-      },
-      {
-       "region": [
-        "right",
-        "LatVent"
-       ],
-       "d": 0.11,
        "significant": true
       }
      ]
@@ -4195,6 +4094,8 @@
      "route": "published FDR",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": null,
      "controls": null,
      "fdr_agreement": 1.0,
@@ -4750,6 +4651,8 @@
      "route": "published FDR",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 429,
      "controls": 328,
      "fdr_agreement": 0.9375,
@@ -4894,6 +4797,8 @@
      "route": "published FDR",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 412,
      "controls": 1344,
      "fdr_agreement": 1.0,
@@ -5449,6 +5354,8 @@
      "route": "published FDR",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 413,
      "controls": 1409,
      "fdr_agreement": 1.0,
@@ -5593,6 +5500,8 @@
      "route": "published FDR",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 338,
      "controls": 1291,
      "fdr_agreement": 1.0,
@@ -6148,6 +6057,8 @@
      "route": "published FDR",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 336,
      "controls": 1278,
      "fdr_agreement": 0.875,
@@ -6292,6 +6203,8 @@
      "route": "published FDR",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 297,
      "controls": 1046,
      "fdr_agreement": 0.9705882352941176,
@@ -6847,6 +6760,8 @@
      "route": "published FDR",
      "intervals_checked": true,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 362,
      "controls": 1204,
      "fdr_agreement": 0.875,
@@ -6991,6 +6906,8 @@
      "route": "Benjamini–Hochberg over the published p",
      "intervals_checked": false,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 2281,
      "controls": 1164,
      "fdr_agreement": null,
@@ -7001,7 +6918,8 @@
         "bankssts"
        ],
        "d": -0.104,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7009,7 +6927,8 @@
         "caudalanteriorcingulate"
        ],
        "d": 0.043,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7017,7 +6936,8 @@
         "caudalmiddlefrontal"
        ],
        "d": -0.135,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7025,7 +6945,8 @@
         "cuneus"
        ],
        "d": -0.112,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7033,7 +6954,8 @@
         "entorhinal"
        ],
        "d": -0.096,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7041,7 +6963,8 @@
         "fusiform"
        ],
        "d": -0.198,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7049,7 +6972,8 @@
         "inferiorparietal"
        ],
        "d": -0.188,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7057,7 +6981,8 @@
         "inferiortemporal"
        ],
        "d": -0.193,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7065,7 +6990,8 @@
         "isthmuscingulate"
        ],
        "d": -0.177,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7073,7 +6999,8 @@
         "lateraloccipital"
        ],
        "d": -0.166,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7081,7 +7008,8 @@
         "lateralorbitofrontal"
        ],
        "d": -0.125,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7089,7 +7017,8 @@
         "lingual"
        ],
        "d": -0.111,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7097,7 +7026,8 @@
         "medialorbitofrontal"
        ],
        "d": -0.098,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7105,7 +7035,8 @@
         "middletemporal"
        ],
        "d": -0.156,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7113,7 +7044,8 @@
         "parahippocampal"
        ],
        "d": -0.122,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7121,7 +7053,8 @@
         "paracentral"
        ],
        "d": -0.109,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7129,7 +7062,8 @@
         "parsopercularis"
        ],
        "d": -0.02,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7137,7 +7071,8 @@
         "parsorbitalis"
        ],
        "d": -0.11,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7145,7 +7080,8 @@
         "parstriangularis"
        ],
        "d": -0.051,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7153,7 +7089,8 @@
         "pericalcarine"
        ],
        "d": -0.055,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7161,7 +7098,8 @@
         "postcentral"
        ],
        "d": -0.11,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7169,7 +7107,8 @@
         "posteriorcingulate"
        ],
        "d": -0.082,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7177,7 +7116,8 @@
         "precentral"
        ],
        "d": -0.104,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7185,7 +7125,8 @@
         "precuneus"
        ],
        "d": -0.156,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7193,7 +7134,8 @@
         "rostralanteriorcingulate"
        ],
        "d": 0.007,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7201,7 +7143,8 @@
         "rostralmiddlefrontal"
        ],
        "d": -0.088,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7209,7 +7152,8 @@
         "superiorfrontal"
        ],
        "d": -0.104,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7217,7 +7161,8 @@
         "superiorparietal"
        ],
        "d": -0.145,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7225,7 +7170,8 @@
         "superiortemporal"
        ],
        "d": -0.096,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7233,7 +7179,8 @@
         "supramarginal"
        ],
        "d": -0.131,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7241,7 +7188,8 @@
         "frontalpole"
        ],
        "d": -0.011,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7249,7 +7197,8 @@
         "temporalpole"
        ],
        "d": -0.102,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7257,7 +7206,8 @@
         "transversetemporal"
        ],
        "d": -0.072,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7265,7 +7215,8 @@
         "insula"
        ],
        "d": -0.036,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7273,7 +7224,8 @@
         "bankssts"
        ],
        "d": -0.122,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7281,7 +7233,8 @@
         "caudalanteriorcingulate"
        ],
        "d": -0.027,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7289,7 +7242,8 @@
         "caudalmiddlefrontal"
        ],
        "d": -0.04,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7297,7 +7251,8 @@
         "cuneus"
        ],
        "d": -0.108,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7305,7 +7260,8 @@
         "entorhinal"
        ],
        "d": -0.1,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7313,7 +7269,8 @@
         "fusiform"
        ],
        "d": -0.117,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7321,7 +7278,8 @@
         "inferiorparietal"
        ],
        "d": -0.194,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7329,7 +7287,8 @@
         "inferiortemporal"
        ],
        "d": -0.141,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7337,7 +7296,8 @@
         "isthmuscingulate"
        ],
        "d": -0.178,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7345,7 +7305,8 @@
         "lateraloccipital"
        ],
        "d": -0.167,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7353,7 +7314,8 @@
         "lateralorbitofrontal"
        ],
        "d": -0.141,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7361,7 +7323,8 @@
         "lingual"
        ],
        "d": -0.094,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7369,7 +7332,8 @@
         "medialorbitofrontal"
        ],
        "d": -0.067,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7377,7 +7341,8 @@
         "middletemporal"
        ],
        "d": -0.134,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7385,7 +7350,8 @@
         "parahippocampal"
        ],
        "d": -0.108,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7393,7 +7359,8 @@
         "paracentral"
        ],
        "d": -0.052,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7401,7 +7368,8 @@
         "parsopercularis"
        ],
        "d": -0.026,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7409,7 +7377,8 @@
         "parsorbitalis"
        ],
        "d": -0.086,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7417,7 +7386,8 @@
         "parstriangularis"
        ],
        "d": -0.027,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7425,7 +7395,8 @@
         "pericalcarine"
        ],
        "d": -0.058,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7433,7 +7404,8 @@
         "postcentral"
        ],
        "d": -0.104,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7441,7 +7413,8 @@
         "posteriorcingulate"
        ],
        "d": -0.156,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7449,7 +7422,8 @@
         "precentral"
        ],
        "d": -0.052,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7457,7 +7431,8 @@
         "precuneus"
        ],
        "d": -0.193,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7465,7 +7440,8 @@
         "rostralanteriorcingulate"
        ],
        "d": -0.01,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7473,7 +7449,8 @@
         "rostralmiddlefrontal"
        ],
        "d": -0.047,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7481,7 +7458,8 @@
         "superiorfrontal"
        ],
        "d": -0.11,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7489,7 +7467,8 @@
         "superiorparietal"
        ],
        "d": -0.174,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7497,7 +7476,8 @@
         "superiortemporal"
        ],
        "d": -0.077,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7505,7 +7485,8 @@
         "supramarginal"
        ],
        "d": -0.153,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7513,7 +7494,8 @@
         "frontalpole"
        ],
        "d": -0.094,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7521,7 +7503,8 @@
         "temporalpole"
        ],
        "d": -0.096,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7529,7 +7512,8 @@
         "transversetemporal"
        ],
        "d": -0.068,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7537,7 +7521,8 @@
         "insula"
        ],
        "d": -0.077,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       }
      ]
     },
@@ -7546,6 +7531,8 @@
      "route": "Benjamini–Hochberg over the published p",
      "intervals_checked": false,
      "p_moved": [],
+     "groups_swapped": false,
+     "pooled": false,
      "patients": 2272,
      "controls": 1149,
      "fdr_agreement": null,
@@ -7556,7 +7543,8 @@
         "accumb"
        ],
        "d": -0.028,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7564,7 +7552,8 @@
         "amyg"
        ],
        "d": -0.13,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7572,7 +7561,8 @@
         "caud"
        ],
        "d": -0.071,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7580,7 +7570,8 @@
         "hippo"
        ],
        "d": -0.02,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7588,7 +7579,8 @@
         "pal"
        ],
        "d": -0.066,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7596,7 +7588,8 @@
         "put"
        ],
        "d": -0.136,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7604,7 +7597,8 @@
         "thal"
        ],
        "d": 0.131,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7612,7 +7606,8 @@
         "LatVent"
        ],
        "d": 0.047,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7620,7 +7615,8 @@
         "accumb"
        ],
        "d": -0.052,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7628,7 +7624,8 @@
         "amyg"
        ],
        "d": -0.077,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7636,7 +7633,8 @@
         "caud"
        ],
        "d": -0.033,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7644,7 +7642,8 @@
         "hippo"
        ],
        "d": -0.031,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7652,7 +7651,8 @@
         "pal"
        ],
        "d": -0.053,
-       "significant": false
+       "significant": false,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7660,7 +7660,8 @@
         "put"
        ],
        "d": -0.135,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": true
       },
       {
        "region": [
@@ -7668,7 +7669,8 @@
         "thal"
        ],
        "d": 0.078,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       },
       {
        "region": [
@@ -7676,7 +7678,8 @@
         "LatVent"
        ],
        "d": 0.077,
-       "significant": true
+       "significant": true,
+       "significant_in_paper": false
       }
      ]
     }

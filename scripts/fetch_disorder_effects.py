@@ -3,7 +3,8 @@
 Each table is downloaded from the ENIGMA Toolbox repository at the pinned commit, checked against its
 sha256 and read row by row: the region, Cohen's d, the table's patient and control counts and the
 p value its significance is decided by (the table's own FDR-corrected p where every row has one,
-else Benjamini–Hochberg over its uncorrected p). The checks fixed in the config run on the result;
+else Benjamini–Hochberg over its uncorrected p). A row of a table whose paper corrected more strictly
+also says whether it passes that correction. A withheld table is not fetched. The checks fixed in the config run on the result;
 data/disorder-effects.json is written only when all pass. The repository's licence is copied, after
 its checksum, to the published licences.
 
@@ -80,6 +81,27 @@ def observed_p(rows, moved):
     return [printed[moved.get(name, name)] for name in printed]
 
 
+def paper_keeps(name, rows, rule):
+    """Whether each row passes the paper's own correction; the run stops unless as many do as it reports."""
+    kept = []
+    for row in rows:
+        printed = row["pobs"].strip()
+        bound = float(printed.removeprefix("<"))
+        kept.append(bound <= rule["below"] if printed.startswith("<") else bound < rule["below"])
+    if sum(kept) != rule["regions"]:
+        raise SystemExit(f"{name}: {sum(kept)} rows have p below {rule['below']}, the paper reports {rule['regions']}")
+    return kept
+
+
+def pools_sides(rows):
+    """Whether every region has one estimate for both hemispheres: the study measured them together."""
+    sides = {}
+    for row in rows:
+        side, name = row["region"]
+        sides.setdefault(name, {})[side] = row["d"]
+    return all(len(pair) == 2 and pair["left"] == pair["right"] for pair in sides.values())
+
+
 def check_intervals(name, rows, observed):
     """Stop where a 95% interval in units of d and the row's p disagree at 0.05."""
     try:
@@ -97,7 +119,9 @@ def check_intervals(name, rows, observed):
     return True
 
 
-def read_table(path, measure, structures, rate, moved=None):
+def read_table(path, measure, structures, rate, table):
+    """`table` is the config's entry for this file: its corrections and its paper's own correction."""
+    moved = table.get("p_from_row", {})
     with path.open(newline="", encoding="utf-8") as handle:
         sample = handle.readline()
         handle.seek(0)
@@ -107,7 +131,7 @@ def read_table(path, measure, structures, rate, moved=None):
     regions = [region_of(row["Structure"].strip(), measure, structures) for row in rows]
     if len({tuple(region) for region in regions}) != len(regions):
         raise SystemExit(f"{path.name}: a region is listed twice")
-    observed = observed_p(rows, moved or {})
+    observed = observed_p(rows, moved)
     intervals_checked = check_intervals(path.name, rows, observed)
     derived = list(false_discovery_control(observed, method="bh")) if None not in observed else None
     if None not in corrected:
@@ -117,17 +141,26 @@ def read_table(path, measure, structures, rate, moved=None):
     else:
         raise SystemExit(f"{path.name}: neither an FDR p nor an uncorrected p on every row")
     both = [(c, d) for c, d in zip(corrected, derived or []) if c is not None]
+    kept = paper_keeps(path.name, rows, table["paper_p"]) if "paper_p" in table else None
+    patients, controls = count(rows, patient_column(reader.fieldnames, path.name)), count(rows, "n_controls")
+    if table.get("groups_swapped"):
+        patients, controls = controls, patients
+    read = [
+        {"region": region, "d": round(float(row["d_icv"]), 3), "significant": bool(p < rate)}
+        for region, row, p in zip(regions, rows, decided)
+    ]
+    if kept is not None:
+        read = [{**row, "significant_in_paper": keeps} for row, keeps in zip(read, kept)]
     return {
         "route": route,
         "intervals_checked": intervals_checked,
-        "p_moved": sorted(moved or {}),
-        "patients": count(rows, patient_column(reader.fieldnames, path.name)),
-        "controls": count(rows, "n_controls"),
+        "p_moved": sorted(moved),
+        "groups_swapped": table.get("groups_swapped", False),
+        "pooled": pools_sides(read),
+        "patients": patients,
+        "controls": controls,
         "fdr_agreement": float(sum((c < rate) == (d < rate) for c, d in both) / len(both)) if both else None,
-        "rows": [
-            {"region": region, "d": round(float(row["d_icv"]), 3), "significant": bool(p < rate)}
-            for region, row, p in zip(regions, rows, decided)
-        ],
+        "rows": read,
     }
 
 
@@ -164,11 +197,13 @@ def main():
     for disorder in definition["disorders"]:
         measures = {}
         for measure in MEASURES:
-            name, digest = disorder[measure]["file"]
+            table = disorder[measure]
+            if "withheld" in table:
+                continue
+            name, digest = table["file"]
             path, url = fetch(definition, f"{directory}/{name}", digest)
             origins.append({"url": url, "sha256": digest})
-            measures[measure] = {"file": name, **read_table(
-                path, measure, definition["structures"], rate, disorder[measure].get("p_from_row"))}
+            measures[measure] = {"file": name, **read_table(path, measure, definition["structures"], rate, table)}
         disorders.append({"id": disorder["id"], "measures": measures})
         print(disorder["id"], {m: f"{sum(r['significant'] for r in t['rows'])}/{len(t['rows'])} ({t['route']})"
                                for m, t in measures.items()})

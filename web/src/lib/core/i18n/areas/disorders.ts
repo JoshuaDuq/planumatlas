@@ -24,6 +24,8 @@ export const en = {
     thickness: { smaller: 'thinner', larger: 'thicker' },
     volume: { smaller: 'smaller', larger: 'larger' },
   } satisfies Record<DisorderMeasure, { smaller: string; larger: string }>,
+  pooled: 'both sides together',
+  beyondPaper: 'not significant in the paper',
   none: 'No disorder’s difference here survives its table’s false discovery rate.',
   // A row paints its disorder; said with the row's name.
   paint: (name: string, meta: string) => `Paint ${name}, ${meta}, on the brain`,
@@ -31,7 +33,7 @@ export const en = {
   cohort: (patients: string, controls: string) =>
     `Median counts per region were ${patients} patients and ${controls} controls`,
   note: (rate: string) =>
-    `ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s ${rate} false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.`,
+    `ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s ${rate} false discovery rate are listed. They compare group averages. The groups overlap, by about 92% at d\u00a00.2 and 34% at d\u00a01.9, so no difference describes one person.`,
   basis: {
     thickness:
       'Reported per Desikan-Killiany region, the atlas a painted disorder is shown on; not measured in this brain.',
@@ -62,13 +64,15 @@ export const fr: typeof en = {
     thickness: { smaller: 'plus mince', larger: 'plus épais' },
     volume: { smaller: 'plus petit', larger: 'plus grand' },
   },
+  pooled: 'les deux côtés réunis',
+  beyondPaper: 'non significatif dans l’article',
   none: 'Aucune différence d’un trouble ne survit ici au taux de fausses découvertes de son tableau.',
   paint: (name: string, meta: string) => `Peindre ${name}, ${meta}, sur le cerveau`,
   shown: (name: string) => `Sur le cerveau\u202f: ${name}.`,
   cohort: (patients: string, controls: string) =>
     `Les effectifs médians par région étaient de ${patients} patients et ${controls} témoins`,
   note: (rate: string) =>
-    `Les groupes de travail du consortium ENIGMA ont comparé patients et témoins dans plusieurs centres. Les ajustements varient selon l’étude et la mesure. Seules les différences qui survivent au taux de fausses découvertes de ${rate} de chaque tableau sont listées. La plupart sont faibles : patients et témoins se recouvrent presque entièrement, si bien qu’aucune ne dit quoi que ce soit d’une personne.`,
+    `Les groupes de travail du consortium ENIGMA ont comparé patients et témoins dans plusieurs centres. Les ajustements varient selon l’étude et la mesure. Seules les différences qui survivent au taux de fausses découvertes de ${rate} de chaque tableau sont listées. Elles comparent des moyennes de groupes. Les groupes se recouvrent, à environ 92 % pour d\u00a0=\u00a00,2 et à 34 % pour d\u00a0=\u00a01,9, si bien qu’aucune différence ne décrit une personne.`,
   basis: {
     thickness:
       'Rapportée par région de Desikan-Killiany, l’atlas sur lequel un trouble peint est montré ; non mesurée dans ce cerveau.',

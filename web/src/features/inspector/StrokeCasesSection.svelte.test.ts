@@ -319,7 +319,7 @@ describe('INSP-55 every dot can be pressed, the labels are read, and a table lis
     expect(rowIds()).toEqual(['ARC C', 'ARC D', 'ARC A', 'ARC B']);
     expect(sorted()).toEqual([
       ['Case', null],
-      ['Lesion volume, cm³', 'ascending'],
+      ['Lesion volume (MNI), cm³', 'ascending'],
       ['WAB-AQ', null],
     ]);
     const first = document.querySelector<HTMLTableRowElement>('.case-table tbody tr')!;
@@ -332,7 +332,7 @@ describe('INSP-55 every dot can be pressed, the labels are read, and a table lis
     expect(rowIds()).toEqual(['ARC A', 'ARC C', 'ARC B', 'ARC D']);
     expect(sorted()).toEqual([
       ['Case', null],
-      ['Lesion volume, cm³', null],
+      ['Lesion volume (MNI), cm³', null],
       ['WAB-AQ', 'ascending'],
     ]);
     await page.getByRole('button', { name: 'WAB-AQ', exact: true }).click();
@@ -344,7 +344,7 @@ describe('INSP-55 every dot can be pressed, the labels are read, and a table lis
     expect(rowIds()).toEqual(['ARC A', 'ARC B', 'ARC C', 'ARC D']);
     expect(sorted()).toEqual([
       ['Case', 'ascending'],
-      ['Lesion volume, cm³', null],
+      ['Lesion volume (MNI), cm³', null],
       ['WAB-AQ', null],
     ]);
   });
@@ -352,7 +352,11 @@ describe('INSP-55 every dot can be pressed, the labels are read, and a table lis
   test('in French, with the decimal comma', async () => {
     mount(IFG, [], undefined, 'fr');
     await page.getByText('Tableau des cas').click();
-    expect(sorted().map(([name]) => name)).toEqual(['Cas', 'Volume de la lésion, cm³', 'QA-WAB']);
+    expect(sorted().map(([name]) => name)).toEqual([
+      'Cas',
+      'Volume de la lésion (MNI), cm³',
+      'QA-WAB',
+    ]);
     expect(document.querySelector('.case-table tbody td')?.textContent).toBe('10,0');
     expect(document.querySelector('.case-table caption')?.textContent).toBe(
       'Chaque cas du graphique. Chaque en-tête de colonne trie le tableau.',

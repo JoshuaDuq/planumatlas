@@ -1,7 +1,7 @@
 import type { Language, Region } from '../../types/index.ts';
 
 /**
- * Responses to single-pulse electrical stimulation recorded with stereo-EEG in 27 people
+ * Responses to single-pulse electrical stimulation recorded with stereo-EEG in 26 people
  * with epilepsy (Lyu et al. 2025; `manifest.stimulation_responses` file): channel pairs
  * counted by the authors' anatomical labels and by side. A region takes a label from the
  * cortical channels landing in it, or by name; nothing is measured in the anatomy shown.

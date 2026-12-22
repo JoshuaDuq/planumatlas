@@ -1,5 +1,8 @@
+import json
+
 import numpy as np
 import pytest
+from scipy.stats import spearmanr
 
 from brain_model.layers import cortical_layers
 from brain_model.sources import read_config
@@ -121,3 +124,20 @@ def test_the_pinned_files_give_the_hcp_mmp_layer_iv_shares_measured_independentl
             [got["layer_iv_motor"], got["layer_iv_somatosensory"], got["layer_iv_visual"]],
             values, atol=1e-4,
         )
+
+
+def test_the_docs_comparison_with_the_hand_drawn_layers_of_the_same_brain_holds():
+    config, definition = read_config("cdmd"), cortical_layers.read_definition()
+    regions = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))["regions"]
+    julich = {(r["hemisphere"], r["source_name"]): r["id"] for r in regions if r["atlas"] == "julich"}
+    published = json.loads((config["output_directory"] / cortical_layers.FILENAME).read_text(encoding="utf-8"))
+    patches = {dataset["key"]: dataset["patches"] for dataset in cortical_layers.read_cells(definition)["datasets"]}
+    drawn, shown = {}, {}
+    for dataset in definition["cells"]["datasets"]:
+        areas = np.array([patch["area_um2"] for patch in patches[dataset["key"]]])
+        drawn[dataset["area"]] = 100 * np.mean(areas[:, 3] / areas.sum(axis=1))
+        shown[dataset["area"]] = published["regions"][julich["left", dataset["area"]]][3] / 10
+    motor = "Area 4a (PreCG)"
+    assert min(drawn, key=drawn.get) == motor and round(drawn[motor], 1) == 1.2 and shown[motor] == 8.6
+    assert sum(shown[area] > drawn[area] for area in drawn) == 10
+    assert round(spearmanr(list(drawn.values()), list(shown.values())).statistic, 2) == 0.48

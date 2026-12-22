@@ -19,7 +19,11 @@ source:
 # Benjamini–Hochberg over the table's uncorrected p ("<0.001" read as 0.001). Several tables give SE
 # and CI in millimetres; where a table's intervals are in units of d, an interval that excludes zero
 # beside p >= 0.05, or the reverse, stops the run. `p_from_row` names, for a row whose p is misplaced
-# in the table, the row that carries it.
+# in the table, the row that carries it. `paper_p` marks a table whose paper corrected more strictly
+# than Planum does: the paper's set is the rows whose printed p lies `below` a bound ("<0.001" does,
+# "0.001" does not), and the run stops unless it holds the number of `regions` the paper reports.
+# Checked 2026-12-21 for all seven tables whose rate Planum computes: the other four (schizophrenia,
+# depression, OCD and ADHD volumes) list the structures their papers' abstracts report.
 false_discovery_rate: 0.05
 # Two steps each way, split at Cohen's conventional small effect, 0.2: three steps each way cannot
 # stay apart from the cortex, deep grey and ventricle colours under dichromacy. Chosen 2026-11-12
@@ -42,7 +46,8 @@ structures:
   thal: {left: 10, right: 49}
   LatVent: {left: 4, right: 43}
 # One case–control comparison per disorder and measure. `population` says whom a table compares when
-# it is narrower than the disorder's name.
+# the disorder's name does not, and `note` what the paper found that the table does not show. A
+# `withheld` measure is not read or published; its text is shown in place of the differences.
 disorders:
   - id: schizophrenia
     name: {en: Schizophrenia, fr: Schizophrénie}
@@ -67,6 +72,11 @@ disorders:
       file: [bd_case-controls_SubVol_typeI.csv, e155aeb33c774d0c2868f52cb0bf62da232033a381a2196171645f28d15004b3]
       pmid: 26857596
       population: {en: bipolar I disorder, fr: trouble bipolaire de type I}
+      # The paper's threshold is one FDR over all its tests (p < 4.91e-3); the thalamus has p 8.0e-3.
+      paper_p: {below: 0.00491, regions: 6}
+      note:
+        en: The paper’s threshold, set across all its tests, keeps the hippocampus, amygdala and lateral ventricle. A 5% false discovery rate within this table adds the thalamus. Across bipolar I and II together, the paper finds a smaller thalamus.
+        fr: "Le seuil de l’article, fixé sur l’ensemble de ses tests, retient l’hippocampe, l’amygdale et le ventricule latéral. Un taux de fausses découvertes de 5 % dans ce tableau ajoute le thalamus. Pour les types I et II réunis, l’article trouve un thalamus plus petit."
   - id: depression
     name: {en: Major depressive disorder, fr: Trouble dépressif caractérisé}
     thickness:
@@ -91,17 +101,39 @@ disorders:
     thickness:
       file: [adhdallages_case-controls_CortThick.csv, 3a29e169af8a97a5e295786cc025faff7f35edb99178f282095ebe412e931a9e]
       pmid: 31014101
+      population: {en: all ages, fr: tous âges}
+      note:
+        en: In the paper, cortical thickness differs in children only, not in adolescents or adults.
+        fr: Dans l’article, l’épaisseur corticale ne diffère que chez les enfants, pas chez les adolescents ni les adultes.
     volume:
       file: [adhdallages_case-controls_SubVol.csv, ee893ed1020f995b0e7f167f3dfaca826b941394f802417000c6f617072eb847]
       pmid: 28219628
+      population: {en: all ages, fr: tous âges}
+      note:
+        en: In the paper, the differences are largest in children and not significant in adults.
+        fr: Dans l’article, les différences sont les plus grandes chez les enfants et non significatives chez les adultes.
   - id: autism
     name: {en: Autism spectrum disorder, fr: Trouble du spectre de l’autisme}
     thickness:
       file: [asd_meta-analysis_case-controls_CortThick.csv, ee076971be6688bc99106fce4a7198a3bd927d183adb245f9810d6f71efe4f29]
       pmid: 29145754
+      note:
+        en: These estimates come from the paper’s meta-analysis across sites. In its main analysis, which pools the participants, the superior temporal gyrus, supramarginal gyrus and insula do not differ, and six more frontal and cingulate regions are thicker.
+        fr: Ces estimations viennent de la méta-analyse entre sites de l’article. Dans son analyse principale, qui réunit les participants, le gyrus temporal supérieur, le gyrus supramarginal et l’insula ne diffèrent pas, et six autres régions frontales et cingulaires sont plus épaisses.
+      # The table's patient and control counts are exchanged. The paper enrolled 1,571 patients and
+      # 1,651 controls, yet its own Table 2 counts up to 1,657 patients per cortical region; the
+      # Toolbox gives 1,058 patients to 976 controls here and 984 to 1,071 in its volume table.
+      groups_swapped: true
     volume:
-      file: [asd_meta-analysis_case-controls_SubVol.csv, b2b0b02c260ec87c6ab22f40e6162ab8a475dab373390be1edd465910ca62066]
-      pmid: 29145754
+      # asd_meta-analysis_case-controls_SubVol.csv (sha256 b2b0b02c…) matches no analysis of its
+      # paper (PMID 29145754). The meta-analysis reports a smaller pallidum (d -0.09), amygdala
+      # (-0.09) and accumbens (-0.10), and the mega-analysis a smaller pallidum (-0.08), putamen
+      # (-0.10), amygdala (-0.08) and accumbens (-0.13) with no difference in the thalamus (0.00).
+      # The table gives FDR p 0.28 to 0.56 for the pallidum, amygdala and accumbens, and p 0.043 for
+      # a smaller thalamus. Its putamen has d -0.03 with p 0.039, which about 2,055 people cannot give.
+      withheld:
+        en: "Autism spectrum disorder: volumes withheld. The ENIGMA Toolbox table does not match the results in its paper."
+        fr: "Trouble du spectre de l’autisme : volumes écartés. Le tableau de la boîte à outils ENIGMA ne correspond pas aux résultats de son article."
   - id: 22q11
     name: {en: 22q11.2 deletion syndrome, fr: Syndrome de délétion 22q11.2}
     thickness:
@@ -139,9 +171,18 @@ disorders:
     thickness:
       file: [parkinsons_case-controls_CortThick_PDvsCN.csv, 89b4942b6d9b7fdbc40ae4102a3f46aed26d030f2fd3477344ccf8d385b79bd0]
       pmid: 34288137
+      # Bonferroni over the regions of each measure: 0.05/68 here.
+      paper_p: {below: 0.001, regions: 38}
+      note:
+        en: The paper’s stricter Bonferroni correction keeps 38 of the 68 regions. A 5% false discovery rate adds 15.
+        fr: "La correction de Bonferroni de l’article, plus stricte, retient 38 des 68 régions. Un taux de fausses découvertes de 5 % en ajoute 15."
     volume:
       file: [parkinsons_case-controls_Subvol_PDvsCN.csv, ca39b4eff9a24bee00f0af9b558fe05047d3a80f01d63ab63347cefd7ef9911a]
       pmid: 34288137
+      paper_p: {below: 0.001, regions: 4}
+      note:
+        en: The paper’s stricter Bonferroni correction keeps 4 of the 16 volumes. A 5% false discovery rate adds 5.
+        fr: "La correction de Bonferroni de l’article, plus stricte, retient 4 des 16 volumes. Un taux de fausses découvertes de 5 % en ajoute 5."
 # Fixed before the derivation was written. The epilepsy checks were measured on these tables
 # 2026-11-12 (left −1.73, right −1.91) before any of this was built; the derivation stops when one fails.
 validation:
