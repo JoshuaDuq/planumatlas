@@ -40,6 +40,7 @@ export interface Shell {
     start?: boolean;
     tractAnatomy?: string;
     tractBundles?: FakeEngineOptions['tractBundles'];
+    boundaryCertainty?: FakeEngineOptions['boundaryCertainty'];
     firstVisit?: boolean;
     detailTip?: boolean;
   }): Promise<void>;
@@ -59,6 +60,7 @@ export function createShell(): Shell {
       start = true,
       tractAnatomy,
       tractBundles,
+      boundaryCertainty,
       firstVisit = false,
       detailTip = false,
     }: Parameters<Shell['open']>[0] = {}) {
@@ -80,6 +82,7 @@ export function createShell(): Shell {
         canvas,
         ...(tractAnatomy && { tractAnatomy }),
         ...(tractBundles && { tractBundles }),
+        ...(boundaryCertainty && { boundaryCertainty }),
       });
       shell.app = createApp();
       mounted = mount(AppShell, { target: shell.target, ...shellOptions(shell.app) });

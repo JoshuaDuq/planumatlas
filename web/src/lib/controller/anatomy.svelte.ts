@@ -531,6 +531,13 @@ export function createAnatomyCommands(
     }
   }
 
+  /** Select a region another one's sheet names, first undoing whatever hides it. */
+  async function showRegion(id: string) {
+    const { reason } = visibilityOf(model.regions.get(id)!, model.settings);
+    if (reason) await revealRegion(reason, id);
+    else selectRegion(id);
+  }
+
   /** A constituent of an overview structure: show it with its own layers, then frame it. */
   async function openConstituent(id: string) {
     const current = commands.begin();
@@ -791,6 +798,7 @@ export function createAnatomyCommands(
       return beforeReveal?.region ?? null;
     },
     openConstituent,
+    showRegion,
     toggleInternalAnatomy,
     chooseInternalSystem,
     rememberInternalColour() {

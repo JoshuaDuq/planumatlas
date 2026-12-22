@@ -429,6 +429,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   on one line, **Compare dot positions** uses the app's number format, and missing spaces before colons
   are added.
 - The visual field and language maps have headings in order for screen readers.
+- **Deficits** opens the interval timing and working-memory profiles, which did not open. Both now map
+  the insula to the right short and long insular gyri.
+- In **Boundary certainty**, a neighbour without a 3D model opens on a cut.
 - A repeat visit keeps every file of the app in the browser. The store held 160 files and a build has
   183, so each page load dropped some, and the views that need them did not open offline.
 - The README and the methods pages match the published validation files again. Drifted counts are
