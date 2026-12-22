@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Manifest } from '../../types/index.ts';
+import tracking from '../../../../../public/diffusion/cdmd-sub-013/provenance.json';
+import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
+import type { Disorder } from '../catalog/disorder-effects.ts';
+import { tractCatalog } from '../diffusion/catalogs.ts';
 import {
   bibtex,
   citationFields,
@@ -56,8 +60,23 @@ const planum: Work = {
   type: 'software',
   title: 'Planum',
   authors: ['Duquette J'],
-  year: null,
+  year: 2026,
+  doi: '10.5281/zenodo.24428325',
   url: 'https://planumatlas.com',
+  version: '0.1.3, commit 8891dad5',
+  accessed: '2026-12-21',
+};
+/** A Bookshelf chapter, as the build writes it. */
+const chapter: Work = {
+  ...NONE,
+  type: 'chapter',
+  title: 'Central Visual Pathways',
+  authors: [],
+  editors: ['Purves D', 'Augustine GJ', 'Fitzpatrick D', 'et al.'],
+  year: 2001,
+  book: 'Neuroscience. 2nd edition',
+  publisher: 'Sunderland (MA): Sinauer Associates',
+  url: 'https://www.ncbi.nlm.nih.gov/books/NBK11034/',
 };
 const listed = (...works: Work[]): ListedWork[] =>
   works.map((work, index) => ({ key: `k${index}`, work, behind: ['atlas'] }));
@@ -97,15 +116,19 @@ test('the citation fields are citation, citations, doi, source_url and any *_cit
 const opening: OnScreen = {
   atlas: 'destrieux',
   surfaceColor: 'atlas',
+  paint: null,
+  cut: 'off',
   detail: 'learning',
   internalVisible: true,
+  arousalNuclei: false,
   spinalCordVisible: false,
   explorer: 'anatomy',
   selectedFunction: null,
   connectivitySeed: null,
-  disorderShown: null,
+  disorder: null,
   layers: null,
   deficit: null,
+  tour: null,
   tracts: null,
   strokeCases: false,
   visualFieldMap: false,
@@ -126,7 +149,13 @@ const manifest = {
   detail_levels: [
     { id: 'aseg' },
     { id: 'nextbrain' },
-    { id: 'learning', source_grids: { nextbrain: {}, aseg: {} } },
+    { id: 'learning', source_grids: { nextbrain: {}, aseg: {}, cerebnet: {} } },
+  ],
+  regions: [
+    { atlas: 'nextbrain' },
+    { atlas: 'learning', source_atlas: 'cerebnet', also_drawn_in: ['nextbrain'] },
+    { atlas: 'learning', source_atlas: 'aseg', also_drawn_in: ['nextbrain'] },
+    { atlas: 'learning', source_atlas: 'aseg', also_drawn_in: ['nextbrain'] },
   ],
   networks: {
     citation: 'https://doi.org/10.1/yeo',
@@ -144,7 +173,10 @@ const manifest = {
     citations: ['https://doi.org/10.1/domhof-data', 'https://pubmed.ncbi.nlm.nih.gov/34746628/'],
   },
   disorder_effects: { citations: ['https://pubmed.ncbi.nlm.nih.gov/34194050/'] },
-  supplemental_layers: [{ citations: ['https://doi.org/10.1/pam50'] }],
+  supplemental_layers: [
+    { id: 'pam50', citations: ['https://doi.org/10.1/pam50'] },
+    { id: 'aan', citations: ['https://doi.org/10.1/olchanyi'] },
+  ],
   neuropsych_domains: {
     citations: ['https://doi.org/10.1/glasser', 'https://doi.org/10.1/neurosynth'],
   },
@@ -153,6 +185,7 @@ const manifest = {
   retinotopy: {
     citation: 'https://doi.org/10.1/benson18',
     method_citation: 'https://doi.org/10.1/benson14',
+    template_citation: 'https://doi.org/10.1/winawer',
     visual_areas: { citation: 'https://doi.org/10.1/wang' },
   },
   body_map: {
@@ -164,14 +197,28 @@ const manifest = {
   },
   language_network: { citations: ['https://doi.org/10.1/lipkin'] },
 } as unknown as Partial<Manifest>;
+const ASEG = 'https://doi.org/10.1016/S0896-6273(02)00569-X';
+const CEREBNET = 'https://doi.org/10.1016/j.neuroimage.2022.119703';
 const cited = (view: Partial<OnScreen>) =>
   viewCitations(manifest, { ...opening, ...view }).cited.map(
     ({ behind, citation }) => `${behind} ${citation.replace('https://doi.org/10.1/', '')}`,
   );
 
 test('the opening view cites its subject, its atlas and the segmentations its internal anatomy is built from', () => {
-  // The learning set is built from NextBrain and aseg; the manifest cites NextBrain alone.
-  assert.deepEqual(cited({}), ['subject subject', 'atlas destrieux', 'internal nextbrain']);
+  assert.deepEqual(cited({}), [
+    'subject subject',
+    'atlas destrieux',
+    'internal nextbrain',
+    `internal ${ASEG}`,
+    `internal ${CEREBNET}`,
+  ]);
+  assert.deepEqual(cited({ detail: 'aseg' }).slice(2), [`internal ${ASEG}`]);
+  // NextBrain's level draws the lobules, ventricles and callosum of the learning set too.
+  assert.deepEqual(cited({ detail: 'nextbrain' }).slice(2), [
+    'internal nextbrain',
+    `internal ${CEREBNET}`,
+    `internal ${ASEG}`,
+  ]);
   assert.equal(viewCitations(manifest, opening).hcp, false);
 });
 
@@ -180,6 +227,16 @@ test('each colouring and paint cites its own source', () => {
     'colouring yeo',
     'colouring schaefer',
   ]);
+  // A cut face paints the striatum by Choi's voxels, unless a paint covers the colouring.
+  const cut = { surfaceColor: 'network', cut: 'coronal' } as const;
+  assert.deepEqual(cited(cut).slice(2, 5), [
+    'colouring yeo',
+    'colouring schaefer',
+    'colouring choi',
+  ]);
+  assert.ok(!cited({ surfaceColor: 'network' }).includes('colouring choi'));
+  assert.ok(!cited({ ...cut, surfaceColor: 'network-17' }).includes('colouring choi'));
+  assert.ok(!cited({ ...cut, paint: {} as OnScreen['paint'] }).includes('colouring choi'));
   // Yeo's 17 networks are his paper's too, read through the same parcellation.
   assert.deepEqual(cited({ surfaceColor: 'network-17' }).slice(2, 4), [
     'colouring yeo',
@@ -193,14 +250,95 @@ test('each colouring and paint cites its own source', () => {
     'colouring domhof-data',
     'colouring https://pubmed.ncbi.nlm.nih.gov/34746628/',
   ]);
-  assert.deepEqual(
-    cited({ disorderShown: 'epilepsy' })[2],
-    'colouring https://pubmed.ncbi.nlm.nih.gov/34194050/',
+  assert.equal(
+    cited({ surfaceColor: 'thickness' })[2],
+    'colouring https://doi.org/10.1073/pnas.200033797',
   );
+  // A disorder's own studies, one per measure, then the toolbox its tables come from.
+  const disorder = {
+    measures: { thickness: { pmid: 29960671 }, volume: { pmid: 26033243 } },
+  } as unknown as Disorder;
+  assert.deepEqual(
+    cited({ disorder }).slice(2, 5),
+    [29960671, 26033243, 34194050].map(
+      (pmid) => `colouring https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
+    ),
+  );
+  assert.ok(!cited({ disorder, explorer: 'circuits' }).some((c) => c.includes('29960671')));
   // A paint asked for in Anatomy is not on screen once another tab is in front.
   assert.ok(
     !cited({ connectivitySeed: 'x', explorer: 'circuits' }).some((c) => c.includes('34746628')),
   );
+});
+
+test('Julich-Brain and HCP-MMP cite the release drawn beside their paper, as atlas or as borders', () => {
+  const HCP_MMP = 'atlas https://doi.org/10.6084/m9.figshare.3498446.v2';
+  assert.deepEqual(cited({ atlas: 'hcp-mmp' }).slice(1, 3), ['atlas glasser', HCP_MMP]);
+  assert.ok(cited({ atlasBorders: 'hcp-mmp' }).includes(HCP_MMP));
+  assert.ok(cited({ atlas: 'julich' }).includes('atlas https://doi.org/10.25493/KNSN-XB4'));
+  assert.ok(!cited({}).some((c) => c.includes('KNSN-XB4') || c === HCP_MMP));
+});
+
+test('the arousal nuclei are cited with the internal anatomy that draws them, not with the cord', () => {
+  assert.ok(cited({ arousalNuclei: true }).includes('internal olchanyi'));
+  assert.ok(!cited({}).some((c) => c.includes('olchanyi')));
+  assert.ok(!cited({ arousalNuclei: true, internalVisible: false }).includes('internal olchanyi'));
+  assert.deepEqual(
+    cited({ spinalCordVisible: true }).filter((c) => c.startsWith('spinalCord')),
+    ['spinalCord pam50'],
+  );
+});
+
+test('an open circuit tour cites each of its references, papers and Bookshelf chapters', () => {
+  assert.deepEqual(
+    cited({ explorer: 'circuits', tour: [{ pmid: '10906097' }, { nbk: 'NBK11034' }] }).slice(-2),
+    [
+      'tour https://pubmed.ncbi.nlm.nih.gov/10906097/',
+      'tour https://www.ncbi.nlm.nih.gov/books/NBK11034/',
+    ],
+  );
+});
+
+test('the drawn tracts cite their dataset and what named their bundles', () => {
+  const tracts = (id: string, source: string, bundles: string[] = []) =>
+    cited({ tracts: { id, source, bundles } })
+      .filter((c) => c.startsWith('tracts'))
+      .map((c) => c.replace('tracts ', ''));
+  const RECOBUNDLES = [
+    'https://doi.org/10.1016/j.neuroimage.2017.07.015',
+    // The HCP842 atlas its models come from.
+    'https://doi.org/10.1016/j.neuroimage.2018.05.027',
+  ];
+  const TRACTSEG = 'https://doi.org/10.1016/j.neuroimage.2018.07.070';
+  const cdmd = (...bundles: string[]) =>
+    tracts('cdmd-sub-013', 'https://doi.org/10.1/cdmd', bundles);
+  assert.deepEqual(cdmd('slf-left', 'slf1-left'), ['cdmd', ...RECOBUNDLES, TRACTSEG]);
+  // Each bundle alone, by the method its file records.
+  const { bundles } = tractCatalog('cdmd');
+  assert.equal(bundles.length, 35);
+  for (const { id, file } of bundles) {
+    const { method } = tracking.files.find((record) => file.endsWith(`/${record.file}`))!;
+    const methods = { RecoBundles: RECOBUNDLES, TractSeg: [TRACTSEG] }[method!]!;
+    assert.deepEqual(cdmd(id), ['cdmd', ...methods], id);
+  }
+  // The template's bundles are the atlas's own; a reader's come from a TractSeg folder.
+  assert.deepEqual(tracts('mni152-hcp1065', 'https://doi.org/10.1/yeh'), ['yeh']);
+  assert.deepEqual(tracts(SCAN_ANATOMY, ''), [TRACTSEG]);
+});
+
+test('a T1 opened in the browser cites its segmentation and surface fit; a subject folder is the reader’s own', () => {
+  const subject = (cortex: string) =>
+    viewCitations({ scan_statistics: { cortex } } as unknown as Partial<Manifest>, {
+      ...opening,
+      detail: 'aseg',
+    }).cited.map(({ behind, citation }) => `${behind} ${citation}`);
+  const BRAINCHOP = 'subject https://doi.org/10.52294/001c.123059';
+  assert.deepEqual(subject('fitted'), [
+    BRAINCHOP,
+    'subject https://pubmed.ncbi.nlm.nih.gov/37220495/',
+  ]);
+  assert.deepEqual(subject('no-webgpu'), [BRAINCHOP]);
+  assert.deepEqual(subject('subject'), []);
 });
 
 test('the layer IV paint cites the layers’ paper and the collection that carried them, in Anatomy only', () => {
@@ -210,7 +348,7 @@ test('the layer IV paint cites the layers’ paper and the collection that carri
   assert.equal(viewCitations(manifest, { ...opening, layers }).hcp, false);
 });
 
-test('the cord, an open function, deficit, tract set, stroke cohort and visual field map each add theirs', () => {
+test('the cord, an open function, deficit, stroke cohort and visual field map each add theirs', () => {
   assert.ok(cited({ spinalCordVisible: true }).includes('spinalCord pam50'));
   assert.deepEqual(
     cited({ explorer: 'functions', selectedFunction: 'language' }).filter((c) =>
@@ -225,11 +363,10 @@ test('the cord, an open function, deficit, tract set, stroke cohort and visual f
     ['function glasser', 'function neurosynth', 'function neurosynth'],
   );
   assert.ok(cited({ deficit: ['https://doi.org/10.1/dronkers'] }).includes('deficit dronkers'));
-  assert.ok(cited({ tracts: 'https://doi.org/10.1/cdmd' }).includes('tracts cdmd'));
   assert.ok(cited({ strokeCases: true }).includes('strokeCases arc'));
   assert.deepEqual(
     cited({ visualFieldMap: true }).filter((c) => c.startsWith('visualField')),
-    ['visualField benson18', 'visualField benson14', 'visualField wang'],
+    ['visualField benson18', 'visualField benson14', 'visualField winawer', 'visualField wang'],
   );
   assert.ok(!cited({ internalVisible: false }).some((c) => c.startsWith('internal')));
 });
@@ -246,7 +383,7 @@ test('the HCP acknowledgement goes with HCP-MMP, CAB-NP, HCP connectivity and th
 test('SHARE-3 a visible border atlas is cited beside the base atlas, with its HCP acknowledgement', () => {
   assert.deepEqual(
     cited({ atlasBorders: 'hcp-mmp' }).filter((c) => c.startsWith('atlas')),
-    ['atlas destrieux', 'atlas glasser'],
+    ['atlas destrieux', 'atlas glasser', 'atlas https://doi.org/10.6084/m9.figshare.3498446.v2'],
   );
   assert.equal(viewCitations(manifest, { ...opening, atlasBorders: 'hcp-mmp' }).hcp, true);
   assert.equal(viewCitations(manifest, { ...opening, atlasBorders: null }).hcp, false);
@@ -272,8 +409,8 @@ test('SHARE-5 the subject also cites its native coordinate space, not the other 
 
 test('SHARE-7 drawn HCP1065 streamlines bring the HCP acknowledgement', () => {
   const hcp = (view: Partial<OnScreen>) => viewCitations(manifest, { ...opening, ...view }).hcp;
-  assert.equal(hcp({ tracts: 'https://doi.org/10.1/yeh', hcpTracts: true }), true);
-  assert.equal(hcp({ tracts: 'https://doi.org/10.1/cdmd', hcpTracts: false }), false);
+  assert.equal(hcp({ tracts: { id: 'mni152-hcp1065', source: '', bundles: ['af-left'] } }), true);
+  assert.equal(hcp({ tracts: { id: 'cdmd-sub-013', source: '', bundles: ['af-left'] } }), false);
 });
 
 test('BODY-07 the open body map cites its task, project and registration papers, with the HCP acknowledgement', () => {
@@ -296,7 +433,11 @@ test('LANG-06 the open language network cites the LanA atlas, without the HCP ac
 });
 
 const library: ReferenceLibrary = {
-  works: { 'pmid:20547229': destrieux, 'doi:10.6084/m9.figshare.3498446.v2': mills },
+  works: {
+    'pmid:20547229': destrieux,
+    'doi:10.6084/m9.figshare.3498446.v2': mills,
+    'nbk:NBK11034': chapter,
+  },
   planum,
   hcpAcknowledgement: 'Data were provided [in part] by the Human Connectome Project.',
 };
@@ -308,21 +449,25 @@ test('a work cited for two parts of the view is listed once, under both, after P
         { behind: 'atlas', citation: 'https://doi.org/10.1016/J.NEUROIMAGE.2010.06.010' },
         { behind: 'subject', citation: 'https://doi.org/10.6084/m9.figshare.3498446.v2' },
         { behind: 'function', citation: 'https://pubmed.ncbi.nlm.nih.gov/20547229/' },
+        { behind: 'tour', citation: 'https://www.ncbi.nlm.nih.gov/books/NBK11034/' },
       ],
     },
     library,
+    '2026-12-21',
   );
+  assert.equal(list[0]!.work.accessed, '2026-12-21');
   assert.deepEqual(
     list.map(({ key, behind }) => [key, behind]),
     [
       ['planum', ['planum']],
       ['pmid:20547229', ['atlas', 'function']],
       ['doi:10.6084/m9.figshare.3498446.v2', ['subject']],
+      ['nbk:NBK11034', ['tour']],
     ],
   );
   assert.deepEqual(
     referenceListRows(list, null, 'en').map(({ label }) => label),
-    ['Planum', 'Atlas · Function', 'Subject'],
+    ['Planum', 'Atlas · Function', 'Subject', 'Circuit tour'],
   );
 });
 
@@ -332,6 +477,7 @@ test('a citation the library has no record for fails', () => {
       viewReferences(
         { cited: [{ behind: 'atlas', citation: 'https://doi.org/10.1/none' }] },
         library,
+        '2026-12-21',
       ),
     /no record for doi:10\.1\/none/,
   );
@@ -346,7 +492,14 @@ test('a work is cited as the manifest cites: authors (year) title. journal volum
     citationOf(mills),
     'Mills K (2016) HCP-MMP1.0 projected on fsaverage [dataset]. figshare.',
   );
-  assert.equal(citationOf(planum), 'Duquette J. Planum [software].');
+  assert.equal(
+    citationOf(planum),
+    'Duquette J (2026) Planum [software]. Version 0.1.3, commit 8891dad5. https://planumatlas.com, accessed 2026-12-21.',
+  );
+  assert.equal(
+    citationOf(chapter),
+    'Central Visual Pathways (2001). In: Purves D, Augustine GJ, Fitzpatrick D, et al. (eds) Neuroscience. 2nd edition. Sunderland (MA): Sinauer Associates.',
+  );
   const many = { ...destrieux, authors: ['A A', 'B B', 'C C', 'D D', 'E E', 'F F', 'G G'] };
   assert.ok(citationOf(many).startsWith('A A, B B, C C, D D, E E, F F, et al. (2010) '));
 });
@@ -355,7 +508,7 @@ test('the text list gives each work a line with its link, then the acknowledgeme
   assert.equal(
     referenceText(listed(planum, mills), 'Data were provided by the HCP.'),
     [
-      'Duquette J. Planum [software]. https://planumatlas.com',
+      'Duquette J (2026) Planum [software]. Version 0.1.3, commit 8891dad5. https://planumatlas.com, accessed 2026-12-21. https://doi.org/10.5281/zenodo.24428325',
       'Mills K (2016) HCP-MMP1.0 projected on fsaverage [dataset]. figshare. https://doi.org/10.6084/m9.figshare.3498446.v2',
       '',
       'Data were provided by the HCP.',
@@ -420,8 +573,54 @@ test('a dataset and Planum are BibTeX misc entries that say what they are', () =
       '',
     ].join('\n'),
   );
-  assert.ok(
-    bibtex([{ key: 'planum', work: planum, behind: ['planum'] }]).startsWith('@misc{planum,\n'),
+  assert.equal(
+    bibtex([{ key: 'planum', work: planum, behind: ['planum'] }]),
+    [
+      '@misc{planum,',
+      '  author = {Duquette, J.},',
+      '  title = {{Planum}},',
+      '  year = {2026},',
+      '  doi = {10.5281/zenodo.24428325},',
+      '  version = {0.1.3, commit 8891dad5},',
+      '  url = {https://planumatlas.com},',
+      '  urldate = {2026-12-21},',
+      '  note = {Software, version 0.1.3, commit 8891dad5, accessed 2026-12-21},',
+      '}',
+      '',
+    ].join('\n'),
+  );
+});
+
+test('a Bookshelf chapter keeps its editors and its page in BibTeX and RIS', () => {
+  assert.equal(
+    bibtex(listed(chapter)),
+    [
+      '@incollection{purves2001,',
+      '  editor = {Purves, D. and Augustine, G. J. and Fitzpatrick, D. and others},',
+      '  title = {{Central Visual Pathways}},',
+      '  booktitle = {Neuroscience. 2nd edition},',
+      '  publisher = {Sunderland (MA): Sinauer Associates},',
+      '  year = {2001},',
+      '  url = {https://www.ncbi.nlm.nih.gov/books/NBK11034/},',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  assert.equal(
+    ris(listed(chapter)),
+    [
+      'TY  - CHAP',
+      'A2  - Purves, D.',
+      'A2  - Augustine, G.J.',
+      'A2  - Fitzpatrick, D.',
+      'TI  - Central Visual Pathways',
+      'T2  - Neuroscience. 2nd edition',
+      'PY  - 2001',
+      'PB  - Sunderland (MA): Sinauer Associates',
+      'UR  - https://www.ncbi.nlm.nih.gov/books/NBK11034/',
+      'ER  - ',
+      '',
+    ].join('\r\n'),
   );
 });
 
@@ -449,4 +648,17 @@ test('an article’s RIS record, with CRLF line ends and the ER tag that ends it
   );
   assert.ok(ris(listed(mills)).startsWith('TY  - DATA\r\nAU  - Mills, K.\r\n'));
   assert.ok(ris(listed(mills)).includes('\r\nPB  - figshare\r\n'));
+  // Planum's own record gives the release it is read at, its page and the day.
+  assert.ok(
+    ris(listed(planum)).endsWith(
+      [
+        'ET  - 0.1.3, commit 8891dad5',
+        'DO  - 10.5281/zenodo.24428325',
+        'UR  - https://planumatlas.com',
+        'Y2  - 2026/12/21',
+        'ER  - ',
+        '',
+      ].join('\r\n'),
+    ),
+  );
 });

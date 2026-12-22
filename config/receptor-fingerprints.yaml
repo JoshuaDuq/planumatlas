@@ -1,6 +1,6 @@
 # Neurotransmitter receptor densities measured by quantitative in vitro
-# autoradiography in post-mortem brains (Zilles and Palomero-Gallagher), as
-# published on EBRAINS: one fingerprint per dataset, the mean and SD over the
+# autoradiography in post-mortem brains (Zilles, Palomero-Gallagher, Ruland,
+# Amunts and colleagues), as published on EBRAINS: one fingerprint per dataset, the mean and SD over the
 # sampled hemispheres. Nothing here is measured in the anatomy shown. A
 # fingerprint reaches a region only through the name of the area or structure
 # it was measured in, so it is carried per region, never per vertex or voxel.
@@ -8,7 +8,7 @@
 # checksum, into data/receptor-fingerprints.json; the build reads that file.
 # Areas 9, 46 and 47 are also published but name no Julich-Brain area, so they
 # are left out rather than placed in one.
-label: Receptor fingerprints (Zilles and Palomero-Gallagher, EBRAINS)
+label: Receptor fingerprints (Zilles, Palomero-Gallagher, Ruland, Amunts and colleagues, EBRAINS)
 unit: fmol/mg
 bucket: https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-{key}_pub
 license: CC BY-NC-SA 4.0
@@ -23,6 +23,17 @@ sources:
     citation: Palomero-Gallagher N, Zilles K (2018) Cyto- and receptor architectonic mapping of the human brain. Handb Clin Neurol 150:355–387
     doi: https://doi.org/10.1016/B978-0-444-63639-3.00024-4
     pmid: 29496153
+  # Identified ifs1–4 and ifj1–2 and measured them; its authors Ruland,
+  # Palomero-Gallagher and Amunts are the creators of the six EBRAINS datasets.
+  # Its abstract reports major interhemispheric differences in the receptor
+  # architecture, which the datasets' pooled means do not show.
+  ruland-2022:
+    short: Ruland et al. (2022)
+    citation: "Ruland SH, Palomero-Gallagher N, Hoffstaedter F, Eickhoff SB, Mohlberg H, Amunts K (2022) The inferior frontal sulcus: Cortical segregation, molecular architecture and function. Cortex 153:235–256"
+    doi: https://doi.org/10.1016/j.cortex.2022.03.019
+    pmid: 35568575
+    creators: Ruland, Palomero-Gallagher, Amunts
+    sides_differ: true
 # Display order. A receptor's `display` is its symbol, with `{sub: …}` parts set
 # as subscripts. `aliases` are the other spellings the published files use.
 transmitters:
@@ -195,32 +206,32 @@ datasets:
      subjects: [v1.0/subjects.tsv, cf74a3664d9b2d477c8dd7ba6a67560f082203db3c2e2882c7c1326b9165ff23],
      samples: [v1.0/tissue-samples.tsv, de05d048ed85214b58aec641302b90b59136ef642152d4e3e5d18679e88c29a0],
      targets: [{atlas: julich, name: Area hOc3v (LingG)}]}
-  - {key: ifs1, measured_in: Area ifs1 (IFS), doi: https://doi.org/10.25493/shg2-7rs, documented_by: [palomero-gallagher-2018],
+  - {key: ifs1, measured_in: Area ifs1 (IFS), doi: https://doi.org/10.25493/shg2-7rs, documented_by: [ruland-2022, palomero-gallagher-2018],
      fingerprint: [v1.0/ifs1_fp/ifs1_fp.tsv, d273463c62dc82eb4f027c3fb30e3c1fabf0409e3bdfd98fe1bcb7af4ac6e6a3],
      subjects: [v1.0/ifs1_fp/subjects_all.csv, 4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64],
      samples: [v1.0/ifs1_fp/tissue-samples_all.csv, fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9],
      targets: [{atlas: julich, name: Area IFS1 (IFS)}]}
-  - {key: ifs2, measured_in: Area ifs2 (IFS), doi: https://doi.org/10.25493/14m7-qjr, documented_by: [palomero-gallagher-2018],
+  - {key: ifs2, measured_in: Area ifs2 (IFS), doi: https://doi.org/10.25493/14m7-qjr, documented_by: [ruland-2022, palomero-gallagher-2018],
      fingerprint: [v1.0/ifs2_fp/ifs2_fp.tsv, 20351ea7dcb5e908bfbac95572c697c24c8c4968e21f2c639e30ff7da39738da],
      subjects: [v1.0/ifs2_fp/subjects_all.csv, 4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64],
      samples: [v1.0/ifs2_fp/tissue-samples_all.csv, fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9],
      targets: [{atlas: julich, name: Area IFS2 (IFS)}]}
-  - {key: ifs3, measured_in: Area ifs3 (IFS), doi: https://doi.org/10.25493/z5jn-j28, documented_by: [palomero-gallagher-2018],
+  - {key: ifs3, measured_in: Area ifs3 (IFS), doi: https://doi.org/10.25493/z5jn-j28, documented_by: [ruland-2022, palomero-gallagher-2018],
      fingerprint: [v1.0/ifs3_fp/ifs3_fp.tsv, a2b7d0f8981e756828aa9cde24cc8d30630d8038a7cd3bcd8bfa6ed66cb77a83],
      subjects: [v1.0/ifs3_fp/subjects_all.csv, 4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64],
      samples: [v1.0/ifs3_fp/tissue-samples_all.csv, fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9],
      targets: [{atlas: julich, name: Area IFS3 (IFS)}]}
-  - {key: ifs4, measured_in: Area ifs4 (IFS), doi: https://doi.org/10.25493/yf9r-j87, documented_by: [palomero-gallagher-2018],
+  - {key: ifs4, measured_in: Area ifs4 (IFS), doi: https://doi.org/10.25493/yf9r-j87, documented_by: [ruland-2022, palomero-gallagher-2018],
      fingerprint: [v1.0/ifs4_fp/ifs4_fp.tsv, 7a7c645c80bbd65e7a045dda5d6c18280e7bc35fd6e1cd695dffd741ea0be8c7],
      subjects: [v1.0/ifs4_fp/subjects_all.csv, 4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64],
      samples: [v1.0/ifs4_fp/tissue-samples_all.csv, fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9],
      targets: [{atlas: julich, name: Area IFS4 (IFS)}]}
-  - {key: ifj1, measured_in: "Area ifj1 (IFS, PreCS)", doi: https://doi.org/10.25493/js85-vqd, documented_by: [palomero-gallagher-2018],
+  - {key: ifj1, measured_in: "Area ifj1 (IFS, PreCS)", doi: https://doi.org/10.25493/js85-vqd, documented_by: [ruland-2022, palomero-gallagher-2018],
      fingerprint: [v1.0/ifj1_fp/ifj1_fp.tsv, b36a4856d1acf4af0e18f00850ea2f4c07cb710652363ad42808d8bddcdf2768],
      subjects: [v1.0/ifj1_fp/subjects_all.csv, 4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64],
      samples: [v1.0/ifj1_fp/tissue-samples_all.csv, fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9],
      targets: [{atlas: julich, name: "Area IFJ1 (IFS, PreCS)"}]}
-  - {key: ifj2, measured_in: "Area ifj2 (IFS, PreCS)", doi: https://doi.org/10.25493/vn1a-q2r, documented_by: [palomero-gallagher-2018],
+  - {key: ifj2, measured_in: "Area ifj2 (IFS, PreCS)", doi: https://doi.org/10.25493/vn1a-q2r, documented_by: [ruland-2022, palomero-gallagher-2018],
      fingerprint: [v1.0/ifj2_fp/ifj2_fp.tsv, 91b9242cf3d3ba788f52623958d9bc61bd78c7cd68c8dec2103773b2e34a671f],
      subjects: [v1.0/ifj2_fp/subjects_all.csv, 4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64],
      samples: [v1.0/ifj2_fp/tissue-samples_all.csv, fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9],

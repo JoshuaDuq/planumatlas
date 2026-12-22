@@ -13,7 +13,15 @@ import type { FakeEngine } from '../../lib/engine/fake.ts';
 import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
 import { createStageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
-import type { CutMode, Language, Manifest, Paint, SurfaceColor } from '../../lib/types/index.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
+import type {
+  CoordinateSpaces,
+  CutMode,
+  Language,
+  Manifest,
+  Paint,
+  SurfaceColor,
+} from '../../lib/types/index.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { whilePressed } from '../../lib/ui/press-test-support.ts';
 import { createSectionControls } from './section-controls.svelte.ts';
@@ -21,6 +29,24 @@ import type { SectionControls, SectionControlsDeps } from './section-controls.sv
 import Fixture from './sections-test-support.svelte';
 
 const published = manifest as unknown as Manifest;
+
+/** The MNI template's own space: drawn at 0.9, shifted onto surface RAS. */
+const templateSpaces = {
+  spaces: [
+    {
+      id: 'mni152nlin2009casym',
+      native: {
+        scale: 0.9,
+        template_to_surface_ras_mm: [
+          [0.9, 0, 0, -0.449997],
+          [0, 0.9, 0, 15.75],
+          [0, 0, 0.9, -16.649994],
+          [0, 0, 0, 1],
+        ],
+      },
+    },
+  ],
+} as unknown as CoordinateSpaces;
 
 interface Live {
   lang: Language;
@@ -50,9 +76,13 @@ function liveState(overrides: Partial<Live>): Live {
 
 async function mount(
   overrides: Partial<Live> = {},
-  { width = 900, height = 600 }: { width?: number; height?: number } = {},
+  {
+    width = 900,
+    height = 600,
+    anatomy = published,
+  }: { width?: number; height?: number; anatomy?: Manifest } = {},
 ) {
-  engine = createFakeEngine({ manifest: published, hostSize: { width, height } });
+  engine = createFakeEngine({ manifest: anatomy, hostSize: { width, height } });
   live = liveState(overrides);
   cut = vi.fn(async (plane: CutMode) => {
     await engine.sections.setMode(plane);
@@ -293,7 +323,22 @@ describe('the section row', () => {
       ['L', 'true'],
       ['R', 'true'],
     ]);
-    expect(shown()).toBe('1 mm source grid, native Destrieux labels');
+    expect(shown()).toBe('1\u202fmm source grid, native Destrieux labels, surface RAS coordinates');
+  });
+
+  test('on the MNI template the position is typed, stepped and said in MNI millimetres', async () => {
+    await loadTemplateCopy('mni152');
+    await mount({}, { anatomy: { ...published, coordinate_spaces: templateSpaces } });
+    await cutPlane('coronal');
+    const slider = control('slider', 'MNI y (mm): − posterior / + anterior');
+    expect([slider.getAttribute('min'), slider.getAttribute('max')]).toEqual(['-159', '124']);
+    expect(control('textbox', 'Exact cut position in MNI millimetres')).toBe(exact());
+    expect(bar().textContent).toContain('MNI mm');
+    await typeExact('-18.6');
+    expect(exact().value).toBe('-18.6');
+    expect(engine.sections.offset).toBeCloseTo(-0.99, 5);
+    await vi.waitFor(() => expect(said()).toMatch(/^Tissue cut at −18\.6.mm MNI, /));
+    expect(shown()).toMatch(/, MNI152NLin2009cAsym coordinates$/);
   });
 
   test('in French the ends are G and D and the position is said with a comma', async () => {

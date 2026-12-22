@@ -9,6 +9,7 @@ import {
   domainRecord,
   domainsOf,
   isTermId,
+  overviewAt,
   scoredSource,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains, TermRecord } from '../../lib/core/catalog/neuropsych-domains.ts';
@@ -55,12 +56,11 @@ function domainNames(
     const areas = (region.atlas && term.atlasAreas[region.atlas]) || term.areas;
     return areas.some((area) => area.region === scored) ? term.term : '';
   }
-  return domainsOf(domains, region.id)
-    .filter((record) =>
-      selectedFunction === ALL_DOMAINS ? record.overview : record.id === selectedFunction,
-    )
-    .map((record) => domainName(record, lang))
-    .join(', ');
+  const shown =
+    selectedFunction === ALL_DOMAINS
+      ? overviewAt(domains, region.id)
+      : domainsOf(domains, region.id).find((record) => record.id === selectedFunction);
+  return shown ? domainName(shown, lang) : '';
 }
 
 /**

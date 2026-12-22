@@ -106,7 +106,7 @@ test('the template’s catalog is an averaged atlas whose bundles are CDMD’s b
     template.bundles.filter((bundle) => bundle.initial).map((bundle) => bundle.id),
     cdmd.bundles.filter((bundle) => bundle.initial).map((bundle) => bundle.id),
   );
-  // A link or a circuit that names a bundle means the same pathway on either brain.
+  // A link or a circuit that names a bundle opens the tract of that name on either brain.
   for (const { id, name, class: fibres, sources } of template.bundles) {
     const own = cdmd.bundles.find((bundle) => bundle.id === id);
     assert.ok(own, id);

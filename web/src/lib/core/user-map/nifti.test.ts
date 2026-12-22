@@ -86,6 +86,21 @@ test('a grid in metres or microns is refused where millimetres are required', as
   }
 });
 
+test('the code of the transform that places the file is kept: the sform’s, or the qform’s without one', async () => {
+  const xform = async (sform: number, qform: number) =>
+    (
+      await readNifti(
+        fixture('float32-sform.nii', (view) => {
+          view.setInt16(252, qform, true);
+          view.setInt16(254, sform, true);
+        }),
+      )
+    ).xform;
+  assert.equal(await xform(3, 1), 3);
+  assert.equal(await xform(4, 1), 4);
+  assert.equal(await xform(0, 1), 1);
+});
+
 test('a qform with a higher code than the sform still loses to it, as in nibabel', async () => {
   await assertReadsAsNibabel('int8-qform-over-sform.nii');
 });

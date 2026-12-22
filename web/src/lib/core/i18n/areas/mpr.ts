@@ -23,7 +23,7 @@ export const en = {
   lookupFailed: 'Could not identify the region at this point. Move the crosshair to try again.',
   fa: (value: string) => `FA\u00a0${value}`,
   tracts:
-    'Tracts: the streamlines the 3D view draws, within 2\u202fmm of each slice, coloured by direction (red left–right, green front–back, blue up–down).',
+    'Tracts: the streamlines the 3D view draws, within 2\u202fmm of each slice, coloured by orientation (red left–right, green front–back, blue up–down).',
   faNote: 'FA: fractional anisotropy of this subject’s own diffusion scan.',
   labels: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
   planes: 'Section plane',
@@ -33,6 +33,8 @@ export const en = {
   note: (anatomy: { individual: boolean }) =>
     `1\u202fmm ${anatomy.individual ? 'single-subject' : 'averaged-template'} grid · surface RAS coordinates.`,
   ras: (position: string) => `${position} surface RAS`,
+  // Under the position on a saved picture.
+  space: 'Surface RAS',
   asStage:
     'Each plane faces the way its 3D cut does. Neurological: the patient’s left on the screen’s left; radiological: their right there.',
   conventions: { neurological: 'neurological', radiological: 'radiological' },
@@ -91,7 +93,7 @@ export const fr: typeof en = {
     'Impossible d’identifier la région à cet endroit. Déplacez le réticule pour réessayer.',
   fa: (value: string) => `FA\u00a0${value}`,
   tracts:
-    'Faisceaux\u202f: les trajectoires que trace la vue 3D, à moins de 2\u202fmm de chaque coupe, colorées selon leur direction (rouge gauche–droite, vert avant–arrière, bleu haut–bas).',
+    'Faisceaux\u202f: les trajectoires que trace la vue 3D, à moins de 2\u202fmm de chaque coupe, colorées selon leur orientation (rouge gauche–droite, vert avant–arrière, bleu haut–bas).',
   faNote: 'FA\u202f: anisotropie fractionnelle de l’image de diffusion de ce même sujet.',
   labels: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
   planes: 'Plan de coupe',
@@ -110,6 +112,7 @@ export const fr: typeof en = {
   note: (anatomy: { individual: boolean }) =>
     `Grille de 1\u202fmm ${anatomy.individual ? 'd’un sujet unique' : 'd’un gabarit moyenné'} · coordonnées RAS de surface.`,
   ras: (position: string) => `${position}, RAS de surface`,
+  space: 'RAS de surface',
   asStage:
     'Chaque plan est orienté comme sa coupe 3D. Neurologique\u202f: la gauche du patient à gauche de l’écran\u202f; radiologique\u202f: sa droite.',
   conventions: { neurological: 'neurologique', radiological: 'radiologique' },

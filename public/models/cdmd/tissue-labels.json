@@ -30892,8 +30892,8 @@
       "order": "F",
       "compression": "gzip",
       "byte_length": 5786640,
-      "sha256": "6c0f5f9bf03b39f20e5635bf4b85d91ebda7cf2d2300754c98b7e68cb327ee1e",
-      "decoded_sha256": "2841c7acb60eea7ecb7d243980dd45d175922f71d821a3f699ca18a530784bea",
+      "sha256": "bad9bfc697610d940ecad176b19706c1b681d9d944b86124546a7757642517ec",
+      "decoded_sha256": "1b570c957d35cc314042289937d09ee6bd63d3d30b5fb8a4fe6424e51565bb25",
       "voxel_to_surface_ras_mm": [
         [
           -1.0,
@@ -33182,7 +33182,7 @@
         },
         {
           "source_label_id": 3,
-          "name": "Medial lenticulostriate (left)",
+          "name": "Anterior cerebral artery, callosal (left)",
           "color": [
             150,
             184,
@@ -33194,7 +33194,7 @@
         },
         {
           "source_label_id": 4,
-          "name": "Medial lenticulostriate (right)",
+          "name": "Anterior cerebral artery, callosal (right)",
           "color": [
             150,
             184,

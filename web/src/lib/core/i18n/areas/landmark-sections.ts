@@ -30,7 +30,7 @@ export const en = {
   missing:
     'The tour also visits a separately placed spinal template. Those landmarks have no corresponding section here.',
   positions:
-    'Surface RAS in millimetres. All sections use the same physical width and the published T1 window. Each tour plane is the one prepared for that landmark in Linked MRI. The detail view halves the field and centres each section separately.',
+    'All sections use the same physical width and the published T1 window. Each tour plane is the one prepared for that landmark in Linked MRI. The detail view halves the field and centres each section separately.',
   limits:
     'Labels come from the atlas. Some landmarks represent a broader region than the tour step, and T1 contrast may not show their boundaries. Practice uses the full field. Unmarked sections are left out of the mean. Nothing is saved.',
 };
@@ -66,7 +66,7 @@ export const fr: typeof en = {
   missing:
     'Le parcours passe aussi par un modèle de moelle épinière positionné séparément. Il n’y a pas de coupe correspondante ici.',
   positions:
-    'Coordonnées RAS de surface en millimètres. Les coupes ont la même largeur de champ et utilisent la fenêtre T1 publiée. Le plan de chaque repère est celui préparé pour l’IRM liée. La vue détaillée divise le champ par deux et centre chaque coupe séparément.',
+    'Les coupes ont la même largeur de champ et utilisent la fenêtre T1 publiée. Le plan de chaque repère est celui préparé pour l’IRM liée. La vue détaillée divise le champ par deux et centre chaque coupe séparément.',
   limits:
     'Les étiquettes proviennent de l’atlas. Certains repères couvrent une région plus large que celle de l’étape et le contraste T1 ne permet pas toujours d’en voir les limites. L’exercice utilise le champ entier. La moyenne exclut les coupes sans marque. Rien n’est enregistré.',
 };

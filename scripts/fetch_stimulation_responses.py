@@ -121,11 +121,11 @@ def side_of(x):
     return "lh" if float(x) < 0 else "rh"
 
 
-def read_table(path, labels):
+def read_table(path, labels, farther_than_mm):
+    """The channels of everyone with a counted pair, the counts by label pair and side, and the excluded pairs."""
     channels, pairs, excluded, subjects = {}, collections.defaultdict(lambda: [0, 0, set()]), 0, set()
     with open(path, newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
-            subjects.add(row["aSubID"])
             ends = (("stim_chan", "JP_label_out", "MNIout_coord_1"), ("record_chan", "JP_label_in", "MNIin_coord_1"))
             for channel, label, x in ends:
                 key = (row["aSubID"], row[channel])
@@ -137,6 +137,11 @@ def read_table(path, labels):
                     raise SystemExit(f"Unknown response class {row['umapAct']!r}")
                 excluded += 1
                 continue
+            # The distance between the two channels' midpoints on the person's own scan.
+            if not float(row["eudDist"]) > farther_than_mm:
+                excluded += 1
+                continue
+            subjects.add(row["aSubID"])
             if {row["JP_label_out"], row["JP_label_in"]} - labels:
                 raise SystemExit(f"Unknown label in {row['JP_label_out']} → {row['JP_label_in']}")
             side = "same" if side_of(row["MNIout_coord_1"]) == side_of(row["MNIin_coord_1"]) else "opposite"
@@ -147,6 +152,7 @@ def read_table(path, labels):
     pairs = [{"from": source, "to": target, "side": side, "tested": tested, "responded": responded,
               "subjects": len(people)}
              for (source, target, side), (tested, responded, people) in sorted(pairs.items())]
+    channels = {key: placed for key, placed in channels.items() if key[0] in subjects}
     return channels, pairs, excluded, sorted(subjects)
 
 
@@ -187,7 +193,8 @@ def main():
     paths, spheres, origins = fetch(definition)
     labels = {label["id"] for label in definition["labels"]}
     cortical = {label["id"] for label in definition["labels"] if label["cortical"]}
-    channels, pairs, excluded, subjects = read_table(paths.pop("table"), labels)
+    channels, pairs, excluded, subjects = read_table(
+        paths.pop("table"), labels, definition["pairs"]["farther_than_mm"])
     if subjects != sorted(paths):
         raise SystemExit("The table and the electrode files name different subjects")
     data = {"subjects": len(subjects), "excluded": excluded, "pairs": pairs,
@@ -205,9 +212,9 @@ def record(origins):
     replace_sources([(DATA, {
         "derived_from": origins,
         "procedure": (
-            "scripts/fetch_stimulation_responses.py: responding and non-responding channel pairs counted by "
-            "label pair and side; cortical channels carried to Destrieux parcels through the fs_LR 32k → "
-            "fsaverage sphere"
+            "scripts/fetch_stimulation_responses.py: responding and non-responding channel pairs more than "
+            f"{definition['pairs']['farther_than_mm']} mm apart counted by label pair and side; cortical "
+            "channels carried to Destrieux parcels through the fs_LR 32k → fsaverage sphere"
         ),
         "citation": f"{definition['source']['doi']}, {definition['source']['dataset']}",
         "license": definition["license"],

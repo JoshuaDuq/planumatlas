@@ -188,7 +188,7 @@ describe('the selected region’s functions (1.1)', () => {
     await expectAxeCleanOnce('light', 1280);
     // The note follows the rows: data first.
     const note = here()!.querySelector('.here-note')!;
-    expect(note.textContent).toContain('That does not make the region specific to them.');
+    expect(note.textContent).toContain('The region is not specific to them');
     expect(
       here()!.querySelector('ul')!.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -624,13 +624,13 @@ describe('opening a function', () => {
     await open('all');
     const summary = () => document.querySelector('.profile .summary')!.textContent;
     expect(summary()).toContain(
-      'Colour shows which function has the highest z relative to its HCP-MMP peak. Tissue-coloured areas have no z\u00a0≥\u00a03 among the 11 functions shown.',
+      'Colour shows which of 11 functions has the highest association z (its studies against all others), among those at z\u00a0≥\u00a03. Tissue-coloured areas have none, or an association z below 1.96.',
     );
     await world.engine.sections.setSurfaceColor('mri');
     await expect
       .poll(summary)
       .toContain(
-        'Colour shows which function has the highest z relative to its HCP-MMP peak. Areas where the scan shows have no z\u00a0≥\u00a03 among the 11 functions shown.',
+        'Colour shows which of 11 functions has the highest association z (its studies against all others), among those at z\u00a0≥\u00a03. Areas where the scan shows have none, or an association z below 1.96.',
       );
   });
 
@@ -1243,13 +1243,13 @@ describe('compare', () => {
     await expect.poll(() => meta().textContent).toMatch(/^Both reach/);
     expect(caveats().slice(0, 2)).toEqual([
       'Language. Activation maps show where studies report activation, not activity in this brain or what damage would impair.',
-      'aphasia. A clinical group: its studies mostly compare people with the condition with healthy people. The map shows where they report activation, not where damage causes the condition.',
+      'aphasia. A clinical group: its studies mostly compare people with the condition with healthy people. The map shows where they report coordinates, of activation but also of atrophy, metabolism or white matter, not where damage causes the condition.',
     ]);
     await world.explorer.openFunction('compare:language,working-memory');
     await expect.poll(() => title()!.textContent).toMatch(/Working memory/);
     expect(caveats()).toEqual([]);
     expect(document.querySelector('.profile .summary')!.textContent).toMatch(
-      /^Activation maps show where studies report activation.+A map’s z grows with the number of studies/s,
+      /^Activation maps show where studies report activation.+A map’s z and the number of areas it reaches both grow with the number of studies/s,
     );
   });
 
@@ -1313,7 +1313,7 @@ describe('accessibility', () => {
     await open(few().id);
     expect(notes().join(' ')).not.toContain('combines several term maps');
     await open(ALL_DOMAINS);
-    expect(notes().join(' ')).toContain('The overview combines several term maps.');
+    expect(notes().join(' ')).toContain('The overview combines several term maps');
   });
 
   test('the main caveat stands above the areas; the method, the other caveats and the citation are folded under them', async () => {
@@ -1327,8 +1327,8 @@ describe('accessibility', () => {
     expect(about.open).toBe(false);
     await userEvent.click(about.querySelector('summary')!);
     for (const words of [
-      'may include clinical groups',
-      'It does not mean a region serves only that function',
+      'clinical groups included',
+      'A region does not serve only that function',
       'from Neurosynth',
       'The map was never tuned to match these findings',
       'Yarkoni T',

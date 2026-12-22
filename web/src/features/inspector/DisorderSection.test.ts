@@ -7,14 +7,14 @@ import DisorderSection from './DisorderSection.svelte';
 
 const disorders = readRepoJson<DisorderEffects>('public/models/cdmd/disorder-effects.json');
 
-function section(id: string, lang: Language) {
+function section(id: string, lang: Language, painted = 'bipolar') {
   return render(DisorderSection, {
     props: {
       region: { id } as Region,
       lang,
       disorders,
       units: {},
-      painted: 'bipolar',
+      painted,
       onpaint: null,
       onrestore() {},
     },
@@ -37,4 +37,35 @@ test('a printed effect stays on the same side of the colour split as its swatch'
   expect(section('desikan:left:14', 'en')).toContain('−0.199');
   expect(section('desikan:left:35', 'fr')).toContain('−0,198');
   expect(section('desikan:right:13', 'en')).toContain('−0.197');
+});
+
+test('a row says when its estimate pools both sides and when the paper does not call it significant', () => {
+  const thalamus = section('aseg:left:10', 'en');
+  expect(thalamus).toContain(
+    'smaller · bipolar I disorder · both sides together · not significant in the paper',
+  );
+  expect(thalamus).toMatch(/Parkinson’s disease\s+larger\s/);
+  expect(section('aseg:right:49', 'en')).toMatch(
+    /Parkinson’s disease\s+larger · not significant in the paper/,
+  );
+  expect(section('aseg:left:18', 'fr')).toContain('plus petit · tous âges · les deux côtés réunis');
+});
+
+test('the autism volumes are withheld with their reason, and its paint names no volume cohort there', () => {
+  const thalamus = section('aseg:left:10', 'en', 'autism');
+  expect(thalamus).toContain('Autism spectrum disorder: volumes withheld.');
+  expect(thalamus).not.toContain('Median counts per region');
+  const cortex = section('desikan:left:14', 'en', 'autism');
+  expect(cortex).not.toContain('volumes withheld');
+  // The source file exchanges the two counts.
+  expect(cortex).toContain('were 976 patients and 1\u202f058 controls');
+});
+
+test('a painted disorder gives what its paper found beyond the table', () => {
+  expect(section('desikan:left:14', 'en', 'adhd')).toContain(
+    'cortical thickness differs in children only',
+  );
+  expect(section('desikan:left:14', 'en', 'parkinson')).toContain(
+    'Bonferroni correction keeps 38 of the 68 regions. A 5% false discovery rate adds 15.',
+  );
 });

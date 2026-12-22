@@ -3,7 +3,7 @@
 Runs SuperSynth, then NextBrain's Bayesian segmentation once per hemisphere, on
 the subject's own orig.mgz. The two hemispheres are then joined on one 0.4 mm
 grid in the subject's surface RAS, with a near-tie volume from the posteriors
-behind each label. A FreeSurfer step whose output is already in the work
+behind each label and NextBrain's own volume of it. A FreeSurfer step whose output is already in the work
 directory is not run again.
 """
 
@@ -338,6 +338,30 @@ def write_volume(config, labels, grid, path):
         raise SystemExit(f"Writing {path.name} did not preserve every label id.")
 
 
+def write_volumes(work, table, path):
+    """NextBrain's own volume of every label: the sum of its posteriors, not a count of its voxels.
+
+    `table` is the joined LUT. segment_fireants.py writes one vols.<side>.csv per hemisphere, a row
+    of label names over a row of mm³; the figures are copied as written.
+    """
+    rows = []
+    for side in ("left", "right"):
+        with open(work / f"vols.{side}.csv", newline="", encoding="utf-8") as file:
+            names, volumes = csv.reader(file)
+        prefix = f"{side.capitalize()}-"
+        indices = {
+            name.removeprefix(prefix): index
+            for index, (name, _) in table.items() if name.startswith(prefix)
+        }
+        if len(names) != len(volumes) or sorted(names) != sorted(indices):
+            raise ValueError(f"vols.{side}.csv does not name the LUT's labels, each once")
+        rows += [(indices[name], prefix + name, volume) for name, volume in zip(names, volumes)]
+    with open(path, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow(nextbrain.VOLUME_FIELDS)
+        writer.writerows(sorted(rows))
+
+
 def record_sources(config, paths, details):
     orig = config["source_directory"] / "mri/orig.mgz"
     derived_from = [
@@ -389,6 +413,8 @@ def main():
     write_volume(config, labels, grid, volume_path)
     write_volume(config, near_ties, grid, near_path)
     write_lut(read_freesurfer_lut(work / "lut.txt"), lut_path)
+    volumes_path = nextbrain.volumes_path(config)
+    write_volumes(work, nextbrain.read_lut(lut_path), volumes_path)
 
     # Read back through the build's own loader, which asserts integrality, LUT
     # coverage and placement, so a bad join fails here rather than in a build.
@@ -398,7 +424,7 @@ def main():
           f"voxels, {join['voxels_labelled_by_both_sides']:,} resolved at the midline, "
           f"{near_join['near_tie_voxels']:,} near ties")
     if args.record:
-        record_sources(config, [volume_path, lut_path, near_path], {
+        record_sources(config, [volume_path, lut_path, near_path, volumes_path], {
             "crop": crop,
             "hemisphere_join": join,
             "near_ties": near_join,

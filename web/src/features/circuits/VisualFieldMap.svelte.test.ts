@@ -33,6 +33,7 @@ const record: Retinotopy = {
   label: 'Predicted retinotopy (Benson template v4.0)',
   citation: 'https://doi.org/10.1167/18.13.23',
   method_citation: 'https://doi.org/10.1371/journal.pcbi.1003538',
+  template_citation: 'https://doi.org/10.7554/eLife.40224',
   license: 'AGPL-3.0',
   attributes: { x: '_FIELD_X', y: '_FIELD_Y', sigma: '_PRF_SIGMA', area: '_VISUAL_AREA' },
   areas: [
@@ -147,6 +148,14 @@ test('the areas start unnamed; the switch names them and brings their agreement 
     .toBeVisible();
   await expect.element(page.getByText(copy.legendOutlines)).toBeVisible();
   await expectAxeClean();
+});
+
+test('the paper that fitted and tested the template is cited beside its error', () => {
+  mount();
+  const link = page.getByRole('link', {
+    name: `${panelEn.template} ${t('en', 'link').newTab}`,
+  });
+  expect(link.element().getAttribute('href')).toBe('https://doi.org/10.7554/eLife.40224');
 });
 
 test('the atlas is cited among the sources, opening in a new tab', () => {
@@ -303,6 +312,14 @@ test('the sweep says when the HCP acknowledgement failed to load, and Retry fetc
   } finally {
     fetches.mockRestore();
   }
+});
+
+test('the sweep cites the paper that fitted and tested the template', async () => {
+  mountSweep();
+  await userEvent.click(page.getByRole('button', { name: panelEn.sweep }));
+  await userEvent.click(page.getByText(sweepEn.notes));
+  const link = page.getByRole('link', { name: /^Benson & Winawer \(2018\)/ });
+  await expect.element(link).toHaveAttribute('href', record.template_citation);
 });
 
 test('the sweep writes its positions and areas in the app’s notation', async () => {

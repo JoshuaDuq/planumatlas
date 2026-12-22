@@ -332,9 +332,11 @@ def limitations():
     patches = [len(dataset["patches"]) for dataset in definition["cells"]["datasets"]]
     return [
         ("Cortical layers are one brain's: BigBrain, a man of 65 examined post mortem. Its six layers were "
-         "segmented by a neural network at 83% per-point accuracy (Wagstyl et al. 2020) and carried to fsaverage "
-         "by registration (BigBrainWarp); each parcel here shows that brain's layers at the matching place, "
-         "by parcel name, not layers measured in this brain. Shares, not millimetres, are shown, since a share "
+         "segmented by a neural network at 83% per-point accuracy (Wagstyl et al. 2020), layer IV with the least "
+         "confidence: its share exceeds that of hand-drawn layers of the same brain in ten of the twelve sampled "
+         "areas, motor area 4a among them. They were carried to fsaverage by registration (BigBrainWarp); each "
+         "parcel here shows that brain's layers at the matching place, by parcel name, not layers measured in this "
+         "brain. Shares, not millimetres, are shown, since a share "
          "is unaffected by the tissue's overall shrinkage."),
         ("Cortex that has no six layers, the hippocampus and the olfactory (piriform) cortex, is left out, as is "
          f"a parcel BigBrain's layers cover on less than {definition['minimum_coverage']:.0%} of its area."),

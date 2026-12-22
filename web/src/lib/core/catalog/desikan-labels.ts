@@ -68,9 +68,10 @@ const LOBE_REGIONS: Record<string, string[]> = {
     'lateralorbitofrontal',
     'medialorbitofrontal',
     'frontalpole',
+    'precentral',
   ],
-  Central: ['precentral', 'postcentral', 'paracentral'],
-  Parietal: ['superiorparietal', 'inferiorparietal', 'supramarginal', 'precuneus'],
+  Central: ['paracentral'],
+  Parietal: ['postcentral', 'superiorparietal', 'inferiorparietal', 'supramarginal', 'precuneus'],
   Occipital: ['lateraloccipital', 'lingual', 'cuneus', 'pericalcarine'],
   Temporal: [
     'superiortemporal',

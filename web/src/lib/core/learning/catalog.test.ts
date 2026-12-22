@@ -58,7 +58,7 @@ const ACTIVE = [
   ['gustatory-insulo-orbitofrontal', 2, 'taste-impairment'],
   ['uncinate-temporopolar', 2, 'cognitive-estimation'],
   ['arcuate-dorsal-frontotemporal', 2, 'aphasia'],
-  ['basal-amygdala-mediodorsal', 2, 'amnesia'],
+  ['basal-amygdala-mediodorsal', 2, 'material-specific-memory'],
   ['frontal-aslant-opercular', 2, 'sma-syndrome'],
   ['motor-hyperdirect', 2, 'hemichorea'],
   ['anterior-commissure-temporal', 4, 'cognitive-estimation'],
@@ -185,6 +185,14 @@ test('a landmark’s tract is one of the anatomy’s own bundles, drawn at the l
   const untracted = clone();
   circuitOf(untracted, 'vision').steps[0].tract_default_only = true;
   assert.throws(() => create(untracted), { message: 'Invalid tract_default_only: chiasm' });
+  const missing = clone();
+  const [, crossed] = circuitOf(missing, 'posterior-ilf-reading').steps;
+  crossed.tract_misses = 'no-such-bundle';
+  assert.throws(() => create(missing), { message: 'Unknown tract bundle: no-such-bundle' });
+  Object.assign(crossed, { tract: 'ilf-left', tract_misses: 'ilf-left' });
+  assert.throws(() => create(missing), {
+    message: 'Invalid tract_misses: lateral-occipitotemporal-sulcus',
+  });
   assert.throws(
     () => createCircuitCatalog(data, published[0], deficitIds, []),
     { message: 'Unknown tract bundle: cst-left' },
@@ -213,7 +221,6 @@ test('a landmark’s tract is one of the anatomy’s own bundles, drawn at the l
       'mdlf-parietotemporal.caudal-inferior-parietal mdlf-left',
       'mdlf-parietotemporal.superior-temporal-sulcus mdlf-left',
       'olivocerebellar-flocculus.inferior-peduncle icp-left',
-      'posterior-ilf-reading.lateral-occipitotemporal-sulcus ilf-left',
     ],
   );
 });
@@ -638,7 +645,7 @@ describe('CAT-52 · a landmark resolves to one form and uncovers what others cov
 
 test('CAT-53 · the published pathways: revision, margin, 315 references, 43 tours with their deficits and landmark counts', () => {
   const catalog = create(data);
-  assert.equal(catalog.revised, '2026-11-28');
+  assert.equal(catalog.revised, '2026-12-21');
   assert.equal(catalog.contextMarginMm, 12);
   assert.equal(data.references.length, 315);
   for (const reference of data.references) {
@@ -916,7 +923,6 @@ test('on the template, a tour naming a cord or deficit it lacks is left out; a l
       ['mdlf-parietotemporal.caudal-inferior-parietal', null, 'mdlf-left'],
       ['mdlf-parietotemporal.superior-temporal-sulcus', null, 'mdlf-left'],
       ['olivocerebellar-flocculus.inferior-peduncle', null, 'icp-left'],
-      ['posterior-ilf-reading.lateral-occipitotemporal-sulcus', 'ilf-left', null],
     ],
   );
   // Complete, as the default anatomy must be, the template is refused rather than trimmed.

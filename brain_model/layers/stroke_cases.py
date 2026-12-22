@@ -76,7 +76,7 @@ def report_path(config):
 
 def facts_of(name, row):
     """One case's facts from its lesion file's name and its participants row."""
-    subject, first, second = SESSION.fullmatch(name).groups()
+    subject, first, _ = SESSION.fullmatch(name).groups()
     # One person's aphasia type was not recorded; their score was.
     if row["wab_type"] not in (*WAB_TYPES, "n/a"):
         raise ValueError(f"{subject} has WAB type {row['wab_type']!r}")
@@ -87,8 +87,8 @@ def facts_of(name, row):
         "id": subject,
         "aq": aq,
         "type": None if row["wab_type"] == "n/a" else row["wab_type"],
-        # The lesion was drawn on the T2: the session's second day, or its only one.
-        "scan_day": int(second or first),
+        # The lesion was drawn on the T2, the day the name gives first; a second day is the T1's.
+        "scan_day": int(first),
         "test_day": int(test_day),
     }
 
@@ -291,5 +291,5 @@ def limitations():
     return [
         "Stroke cases are 228 people with chronic left-hemisphere stroke recruited for aphasia studies (Gibson et al. 2024): people with a lesion in a region but no aphasia are under-sampled, and no case predicts anyone's recovery.",
         "Each person has one Western Aphasia Battery score, often given months or years from the scan the lesion was drawn on; the viewer shows that gap and filters on it.",
-        f"Lesions were normalised by their authors to SPM12's template and carried onto this brain through a registration of the cohort's mean brain; a region's share is its cut voxels a lesion covers, and a case reaches it from {definition['reaches_min']:.0%}.",
+        f"Lesions were normalised by their authors to SPM12's template and carried onto this brain through a registration of the cohort's mean brain; a region's share is its cut voxels a lesion covers, and a case reaches it from {definition['reaches_min']:.0%}. Lesion volumes are measured after that normalisation, in MNI space.",
     ]

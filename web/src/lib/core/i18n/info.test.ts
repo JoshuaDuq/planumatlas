@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { METHODS_PAGES } from '../methods.ts';
 import { en, fr } from './areas/info.ts';
+import { en as scanEn, fr as scanFr } from './areas/scan.ts';
 
 const TABS = ['anatomy', 'functions', 'deficits', 'circuits', 'tracts'] as const;
 const TOOLS = ['section', 'lesion', 'coordinate', 'overlay', 'display'] as const;
@@ -17,6 +18,9 @@ test('I18N-31 · ten places say what they show, where it comes from and a cautio
         expect(words(text), `${lang} ${place}.${part} in words`).toBeLessThanOrEqual(60);
       }
     }
+    // A reader's T1 says its own in the Anatomy tab.
+    for (const [part, text] of Object.entries({ en: scanEn, fr: scanFr }[lang].about.scan))
+      expect(words(text), `${lang} scan.${part} in words`).toBeLessThanOrEqual(60);
     for (const place of TABS) expect(copy[place].scope.trim()).not.toBe('');
     for (const place of TOOLS) expect('scope' in copy[place]).toBe(false);
   }

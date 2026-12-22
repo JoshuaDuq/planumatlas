@@ -31,6 +31,13 @@ def test_every_dataset_reaches_its_regions_in_both_hemispheres_of_cdmd():
     assert all(set(side) == {"left", "right"} and side["left"] == side["right"] for side in sides.values())
 
 
+def test_the_inferior_frontal_sulcus_datasets_name_the_paper_that_mapped_them():
+    definition = receptor_fingerprints.read_definition()
+    documented = {d["key"] for d in definition["datasets"] if "ruland-2022" in d.get("documented_by", [])}
+    assert documented == {"ifs1", "ifs2", "ifs3", "ifs4", "ifj1", "ifj2"}
+    assert definition["sources"]["ruland-2022"]["sides_differ"] is True
+
+
 def test_an_area_sampled_in_parts_takes_both_and_aseg_names_carry_their_side():
     assigned = receptor_fingerprints.assign(published_regions(), receptor_fingerprints.read_definition())
     assert assigned["julich:left:2"] == ["44d", "44v"]

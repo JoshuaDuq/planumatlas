@@ -1,11 +1,13 @@
 """Package the CDMD sub_013 tracts and maps that scripts/cdmd_pilot.py and scripts/tractseg_cdmd.py made.
 
-Every streamline is kept, its ends trimmed back into the brain, and resampled
+Each streamline's ends are trimmed back into the brain and it is resampled
 along its own arc length to the catalog's step (linear interpolation, as DIPY's
 set_number_of_points); the tracking steps are integration settings, not
 measurements. DIPY's CMC stopping criterion works on diffusion-resolution
 tissue maps, so RecoBundles ends can run up to ~5 mm past the pial surface into
-CSF; each end's run of points outside the reconstruction's brain is dropped. The T1 map is the
+CSF; each end's run of points outside the reconstruction's brain is dropped.
+RecoBundles also gives a left or right bundle streamlines that run in the other
+cerebral hemisphere; those past the catalog's length there are removed. The T1 map is the
 pinned T1 the reconstruction imported and the FA map is already on its grid,
 so tracts, MRI and surfaces share one scanner frame.
 """
@@ -32,6 +34,14 @@ DEVIATION_SAMPLE = 25
 # aseg labels left out of the brain beside ribbon.mgz, which bounds the cerebrum by its pial
 # surfaces: volumetric cortex (which aseg extends past the surfaces) and extracerebral CSF.
 OUTSIDE_LABELS = (3, 42, 24)
+# ribbon.mgz's white matter and cortex of the cerebral hemisphere opposite each side.
+OPPOSITE_LABELS = {"left": (41, 42), "right": (2, 3)}
+# What CC BY 4.0 asks of the bundles made with TractSeg's pretrained weights; the dataset is CC0.
+TRACTSEG_NOTICE = (
+    "The {count} files whose method is TractSeg were segmented with TractSeg's pretrained weights "
+    "(Wasserthal et al. 2018, https://doi.org/10.1016/j.neuroimage.2018.07.070), licensed CC BY 4.0 "
+    "(https://creativecommons.org/licenses/by/4.0/)."
+)
 
 
 def validate_image(path):
@@ -123,6 +133,13 @@ def trim(line, inside, affine):
     return part
 
 
+def length_in(line, inside, affine):
+    """Millimetres of `line` in the volume `inside`, each segment placed by its midpoint."""
+    points = line.astype(np.float64)
+    segments = np.linalg.norm(np.diff(points, axis=0), axis=1)
+    return segments[points_in((points[:-1] + points[1:]) / 2, inside, affine)].sum()
+
+
 def resample(line, step):
     """`line` at equal arc-length spacing as close to `step` as its length allows."""
     points = line.astype(np.float64)
@@ -203,27 +220,37 @@ def main():
                     "shape": list(fa.shape), "affine": fa.affine.tolist()})
     reconstruction = config["source_directory"]
     inside, inside_affine = brain_volume(reconstruction)
+    ribbon = np.asarray(nib.load(reconstruction / "mri/ribbon.mgz").dataobj)
+    opposite = {side: np.isin(ribbon, labels) for side, labels in OPPOSITE_LABELS.items()}
     tractseg = json.loads((derived / "tractseg.json").read_text(encoding="utf-8"))
     by_tractseg = set(tractseg["tractseg"]["bundles"].values())
 
-    step = catalog["resample_step_mm"]
+    step, other_limit = catalog["resample_step_mm"], catalog["other_hemisphere_limit_mm"]
     with tempfile.TemporaryDirectory(prefix="planum-cdmd-") as temporary:
         for descriptor in catalog["bundles"]:
             published = output / descriptor["file"]
             source = derived / "bundles" / published.name.removesuffix(".gz")
             original, _, original_lengths = validate_bundle(source, reference)
             trimmed = [trim(line, inside, inside_affine) for line in original.streamlines]
-            removed = np.array([len(line) - len(kept) for line, kept in zip(original.streamlines, trimmed)])
-            trimmed_lengths = streamline_lengths(trimmed)
             lines = [resample(line, step) for line in trimmed]
+            side = descriptor["id"].rpartition("-")[2]
+            kept = range(len(lines))
+            if side in opposite:
+                kept = [i for i, line in enumerate(lines)
+                        if length_in(line, opposite[side], inside_affine) < other_limit]
+            other_hemisphere = len(lines) - len(kept)
+            removed = np.array([len(original.streamlines[i]) - len(trimmed[i]) for i in kept])
+            original_lengths = original_lengths[kept]
+            trimmed, lines = [trimmed[i] for i in kept], [lines[i] for i in kept]
+            trimmed_lengths = streamline_lengths(trimmed)
             deviations = [deviation(trimmed[i], lines[i])
                           for i in range(0, len(lines), DEVIATION_SAMPLE)]
             plain = Path(temporary) / source.name
             nib.streamlines.save(nib.streamlines.Tractogram(lines, affine_to_rasmm=np.eye(4)), str(plain),
                                  header=original.header)
             bundle, points, lengths = validate_bundle(plain, reference)
-            if len(bundle.streamlines) != len(original.streamlines):
-                raise ValueError(f"{source.name}: resampling changed the streamline count")
+            if len(bundle.streamlines) != len(lines):
+                raise ValueError(f"{source.name}: saving changed the streamline count")
             with published.open("wb") as compressed, gzip.GzipFile(
                 filename="", fileobj=compressed, mode="wb", compresslevel=6, mtime=0
             ) as stream, plain.open("rb") as raw:
@@ -237,6 +264,7 @@ def main():
                 "resampled_sha256": sha256(plain), "published_sha256": sha256(published),
                 "source_bytes": source.stat().st_size, "published_bytes": published.stat().st_size,
                 "source_points": len(original.streamlines.get_data()),
+                "other_hemisphere_streamlines_removed": other_hemisphere,
                 "end_trimming": {
                     "points_removed": int(removed.sum()), "streamlines_trimmed": int((removed > 0).sum()),
                     "length_removed_mm_max": float((original_lengths - trimmed_lengths).max()),
@@ -255,6 +283,7 @@ def main():
                 **geometry_record(bundle, points, lengths),
             })
             print(f"{published.name}: {len(lines)} streamlines, {(removed > 0).sum()} trimmed, "
+                  f"{other_hemisphere} in the other hemisphere removed, "
                   f"max deviation {np.max(deviations):.4f} mm")
 
     bundles = json.loads((derived / "bundles.json").read_text(encoding="utf-8"))
@@ -262,6 +291,9 @@ def main():
         "dataset": "MGH CDMD sub_013, tracked for Planum",
         "subject": "sub_013",
         "source": catalog["source"], "license": catalog["license"],
+        "attribution": TRACTSEG_NOTICE.format(
+            count=sum(record.get("method") == "TractSeg" for record in records)
+        ),
         "tracking": {
             "procedure": "scripts/cdmd_pilot.py: MSMT-CSD (DIPY), particle filtering tractography, "
                          "RecoBundles against DIPY's HCP842 80-bundle atlas; every file whose method is "
@@ -277,9 +309,11 @@ def main():
             "aseg_sha256": sha256(reconstruction / "mri/aseg.mgz"),
             "outside_aseg_labels": list(OUTSIDE_LABELS),
         },
-        "processing": f"Every streamline kept, the runs of points at its ends outside the brain volume "
+        "processing": f"The runs of points at each streamline's ends outside the brain volume "
                       f"(ribbon.mgz, or aseg tissue other than {list(OUTSIDE_LABELS)}; nearest voxel) dropped, "
-                      f"and resampled to {step} mm arc-length steps by linear interpolation; the T1 is the reconstruction's pinned input as int16 with scl_slope/scl_inter (header, grid and affine unchanged), and FA is the "
+                      f"and the rest resampled to {step} mm arc-length steps by linear interpolation; "
+                      f"streamlines of a left or right bundle that run at least {other_limit} mm in the "
+                      f"other cerebral hemisphere of ribbon.mgz removed; the T1 is the reconstruction's pinned input as int16 with scl_slope/scl_inter (header, grid and affine unchanged), and FA is the "
                       "tensor FA of the subject's own diffusion scan resampled onto it.",
         "spatial_validation": "Map shape and affine agree with every TRK header at absolute tolerance 1e-5.",
         "geometry_validation": "NiBabel RAS+ millimetre samples and float64 polyline lengths provide "

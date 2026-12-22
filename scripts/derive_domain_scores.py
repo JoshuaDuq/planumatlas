@@ -6,9 +6,10 @@ Run once, with the meta-analysis tools the build does not need:
 
 The maps are Neurosynth's uniformity (consistency) test, computed as Neurosynth
 computes it: MKDA chi-square with a 6 mm kernel, studies whose abstract uses the
-term at a TF-IDF of at least 0.001 against every other study. NiMARE fits them on
-FSL's MNI152 grid. Areas read them through registration fusion (RF-ANTs, Wu et al.
-2018), the authors' recommended mapping of published MNI152 results to fsaverage.
+term at a TF-IDF of at least 0.001 against every other study. A domain's `without` term
+leaves out the studies that also use it. NiMARE fits the maps on FSL's MNI152 grid.
+Areas read them through registration fusion (RF-ANTs, Wu et al. 2018), the authors'
+recommended mapping of published MNI152 results to fsaverage.
 Structures read them on SynthSeg's segmentation of that same template, which the
 first run makes with FreeSurfer (--freesurfer) and later runs read from the cache.
 """
@@ -57,10 +58,12 @@ NEUROSYNTH_VERSION = "7"
 LABEL_THRESHOLD = 0.001
 KERNEL_RADIUS_MM = 6
 MAP = "z_desc-uniformity"
-# The same fit's association test, and each overview function's vertex values, are kept beside the
-# cache for measurement (the order of a region's functions, each atlas against the vertex map).
-# Nothing there is published.
+# The same fit's association test asks whether the term's studies report a voxel more often than the
+# others do. It picks each area's function in the overview.
 ASSOCIATION_MAP = "z_desc-association"
+# Every association mean, and each overview function's vertex values, are kept beside the cache for
+# measurement (the order of a region's functions, each atlas against the vertex map). Nothing there
+# is published.
 MEASUREMENTS = CACHE / "region-functions"
 # Each fsaverage vertex's FSL MNI152 coordinate at mid-thickness, averaged over 1,490 GSP subjects'
 # ANTs registrations (CBIG, MIT licence), at a pinned commit.
@@ -203,9 +206,14 @@ def derivation():
     }
 
 
-def fit(term):
-    """The term's study count and its chi-square fit against every other study."""
-    ids = dataset.get_studies_by_label(f"terms_abstract_tfidf__{term}", label_threshold=LABEL_THRESHOLD)
+def studies_using(term):
+    return dataset.get_studies_by_label(f"terms_abstract_tfidf__{term}", label_threshold=LABEL_THRESHOLD)
+
+
+def fit(term, without=None):
+    """The study count and chi-square fit of a term's studies, less those also using `without`, against the rest."""
+    left_out = set(studies_using(without)) if without else set()
+    ids = [study for study in studies_using(term) if study not in left_out]
     others = sorted(set(dataset.ids) - set(ids))
     result = MKDAChi2(kernel__r=KERNEL_RADIUS_MM).fit(dataset.slice(ids), dataset.slice(others))
     print(f"{term}: {len(ids)} studies", flush=True)
@@ -230,10 +238,10 @@ def consistency_on_atlases(term):
 def domain_scores(task):
     """
     A curated term's consistency means per area, structure and parcel of each other atlas; the same
-    means of its association map, for measurement; and, for an overview function, its vertex values.
+    means of its association map; and, for an overview function, its vertex values.
     """
-    term, keep_vertices = task
-    count, result = fit(term)
+    term, without, keep_vertices = task
+    count, result = fit(term, without)
     consistency_map, association_map = result.get_map(MAP), result.get_map(ASSOCIATION_MAP)
     textures, association = vertex_values(consistency_map), vertex_values(association_map)
     return {
@@ -246,6 +254,36 @@ def domain_scores(task):
                         "atlas_scores": atlas_means(association)},
         "vertices": {prefix: texture.astype(np.float32) for prefix, texture in textures.items()}
                     if keep_vertices else None,
+    }
+
+
+def overview_choices(definition, results):
+    """
+    Each area's function in the overview: of the overview functions whose consistency z reaches the
+    threshold there, the one with the highest association z, with that z and, where another reaches
+    it too, the next highest. The build leaves out a choice below `association_z`.
+    """
+    shown = {domain["id"]: results[domain["id"]] for domain in definition["domains"] if domain.get("overview")}
+
+    def choices(table):
+        scores = {key: table(result) for key, result in shown.items()}
+        association = {key: table(result["association"]) for key, result in shown.items()}
+        chosen = {}
+        for name in sorted(next(iter(scores.values()))):
+            reached = [key for key in shown if scores[key][name] >= definition["threshold_z"]]
+            if reached:
+                best, *others = sorted(reached, key=lambda key: -association[key][name])
+                chosen[name] = {"domain": best, "z": association[best][name],
+                                **({"next_z": association[others[0]][name]} if others else {})}
+        return chosen
+
+    return {
+        "map": f"MKDAChi2 {ASSOCIATION_MAP}, {KERNEL_RADIUS_MM} mm kernel, averaged as the scores are",
+        "domains": list(shown),
+        "scores": choices(lambda result: result["scores"]),
+        "structure_scores": choices(lambda result: result["structure_scores"]),
+        "atlas_scores": {atlas: choices(lambda result, atlas=atlas: result["atlas_scores"][atlas])
+                         for atlas in definition["region_atlases"]},
     }
 
 
@@ -263,11 +301,12 @@ def main():
     definition = read_definition()
     dataset = fetch_neurosynth(data_dir=CACHE, version=NEUROSYNTH_VERSION, return_type="dataset",
                                source="abstract", vocab="terms")[0]
-    terms = [domain["term"] for domain in definition["domains"]]
+    terms = [domain[key] for domain in definition["domains"] for key in ("term", "without") if key in domain]
     missing = [term for term in terms if f"terms_abstract_tfidf__{term}" not in dataset.get_labels()]
     if missing:
         raise ValueError(f"Neurosynth has no terms {missing}")
-    tasks = [(domain["term"], domain.get("overview", False)) for domain in definition["domains"]]
+    tasks = [(domain["term"], domain.get("without"), domain.get("overview", False))
+             for domain in definition["domains"]]
     with multiprocessing.get_context("fork").Pool(WORKERS) as pool:
         results = dict(zip((domain["id"] for domain in definition["domains"]), pool.map(domain_scores, tasks)))
 
@@ -286,7 +325,9 @@ def main():
                          f"({', '.join(ATLAS_ANNOTATIONS.values())}), keyed by side and label index")
     write_json(SCORES, {
         "terms": {domain["id"]: domain["term"] for domain in definition["domains"]},
+        "without": {domain["id"]: domain["without"] for domain in definition["domains"] if "without" in domain},
         "derivation": {**record, "studies": {key: result["studies"] for key, result in results.items()}},
+        "overview": overview_choices(definition, results),
         "scores": table("scores"),
         "structure_scores": table("structure_scores"),
         "atlas_scores": atlas_table(),

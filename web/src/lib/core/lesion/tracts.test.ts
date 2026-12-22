@@ -5,6 +5,8 @@ import { lesionBundles } from './tracts.ts';
 const bundles = [
   'af-left',
   'af-right',
+  'slf-left',
+  'slf-right',
   'slf1-left',
   'slf1-right',
   'cc-1',
@@ -13,9 +15,10 @@ const bundles = [
   'mcp',
 ].map((id) => ({ id }));
 
-test('takes the bundles of the sides the sphere reaches, and those whose id names no side but the whole callosum', () => {
+test('takes the bundles of the sides the sphere reaches, the whole SLF beside its parts, and those whose id names no side but the whole callosum', () => {
   assert.deepEqual(lesionBundles(bundles, { centre: [-45, -25, 30], radius: 15 }), [
     'af-left',
+    'slf-left',
     'slf1-left',
     'callosum-1',
     'callosum-7',
@@ -23,6 +26,7 @@ test('takes the bundles of the sides the sphere reaches, and those whose id name
   ]);
   assert.deepEqual(lesionBundles(bundles, { centre: [40, 0, 0], radius: 10 }), [
     'af-right',
+    'slf-right',
     'slf1-right',
     'callosum-1',
     'callosum-7',
@@ -34,6 +38,8 @@ test('a sphere across the midline reaches both sides', () => {
   assert.deepEqual(lesionBundles(bundles, { centre: [-3, 0, 0], radius: 5 }), [
     'af-left',
     'af-right',
+    'slf-left',
+    'slf-right',
     'slf1-left',
     'slf1-right',
     'callosum-1',

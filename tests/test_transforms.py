@@ -19,6 +19,15 @@ def test_every_projected_annotation_is_its_rederivation_byte_for_byte(anatomy):
         assert all(h["byte_identical_to_rederivation"] for h in hemispheres.values())
 
 
+def test_freesurfers_own_parcellations_measure_the_carry_from_fsaverage():
+    agreement = validate_transforms.projection_agreement(read_config("cdmd"))
+    assert {name: [h["parcels"] for h in sides.values()] for name, sides in agreement.items()} == {
+        "aparc": [34, 34], "aparc.a2009s": [74, 74]}
+    # The figures docs/index.md and the cortical atlases page state.
+    assert [h["area_agreeing"] for h in agreement["aparc"].values()] == [0.94, 0.943]
+    assert [h["area_agreeing"] for h in agreement["aparc.a2009s"].values()] == [0.84, 0.829]
+
+
 def test_a_projected_annotation_that_differs_by_one_vertex_is_refused(tmp_path):
     config = read_config()
     link_fixture(config["source_directory"] / "surf", tmp_path / "surf")

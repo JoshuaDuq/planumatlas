@@ -172,7 +172,7 @@
     font-weight: 400;
     color: var(--text-tertiary);
   }
-  /* A family listed within its group (the Harvard nuclei under Brainstem): a caption, not a control. */
+  /* A family listed within its group (the arousal nuclei under Brainstem): a caption, not a control. */
   .anatomy-tree .row:has(.subgroup-label) {
     cursor: default;
   }

@@ -36,7 +36,10 @@ export interface StatisticsSheet {
   /** Paired aseg structures' volumes by side, then midline structures', where there are any. */
   structures: StatisticsTable;
   midline: StatisticsTable | null;
-  /** Whether the aseg structures' volumes are corrected for partial volume or voxel counts. */
+  /**
+   * Whether the aseg structures' volumes are corrected for partial volume or voxel counts, and, of a
+   * T1, how they differ from FreeSurfer's.
+   */
   structuresNote: string;
   /** The same of each family of subregions: CerebNet's lobules, a folder's or this browser's (user-scan/subregions.ts). */
   subregions: {
@@ -271,7 +274,9 @@ export function statisticsSheet({
     structuresNote:
       corrected !== undefined && statistics.input.fastsurfer
         ? copy.fastsurferStructuresNote
-        : copy.structuresNote(corrected !== undefined),
+        : subject
+          ? copy.structuresNote(corrected !== undefined)
+          : `${copy.structuresNote(false)} ${copy.structuresAgreement}`,
     subregions: [...families].map(([title, structures]) => {
       const family = tables(structures);
       return {

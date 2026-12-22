@@ -154,7 +154,7 @@ Select a row, then open **Contributing parcels** to see the parcels or parcel in
 
 The colourings show group resting-state networks, not this brain's measured function. Yeo's networks describe the resting-state functional connectivity of 1,000 subjects (Yeo et al. 2011), and CAB-NP's that of Human Connectome Project participants (Ji et al. 2019). Yeo 7 and Yeo 17 reach CDMD through one sphere registration from `fsaverage`. CAB-NP reaches it through the HCP-MMP projection.
 
-Yeo 7 and Yeo 17 are drawn through Schaefer's parcels, so their borders are that parcellation's and not those of Yeo et al.'s own vertex maps.
+Yeo 7 and Yeo 17 are drawn through Schaefer's parcels, so their borders are that parcellation's and not those of Yeo et al.'s own vertex maps. Against FreeSurfer's `fsaverage` annotations of those maps (`?h.Yeo2011_7Networks_N1000.annot` and `?h.Yeo2011_17Networks_N1000.annot`), 13.2% of the cortical area has another network for Yeo 7 and 19.7% for Yeo 17 (measured 2026-12-21, stored in no published file). The networks that agree least are Frontoparietal control of the seven (Dice 0.77), and Frontoparietal control A and Salience/ventral attention B of the 17 (0.64 each). In 16 of the 400 parcels, less than half of the area lies in the parcel's own network on Yeo et al.'s map of seven.
 
 Yeo's 17 networks are a second clustering of the same data. A region's shares of the 17 do not add up within its shares of the seven, and a network's name says which of the seven it resembles, not which it is part of.
 

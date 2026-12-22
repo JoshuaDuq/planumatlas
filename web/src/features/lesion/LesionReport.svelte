@@ -9,8 +9,9 @@
   import '../inspector/inspector.css';
   import './report.css';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
+  import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { count, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import {
     lesionSides,
     measuredTenth,
@@ -21,7 +22,7 @@
   } from '../../lib/core/lesion/report.ts';
   import type { RegionRow } from '../../lib/core/lesion/report.ts';
   import type { LesionMode, LesionStore } from '../../lib/state/lesion.svelte.ts';
-  import type { Language } from '../../lib/types/index.ts';
+  import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import { aroundValue } from '../../lib/ui/clipboard.svelte.ts';
   import CopyValue from '../../lib/ui/CopyValue.svelte';
@@ -36,6 +37,7 @@
   let {
     lesion,
     anatomy,
+    spaces,
     lang,
     deficitsFirst,
     atlases,
@@ -52,6 +54,7 @@
   }: {
     lesion: LesionStore;
     anatomy?: string;
+    spaces?: CoordinateSpaces;
     lang: Language;
     deficitsFirst: boolean;
     /** The cortical atlases measured, the one on screen first. */
@@ -75,7 +78,8 @@
   const modeLabelId = `lesion-mode-${uid}`;
 
   const copy = $derived(t(lang, 'lesion'));
-  const centred = $derived(aroundValue(copy.centre));
+  const readout = $derived(readoutOf(spaces));
+  const centred = $derived(aroundValue((readout.mni ? templateCopy(lang) : copy).centre));
   const sphere = $derived(lesion.sphere!);
   const measured = $derived(lesion.measured);
   const measurement = $derived(measured?.status === 'ready' ? measured.measurement : null);
@@ -248,10 +252,11 @@
   </p>
   <p class="coordinate-fact">
     {centred[0]}<CopyValue
-      value={formatRas(sphere.centre, lang)}
+      value={formatRas(readout.point([...sphere.centre]), lang)}
       words={t(lang, 'inspector').copyValue}
     />{centred[1]}
   </p>
+  {#if readout.mni}<p class="detail-note">{templateCopy(lang).sphere}</p>{/if}
   <!-- Before any share: what follows measures overlap on this brain and predicts nothing. -->
   <p class="detail-note">{copy.caveat}</p>
   <div class="actions">
@@ -353,7 +358,9 @@
             </ul>
           </Disclosure>
         {/if}
-        <p class="detail-note">{copy.unmeasured}</p>
+        <p class="detail-note">
+          {copy.unmapped(grouped(lesion.unmapped.count), grouped(lesion.unmapped.total))}
+        </p>
       </Disclosure>
     </div>
 

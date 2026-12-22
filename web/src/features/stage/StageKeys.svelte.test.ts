@@ -177,7 +177,7 @@ describe('plates', () => {
 
   test('the direction key names three directions in the colours of the streamlines', async () => {
     mount({ surfaceColor: 'atlas', directionShown: true });
-    await expect.element(toggle('Local streamline direction')).toBeVisible();
+    await expect.element(toggle('Local streamline orientation')).toBeVisible();
     const colors = ['Left–right', 'Anterior–posterior', 'Superior–inferior'].map(
       (label) => getComputedStyle(swatch(label)).backgroundColor,
     );
@@ -271,7 +271,7 @@ describe('folding', () => {
       { width: 390, height: 450 },
     );
     await expect
-      .element(toggle('Local streamline direction'))
+      .element(toggle('Local streamline orientation'))
       .toHaveAttribute('aria-expanded', 'true');
     cleanup();
     // Under CAB-NP folded to its title and the gap (42 + 8 px) it would reach 164 px.
@@ -281,7 +281,7 @@ describe('folding', () => {
     );
     await expect.element(toggle('CAB-NP networks')).toHaveAttribute('aria-expanded', 'false');
     await expect
-      .element(toggle('Local streamline direction'))
+      .element(toggle('Local streamline orientation'))
       .toHaveAttribute('aria-expanded', 'false');
   });
 
@@ -291,7 +291,7 @@ describe('folding', () => {
         { surfaceColor: 'atlas', directionShown: true, media: { phone, coarsePointer: phone } },
         { width: phone ? 390 : 1200, height: 600 },
       );
-      const key = toggle('Local streamline direction');
+      const key = toggle('Local streamline orientation');
       await expect.element(key).toHaveAttribute('aria-expanded', 'true');
       live.touring = true;
       await tick();
@@ -311,7 +311,7 @@ describe('folding', () => {
       { surfaceColor: 'atlas', directionShown: true, media: { phone: true, coarsePointer: true } },
       { width: 390, height: 600 },
     );
-    const key = toggle('Local streamline direction');
+    const key = toggle('Local streamline orientation');
     const size = { width: 390, height: 600 };
     stage.recordSheetRoom();
     await expect.element(key).toHaveAttribute('aria-expanded', 'true');
@@ -347,7 +347,7 @@ describe('folding', () => {
       { surfaceColor: 'atlas', directionShown: true, media: { phone: true, coarsePointer: true } },
       { width: 390, height: 600 },
     );
-    const key = toggle('Local streamline direction');
+    const key = toggle('Local streamline orientation');
     stage.recordSheetRoom();
     await expect.element(key).toHaveAttribute('aria-expanded', 'true');
     stage.setViewport({ x: 422, y: 0, width: 422, height: 338 }, { width: 844, height: 338 });

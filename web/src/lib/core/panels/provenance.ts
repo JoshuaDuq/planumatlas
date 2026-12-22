@@ -90,6 +90,11 @@ function registeredMaps(manifest: Partial<Manifest>, lang: Language): Provenance
       dice(cortex_dice),
     );
   };
+  /** A map's own check under its licence and paper. */
+  const map = (
+    { label, license, citation }: { label: string; license: string; citation: string },
+    check: string,
+  ): ProvenanceItem => ({ text: label, note: `${license} · ${check}`, link: link(citation) });
   const items: ProvenanceItem[] = [];
   const landing = manifest.landing;
   const spaces = manifest.coordinate_spaces;
@@ -119,30 +124,36 @@ function registeredMaps(manifest: Partial<Manifest>, lang: Language): Provenance
   const arterial = manifest.arterial_territories;
   if (arterial) {
     const { ventricle_dice } = arterial.registration as { ventricle_dice: Record<string, number> };
-    items.push({
-      text: arterial.label,
-      note: copy.registeredChecks.ventricles(
-        dice(ventricle_dice['left']!),
-        dice(ventricle_dice['right']!),
+    items.push(
+      map(
+        arterial,
+        copy.registeredChecks.ventricles(
+          dice(ventricle_dice['left']!),
+          dice(ventricle_dice['right']!),
+        ),
       ),
-    });
+    );
   }
   const cerebellar = manifest.cerebellar_functions;
   if (cerebellar)
-    items.push({
-      text: cerebellar.label,
-      note: copy.registeredChecks.lobules(
-        dice((cerebellar.registration as { lobule_dice_mean: number }).lobule_dice_mean),
+    items.push(
+      map(
+        cerebellar,
+        copy.registeredChecks.lobules(
+          dice((cerebellar.registration as { lobule_dice_mean: number }).lobule_dice_mean),
+        ),
       ),
-    });
+    );
   const striatal = manifest.striatal_networks;
   if (striatal)
-    items.push({
-      text: striatal.label,
-      note: copy.registeredChecks.striatum(
-        dice((striatal.registration as { striatum_dice_mean: number }).striatum_dice_mean),
+    items.push(
+      map(
+        striatal,
+        copy.registeredChecks.striatum(
+          dice((striatal.registration as { striatum_dice_mean: number }).striatum_dice_mean),
+        ),
       ),
-    });
+    );
   // The reader's FreeSurfer folder registered itself; what Planum checked of it is the hemispheres.
   const scan = manifest.anatomy?.id === SCAN_ANATOMY;
   for (const space of spaces?.spaces ?? [])

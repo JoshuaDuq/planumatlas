@@ -1,23 +1,34 @@
 /**
- * The Overlay tool's region table of a map. Loaded with the tool (BUILD-15); the rest of the tool's
- * wording is `overlay`.
+ * The Overlay tool's region table of a map, and the space its header names. Loaded with the tool
+ * (BUILD-15); the rest of the tool's wording is `overlay`.
  */
 export const en = {
   download: 'Download region table',
   hint: (series: boolean): string =>
     series
-      ? 'A CSV of each region’s mean in every volume, before the threshold, for the atlas and structures shown.'
-      : 'A CSV of each region’s mean, SD and median, before the threshold, for the atlas and structures shown.',
+      ? 'A CSV for the atlas and structures shown: the mean of each region’s non-zero points in every volume, before the threshold. Coverage is the share of the region’s points that are non-zero, in the volume with the fewest.'
+      : 'A CSV for the atlas and structures shown: the mean, SD and median of each region’s non-zero points, before the threshold. Coverage is the share of the region’s points that are non-zero.',
+  small: (volume: string): string =>
+    `Structures under ${volume} have no value: a registered map is not placed closely enough for them.`,
   loading: 'Reading every region…',
   failed: 'The region table could not be made.',
+  /** A NIFTI_XFORM code for a space that is no MNI template, and the template the map is read in. */
+  header: { 1: 'scanner coordinates', 3: 'Talairach coordinates' } as Record<number, string>,
+  headerSays: (named: string, template: string): string =>
+    `The file’s header gives ${named}. The map is read as ${template}.`,
 };
 
 export const fr: typeof en = {
   download: 'Télécharger le tableau des régions',
   hint: (series: boolean) =>
     series
-      ? 'Un CSV de la moyenne de chaque région à chaque volume, avant le seuil, pour l’atlas et les structures affichés.'
-      : 'Un CSV de la moyenne, de l’écart type et de la médiane de chaque région, avant le seuil, pour l’atlas et les structures affichés.',
+      ? 'Un CSV pour l’atlas et les structures affichés\u202f: la moyenne des points non nuls de chaque région à chaque volume, avant le seuil. La couverture est la part des points de la région qui sont non nuls, dans le volume qui en a le moins.'
+      : 'Un CSV pour l’atlas et les structures affichés\u202f: la moyenne, l’écart type et la médiane des points non nuls de chaque région, avant le seuil. La couverture est la part des points de la région qui sont non nuls.',
+  small: (volume) =>
+    `Les structures de moins de ${volume} n’ont pas de valeur : une carte recalée n’y est pas placée assez précisément.`,
   loading: 'Lecture de chaque région…',
   failed: 'Le tableau des régions n’a pas pu être produit.',
+  header: { 1: 'des coordonnées du scanner', 3: 'des coordonnées de Talairach' },
+  headerSays: (named, template) =>
+    `L’en-tête du fichier indique ${named}. La carte est lue comme ${template}.`,
 };

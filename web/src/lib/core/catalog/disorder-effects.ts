@@ -21,27 +21,36 @@ export interface DisorderEffects {
   disorders: Disorder[];
 }
 
+export interface DisorderStudy {
+  pmid: number;
+  patients: number | null;
+  controls: number | null;
+  tested: number;
+  /** One estimate for the two hemispheres, which both sides' regions carry. */
+  pooled?: boolean;
+  population?: Record<Language, string>;
+  /** What the paper found that the table does not show. */
+  note?: Record<Language, string>;
+}
+
 export interface Disorder {
   id: string;
   name: Record<Language, string>;
-  measures: Record<
-    DisorderMeasure,
-    {
-      pmid: number;
-      patients: number | null;
-      controls: number | null;
-      tested: number;
-      population?: Record<Language, string>;
-    }
-  >;
+  /** A measure is either studied here or withheld, with the reason. */
+  measures: Partial<Record<DisorderMeasure, DisorderStudy>>;
+  withheld?: Partial<Record<DisorderMeasure, Record<Language, string>>>;
   /** Region id to d, significant differences only. */
   effects: Record<string, number>;
+  /** Regions of `effects` that do not pass the paper's own, stricter correction. */
+  beyond_paper?: string[];
 }
 
 export interface DisorderEffect {
   disorder: Disorder;
   d: number;
   measure: DisorderMeasure;
+  study: DisorderStudy;
+  inPaper: boolean;
 }
 
 /** The published file, checked against the regions it names. */
@@ -72,13 +81,16 @@ export function validateDisorderEffects(
   const listed = new Set(data.regions);
   for (const disorder of data.disorders) {
     for (const [id, d] of Object.entries(disorder.effects)) {
-      if (!listed.has(id) || !Number.isFinite(d) || d === 0) {
+      if (!listed.has(id) || !Number.isFinite(d) || d === 0 || !disorder.measures[measureOf(id)]) {
         throw new Error(`Invalid disorder effect of ${disorder.id} on ${id}.`);
       }
     }
   }
   return data;
 }
+
+const measureOf = (reported: string): DisorderMeasure =>
+  reported.startsWith(`${DISORDER_ATLAS}:`) ? 'thickness' : 'volume';
 
 /** A difference's colour: its direction's paler step below the split, the darker from it. */
 export function dColor(data: DisorderEffects, d: number): Rgb {
@@ -101,12 +113,16 @@ export function reportedRegion(
 
 /** Every disorder's significant difference in a reported region, largest first; the published order breaks ties. */
 export function effectsOf(data: DisorderEffects, reported: string): DisorderEffect[] {
-  const measure: DisorderMeasure = reported.startsWith(`${DISORDER_ATLAS}:`)
-    ? 'thickness'
-    : 'volume';
+  const measure = measureOf(reported);
   return data.disorders
     .filter((disorder) => reported in disorder.effects)
-    .map((disorder) => ({ disorder, d: disorder.effects[reported]!, measure }))
+    .map((disorder) => ({
+      disorder,
+      d: disorder.effects[reported]!,
+      measure,
+      study: disorder.measures[measure]!,
+      inPaper: !disorder.beyond_paper?.includes(reported),
+    }))
     .sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
 }
 

@@ -280,7 +280,7 @@ export function searchSections<R extends SearchRow>(
 
 /**
  * A group's own rows, then each family it holds beside them under the family's name, in the order
- * met. A family is set apart only where its group also lists structures of its own, as the Harvard
+ * met. A family is set apart only where its group also lists structures of its own, as the
  * arousal nuclei are under Brainstem; a group that is all families (the cord) stays one list. Each
  * part is grouped by structure on its own, so a nucleus never shares a row with a namesake outside it.
  */

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { count } from '../format.ts';
+import * as landmarkSections from './areas/landmark-sections.ts';
+import * as languageParcels from './areas/language-parcels.ts';
 import * as mpr from './areas/mpr.ts';
+import * as overlayTable from './areas/overlayTable.ts';
 import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS, atlasSwitchLabel, t } from './index.ts';
 
@@ -93,6 +96,33 @@ test('the colophon and slice note name whichever brain was actually built', () =
   );
 });
 
+test('the landmark and language sheets, open on both brains, leave the space to each value', () => {
+  for (const words of [
+    landmarkSections.en,
+    landmarkSections.fr,
+    languageParcels.en,
+    languageParcels.fr,
+  ])
+    assert.doesNotMatch(JSON.stringify(words), /\bRAS\b|FreeSurfer/);
+});
+
+test('the region table’s hint defines the coverage its file holds, in two sentences', () => {
+  for (const series of [false, true]) {
+    const [en, fr] = [overlayTable.en.hint(series), overlayTable.fr.hint(series)];
+    assert.match(
+      en,
+      /^[^.]+\. Coverage is the share of the region’s points that are non-zero[^.]*\.$/,
+    );
+    assert.match(
+      fr,
+      /^[^.]+\. La couverture est la part des points de la région qui sont non nuls[^.]*\.$/,
+    );
+    // A series' file gives the coverage of the volume with the fewest (region-csv.ts).
+    assert.equal(/in the volume with the fewest/.test(en), series);
+    assert.equal(/dans le volume qui en a le moins/.test(fr), series);
+  }
+});
+
 /**
  * Legacy guarded against a second `mpr: {` block in one object literal silently replacing
  * the first (translations.js declared every area twice, once per language). Areas are now
@@ -146,6 +176,7 @@ test('every area file is composed into both languages, once', () => {
           'receptor-comparison',
           'sign-trace',
           'territory-browser',
+          'tract-profile',
         ].includes(area),
     )
     .sort();

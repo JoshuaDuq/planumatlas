@@ -46,7 +46,9 @@ const library: ReferenceLibrary = {
     title: 'Planum',
     authors: ['Duquette J'],
     year: null,
+    doi: '10.5281/zenodo.24428325',
     url: 'https://planumatlas.com',
+    version: '0.1.3, commit 0a1b2c3d',
   },
   hcpAcknowledgement: 'Data were provided [in part] by the Human Connectome Project.',
 };
@@ -54,6 +56,8 @@ const atlas: ViewCitations = {
   cited: [{ behind: 'atlas', citation: 'https://doi.org/10.1016/j.neuroimage.2010.06.010' }],
   hcp: false,
 };
+const PLANUM_LINE =
+  'Duquette J. Planum [software]. Version 0.1.3, commit 0a1b2c3d. https://planumatlas.com, accessed 2026-12-22.';
 const DESTRIEUX_LINE =
   'Destrieux C, Fischl B, Dale A, Halgren E (2010) Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature. NeuroImage 53(1):1–15.';
 
@@ -84,6 +88,8 @@ async function open() {
 
 let release: () => void;
 beforeEach(async () => {
+  // The day the reader opens the list, which Planum's own line gives.
+  vi.setSystemTime(new Date(2026, 11, 22));
   await page.viewport(1280, 800);
   const live = document.body.appendChild(document.createElement('div'));
   live.id = 'announcer';
@@ -94,6 +100,7 @@ afterEach(() => {
   release();
   document.getElementById('announcer')!.remove();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 test('the first opening asks for the library once and lists Planum, then each work under what it is behind', async () => {
@@ -102,12 +109,9 @@ test('the first opening asks for the library once and lists Planum, then each wo
   expect(shown.loadReferences).not.toHaveBeenCalled();
   await open();
   await expect.poll(labels).toEqual(['Planum', 'Atlas']);
-  expect(values().map((value) => value.textContent!.trim())).toEqual([
-    'Duquette J. Planum [software].',
-    DESTRIEUX_LINE,
-  ]);
+  expect(values().map((value) => value.textContent!.trim())).toEqual([PLANUM_LINE, DESTRIEUX_LINE]);
   expect([...section().querySelectorAll('a')].map((link) => link.href)).toEqual([
-    'https://planumatlas.com/',
+    'https://doi.org/10.5281/zenodo.24428325',
     'https://doi.org/10.1016/j.neuroimage.2010.06.010',
   ]);
   await userEvent.keyboard('{Escape}');
@@ -138,7 +142,7 @@ test('Copy as text puts the list on the clipboard, a work a line with its link, 
   await open();
   await userEvent.click(page.getByRole('button', { name: 'Copy as text' }));
   expect(write).toHaveBeenCalledWith(
-    `Duquette J. Planum [software]. https://planumatlas.com\n${DESTRIEUX_LINE} https://doi.org/10.1016/j.neuroimage.2010.06.010\n`,
+    `${PLANUM_LINE} https://doi.org/10.5281/zenodo.24428325\n${DESTRIEUX_LINE} https://doi.org/10.1016/j.neuroimage.2010.06.010\n`,
   );
   await expect.poll(said).toBe('References copied');
   expect(announced()).toBe('');

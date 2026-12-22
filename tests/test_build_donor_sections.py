@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -7,12 +8,14 @@ import yaml
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from brain_model.sources import ROOT
 from build_donor_sections import (
     DEFINITION,
     cross_tabulation,
     display_frame,
     group_dice,
     label_stats,
+    neighbour_agreement,
     path_fill,
     planum_labels,
     plate,
@@ -20,13 +23,16 @@ from build_donor_sections import (
     qualifying,
     read_definition,
     relabel,
+    render_label,
+    section_agreement,
     tissue_mask,
 )
 
 PLATE = {"pixels": 120, "webp_quality": 80, "field_factor": 1.9, "min_field_mm": 0.5,
          "label_margin": 0.1}
 SELECTION = {"min_area_mm2": 1.0, "min_on_tissue": 0.98, "bare_border_floor": 0.02,
-             "min_section_on_tissue": 0.9}
+             "min_section_on_tissue": 0.9, "min_piece_share": 0.1, "min_neighbour_agreement": 0.5,
+             "neighbour_margin_mm": 0.3}
 BLUE, LABEL_BLUE = (120, 150, 230), (40, 60, 200)
 
 
@@ -112,6 +118,73 @@ def test_only_whole_labels_on_intact_tissue_qualify():
 def test_a_label_that_lines_a_ventricle_may_meet_bare_slide_as_often_as_usual():
     rows = [row(s, bare=30) for s in range(1, 6)] + [row(6, bare=45)]
     assert [r["section"] for r in qualifying(rows, SELECTION)] == [1, 2, 3, 4, 5]
+
+
+def sections():
+    """Two nuclei side by side on three sections, 5 and 6; section 1 carries 5 over both."""
+    usual = np.zeros((40, 80), np.int32)
+    usual[10:30, 10:40] = 5
+    usual[10:30, 45:75] = 6
+    wrong = np.where(usual == 6, 5, usual)
+    return usual, wrong
+
+
+def test_a_piece_that_both_neighbours_name_otherwise_fails_the_section():
+    usual, wrong = sections()
+    assert neighbour_agreement(usual, [usual, usual], (5,), SELECTION) == 1
+    # Half of label 5 is right; the other piece lies under 6 on both neighbours.
+    assert neighbour_agreement(wrong, [usual, usual], (5,), SELECTION) == 0
+    # A merge whose parts are 5 and 6 is the same region on every section.
+    assert neighbour_agreement(wrong, [usual, usual], (5, 6), SELECTION) == 1
+
+
+def test_one_agreeing_neighbour_is_enough_and_none_is_not():
+    usual, _ = sections()
+    assert neighbour_agreement(usual, [np.zeros_like(usual), usual], (5,), SELECTION) == 1
+    assert neighbour_agreement(usual, [np.zeros_like(usual)], (5,), SELECTION) == 0
+    assert neighbour_agreement(usual, [], (5,), SELECTION) == 0
+
+
+def test_a_small_piece_and_the_margin_do_not_decide_the_section():
+    usual, _ = sections()
+    speck = usual.copy()
+    speck[35:38, 5:8] = 5  # 9 of 609 pixels
+    assert neighbour_agreement(speck, [usual], (5,), SELECTION) == 1
+    # A neighbour cut short by 3 pixels still covers the label within the 0.3 mm margin.
+    shorter = usual[:27]
+    assert neighbour_agreement(usual, [shorter], (5,), SELECTION) == 1
+    assert neighbour_agreement(usual, [shorter], (5,), SELECTION | {"neighbour_margin_mm": 0}) == 0.85
+
+
+def test_a_section_is_read_with_the_sections_beside_it(tmp_path):
+    usual, wrong = sections()
+    maps = tmp_path / "histology/03/slices_labels_npz"
+    maps.mkdir(parents=True)
+    for section, labels in enumerate((usual, wrong, usual, usual)):
+        np.savez(maps / f"slice_{section:02d}.npz", data=labels)
+    scores = [section_agreement(tmp_path, {"block": 3, "section": s}, (5,), SELECTION) for s in range(4)]
+    assert scores == [1, 0, 1, 1]
+
+
+def test_a_section_its_neighbours_contradict_is_never_drawn(tmp_path):
+    maps = tmp_path / "histology/03/slices_labels_npz"
+    maps.mkdir(parents=True)
+    alone = np.full((40, 40), 5)
+    for section, data in enumerate((np.zeros_like(alone), alone, np.zeros_like(alone))):
+        np.savez(maps / f"slice_{section:02d}.npz", data=data)
+    # No donor is given, so a section that passed would fail on its files.
+    row = {"case": "P1", "block": 3, "section": 1}
+    record, found = render_label(5, (5,), [row], {}, {"P1": tmp_path}, SELECTION, {})
+    assert record is None and found["plate"] is None
+    assert found["skipped"] == ["P1 block 3 section 1: neighbour agreement 0.00"]
+
+
+def test_every_published_plate_agrees_with_a_neighbouring_section():
+    facts = json.loads((ROOT / "data/donor-sections.json").read_text(encoding="utf-8"))
+    selection = read_definition()["selection"]
+    assert facts["selection"] == selection
+    plates = [label["plate"] for label in facts["labels"].values() if label["plate"]]
+    assert plates and min(p["neighbour_agreement"] for p in plates) >= selection["min_neighbour_agreement"]
 
 
 def test_a_label_and_a_merge_take_their_dice_from_one_cross_tabulation():

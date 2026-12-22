@@ -899,6 +899,34 @@ describe('a landmark’s streamlines', () => {
       expect(world.explorer.step!.tract).toBeUndefined();
     },
   );
+
+  test.each([
+    [
+      'en',
+      'cdmd',
+      'Streamlines: none drawn. Inferior longitudinal fasciculus · left does not join these landmarks on MGH CDMD sub_013 or on the MNI template.',
+    ],
+    [
+      'fr',
+      'mni152',
+      'Trajectoires\u202f: aucune n’est tracée. Faisceau longitudinal inférieur · gauche ne relie ces repères ni sur MGH CDMD sub_013 ni sur le gabarit MNI.',
+    ],
+  ] as const)(
+    'whose bundle misses the landmarks on every brain are not drawn, and the line says so (%s, %s)',
+    async (lang, anatomy, line) => {
+      if (anatomy === 'mni152') await loadTemplateCopy('mni152');
+      if (anatomy === 'mni152') mount(lang, true, ['pam50'], ['ilf-left']);
+      else mount(lang);
+      await open('posterior-ilf-reading');
+      await userEvent.click(summary(t(lang, 'circuits').mapping));
+      await expectMapping(lang);
+      await world.explorer.openStep(1);
+      await expect.poll(() => world.lesson.state.step).toBe(1);
+      await expectMapping(lang, line);
+      expect(world.explorer.step!.tract).toBeUndefined();
+      expect(world.explorer.step!.tractElsewhere).toBeUndefined();
+    },
+  );
 });
 
 describe('related circuits', () => {

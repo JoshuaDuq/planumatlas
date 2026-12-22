@@ -6,9 +6,10 @@
   import { tick, untrack } from 'svelte';
   import type { CoordinatePlacement } from '../../lib/controller/coordinates.ts';
   import { parseCoordinate } from '../../lib/core/coordinates/parse.ts';
+  import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { UNSTATED } from '../../lib/core/coordinates/spaces.ts';
   import { formatRas } from '../../lib/core/format.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
   import Select from '../../lib/ui/Select.svelte';
@@ -41,6 +42,7 @@
 
   const options = $derived(spaceOptions(placement.metadata, lang));
   const placed = $derived(lesion.kind === 'coordinate' ? lesion.sphere : null);
+  const readout = $derived(readoutOf(placement.metadata));
 
   // A coordinate a link placed opens in the field as it was entered.
   let text = $state(untrack(() => lesion.coordinate?.entered.join(', ') ?? ''));
@@ -137,7 +139,11 @@
     {/if}
   </div>
   {#if placed}
-    <p class="centre">{formatRas(placed.centre, lang)}</p>
+    <p class="centre">
+      {(readout.mni ? templateCopy(lang) : copy).landed(
+        formatRas(readout.point([...placed.centre]), lang),
+      )}
+    </p>
     {#if !reportShown()}
       <div class="actions">
         <button type="button" class="stage-command" onclick={onReport}>

@@ -46,6 +46,7 @@ const data = (): DisorderEffects => ({
       name: { en: 'A', fr: 'A' },
       measures: { thickness: measure, volume: measure },
       effects: { 'desikan:left:7': -0.1, 'aseg:left:17': -1.7 },
+      beyond_paper: ['desikan:left:7'],
     },
     {
       id: 'b',
@@ -74,6 +75,10 @@ test('INSP-52 · a region’s disorder differences run largest first, a teaching
       ['a', -1.7, 'volume'],
       ['b', 0.2, 'volume'],
     ],
+  );
+  assert.deepEqual(
+    effectsOf(effects, 'desikan:left:7').map(({ inPaper }) => inPaper),
+    [true, false],
   );
   // Reported with nothing significant: no rows, still reported.
   assert.deepEqual(of('desikan:left:8'), []);
@@ -112,6 +117,12 @@ test('a file naming a region the tables cannot report, or a zero difference, is 
   assert.throws(
     () => validateDisorderEffects(unlisted, regions),
     /Invalid disorder effect of b on desikan:left:8/,
+  );
+  const withheld = data();
+  delete withheld.disorders[0]!.measures.volume;
+  assert.throws(
+    () => validateDisorderEffects(withheld, regions),
+    /Invalid disorder effect of a on aseg:left:17/,
   );
   const zero = data();
   zero.disorders[1]!.effects['aseg:left:17'] = 0;

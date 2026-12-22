@@ -25,6 +25,10 @@ export const en = {
     'The data come from the named Toolbox files. The papers describe the original analyses. Participant counts are medians across rows where available and may differ from study totals.',
   correction: 'Correction notice',
   corrected: 'The Toolbox does not specify whether it incorporated these corrections.',
+  moved:
+    'The Toolbox file prints the p values of the left pallidum, putamen, thalamus and lateral ventricle one row too low. Planum reads each from its own row, in agreement with the paper and with the file’s confidence intervals.',
+  swapped:
+    'The Toolbox file exchanges the patient and control counts of this table. The paper enrolled more controls than patients. Planum puts the two counts back.',
   published: 'FDR from the source table',
   calculated: 'Benjamini–Hochberg applied to the reported p values',
   contrast: 'Comparing significance across groups',
@@ -72,6 +76,10 @@ export const fr: typeof en = {
     'Les valeurs proviennent des fichiers indiqués de la boîte à outils. Les articles décrivent les analyses originales. Les effectifs disponibles sont les médianes des lignes du tableau et peuvent différer du total de l’étude.',
   correction: 'Rectificatif',
   corrected: 'La boîte à outils ne précise pas si ces corrections ont été intégrées.',
+  moved:
+    'Le fichier de la boîte à outils décale d’une ligne vers le bas les valeurs p du pallidum, du putamen, du thalamus et du ventricule latéral gauches. Planum rend à chacun la sienne, en accord avec l’article et avec les intervalles de confiance du fichier.',
+  swapped:
+    'Le fichier de la boîte à outils intervertit les effectifs de patients et de témoins de ce tableau. L’étude compte plus de témoins que de patients. Planum rétablit les deux effectifs.',
   published: 'FDR du tableau source',
   calculated: 'Benjamini–Hochberg appliqué aux valeurs p publiées',
   contrast: 'Comparaison des seuils de significativité entre groupes',

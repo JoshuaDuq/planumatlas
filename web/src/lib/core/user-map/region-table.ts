@@ -11,7 +11,7 @@ export interface RegionTable {
   volumes: number;
   /** Each region's whole millimetres. */
   points: Uint32Array;
-  /** Its points with a value, per volume. */
+  /** Its points with a value, per volume: a zero has none. */
   counts: Uint32Array;
   /** Their mean, NaN where none has one. */
   means: Float64Array;

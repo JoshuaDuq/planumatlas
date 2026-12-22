@@ -4,18 +4,36 @@ import notice from '../../../../../public/models/licenses/ENIGMA-Toolbox-BSD-3-C
 import type { Language, Manifest, Region } from '../../types/index.ts';
 import { encodeCsv } from '../csv.ts';
 import { labelOf } from './labels.ts';
-import type { Disorder, DisorderEffects, DisorderMeasure } from './disorder-effects.ts';
+import type {
+  Disorder,
+  DisorderEffects,
+  DisorderMeasure,
+  DisorderStudy,
+} from './disorder-effects.ts';
 
 export const SIDES = ['left', 'right'] as const;
 type Side = (typeof SIDES)[number];
 type Pair = { key: string; name: string } & Record<Side, Region>;
-export type Estimate = { d: number; significant: boolean };
-type RawMeasure = (typeof archived.disorders)[number]['measures'][DisorderMeasure];
+/** `inPaper`: whether it passes the paper's own correction, null where that is not the stricter one. */
+export type Estimate = { d: number; significant: boolean; inPaper: boolean | null };
+interface RawMeasure {
+  file: string;
+  route: string;
+  p_moved: string[];
+  groups_swapped: boolean;
+  pooled: boolean;
+  patients: number | null;
+  controls: number | null;
+  rows: { region: string[]; d: number; significant: boolean; significant_in_paper?: boolean }[];
+}
 type Specification = {
   source: { commit: string; pmid: number };
   false_discovery_rate: number;
   structures: Record<string, Record<Side, number>>;
-  disorders: ({ id: string } & Record<DisorderMeasure, { file: [string, string]; pmid: number }>)[];
+  disorders: ({ id: string } & Record<
+    DisorderMeasure,
+    { file: [string, string]; pmid: number } | { withheld: Record<Language, string> }
+  >)[];
 };
 const spec = definition as Specification;
 const BH_ROUTE = 'Benjamini–Hochberg over the published p';
@@ -34,14 +52,16 @@ const corrections: Record<number, string[]> = {
 export interface Study {
   disorder: Disorder;
   measure: DisorderMeasure;
-  meta: Disorder['measures'][DisorderMeasure];
+  meta: DisorderStudy;
   file: string;
   sha256: string;
   bh: boolean;
   corrections: string[];
+  /** Rows whose p the source table prints on another row (config/disorder-effects.yaml, p_from_row). */
+  moved: string[];
+  /** The table's patient and control counts are exchanged in the source file. */
+  swapped: boolean;
   values: Map<string, Estimate>;
-  /** Every reported pair carries one value on both sides: the study pooled the hemispheres. */
-  pooled: boolean;
 }
 
 export interface BilateralRow {
@@ -89,18 +109,22 @@ function pairsFor(
 function verifyStudy(
   disorder: Disorder,
   measure: DisorderMeasure,
-  raw: RawMeasure,
+  raw: RawMeasure | undefined,
   pairs: Pair[],
 ): Study | null {
   const pin = spec.disorders.find((d) => d.id === disorder.id)?.[measure];
   const meta = disorder.measures[measure];
   if (
     !pin ||
+    'withheld' in pin ||
+    !meta ||
+    !raw ||
     pin.pmid !== meta.pmid ||
     pin.file[0] !== raw.file ||
     raw.rows.length !== meta.tested ||
     raw.patients !== meta.patients ||
     raw.controls !== meta.controls ||
+    raw.pooled !== !!meta.pooled ||
     (raw.route !== BH_ROUTE && raw.route !== 'published FDR')
   )
     return null;
@@ -117,7 +141,10 @@ function verifyStudy(
     if (!id || values.has(id)) return null;
     if (row.significant ? disorder.effects[id] !== row.d : disorder.effects[id] !== undefined)
       return null;
-    values.set(id, { d: row.d, significant: row.significant });
+    const inPaper = row.significant_in_paper ?? null;
+    if (!!disorder.beyond_paper?.includes(id) !== (row.significant && inPaper === false))
+      return null;
+    values.set(id, { d: row.d, significant: row.significant, inPaper });
   }
   for (const pair of pairs) {
     const left = values.has(pair.left.id),
@@ -137,8 +164,9 @@ function verifyStudy(
     sha256: pin.file[1],
     bh: raw.route === BH_ROUTE,
     corrections: corrections[meta.pmid] ?? [],
+    moved: raw.p_moved,
+    swapped: raw.groups_swapped,
     values,
-    pooled: pairs.every((pair) => values.get(pair.left.id)?.d === values.get(pair.right.id)?.d),
   };
 }
 
@@ -165,13 +193,18 @@ export function studyGrid(
     for (const disorder of data.disorders) {
       const candidates = records.disorders.filter((d) => d.id === disorder.id);
       if (candidates.length !== 1) continue;
-      const study = verifyStudy(disorder, measure, candidates[0]!.measures[measure], pairs);
+      const raw = (candidates[0]!.measures as Partial<Record<DisorderMeasure, RawMeasure>>)[
+        measure
+      ];
+      const study = verifyStudy(disorder, measure, raw, pairs);
       if (study) studies.push(study);
     }
   // One symmetric scale for all studies of this measure, even after a pivot.
   const max = Math.max(...studies.flatMap((s) => [...s.values.values()].map((v) => Math.abs(v.d))));
   const limit = Math.max(0.5, Math.ceil(max * 2) / 2);
-  return { pairs, studies, limit, omitted: data.disorders.length - studies.length };
+  const withheld = data.disorders.flatMap((d) => d.withheld?.[measure]?.[lang] ?? []);
+  const omitted = data.disorders.length - withheld.length - studies.length;
+  return { pairs, studies, limit, withheld, omitted };
 }
 export type StudyGrid = ReturnType<typeof studyGrid>;
 
@@ -209,8 +242,13 @@ export function studyCsv(data: DisorderEffects, rows: BilateralRow[]) {
             : 'not_reported',
           fdr_threshold: data.false_discovery_rate,
           fdr_method: study.bh ? BH_ROUTE : 'published FDR',
+          passes_stricter_correction_of_the_paper: value?.inPaper ?? '',
+          one_value_for_both_hemispheres: !!meta.pooled,
+          study_note: meta.note?.en ?? '',
+          p_moved_from_another_row: study.moved.join(' '),
           median_patients: meta.patients ?? '',
           median_controls: meta.controls ?? '',
+          group_counts_exchanged_in_the_file: study.swapped,
           tested_regions: meta.tested,
           paper: paper(meta.pmid),
           correction_notices_application_unknown: study.corrections

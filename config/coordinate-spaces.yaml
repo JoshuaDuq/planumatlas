@@ -9,15 +9,16 @@
 label: Published coordinates
 # Cortical coordinates are reported as the regions within this radius, never as
 # one parcel: a single Schaefer parcel agreed between an MNI lookup and this
-# brain's projection at about 60% of template cortex, and a miss lay a median
-# 2.2 mm (90%: 5.9 mm) from the parcel it named (measured on CDMD, 2026-10-31).
+# brain's projection at 47% of template cortex. 27% of points landed outside this
+# brain's ribbon; where one landed in a parcel, 65% agreed. A miss lay a median
+# 1.6 mm (90%: 5.4 mm) from the parcel it named (measured on CDMD, 2026-12-21).
 radius_mm: 5
 # 2 mm reproduced SPM12's full field with a p95 error of 0.1008 mm, past the limit below.
 grid_spacing_mm: 1.5
 # A grid node beyond the template's brain dilated by this carries no displacement,
 # and a coordinate needing such a node is refused rather than extrapolated.
 mask_margin_mm: 4
-# Set before any template was registered.
+# Set after a pilot on CDMD registered MNI152NLin2009cAsym and MNI152NLin6Asym.
 acceptance:
   hemisphere_agreement_min: 0.98
   subcortical_dice_min: 0.70
@@ -44,8 +45,8 @@ spaces:
         mask: [tpl-MNI152NLin2009cAsym_res-01_desc-brain_mask.nii.gz, e40bb1816736504d4c25abc243c1c8503df1d308f64c048318aa4b829e09a7ae]
   # SPM12's unified segmentation normalises to its tissue probability maps, not to a T1;
   # the script registers a T1-like image made from their grey, white and fluid classes.
-  # Read as MNI152NLin2009cAsym, its coordinates landed a median 2.35 mm away on
-  # CDMD, past the limit for an unstated template, so it is published as its own space.
+  # Read as MNI152NLin2009cAsym, its coordinates land a median 2.3 mm away on CDMD,
+  # past the limit for an unstated template, so it is published as its own space.
   - id: spm12
     label: SPM12 (TPM)
     description: SPM12's tissue probability maps (IXI549), the space of SPM12's unified segmentation
@@ -71,7 +72,7 @@ alternatives:
         mask: [tpl-MNI152NLin6Asym_res-01_desc-brain_mask.nii.gz, 6d540075dac093fa5070a929dc5ea52795d54cc9ab57fe1272086dc70314b428]
   - id: mni152lin
     label: MNI152Lin
-    description: ICBM 152 linear average (avg152T1), the template of SPM96 to SPM8's normalisation
+    description: ICBM 152 linear average (avg152T1), the template of SPM99 to SPM8's normalisation
     source:
       base: https://templateflow.s3.amazonaws.com/tpl-MNI152Lin
       files:

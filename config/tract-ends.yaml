@@ -2,7 +2,8 @@
 # brain_model/layers/tract_ends.py reads every bundle of the catalog and counts, per
 # Destrieux region of the subject's own aparc.a2009s+aseg, the share of the bundle's streamline ends
 # within `radius_mm` of it; an end near two regions counts for both. Regions below `minimum_share`
-# are not listed. The streamlines and the volume share the scanner frame (checked 2026-11-10: every
+# are not listed. `shared` counts the streamlines a bundle holds point for point in common with another,
+# from `minimum_share` of its own. The streamlines and the volume share the scanner frame (checked 2026-11-10: every
 # end of the left arcuate falls inside the brain there, 7.5% outside under the surface frame).
 catalog: data/diffusion-cdmd.yaml
 volume: data/cdmd/mri/aparc.a2009s+aseg.mgz
@@ -13,4 +14,5 @@ minimum_share: 0.05
 method: >-
   Share of the bundle's streamline ends (first and last points) within 3 mm of each Destrieux region
   of this subject's FreeSurfer aparc.a2009s+aseg cortical ribbon, regions under 5% left out. Ends are
-  this tracking run's: a streamline count is not a measure of connection strength.
+  this tracking run's: a streamline count is not a measure of connection strength. Shared: the
+  bundle's streamlines that another bundle also holds, point for point, from 5% of the bundle.

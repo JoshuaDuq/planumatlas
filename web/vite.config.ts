@@ -78,7 +78,7 @@ export default defineConfig({
     svelte(),
     yamlRecords(),
     publishedAssets(),
-    referenceLibrary(),
+    referenceLibrary(commit()),
     regionOverlaps(),
     contentSecurityPolicy(),
     brainchopGlue(),
