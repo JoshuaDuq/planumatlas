@@ -17,8 +17,8 @@ import { patchCombinations, publishedCortex } from './test-support.ts';
 // where the cortex compiles only its active maps, so a program two combinations share, or that fails
 // to link, shows in the renderer's program list. Only the cortex differs between the two.
 const COMPILE_TIMEOUT_MS = 120_000;
-const DISTINCT = 24;
-const CORTICAL = 13;
+const DISTINCT = 26;
+const CORTICAL = 15;
 
 test(
   'SHADER-35 every combination of patches the app uses links under real WebGL, on desktop and on a phone, and gets its own program',

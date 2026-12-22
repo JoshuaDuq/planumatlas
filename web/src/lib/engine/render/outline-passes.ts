@@ -96,6 +96,8 @@ export function createOutlinePasses(scene: Scene, camera: PerspectiveCamera): Ou
     const depth = pass.renderTargetDepthBuffer.texture;
     depth.type = UnsignedByteType;
     depth.minFilter = depth.magFilter = NearestFilter;
+    // The mask is drawn at half resolution on dense screens; without samples its edge steps.
+    pass.renderTargetMaskBuffer.samples = 4;
     clipMask(pass.prepareMaskMaterial);
   }
   for (const pass of [halo, core]) {

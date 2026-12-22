@@ -24,7 +24,7 @@ import { arterial_territories, networks } from '../../../../test/fixtures/cdmd-m
 import { SULC_RAMP, sulcExtent } from '../../core/catalog/sulcal-depth.ts';
 import type { Region, Rgb } from '../../types/index.ts';
 import { attachNetworks17 } from '../model/networks-17.ts';
-import { addBorderFeather, createFeatherPalette } from './border-feather.ts';
+import { addBorderFeather, createFeatherPalette } from './border-material.ts';
 import { createAnatomicalMaterial } from './materials.ts';
 import type { AnatomicalUserData, SurfacePalettes } from './materials.ts';
 import { networkPalette, paletteTexture } from './network-colors.ts';
@@ -410,7 +410,7 @@ test(
             '_feather',
           );
           const { mesh } = tissue(geometry, none);
-          addBorderFeather(mesh.material, feather);
+          addBorderFeather(mesh.material, feather, false);
           return mesh;
         },
       },

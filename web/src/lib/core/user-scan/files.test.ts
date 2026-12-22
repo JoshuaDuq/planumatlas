@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Box3, Mesh, Vector3 } from 'three';
 import { BrainAtlas } from '../../engine/model/brain-atlas.ts';
+import { cutAtEdges } from '../../engine/model/layers.ts';
 import { readManifest } from '../../engine/model/test-support.ts';
 import { BrainSections } from '../../engine/slices/sections.ts';
 import { loadVolume, type VolumeFile } from '../../engine/slices/volume.ts';
@@ -364,6 +365,8 @@ describe('the scan anatomy', () => {
     const own = json<{ coordinate_spaces?: unknown; atlases: ManifestAtlas[] }>('manifest.json');
     expect(own.coordinate_spaces).toBeUndefined();
     expect(own.atlases.map(({ native_vertices }) => native_vertices)).toEqual([undefined]);
+    // Its parcels are whole triangles, so their borders blend and are not smoothed.
+    expect(cutAtEdges(own, 'desikan')).toBe(false);
     expect(files.has('cortex-desikan.vertices')).toBe(false);
     // A cortex meshed from the labels has no thickness.
     expect(
@@ -954,6 +957,7 @@ describe('a scan with fitted surfaces', () => {
     for (const { id, native_vertices: record } of atlases) {
       const listed = new Uint32Array(fitted.get(record!.file)!);
       expect(record!.file, id).toBe(`cortex-${id}.vertices`);
+      expect(cutAtEdges({ atlases }, id)).toBe(false);
       expect(listed.length, id).toBe(record!.vertex_count);
       let at = 0;
       for (const { name, positions } of readGlb(fitted.get(`cortex-${id}.glb`)!)) {

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { afterEach, describe, it, vi } from 'vitest';
-import { Raycaster, Vector3 } from 'three';
+import { Box3, BufferAttribute, Mesh, Raycaster, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
+import { FEATHER_ITEM_SIZE } from '../render/border-material.ts';
 import { BrainAtlas } from './brain-atlas.ts';
+import { GeometryJobs } from './geometry-jobs.ts';
 import type { GeometryJob, GeometryReply } from './geometry-worker.ts';
 import { modelDirectory, publishedLoader, readManifest } from './test-support.ts';
 
@@ -105,6 +107,42 @@ describe('the geometry worker', { timeout: 120_000 }, () => {
     assert.deepStrictEqual(fingerprint(there), inline);
     there.dispose();
   });
+
+  it.each(['a worker', 'this thread'])(
+    'borders smoothed on %s leave no tree or bounds of where they were',
+    async (where) => {
+      if (where === 'a worker') await installWorkerShim();
+      const { scene } = await publishedLoader(modelDirectory('cdmd')).loadAsync(
+        'cortex-desikan.glb',
+      );
+      const meshes: Mesh[] = [];
+      scene.traverse((object) => {
+        if (object instanceof Mesh) meshes.push(object);
+      });
+      for (const { geometry } of meshes) {
+        const none = new Float32Array(geometry.getAttribute('position').count * FEATHER_ITEM_SIZE);
+        geometry.setAttribute('_feather', new BufferAttribute(none, FEATHER_ITEM_SIZE));
+      }
+      const { geometry } = meshes[0]!;
+      const before = geometry.getAttribute('position').array.slice();
+      geometry.boundsTree = new MeshBVH(geometry, { indirect: true });
+      const jobs = new GeometryJobs();
+      await jobs.feather(meshes);
+      assert.notDeepEqual(geometry.getAttribute('position').array, before);
+      assert.ok(!geometry.boundsTree, 'the tree went with the borders it was built on');
+      // The loader bounds each parcel by its published vertices, which a ray's box test would trust.
+      for (const { geometry: parcel } of meshes) {
+        if (!parcel.boundingBox) parcel.computeBoundingBox();
+        if (!parcel.boundingSphere) parcel.computeBoundingSphere();
+        const box = new Box3().setFromBufferAttribute(
+          parcel.getAttribute('position') as BufferAttribute,
+        );
+        assert.ok(parcel.boundingBox!.equals(box), 'the box holds the vertices as drawn');
+        assert.ok(parcel.boundingSphere!.center.distanceTo(box.getCenter(new Vector3())) < 1e-9);
+      }
+      jobs.dispose();
+    },
+  );
 
   it('a ray that reaches a parcel before its BVH builds the BVH and finds the same surface', async () => {
     const model = await load('destrieux');

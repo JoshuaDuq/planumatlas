@@ -1,25 +1,15 @@
-import { BufferAttribute, DataTexture, FloatType, RGBAFormat } from 'three';
-import type { BufferGeometry, Material, Mesh, MeshStandardMaterial } from 'three';
-import { patchShader } from './shader-patch.ts';
-
-/**
- * How far along the surface a parcel's colour fades into its neighbour's, in metres.
- *
- * Parcels are cut through triangle midpoints and centres, so a hard border
- * zig-zags at the ~0.8 mm vertex spacing. A fade over about two vertex spacings
- * hides the teeth; parcels narrower than twice this never reach full colour.
- */
-export const FEATHER_RADIUS = 0.0015;
-
-/** Up to two neighbour slots and their weights: three parcels meet at most. */
-export const FEATHER_ITEM_SIZE = 4;
+// The vertex work behind the borders, which the geometry worker runs. The first visit's script does
+// without it (BUILD-15): what draws the borders is in border-material.ts.
+import { BufferAttribute } from 'three';
+import type { BufferGeometry, Mesh } from 'three';
+import { FEATHER_ITEM_SIZE, FEATHER_RADIUS } from './border-material.ts';
 
 /**
  * For every mesh, the global ids of its vertices that sit on another mesh's
  * vertex, with the other meshes there. The partition writes one point for both
  * sides of a border, so equal float bits are the test, not a tolerance.
  */
-function sharedVertices(meshes: readonly Mesh[]) {
+export function sharedVertices(meshes: readonly Mesh[]) {
   const offsets = [0];
   for (const mesh of meshes) {
     offsets.push(offsets.at(-1)! + mesh.geometry.attributes.position!.count);
@@ -210,55 +200,4 @@ export function featherBorders(meshes: readonly Mesh[], radius = FEATHER_RADIUS)
       }
     }
   });
-}
-
-/** One texel per slot: the linear colour each parcel is drawn in, alpha 0 where that colour does not show. */
-export function createFeatherPalette(count: number): DataTexture {
-  return new DataTexture(new Float32Array(count * 4), count, 1, RGBAFormat, FloatType);
-}
-
-/** Copy each mesh's current colour into its slot, and whether it shows (by default, while visible). */
-export function writeFeatherPalette(
-  texture: DataTexture,
-  meshes: readonly Mesh<BufferGeometry, MeshStandardMaterial>[],
-  shows: (mesh: Mesh) => boolean = (mesh) => mesh.visible,
-): void {
-  const data = texture.image.data as Float32Array;
-  meshes.forEach((mesh, slot) => {
-    const { r, g, b } = mesh.material.color;
-    data.set([r, g, b, shows(mesh) ? 1 : 0], slot * 4);
-  });
-  texture.needsUpdate = true;
-}
-
-/**
- * Mix the parcels across each border into this material's colour. Chained like
- * the MRI appearance, so it composes with whatever the material already draws.
- * The vertex stage looks the colours up, because a slot cannot be interpolated.
- * They are read at the centroid, as the network colours are (materials.ts).
- */
-export function addBorderFeather(material: Material, palette: DataTexture): void {
-  const uniform = { value: palette };
-  patchShader(material, 'feather', (shader) => {
-    shader.uniforms.featherPalette = uniform;
-    shader.vertexShader = `attribute vec4 _feather;
-uniform highp sampler2D featherPalette;
-centroid varying vec4 vFeather;
-${shader.vertexShader}`.replace(
-      '#include <begin_vertex>',
-      `#include <begin_vertex>
-vec4 featherA = texelFetch(featherPalette, ivec2(int(_feather.x + 0.5), 0), 0);
-vec4 featherB = texelFetch(featherPalette, ivec2(int(_feather.z + 0.5), 0), 0);
-float weightA = _feather.y * featherA.a;
-float weightB = _feather.w * featherB.a;
-vFeather = vec4(featherA.rgb * weightA + featherB.rgb * weightB, weightA + weightB);`,
-    );
-    shader.fragmentShader = `centroid varying vec4 vFeather;
-${shader.fragmentShader}`.replace(
-      '#include <color_fragment>',
-      `#include <color_fragment>
-      diffuseColor.rgb = diffuseColor.rgb * (1.0 - vFeather.a) + vFeather.rgb;`,
-    );
-  });
-  material.needsUpdate = true;
 }

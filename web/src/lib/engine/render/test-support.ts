@@ -24,7 +24,7 @@ import { Volume } from '../slices/volume.ts';
 import { addCapLabels, createCapLabels } from '../tissues/cap-labels.ts';
 import { createSolidMaterial } from '../tissues/solid-material.ts';
 import { createWhiteMatter } from '../tissues/white-matter.ts';
-import { addBorderFeather } from './border-feather.ts';
+import { addBorderFeather } from './border-material.ts';
 import { createAnatomicalMaterial } from './materials.ts';
 import type { Appearance, SurfacePalettes } from './materials.ts';
 import { networkPalette } from './network-colors.ts';
@@ -86,7 +86,7 @@ export function publishedCortex() {
   const dressed = { ...manifest, cortical_thickness: {}, body_map: {} };
   const materials = new SurfaceMaterials(dressed as never, new Map());
   const shown = materials.dress(mesh as never, { id: 'r', kind: 'cortex' } as Region, true);
-  materials.addFeathers([shown]);
+  materials.addFeathers([shown], true);
   addMriSurfaceAppearance(shown.material, createMriUniforms(scanAnatomy()), 'mid-thickness');
   // And another atlas's borders, as their first showing patches it.
   addAtlasBorders(shown.material);
@@ -117,20 +117,20 @@ export function patchCombinations(): Map<string, Material> {
   // Borders are patched in when first drawn, before or after the scan, always after the feather.
   add('networked surface + feather + borders', () => {
     const material = surface(true);
-    addBorderFeather(material, feather());
+    addBorderFeather(material, feather(), true);
     addAtlasBorders(material);
     return material;
   });
   add('networked surface + feather + MRI + borders', () => {
     const material = surface(true);
-    addBorderFeather(material, feather());
+    addBorderFeather(material, feather(), true);
     addMriSurfaceAppearance(material, createMriUniforms(anatomy), 'mid-thickness');
     addAtlasBorders(material);
     return material;
   });
   add('networked surface + feather + borders + MRI', () => {
     const material = surface(true);
-    addBorderFeather(material, feather());
+    addBorderFeather(material, feather(), true);
     addAtlasBorders(material);
     addMriSurfaceAppearance(material, createMriUniforms(anatomy), 'mid-thickness');
     return material;
@@ -141,7 +141,13 @@ export function patchCombinations(): Map<string, Material> {
     add(label, () => surface(withNetworks));
     add(`${label} + feather`, () => {
       const material = surface(withNetworks);
-      addBorderFeather(material, feather());
+      addBorderFeather(material, feather(), true);
+      return material;
+    });
+    // As a scan's parcels are drawn, whose borders keep to whole triangles.
+    add(`${label} + blended borders`, () => {
+      const material = surface(withNetworks);
+      addBorderFeather(material, feather(), false);
       return material;
     });
     add(`${label} + MRI`, () => {
@@ -153,12 +159,12 @@ export function patchCombinations(): Map<string, Material> {
     add(`${label} + MRI + feather`, () => {
       const material = surface(withNetworks);
       addMriSurfaceAppearance(material, createMriUniforms(anatomy), 'mid-thickness');
-      addBorderFeather(material, feather());
+      addBorderFeather(material, feather(), true);
       return material;
     });
     add(`${label} + feather + MRI`, () => {
       const material = surface(withNetworks);
-      addBorderFeather(material, feather());
+      addBorderFeather(material, feather(), true);
       addMriSurfaceAppearance(material, createMriUniforms(anatomy), 'mid-thickness');
       return material;
     });

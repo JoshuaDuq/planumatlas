@@ -1,12 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial } from 'three';
-import {
-  FEATHER_ITEM_SIZE,
-  createFeatherPalette,
-  featherBorders,
-  writeFeatherPalette,
-} from './border-feather.ts';
+import { featherBorders } from './border-feather.ts';
+import { FEATHER_ITEM_SIZE, createFeatherPalette, writeFeatherPalette } from './border-material.ts';
 import { modelDirectory, publishedLoader } from '../model/test-support.ts';
 
 type ParcelMesh = Mesh<BufferGeometry, MeshStandardMaterial>;

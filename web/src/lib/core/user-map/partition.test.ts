@@ -4,7 +4,9 @@ import { Mesh } from 'three';
 import type { BufferGeometry } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { test } from 'vitest';
+import { cutAtEdges } from '../../engine/model/layers.ts';
 import { modelDirectory } from '../../engine/model/test-support.ts';
+import { smoothBorders } from '../../engine/render/border-smooth.ts';
 import type { Manifest } from '../../types/index.ts';
 import { anatomies, readModel } from '../catalog/test-support.ts';
 import { listedParents, partitionField, partitionParents, partitionPoints } from './partition.ts';
@@ -46,6 +48,20 @@ test('a parcel keeps its native vertices, then its edge midpoints in sorted orde
   assert.deepEqual([...fields.get(2)!], [10, 1, 7, 1, 5, 0.5, 14 / 3, 2 / 3].map(Math.fround));
 });
 
+test('a point slid along its edge or within its triangle takes its parents by where it lies', () => {
+  // The edge points a quarter of the way from vertex 0 to 2 and from 1 to 2, and one between them.
+  const slid = new Map([[2, [...corners[2]!, 0, 0.25, 0, 0.75, 0.25, 0, 0.375, 0.25, 0]]]);
+  const parents = partitionParents(surface, slid);
+  assert.deepEqual(parents.get(2)!.shares, [[1], [0.75, 0.25], [0.75, 0.25], [0.375, 0.375, 0.25]]);
+  assert.deepEqual(
+    [...partitionField(parents, [4, NaN, 12]).get(2)!],
+    [12, 1, 6, 1, 3, 0.25, 4.5, 0.625],
+  );
+  // Beyond the edge's end is no point of it.
+  const beyond = new Map([[2, [...corners[2]!, 0, -0.25, 0, 0.75, 0.25, 0, 0.375, 0.25, 0]]]);
+  assert.throws(() => partitionParents(surface, beyond), /vertex 1 is not where/);
+});
+
 test('a parcel whose vertices are not where its native surface puts them is refused', () => {
   const swapped = new Map([[2, [...corners[2]!, ...mean(1, 2), ...mean(0, 2), ...mean(0, 1, 2)]]]);
   assert.throws(() => partitionParents(surface, swapped), /vertex 1 is not where/);
@@ -71,7 +87,7 @@ const scene = async (file: string) => {
 const envelopes = scene(manifest.solid_envelopes!.file);
 
 test.each(manifest.atlases.map((atlas) => atlas.id))(
-  'the published %s parcels sit where the native pial surface and its ribbon labels put them',
+  'the published %s parcels, their borders smoothed, lie on the native pial surface its ribbon labels cut',
   async (id) => {
     const atlas = manifest.atlases.find((entry) => entry.id === id)!;
     const record = atlas.ribbon_labels as {
@@ -83,8 +99,11 @@ test.each(manifest.atlases.map((atlas) => atlas.id))(
       (await readFile(new URL(record.file, directory))).buffer.slice(0),
     );
     const [native, parcels] = await Promise.all([envelopes, scene(atlas.file)]);
+    assert.ok(cutAtEdges(manifest, id));
+    smoothBorders(parcels);
     let at = 0;
     let checked = 0;
+    let slid = 0;
     for (const hemisphere of ['left', 'right'] as const) {
       const count = record.vertex_counts[hemisphere];
       const own = labels.subarray(at, at + count);
@@ -104,7 +123,16 @@ test.each(manifest.atlases.map((atlas) => atlas.id))(
         byLabel,
       );
       checked += fields.size;
+      for (const { shares } of fields.values()) {
+        for (const share of shares) {
+          if (share.length !== 2) continue;
+          if (Math.abs(share[0]! - 0.5) > 0.01) slid++;
+          // No border reaches a surface vertex, so each keeps the parcel the atlas gives it.
+          assert.ok(Math.max(...share) < 0.901, `${id}: ${share}`);
+        }
+      }
     }
+    assert.ok(slid > 1000, `${id}: ${slid} border points slid`);
     assert.equal(checked, parcels.length, id);
   },
 );
@@ -130,7 +158,7 @@ test('a scan’s parcel takes each vertex from the surface vertex listed for it'
     [7, { position: [...corners[2]!, ...corners[0]!], vertices: Uint32Array.of(2, 0) }],
   ]);
   const parents = listedParents(surface.pial, parcels);
-  assert.deepEqual(parents, new Map([[7, [[2], [0]]]]));
+  assert.deepEqual(parents, new Map([[7, { groups: [[2], [0]], shares: [[1], [1]] }]]));
   assert.deepEqual([...partitionField(parents, [4, NaN, 10]).get(7)!], [10, 1, 4, 1]);
 });
 

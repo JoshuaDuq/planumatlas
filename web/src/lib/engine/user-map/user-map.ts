@@ -284,6 +284,7 @@ export function createUserMap({
     if (!found) {
       found = (async () => {
         const entry = atlas.manifest.atlases.find((entry) => entry.id === id);
+        await layer?.borders;
         if (layer && entry?.native_vertices) return listedLayout(layer, id, entry.native_vertices);
         const record = entry?.ribbon_labels as RibbonLabels | undefined;
         if (!layer || !record) throw new Error(`No native labels for the ${id} cortex.`);

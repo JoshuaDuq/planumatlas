@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry, Mesh } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import type { SerializedBVH } from 'three-mesh-bvh';
 import { featherBorders } from '../render/border-feather.ts';
+import { smoothBorders } from '../render/border-smooth.ts';
 
 /** A mesh's vertices and triangles, copied exactly, with the range and groups a BVH reads. */
 export interface GeometryCopy {
@@ -20,7 +21,7 @@ export interface GeometryJob {
 
 export type GeometryReply =
   | { token: number; bvhs: SerializedBVH[] }
-  | { token: number; feathers: Float32Array[] }
+  | { token: number; feathers: Float32Array[]; positions: Float32Array[] }
   | { token: number; error: string };
 
 /** The slice of a dedicated worker's global scope this module uses (the app's tsconfig is DOM). */
@@ -58,14 +59,15 @@ scope.onmessage = ({ data: { type, token, geometries } }) => {
       return;
     }
     const meshes = built.map((geometry) => new Mesh(geometry));
+    smoothBorders(meshes);
     featherBorders(meshes);
     const feathers = meshes.map(
       (mesh) => mesh.geometry.getAttribute('_feather').array as Float32Array,
     );
-    scope.postMessage(
-      { token, feathers },
-      feathers.map((feather) => feather.buffer),
-    );
+    scope.postMessage({ token, feathers, positions: geometries.map(({ position }) => position) }, [
+      ...feathers.map(({ buffer }) => buffer),
+      ...geometries.map(({ position }) => position.buffer),
+    ]);
   } catch (error) {
     // The job's caller rethrows it; the worker stays up for the next one.
     scope.postMessage({ token, error: error instanceof Error ? error.message : String(error) }, []);

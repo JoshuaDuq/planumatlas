@@ -160,6 +160,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- Region borders are smooth, sharp lines. A border no longer zig-zags along the surface mesh or fades
+  into the neighbouring region's colour, and a hairline separates neighbouring regions drawn in
+  different colours. The outline of a selected region follows the same border, without steps on
+  high-density screens. Regions on an opened scan keep the earlier borders.
 - The brain is lit with more contrast between its crowns and its sulci. Its surface has one soft
   highlight, which no longer shines inside a sulcus. **Tissue** is pinker, with slightly warmer sulci;
   the colours of atlases, networks and maps are unchanged. A scan saved earlier keeps its look.

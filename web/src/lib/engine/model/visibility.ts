@@ -9,7 +9,7 @@ import { visibilityOf } from '../../core/catalog/visibility.ts';
 import { ghostColor, setFoldTone, tissueColor } from '../render/materials.ts';
 import type { AnatomicalUserData } from '../render/materials.ts';
 import { majorityTerritoryColor } from '../render/network-colors.ts';
-import { writeFeatherPalette } from '../render/border-feather.ts';
+import { writeFeatherPalette } from '../render/border-material.ts';
 import { setPainted } from '../render/mri-material.ts';
 import { drawDepthFirst, drawSidesApart, GHOST, TRANSLUCENT } from '../render/draw-order.ts';
 import { drawsSurfaceMap, showSurfaceMapRegions } from '../tissues/map-surface.ts';
