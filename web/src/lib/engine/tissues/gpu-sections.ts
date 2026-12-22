@@ -20,7 +20,7 @@ import type { Frame } from '../slices/coordinates.ts';
 import { SCAN_ANATOMY } from '../../core/assets/local-anatomy.ts';
 import { CORTICAL_MAPS } from '../../core/catalog/cut-labels.ts';
 import { clippingPlane, worldToRas, worldToVoxelMatrix } from '../slices/coordinates.ts';
-import { fetchAsset } from '../../core/assets/asset-cache.ts';
+import { fetchAsset, withoutGivingWay } from '../../core/assets/asset-cache.ts';
 import type { ProgressCallback } from '../model/progress.ts';
 import { loadVolume } from '../slices/volume.ts';
 import type { Volume, VolumeFile } from '../slices/volume.ts';
@@ -29,6 +29,8 @@ import { labelTexture } from './label-sampling.ts';
 import {
   corticalLabel,
   createPalette,
+  gathererNumbers,
+  gatherersAt,
   ghostKey,
   labelVisible,
   usesNetworkColors,
@@ -218,6 +220,7 @@ export class TissueSections {
     const { regions, manifest, cabNp, networks17 } = this.model;
     return {
       regions,
+      gatherers: gatherersAt(regions, this.model.state.detail),
       networks: manifest.networks,
       ...(networks17 && { networks17 }),
       ...(cabNp && { cabNp }),
@@ -290,7 +293,10 @@ export class TissueSections {
    */
   async loadMri(priority?: RequestPriority): Promise<Anatomy> {
     if (this.anatomy) return this.anatomy;
-    if (this.mriLoading) return this.mriLoading;
+    if (this.mriLoading) {
+      const loading = this.mriLoading;
+      return priority === 'low' ? loading : withoutGivingWay(() => loading);
+    }
     this.mriLoading = (async () => {
       const metadata = await this.loadVolumeMetadata(priority);
       const volume = await loadVolume(
@@ -516,9 +522,14 @@ export class TissueSections {
 
   /**
    * Load one named label volume. The caller owns which atlas the cut samples; a prefetch asks for
-   * `low` priority.
+   * `low` priority, and a cut the reader asks for shares the requests it has made.
    */
   async load(atlas: string, priority?: RequestPriority): Promise<void> {
+    if (priority === 'low') return this.loadFiles(atlas, priority);
+    return withoutGivingWay(() => this.loadFiles(atlas));
+  }
+
+  private async loadFiles(atlas: string, priority?: RequestPriority): Promise<void> {
     if (this.disposed) throw new Error('Tissue sections disposed.');
     await Promise.all([this.loadMetadata(priority), this.loadAnatomy(priority)]);
     this.addDetail(this.model.state.detail);
@@ -716,9 +727,11 @@ export class TissueSections {
   setHighlight(highlight: Highlight = {}): void {
     this.solids.highlight(highlight);
     this.whiteMatter?.setHighlight(highlight);
+    const numbers = gathererNumbers(this.model.regions);
     for (const layer of this.layers.values()) {
+      // A gatherer's number is negated, so that no label's code can equal it.
       const code = (region: string | null | undefined) =>
-        (region == null ? undefined : layer.codes.get(region)) ?? -1;
+        region == null ? -1 : (layer.codes.get(region) ?? -(numbers.get(region) ?? 1));
       layer.uniforms.highlightCodes.value.set(code(highlight.hovered), code(highlight.selected));
       layer.uniforms.highlightLifts.value.set(
         liftFor(highlight.hovered, highlight),
@@ -743,7 +756,7 @@ export class TissueSections {
     const label = this.current!.metadata.labels[code];
     return (
       (code === 0 && !state.isolatedRegion) ||
-      Boolean(label && labelVisible(label, state, { regions: this.model.regions }))
+      Boolean(label && labelVisible(label, state, this.paletteLookup))
     );
   }
 
@@ -765,7 +778,7 @@ export class TissueSections {
       // Cortex the volume puts inside the white surface is drawn as white matter, and named as none.
       const visible =
         label &&
-        labelVisible(label, state, { regions: this.model.regions }) &&
+        labelVisible(label, state, this.paletteLookup) &&
         !(this.ribbonCapped && corticalLabel(label));
       return {
         ...hit,

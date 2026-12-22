@@ -45,7 +45,7 @@ Each value in Table 1 was measured on CDMD `sub_013`, except where the template 
 
 | What is read | What was measured | Page |
 | :--- | :--- | :--- |
-| The surface of a deep structure | Smoothing moves no point of the surface by more than 0.6 mm and moves no voxel centre across it | [Internal anatomy](features/internal-anatomy.md) |
+| The surface of a deep structure | Smoothing moves no point of the surface by more than 0.6 mm and moves no voxel centre across it. A few thin structures are drawn from another surface, because their own voxels break into pieces | [Internal anatomy](features/internal-anatomy.md) |
 | HCP-MMP, Julich-Brain and Schaefer areas | Carried from `fsaverage` through registered spheres. FreeSurfer's own parcellations, carried the same way, agree with the subject's on 94% (Desikan-Killiany) and 83–84% (Destrieux) of the cortex | [Cortical atlases](features/cortical-atlases.md) |
 | The outline of a deep structure | NextBrain and FreeSurfer's aseg agree at Dice 0.77–0.89 on the 0.4 mm grid | [Segmentation agreement](features/segmentation-agreement.md) |
 | A coordinate from an MNI template | Deep grey matter and the lateral ventricles overlap at Dice 0.80–0.92 and cortex at 0.72–0.74 across the two templates; a point carried there and back returns within 0.06 mm (median) | [Published coordinates](features/published-coordinates.md) |
@@ -97,7 +97,7 @@ Each value in Table 1 was measured on CDMD `sub_013`, except where the template 
 - [Striatal networks](features/striatal-networks.md)
 - [Arterial territories](features/arterial-territories.md)
 - [Receptor fingerprints](features/receptor-fingerprints.md)
-- [Cortical layers](features/cortical-layers.md)
+- [Cell density by layer](features/cortical-layers.md)
 - [Cortical thickness](features/cortical-thickness.md)
 - [Sulcal depth](features/sulcal-depth.md)
 - [Body map](features/body-map.md)

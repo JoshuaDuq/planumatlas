@@ -44,7 +44,7 @@ where $L$ is the set of regions the lesion reaches. A territory area with no lab
 
 ### Deficit findings
 
-A finding's share is the largest $V_\text{inside}/V_\text{whole}$ among its cited regions that the lesion reaches. A bilateral finding reached on one side only (midline regions excluded) is marked as such. A finding on injuries to either side is not, because each of its patients was injured on one side. A deficit takes the largest share of its findings. Deficits are ranked by that share, the five strongest listed and the rest folded under their count. Findings under 1% are folded into a collapsed list.
+A finding's share is the largest $V_\text{inside}/V_\text{whole}$ among its cited regions that the lesion reaches. A cited [hippocampal field](internal-anatomy.md#hippocampal-fields) has no label of its own, so both volumes are the sums over its layers (`withGatherers`). A bilateral finding reached on one side only (midline regions excluded) is marked as such. A finding on injuries to either side is not, because each of its patients was injured on one side. A deficit takes the largest share of its findings. Deficits are ranked by that share, the five strongest listed and the rest folded under their count. Findings under 1% are folded into a collapsed list.
 
 ### Arterial territories
 
@@ -79,9 +79,10 @@ A coordinate from [published coordinates](published-coordinates.md) uses the sam
 | `published-data.test.ts`, tissue | 15 mm sphere at (−45, −25, 30) on CDMD equals an independent NumPy measurement of the same files | cortex 5,693, white 7,069, deep 0, fluid 1,127, outside 258 mm³ |
 | `published-data.test.ts`, regions | Same sphere, $V_\text{inside}$ of $V_\text{whole}$ | `destrieux:left:41` 964 of 1,181 mm³; `destrieux:left:38` 9 of 5,293; `hcp-mmp:left:139` 732 of 851; `wmparc:left:3031` 2,167 of 6,520 |
 | `published-data.test.ts`, streamlines | Same sphere against `af.left.trk.gz`, points through `scanner_ras_to_surface_ras` | 3,025 of 3,639 streamlines |
+| `published-data.test.ts`, NextBrain findings | A sphere over the whole brain reaches every NextBrain region a finding cites, whole | passes |
 | `engine/diffusion/tracts.test.ts`, SLF | 10 mm sphere at scanner RAS (−36, −25, 46) mm on CDMD | 773 of 4,285 streamlines of the whole left SLF, none of SLF I–III |
 | `measure.test.ts` | Voxel centres within $r$, boundary included; flipped, scaled and shifted affine; sphere past the grid; non-positive radius refused; FreeSurfer tissue classes; streamline counted once, segment-only crossings excluded | passes |
-| `functions.test.ts`, `findings.test.ts`, `report.test.ts`, `tracts.test.ts` | Side-restricted territory shares; unsized area refused; one-side bilateral findings, and none for findings on either side; territory shares of the lesion; bundle choice across the midline | passes |
+| `functions.test.ts`, `findings.test.ts`, `report.test.ts`, `tracts.test.ts` | Side-restricted territory shares; unsized area refused; one-side bilateral findings, and none for findings on either side; a field measured over its layers; territory shares of the lesion; bundle choice across the midline | passes |
 | `marking.test.ts`, `lesion.test.ts` | Centroid footprint in world space with turned normals; halo widths in CSS pixels; each atlas read from its own volume | passes |
 
 The tissue classes sum to 14,147 mm³, within 0.1% of the sphere's volume, $\tfrac{4}{3}\pi\,15^3 = 14{,}137$ mm³. Of Destrieux left region 41, 964/1,181 = 81.6% lies inside.

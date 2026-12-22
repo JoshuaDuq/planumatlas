@@ -198,27 +198,42 @@ const FINDINGS: Record<string, { deficit: string; evidence: object[] }[]> = {
   // Anatomy the gyrus shares.
   part: [{ deficit: 'agraphia', evidence: supporting('g', 'h') }],
 };
+const METHODS: Record<string, string> = {
+  a: 'lesion-mapping',
+  b: 'meta-analysis',
+  c: 'case-series',
+  // Qualifying, so it counts in neither column.
+  f: 'lesion-mapping',
+};
 const linked = {
   involved: (id: string) => (id === 'gyrus' ? ['gyrus', 'part'] : [id]),
   deps: {
-    clinical: { forRegion: (id: string) => FINDINGS[id] ?? [], grouped: () => GROUPED },
+    clinical: {
+      forRegion: (id: string) => FINDINGS[id] ?? [],
+      grouped: () => GROUPED,
+      reference: (id: string) => ({ method: METHODS[id] ?? 'case-report' }),
+    },
   },
 } as unknown as Parameters<typeof deficitsByStudies>[0];
 
 test('a region’s deficits run by their supporting studies there, each study once, then in the tab’s order', () => {
   assert.deepEqual(
-    deficitsByStudies(linked, 'gyrus', 'en').map(({ deficit, studies }) => [deficit.id, studies]),
+    deficitsByStudies(linked, 'gyrus', 'en').map(({ deficit, studies, group }) => [
+      deficit.id,
+      studies,
+      group,
+    ]),
     [
-      ['paresis', 3],
-      ['agraphia', 2],
-      ['aphasia', 1],
-      ['apraxia', 1],
+      ['paresis', 3, 2],
+      ['agraphia', 2, 0],
+      ['aphasia', 1, 0],
+      ['apraxia', 1, 0],
     ],
   );
   assert.deepEqual(deficitsByStudies(linked, 'sulcus', 'en'), []);
 });
 
-test('an area’s overlaps name the regions that carry deficits, each with its count, and none that carries none', () => {
+test('an area’s overlaps name the regions that carry deficits, each with its own, and none that carries none', () => {
   const overlaps = {
     evidence: {
       area: [
@@ -227,11 +242,11 @@ test('an area’s overlaps name the regions that carry deficits, each with its c
       ],
     },
   } as const;
-  assert.deepEqual(overlappingEvidence(linked, overlaps, 'area'), [
-    { region: 'gyrus', share: 0.6, deficits: 4 },
+  assert.deepEqual(overlappingEvidence(linked, overlaps, 'area', 'en'), [
+    { region: 'gyrus', share: 0.6, linked: deficitsByStudies(linked, 'gyrus', 'en') },
   ]);
-  assert.deepEqual(overlappingEvidence(linked, overlaps, 'elsewhere'), []);
-  assert.deepEqual(overlappingEvidence(linked, null, 'area'), []);
+  assert.deepEqual(overlappingEvidence(linked, overlaps, 'elsewhere', 'en'), []);
+  assert.deepEqual(overlappingEvidence(linked, null, 'area', 'en'), []);
 });
 
 test('neuropsychology is omitted when the region has no associations', () => {

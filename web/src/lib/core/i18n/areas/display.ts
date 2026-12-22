@@ -58,7 +58,6 @@ export const en = {
     highlight: 'Your highlights',
     connectivity: 'Connectivity',
     disorder: 'Disorder',
-    layers: 'Layer IV',
   },
   paintTitles: {
     highlight:
@@ -67,8 +66,6 @@ export const en = {
       'The map shows resting functional connectivity with the area named in the key (group mean of 200 adults). Choose a colour to replace it.',
     disorder:
       'Set by a region’s sheet: one disorder’s case–control differences (ENIGMA consortium) on Desikan-Killiany. Choose a colour to replace it.',
-    layers:
-      'Set by a region’s sheet: layer IV’s share of the cortex’s thickness in each parcel, from one histological brain (BigBrain). Choose a colour to replace it.',
     function:
       'The Functions tab highlights regions where studies report activation (Neurosynth). Choose a colour to replace it.',
     deficit:
@@ -194,15 +191,12 @@ export const fr: typeof en = {
     highlight: 'Vos surlignages',
     connectivity: 'Connectivité',
     disorder: 'Trouble',
-    layers: 'Couche IV',
   },
   paintTitles: {
     connectivity:
       'La carte montre la connectivité fonctionnelle au repos avec l’aire nommée dans la légende (moyenne de groupe de 200 adultes). Choisissez une couleur pour la remplacer.',
     disorder:
       'Choisi dans la fiche d’une région : les différences patients-témoins d’un trouble (consortium ENIGMA) sur Desikan-Killiany. Choisissez une couleur pour la remplacer.',
-    layers:
-      'Choisi dans la fiche d’une région : la part de la couche IV dans l’épaisseur du cortex de chaque parcelle, d’après un seul cerveau histologique (BigBrain). Choisissez une couleur pour la remplacer.',
     highlight:
       'Choisi par vous : les régions que vous avez surlignées, dans les couleurs choisies ; vos marques personnelles, pas des données. Choisissez une couleur pour la remplacer.',
     function:

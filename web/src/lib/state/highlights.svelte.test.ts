@@ -98,15 +98,11 @@ test('STORE-37 drawn again over a masthead choice, they end the Anatomy paint it
       lesion.mode = next;
     },
   };
-  session.setLayersShown(true);
-  session.liftPaint();
-  showOverLift(session, lesion);
-  expect(session.state).toMatchObject({ layersShown: false, paintLifted: false });
-  expect(lesion.mode).toBe('lesion');
   session.setConnectivitySeed('julich:left:1');
   session.liftPaint();
   showOverLift(session, lesion);
   expect(session.state).toMatchObject({ connectivitySeed: null, paintLifted: false });
+  expect(lesion.mode).toBe('lesion');
   session.setDisorderShown('schizophrenia');
   session.liftPaint();
   showOverLift(session, lesion);

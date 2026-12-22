@@ -126,7 +126,6 @@ const opening: OnScreen = {
   selectedFunction: null,
   connectivitySeed: null,
   disorder: null,
-  layers: null,
   deficit: null,
   tour: null,
   tracts: null,
@@ -339,13 +338,6 @@ test('a T1 opened in the browser cites its segmentation and surface fit; a subje
   ]);
   assert.deepEqual(subject('no-webgpu'), [BRAINCHOP]);
   assert.deepEqual(subject('subject'), []);
-});
-
-test('the layer IV paint cites the layers’ paper and the collection that carried them, in Anatomy only', () => {
-  const layers = ['https://doi.org/10.1/wagstyl', 'https://doi.org/10.1/bigbrainwarp'];
-  assert.deepEqual(cited({ layers }).slice(2, 4), ['colouring wagstyl', 'colouring bigbrainwarp']);
-  assert.ok(!cited({ layers, explorer: 'functions' }).some((c) => c.includes('wagstyl')));
-  assert.equal(viewCitations(manifest, { ...opening, layers }).hcp, false);
 });
 
 test('the cord, an open function, deficit, stroke cohort and visual field map each add theirs', () => {

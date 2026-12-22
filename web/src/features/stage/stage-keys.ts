@@ -49,6 +49,8 @@ export interface KeyRow {
   shared?: boolean;
   /** A colour scale instead of one colour: CSS colours from its start to its end. */
   ramp?: readonly string[];
+  /** Values named under the scale, each `at` a share of its width; the label is then its text alternative. */
+  ticks?: readonly { at: number; label: string }[];
   /** The line another atlas's borders are drawn with instead of a colour (`BORDER_LINE`). */
   line?: boolean;
 }
@@ -138,6 +140,26 @@ const row = (
   pressed,
   absent,
 });
+
+/** The whole numbers from `low` to `high`. */
+const wholeBetween = (low: number, high: number) =>
+  Array.from({ length: Math.floor(high) - Math.ceil(low) + 1 }, (_, step) => Math.ceil(low) + step);
+
+/** Millimetre values along a scale from `low` to `high`; the last one carries the unit. */
+const scaleTicks = (
+  values: readonly number[],
+  low: number,
+  high: number,
+  lang: Language,
+  signed = false,
+) =>
+  values.map((value, index) => {
+    const label = decimal(value, 0, lang, { signed: signed && value > 0 });
+    return {
+      at: (value - low) / (high - low),
+      label: index === values.length - 1 ? withUnit(label, 'mm', lang) : label,
+    };
+  });
 
 /** The line's sRGB inks, as the cortex draws it facing the light (`BORDER_LINE`, linear). */
 export const BORDER_INK = { core: '#f2f2f2', casing: '#1b1b1b' };
@@ -254,6 +276,7 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
             words.keyRange(decimal(low, 1, lang), withUnit(decimal(high, 1, lang), 'mm', lang)),
           ),
           ramp: THICKNESS_RAMP.map(networkCss),
+          ticks: scaleTicks(wholeBetween(low, high), low, high, lang),
         },
       ],
       note: sources.thicknessFitted ? words.thicknessFittedNote : words.thicknessNote,
@@ -278,6 +301,13 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
             ),
           ),
           ramp: SULC_RAMP.map(networkCss),
+          ticks: scaleTicks(
+            [-sources.sulc, 0, sources.sulc],
+            -sources.sulc,
+            sources.sulc,
+            lang,
+            true,
+          ),
         },
       ],
       note: words.sulcNote,

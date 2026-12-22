@@ -60,6 +60,8 @@
     /** The other tabs that find the same words, and the carrying of the query to one. */
     elsewhere: (query: string) => Elsewhere[];
     onElsewhere: (mode: Explorer) => void | Promise<void>;
+    /** Three numbers were typed: open Add › Coordinate with them. Absent where none can be placed. */
+    onCoordinate?: ((entry: string) => void) | undefined;
     /** A3's picker of one internal system, shown while inside the anatomy. */
     systemPicker?: Snippet;
     /** The shown atlas and level, for the region table in About this data; none of a T1's estimates. */
@@ -91,6 +93,7 @@
     onAtlas,
     elsewhere,
     onElsewhere,
+    onCoordinate,
     systemPicker,
     table,
   }: Props = $props();
@@ -173,6 +176,7 @@
     {onAtlas}
     {elsewhere}
     {onElsewhere}
+    {onCoordinate}
   />
   <div class="browse" hidden={searching}>
     <div class="tree-head">

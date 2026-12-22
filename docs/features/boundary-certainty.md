@@ -21,7 +21,7 @@ Boundary certainty rates each boundary between two touching NextBrain labels in 
 
 ### Posterior recording
 
-NextBrain's `segment_fireants.py`, as FreeSurfer 8.2 ships it, computes each voxel's winning posterior (`max_p`) in its label loop and discards it. `scripts/freesurfer/run_patched.py` runs the script with source patches, each of which must match the source exactly once. The patches add the runner-up posterior `second_p` and the runner-up label `second_seg`, and write both with `max_p`. A label that takes a voxel moves the previous winner to second place, and a label that beats only the runner-up replaces it. The label update itself is unchanged, and the rerun reproduced the published labels byte for byte.
+NextBrain's `segment_fireants.py`, as FreeSurfer 8.2 ships it, computes each voxel's winning posterior (`max_p`) in its label loop and discards it. `scripts/freesurfer/run_patched.py` runs the script with source patches, each of which must match the source exactly once. The patches add the runner-up posterior `second_p` and the runner-up label `second_seg`, and write both with `max_p`. They also save the registration, which [internal anatomy](internal-anatomy.md#structures-drawn-whole) uses. A label that takes a voxel moves the previous winner to second place, and a label that beats only the runner-up replaces it. The label update itself is unchanged, and the rerun reproduced the published labels byte for byte.
 
 ### Near ties on the label grid
 
@@ -50,7 +50,7 @@ On CDMD, 1,728 same-hemisphere pairs were rated and 2,383 smaller pairs were not
 
 `web/src/lib/core/catalog/boundary-certainty.ts` checks the published file against the manifest regions: same atlas and hemisphere, whole-number counts with a positive interface and no more near ties than interface voxels, and no pair rated twice. It defines `SOFT_SHARE = 1/3`. `boundariesOf` lists a region's rated boundaries, largest interface first. A boundary is soft when $s \ge 1/3$ and firm otherwise.
 
-The region detail of a NextBrain region with a rated boundary has a **Boundary certainty** section under **Research data** (Fig. 1c). Its first line gives the near-tie share over all the region's rated boundaries, weighted by interface, and the number of soft boundaries. The section then lists the eight largest boundaries and gives the rest as a count. Each row has a solid (firm) or dashed (soft) glyph, the neighbour's name, which selects the neighbour, and the share as a bar and a percentage.
+The region detail of a NextBrain region with a rated boundary has a **Boundary certainty** section under **Research data** (Fig. 1c). Its first line gives the near-tie share over all the region's rated boundaries, weighted by interface, and the number of soft boundaries. The section then lists the eight largest boundaries and gives the rest as a count. Each row has a solid (firm) or dashed (soft) glyph, the neighbour's name, which selects the neighbour, and the share as a bar and a percentage. A [hippocampal field](internal-anatomy.md#hippocampal-fields) is not a label of the segmentation, so it has neither the section nor an outline on a cut. Its layers have both.
 
 A cut is labelled by NextBrain when **Internal anatomy** is set to **NextBrain** (`detail=nextbrain`), unless the colour is **Arterial territories**, **Striatal networks** or **Cerebellar functions**, or a paint is shown. On such a cut, `boundary-edges.ts` outlines the selected region in the fragment shader. A symmetric label-by-label texture holds 0 for an unrated pair and $1 + \operatorname{round}(254\,s)$ otherwise. The outline is solid black where firm, two-tone dashed where soft and grey where unrated, with a half-width of 1.5 screen pixels. Where the outline meets several neighbours within that width, it takes the highest share among them. A label too small to win any 0.8 mm cut block never meets another on a cut.
 
@@ -58,20 +58,20 @@ A cut is labelled by NextBrain when **Internal anatomy** is set to **NextBrain**
 
 | Test | Criterion | Result |
 | :--- | :--- | :--- |
-| Published pairs against a recount per voxel and touching label (`validate`, independent of `rate`) | equal; none rated twice; none missing | equal for all 1,728 rated pairs (MNI template: 1,843) |
-| Pairs below 50 interface voxels | not rated | 2,383 (MNI template: 2,460) |
+| Published pairs against a recount per voxel and touching label (`validate`, independent of `rate`) | equal; none rated twice; none missing | equal for all 1,728 rated pairs (MNI template: 1,841) |
+| Pairs below 50 interface voxels | not rated | 2,383 (MNI template: 2,461) |
 | Share of interface voxels in rated pairs | reported | 99.1% (MNI template: 99.2%) |
 | Median near-tie share of a rated boundary | reported | 0.195, interface-weighted mean 0.261 (MNI template: 0.207 and 0.299) |
-| Near-tie voxels; share against a face neighbour | reported | 1,061,035; 93.2% (MNI template: 1,340,908; 93.6%) |
+| Near-tie voxels; share against a face neighbour | reported | 1,061,035; 93.2% (MNI template: 1,341,137; 93.5%) |
 | Near-tie volume | on the label grid; runner-up in the winner's hemisphere, never the winner; configured margin | holds |
 | `tests/test_boundary_certainty.py`, `tests/test_segment_nextbrain.py` | interface counted once per side; near ties against a third label excluded; midline and minimum rules; refusal of off-grid or other-margin near-tie volumes and of ratings that differ from the recount | pass |
 | `web/src/lib/core/catalog/boundary-certainty.test.ts` | boundaries listed largest first, soft from a third; a file naming another atlas, crossing the midline, repeating or miscounting a pair is refused | pass |
 
-`validate` recounts the interfaces per voxel and touching label, not per pair, so the check does not reuse the counting of `rate`. The two share only the same-hemisphere test. The reported values are written to each anatomy's `validation.json` under `boundary_certainty`. On the MNI template 379 of the 1,843 rated pairs are soft (counted from its `boundary-certainty.json`).
+`validate` recounts the interfaces per voxel and touching label, not per pair, so the check does not reuse the counting of `rate`. The two share only the same-hemisphere test. The reported values are written to each anatomy's `validation.json` under `boundary_certainty`. On the MNI template 376 of the 1,841 rated pairs are soft (counted from its `boundary-certainty.json`).
 
 ## Limitations
 
-The rating is the model's own competition under one registration. Registration uncertainty is not included.
+The rating is the model's own competition under one registration. Registration uncertainty is not included. On the MNI template, the subthalamic nucleus and the voxels it left take their ratings from the [second run](mni-template.md#subthalamic-nucleus) that placed them.
 
 The rating is not accuracy and not agreement with aseg. The left amygdala, the Dice exception of [segmentation agreement](segmentation-agreement.md), has a median winning posterior of 0.976 on its hemisphere grid (computed from the cached posteriors; stored in no published file). A firm boundary can still be misplaced.
 

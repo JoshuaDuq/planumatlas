@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { FINDING_COLORS } from '../clinical/catalog.ts';
-import { SLIGHT_SHARE, findingsPaint, rankFindings } from './findings.ts';
+import { SLIGHT_SHARE, findingsPaint, rankFindings, withGatherers } from './findings.ts';
 
 type Laterality = 'left' | 'right' | 'bilateral' | 'either';
 const finding = (id: string, regions: string[], laterality: Laterality = 'left') => ({
@@ -128,4 +128,28 @@ test('colours the leading findings, each region in the first colour that cites i
   assert.equal(paint.colors.has(`r:left:${FINDING_COLORS.length}`), false);
   // A new placement is a new paint: the model ignores a paint whose id it already shows.
   assert.equal(paint.id, 'lesion:-45,-25,30:15');
+});
+
+test('a structure drawn over several labels is reached through them, its share of them all', () => {
+  const layers = new Map([
+    ['n:left:1', 'n:left:9002'],
+    ['n:left:2', 'n:left:9002'],
+    ['n:left:3', 'n:left:9002'],
+    ['n:left:4', 'n:left:9003'],
+  ]);
+  const sizes = new Map([
+    ['n:left:1', 60],
+    ['n:left:2', 40],
+    ['n:left:4', 50],
+  ]);
+  const measured = withGatherers(inside([['n:left:1', 30, 60]]), sizes, layers);
+  assert.deepEqual(measured.get('n:left:1'), { inside: 30, whole: 60 });
+  // The third layer is on no voxel of the cut; the other structure is not reached.
+  assert.deepEqual(measured.get('n:left:9002'), { inside: 30, whole: 100 });
+  assert.equal(measured.has('n:left:9003'), false);
+  const { shown } = rankFindings([finding('amnesia', ['n:left:9002'], 'bilateral')], measured);
+  assert.deepEqual(
+    shown.map((row) => [row.association.id, row.share, row.oneSide]),
+    [['amnesia', 0.3, 'left']],
+  );
 });

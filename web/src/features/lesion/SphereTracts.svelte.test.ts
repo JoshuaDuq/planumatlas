@@ -3,7 +3,8 @@ import { afterEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { loadTractCatalog } from '../../lib/core/diffusion/catalogs.ts';
-import { loadTemplateCopy, TRANSLATIONS } from '../../lib/core/i18n/index.ts';
+import * as words from '../../lib/core/i18n/areas/lesion.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
 import type { Language } from '../../lib/types/index.ts';
 import SphereTracts from './SphereTracts.svelte';
@@ -45,7 +46,7 @@ function mount(
     lang,
     anatomy,
     bundleName: (id: string) => NAMES[id]!,
-    copy: TRANSLATIONS[lang].lesion,
+    copy: lang === 'fr' ? words.fr : words.en,
   });
 }
 
@@ -96,7 +97,7 @@ test('LESION-1 · on the MNI template the note credits the HCP1065 atlas; CDMD k
   expect(note()).toMatch(/HCP1065 population atlas\. A nearby streamline does not establish/);
   cleanup();
   mount('en', [], { anatomy: 'cdmd' });
-  expect(note()).toBe(TRANSLATIONS.en.lesion.tractsCaveat);
+  expect(note()).toBe(words.en.tractsCaveat);
 });
 
 test('LESION-4 · on the MNI template both reports say the count leaves out the corpus callosum, before and after counting', async () => {

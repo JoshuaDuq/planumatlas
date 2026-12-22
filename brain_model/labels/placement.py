@@ -8,6 +8,14 @@ goes to the anchor instead.
 import numpy as np
 
 
+def source_labels(region):
+    """The labels a region is made of in its source volume; empty for one measured otherwise."""
+    if "source_label_ids" in region:
+        return region["source_label_ids"]
+    label = region.get("source_label_id")
+    return [] if label is None else [label]
+
+
 def placements(labels, voxel_to_surface, values):
     """Each value's `centroid_ras_mm` and `anchor_ras_mm` in surface RAS millimetres, in one pass.
 

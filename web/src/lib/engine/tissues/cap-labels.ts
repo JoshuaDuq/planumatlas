@@ -69,7 +69,7 @@ export function updateCapLabels(
 
 export function addCapLabels(material: Material, uniforms: CapLabelUniforms): void {
   material.userData.sampledLabels = { value: false };
-  patchShader(material, 'cap-labels-v3', (shader) => {
+  patchShader(material, 'cap-labels-v4', (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.capSampleLabels = material.userData.sampledLabels;
     shader.fragmentShader = `
@@ -84,6 +84,15 @@ export function addCapLabels(material: Material, uniforms: CapLabelUniforms): vo
       uniform vec2 capHighlightLifts;
       uniform bool capIsolated;
       ${LABEL_AT}
+      // The label pointed at or chosen, else the solid that gathers it (createPalette's alpha).
+      float capLabelLift(uint code, float alpha) {
+        float here = float(code);
+        float gatherer = alpha > 1.5 ? -alpha : 0.0;
+        return here == capHighlightCodes.y ? capHighlightLifts.y
+          : here == capHighlightCodes.x ? capHighlightLifts.x
+          : gatherer == capHighlightCodes.y ? capHighlightLifts.y
+          : gatherer == capHighlightCodes.x ? capHighlightLifts.x : 0.0;
+      }
       ${shader.fragmentShader}`
       // Before the solid's own lift, so the sampled region lights as a meshed one does; code 0,
       // which the atlas leaves unlabelled, keeps the solid's own colour.
@@ -95,10 +104,7 @@ export function addCapLabels(material: Material, uniforms: CapLabelUniforms): vo
             (capWorldToLabels * vec4(sourceWorld, 1.0)).xyz);
           vec4 labelled = texelFetch(capLabelPalette, ivec2(int(colourCode), 0), 0);
           if (colourCode > uint(0) && labelled.a >= 0.5) {
-            float here = float(colourCode);
-            diffuseColor.rgb = liftHighlight(labelled.rgb,
-              here == capHighlightCodes.y ? capHighlightLifts.y
-                : here == capHighlightCodes.x ? capHighlightLifts.x : 0.0);
+            diffuseColor.rgb = liftHighlight(labelled.rgb, capLabelLift(colourCode, labelled.a));
           }
         }`,
       )
@@ -110,9 +116,7 @@ export function addCapLabels(material: Material, uniforms: CapLabelUniforms): vo
             (capWorldToLabels * vec4(sourceWorld, 1.0)).xyz);
           float visible = texelFetch(capLabelPalette, ivec2(int(code), 0), 0).a;
           if ((code > uint(0) || capIsolated) && visible < 0.5) discard;
-          float here = float(code);
-          capLift = here == capHighlightCodes.y ? capHighlightLifts.y
-            : here == capHighlightCodes.x ? capHighlightLifts.x : 0.0;
+          capLift = capLabelLift(code, visible);
         }
         #include <opaque_fragment>
       `,

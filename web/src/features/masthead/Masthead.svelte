@@ -202,6 +202,15 @@
   <div class="identity">
     <span class="brand-mark" aria-hidden="true">{@render iconGraphic('brand')}</span>
     <h1 class="brand">Planum</h1>
+    <!-- The mark goes home, as a site's does; the notice that follows offers the view back. -->
+    <button
+      type="button"
+      class="home"
+      aria-label={header.home}
+      data-tooltip={header.startOver}
+      disabled={!ready}
+      onclick={onStartOver}
+    ></button>
   </div>
   {@render data?.()}
   <div class="masthead-end">
@@ -409,6 +418,8 @@
       z-index: 41;
     }
     .identity {
+      position: relative;
+      justify-self: start;
       grid-column: 1;
       grid-row: 1;
       display: flex;
@@ -416,6 +427,21 @@
       align-items: center;
       gap: var(--space-2);
       align-self: stretch;
+    }
+    /* Over the mark and the name, which stay the page's heading. */
+    .home {
+      position: absolute;
+      inset: 0 calc(-1 * var(--space-2));
+      min-height: 0;
+      height: auto;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: none;
+      cursor: pointer;
+    }
+    .home:disabled {
+      cursor: default;
     }
     .brand-mark {
       display: flex;

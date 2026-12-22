@@ -9,6 +9,7 @@ import { STRUCTURE_LABELS } from '../../lib/core/catalog/structure-groups.ts';
 import { STRUCTURE_LABELS_FR } from '../../lib/core/catalog/structure-groups.fr.ts';
 import { t, templateCopy } from '../../lib/core/i18n/index.ts';
 import * as mpr from '../../lib/core/i18n/areas/mpr.ts';
+import * as mri from '../../lib/core/i18n/areas/mri.ts';
 import type { AgreementCategory } from '../../lib/core/catalog/segmentation-agreement.ts';
 import type { MprPlane } from '../../lib/engine/api.ts';
 import type { Language, Region } from '../../lib/types/index.ts';
@@ -24,10 +25,13 @@ export function mprCopy(lang: string, mni = false): typeof mpr.en {
   return { ...copy, ras: cuts.at, space: mprSpace, note: () => mprNote };
 }
 
+/** The scan's tissue names, loaded with it too. */
+export const mriCopy = (lang: string): typeof mri.en => (lang === 'fr' ? mri.fr : mri.en);
+
 /** The label volume's raw name as the reader's language words it (sections.js:390-407). */
 export function sampleName(raw: string, lang: Language): string {
   if (!raw) return '';
-  const tissue = t(lang, 'mri').tissueNames as Record<string, string>;
+  const tissue = mriCopy(lang).tissueNames as Record<string, string>;
   if (tissue[raw]) return tissue[raw];
   const structures = lang === 'fr' ? STRUCTURE_LABELS_FR : STRUCTURE_LABELS;
   if (structures[raw]) return structures[raw].name;
@@ -76,7 +80,7 @@ export function readoutText(
     details.push(cutName && cutName !== structure ? `${structure} (${label})` : label);
   }
   if (sample.agreement) details.push(t(lang, 'agreement').category[sample.agreement]);
-  return { name: cutName ?? (structure || t(lang, 'mri').tissueNames.Unknown), details };
+  return { name: cutName ?? (structure || mriCopy(lang).tissueNames.Unknown), details };
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;

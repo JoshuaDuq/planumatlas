@@ -220,7 +220,6 @@ const OPENING: OnScreen = {
   selectedFunction: null,
   connectivitySeed: null,
   disorder: null,
-  layers: null,
   deficit: null,
   tour: null,
   tracts: null,

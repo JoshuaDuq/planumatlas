@@ -46,6 +46,7 @@
   import { announce, createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import { downloadText } from '../../lib/ui/download.ts';
   import { listNav } from '../../lib/ui/list-nav.ts';
+  import { drawBundles } from './draw-bundles.ts';
   import TractMetrics from './TractMetrics.svelte';
   import TractRow from './TractRow.svelte';
 
@@ -129,6 +130,9 @@
   const text = $derived(t(lang, 'diffusion'));
   const dataset = $derived(catalog.text[lang]);
   const link = $derived(t(lang, 'link'));
+
+  /** The bundles the tab draws first, before the reader ticks any. */
+  const initialBundles = () => catalog.bundles.filter((one) => one.initial).map(({ id }) => id);
 
   /** The engine is not reactive: its events, and every call made here, re-read what the panel shows. */
   let ready = $state(false);
@@ -289,8 +293,12 @@
     refresh();
   }
 
+  /** The tracts on the stage that the reader did not tick: the opening ones, then the last profile's. */
+  let unticked = new Set(untrack(initialBundles));
+
   function toggle(id: string, wanted: boolean, opener: HTMLInputElement) {
     onTick();
+    unticked.delete(id);
     if (tracts.hasBundle(id)) {
       control(() => tracts.setVisible(id, wanted));
       return;
@@ -334,7 +342,10 @@
     } else exposeRetry(opener);
   }
 
-  /** A tract's profile opens with the tract drawn, beside what is already ticked. */
+  /**
+   * A tract's profile opens with the tract drawn, beside the tracts the reader ticked. The opening
+   * tracts and the last profile's leave the stage.
+   */
   async function openRow(key: string, opener: HTMLButtonElement) {
     const request = ++rowRequest;
     const subject = anatomy;
@@ -374,6 +385,16 @@
         return;
     }
     if (!stillHere()) return;
+    const own = new Set(members);
+    control(() => {
+      for (const bundle of tracts.snapshot()) {
+        // Hiding one bundle can let an earlier hidden one go.
+        if (unticked.has(bundle.catalogId) && !own.has(bundle.catalogId)) {
+          if (tracts.hasBundle(bundle.id)) tracts.setVisible(bundle.id, false);
+        }
+      }
+    });
+    unticked = new Set(members.filter((id) => unticked.has(id) || missing.includes(id)));
     opener.focus({ preventScroll: true });
     onOpenTract?.(key);
   }
@@ -386,17 +407,13 @@
     while (runner.busy) await running;
     // Kept bundles are drawn from the other tabs too.
     if ((!active && !(keep && matching)) || destroyed) return;
-    const wanted = new Set(ids);
+    // A link names no tracts when the tab shows its opening ones: those were not ticked.
+    const initial = initialBundles();
+    const opening = ids.length === initial.length && ids.every((id) => initial.includes(id));
+    unticked = new Set(opening ? ids : []);
     const missing = ids.filter((id) => !tracts.hasBundle(id));
     for (const id of missing) pending.add(id);
-    await load(async () => {
-      await tracts.setActive(true);
-      for (const id of ids) if (!tracts.hasBundle(id)) await tracts.loadBundle(id);
-      for (const bundle of tracts.snapshot()) {
-        // Hiding one bundle can let an earlier hidden one go (DIFF-41).
-        if (tracts.hasBundle(bundle.id)) tracts.setVisible(bundle.id, wanted.has(bundle.catalogId));
-      }
-    });
+    await load(() => drawBundles(tracts, ids));
     for (const id of missing) pending.delete(id);
   }
 
@@ -422,7 +439,7 @@
   }
 
   function restore() {
-    const initial = catalog.bundles.filter((bundle) => bundle.initial).map(({ id }) => id);
+    const initial = initialBundles();
     // A default bundle hidden a while ago has been let go (DIFF-41): it downloads again first.
     if (!initial.every((id) => tracts.hasBundle(id))) {
       void showTracts(initial).then(() => {
@@ -430,6 +447,7 @@
       });
       return;
     }
+    unticked = new Set(initial);
     control(() => {
       for (const bundle of tracts.snapshot()) {
         // Hiding one bundle can let an earlier hidden one go.

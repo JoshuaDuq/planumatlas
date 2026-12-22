@@ -12,6 +12,7 @@ import agreementFile from '../../../../public/models/cdmd/segmentation-agreement
 import type { SegmentationAgreement } from '../../lib/core/catalog/segmentation-agreement.ts';
 import connectivityFile from '../../../../public/models/cdmd/functional-connectivity.json';
 import { createCatalog } from '../../lib/core/catalog/catalog.ts';
+import type { RegionLabel } from '../../lib/core/catalog/labels.ts';
 import type { FunctionalConnectivity } from '../../lib/core/catalog/functional-connectivity.ts';
 import domainsFile from '../../../../public/models/cdmd/neuropsych-domains.json';
 import termsFile from '../../../../public/models/cdmd/neurosynth-terms.json';
@@ -30,6 +31,7 @@ import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
 import { FOCUS_TARGETS, requestFocus } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
+import Constituents from './Constituents.svelte';
 import ConnectivitySection from './ConnectivitySection.svelte';
 import DomainSection from './DomainSection.svelte';
 import NetworkSection from './NetworkSection.svelte';
@@ -532,7 +534,7 @@ describe('commands', () => {
   test('Focus, Isolate and Hide say what they do, described without a hover and shown on keyboard focus', async () => {
     const screen = await render(Fixture, { regionId: V1 });
     const said = {
-      Focus: 'Frame this region in its colour, with the rest see-through grey',
+      Focus: 'Frame this region in its colour, with the rest in grey',
       Isolate: 'Show this region alone, framed',
       Hide: 'Remove this region from view; Undo brings it back',
     };
@@ -1023,6 +1025,45 @@ describe('evidence sections', () => {
     },
   );
 
+  // Destrieux regions list by share: 64% of the calcarine sulcus reaches vision and 11% memory.
+  test.each([
+    ['destrieux:left:45', 'Visual perception 64%'],
+    ['destrieux:left:29', 'Motor functions 100%, Touch (somatosensation) 80%'],
+  ])(
+    'closed, %s names the functions over half of it with their shares',
+    async (regionId, value) => {
+      render(Fixture, { regionId });
+      expect(text(section('Functions').querySelector('summary')!)).toBe(`Functions, ${value}`);
+    },
+  );
+
+  test('each section ends on links to the papers behind it', async () => {
+    render(Fixture, { regionId: V1, cited: true });
+    const links = (name: string) => {
+      const opened = section(name);
+      opened.open = true;
+      return [...opened.querySelectorAll<HTMLAnchorElement>('.stimulation-sources a')].map(
+        (link) => [text(link), link.href],
+      );
+    };
+    expect(links('Functions')).toEqual([
+      [
+        'Neurosynth (Yarkoni et al. 2011) (opens in a new tab)',
+        'https://doi.org/10.1038/nmeth.1635',
+      ],
+    ]);
+    expect(links('Network')).toEqual([
+      ['Yeo et al. (2011) (opens in a new tab)', 'https://doi.org/10.1152/jn.00338.2011'],
+      ['Ji et al. (2019) (opens in a new tab)', 'https://doi.org/10.1016/j.neuroimage.2018.10.006'],
+    ]);
+    expect(links('Functional division')).toEqual([
+      ['Glasser et al. (2016) (opens in a new tab)', 'https://doi.org/10.1038/nature18933'],
+    ]);
+    expect(links('Arterial territory')).toEqual([
+      ['Liu et al. (2023) (opens in a new tab)', 'https://doi.org/10.1038/s41597-022-01923-0'],
+    ]);
+  });
+
   test('a teaching unit lists its structure’s functions and says it takes that score', async () => {
     const screen = await render(Fixture, { regionId: 'aseg:left:18' });
     const domains = () => section('Functions');
@@ -1173,21 +1214,41 @@ describe('segmentation agreement', () => {
 });
 
 describe('constituents', () => {
-  test('a structure part is a button that opens it; a cut-only part is text with its tail', async () => {
+  test('a part a cut can show is a button that opens it; one too small for any cut is text', async () => {
     const calls: unknown[] = [];
     render(Fixture, { regionId: INNOMINATA, calls });
     const constituents = section('Parts');
     expect(text(constituents.querySelector('summary')!)).toMatch(/^Parts, \d+$/);
     constituents.open = true;
     const rows = [...constituents.querySelectorAll('li')];
-    const cutOnly = rows.filter((row) => !row.querySelector('button'));
-    expect(cutOnly.length).toBeGreaterThan(0);
-    expect(text(cutOnly[0]!)).toContain('Cut only');
-    const part = rows.find((row) => row.querySelector('button'))!;
-    (part.querySelector('button') as HTMLElement).click();
-    expect(calls).toHaveLength(1);
-    expect(String(calls[0])).toMatch(/^region:/);
+    for (const row of rows) (row.querySelector('button') as HTMLElement).click();
+    expect(calls).toEqual(['region:nextbrain:left:108', 'region:nextbrain:left:128']);
+    expect(rows.map(text).filter((row) => row.includes('Cut only'))).toHaveLength(1);
     expect(text(constituents)).toContain('Union of source regions.');
+  });
+
+  test('a part another part gathers is listed under that part; one on no cut is text', async () => {
+    const part = (id: string, more: Partial<Region> = {}) =>
+      ({ id, atlas: 'nextbrain', kind: 'tissue-region', hemisphere: 'left', ...more }) as Region;
+    const parts = new Map(
+      [
+        part('layer'),
+        part('subiculum'),
+        part('sliver', { cut_atlases: [] }),
+        part('field', { kind: 'structure', constituent_regions: ['layer'] }),
+      ].map((region) => [region.id, region]),
+    );
+    render(Constituents, {
+      region: part('hippocampus', { constituent_regions: [...parts.keys()] }),
+      lang: 'en',
+      get: (id: string) => ({ region: parts.get(id)! }),
+      label: (id: string) => ({ name: id }) as RegionLabel,
+      onregion: () => {},
+    });
+    const list = section('Parts');
+    expect(text(list.querySelector('summary')!)).toBe('Parts, 3');
+    expect([...list.querySelectorAll('button')].map(text)).toEqual(['subiculum', 'field']);
+    expect(text(list.querySelector('li > span:not(.constituent-set)')!)).toBe('sliver');
   });
 
   test('parts of one side show no side; parts of both name it to a reader and show a glyph', async () => {

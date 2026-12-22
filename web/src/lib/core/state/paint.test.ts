@@ -22,7 +22,6 @@ import type { ClinicalCatalog } from '../clinical/catalog.ts';
 import type { ClinicalData } from '../clinical/types.ts';
 import type { FunctionalConnectivity } from '../catalog/functional-connectivity.ts';
 import type { DisorderEffects } from '../catalog/disorder-effects.ts';
-import type { CorticalLayers } from '../catalog/cortical-layers.ts';
 import {
   comparesMap,
   FUNCTION_OVERLAP_COLOR,
@@ -402,80 +401,6 @@ test('STAGE-66 · the disorder key names it and lists four steps from larger to 
     legend.note,
     /survives a 5% false discovery rate\. Tissue-coloured regions show none/,
   );
-});
-
-// IV shares 7.2%, 11.7% and 6.9%: the second, third and first steps.
-const layers: CorticalLayers = {
-  id: 'cortical-layers',
-  source: { paper: 'https://doi.org/p', collection: 'https://doi.org/c' },
-  layers: ['I', 'II', 'III', 'IV', 'V', 'VI'],
-  layer_iv_scale: [
-    { from: 0, color: [1, 1, 1] },
-    { from: 0.07, color: [2, 2, 2] },
-    { from: 0.09, color: [3, 3, 3] },
-    { from: 0.12, color: [4, 4, 4] },
-  ],
-  regions: {
-    'hcp-mmp:left:8': [100, 100, 330, 72, 200, 198],
-    'hcp-mmp:left:9': [100, 100, 300, 117, 190, 193],
-    'julich:left:1': [100, 100, 300, 69, 200, 231],
-  },
-  cells: { datasets: [], regions: {} },
-};
-
-test('STAGE-73 · Anatomy paints layer IV’s share on the shown atlas, over a lesion and the highlights, until lifted', () => {
-  const shown: KeyState = { ...base, explorer: 'anatomy', atlas: 'hcp-mmp', layersShown: true };
-  const lesion = { kind: 'functions' as const, paint: paintOf('lesion:x'), rows: [] };
-  const withData = { ...sources, layers, lesion };
-  const paint = paintFor(shown, withData)!;
-  assert.equal(paint.id, 'layers:hcp-mmp');
-  assert.deepEqual(
-    [...paint.colors],
-    [
-      ['hcp-mmp:left:8', [2, 2, 2]],
-      ['hcp-mmp:left:9', [3, 3, 3]],
-    ],
-  );
-  assert.deepEqual(
-    [...paintFor({ ...shown, atlas: 'julich' }, withData)!.colors],
-    [['julich:left:1', [1, 1, 1]]],
-  );
-  // Until the file has arrived the lesion's findings stay; another tab paints its own.
-  assert.equal(paintFor(shown, { ...sources, lesion })!.id, 'lesion:x');
-  assert.equal(paintKind(paintFor({ ...shown, explorer: 'functions' }, withData)), 'function');
-  assert.equal(paintFor({ ...shown, paintLifted: true }, withData), null);
-  const marks = [{ region: 'hcp-mmp:left:8', color: 'blue' as const }];
-  assert.equal(highlightStatus(shown, { ...withData, highlights: marks }), 'aside');
-  assert.equal(
-    highlightStatus({ ...shown, layersShown: false }, { ...sources, layers, highlights: marks }),
-    'drawn',
-  );
-});
-
-test('STAGE-74 · the layer key lists the four steps darkest first, outlining any nothing carries', () => {
-  const state: KeyState = { ...base, explorer: 'anatomy', atlas: 'hcp-mmp', layersShown: true };
-  const legend = legendFor(
-    { ...state, paint: paintFor(state, { ...sources, layers }) },
-    { ...sources, layers },
-  )!;
-  assert.equal(legend.map, 'layers');
-  assert.equal(legend.title, 'Layer IV’s share of the cortex’s thickness');
-  assert.equal(legend.pickable, false);
-  assert.deepEqual(
-    legend.rows.map(({ label, color, absent }) => [label, color, absent]),
-    [
-      ['12% or more', [4, 4, 4], true],
-      ['9% to under 12%', [3, 3, 3], false],
-      ['7% to under 9%', [2, 2, 2], false],
-      ['0% to under 7%', [1, 1, 1], true],
-    ],
-  );
-  assert.match(legend.note, /darker is more\. Tissue-coloured areas have no six layers/);
-  const french = legendFor(
-    { ...state, lang: 'fr', paint: paintFor(state, { ...sources, layers }) },
-    { ...sources, layers },
-  )!;
-  assert.equal(french.rows[2]!.label, 'de 7 % à moins de 9 %');
 });
 
 test('a paint names its tab by its id', () => {
@@ -910,11 +835,8 @@ describe('the reader’s highlights', () => {
   });
 
   test('STATE-68 · an Anatomy paint a masthead choice lifted holds them aside no longer: they are lifted with it', () => {
-    const painted: KeyState = { ...anatomy, atlas: 'hcp-mmp', layersShown: true };
-    const both = { ...withMarks, layers };
-    assert.equal(highlightStatus(painted, both), 'aside');
-    assert.equal(highlightStatus({ ...painted, paintLifted: true }, both), 'lifted');
     const lesion = { kind: 'deficits' as const, paint: paintOf('lesion:x'), rows: [] };
+    assert.equal(highlightStatus(anatomy, { ...withMarks, lesion }), 'aside');
     assert.equal(
       highlightStatus({ ...anatomy, paintLifted: true }, { ...withMarks, lesion }),
       'lifted',

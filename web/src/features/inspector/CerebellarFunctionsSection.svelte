@@ -11,6 +11,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
+  import SourceLinks from './SourceLinks.svelte';
 
   let {
     region,
@@ -81,6 +82,10 @@
         </p>
       {/if}
       <p class="detail-note">{copy.caveat}</p>
+      <SourceLinks
+        {lang}
+        sources={[{ label: 'Nettekoven et al. (2024)', href: functions?.citation }]}
+      />
     </Disclosure>
   </div>
 {/if}

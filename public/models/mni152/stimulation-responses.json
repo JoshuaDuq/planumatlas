@@ -11911,6 +11911,30 @@
       ],
       "basis": "name"
     },
+    "nextbrain:left:9002": {
+      "labels": [
+        "HPC"
+      ],
+      "basis": "name"
+    },
+    "nextbrain:left:9003": {
+      "labels": [
+        "HPC"
+      ],
+      "basis": "name"
+    },
+    "nextbrain:left:9004": {
+      "labels": [
+        "HPC"
+      ],
+      "basis": "name"
+    },
+    "nextbrain:left:9005": {
+      "labels": [
+        "HPC"
+      ],
+      "basis": "name"
+    },
     "nextbrain:right:10048": {
       "labels": [
         "BG"
@@ -12782,6 +12806,30 @@
         "antTH",
         "midTH",
         "pstTH"
+      ],
+      "basis": "name"
+    },
+    "nextbrain:right:19002": {
+      "labels": [
+        "HPC"
+      ],
+      "basis": "name"
+    },
+    "nextbrain:right:19003": {
+      "labels": [
+        "HPC"
+      ],
+      "basis": "name"
+    },
+    "nextbrain:right:19004": {
+      "labels": [
+        "HPC"
+      ],
+      "basis": "name"
+    },
+    "nextbrain:right:19005": {
+      "labels": [
+        "HPC"
       ],
       "basis": "name"
     }

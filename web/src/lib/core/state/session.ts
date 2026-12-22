@@ -138,7 +138,6 @@ export function createSession({ views, theme = 'dark', lang = 'en' }: SessionOpt
     namesShown: false,
     connectivitySeed: null,
     disorderShown: null,
-    layersShown: false,
     paintFrom: null,
     // One of the open deficit's findings shown alone, or null for all of them.
     selectedFinding: null,
@@ -175,14 +174,13 @@ export function createSession({ views, theme = 'dark', lang = 'en' }: SessionOpt
 
     setExplorer(explorer: Explorer) {
       if (!EXPLORERS.includes(explorer)) throw new Error(`Unknown explorer: ${explorer}`);
-      // Another tab ends Anatomy's connectivity, disorder or layer paint.
+      // Another tab ends Anatomy's connectivity or disorder paint.
       const same = explorer === state.explorer;
       return act({
         explorer,
         paintLifted: false,
         connectivitySeed: same ? state.connectivitySeed : null,
         disorderShown: same ? state.disorderShown : null,
-        layersShown: same && state.layersShown,
       });
     },
 
@@ -203,20 +201,14 @@ export function createSession({ views, theme = 'dark', lang = 'en' }: SessionOpt
     setConnectivitySeed: (connectivitySeed: string | null) =>
       act(
         connectivitySeed
-          ? { connectivitySeed, disorderShown: null, layersShown: false, paintLifted: false }
+          ? { connectivitySeed, disorderShown: null, paintLifted: false }
           : { connectivitySeed },
       ),
     setDisorderShown: (disorderShown: string | null) =>
       act(
         disorderShown
-          ? { disorderShown, connectivitySeed: null, layersShown: false, paintLifted: false }
+          ? { disorderShown, connectivitySeed: null, paintLifted: false }
           : { disorderShown },
-      ),
-    setLayersShown: (layersShown: boolean) =>
-      act(
-        layersShown
-          ? { layersShown, connectivitySeed: null, disorderShown: null, paintLifted: false }
-          : { layersShown },
       ),
     liftPaint: () => act({ paintLifted: true }),
     /** The reader asked for a paint again, as the lesion's findings on the brain. */

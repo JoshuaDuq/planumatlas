@@ -164,13 +164,13 @@ afterEach(async () => {
 });
 
 describe('the Section popover', () => {
-  test('offers five planes as a labelled toolbar of toggles, Full brain pressed and focused', async () => {
+  test('offers five planes as a labelled toolbar of toggles, Whole brain pressed and focused', async () => {
     await mount();
     await openSection();
     const planes = locate('toolbar', 'Cutting plane');
     const buttons = planes.getByRole('button').elements() as HTMLElement[];
     expect(buttons.map((button) => button.textContent!.trim())).toEqual([
-      'Full brain',
+      'Whole brain',
       'Sagittal',
       'Coronal',
       'Axial',
@@ -234,7 +234,7 @@ describe('the Section popover', () => {
     expect(group()!.querySelectorAll('input')).toHaveLength(0);
     expect(
       [...group()!.querySelectorAll('button')].map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Close section and show the full brain']);
+    ).toEqual(['Close section and show the whole brain']);
     await openSection();
     expect(control('button', 'Sagittal').getAttribute('aria-pressed')).toBe('true');
     await userEvent.keyboard('{Escape}');
@@ -248,7 +248,7 @@ describe('the Section popover', () => {
     await page.viewport(320, 740);
     await mount({ phone: true }, { width: 320, height: 700 });
     await openSection();
-    expect(control('button', 'Full brain').textContent!.trim()).toBe('Full');
+    expect(control('button', 'Whole brain').textContent!.trim()).toBe('Full');
     const planes = [...locate('toolbar', 'Cutting plane').element().querySelectorAll('button')];
     expect(planes.map((plane) => plane.textContent!.trim())).toEqual([
       'Full',
@@ -580,7 +580,7 @@ describe('the section row', () => {
     vi.spyOn(engine.sections, 'setMode').mockImplementationOnce(
       (mode) => new Promise<void>((resolve) => (restored = () => resolve(setMode(mode)))),
     );
-    control('button', 'Close section and show the full brain').focus();
+    control('button', 'Close section and show the whole brain').focus();
     await userEvent.keyboard('{Enter}');
     // Before the whole brain is back and the row goes (sections.js:239-241).
     expect(group()).not.toBeNull();
@@ -590,7 +590,7 @@ describe('the section row', () => {
     expect(controls.state.mode).toBe('off');
     const status = bar().querySelector('[role="status"]')!;
     expect(status.isConnected).toBe(true);
-    expect(said()).toBe('Full brain, no cut');
+    expect(said()).toBe('Whole brain, no cut');
   });
 
   test('focus inside the row goes to the Section tool when the cut is closed elsewhere', async () => {
@@ -796,7 +796,7 @@ describe('the section row’s guards', () => {
     flushSync();
     await engine.sections.setMode('off');
     flushSync();
-    expect(said()).toBe('Full brain, no cut');
+    expect(said()).toBe('Whole brain, no cut');
     expect(shown()).toBeNull();
   });
 

@@ -55,7 +55,7 @@ export const en = {
   // Each choice in one line under its name, the same once chosen, so no row moves.
   briefs: {
     destrieux: 'Sulcal and gyral regions, 74 per hemisphere',
-    'hcp-mmp': 'Multimodal areas, 180 per hemisphere',
+    'hcp-mmp': 'Multimodal parcellation, 180 areas per hemisphere',
     julich: 'Cytoarchitectonic areas, 139 per hemisphere',
     schaefer: 'Resting-state parcels, 200 per hemisphere',
     desikan: 'Gyral regions, 34 per hemisphere',
@@ -86,6 +86,7 @@ export const en = {
   detailTip: 'for finer internal anatomy',
   detailTipDismiss: 'Dismiss the tip',
   startOver: 'Start over',
+  home: 'Planum: start over',
   licenceTerms:
     'You may share and change Planum under the GNU AGPL 3.0 or later. It comes with no warranty.',
   shortcuts: 'Keyboard shortcuts and gestures',
@@ -122,7 +123,7 @@ export const fr: typeof en = {
   subject: 'Sujet',
   scanName: 'Votre IRM',
   scanFailed: 'Échec',
-  subjectKind: { individual: 'Individuel', template: 'Modèle' },
+  subjectKind: { individual: 'Individuel', template: 'Gabarit' },
   atlas: 'Atlas',
   colour: 'Couleur',
   colourGroups: {
@@ -148,7 +149,7 @@ export const fr: typeof en = {
   },
   briefs: {
     destrieux: 'Sillons et gyrus, 74 par hémisphère',
-    'hcp-mmp': 'Aires multimodales, 180 par hémisphère',
+    'hcp-mmp': 'Parcellisation multimodale, 180 aires par hémisphère',
     julich: 'Cytoarchitectonie, 139 aires par hémisphère',
     schaefer: 'Parcelles fonctionnelles, 200 par hémisphère',
     desikan: 'Régions gyrales, 34 par hémisphère',
@@ -177,6 +178,7 @@ export const fr: typeof en = {
   detailTip: 'pour une anatomie interne plus fine',
   detailTipDismiss: 'Ignorer l’astuce',
   startOver: 'Recommencer',
+  home: 'Planum\u202f: recommencer',
   licenceTerms:
     'Vous pouvez partager et modifier Planum selon la licence GNU AGPL 3.0 ou ultérieure. Il est fourni sans garantie.',
   shortcuts: 'Raccourcis clavier et gestes',

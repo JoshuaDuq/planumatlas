@@ -9,6 +9,7 @@ import type {
 } from '../../types/index.ts';
 import { HEMISPHERES, SURFACE_COLORS } from '../../types/index.ts';
 import type {
+  BoundaryCertaintyData,
   CabNpData,
   DomainsData,
   EngineCamera,
@@ -45,6 +46,7 @@ export interface FakeModelOptions {
   cabNp?: FakeFile;
   functionalRegions?: FakeFile;
   domains?: FakeFile;
+  boundaryCertainty?: BoundaryCertaintyData;
   segmentationAgreement?: SegmentationAgreementData;
   /** Called after every state change, as the real model's `change` event (brain-atlas.js:602). */
   changed: () => void;
@@ -103,6 +105,7 @@ export function createFakeModel({
   cabNp,
   functionalRegions,
   domains,
+  boundaryCertainty,
   segmentationAgreement,
   changed,
   camera,
@@ -145,6 +148,7 @@ export function createFakeModel({
     paint: null as Paint | null,
     isolatedRegion: null as string | null,
     focused: false,
+    focusKeepsCortex: false,
     ghostedAround: null as ReadonlySet<string> | null,
   };
   layers.add(values.atlas);
@@ -160,6 +164,7 @@ export function createFakeModel({
   const unknownLayer = (message: string) => coded(message, 'unknown-layer');
   const settings = (): DisplaySettings => ({
     ...values,
+    focusKeepsCortex: values.focused && values.focusKeepsCortex,
     internalConstituents: new Set(values.internalConstituents),
     hiddenRegions: new Set(dissection.hidden),
     dissectionCanUndo: dissection.history.length > 0,
@@ -236,7 +241,7 @@ export function createFakeModel({
     cabNp: (cabNp ?? null) as unknown as CabNpData | null,
     functionalRegions: (functionalRegions ?? null) as unknown as FunctionalRegionsData | null,
     domains: (domains ?? null) as unknown as DomainsData | null,
-    boundaryCertainty: null,
+    boundaryCertainty: boundaryCertainty ?? null,
     segmentationAgreement: segmentationAgreement ?? null,
     receptors: null,
     stimulation: null,
@@ -487,10 +492,11 @@ export function createFakeModel({
       values.isolatedRegion = null;
       update();
     },
-    setFocused(focused) {
+    setFocused(focused, { keepsCortex = false } = {}) {
       requireBoolean(focused, 'Focus');
       if (focused && !selectedId) throw new Error('Select a region before focusing.');
       values.focused = focused;
+      values.focusKeepsCortex = keepsCortex;
       update();
     },
     ghostAround(ids) {

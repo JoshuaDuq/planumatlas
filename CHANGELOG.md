@@ -8,6 +8,17 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- A cortical region chosen by name is shown on the brain: in its colour on an opaque grey cortex, from
+  a view that shows it. The present view stays if it shows the region well. For a region of the medial
+  face the other hemisphere is hidden until **Focus** ends.
+- The search in **Anatomy** lists matches of the other atlases under each atlas's name when the shown
+  one has none. Three numbers, such as `-42, 22, 6`, offer to place them as a coordinate.
+- With **Cortical thickness** or **Sulcal depth** drawn, the key has a marked scale and the pointer's
+  label gives the value under it.
+- Saved images and embedded frames name the circuit, tracts, coordinate or simulated lesion they show.
+  An embedded link to tracts draws them.
+- The sections of a region's sheet link their sources.
+- The Planum mark starts over.
 - **Add** › **Overlay** has **Open from NeuroVault**: a public image's number or page address opens its
   map, with its title, statistic and template. The link carries the map, with its threshold, colours and
   opacity, so a published map can be shared on the brain (`#neurovault=3155:10`). Files opened from the
@@ -15,9 +26,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A region's sheet compares where it used to list. **Overlap with** another atlas has **Match whole
   parcels**: the set of that atlas's parcels that best reproduces the region, by Dice.
   **Measurements** has **Compare left and right**, with the selected pair first and the rest of the label
-  set under it; the MNI template shows the selected pair alone. **Receptor densities**, **Cortical
-  layers (BigBrain)** and **Donor tissue** each open two samples side by side, the donor sections at one
-  scale.
+  set under it; the MNI template shows the selected pair alone. **Receptor densities** and
+  **Donor tissue** each open two samples side by side, the donor sections at one scale.
 - **Case–control differences** has **Explore both hemispheres · all estimates**: every ENIGMA
   estimate for a region, left and right on one axis, those that miss the 5% false-discovery
   threshold included. A study that pooled the hemispheres shows one value.
@@ -101,8 +111,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   seconds and without WebGPU or a licence.
 - The regions of a scan or a subject folder carry the group data of a published anatomy: CAB-NP
   networks, functional divisions, the term search, receptor fingerprints, stimulation responses,
-  functional connectivity, the network matrix and cortical layers. A registered scan and a subject
-  folder also carry **Colour** › **Yeo 17 networks** and **Sulcal depth**, and **Circuits** › **Maps** ›
+  functional connectivity, the network matrix and cell densities by layer. A registered scan and a
+  subject folder also carry **Colour** › **Yeo 17 networks** and **Sulcal depth**, and **Circuits** › **Maps** ›
   **Language network** and **Body map**. **Colour** › **Morphometry** › **Cortical thickness** colours
   a fitted cortex, and its sulci are shaded by the openness of its own pial surface. On a scan with
   surfaces, **Add** › **Overlay** and **Coordinate** read a map or a coordinate in the scan's own
@@ -175,6 +185,34 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- NextBrain draws each hippocampal field as one structure on each side: CA1, CA2–CA3, CA4 and the
+  dentate gyrus. Many of their layers are thinner than the scan's voxels and broke into pieces when
+  drawn alone. A cut and **Linked MRI** still show the layers, and a field's sheet lists them. The
+  guided circuits through the hippocampus and the hippocampal finding of amnesia mark whole fields. A
+  link to a layer opens its field when it has no cut.
+- The fornix is drawn from SuperSynth's segmentation of the same scan, on both brains and in the
+  NextBrain and teaching sets, because NextBrain's label broke into pieces.
+- Other thin NextBrain structures that broke into pieces, such as the tail of the caudate, take the
+  surface of the NextBrain atlas fitted to the brain. Volumes, centroids and the outlines in
+  **Linked MRI** still come from NextBrain's labels, and a note in the region's sheet says how the
+  structure was drawn.
+- **Parts** in a region's sheet opens every part a cut can show, those without a surface included.
+- On the MNI template, the subthalamic nucleus moves about 1 mm towards its place on the template's
+  T2 image. Its three parts change in size, the medial one most.
+- A cut and **Linked MRI** open midway between the thalami when no region is selected, and the cut's
+  slider travels the anatomy instead of the empty space around it.
+- A tract opened by name is drawn without the two tracts the tab opens with. Tracts the reader ticked
+  stay.
+- **Linked deficits** counts group studies and case reports in separate columns, and lists the deficits
+  of overlapping Destrieux regions under each region on the other atlases.
+- **Functions**, closed, names the functions whose map covers at least half of the region. A
+  coordinate's report leads with the entry and where it lands, and each atlas's row names its largest
+  region.
+- **Next landmark** past a circuit's last landmark returns to the whole route, as does a **Whole
+  route** button over the landmark list.
+- A finding opened alone turns the brain to its regions when none of them is in sight.
+- A file the reader asks for downloads ahead of those fetched in advance. Opening **Functions** fetches
+  the atlas its maps are drawn on.
 - Region borders are smooth, sharp lines. A border no longer zig-zags along the surface mesh or fades
   into the neighbouring region's colour, and a hairline separates neighbouring regions drawn in
   different colours. The outline of a selected region follows the same border, without steps on
@@ -206,9 +244,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   The method, the sources and the secondary limits are under **About this data**. The slider is
   named **Display threshold**, and z is given to two decimals.
 - A region's sheet sets its sections in two columns, and units stand in the column headings. An
-  HCP-MMP area is titled **Area 4**, with its named region beside it. **Cortical layers (BigBrain)**
-  is under **Research data**. A circuit's landmark shows its lesson before the region's data, and
-  the notes you open stay open at the next landmark.
+  HCP-MMP area is titled **Area 4**, with its named region beside it. **Cell density by layer
+  (BigBrain)** is under **Research data**. A circuit's landmark shows its lesson before the region's
+  data, and the notes you open stay open at the next landmark.
 - The top bar's data list fits a laptop screen without scrolling and leaves the brain and the colour
   key in view. Each option has one line of description. **Compare borders** replaces the **Borders**
   toggle of each atlas.
@@ -265,10 +303,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   mediodorsal case, and supplementary motor area syndrome has a finding for injury to the frontal aslant
   tract.
 - Several findings colour fewer or narrower regions where the study did not support the whole parcel:
-  hippocampal amnesia marks CA1's pyramidal layer rather than the whole hippocampus, abulia the caudate
+  hippocampal amnesia marks CA1 rather than the whole hippocampus, abulia the caudate
   heads, and nine findings whose results were exploratory, in white matter or unplaced no longer colour
   a region. Coma marks the injured pontine and midbrain levels rather than individual arousal nuclei.
-- The **Functions** lesion checks follow the revised findings. Findings now drawn on NextBrain's nuclei,
+- The **Functions** lesion checks follow the revised findings. Findings now drawn on NextBrain's structures,
   such as CA1 for amnesia and the caudate heads for abulia, are listed without a measured coverage.
 - The **Take the tour** invitation on the stage has a **×** that dismisses it for good.
 - While a deficit's map is on the brain, the **Deficits** list names it under **On the brain** with
@@ -330,9 +368,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   NIfTI header that gives scanner or Talairach coordinates.
 - Notes on the ventral tegmental area, the red and subthalamic nuclei and 49 other NextBrain labels
   say where they differ from other atlases. **Arterial territories** says which borders come from
-  infarcts, **Cortical layers (BigBrain)** that layer IV is the least certain, **Functional
-  connectivity** that correlations rise with area size, and **Visual field map** how large its
-  template's error is.
+  infarcts, **Functional connectivity** that correlations rise with area size, and **Visual field
+  map** how large its template's error is.
 - **Desikan-Killiany** and **Julich-Brain** list the precentral gyrus under Frontal and the
   postcentral gyrus under Parietal.
 - **Planning**, **Skill learning** and **Mental rotation** say what their studies are about, and the
@@ -340,6 +377,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Removed
 
+- **Paint layer IV across the cortex** and each parcel's layer shares, from BigBrain's automatically
+  segmented layers. In the twelve areas whose layers were also drawn by hand in the same brain, the two
+  disagree: layer IV takes 8.6% of left area 4a by the network and 1.2% by hand. The region
+  sheet keeps the cell densities, counted within the hand-drawn layers, as **Cell density by layer
+  (BigBrain)**.
 - Four tours move to the archive because one animal tracing series sets their exact route, or the patient
   studies cannot place the stops they show: the anteroventral thalamic projection to the posterior
   cingulate cortex, the dorsal cingulum projection, V3A to ventral V4 and the piriform–orbitofrontal
@@ -351,6 +393,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- A lost connection is no longer announced as an update of Planum, and the page is not reloaded while
+  the server does not answer.
+- Opening **Linked MRI** reports the download it waits for.
 - **Case–control differences** in schizophrenia: the left thalamus is smaller and the left putamen does
   not differ, as van Erp et al. (2016) report. The ENIGMA Toolbox file prints four left-side p values one
   row too low, and Planum had shown the thalamus as unaffected and the putamen as larger.
@@ -403,6 +448,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   on one line, **Compare dot positions** uses the app's number format, and missing spaces before colons
   are added.
 - The visual field and language maps have headings in order for screen readers.
+- **Deficits** opens the interval timing and working-memory profiles, which did not open. Both now map
+  the insula to the right short and long insular gyri.
+- In **Boundary certainty**, a neighbour without a 3D model opens on a cut.
 - A repeat visit keeps every file of the app in the browser. The store held 160 files and a build has
   183, so each page load dropped some, and the views that need them did not open offline.
 - The README and the methods pages match the published validation files again. Drifted counts are
@@ -469,6 +517,15 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   email is valid.
 - Dialogs and the atlas chooser reopen at the top. Page Up and Page Down in a dialog move by the height
   below its sticky heading.
+- **Deficits**: the findings on stereopsis and synaesthesia after a left posterior thalamic haemorrhage
+  colour the anterior, medial, lateral and inferior pulvinar nuclei. They coloured NextBrain's
+  `pulvinar_of_thalamus`, a 28 mm³ remainder. Their notes say that the reports do not name the part of
+  the pulvinar that was damaged.
+- **Deficits**: seven findings on pontine lesions also colour the pontine nuclei, which NextBrain's pons
+  label leaves out. They do so where the report describes a basal lesion or names no part of the pons.
+  Findings on tegmental lesions still colour the pons label alone.
+- **Deficits**: micrographia after a midbrain infarct also colours the right substantia nigra. Notes on
+  the pons, midbrain and ventral posteromedial nucleus name the parts that NextBrain labels separately.
 
 ## [0.1.3] - 2026-11-27
 

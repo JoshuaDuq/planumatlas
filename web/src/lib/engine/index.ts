@@ -32,6 +32,7 @@ import type { Emit } from './framing.ts';
 import { createHeldView } from './held-view.ts';
 import { createLesion } from './lesion/lesion.ts';
 import { createStrokeCaseSolids } from './lesion/stroke-cases.ts';
+import { measureAt } from './model/vertex-measure.ts';
 import { createUserMap } from './user-map/user-map.ts';
 import { createVisualAreas } from './visual-areas.ts';
 import { BrainAtlas } from './model/brain-atlas.ts';
@@ -454,15 +455,20 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
               pick: (ray) => sections.pick(ray) ?? null,
               intersect: (ray) => sections.intersect(ray),
             },
-      // While borders are drawn, the point is read again for the region they outline there.
-      onHover: (region, position, ray) =>
+      // While borders or a cortical measure are drawn, the point is read again for what they show there.
+      onHover: (region, position, ray) => {
+        const { atlasBorders, surfaceColor } = atlas.settings;
+        const measured = surfaceColor === 'thickness' || surfaceColor === 'sulc';
+        const hit = region && ray && (atlasBorders || measured) ? sections.intersect(ray)! : null;
         presentation.hover(
           region,
           position,
-          region && ray && atlas.settings.atlasBorders
-            ? atlas.bordersRegionAt(sections.intersect(ray)!)
+          hit && atlasBorders ? atlas.bordersRegionAt(hit) : null,
+          hit && measured
+            ? measureAt(hit, atlas.manifest, atlas.manifest.appearance.field_ranges)
             : null,
-        ),
+        );
+      },
       onSelect: (id, hit) =>
         events.emit('pick', { id, point: hit && worldToRas(anatomicalPoint(hit)) }),
       onFocusPoint: stage.focusWorldPoint,

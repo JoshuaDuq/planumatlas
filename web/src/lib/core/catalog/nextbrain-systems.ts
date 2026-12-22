@@ -53,7 +53,7 @@ const SYSTEMS: { en: string; fr: string; labels: number[] }[] = [
     labels: [
       326, 339, 340, 341, 342, 343, 344, 345, 346, 347, 354, 364, 365, 367, 368, 369, 370, 371, 372,
       373, 374, 375, 404, 405, 407, 408, 409, 410, 411, 418, 419, 420, 421, 422, 432, 558, 559, 561,
-      562, 563, 564, 565, 566, 567, 568, 569, 571, 572, 573, 574, 575, 576,
+      562, 563, 564, 565, 566, 567, 568, 569, 571, 572, 573, 574, 575, 576, 9002, 9003, 9004, 9005,
     ],
   },
   { en: 'Epithalamus', fr: 'Épithalamus', labels: [430, 444, 493] },
@@ -82,11 +82,12 @@ const byLabel = new Map(SYSTEMS.flatMap((system) => system.labels.map((id) => [i
 export const isNextbrainLabel = (label: number): boolean => byLabel.has(label % 10000);
 
 export function nextbrainSystem(
-  region: Pick<Region, 'source_label_id'>,
+  region: Pick<Region, 'source_label_id' | 'source_label_ids'>,
   lang: Language = 'en',
 ): string {
-  const system = byLabel.get(Number(region.source_label_id) % 10000);
-  if (!system)
-    throw new Error(`NextBrain label has no anatomical system: ${region.source_label_id}`);
+  // A field drawn over several labels has no source label of its own.
+  const label = region.source_label_id ?? region.source_label_ids?.[0];
+  const system = byLabel.get(Number(label) % 10000);
+  if (!system) throw new Error(`NextBrain label has no anatomical system: ${label}`);
   return system[lang];
 }

@@ -55,7 +55,8 @@ describe('reloadWithoutStoredModels', () => {
   afterEach(() => vi.unstubAllGlobals());
   const stubReload = () => {
     const reload = vi.fn();
-    vi.stubGlobal('location', { href: 'https://example.test/', reload });
+    vi.stubGlobal('location', { href: 'https://example.test/', pathname: '/', reload });
+    recordFetches();
     return reload;
   };
 

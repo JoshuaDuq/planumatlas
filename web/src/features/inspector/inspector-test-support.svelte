@@ -51,6 +51,7 @@
     anatomy,
     underProfile,
     slots = true,
+    cited = false,
     calls = [],
     connectivityPainted = null,
     disorderPainted = null,
@@ -70,6 +71,8 @@
     anatomy?: string;
     underProfile?: boolean;
     slots?: boolean;
+    /** Hands the manifest over, which the atlas comparison and the network papers read. */
+    cited?: boolean;
     calls?: unknown[];
     connectivityPainted?: string | null;
     disorderPainted?: string | null;
@@ -103,7 +106,9 @@
   {landmarkSelected}
   manifest={anatomy
     ? ({ ...manifest, anatomy: { id: anatomy } } as unknown as Manifest)
-    : undefined}
+    : cited
+      ? (manifest as unknown as Manifest)
+      : undefined}
   {underProfile}
   catalog={{ get: (id) => catalog.get(id), label }}
   centroidOf={(id) => (id === 'aseg:left:8' ? null : [-12.34, 56.78, -9])}

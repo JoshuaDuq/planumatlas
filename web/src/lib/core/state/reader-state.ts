@@ -23,6 +23,7 @@ const SCENE_FIELDS = [
   'selectedRegion',
   'isolatedRegion',
   'focused',
+  'focusKeepsCortex',
   'orbit',
   'mriWindow',
 ] as const;
@@ -205,7 +206,10 @@ export async function applyReaderState(
     if (target.selectedRegion) revealInTree(target.selectedRegion);
   });
   await step(['focus'], () => {
-    if (target.focused !== settings().focused) model.setFocused(target.focused);
+    const { focused, focusKeepsCortex } = settings();
+    if (target.focused !== focused || target.focusKeepsCortex !== focusKeepsCortex) {
+      model.setFocused(target.focused, { keepsCortex: target.focusKeepsCortex });
+    }
   });
   // Without a window of its own, the scene shows the scan's published one, once the scan is loaded.
   const mriWindow = target.mriWindow ?? sections.publishedWindow;

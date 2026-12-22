@@ -13,6 +13,7 @@
   import { namesValue } from '../../lib/core/panels/inspector.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
+  import SourceLinks from './SourceLinks.svelte';
 
   let {
     region,
@@ -33,6 +34,8 @@
   const radius = $derived(
     withUnit(decimal(territories?.small?.radius_mm ?? 0, 1, lang, { trim: true }), 'mm', lang),
   );
+
+  const sources = $derived([{ label: 'Liu et al. (2023)', href: territories?.citation }]);
 
   function territory(id: string) {
     const found = territories!.territories.find((entry) => entry.id === id);
@@ -70,6 +73,7 @@
         {#if rest >= 0.005}{copy.unassigned(percent(rest, lang))}{/if}
       </p>
       <p class="detail-note">{copy.caveat}</p>
+      <SourceLinks {lang} {sources} />
     </Disclosure>
   </div>
 {:else if near.length}
@@ -91,6 +95,7 @@
         {copy.small(withUnit(grouped(territories!.small!.under_mm3), 'mm³', lang), radius)}
       </p>
       <p class="detail-note">{copy.caveat}</p>
+      <SourceLinks {lang} {sources} />
     </Disclosure>
   </div>
 {/if}

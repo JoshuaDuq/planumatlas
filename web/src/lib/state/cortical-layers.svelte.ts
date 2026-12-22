@@ -5,8 +5,8 @@ import type { Region } from '../types/index.ts';
 import { createDownload } from './download.svelte.ts';
 
 /**
- * BigBrain's cortical layers, downloaded once, when a cortical region's sheet first asks for them; a
- * failure stays failed until the reader retries it. Without a published file (`url` null) nothing loads.
+ * BigBrain's layer cell densities, downloaded once, when a Julich-Brain area's sheet first asks for
+ * them; a failure stays failed until the reader retries it. Without a published file (`url` null) nothing loads.
  */
 export function createCorticalLayersStore({
   url,
@@ -31,7 +31,7 @@ export function createCorticalLayersStore({
     get state() {
       return download.state;
     },
-    /** The published layers once downloaded, else null. */
+    /** The published densities once downloaded, else null. */
     get data() {
       return download.data;
     },

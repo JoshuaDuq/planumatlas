@@ -36,7 +36,7 @@ test('only explicitly supported sets pair, with surface coverage accounted for s
   for (const m of [cdmd, mni]) {
     assert.deepEqual(measures(m, 'schaefer'), []);
     assert.throws(() => compareSides(m, 'schaefer', 'area', 'en'), RangeError);
-    const expected = [74, 34, 180, 138, 48, 12, m === cdmd ? 141 : 152];
+    const expected = [74, 34, 180, 138, 48, 12, m === cdmd ? 120 : 125];
     for (const [i, atlas] of sets.entries()) {
       const result = compareSides(m, atlas, i < 4 ? 'area' : 'volume', 'en');
       assert.equal(result.pairs.length, expected[i], atlas);

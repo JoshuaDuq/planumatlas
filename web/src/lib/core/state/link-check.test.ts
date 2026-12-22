@@ -20,6 +20,13 @@ const known: KnownLinkIds = {
     ['destrieux:left:29', { kind: 'cortex' }],
     ['aseg:left:17', { kind: 'structure' }],
     ['destrieux:left:medial-wall', { kind: 'non-region' }],
+    ['nextbrain:left:345', { kind: 'tissue-region' }],
+    ['nextbrain:left:6', { kind: 'tissue-region' }],
+    ['nextbrain:left:9002', { kind: 'structure' }],
+  ]),
+  gatherers: new Map([
+    ['nextbrain:left:345', 'nextbrain:left:9002'],
+    ['aseg:left:17', 'learning:left:hippocampus'],
   ]),
   functions: new Set(['all', 'language']),
   deficits: new Set(['aphasia']),
@@ -81,10 +88,25 @@ test("BORDER-04 a link's borders are another atlas's that the shown cortex can d
   assert.deepEqual(check('#atlas=yeo&borders=hcp-mmp').rejected, ['atlas']);
 });
 
+test('without a cut, a link to a hippocampal layer opens the field that draws it', () => {
+  const opened = (hash: string) => check(`#detail=nextbrain&region=${hash}`).state;
+  assert.equal(opened('nextbrain:left:345').selectedRegion, 'nextbrain:left:9002');
+  assert.equal(
+    opened('nextbrain:left:345&isolate=nextbrain:left:345').isolatedRegion,
+    'nextbrain:left:9002',
+  );
+  assert.equal(opened('nextbrain:left:345&cut=coronal').selectedRegion, 'nextbrain:left:345');
+  // A structure keeps its own surface whatever gathers it; a layer in no field is left as it is.
+  assert.equal(opened('aseg:left:17').selectedRegion, 'aseg:left:17');
+  assert.equal(opened('nextbrain:left:6').selectedRegion, 'nextbrain:left:6');
+});
+
 test('focus needs a selected region that exists', () => {
   assert.deepEqual(check('#focus=1').rejected, ['focus']);
   assert.deepEqual(check('#region=nowhere&focus=1').rejected, ['region', 'focus']);
   assert.deepEqual(check('#region=destrieux:left:29&focus=1').rejected, []);
+  assert.deepEqual(check('#region=destrieux:left:29&focus=1&keepcortex=1').rejected, []);
+  assert.deepEqual(check('#region=destrieux:left:29&keepcortex=1').rejected, ['keepcortex']);
 });
 
 test('a lesson step must exist in its circuit', () => {

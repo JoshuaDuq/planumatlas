@@ -1,9 +1,8 @@
-"""Fetch BigBrain's cortical layers on fsaverage and the layer-wise cell counts config/cortical-layers.yaml pins.
+"""Fetch the layer-wise cell counts config/cortical-layers.yaml pins.
 
-The twelve layer-thickness maps BigBrainWarp publishes on fsaverage are copied unchanged into
-fsaverage's surf directory, where the build reads them. Each EBRAINS cell dataset's pinned patches
-are read into data/cortical-layer-cells.json: per patch, the cells segmented in each of the six
-layers and the layer's area in the section, in square micrometres as published.
+Each EBRAINS cell dataset's pinned patches are read into data/cortical-layer-cells.json: per patch,
+the cells segmented in each of the six layers and the layer's area in the section, in square
+micrometres as published.
 """
 
 import argparse
@@ -17,7 +16,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from brain_model.layers.cortical_layers import (
     CELLS,
     LAYERS,
-    layer_path,
     read_definition,
 )
 from brain_model.sources import ROOT, replace_sources, sha256
@@ -35,20 +33,6 @@ def download(url, path):
     with urllib.request.urlopen(request) as response:
         partial.write_bytes(response.read())
     partial.rename(path)
-
-
-def fetch_layers(definition):
-    layers = definition["layers"]
-    written = []
-    for name, digest in layers["files"].items():
-        path = layer_path(name)
-        url = f"{layers['share']}/{name}"
-        if not path.exists():
-            download(url, path)
-        if sha256(path) != digest:
-            raise SystemExit(f"{name} checksum mismatch")
-        written.append((path, url))
-    return written
 
 
 def patch_url(cells, key, section, patch, name):
@@ -121,27 +105,20 @@ def fetch_cells(definition):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--record", action="store_true", help="add the files to data/sources.json")
+    parser.add_argument("--record", action="store_true", help="add the file to data/sources.json")
     args = parser.parse_args()
     definition = read_definition()
-    layers = fetch_layers(definition)
     datasets, origins = fetch_cells(definition)
     CELLS.write_text(json.dumps({"datasets": datasets}, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{CELLS.relative_to(ROOT)}: {sum(len(d['patches']) for d in datasets)} patches")
     if args.record:
-        record(definition, layers, origins)
+        record(definition, origins)
     else:
-        print("Re-run with --record to register these files in data/sources.json.")
+        print("Re-run with --record to register the file in data/sources.json.")
 
 
-def record(definition, layers, origins):
-    entries = [(path, {
-        "url": url,
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": definition["collection"]["doi"],
-        "license": definition["license"],
-    }) for path, url in layers]
-    entries.append((CELLS, {
+def record(definition, origins):
+    replace_sources([(CELLS, {
         "derived_from": [*origins, "config/cortical-layers.yaml"],
         "procedure": (
             "scripts/fetch_cortical_layers.py: each pinned patch's segmented cells counted per layer, "
@@ -149,8 +126,7 @@ def record(definition, layers, origins):
         ),
         "citation": ", ".join(dataset["doi"] for dataset in definition["cells"]["datasets"]),
         "license": definition["license"],
-    }))
-    replace_sources(entries)
+    })])
 
 
 if __name__ == "__main__":

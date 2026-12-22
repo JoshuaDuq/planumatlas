@@ -4,7 +4,7 @@ import numpy as np
 import trimesh
 
 from .gltf.encode import decode_field, published_display_colors, published_field_ranges
-from .labels import cerebellum, nextbrain
+from .labels import cerebellum, nextbrain, whole_shapes
 from .labels.volumes import load_on_grid, resample_nearest
 from .layers import neuropsych_domains
 from .layers.learning import (
@@ -16,6 +16,8 @@ from .layers.learning import (
     fissures,
     nextbrain_floors,
     read_definition,
+    shape_metadata,
+    shape_of,
     source_grids,
     source_groups,
 )
@@ -119,6 +121,7 @@ def label_counts(volume, groups):
 def expected_metadata(config, nextbrain_source):
     records = {}
     grids = []
+    shapes = whole_shapes.load(config)
     for source, grid, table, groups in source_groups(config, nextbrain_source):
         grids.append((source, grid))
         counts = label_counts(grid.labels, groups)
@@ -139,12 +142,13 @@ def expected_metadata(config, nextbrain_source):
                 "display_color": group["color"],
                 "source_atlas": source,
                 "source_label_ids": members,
-                **constituents(source, side, members),
+                **constituents(config, source, side, members),
                 **family_order(group),
                 "label": f"{group['name']} · {side}",
                 "display_names": {"en": group["name"], "fr": group["name_fr"]},
                 "system_names": {"en": group["system"], "fr": group["system_fr"]},
                 **({"notes": group["notes"]} if "notes" in group else {}),
+                **shape_metadata(config, group, shape_of(group, source, shapes)),
                 **also_drawn_in(group),
                 "voxel_count": count,
                 "segmentation_volume_mm3": count * grid.voxel_volume_mm3,
@@ -179,6 +183,7 @@ def validate(config, manifest, nextbrain_source):
     reports = []
     fissure_record = None
     openness_report = None
+    shapes = whole_shapes.load(config)
     for source, grid, table, groups in source_groups(config, nextbrain_source):
         volume, affine = grid.labels, grid.voxel_to_surface
         opened, fissure = fissures(config, source, grid)
@@ -209,26 +214,36 @@ def validate(config, manifest, nextbrain_source):
                     raise ValueError(f"Missing constituent region: {member}")
             # Invert the glTF coordinate convention, compare in physical mm.
             ras = mesh.vertices[:, [0, 2, 1]] * [1000, -1000, 1000]
-            reference = extract_structure(mask, 1, local)
+            shape = shape_of(group, source, shapes)
+            reference = shape[0] if shape else extract_structure(mask, 1, local)
             if not np.array_equal(mesh.faces, reference.faces):
                 raise ValueError(f"Learning display changed topology: {region_id}")
             displacement = float(np.linalg.norm(ras - reference.vertices, axis=1).max())
-            if displacement > maximum + tolerance:
-                raise ValueError(
-                    f"Learning display exceeded displacement bound: {region_id}"
-                )
-            if (
-                abs(displacement - record["display_maximum_displacement_mm"])
-                > tolerance
-            ):
-                raise ValueError(
-                    f"Learning displacement metadata mismatch: {region_id}"
-                )
-            misplaced = len(misclassified_voxels(ras, mesh.faces, mask, local))
-            if misplaced:
-                raise ValueError(
-                    f"Learning display moved {misplaced} voxel centres across: {region_id}"
-                )
+            if shape:
+                if displacement > tolerance:
+                    raise ValueError(f"Learning unit differs from its whole shape: {region_id}")
+                checked = {"whole_shape": True}
+            else:
+                if displacement > maximum + tolerance:
+                    raise ValueError(
+                        f"Learning display exceeded displacement bound: {region_id}"
+                    )
+                if (
+                    abs(displacement - record["display_maximum_displacement_mm"])
+                    > tolerance
+                ):
+                    raise ValueError(
+                        f"Learning displacement metadata mismatch: {region_id}"
+                    )
+                misplaced = len(misclassified_voxels(ras, mesh.faces, mask, local))
+                if misplaced:
+                    raise ValueError(
+                        f"Learning display moved {misplaced} voxel centres across: {region_id}"
+                    )
+                checked = {
+                    "maximum_display_displacement_mm": displacement,
+                    "misclassified_voxel_centres": misplaced,
+                }
             if not mesh.is_winding_consistent or mesh.volume <= 0:
                 raise ValueError(f"Invalid learning display surface: {region_id}")
             if (
@@ -252,8 +267,7 @@ def validate(config, manifest, nextbrain_source):
                     "source_atlas": source,
                     "source_voxel_count": int(members.sum()),
                     "drawn_voxel_count": int(mask.sum()),
-                    "maximum_display_displacement_mm": displacement,
-                    "misclassified_voxel_centres": misplaced,
+                    **checked,
                 }
             )
         if shaded:

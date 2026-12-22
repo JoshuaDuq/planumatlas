@@ -4,6 +4,8 @@ import { PARAMS } from './url-state.ts';
 /** What this anatomy publishes: the ids a link may name. */
 export interface KnownLinkIds {
   regions: ReadonlyMap<string, Pick<Region, 'kind'>>;
+  /** By region, the solid NextBrain's level draws over it: CA1 over its layers. */
+  gatherers: ReadonlyMap<string, string>;
   atlases: ReadonlySet<string>;
   details: ReadonlySet<string>;
   views: ReadonlySet<string>;
@@ -74,6 +76,16 @@ export function checkLink(
   for (const [key, valid] of checks) {
     if (key in state && !(valid as (value: unknown) => boolean)(state[key])) reject(key);
   }
+  // A cut-only region is nowhere without a cut: a link to a hippocampal layer from when each had its
+  // own surface opens the field that draws it now.
+  if (!state.cut || state.cut === 'off') {
+    for (const key of ['selectedRegion', 'isolatedRegion'] as const) {
+      const id = state[key];
+      if (id && known.regions.get(id)!.kind === 'tissue-region') {
+        state[key] = known.gatherers.get(id) ?? id;
+      }
+    }
+  }
   // Borders lie on the shown atlas's cortex, the link's own or the first published; never its own.
   const shown = state.atlas ?? [...known.atlases][0]!;
   if ('atlasBorders' in state && !known.borders.get(shown)?.has(state.atlasBorders!)) {
@@ -101,6 +113,7 @@ export function checkLink(
   }
   // Focus is the selection's, and means nothing without one.
   if (state.focused && !state.selectedRegion) reject('focused');
+  if (state.focusKeepsCortex && !state.focused) reject('focusKeepsCortex');
   // Stroke cases are picked in a region's sheet, and are not shown without one.
   if ('strokeCases' in state && !state.selectedRegion) reject('strokeCases');
   // Ticked tracts are the Tracts tab's, and are drawn from another only while kept.

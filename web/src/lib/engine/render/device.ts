@@ -16,6 +16,9 @@ export const isPhone = (): boolean => globalThis.matchMedia?.(PHONE_DEVICE_QUERY
 export const isCoarse = (): boolean =>
   globalThis.matchMedia?.(COARSE_POINTER_QUERY).matches ?? false;
 
+/** Whether to draw on a phone's budget. A small window or frame under a mouse is a computer's. */
+export const onPhoneBudget = (): boolean => isPhone() && isCoarse();
+
 /**
  * Whether this WebGL renderer is an integrated / unified GPU.
  *
@@ -81,6 +84,6 @@ export function detectIntegratedGpu(): boolean {
  */
 export function pixelRatioCap(integrated = false): number {
   const device = globalThis.devicePixelRatio ?? 1;
-  const cap = isPhone() ? 1 : isCoarse() || integrated ? 1.5 : 2;
+  const cap = onPhoneBudget() ? 1 : isCoarse() || integrated ? 1.5 : 2;
   return Math.min(device, cap);
 }

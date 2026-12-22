@@ -49,6 +49,7 @@
   import { lobeRows } from '../../lib/core/catalog/lobes.ts';
   import { lobeKeyRows } from '../../lib/core/panels/navigator.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
+  import { stageFacts } from '../stage-facts.ts';
 
   /** `children` is where I3b mounts the stage status, before and after the engine. */
   let { children }: { children?: Snippet } = $props();
@@ -82,6 +83,8 @@
   let keys = $state<StageKeys>();
   let linkedMri = $state<MprDialog>();
   let dock = $state<Dock>();
+  /** The coordinate typed in the Anatomy search, which the Coordinate popover opens with once. */
+  let typedCoordinate = $state.raw<{ text: string } | null>(null);
   // The Linked MRI's code is a chunk of its own, fetched the first time the dialog opens.
   let LinkedMri = $state<typeof MprDialog>();
   let fetchingLinkedMri = false;
@@ -246,6 +249,8 @@
     const mpr = createMprDialog({
       engine,
       select: anatomy.selectRegion,
+      // Following a tract through its slices keeps the tract list in front.
+      selectsOnMove: () => world?.view.current.explorer !== 'diffusion',
       showPlane: sections.showMriPlane,
     });
     function toggleMri(options: { instant: boolean }) {
@@ -367,6 +372,7 @@
         selection:
           region &&
           `${world!.catalog.label(region.id).name}, ${t(view.lang, 'sides').words[region.hemisphere]}`,
+        shown: stageFacts(world!),
         overlays: manifest.coordinate_spaces
           ? mapCaptions(world!.userMap, manifest.coordinate_spaces, view.lang)
           : [],
@@ -511,7 +517,10 @@
         ),
       mprOpen: () => linkedMri?.holdsKeys() ?? false,
       mriOpen: () => mpr.isOpen(),
-      openStageTool: (tool) => void dock!.openFromPanel(tool),
+      openStageTool: (tool, entry) => {
+        if (tool === 'coordinate') typedCoordinate = { text: entry! };
+        void dock!.openFromPanel(tool);
+      },
     });
     const offPick = world.engine.on('pick', ({ point }) => {
       if (point) mpr.follow(point);
@@ -608,8 +617,8 @@
             map={world.userMap}
             spaces={model.manifest.coordinate_spaces!}
             lang={current.lang}
-            onPlace={async (mm, space) => {
-              if (await world.coordinates!.place(mm, space)) showReport(close);
+            onPlace={async (mm, space, title) => {
+              if (await world.coordinates!.place(mm, space, title)) showReport(close);
             }}
           />
         {:catch error}
@@ -623,16 +632,19 @@
       {#if measuring}
         {@render spacesFollow()}
       {:else}
-        <CoordinatePopover
-          lesion={world.lesion}
-          placement={world.coordinates!}
-          lang={current.lang}
-          {reportShown}
-          onReport={() => showReport(close)}
-          onPeaks={model.manifest.julich_probabilities
-            ? (event) => openPeaks(event, close)
-            : undefined}
-        />
+        {#key typedCoordinate}
+          <CoordinatePopover
+            lesion={world.lesion}
+            placement={world.coordinates!}
+            typed={typedCoordinate?.text}
+            lang={current.lang}
+            {reportShown}
+            onReport={() => showReport(close)}
+            onPeaks={model.manifest.julich_probabilities
+              ? (event) => openPeaks(event, close)
+              : undefined}
+          />
+        {/key}
       {/if}
     {/snippet}
     {#if app.embed}
@@ -806,7 +818,6 @@
                 lesion: world.lesion.paint,
                 connectivity: model.connectivity,
                 disorders: model.disorders,
-                layers: world.corticalLayers.data,
                 mapsDrawn: mapsDrawn.length,
                 highlights: world.highlights.list,
               }),
@@ -818,7 +829,6 @@
               lesion: world.lesion.paint,
               connectivity: model.connectivity,
               disorders: model.disorders,
-              layers: world.corticalLayers.data,
               label: (id) =>
                 `${world.catalog.label(id).name} · ${t(current.lang, 'sides').words[world.regions.get(id)!.region.hemisphere]}`,
               named: (id) =>

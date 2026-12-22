@@ -38,6 +38,22 @@ test('a selected region is named on its own line, in each language', () => {
   );
 });
 
+test('what the stage shows is named after the section, its title in bold, before the selection', () => {
+  const lines = snapshotCaption('en', {
+    subject: 'S',
+    view: 'left',
+    selection: 'LGN, left',
+    shown: [{ title: 'Visual pathway', details: ['1 Retina', '2 LGN'] }],
+  });
+  expect(words(lines)).toEqual([
+    'S',
+    'Left view',
+    'Visual pathway · 1 Retina · 2 LGN',
+    'Selected: LGN, left',
+  ]);
+  expect(lines[2]!.map((runs) => Boolean(runs[0]!.strong))).toEqual([true, false, false]);
+});
+
 test('a cut replaces the view with the section and its signed position, kept with its unit', () => {
   const lines = snapshotCaption('fr', {
     subject: 'SNAIL subj_1',

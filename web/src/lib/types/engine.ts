@@ -3,7 +3,7 @@
  * snapshot, the camera's options, lesion and visual-field values. They sit here, below the engine, so the
  * state and logic modules can name them without importing the engine; `engine/api.ts` re-exports them.
  */
-import type { CutMode, ModelState } from './display.ts';
+import type { CutMode, ModelState, ViewName } from './display.ts';
 import type { Region } from './region.ts';
 import type { Language, LoadProgress } from './session.ts';
 
@@ -57,6 +57,14 @@ export interface HoverEvent {
   position: { x: number; y: number } | null;
   /** While another atlas's borders are drawn, its region at the point on the shown cortex. */
   borders?: Region | null;
+  /** The measure colouring the cortex at the point, while one does. */
+  measure?: VertexMeasure | null;
+}
+
+/** A cortical measure at a point of the surface, in mm: thickness, or sulcal depth from the hemisphere's mean. */
+export interface VertexMeasure {
+  kind: 'thickness' | 'sulc';
+  mm: number;
 }
 
 /** The stage's measured size and the part of it the interface leaves uncovered (app.js:122). */
@@ -170,6 +178,14 @@ export interface MoveOptions {
 export interface FrameRegionOptions extends MoveOptions {
   /** Frame with a hidden structure's wider context, as a deficit's regions are; a small region otherwise sits in a lobe-sized neighbourhood. */
   context?: boolean;
+}
+
+/** Where a cortical region is in plain sight (`EngineCamera.clearestView`). */
+export interface RegionSight {
+  /** The view to turn to; null where the present heading shows the region well enough. */
+  view: ViewName | null;
+  /** The view shows the region's medial face, once the other hemisphere is hidden. */
+  medial: boolean;
 }
 
 /** Radians; the turn one arrow key makes (keyboard-orbit.js:19). */

@@ -50,7 +50,6 @@
   import HighlightStrip from '../highlights/HighlightStrip.svelte';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { DISORDER_ATLAS } from '../../lib/core/catalog/disorder-effects.ts';
-  import { layersPainted } from '../../lib/core/catalog/cortical-layers.ts';
 
   let {
     world,
@@ -197,8 +196,6 @@
       ? current.disorderShown
       : null,
   );
-  // Layer IV's share, as paintFor paints it: on any cortical atlas.
-  const layersShownNow = $derived(layersPainted(current, world.corticalLayers.data));
   // The comparison file is published beside the manifest the engine opened (boot.ts).
   const manifestUrl = $derived(`${ASSET_BASE}models/${manifest.anatomy.id}/manifest.json`);
   const AtlasComparison = $derived(atlasComparison.component);
@@ -493,9 +490,6 @@
         regionThickness={manifest.cortical_thickness ? world.regionThickness : null}
         networks17={manifest.networks_17 ?? null}
         regionNetworks17={manifest.networks_17 ? world.regionNetworks17 : null}
-        layersPainted={layersShownNow}
-        paintLayers={current.explorer === 'anatomy' ? () => session.setLayersShown(true) : null}
-        restoreLayers={() => session.setLayersShown(false)}
         strokeCases={world.strokeCases}
         userMap={world.userMap}
         territories={manifest.arterial_territories ?? null}
@@ -515,7 +509,7 @@
           ? partsSystem(current.selectedRegion, engine.model.regions)
           : null}
         onparts={({ detail, system }) => void anatomy.showParts(detail, system)}
-        onselect={(id) => anatomy.selectRegion(id)}
+        onselect={anatomy.showRegion}
         onfunction={(id, restoreRow) => void functions.openFunction(id, restoreRow)}
         openLinkedMri={excursions.openLinkedMri}
         mriOpen={app.ports.mriOpen()}

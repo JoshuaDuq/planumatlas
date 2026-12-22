@@ -1,4 +1,5 @@
 import { cutAtlasFor } from '../../core/catalog/cut-labels.ts';
+import { openingPoint } from '../../core/coordinates/opening.ts';
 import type { CutMode, SurfaceColor } from '../../types/index.ts';
 import { CUTS } from '../../types/index.ts';
 import type {
@@ -118,12 +119,13 @@ export function createFakeSections({
     ...manifest.atlases.map((atlas) => atlas.id),
     ...(manifest.cut_atlases ?? []).map((atlas) => atlas.id),
   ]);
+  const opening = openingPoint(model.regions);
   const state: {
     -readonly [K in Exclude<keyof SectionsState, 'paint' | 'labels'>]: SectionsState[K];
   } = {
     mode: 'off',
     cutAtlas: cutAtlasFor(model.state, cutAtlases),
-    crosshair: [0, 0, 0],
+    crosshair: [...opening],
     reverse: false,
     overlay: false,
     colours: false,
@@ -264,6 +266,11 @@ export function createFakeSections({
     get offsetRange() {
       return offsetRange();
     },
+    // The fake loads no surface, so its anatomy has no box of its own.
+    get anatomyRange() {
+      return offsetRange();
+    },
+    opening,
     get offset() {
       return dot(state.crosshair, frame().normal);
     },

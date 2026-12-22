@@ -126,7 +126,7 @@ export function createEngineModel(
     setPaint: (paint) => atlas.setPaint(paint),
     isolate: () => atlas.isolate(),
     clearIsolation: () => atlas.clearIsolation(),
-    setFocused: (focused) => atlas.setFocused(focused),
+    setFocused: (focused, options) => atlas.setFocused(focused, options),
     ghostAround: (ids) => atlas.ghostAround(ids),
     hideRegions: (ids) => atlas.hideRegions([...ids]),
     showRegions: (ids) => atlas.showRegions([...ids]),
@@ -193,6 +193,10 @@ export function createEngineSections(
     get offsetRange() {
       return sections.offsetRange;
     },
+    get anatomyRange() {
+      return sections.anatomyRange;
+    },
+    opening: sections.opening,
     get offset() {
       return new Vector3(...sections.state.crosshair).dot(sections.frame.normal);
     },

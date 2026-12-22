@@ -216,7 +216,7 @@ test('PROV-01 the published cdmd manifest gives one row per record, in order', (
       'Functional networks',
       'Functional divisions',
       'Receptor fingerprints',
-      'Cortical layers (BigBrain)',
+      'Cell density by layer (BigBrain)',
       'Stimulation responses',
       'Stimulation responses (F-TRACT)',
       'Functional connectivity (HCP)',
@@ -296,7 +296,7 @@ test('PROV-03 the subject, its reconstruction and the source files are named in 
   assert.deepEqual(
     rowOf(en, 'Published files').items.map((item) => [item.link!.text, item.note]),
     [
-      ['manifest.json', '112 source files, each with a SHA-256 checksum'],
+      ['manifest.json', '101 source files, each with a SHA-256 checksum'],
       ['anatomies.json', 'Index of the published anatomies'],
     ],
   );
@@ -410,26 +410,26 @@ test('PROV-08 only the http and https schemes and a trailing slash are dropped',
   );
 });
 
-test('PROV-24 the cortical layers row names the layers, their licence and each citation', () => {
+test('PROV-24 the layer cell density row names the densities, their licence and each citation', () => {
   const layers = {
     file: 'cortical-layers.json',
-    label: 'Cortical layers (BigBrain, one histological brain)',
+    label: 'Layer cell densities (BigBrain, one histological brain)',
     license: 'CC BY-NC-SA 4.0',
-    citations: [
-      'https://doi.org/10.1371/journal.pbio.3000678',
-      'https://doi.org/10.25493/the9-vqu',
-    ],
+    citations: ['https://doi.org/10.1126/science.1235381', 'https://doi.org/10.25493/the9-vqu'],
   };
   const rows = provenanceRows({ cortical_layers: layers }, { lang: 'fr' });
   assert.deepEqual(rows, [
     {
-      label: 'Couches corticales (BigBrain)',
+      label: 'Densité cellulaire par couche (BigBrain)',
       items: [
-        { text: 'Cortical layers (BigBrain, one histological brain)', note: 'CC BY-NC-SA 4.0' },
+        {
+          text: 'Layer cell densities (BigBrain, one histological brain)',
+          note: 'CC BY-NC-SA 4.0',
+        },
         {
           link: {
-            href: 'https://doi.org/10.1371/journal.pbio.3000678',
-            text: 'doi.org/10.1371/journal.pbio.3000678',
+            href: 'https://doi.org/10.1126/science.1235381',
+            text: 'doi.org/10.1126/science.1235381',
           },
         },
         { link: { href: 'https://doi.org/10.25493/the9-vqu', text: 'doi.org/10.25493/the9-vqu' } },

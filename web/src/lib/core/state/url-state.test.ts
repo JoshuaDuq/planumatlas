@@ -408,6 +408,7 @@ test('STATE-02 every field has one parameter, written in a fixed order after the
     selectedRegion: 'r',
     isolatedRegion: 'i',
     focused: true,
+    focusKeepsCortex: true,
     view: 'left',
     orbit: { position: [1, 2, 3], target: [4, 5, 6] },
     cut: 'axial',
@@ -457,6 +458,7 @@ test('STATE-02 every field has one parameter, written in a fixed order after the
       'region',
       'isolate',
       'focus',
+      'keepcortex',
       'view',
       'cam',
       'cut',
@@ -498,7 +500,7 @@ test('STATE-02 every field has one parameter, written in a fixed order after the
   );
   assert.equal(
     written,
-    'hidden=a,b&anatomy=cdmd&atlas=destrieux&system=limbic&detail=aseg&region=r&isolate=i&focus=1&view=left&cam=1,2,3,4,5,6&cut=axial&pos=5&rev=1&tilt=40&az=50&hemi=left&cortex=0&internal=0&cord=1&colors=cab-np&borders=julich&opacity=0.5&explode=1&mri=1,2&tab=functions&function=language&deficit=aphasia&circuit=visual&step=2&route=1&map=visual-field&dot=2,1,1&lang=fr&lesion=1,2,3,4&lesionmode=functions&lesiontract=t&coord=-42,22.5,6&space=unstated&cases=M2295,M2294&tracts=af-left,slf-left&keeptracts=1&names=1&mark=r:blue&neurovault=10426:3.1&embed=1',
+    'hidden=a,b&anatomy=cdmd&atlas=destrieux&system=limbic&detail=aseg&region=r&isolate=i&focus=1&keepcortex=1&view=left&cam=1,2,3,4,5,6&cut=axial&pos=5&rev=1&tilt=40&az=50&hemi=left&cortex=0&internal=0&cord=1&colors=cab-np&borders=julich&opacity=0.5&explode=1&mri=1,2&tab=functions&function=language&deficit=aphasia&circuit=visual&step=2&route=1&map=visual-field&dot=2,1,1&lang=fr&lesion=1,2,3,4&lesionmode=functions&lesiontract=t&coord=-42,22.5,6&space=unstated&cases=M2295,M2294&tracts=af-left,slf-left&keeptracts=1&names=1&mark=r:blue&neurovault=10426:3.1&embed=1',
   );
   assert.deepEqual(PARAMS, {
     anatomy: 'anatomy',
@@ -508,6 +510,7 @@ test('STATE-02 every field has one parameter, written in a fixed order after the
     selectedRegion: 'region',
     isolatedRegion: 'isolate',
     focused: 'focus',
+    focusKeepsCortex: 'keepcortex',
     view: 'view',
     orbit: 'cam',
     cut: 'cut',

@@ -6,6 +6,8 @@ import * as languageParcels from './areas/language-parcels.ts';
 import * as mpr from './areas/mpr.ts';
 import * as overlayTable from './areas/overlayTable.ts';
 import * as visualFieldPanel from './areas/visualFieldPanel.ts';
+import * as comparison from './areas/comparison.ts';
+import * as mri from './areas/mri.ts';
 import { TRANSLATIONS, atlasSwitchLabel, t } from './index.ts';
 
 const both = <A extends keyof typeof TRANSLATIONS.en>(area: A) => ({
@@ -134,8 +136,8 @@ test('every area file is composed into both languages, once', () => {
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,
   // the network matrix's with its dialog, the body map, language network and visual field panels' with the panel, a coordinate's Julich-Brain
   // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the F-TRACT section's with the section, the Statistics sheet's with
-  // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay region table's
-  // with the Overlay tool.
+  // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay popover's and region table's
+  // with the Overlay tool. The lesion report's, the atlas overlap's, the receptor sections' and the scan's tissue names load with what shows them.
   // Each comparison or finder dialog's wording loads with the dialog.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
@@ -158,7 +160,12 @@ test('every area file is composed into both languages, once', () => {
           'scan',
           'scanBatch',
           'neurovault',
+          'overlayPopover',
           'overlayTable',
+          'comparison',
+          'lesion',
+          'receptors',
+          'mri',
           'bilateral-effects',
           'cerebellar-lobules',
           'deficit-comparison',
@@ -168,7 +175,6 @@ test('every area file is composed into both languages, once', () => {
           'highlight-sets',
           'landmark-sections',
           'language-parcels',
-          'layer-profiles',
           'morphometry',
           'network-crosswalk',
           'parcel-match',
@@ -265,10 +271,10 @@ test('the circuits list counts its lessons and their landmarks in both languages
 });
 
 test('the MRI area names every tissue label in both languages', () => {
-  const { tissueNames } = TRANSLATIONS.fr.mri;
-  assert.deepEqual(Object.keys(tissueNames), Object.keys(TRANSLATIONS.en.mri.tissueNames));
+  const { tissueNames } = mri.fr;
+  assert.deepEqual(Object.keys(tissueNames), Object.keys(mri.en.tissueNames));
   assert.equal(tissueNames['Left-Cerebral-Cortex'], 'Cortex cérébral gauche');
-  assert.equal(TRANSLATIONS.en.mri.tissueNames['Left-Cerebral-Cortex'], 'Left cerebral cortex');
+  assert.equal(mri.en.tissueNames['Left-Cerebral-Cortex'], 'Left cerebral cortex');
 });
 
 test('both languages explain the actual denominator and the display threshold', () => {
@@ -385,9 +391,10 @@ test('I18N-05 · the strings later chunks asked for read as approved, in both la
     ['shortcuts.rangeTo', 'to', 'à', ''],
   ];
   const at = (lang: 'en' | 'fr', path: string) =>
-    path
-      .split('.')
-      .reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], TRANSLATIONS[lang]);
+    path.split('.').reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], {
+      ...TRANSLATIONS[lang],
+      comparison: lang === 'fr' ? comparison.fr : comparison.en,
+    });
   for (const [path, en, fr] of rows) {
     assert.equal(at('en', path), en, path);
     assert.equal(at('fr', path), fr, path);
@@ -422,10 +429,10 @@ test('I18N-06 · the loading line gives megabytes at one decimal in the reader�
 });
 
 test('I18N-08 · the linked MRI names its tissue labels and edge letters in the reader’s language', () => {
-  assert.equal(TRANSLATIONS.en.mri.tissueNames.Unknown, 'Unlabelled');
-  assert.equal(TRANSLATIONS.fr.mri.tissueNames.Unknown, 'Non étiqueté');
-  assert.equal(Object.keys(TRANSLATIONS.en.mri.tissueNames).length, 12);
-  assert.equal(Object.keys(TRANSLATIONS.fr.mri.tissueNames).length, 12);
+  assert.equal(mri.en.tissueNames.Unknown, 'Unlabelled');
+  assert.equal(mri.fr.tissueNames.Unknown, 'Non étiqueté');
+  assert.equal(Object.keys(mri.en.tissueNames).length, 12);
+  assert.equal(Object.keys(mri.fr.tissueNames).length, 12);
   assert.deepEqual(TRANSLATIONS.en.orientation, { R: 'R', L: 'L', S: 'S', I: 'I', P: 'P', A: 'A' });
   assert.deepEqual(TRANSLATIONS.fr.orientation, { R: 'D', L: 'G', S: 'S', I: 'I', P: 'P', A: 'A' });
 });

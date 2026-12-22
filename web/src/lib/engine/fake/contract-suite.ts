@@ -682,6 +682,9 @@ export function defineEngineContract(
         model.select(left.id);
         model.setFocused(true);
         assert.equal(model.settings.focused, true);
+        assert.equal(model.settings.focusKeepsCortex, false);
+        model.setFocused(true, { keepsCortex: true });
+        assert.equal(model.settings.focusKeepsCortex, true);
         const other = [...model.regions.values()].find(
           (region) => region.id !== left.id && region.kind === 'cortex' && model.canSelect(region),
         )!;
@@ -689,6 +692,7 @@ export function defineEngineContract(
         assert.equal(model.settings.focused, true);
         model.select(null);
         assert.equal(model.settings.focused, false);
+        assert.equal(model.settings.focusKeepsCortex, false);
         model.select(left.id);
         assert.equal(model.settings.focused, false, 'a later pick does not bring it back');
         model.setFocused(true);

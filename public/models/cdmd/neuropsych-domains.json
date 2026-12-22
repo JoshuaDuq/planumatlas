@@ -1190,33 +1190,13 @@
         ],
         "mappings": [
           {
-            "region": "nextbrain:left:341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
+            "region": "nextbrain:left:9002",
+            "source_name": "ca1",
             "coverage": null
           },
           {
-            "region": "nextbrain:left:345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:left:564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
+            "region": "nextbrain:right:19002",
+            "source_name": "ca1",
             "coverage": null
           }
         ]
@@ -2121,33 +2101,13 @@
         ],
         "mappings": [
           {
-            "region": "nextbrain:left:341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
+            "region": "nextbrain:left:9002",
+            "source_name": "ca1",
             "coverage": null
           },
           {
-            "region": "nextbrain:left:345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:left:564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
+            "region": "nextbrain:right:19002",
+            "source_name": "ca1",
             "coverage": null
           }
         ]
@@ -2647,33 +2607,13 @@
         ],
         "mappings": [
           {
-            "region": "nextbrain:left:341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
+            "region": "nextbrain:left:9002",
+            "source_name": "ca1",
             "coverage": null
           },
           {
-            "region": "nextbrain:left:345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:left:564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
+            "region": "nextbrain:right:19002",
+            "source_name": "ca1",
             "coverage": null
           }
         ]
@@ -2906,33 +2846,13 @@
         ],
         "mappings": [
           {
-            "region": "nextbrain:left:341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
+            "region": "nextbrain:left:9002",
+            "source_name": "ca1",
             "coverage": null
           },
           {
-            "region": "nextbrain:left:345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:left:564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
+            "region": "nextbrain:right:19002",
+            "source_name": "ca1",
             "coverage": null
           }
         ]
@@ -2952,33 +2872,13 @@
         ],
         "mappings": [
           {
-            "region": "nextbrain:left:341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
+            "region": "nextbrain:left:9002",
+            "source_name": "ca1",
             "coverage": null
           },
           {
-            "region": "nextbrain:left:345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:left:564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10341",
-            "source_name": "stratum_pyramidale_of_uncal_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10345",
-            "source_name": "stratum_pyramidale_of_rostral_ca1",
-            "coverage": null
-          },
-          {
-            "region": "nextbrain:right:10564",
-            "source_name": "stratum_pyramidale_of_caudal_ca1",
+            "region": "nextbrain:right:19002",
+            "source_name": "ca1",
             "coverage": null
           }
         ]

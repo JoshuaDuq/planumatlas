@@ -1,6 +1,6 @@
 <!--
-  The one line under the stage of a frame in a course page (embed=1): what is on it (a region the reader
-  picked, then the subject), that it is not clinical anatomy, which never gives way, Full screen where the
+  The one line under the stage of a frame in a course page (embed=1): what is on it (its circuit,
+  tracts, coordinate or lesion, a region the reader picked, then the subject), that it is not clinical anatomy, which never gives way, Full screen where the
   frame allows it, and Open in Planum: the same view, not embedded, in a tab of its own. The link is
   rewritten whenever it may be followed, so it carries the view as it stands then.
 -->
@@ -14,8 +14,8 @@
     lang: Language;
     /** The subject's name; empty until the anatomy index has named it. */
     subject: string;
-    /** The selected region, with its side, or null. */
-    selection: string | null;
+    /** The circuit, tracts, coordinate or lesion on the stage, then the selected region. */
+    shown: string[];
     /**
      * The address of the view on screen, not embedded, written now unless a link is still being
      * applied. Asked only as the reader may follow the link, never to render it.
@@ -25,7 +25,7 @@
     fullscreen: { active: boolean; ready: boolean; toggle: () => void } | null;
   }
 
-  let { lang, subject, selection, viewHref, fullscreen }: Props = $props();
+  let { lang, subject, shown, viewHref, fullscreen }: Props = $props();
 
   const copy = $derived(t(lang, 'viewport'));
   const fullscreenLabel = $derived(fullscreen?.active ? copy.exitFullscreen : copy.fullscreen);
@@ -42,7 +42,7 @@
 
 <footer class="embed-line">
   <p class="embed-text">
-    <span class="embed-subject">{selection ? `${selection} · ${subject}` : subject}</span>
+    <span class="embed-subject">{[...shown, subject].join(' · ')}</span>
     <span class="embed-statement">{t(lang, 'footer').statementAlone}</span>
   </p>
   {#if fullscreen}

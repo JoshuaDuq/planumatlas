@@ -201,6 +201,7 @@ export class BrainAtlas extends EventTarget {
   private selectedId: string | null = null;
   private isolatedId: string | null = null;
   private focused = false;
+  private focusKeepsCortex = false;
   private ghostedAround: ReadonlySet<string> | null = null;
   /** The atlas and the detail level shown before the ones shown now: kept, the rest released (ATLAS-10). */
   private previousAtlas: string | null = null;
@@ -554,6 +555,7 @@ export class BrainAtlas extends EventTarget {
       paint: this.paint,
       isolatedRegion: this.isolatedId,
       focused: this.focused,
+      focusKeepsCortex: this.focused && this.focusKeepsCortex,
       ghostedAround: this.ghostedAround,
       ...this.dissection.state,
     };
@@ -609,9 +611,12 @@ export class BrainAtlas extends EventTarget {
    * The nearest visible hit the cut keeps (`nearestHit`). On a surface drawing the cerebellar map it names the map's
    * region there, as a cut face through it does; elsewhere on that surface, its own region.
    */
-  intersect(raycaster: Raycaster): (Intersection<AtlasMesh> & Pick<StageHit, 'mapRegion'>) | null {
+  intersect(
+    raycaster: Raycaster,
+    meshes: readonly AtlasMesh[] = this.visibleMeshes,
+  ): (Intersection<AtlasMesh> & Pick<StageHit, 'mapRegion'>) | null {
     this.group.updateMatrixWorld(true);
-    const hit = this.nearestHit(raycaster, this.visibleMeshes);
+    const hit = this.nearestHit(raycaster, meshes);
     const map = this.materials.cerebellarMap;
     if (!hit || !map || !drawsSurfaceMap(hit.object.material)?.value) return hit;
     const id = surfaceMapRegionAt(hit, map);
@@ -989,13 +994,14 @@ export class BrainAtlas extends EventTarget {
     this.update();
   }
 
-  setFocused(focused: boolean): void {
+  setFocused(focused: boolean, { keepsCortex = false } = {}): void {
     if (typeof focused !== 'boolean') throw new TypeError('Focus must be boolean.');
     if (focused && !this.selectedId) throw new Error('Select a region before focusing.');
     if (focused && this.manifest.appearance.see_through_opacity === undefined) {
       throw new Error('This build publishes no see-through opacity.');
     }
     this.focused = focused;
+    this.focusKeepsCortex = keepsCortex;
     this.update();
   }
 

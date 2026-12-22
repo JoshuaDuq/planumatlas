@@ -1,7 +1,12 @@
 import type { NeuropsychDomains } from '../core/catalog/neuropsych-domains.ts';
 import type { ClinicalAssociation } from '../core/clinical/types.ts';
 import type { Coordinate } from '../core/coordinates/parse.ts';
-import { SLIGHT_SHARE, findingsPaint, rankFindings } from '../core/lesion/findings.ts';
+import {
+  SLIGHT_SHARE,
+  findingsPaint,
+  rankFindings,
+  withGatherers,
+} from '../core/lesion/findings.ts';
 import { functionReach, functionsPaint, lesionProfile } from '../core/lesion/functions.ts';
 import type { LesionPaint } from '../core/state/paint.ts';
 import type { CortexHold } from './cortex-hold.svelte.ts';
@@ -40,6 +45,8 @@ export interface PlacedCoordinate {
   entered: Coordinate;
   /** A published space's id, or `unstated`. */
   space: string;
+  /** The reader's map whose peak this is, by its name. */
+  map?: string;
 }
 
 /** The lesion a placed coordinate took the sphere from, as the reader left it. */
@@ -64,6 +71,7 @@ export function createLesionStore({
   lesion,
   cortex,
   associations,
+  gatherers,
   domains,
   deficitGroup,
   onPlacementChange,
@@ -72,6 +80,8 @@ export function createLesionStore({
   /** The see-through cortex the tracts are drawn under, as the Tracts tab does, held with whatever else needs it. */
   cortex: { hold: CortexHold; seeThrough: number };
   associations: readonly ClinicalAssociation[];
+  /** By label region, the structure drawn over several of them, which a finding may cite. */
+  gatherers: ReadonlyMap<string, string>;
   domains: Pick<NeuropsychDomains, 'groups' | 'domains' | 'regions'>;
   deficitGroup: (deficit: string) => string;
   onPlacementChange?: () => void;
@@ -92,7 +102,10 @@ export function createLesionStore({
   let request = 0;
 
   const measurement = $derived(measured?.status === 'ready' ? measured.measurement : null);
-  const findings = $derived(measurement && rankFindings(associations, measurement.regions));
+  const findings = $derived(
+    measurement &&
+      rankFindings(associations, withGatherers(measurement.regions, measurement.sizes, gatherers)),
+  );
   const functions = $derived.by(() => {
     if (!measurement) return null;
     const reach = functionReach(domains, measurement.regions, measurement.sizes);

@@ -9,6 +9,7 @@ import nibabel as nib
 import numpy as np
 
 from .labels import nextbrain, white_matter
+from .labels.placement import source_labels
 from .labels.tissue_labels import describe_source_label
 from .layers import (
     arousal_nuclei,
@@ -91,13 +92,13 @@ def validate_placements(config, manifest, tissues, nextbrain_source):
     if nextbrain.is_declared(config):
         grid, _ = nextbrain_source
         for region in by_atlas.get(nextbrain.ATLAS_ID, []):
-            inside(region, grid.labels, grid.voxel_to_surface, {region["source_label_id"]})
+            inside(region, grid.labels, grid.voxel_to_surface, set(source_labels(region)))
         grids = {
             source: grid for source, grid, _, _ in learning.source_groups(config, nextbrain_source)
         }
         for region in by_atlas.get(learning.ATLAS_ID, []):
             grid = grids[region["source_atlas"]]
-            inside(region, grid.labels, grid.voxel_to_surface, set(region["source_label_ids"]))
+            inside(region, grid.labels, grid.voxel_to_surface, set(source_labels(region)))
     if spinal_cord.is_declared(config):
         grid = spinal_cord.load(config)
         for region in by_atlas.get("pam50", []):

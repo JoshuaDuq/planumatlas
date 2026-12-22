@@ -6,7 +6,8 @@
 <script lang="ts">
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { count, grouped } from '../../lib/core/format.ts';
-  import { templateCopy, type TRANSLATIONS } from '../../lib/core/i18n/index.ts';
+  import type { en } from '../../lib/core/i18n/areas/lesion.ts';
+  import { templateCopy } from '../../lib/core/i18n/index.ts';
   import { sharePercent, tractRows } from '../../lib/core/lesion/report.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
@@ -15,7 +16,7 @@
   import Swatch from '../../lib/ui/Swatch.svelte';
   import ReportFailure from './ReportFailure.svelte';
 
-  type Copy = (typeof TRANSLATIONS)['en']['lesion'];
+  type Copy = typeof en;
 
   let {
     lesion,

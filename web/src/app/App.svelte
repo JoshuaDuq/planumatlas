@@ -5,6 +5,7 @@
   import { withEmbed } from '../lib/core/embed.ts';
   import { t } from '../lib/core/i18n/index.ts';
   import { subjectName } from '../lib/core/panels/header.ts';
+  import { onStage } from '../lib/core/panels/on-stage.ts';
   import { modelUsable } from '../lib/core/state/session.ts';
   import { decodeState } from '../lib/core/state/url-state.ts';
   import { startLanguage } from '../lib/state/language.svelte.ts';
@@ -15,10 +16,12 @@
   import EmbedLine from '../features/embed/EmbedLine.svelte';
   import EmbedPoster from '../features/embed/EmbedPoster.svelte';
   import StageStatus from '../features/stage/StageStatus.svelte';
+  import { drawBundles } from '../features/tracts/draw-bundles.ts';
   import MastheadRegion from './regions/MastheadRegion.svelte';
   import PanelsRegion from './regions/PanelsRegion.svelte';
   import StageRegion from './regions/StageRegion.svelte';
   import StatusRegion from './regions/StatusRegion.svelte';
+  import { stageFacts } from './stage-facts.ts';
 
   // The status and language follow the app (`shellOptions`); a bare shell starts loading, in the
   // language the head script of index.html already put on <html>.
@@ -71,9 +74,19 @@
       openDeficit: none,
       openLessonMri: none,
       openLessonStep: none,
-      showTracts: async () => {},
+      async showTracts(ids) {
+        const { engine, commands } = app.world!;
+        try {
+          await commands.download(() => drawBundles(engine.tracts, ids));
+        } catch (error) {
+          commands.fail('streamlines', error);
+        }
+        tractsDrawn += 1;
+      },
     });
   });
+  /** The engine's bundles are not reactive; a frame draws only its link's, once. */
+  let tractsDrawn = $state(0);
 
   /** The address of the view on screen, written now rather than after the link writer's delay. */
   function currentLink() {
@@ -82,18 +95,24 @@
     return location.href;
   }
 
-  /** What an embedded stage's line names: the subject, and a region the reader picked. */
+  /** What an embedded stage's line names: what is on it, a region the reader picked, the subject. */
   const embedded = $derived.by(() => {
     const { world } = app;
-    if (!world)
-      return { subject: subjectName(embed?.subject, app.language.current), selection: null };
+    if (!world) return { subject: subjectName(embed?.subject, app.language.current), shown: [] };
     const current = world.view.current;
     const region = current.selectedRegion;
+    void tractsDrawn;
+    const stageNames = onStage(current.lang, stageFacts(world)).map(({ title, details }) =>
+      details.length ? `${title}: ${details.join('; ')}` : title,
+    );
     return {
       subject: subjectName(world.engine.model.manifest.anatomy, current.lang),
-      selection:
-        region &&
-        `${world.catalog.label(region.id).name}, ${t(current.lang, 'sides').words[region.hemisphere]}`,
+      shown: region
+        ? [
+            ...stageNames,
+            `${world.catalog.label(region.id).name}, ${t(current.lang, 'sides').words[region.hemisphere]}`,
+          ]
+        : stageNames,
     };
   });
 
@@ -126,7 +145,7 @@
   <EmbedLine
     {lang}
     subject={embedded.subject}
-    selection={embedded.selection}
+    shown={embedded.shown}
     viewHref={() => withEmbed(currentLink(), false)}
     fullscreen={fullscreenAvailable
       ? {

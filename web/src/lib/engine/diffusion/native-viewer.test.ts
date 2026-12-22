@@ -61,6 +61,34 @@ test('snapshot summarises each loaded bundle at the minimum length', async () =>
   viewer.dispose();
 });
 
+test('a drawn bundle’s centre is its point nearest its mean, in surface RAS; the last loaded stands in', async () => {
+  // A bend whose mean, (4, 4, 0), is on none of its points.
+  const bend = new Float32Array([0, 0, 0, 0, 6, 0, 1, 7, 0, 7, 8, 0, 12, -1, 0]);
+  const one = {
+    pts: bend,
+    offsetPt0: new Uint32Array([0, 5]),
+    lengths: streamlineLengths(bend, new Uint32Array([0, 5])),
+  } as LoadedTract;
+  const viewer = createNativeTractViewer(
+    catalog,
+    () => {},
+    loader(async ({ file }) => (file === first.file ? one : decoded())),
+  );
+  assert.equal(viewer.centre(first.id), null, 'nothing is drawn');
+  await viewer.load();
+  viewer.group.visible = true;
+  for (const { id } of viewer.snapshot()) viewer.setVisible(id, false);
+  await viewer.loadBundle(first);
+  const expected = viewer.scannerToSurface([1, 7, 0]);
+  for (const id of [first.id, null, 'not-drawn'])
+    viewer.centre(id)!.forEach((value, axis) => {
+      assert.ok(Math.abs(value - expected[axis]!) < 1e-6, `${id} ${axis}`);
+    });
+  viewer.setVisible(first.id, false);
+  assert.equal(viewer.centre(first.id), null);
+  viewer.dispose();
+});
+
 test('a minimum below 1 mm is rejected before any bundle is loaded, and keeps the last one', async () => {
   const viewer = createNativeTractViewer(
     catalog,

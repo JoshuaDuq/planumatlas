@@ -1,5 +1,5 @@
 import { flushSync } from 'svelte';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { DEFAULT_DISPLAY, preparedOf } from '../state/display-state.ts';
 import { visibilityOf } from '../core/catalog/visibility.ts';
 import { syncRouteGhost } from './excursion.svelte.ts';
@@ -135,6 +135,17 @@ describe('the structures a paint colours beneath its cortex', () => {
       expect(painted(kind, 0, 3).excursions.beneath).toBeNull();
     }
     expect(painted('lesion', 2, 3).excursions.beneath).toBeNull();
+  });
+
+  test('a finding of deep structures alone still offers the cortex its deficit is mapped on', async () => {
+    const scene = createScene();
+    const FINDING = 'akinetic-mutism-thalamic';
+    await scene.excursions.openDeficit('akinetic-mutism');
+    vi.spyOn(scene.engine.camera, 'outOfSight').mockImplementation((ids) => ids);
+    scene.excursions.pickPaint(FINDING);
+    scene.engine.model.setPaint(scene.clinical.paint('akinetic-mutism', FINDING).paint);
+    flushSync();
+    expect(scene.excursions.beneath?.hidden).toBe(true);
   });
 
   test('a structure that is not drawn is not counted', () => {

@@ -4,8 +4,9 @@ import type { RevealSettings } from '../core/panels/clinical.ts';
 import type { ReaderFailure, ReaderState } from '../core/state/reader-state.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import type { Engine, MoveOptions, MprPlane, VisualFieldDot } from '../engine/api.ts';
+import type { LesionStore } from '../state/lesion.svelte.ts';
 import type { LessonStore, SessionStore } from '../state/session.svelte.ts';
-import type { Explorer } from '../types/index.ts';
+import type { Explorer, Vec3 } from '../types/index.ts';
 import { preparedOf } from '../state/display-state.ts';
 import type { PreparedDisplay } from '../state/display-state.ts';
 import { prepareCircuitMri, showCircuitLandmark } from './navigation/learning.ts';
@@ -59,14 +60,16 @@ export function createLessons({
   render,
   prepare,
   stage,
+  lesion,
 }: {
-  engine: Pick<Engine, 'model' | 'sections' | 'camera' | 'visualField'>;
+  engine: Pick<Engine, 'model' | 'sections' | 'camera' | 'visualField' | 'tracts'>;
   session: Pick<SessionStore, 'state' | 'setView'>;
+  lesion: Pick<LesionStore, 'sphere'>;
   lesson: LessonStore;
   circuits: Pick<CircuitCatalog, 'get' | 'contextMarginMm'>;
   commands: Pick<
     SceneCommands,
-    'begin' | 'openRegion' | 'revealRegions' | 'prepareCut' | 'fail' | 'showSpinalCord'
+    'begin' | 'download' | 'openRegion' | 'revealRegions' | 'prepareCut' | 'fail' | 'showSpinalCord'
   >;
   reader: SceneReader;
   shell: Shell;
@@ -85,7 +88,10 @@ export function createLessons({
     sayRestored: () => void;
   };
 }) {
-  const { model, sections, camera, visualField } = engine;
+  const { model, sections, camera, visualField, tracts } = engine;
+  // Where the Linked MRI last put the crosshair, or where it started: while it is still there the reader
+  // has not moved it, and the next opening follows what is in front.
+  let crosshairLeftAt = sections.opening;
   // The scene before the open lesson, put back when the reader leaves it. Null for a lesson a link
   // opened on its landmark: that scene is the link's own.
   let beforeLesson: ReaderState | null = null;
@@ -365,6 +371,15 @@ export function createLessons({
     render();
   }
 
+  /** What the Linked MRI opens on: the selected region, in Tracts the tract drawn, or the placed sphere. */
+  function mriSubject(): Vec3 | null {
+    const region = model.state.selectedRegion;
+    // The anchor, not the centroid: a curved region's centroid can lie in its neighbour.
+    if (region) return model.anchorOf(region.id) ?? null;
+    if (session.state.explorer === 'diffusion') return tracts.centre(session.state.selectedTract);
+    return lesion.sphere?.centre ?? null;
+  }
+
   return {
     lessonLandmark,
     openLandmark,
@@ -552,17 +567,15 @@ export function createLessons({
         openMriPanel();
         return;
       }
-      const region = model.state.selectedRegion;
-      // The anchor, not the centroid: a curved region's centroid can lie in its neighbour.
-      const anchor = region && model.anchorOf(region.id);
-      if (anchor) {
-        const [x, y, z] = sections.state.crosshair;
-        // Not at a region: only a crosshair still at the origin moves to the selection.
-        if (atRegion || (Math.abs(x) < 1e-3 && Math.abs(y) < 1e-3 && Math.abs(z) < 1e-3)) {
-          sections.setCrosshair(anchor);
-        }
+      const subject = mriSubject();
+      const { crosshair } = sections.state;
+      const unmoved = crosshair.every((value, axis) => value === crosshairLeftAt[axis]);
+      if (subject && (atRegion || unmoved)) {
+        sections.setCrosshair(subject);
+        crosshairLeftAt = subject;
       }
-      await sections.load();
+      if (sections.volumesLoaded) await sections.load();
+      else await commands.download(() => sections.load());
       if (!signal?.aborted) mri.show({ instant });
     },
   };

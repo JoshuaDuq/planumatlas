@@ -889,6 +889,80 @@ describe('framing parts of the anatomy', () => {
     });
   });
 
+  describe('the view that shows a cortical region clearest', () => {
+    const regions = new Map<string, Region>([
+      ['outer', { id: 'outer', hemisphere: 'left', kind: 'cortex' } as Region],
+      ['inner', { id: 'inner', hemisphere: 'left', kind: 'cortex' } as Region],
+      ['sealed', { id: 'sealed', hemisphere: 'left', kind: 'cortex' } as Region],
+      ['left', { id: 'left', hemisphere: 'left', kind: 'cortex' } as Region],
+      ['right', { id: 'right', hemisphere: 'right', kind: 'cortex' } as Region],
+      ['deep', { id: 'deep', hemisphere: 'midline', kind: 'structure' } as Region],
+    ]);
+    const thin: [number, number, number] = [0.004, 0.06, 0.06];
+    // Two hemispheres face to face: a patch on the left one's outer face, one pressed into the right one, one sealed.
+    const meshes = [
+      part('left', { kind: 'cortex' }, [0.05, 0.12, 0.15], [-0.03, 0.02, 0]),
+      part('right', { kind: 'cortex' }, [0.05, 0.12, 0.15], [0.02, 0.02, 0]),
+      part('outer', { kind: 'cortex' }, thin, [-0.057, 0.02, 0]),
+      part('inner', { kind: 'cortex' }, thin, [-0.003, 0.02, 0]),
+      part('sealed', { kind: 'cortex' }, thin, [-0.03, 0.02, 0]),
+      part('deep', { kind: 'structure' }, thin, [-0.03, 0.02, 0]),
+    ];
+    const stage = (state: Partial<ModelState> = {}) => {
+      const drawn = meshes.filter(
+        (mesh) => !(state.hemisphere === 'left' && mesh.userData['region_id'] === 'right'),
+      );
+      return fixture({
+        meshes: drawn,
+        regions,
+        state,
+        scale: FULL,
+        intersect: (ray, among = drawn) =>
+          (ray.intersectObjects([...among], false)[0] as never) ?? null,
+      });
+    };
+
+    it('is the present heading while that shows the region', () => {
+      const { camera } = stage();
+      camera.applyView('left', { immediate: true });
+      assert.deepEqual(camera.clearestView('outer'), { view: null, medial: false });
+    });
+
+    it('is the first view that shows most of it when the heading hides it, and the camera stays', () => {
+      const shown = stage();
+      shown.camera.applyView('right', { immediate: true });
+      assert.deepEqual(shown.camera.clearestView('outer'), { view: 'oblique', medial: false });
+      assert.ok(headingOf(shown).distanceTo(VIEW_DIRECTIONS.right) < 1e-9);
+      assert.equal(shown.camera.viewHeld, true);
+    });
+
+    it('is the medial view of its own hemisphere when the other one is in the way', () => {
+      const { camera } = stage();
+      camera.applyView('left', { immediate: true });
+      assert.deepEqual(camera.clearestView('inner'), { view: 'right', medial: true });
+    });
+
+    it('needs no hemisphere hidden when only one is drawn', () => {
+      const { camera } = stage({ hemisphere: 'left' });
+      camera.applyView('left', { immediate: true });
+      assert.deepEqual(camera.clearestView('inner'), { view: 'right', medial: false });
+    });
+
+    it('is none for a region no view shows, a deep structure or one not drawn', () => {
+      const { camera } = stage();
+      for (const id of ['sealed', 'deep', 'nowhere']) assert.equal(camera.clearestView(id), null);
+    });
+
+    it('says which drawn regions of any kind the camera does not see', () => {
+      const { camera } = stage();
+      const ids = ['outer', 'inner', 'deep', 'nowhere'];
+      camera.applyView('left', { immediate: true });
+      assert.deepEqual(camera.outOfSight(ids), ['inner', 'deep']);
+      camera.applyView('right', { immediate: true });
+      assert.deepEqual(camera.outOfSight(ids), ['outer', 'inner', 'deep']);
+    });
+  });
+
   it('FACADE-08 pulling back and the internal frame keep the heading and the held view', () => {
     const meshes = [...wholeBrain(), cord()];
     const stage = fixture({ meshes, state: { spinalCordVisible: true }, scale: FULL });

@@ -29,6 +29,7 @@ const settings: DisplaySettings = {
   paint: null,
   isolatedRegion: null,
   focused: false,
+  focusKeepsCortex: false,
   ghostedAround: null,
   hiddenRegions: new Set(),
   dissectionCanUndo: false,

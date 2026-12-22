@@ -80,6 +80,7 @@
     readoutText,
     saveSuffix,
     savedAnnouncement,
+    mriCopy,
   } from './mpr-words.ts';
 
   interface Props {
@@ -758,7 +759,7 @@
 
       <div class="controls">
         <p class="where measure">
-          <strong class:unlabelled={readout?.name === t(lang, 'mri').tissueNames.Unknown}>
+          <strong class:unlabelled={readout?.name === mriCopy(lang).tissueNames.Unknown}>
             {readout?.name}
           </strong>
           {readout?.details}

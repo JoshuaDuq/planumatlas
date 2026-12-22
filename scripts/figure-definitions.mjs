@@ -44,7 +44,6 @@ const agreement = (label, pos, crop) => ({
 });
 // A NextBrain cut through the left red nucleus, the camera close on the midbrain.
 const redNucleus = { detail: 'nextbrain', region: 'nextbrain:left:385', cut: 'coronal', pos: '-7', view: 'anterior', cortex: '0', cam: '-8,12,-75,-8,12,7' };
-const layerPaint = [...research('Cortical layers'), ['click', 'button', 'Paint layer IV across the cortex']];
 const hippocampus = { atlas: 'desikan', detail: 'aseg', region: 'aseg:left:17' };
 const disorder = [...research('Case–control differences'), ['css', '#inspector .evidence-section :is(button, tr, li):has-text("Schizophrenia")']];
 const connectivity = [...research('Functional connectivity'), ['click', 'button', 'Paint on the brain']];
@@ -142,7 +141,7 @@ export const FIGURES = [
       hcp({ cut: 'sagittal', pos: '18', view: 'right' }),
       hcp({ cut: 'coronal', pos: '-22', view: 'anterior' }),
       hcp({ cut: 'coronal', pos: '-22', view: 'anterior' }, { mri: 'coronal', steps: [...openMap('hcp-motor', 'unstated', '10', '25'), ['press', 'Escape'], ['click', 'button', 'Linked MRI']] }),
-      hcp({ view: 'left' }, { shot: '.overlay .stage-field:has(.peaks)', pad: 10 }, [['match', '^Clusters and peaks'], ['shown', '.overlay .peaks'], HIDE_TOOLBAR]),
+      hcp({ view: 'left' }, { shot: '.overlay .stage-field:has(.peaks)', pad: 10 }, [['css', '.overlay button:has-text("Show all")'], HIDE_TOOLBAR]),
     ],
   },
   {
@@ -285,11 +284,11 @@ export const FIGURES = [
     ],
   },
   {
-    name: 'published-coordinates-1', to: 'docs', columns: 5, aspect: 0.572, grid: SIDE,
+    name: 'published-coordinates-1', to: 'docs', columns: 5, aspect: 0.557, grid: SIDE,
     panels: [
       stage(coordinate),
       cut('coronal', '23.4', 'anterior', coordinate),
-      panel(stage(coordinate), [], { rows: [0, 775] }),
+      panel(stage(coordinate), [], { rows: [0, 904] }),
     ],
   },
   {
@@ -390,12 +389,10 @@ export const FIGURES = [
     panels: [{ plot: 'landing' }, { plot: 'template-dice' }],
   },
   {
-    name: 'cortical-layers-1', to: 'docs', columns: 2, aspect: 1.45,
+    name: 'cortical-layers-1', to: 'docs', columns: 5, aspect: 0.572, grid: [[0, 0, 3, 1], [3, 0, 2, 1]],
     panels: [
-      lateral({ atlas: 'hcp-mmp', region: 'hcp-mmp:left:8' }, { steps: layerPaint, keys: true }),
-      lateral({ atlas: 'hcp-mmp', region: 'hcp-mmp:left:1', view: 'right' }, { steps: layerPaint, keys: true }),
-      panel(lateral({ atlas: 'julich', region: 'julich:left:8' }), research('Cortical layers'), { shot: section('Cortical layers') }),
-      { plot: 'layer-iv' },
+      lateral({ atlas: 'julich', region: 'julich:left:8', view: 'right' }),
+      panel(lateral({ atlas: 'julich', region: 'julich:left:8' }), research('Cell density by layer'), { shot: section('Cell density by layer') }),
     ],
   },
   {
@@ -498,7 +495,7 @@ export const FIGURES = [
       cut('coronal', '23.4', 'anterior', {}, { map: 'synthetic', steps: [...synthetic, ['press', 'Escape']] }),
       surface({}, {
         map: 'synthetic', link: false, shot: '.overlay', pad: 10,
-        steps: [...synthetic, ['css', '.overlay summary:has-text("Clusters and peaks")'], ['shown', '.overlay .peaks'], HIDE_TOOLBAR],
+        steps: [...synthetic, ['shown', '.overlay .peaks'], HIDE_TOOLBAR],
       }),
     ],
   },

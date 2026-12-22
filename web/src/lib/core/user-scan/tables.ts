@@ -210,15 +210,11 @@ export function scanTables(
   }
   if (networks) carried.network_matrix = tables.network_matrix;
   const layers = tables.cortical_layers.data;
-  const shares = rowsOf(layers.regions, drawn);
-  if (some(shares)) {
+  const sampled = rowsOf(layers.cells.regions, drawn);
+  if (some(sampled)) {
     carried.cortical_layers = {
       ...tables.cortical_layers,
-      data: {
-        ...layers,
-        regions: shares,
-        cells: { ...layers.cells, regions: rowsOf(layers.cells.regions, drawn) },
-      },
+      data: { ...layers, cells: { ...layers.cells, regions: sampled } },
     };
   }
   return carried;

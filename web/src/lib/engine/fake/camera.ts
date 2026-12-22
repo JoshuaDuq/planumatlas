@@ -211,6 +211,13 @@ export function createFakeCamera({
 
     frameCurrent: (name) => frameView(name),
     applyView: (name) => frameView(name),
+    clearestView(id) {
+      const region = model.regions.get(id);
+      if (!model.isRegionDrawn(id) || region?.kind !== 'cortex') return null;
+      return { view: null, medial: false };
+    },
+    // The fake draws nothing in front of anything.
+    outOfSight: () => [],
     frameRegions(ids) {
       if (!ids.some((id) => model.isRegionDrawn(id))) return [];
       reframe();

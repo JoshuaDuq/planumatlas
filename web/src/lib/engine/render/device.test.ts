@@ -4,6 +4,21 @@ import { PHONE_QUERY } from '../../types/constants.ts';
 import { detectIntegratedGpu, isIntegratedGpu, isPhone, pixelRatioCap } from './device.ts';
 import { qualityProfile } from './quality.ts';
 
+test('a small frame under a mouse draws at a computer’s density; the same shape under a finger at a phone’s', () => {
+  vi.stubGlobal('devicePixelRatio', 2);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  for (const finger of [false, true]) {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(pointer: coarse)' ? finger : /max-width/.test(query),
+    }));
+    assert.equal(isPhone(), true);
+    assert.equal(pixelRatioCap(), finger ? 1 : 2);
+    assert.equal(qualityProfile({ integrated: false }).pixelRatio, finger ? 1 : 2);
+  }
+});
+
 for (const { width, height, compact, phone } of [
   { width: 390, height: 844, compact: true, phone: true },
   { width: 681, height: 900, compact: true, phone: false },
@@ -18,7 +33,9 @@ for (const { width, height, compact, phone } of [
       const maxWidth = Number(query.match(/max-width:\s*(\d+)px/)?.[1] ?? 0);
       return {
         matches:
-          query !== '(pointer: coarse)' && (width <= maxWidth || (height <= 480 && width > height)),
+          query === '(pointer: coarse)'
+            ? phone
+            : width <= maxWidth || (height <= 480 && width > height),
       };
     });
     onTestFinished(() => {

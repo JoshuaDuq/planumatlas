@@ -135,6 +135,15 @@ test('NextBrain names the habenulo-interpeduncular tract and keeps its source sp
   }
 });
 
+test('NextBrain’s abbreviations are capitals, and only whole words of them', () => {
+  const english = (source_label_id: number, source_name: string) =>
+    labelOf({ atlas: 'nextbrain', kind: 'structure', source_label_id, source_name }).name;
+  assert.equal(english(379, 'stratum_oriens_of_caudal_ca1'), 'Stratum oriens of caudal CA1');
+  assert.equal(english(379, 'medial_portion_of_sth'), 'Medial portion of STH');
+  // The caudal ventrolateral nucleus is not VL with a letter after it.
+  assert.equal(english(350, 'dorsal_subdivision_of_vlc'), 'Dorsal subdivision of vlc');
+});
+
 test('NextBrain spells the densocellular division correctly and preserves the source alias', () => {
   for (const source_label_id of [379, 10379]) {
     const source_name = 'densocelllular_(paralamellar)_division_of_md';

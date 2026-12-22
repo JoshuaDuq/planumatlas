@@ -125,13 +125,13 @@
           },
           "ventral-tegmental-area": {
             "nextbrain": "ventral_tegmental_area",
-            "centroid_distance_mm": 4.91,
-            "dice": 0.03
+            "centroid_distance_mm": 4.9,
+            "dice": 0.0298
           }
         },
-        "centroid_distance_max_mm": 4.91,
+        "centroid_distance_max_mm": 4.9,
         "centroid_distance_mean_mm": 3.32,
-        "dice_mean": 0.2169
+        "dice_mean": 0.2168
       },
       "passes": false
     },
@@ -243,13 +243,13 @@
           },
           "ventral-tegmental-area": {
             "nextbrain": "ventral_tegmental_area",
-            "centroid_distance_mm": 1.56,
-            "dice": 0.1492
+            "centroid_distance_mm": 1.49,
+            "dice": 0.1476
           }
         },
-        "centroid_distance_max_mm": 1.56,
-        "centroid_distance_mean_mm": 1.2,
-        "dice_mean": 0.2834
+        "centroid_distance_max_mm": 1.49,
+        "centroid_distance_mean_mm": 1.18,
+        "dice_mean": 0.2828
       },
       "passes": true
     }

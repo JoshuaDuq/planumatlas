@@ -29,11 +29,13 @@ afterEach(() => cleanup());
 function mount(
   place: (entered: number[], space: string) => Promise<boolean>,
   spaces: CoordinateSpaces = metadata,
+  typed?: string,
 ) {
   const spy = vi.fn(place);
   render(CoordinatePopover, {
     lesion,
     placement: { metadata: spaces, place: spy },
+    typed,
     lang: 'en',
     reportShown: () => false,
     onReport() {},
@@ -69,6 +71,13 @@ test('links its English methods page', async () => {
     .element(methods)
     .toHaveAttribute('href', '/docs/features/published-coordinates.html');
   await expect.element(methods).toHaveAttribute('hreflang', 'en');
+});
+
+test('opens with the numbers typed in the search, for the reader to choose their template', () => {
+  const { spy, field, select } = mount(async () => true, metadata, '-44, 22, 18');
+  expect(field.value).toBe('-44, 22, 18');
+  expect(select.value).toBe('unstated');
+  expect(spy).not.toHaveBeenCalled();
 });
 
 test('places a pasted coordinate in the chosen space', async () => {

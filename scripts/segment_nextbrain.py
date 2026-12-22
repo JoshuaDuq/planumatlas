@@ -1,16 +1,19 @@
 """Segment one brain with the NextBrain atlas at 0.4 mm, using FreeSurfer 8.2 on the CPU.
 
 Runs SuperSynth, then NextBrain's Bayesian segmentation once per hemisphere, on
-the subject's own orig.mgz. The two hemispheres are then joined on one 0.4 mm
+the subject's own orig.mgz. An anatomy that declares `stiffer_registration` takes
+the labels it names from a second run. The two hemispheres are then joined on one 0.4 mm
 grid in the subject's surface RAS, with a near-tie volume from the posteriors
-behind each label and NextBrain's own volume of it. A FreeSurfer step whose output is already in the work
-directory is not run again.
+behind each label and NextBrain's own volume of it. A FreeSurfer step whose output is
+already in the work directory is not run again.
 """
 
 import argparse
 import csv
+import itertools
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -33,6 +36,7 @@ CITATION = (
     "https://doi.org/10.1038/s41586-025-09708-2; "
     "https://doi.org/10.1162/imag.a.1244"
 )
+LICENSE = "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
 DIST = "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist"
 SUPERSYNTH = {
     "path": CACHE / "supersynth/SuperSynth_August_2025.pth",
@@ -50,6 +54,11 @@ CROP_MARGIN_VOXELS = 20
 # What NextBrain writes per hemisphere: its labels and, through run_patched.py,
 # each voxel's winning posterior and runner-up.
 NEXTBRAIN_OUTPUTS = ("seg", "max_p", "second_p", "second_seg")
+# Its map from the brain to the atlas, which run_patched.py saves for fit_whole_shapes.py.
+REGISTRATION = "warp.{side}.npz"
+# The work directory's folder for the second run, with the stiffer registration.
+STIFFER = "stiffer"
+BUILD_STAMP = "build-stamp.txt"
 WORKAROUNDS = {
     "conv3d_slices": (
         "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a "
@@ -114,35 +123,49 @@ def crop_input(config, work):
     }
 
 
-def run_freesurfer(freesurfer, work, image, threads):
+def run_freesurfer(freesurfer, work, image, threads, stiffer):
     env = {**os.environ, "FREESURFER_HOME": str(freesurfer)}
     packages = freesurfer / "python/packages"
 
-    def fspython(name, script, *arguments):
+    def fspython(folder, name, script, *arguments):
         command = [
             "bash", "-c",
             'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec fspython "$@"',
             "fspython", str(RUNTIME / "run_patched.py"), str(script), *map(str, arguments),
         ]
-        print(f"== {name} {time.strftime('%H:%M:%S')} (log: {work / f'{name}.log'})", flush=True)
-        with open(work / f"{name}.log", "w") as log:
+        print(f"== {name} {time.strftime('%H:%M:%S')} (log: {folder / f'{name}.log'})", flush=True)
+        with open(folder / f"{name}.log", "w") as log:
             subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        shutil.copyfile(freesurfer / BUILD_STAMP, folder / BUILD_STAMP)
 
     if not (work / "SuperSynth/segmentation.mgz").exists():
         fspython(
-            "supersynth", packages / "SuperSynth/scripts/inference.py",
+            work, "supersynth", packages / "SuperSynth/scripts/inference.py",
             "--i", image, "--o", f"{work}/SuperSynth/", "--mode", "invivo",
             "--threads", threads, "--device", "cpu",
             "--model_file", SUPERSYNTH["path"], "--test_time_flipping",
         )
-    for side in ("left", "right"):
-        if not all((work / f"{name}.{side}.nii.gz").exists() for name in NEXTBRAIN_OUTPUTS):
-            fspython(
-                f"nextbrain-{side}",
-                packages / "ERC_bayesian_segmentation/scripts/segment_fireants.py",
-                "--i", image, "--o", work, "--atlas_dir", ATLAS["path"],
-                "--mode", "invivo", "--side", side, "--device", "cpu", "--threads", threads,
-            )
+    runs = [(work, [])]
+    if stiffer:
+        second = work / STIFFER
+        second.mkdir(exist_ok=True)
+        if not (second / "SuperSynth").exists():
+            (second / "SuperSynth").symlink_to(Path("..") / "SuperSynth")
+        runs.append((second, ["--smooth_grad_sigma", stiffer["smooth_grad_sigma"],
+                              "--smooth_warp_sigma", stiffer["smooth_warp_sigma"]]))
+    for folder, options in runs:
+        for side in ("left", "right"):
+            outputs = [f"{name}.{side}.nii.gz" for name in NEXTBRAIN_OUTPUTS]
+            if folder == work:
+                outputs.append(REGISTRATION.format(side=side))
+            if not all((folder / name).exists() for name in outputs):
+                fspython(
+                    folder, f"nextbrain-{side}",
+                    packages / "ERC_bayesian_segmentation/scripts/segment_fireants.py",
+                    "--i", image, "--o", folder, "--atlas_dir", ATLAS["path"],
+                    "--mode", "invivo", "--side", side, "--device", "cpu", "--threads", threads,
+                    *options,
+                )
 
 
 def logged_threads(work):
@@ -177,12 +200,36 @@ def supersynth_qc(work):
     }
 
 
-def read_hemisphere(work, side):
-    image = nib.load(work / f"seg.{side}.nii.gz")
-    data = np.asarray(image.dataobj)
-    if not np.all(data == np.rint(data)) or data.min() < 0:
+def read_run(folder, side, names):
+    """One run's outputs for one side, which share a grid; its labels as integers."""
+    image = nib.load(folder / f"seg.{side}.nii.gz")
+    labels = np.asarray(image.dataobj)
+    if not np.all(labels == np.rint(labels)) or labels.min() < 0:
         raise ValueError(f"seg.{side}.nii.gz must hold nonnegative integer labels.")
-    return image, data.astype(np.int32)
+    volumes = {"seg": labels.astype(np.int32)}
+    for name in names:
+        volume = nib.load(folder / f"{name}.{side}.nii.gz")
+        if volume.shape != image.shape or not np.allclose(volume.affine, image.affine):
+            raise ValueError(f"{name}.{side}.nii.gz is not on seg.{side}.nii.gz's grid")
+        volumes[name] = np.asarray(volume.dataobj)
+    return image, volumes
+
+
+def read_hemisphere(config, work, side, names=()):
+    """One side's labels and named posteriors.
+
+    Wherever either run has a label `stiffer_registration` names, every output is the
+    second run's: the labels move there whole, and what they left is labelled again.
+    """
+    image, volumes = read_run(work, side, names)
+    stiffer = nextbrain.stiffer_registration(config)
+    if not stiffer:
+        return image, volumes
+    second, moved = read_run(work / STIFFER, side, names)
+    if second.shape != image.shape or not np.allclose(second.affine, image.affine):
+        raise ValueError(f"The two runs of the {side} side are not on one grid")
+    taken = np.isin(volumes["seg"], stiffer["labels"]) | np.isin(moved["seg"], stiffer["labels"])
+    return image, {name: np.where(taken, moved[name], volumes[name]) for name in volumes}
 
 
 def grid_spacing(settings):
@@ -230,7 +277,10 @@ def right_of_midline(work, points):
 
 def join_hemispheres(config, work):
     to_surface = nextbrain.scanner_to_surface(config)
-    sides = {side: read_hemisphere(work, side) for side in ("left", "right")}
+    sides = {}
+    for side in ("left", "right"):
+        image, volumes = read_hemisphere(config, work, side)
+        sides[side] = image, volumes["seg"]
     boxes = []
     for image, data in sides.values():
         occupied = np.argwhere(data > 0)
@@ -271,15 +321,9 @@ def join_near_ties(config, work, labels, grid):
     margin = config[nextbrain.ATLAS_ID]["near_tie_margin"]
     near_ties = np.zeros(labels.shape, np.int32)
     for side, offset in (("left", 0), ("right", nextbrain.HEMISPHERE_OFFSET)):
-        image, own = read_hemisphere(work, side)
-        posteriors = {}
-        for name in NEXTBRAIN_OUTPUTS[1:]:
-            posterior = nib.load(work / f"{name}.{side}.nii.gz")
-            if posterior.shape != own.shape or not np.allclose(posterior.affine, image.affine):
-                raise ValueError(f"{name}.{side}.nii.gz is not on seg.{side}.nii.gz's grid")
-            posteriors[name] = np.asarray(posterior.dataobj)
-        winner, second = posteriors["max_p"], posteriors["second_p"]
-        runner = posteriors["second_seg"].astype(np.int32)
+        image, volumes = read_hemisphere(config, work, side, NEXTBRAIN_OUTPUTS[1:])
+        own, winner, second = volumes["seg"], volumes["max_p"], volumes["second_p"]
+        runner = volumes["second_seg"].astype(np.int32)
         labelled = own > 0
         if np.any(second[labelled] > winner[labelled]) or np.any(
             (runner == own)[labelled & (second > 0)]
@@ -338,15 +382,17 @@ def write_volume(config, labels, grid, path):
         raise SystemExit(f"Writing {path.name} did not preserve every label id.")
 
 
-def write_volumes(work, table, path):
+def write_volumes(work, table, path, stiffer=None):
     """NextBrain's own volume of every label: the sum of its posteriors, not a count of its voxels.
 
     `table` is the joined LUT. segment_fireants.py writes one vols.<side>.csv per hemisphere, a row
-    of label names over a row of mm³; the figures are copied as written.
+    of label names over a row of mm³; the figures are copied as written. The labels `stiffer` names
+    take the second run's.
     """
+    second = stiffer["labels"] if stiffer else []
     rows = []
-    for side in ("left", "right"):
-        with open(work / f"vols.{side}.csv", newline="", encoding="utf-8") as file:
+    for side, folder in itertools.product(("left", "right"), (work, work / STIFFER) if stiffer else (work,)):
+        with open(folder / f"vols.{side}.csv", newline="", encoding="utf-8") as file:
             names, volumes = csv.reader(file)
         prefix = f"{side.capitalize()}-"
         indices = {
@@ -355,14 +401,17 @@ def write_volumes(work, table, path):
         }
         if len(names) != len(volumes) or sorted(names) != sorted(indices):
             raise ValueError(f"vols.{side}.csv does not name the LUT's labels, each once")
-        rows += [(indices[name], prefix + name, volume) for name, volume in zip(names, volumes)]
+        rows += [
+            (indices[name], prefix + name, volume) for name, volume in zip(names, volumes)
+            if (indices[name] % nextbrain.HEMISPHERE_OFFSET in second) == (folder != work)
+        ]
     with open(path, "w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(nextbrain.VOLUME_FIELDS)
         writer.writerows(sorted(rows))
 
 
-def record_sources(config, paths, details):
+def record_sources(config, work, paths, details):
     orig = config["source_directory"] / "mri/orig.mgz"
     derived_from = [
         {"path": orig.relative_to(ROOT).as_posix(), "sha256": sha256(orig)},
@@ -379,11 +428,11 @@ def record_sources(config, paths, details):
             "segmentation (segment_fireants.py --mode invivo --device cpu) of each "
             "hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid"
         ),
-        "freesurfer_build": config["freesurfer_build"],
+        "freesurfer_build": (work / BUILD_STAMP).read_text(encoding="utf-8").strip(),
         **details,
         "runtime_workarounds": WORKAROUNDS,
         "citation": CITATION,
-        "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas.",
+        "license": LICENSE,
     }) for path in paths)
 
 
@@ -403,7 +452,8 @@ def main():
     work = args.work or CACHE / f"nextbrain-seg-{config['anatomy']['id']}"
     verify_runtime(config, args.freesurfer)
     image, crop = crop_input(config, work)
-    run_freesurfer(args.freesurfer, work, image, args.threads)
+    stiffer = nextbrain.stiffer_registration(config)
+    run_freesurfer(args.freesurfer, work, image, args.threads, stiffer)
     qc = supersynth_qc(work)
 
     labels, grid, join = join_hemispheres(config, work)
@@ -414,7 +464,7 @@ def main():
     write_volume(config, near_ties, grid, near_path)
     write_lut(read_freesurfer_lut(work / "lut.txt"), lut_path)
     volumes_path = nextbrain.volumes_path(config)
-    write_volumes(work, nextbrain.read_lut(lut_path), volumes_path)
+    write_volumes(work, nextbrain.read_lut(lut_path), volumes_path, stiffer)
 
     # Read back through the build's own loader, which asserts integrality, LUT
     # coverage and placement, so a bad join fails here rather than in a build.
@@ -424,12 +474,21 @@ def main():
           f"voxels, {join['voxels_labelled_by_both_sides']:,} resolved at the midline, "
           f"{near_join['near_tie_voxels']:,} near ties")
     if args.record:
-        record_sources(config, [volume_path, lut_path, near_path, volumes_path], {
+        second_run = {"stiffer_registration": {
+            **stiffer,
+            "rule": (
+                "a second run of segment_fireants.py with these options; wherever either run "
+                "has one of the labels, the label and its posteriors are the second run's"
+            ),
+            "freesurfer_build": (work / STIFFER / BUILD_STAMP).read_text(encoding="utf-8").strip(),
+        }} if stiffer else {}
+        record_sources(config, work, [volume_path, lut_path, near_path, volumes_path], {
             "crop": crop,
             "hemisphere_join": join,
             "near_ties": near_join,
             "supersynth_qc": qc,
             "nextbrain_cpu_threads": logged_threads(work),
+            **second_run,
         })
     else:
         print("Re-run with --record to register these files in data/sources.json.")

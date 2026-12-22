@@ -133,7 +133,7 @@
     [
       "nextbrain:left:7",
       "nextbrain:left:218",
-      1543,
+      1545,
       289
     ],
     [
@@ -151,8 +151,8 @@
     [
       "nextbrain:left:7",
       "nextbrain:left:226",
-      1400,
-      323
+      1462,
+      343
     ],
     [
       "nextbrain:left:7",
@@ -193,8 +193,8 @@
     [
       "nextbrain:left:7",
       "nextbrain:left:297",
-      286,
-      67
+      334,
+      74
     ],
     [
       "nextbrain:left:7",
@@ -205,8 +205,8 @@
     [
       "nextbrain:left:7",
       "nextbrain:left:309",
-      159,
-      51
+      220,
+      57
     ],
     [
       "nextbrain:left:7",
@@ -217,20 +217,20 @@
     [
       "nextbrain:left:7",
       "nextbrain:left:315",
-      76,
-      13
+      143,
+      35
     ],
     [
       "nextbrain:left:7",
       "nextbrain:left:316",
-      521,
-      181
+      516,
+      84
     ],
     [
       "nextbrain:left:7",
       "nextbrain:left:321",
-      291,
-      87
+      419,
+      85
     ],
     [
       "nextbrain:left:7",
@@ -295,8 +295,8 @@
     [
       "nextbrain:left:7",
       "nextbrain:left:384",
-      162,
-      29
+      290,
+      37
     ],
     [
       "nextbrain:left:7",
@@ -321,12 +321,6 @@
       "nextbrain:left:421",
       221,
       9
-    ],
-    [
-      "nextbrain:left:7",
-      "nextbrain:left:435",
-      51,
-      8
     ],
     [
       "nextbrain:left:7",
@@ -637,8 +631,8 @@
     [
       "nextbrain:left:7",
       "nextbrain:left:9001",
-      1110,
-      507
+      1077,
+      486
     ],
     [
       "nextbrain:left:48",
@@ -1843,7 +1837,7 @@
     [
       "nextbrain:left:218",
       "nextbrain:left:226",
-      1430,
+      1432,
       320
     ],
     [
@@ -1951,8 +1945,8 @@
     [
       "nextbrain:left:218",
       "nextbrain:left:384",
-      1176,
-      171
+      1181,
+      172
     ],
     [
       "nextbrain:left:218",
@@ -2233,20 +2227,14 @@
     [
       "nextbrain:left:226",
       "nextbrain:left:309",
-      136,
-      15
+      203,
+      18
     ],
     [
       "nextbrain:left:226",
       "nextbrain:left:314",
       94,
       4
-    ],
-    [
-      "nextbrain:left:226",
-      "nextbrain:left:316",
-      250,
-      23
     ],
     [
       "nextbrain:left:226",
@@ -2257,8 +2245,8 @@
     [
       "nextbrain:left:226",
       "nextbrain:left:384",
-      474,
-      121
+      629,
+      138
     ],
     [
       "nextbrain:left:226",
@@ -2791,7 +2779,7 @@
     [
       "nextbrain:left:297",
       "nextbrain:left:435",
-      221,
+      222,
       35
     ],
     [
@@ -2835,6 +2823,12 @@
       "nextbrain:left:307",
       155,
       42
+    ],
+    [
+      "nextbrain:left:309",
+      "nextbrain:left:316",
+      70,
+      17
     ],
     [
       "nextbrain:left:313",
@@ -2941,32 +2935,38 @@
     [
       "nextbrain:left:315",
       "nextbrain:left:321",
-      168,
-      19
+      234,
+      35
     ],
     [
       "nextbrain:left:315",
       "nextbrain:left:384",
-      101,
-      10
+      154,
+      9
+    ],
+    [
+      "nextbrain:left:315",
+      "nextbrain:left:435",
+      80,
+      0
     ],
     [
       "nextbrain:left:315",
       "nextbrain:left:9001",
-      144,
-      33
+      200,
+      26
     ],
     [
       "nextbrain:left:316",
       "nextbrain:left:321",
-      209,
-      58
+      222,
+      48
     ],
     [
       "nextbrain:left:316",
       "nextbrain:left:384",
-      161,
-      36
+      91,
+      28
     ],
     [
       "nextbrain:left:320",
@@ -2989,14 +2989,8 @@
     [
       "nextbrain:left:321",
       "nextbrain:left:384",
-      307,
-      49
-    ],
-    [
-      "nextbrain:left:321",
-      "nextbrain:left:9001",
-      131,
-      25
+      203,
+      32
     ],
     [
       "nextbrain:left:326",
@@ -3841,8 +3835,8 @@
     [
       "nextbrain:left:384",
       "nextbrain:left:435",
-      1714,
-      167
+      1789,
+      172
     ],
     [
       "nextbrain:left:384",
@@ -3895,8 +3889,8 @@
     [
       "nextbrain:left:384",
       "nextbrain:left:9001",
-      710,
-      73
+      759,
+      72
     ],
     [
       "nextbrain:left:394",
@@ -4291,7 +4285,7 @@
     [
       "nextbrain:left:435",
       "nextbrain:left:9001",
-      301,
+      318,
       18
     ],
     [
@@ -5677,8 +5671,8 @@
     [
       "nextbrain:right:10007",
       "nextbrain:right:10226",
-      1336,
-      320
+      1386,
+      332
     ],
     [
       "nextbrain:right:10007",
@@ -5719,14 +5713,14 @@
     [
       "nextbrain:right:10007",
       "nextbrain:right:10297",
-      257,
-      68
+      306,
+      79
     ],
     [
       "nextbrain:right:10007",
       "nextbrain:right:10309",
-      153,
-      54
+      195,
+      58
     ],
     [
       "nextbrain:right:10007",
@@ -5737,20 +5731,20 @@
     [
       "nextbrain:right:10007",
       "nextbrain:right:10315",
-      77,
-      19
+      192,
+      45
     ],
     [
       "nextbrain:right:10007",
       "nextbrain:right:10316",
-      555,
-      205
+      519,
+      99
     ],
     [
       "nextbrain:right:10007",
       "nextbrain:right:10321",
-      261,
-      81
+      425,
+      75
     ],
     [
       "nextbrain:right:10007",
@@ -5821,8 +5815,8 @@
     [
       "nextbrain:right:10007",
       "nextbrain:right:10384",
-      111,
-      19
+      284,
+      24
     ],
     [
       "nextbrain:right:10007",
@@ -6151,8 +6145,8 @@
     [
       "nextbrain:right:10007",
       "nextbrain:right:19001",
-      1176,
-      547
+      1147,
+      537
     ],
     [
       "nextbrain:right:10048",
@@ -7393,7 +7387,7 @@
     [
       "nextbrain:right:10218",
       "nextbrain:right:10226",
-      1394,
+      1397,
       305
     ],
     [
@@ -7795,20 +7789,14 @@
     [
       "nextbrain:right:10226",
       "nextbrain:right:10309",
-      122,
-      16
+      199,
+      19
     ],
     [
       "nextbrain:right:10226",
       "nextbrain:right:10314",
       111,
       9
-    ],
-    [
-      "nextbrain:right:10226",
-      "nextbrain:right:10316",
-      312,
-      24
     ],
     [
       "nextbrain:right:10226",
@@ -7819,8 +7807,8 @@
     [
       "nextbrain:right:10226",
       "nextbrain:right:10384",
-      474,
-      123
+      661,
+      141
     ],
     [
       "nextbrain:right:10226",
@@ -8281,19 +8269,13 @@
     [
       "nextbrain:right:10297",
       "nextbrain:right:10309",
-      111,
-      18
-    ],
-    [
-      "nextbrain:right:10297",
-      "nextbrain:right:10315",
-      54,
-      5
+      115,
+      19
     ],
     [
       "nextbrain:right:10297",
       "nextbrain:right:10435",
-      200,
+      204,
       29
     ],
     [
@@ -8337,6 +8319,12 @@
       "nextbrain:right:10307",
       157,
       34
+    ],
+    [
+      "nextbrain:right:10309",
+      "nextbrain:right:10316",
+      59,
+      13
     ],
     [
       "nextbrain:right:10309",
@@ -8443,32 +8431,38 @@
     [
       "nextbrain:right:10315",
       "nextbrain:right:10321",
-      162,
-      18
+      227,
+      35
     ],
     [
       "nextbrain:right:10315",
       "nextbrain:right:10384",
-      107,
-      12
+      121,
+      5
+    ],
+    [
+      "nextbrain:right:10315",
+      "nextbrain:right:10435",
+      74,
+      1
     ],
     [
       "nextbrain:right:10315",
       "nextbrain:right:19001",
-      132,
-      20
+      218,
+      17
     ],
     [
       "nextbrain:right:10316",
       "nextbrain:right:10321",
-      213,
-      43
+      215,
+      53
     ],
     [
       "nextbrain:right:10316",
       "nextbrain:right:10384",
-      165,
-      44
+      103,
+      25
     ],
     [
       "nextbrain:right:10320",
@@ -8491,14 +8485,8 @@
     [
       "nextbrain:right:10321",
       "nextbrain:right:10384",
-      288,
-      32
-    ],
-    [
-      "nextbrain:right:10321",
-      "nextbrain:right:19001",
-      121,
-      22
+      213,
+      28
     ],
     [
       "nextbrain:right:10326",
@@ -9367,8 +9355,8 @@
     [
       "nextbrain:right:10384",
       "nextbrain:right:10435",
-      1618,
-      154
+      1713,
+      164
     ],
     [
       "nextbrain:right:10384",
@@ -9421,7 +9409,7 @@
     [
       "nextbrain:right:10384",
       "nextbrain:right:19001",
-      772,
+      814,
       94
     ],
     [
@@ -9793,7 +9781,7 @@
     [
       "nextbrain:right:10435",
       "nextbrain:right:19001",
-      284,
+      318,
       27
     ],
     [

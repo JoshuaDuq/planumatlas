@@ -248,10 +248,7 @@
    "[12345] → \"12345 deficits\""
   ],
   "atRegion": "Involving this region",
-  "mappedOn": [
-   "[\"Alpha\"] → \"Mapped on Alpha\"",
-   "[\"\"] → \"Mapped on \""
-  ],
+  "studyDesigns": "Supporting studies. Group: lesion mapping and meta-analyses. Cases: case reports and series.",
   "mappedOnNote": [
    "[\"Alpha\"] → \"The evidence is mapped on Alpha regions that overlap this one, not on this region itself.\"",
    "[\"\"] → \"The evidence is mapped on  regions that overlap this one, not on this region itself.\""
@@ -367,45 +364,6 @@
    "either": "Either side"
   }
  },
- "comparison": {
-  "heading": [
-   "[\"Alpha\"] → \"Overlap with Alpha\"",
-   "[\"\"] → \"Overlap with \""
-  ],
-  "partner": "Compare with",
-  "match": "Match whole parcels",
-  "denominator": "Shares of this region’s full pial surface.",
-  "highlightWith": "Highlight overlap with",
-  "ofRegion": "of this region",
-  "more": [
-   "[0] → \"0 more overlapping regions\"",
-   "[1] → \"1 more overlapping region\"",
-   "[2] → \"2 more overlapping regions\"",
-   "[183] → \"183 more overlapping regions\"",
-   "[12345] → \"12345 more overlapping regions\""
-  ],
-  "columns": [
-   "Region",
-   "Area (mm²)",
-   "Share (%)"
-  ],
-  "unassigned": "Unassigned",
-  "export": "Download CSV",
-  "loading": "Loading atlas comparison…",
-  "highlightLoading": "Loading overlap outline…",
-  "retry": "Retry comparison",
-  "ready": "Atlas comparison loaded.",
-  "exported": "Atlas comparison CSV downloaded.",
-  "viewNote": "Turn off sections to outline overlaps. Measurements use the full region, including hidden parts.",
-  "methodHeading": "Method and sources",
-  "method": "Surface area on this brain’s original pial triangles, using the same midpoint/centroid boundaries as the viewer. Percentages include unassigned area and are not rescaled. Small overlaps remain in the table and export. Values shown are rounded; CSV retains full precision.",
-  "projected": {
-   "hcp-mmp": "HCP-MMP labels are projected from a group atlas through registered spheres, not boundaries measured on this brain.",
-   "julich": "Julich-Brain areas are projected from a group maximum-probability map through registered spheres, not boundaries measured on this brain; its gap maps, cortex not yet mapped, count as unassigned. An overlap does not carry an area’s receptor measurements to another region.",
-   "schaefer": "Schaefer parcels are a group resting-state parcellation on fsaverage, projected through registered spheres, not boundaries measured on this brain; its medial wall counts as unassigned."
-  },
-  "correspondence": "This is spatial correspondence, not functional equivalence."
- },
  "coordinate": {
   "field": "MNI coordinate, mm",
   "example": "−42, 22, 6",
@@ -422,6 +380,10 @@
   "undoReplacement": "Undo",
   "lesionRestored": "Lesion restored.",
   "reportTitle": "Published coordinate",
+  "peakTitle": [
+   "[\"Alpha\"] → \"Peak in Alpha\"",
+   "[\"\"] → \"Peak in \""
+  ],
   "entered": [
    "[\"Alpha\",\"\"] → \"Alpha in \"",
    "[\"\",\"Alpha\"] → \" in Alpha\""
@@ -455,8 +417,23 @@
   ],
   "labelNote": "No one region is the coordinate’s label.",
   "rest": "In none of these regions",
-  "networks": "Yeo 7 networks, from Schaefer’s parcels",
-  "deep": "Deep grey, brainstem and cerebellum (aseg)",
+  "uncovered": [
+   "[\"Alpha\"] → \"Alpha of the sphere is in no cortical region.\"",
+   "[\"\"] → \" of the sphere is in no cortical region.\""
+  ],
+  "largest": "Each row gives an atlas’s largest region.",
+  "range": [
+   "[\"Alpha\",\"\"] → \"Alpha to \"",
+   "[\"\",\"Alpha\"] → \" to Alpha\""
+  ],
+  "also": [
+   "[\"Alpha\"] → \"Also within Alpha\"",
+   "[\"\"] → \"Also within \""
+  ],
+  "networks": "Yeo 7 networks",
+  "networksFrom": "From Schaefer’s parcels.",
+  "deep": "Deep grey, brainstem, cerebellum",
+  "deepFrom": "From the aseg segmentation.",
   "territoryNote": "Typical territories (Liu et al. 2023, registered onto this brain); not this brain’s own vessels",
   "download": "Download CSV",
   "restCsv": "(in none of these regions)",
@@ -484,7 +461,7 @@
  "cuts": {
   "cuttingPlane": "Cutting plane",
   "modes": {
-   "off": "Full brain",
+   "off": "Whole brain",
    "sagittal": "Sagittal",
    "coronal": "Coronal",
    "axial": "Axial",
@@ -516,11 +493,11 @@
   "reverseSide": "Reverse retained side",
   "reverseShort": "Reverse side",
   "openLinkedMpr": "Linked MRI",
-  "closeCut": "Close section and show the full brain",
+  "closeCut": "Close section and show the whole brain",
   "moreControls": "More section controls",
   "openMprTitle": "Open linked MRI slices",
   "closeMprTitle": "Close linked MRI slices",
-  "statusFull": "Full brain, no cut",
+  "statusFull": "Whole brain, no cut",
   "statusPreparing": "Preparing anatomy…",
   "statusActive": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Tissue cut at Alpha, Alpha<NNBSP>mm grid, \"",
@@ -716,14 +693,12 @@
    "lesion": "Lesion",
    "highlight": "Your highlights",
    "connectivity": "Connectivity",
-   "disorder": "Disorder",
-   "layers": "Layer IV"
+   "disorder": "Disorder"
   },
   "paintTitles": {
    "highlight": "Set by you: the regions you highlighted, in the colours you chose; your own marks, not data. Choose a colour to replace it.",
    "connectivity": "The map shows resting functional connectivity with the area named in the key (group mean of 200 adults). Choose a colour to replace it.",
    "disorder": "Set by a region’s sheet: one disorder’s case–control differences (ENIGMA consortium) on Desikan-Killiany. Choose a colour to replace it.",
-   "layers": "Set by a region’s sheet: layer IV’s share of the cortex’s thickness in each parcel, from one histological brain (BigBrain). Choose a colour to replace it.",
    "function": "The Functions tab highlights regions where studies report activation (Neurosynth). Choose a colour to replace it.",
    "deficit": "Set by the Deficits tab: the regions the open deficit’s findings cite, one colour per finding. Choose a colour to replace it.",
    "lesion": "Set by the lesion’s report: the territories of the functions it reaches, or the regions its findings cite. Choose a colour to replace it."
@@ -1048,7 +1023,7 @@
   "networks": "Functional networks",
   "functional": "Functional divisions",
   "receptors": "Receptor fingerprints",
-  "corticalLayers": "Cortical layers (BigBrain)",
+  "corticalLayers": "Cell density by layer (BigBrain)",
   "stimulation": "Stimulation responses",
   "stimulationFtract": "Stimulation responses (F-TRACT)",
   "functionalConnectivity": "Functional connectivity (HCP)",
@@ -1394,7 +1369,7 @@
   },
   "briefs": {
    "destrieux": "Sulcal and gyral regions, 74 per hemisphere",
-   "hcp-mmp": "Multimodal areas, 180 per hemisphere",
+   "hcp-mmp": "Multimodal parcellation, 180 areas per hemisphere",
    "julich": "Cytoarchitectonic areas, 139 per hemisphere",
    "schaefer": "Resting-state parcels, 200 per hemisphere",
    "desikan": "Gyral regions, 34 per hemisphere",
@@ -1423,6 +1398,7 @@
   "detailTip": "for finer internal anatomy",
   "detailTipDismiss": "Dismiss the tip",
   "startOver": "Start over",
+  "home": "Planum: start over",
   "licenceTerms": "You may share and change Planum under the GNU AGPL 3.0 or later. It comes with no warranty.",
   "shortcuts": "Keyboard shortcuts and gestures",
   "theme": "Theme",
@@ -1474,7 +1450,8 @@
   "heads": {
    "share": "% of region",
    "z": "z",
-   "studies": "Supporting studies"
+   "group": "Group",
+   "cases": "Cases"
   },
   "nameBreak": "; ",
   "copyValue": {
@@ -1492,7 +1469,7 @@
   "isolate": "Isolate",
   "restore": "Restore",
   "moreActions": "More",
-  "focusHint": "Frame this region in its colour, with the rest see-through grey",
+  "focusHint": "Frame this region in its colour, with the rest in grey",
   "isolateHint": "Show this region alone, framed",
   "showParts": "Parts",
   "showPartsHint": [
@@ -1549,38 +1526,22 @@
   "constituentCutOnly": "Cut only"
  },
  "layers": {
-  "heading": "Cortical layers (BigBrain)",
-  "tableCaption": "Each layer’s share of the cortex’s thickness in this parcel, and the cells counted in it where its area was sampled",
+  "heading": "Cell density by layer (BigBrain)",
+  "tableCaption": "The density of cells counted in each cortical layer of this area",
   "columns": {
    "layer": "Layer",
-   "share": "Share of thickness (%)",
    "cells": "Cells per (0.1<NNBSP>mm)³"
   },
   "patches": [
-   "[\"Alpha\",\"\"] → \"Cell density is the mean over Alpha image patches of  from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\"",
-   "[\"\",\"Alpha\"] → \"Cell density is the mean over  image patches of Alpha from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\""
+   "[\"Alpha\",\"\"] → \"Mean over Alpha image patches of  in BigBrain, the post-mortem brain of a 65-year-old man, ± one standard deviation. The layers were drawn by hand.\"",
+   "[\"\",\"Alpha\"] → \"Mean over  image patches of Alpha in BigBrain, the post-mortem brain of a 65-year-old man, ± one standard deviation. The layers were drawn by hand.\""
   ],
-  "paint": "Paint layer IV across the cortex",
-  "compare": "Compare cortical layers",
-  "shown": "On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.",
-  "note": "A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Its confidence is lowest for layer IV: it gives motor area 4a about 8%, where layers drawn by hand on the same brain give 1%. Registration and parcel names transfer these estimates to the brain shown here.",
-  "basis": "Each share is the layer’s area-weighted mean thickness divided by the sum for all six layers. Uniform shrinkage cancels out in this ratio.",
-  "failed": "The layers could not be downloaded.",
+  "note": "The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells. The densities reach the brain shown here by the name of the area, and are the same on both sides.",
+  "failed": "The cell densities could not be downloaded.",
   "retry": "Retry",
-  "paper": "Paper (Wagstyl et al. 2020)",
-  "collection": "Layers (BigBrainWarp)",
-  "cellData": "Cells (EBRAINS)",
-  "keyTitle": "Layer IV’s share of the cortex’s thickness",
-  "step": [
-   "[\"Alpha\",\"\"] → \"Alpha or more\"",
-   "[\"\",\"Alpha\"] → \" to under Alpha\""
-  ],
-  "keyNote": [
-   "[\"Alpha\"] → \"BigBrain, one histological brain; darker is more. undefined have no six layers or too little data.\"",
-   "[\"\"] → \"BigBrain, one histological brain; darker is more. undefined have no six layers or too little data.\""
-  ]
+  "cellData": "Cells (EBRAINS)"
  },
- "lesion": {
+ "lesionTool": {
   "radius": "Radius",
   "click": "A click on the brain",
   "clicks": {
@@ -1591,128 +1552,9 @@
   "moveHint": "Click the brain or a cut face to move its centre.",
   "showReport": "Show the report",
   "remove": "Remove",
-  "title": "Lesion",
-  "sides": {
-   "left": "Left hemisphere",
-   "right": "Right hemisphere",
-   "both": "Both hemispheres"
-  },
-  "meta": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha ·  radius · Alpha\"",
-   "[\"\",\"Alpha\",\"\"] → \" · Alpha radius · \""
-  ],
   "centre": [
    "[\"Alpha\"] → \"Centre Alpha surface RAS\"",
    "[\"\"] → \"Centre  surface RAS\""
-  ],
-  "caveat": "A simulated lesion, not a patient’s. It predicts no deficit.",
-  "measuring": "Measuring…",
-  "failed": "The lesion could not be measured.",
-  "volumeCaption": "Volume inside, cm³",
-  "tissue": {
-   "cortex": "Cortex",
-   "white": "White matter",
-   "deep": "Deep grey",
-   "brainstem": "Brainstem",
-   "cerebellar": "Cerebellar cortex",
-   "fluid": "CSF",
-   "outside": "Outside"
-  },
-  "cortex": "Cortex",
-  "shareNote": "Share of each region inside the lesion, measured on 1<NNBSP>mm label grids (0.8<NNBSP>mm for NextBrain)",
-  "deep": "Deep structures",
-  "white": "Gyral white matter",
-  "whiteNote": "Within 5<NNBSP>mm of the cortex, named by the gyrus above",
-  "territories": "Arterial territories",
-  "territoryNote": "Each typical territory’s share of the lesion volume that lies in any territory, with that volume in mm³ (Liu et al. 2023, registered onto this brain); not this brain’s own vessels",
-  "slightRegions": [
-   "[\"Alpha\"] → \"Alpha more under 1%\"",
-   "[\"\"] → \" more under 1%\""
-  ],
-  "tracts": "Tracts",
-  "tractsNote": "Streamlines with a point inside the lesion",
-  "countTracts": [
-   "[\"Alpha\"] → \"Count Alpha\"",
-   "[\"\"] → \"Count \""
-  ],
-  "tractsDownload": "Downloads each bundle’s streamlines: tens of megabytes.",
-  "counting": [
-   "[\"Alpha\",\"\"] → \"Counting bundle Alpha of …\"",
-   "[\"\",\"Alpha\"] → \"Counting bundle  of Alpha…\""
-  ],
-  "tractsFailed": "The tracts could not be counted.",
-  "ofTotal": [
-   "[\"Alpha\",\"\"] → \"Alpha of \"",
-   "[\"\",\"Alpha\"] → \" of Alpha\""
-  ],
-  "notReached": [
-   "[0] → \"0 bundles not reached\"",
-   "[1] → \"1 bundle not reached\"",
-   "[2] → \"2 bundles not reached\"",
-   "[183] → \"183 bundles not reached\"",
-   "[12345] → \"12345 bundles not reached\""
-  ],
-  "tractsChoose": "Choose a bundle to draw only its streamlines through the lesion.",
-  "showTract": [
-   "[\"Alpha\",\"\"] → \"Draw the  streamlines of Alpha through the lesion\"",
-   "[\"\",\"Alpha\"] → \"Draw the Alpha streamlines of  through the lesion\""
-  ],
-  "tractLoading": "Loading the bundle…",
-  "tractShown": [
-   "[\"Alpha\"] → \"Drawing Alpha through the lesion.\"",
-   "[\"\"] → \"Drawing  through the lesion.\""
-  ],
-  "tractShowFailed": "The streamlines could not be drawn.",
-  "tractsCaveat": "Reconstructed streamlines from this brain’s diffusion scan, not axons; a crossing is not a measure of disconnection, and overlapping bundles can count one streamline twice. The corticospinal bundle mostly reaches the leg area, so few of its streamlines cross a hand or face lesion.",
-  "noTracts": "This anatomy publishes no tracts of its own.",
-  "findings": "Findings citing these regions",
-  "findingsNote": "Ranked by how much of a cited region lies inside. Overlap with a cited region, not a predicted deficit.",
-  "noFindings": "No finding cites a region this lesion reaches.",
-  "onBrain": "On the brain",
-  "modes": {
-   "lesion": "Lesion only",
-   "functions": "Functions",
-   "deficits": "Deficits"
-  },
-  "nothingReached": "No mapped function or finding is reached.",
-  "onlySlight": "All measured overlaps with functional territories or cited regions are under 1%.",
-  "functionsLabel": "Functions",
-  "functionsNote": "Share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z<NBSP>≥<NBSP>3)",
-  "deficitsLabel": "Deficits",
-  "deficitsNote": "From findings whose cited regions it reaches",
-  "deficitReach": [
-   "[\"Alpha\",\"\"] → \"Alpha · up to  of a cited region inside\"",
-   "[\"\",\"Alpha\"] → \" · up to Alpha of a cited region inside\""
-  ],
-  "more": [
-   "[\"Alpha\"] → \"Alpha more\"",
-   "[\"\"] → \" more\""
-  ],
-  "slightFunctions": [
-   "[\"Alpha\"] → \"Alpha functions under 1%\"",
-   "[\"\"] → \" functions under 1%\""
-  ],
-  "findingsDetail": "Findings in detail",
-  "anatomy": "Anatomy measured",
-  "cited": [
-   "[\"Alpha\",1] → \"Alpha of 1 cited\"",
-   "[\"\",2] → \" of 2 cited\"",
-   "[\"Alpha\",183] → \"Alpha of 183 cited\"",
-   "[\"\",12345] → \" of 12345 cited\"",
-   "[\"Alpha\",0] → \"Alpha of 0 cited\""
-  ],
-  "oneSide": {
-   "left": "The lesion overlaps this finding’s cited regions in the left hemisphere, not in the right.",
-   "right": "The lesion overlaps this finding’s cited regions in the right hemisphere, not in the left."
-  },
-  "openFinding": "Open the finding",
-  "slightFindings": [
-   "[\"Alpha\"] → \"Alpha findings with overlaps under 1%\"",
-   "[\"\"] → \" findings with overlaps under 1%\""
-  ],
-  "unmapped": [
-   "[\"Alpha\",\"\"] → \"Alpha of  findings have no mapped region and cannot appear here.\"",
-   "[\"\",\"Alpha\"] → \" of Alpha findings have no mapped region and cannot appear here.\""
   ],
   "keyFunctionsTitle": "Functions the lesion reaches",
   "keyFunctionsNote": "Each function’s whole territory, one colour per function in rank order; an area several functions share takes the first one’s colour.",
@@ -1743,6 +1585,7 @@
    "region": "selected region",
    "isolate": "isolated region",
    "focus": "focused region",
+   "keepcortex": "opaque cortex under Focus",
    "view": "view",
    "cam": "camera position",
    "cut": "section",
@@ -1786,22 +1629,6 @@
  },
  "menu": {
   "more": "More settings"
- },
- "mri": {
-  "tissueNames": {
-   "Unknown": "Unlabelled",
-   "???": "Unlabelled",
-   "Left-Cerebral-White-Matter": "Cerebral white matter",
-   "Right-Cerebral-White-Matter": "Cerebral white matter",
-   "Left-Cerebral-Cortex": "Left cerebral cortex",
-   "Right-Cerebral-Cortex": "Right cerebral cortex",
-   "CSF": "Cerebrospinal fluid (CSF)",
-   "Left-vessel": "Cerebral vessel",
-   "Right-vessel": "Cerebral vessel",
-   "WM-hypointensities": "White matter hypointensities",
-   "ctx_lh_Medial_wall": "Medial wall",
-   "ctx_rh_Medial_wall": "Medial wall"
-  }
  },
  "navigator": {
   "title": "Atlas explorer",
@@ -1885,6 +1712,15 @@
    "[\"Alpha\"] → \"Also in Alpha\"",
    "[\"\"] → \"Also in \""
   ],
+  "inAtlas": [
+   "[\"Alpha\"] → \"In Alpha\"",
+   "[\"\"] → \"In \""
+  ],
+  "placeCoordinate": [
+   "[\"Alpha\"] → \"Place Alpha\"",
+   "[\"\"] → \"Place \""
+  ],
+  "placeCoordinateNote": "As a coordinate, in the template you choose",
   "rowHiddenAria": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha, : Alpha. Activate to reveal.\"",
    "[\"\",\"Alpha\",\"\"] → \", Alpha: . Activate to reveal.\""
@@ -1946,14 +1782,6 @@
   "A": "A"
  },
  "overlay": {
-  "intro": "Draw a statistical map or mask in an MNI template on this brain. The file is read on this computer and never sent.",
-  "space": "Template",
-  "choose": "Choose a NIfTI file…",
-  "another": "Choose another file…",
-  "reading": [
-   "[\"Alpha\"] → \"Reading Alpha…\"",
-   "[\"\"] → \"Reading …\""
-  ],
   "failed": [
    "[\"Alpha\"] → \"Alpha could not be shown:\"",
    "[\"\"] → \" could not be shown:\""
@@ -1971,10 +1799,6 @@
    "[\"\",\"Alpha\"] → \"values  to Alpha\""
   ],
   "mask": "a mask of 0 and 1",
-  "reach": [
-   "[\"Alpha\"] → \"reaches Alpha of the cortex\"",
-   "[\"\"] → \"reaches  of the cortex\""
-  ],
   "series": [
    "[\"Alpha\",\"\"] → \"Alpha volumes\"",
    "[\"\",\"Alpha\"] → \" volumes, one every Alpha\""
@@ -1984,9 +1808,6 @@
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha of  · Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \" of Alpha\""
   ],
-  "volumeHint": "Every volume is drawn at the same threshold and colour scale. Clusters are listed while it is paused.",
-  "play": "Play",
-  "pause": "Pause",
   "keyVolume": [
    "[\"Alpha\",\"\"] → \"Alpha · \"",
    "[\"\",\"Alpha\"] → \" · Alpha\""
@@ -2024,39 +1845,11 @@
    "[\"\"] → \"Mean \""
   ],
   "courseValued": "Millimetres with a value",
-  "title": "Title",
-  "titleHint": "Names the map in the key and the saved image.",
   "statistic": "Statistic",
-  "value": "Value",
-  "threshold": "Threshold",
-  "thresholdHint": "Values whose magnitude is above it are drawn. The map is drawn once a threshold is given; 0 draws every value but zero.",
-  "max": "Colours up to",
-  "invalid": "Give a threshold of 0 or more, below the top of the scale.",
-  "opacity": "Opacity",
-  "colours": "Colours",
-  "colourScales": {
-   "red-yellow": "Red–yellow, blue–light blue",
-   "green-magenta": "Green, magenta"
-  },
-  "maps": "Maps",
-  "add": "Add another map…",
-  "onTop": "Draw on top",
-  "covers": [
-   "[\"Alpha\"] → \"Covers Alpha where both pass their thresholds.\"",
-   "[\"\"] → \"Covers  where both pass their thresholds.\""
-  ],
-  "coveredBy": [
-   "[\"Alpha\"] → \"Covered by Alpha where both pass their thresholds.\"",
-   "[\"\"] → \"Covered by  where both pass their thresholds.\""
-  ],
-  "hues": "The two colour scales differ in hue, which red–green colour blindness can lose.",
   "captionOver": [
    "[\"Alpha\"] → \"drawn over Alpha\"",
    "[\"\"] → \"drawn over \""
   ],
-  "minVoxels": "Minimum cluster size, voxels",
-  "minVoxelsHint": "Clusters of fewer of the map’s own voxels are neither drawn nor listed, as nilearn’s cluster_threshold.",
-  "minVoxelsInvalid": "Give a whole number of voxels, 0 or more.",
   "captionMinVoxels": [
    "[\"Alpha\"] → \"clusters of Alpha voxels or more\"",
    "[\"\"] → \"clusters of  voxels or more\""
@@ -2067,20 +1860,10 @@
    "mid": "Mid-thickness",
    "white": "White"
   },
-  "surfaceHint": "This brain’s own surfaces, with the same vertices and values: deeper ones open the sulci. A cut draws the pial.",
   "captionSurface": [
    "[\"Alpha\"] → \"on the alpha surface\"",
    "[\"\"] → \"on the  surface\""
   ],
-  "show": "Show on the brain",
-  "settings": "Map settings",
-  "everyCluster": "every cluster",
-  "settingsLine": [
-   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Alpha ·  · Alpha ·  surface\"",
-   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \" · Alpha ·  · alpha surface\""
-  ],
-  "remove": "Remove",
-  "caveat": "A template-space map carried onto this brain by the template’s registration: its place on this person’s folds, not this person’s data.",
   "keyRange": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha  to Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \"Alpha to \""
@@ -2105,28 +1888,6 @@
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha: Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \": Alpha = \""
   ],
-  "clusters": [
-   "[\"Alpha\"] → \"Clusters and peaks (Alpha)\"",
-   "[\"\"] → \"Clusters and peaks ()\""
-  ],
-  "clustersLoading": "Finding clusters…",
-  "clustersNone": "No value passes the threshold.",
-  "clustersNoneAtSize": "No clusters meet both the threshold and the minimum size. Try a lower threshold or a smaller minimum size.",
-  "clustersFailed": "The clusters could not be found.",
-  "clustersHint": "As nilearn’s get_clusters_table, in template millimetres. Choose a peak to place it as a coordinate and see the regions around it on this brain.",
-  "peak": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha ·  at Alpha\"",
-   "[\"\",\"Alpha\",\"\"] → \" · Alpha at \""
-  ],
-  "clusterSize": [
-   "[\"Alpha\"] → \"Alpha<NNBSP>mm³\"",
-   "[\"\"] → \"<NNBSP>mm³\""
-  ],
-  "morePeaks": [
-   "[\"Alpha\"] → \"Alpha more in the CSV\"",
-   "[\"\"] → \" more in the CSV\""
-  ],
-  "download": "Download CSV",
   "unexpected": "Something unexpected stopped it; the details are in the browser’s console.",
   "reasons": {
    "header": "This file ends inside its NIfTI header.",
@@ -2274,42 +2035,6 @@
   ],
   "other-system": "In another system",
   "fallback": "Hidden"
- },
- "receptors": {
-  "heading": "Receptor densities",
-  "compare": "Compare receptor densities",
-  "parts": "Sampled part",
-  "dorsal": "Dorsal",
-  "ventral": "Ventral",
-  "noSd": "no SD",
-  "notMeasured": [
-   "[\"Alpha\"] → \"Not measured: Alpha.\"",
-   "[\"\"] → \"Not measured: .\""
-  ],
-  "noSdPublished": [
-   "[\"Alpha\"] → \"No SD published for Alpha.\"",
-   "[\"\"] → \"No SD published for .\""
-  ],
-  "withheld": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha SD withheld (published as ): Alpha\"",
-   "[\"\",\"Alpha\",\"\"] → \" SD withheld (published as Alpha): \""
-  ],
-  "note": [
-   "[\"Alpha\",1,2,\"\",12345] → \"Mean ± SD in Alpha, by in vitro receptor autoradiography of 1 hemispheres from 2 post-mortem brains aged ; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 12345 published fingerprints.\"",
-   "[\"\",2,183,\"Alpha\",0] → \"Mean ± SD in , by in vitro receptor autoradiography of 2 hemispheres from 183 post-mortem brains aged Alpha; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 0 published fingerprints.\"",
-   "[\"Alpha\",183,12345,\"\",1] → \"Mean ± SD in Alpha, by in vitro receptor autoradiography of 183 hemispheres from 12345 post-mortem brains aged ; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 1 published fingerprints.\"",
-   "[\"\",12345,0,\"Alpha\",2] → \"Mean ± SD in , by in vitro receptor autoradiography of 12345 hemispheres from 0 post-mortem brains aged Alpha; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 2 published fingerprints.\"",
-   "[\"Alpha\",0,1,\"\",183] → \"Mean ± SD in Alpha, by in vitro receptor autoradiography of 0 hemispheres from 1 post-mortem brains aged ; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 183 published fingerprints.\""
-  ],
-  "measuredIn": [
-   "[\"Alpha\"] → \"Measured in: Alpha. Carried to this brain by name and not measured in it; both hemispheres show the same values.\"",
-   "[\"\"] → \"Measured in: . Carried to this brain by name and not measured in it; both hemispheres show the same values.\""
-  ],
-  "sidesDiffer": [
-   "[\"Alpha\"] → \"Alpha report major differences between the hemispheres in this area, which these pooled values do not show.\"",
-   "[\"\"] → \" report major differences between the hemispheres in this area, which these pooled values do not show.\""
-  ],
-  "dataset": "EBRAINS dataset"
  },
  "sheet": {
   "expand": "Expand panel",
@@ -2814,6 +2539,18 @@
    "[\"Alpha\"] → \"Selected: Alpha\"",
    "[\"\"] → \"Selected: \""
   ],
+  "onStage": {
+   "tracts": "Tracts",
+   "more": [
+    "[\"Alpha\"] → \"Alpha more\"",
+    "[\"\"] → \" more\""
+   ],
+   "lesion": "Simulated lesion",
+   "radius": [
+    "[\"Alpha\"] → \"Alpha radius\"",
+    "[\"\"] → \" radius\""
+   ]
+  },
   "snapshotAt": [
    "[\"Alpha\"] → \"Save at Alpha×\"",
    "[\"\"] → \"Save at ×\""
@@ -3100,6 +2837,10 @@
    "[\"Alpha\"] → \"Centre Alpha MNI\"",
    "[\"\"] → \"Centre  MNI\""
   ],
+  "radius": [
+   "[\"Alpha\"] → \"Alpha radius at the drawn size\"",
+   "[\"\"] → \" radius at the drawn size\""
+  ],
   "lengths": "Lengths are at the drawn size, 0.9 of the template’s own.",
   "area": "At the drawn size, 0.81 of the template’s own area.",
   "volume": "At the drawn size, 0.73 of the template’s own volume.",
@@ -3173,7 +2914,7 @@
   },
   "outlinesNote": "Surface outlines: where the white and pial surfaces of both hemispheres cross each plane, cut from their triangles.",
   "outlinesFailed": "The surfaces could not be loaded.",
-  "overlay": "Overlay",
+  "overlay": "Labels",
   "overlays": {
    "none": "None",
    "segmentation": "Segmentation",
@@ -4387,6 +4128,83 @@
   "add": "Add",
   "replace": "Replace this map"
  },
+ "overlayPopover": {
+  "intro": "Draw a statistical map or mask in an MNI template on this brain. The file is read on this computer and never sent.",
+  "space": "Template",
+  "choose": "Choose a NIfTI file…",
+  "another": "Choose another file…",
+  "reading": [
+   "[\"Alpha\"] → \"Reading Alpha…\"",
+   "[\"\"] → \"Reading …\""
+  ],
+  "reach": [
+   "[\"Alpha\"] → \"reaches Alpha of the cortex\"",
+   "[\"\"] → \"reaches  of the cortex\""
+  ],
+  "volumeHint": "Every volume is drawn at the same threshold and colour scale. Clusters are listed while it is paused.",
+  "play": "Play",
+  "pause": "Pause",
+  "title": "Title",
+  "titleHint": "Names the map in the key and the saved image.",
+  "value": "Value",
+  "threshold": "Threshold",
+  "thresholdHint": "Values whose magnitude is above it are drawn. The map is drawn once a threshold is given; 0 draws every value but zero.",
+  "max": "Colours up to",
+  "invalid": "Give a threshold of 0 or more, below the top of the scale.",
+  "opacity": "Opacity",
+  "colours": "Colours",
+  "colourScales": {
+   "red-yellow": "Red–yellow, blue–light blue",
+   "green-magenta": "Green, magenta"
+  },
+  "maps": "Maps",
+  "add": "Add another map…",
+  "onTop": "Draw on top",
+  "covers": [
+   "[\"Alpha\"] → \"Covers Alpha where both pass their thresholds.\"",
+   "[\"\"] → \"Covers  where both pass their thresholds.\""
+  ],
+  "coveredBy": [
+   "[\"Alpha\"] → \"Covered by Alpha where both pass their thresholds.\"",
+   "[\"\"] → \"Covered by  where both pass their thresholds.\""
+  ],
+  "hues": "The two colour scales differ in hue, which red–green colour blindness can lose.",
+  "minVoxels": "Minimum cluster size, voxels",
+  "minVoxelsHint": "Clusters of fewer of the map’s own voxels are neither drawn nor listed, as nilearn’s cluster_threshold.",
+  "minVoxelsInvalid": "Give a whole number of voxels, 0 or more.",
+  "surfaceHint": "This brain’s own surfaces, with the same vertices and values: deeper ones open the sulci. A cut draws the pial.",
+  "show": "Show on the brain",
+  "settings": "Map settings",
+  "everyCluster": "every cluster",
+  "settingsLine": [
+   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Alpha ·  · Alpha ·  surface\"",
+   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \" · Alpha ·  · alpha surface\""
+  ],
+  "remove": "Remove",
+  "caveat": "A template-space map carried onto this brain by the template’s registration: its place on this person’s folds, not this person’s data.",
+  "clusters": [
+   "[\"Alpha\"] → \"Clusters and peaks (Alpha)\"",
+   "[\"\"] → \"Clusters and peaks ()\""
+  ],
+  "clustersLoading": "Finding clusters…",
+  "clustersNone": "No value passes the threshold.",
+  "clustersNoneAtSize": "No clusters meet both the threshold and the minimum size. Try a lower threshold or a smaller minimum size.",
+  "clustersFailed": "The clusters could not be found.",
+  "clustersHint": "As nilearn’s get_clusters_table, in template millimetres. Choose a peak to place it as a coordinate and see the regions around it on this brain.",
+  "peak": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha ·  at Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \" · Alpha at \""
+  ],
+  "clusterSize": [
+   "[\"Alpha\"] → \"Alpha<NNBSP>mm³\"",
+   "[\"\"] → \"<NNBSP>mm³\""
+  ],
+  "morePeaks": [
+   "[\"Alpha\"] → \"Alpha more in the CSV\"",
+   "[\"\"] → \" more in the CSV\""
+  ],
+  "download": "Download CSV"
+ },
  "overlayTable": {
   "download": "Download region table",
   "hint": [
@@ -4407,6 +4225,218 @@
    "[\"Alpha\",\"\"] → \"The file’s header gives Alpha. The map is read as .\"",
    "[\"\",\"Alpha\"] → \"The file’s header gives . The map is read as Alpha.\""
   ]
+ },
+ "comparison": {
+  "heading": [
+   "[\"Alpha\"] → \"Overlap with Alpha\"",
+   "[\"\"] → \"Overlap with \""
+  ],
+  "partner": "Compare with",
+  "match": "Match whole parcels",
+  "denominator": "Shares of this region’s full pial surface.",
+  "highlightWith": "Highlight overlap with",
+  "ofRegion": "of this region",
+  "more": [
+   "[0] → \"0 more overlapping regions\"",
+   "[1] → \"1 more overlapping region\"",
+   "[2] → \"2 more overlapping regions\"",
+   "[183] → \"183 more overlapping regions\"",
+   "[12345] → \"12345 more overlapping regions\""
+  ],
+  "columns": [
+   "Region",
+   "Area (mm²)",
+   "Share (%)"
+  ],
+  "unassigned": "Unassigned",
+  "export": "Download CSV",
+  "loading": "Loading atlas comparison…",
+  "highlightLoading": "Loading overlap outline…",
+  "retry": "Retry comparison",
+  "ready": "Atlas comparison loaded.",
+  "exported": "Atlas comparison CSV downloaded.",
+  "viewNote": "Turn off sections to outline overlaps. Measurements use the full region, including hidden parts.",
+  "methodHeading": "Method and sources",
+  "method": "Surface area on this brain’s original pial triangles, using the same midpoint/centroid boundaries as the viewer. Percentages include unassigned area and are not rescaled. Small overlaps remain in the table and export. Values shown are rounded; CSV retains full precision.",
+  "projected": {
+   "hcp-mmp": "HCP-MMP labels are projected from a group atlas through registered spheres, not boundaries measured on this brain.",
+   "julich": "Julich-Brain areas are projected from a group maximum-probability map through registered spheres, not boundaries measured on this brain; its gap maps, cortex not yet mapped, count as unassigned. An overlap does not carry an area’s receptor measurements to another region.",
+   "schaefer": "Schaefer parcels are a group resting-state parcellation on fsaverage, projected through registered spheres, not boundaries measured on this brain; its medial wall counts as unassigned."
+  },
+  "correspondence": "This is spatial correspondence, not functional equivalence."
+ },
+ "lesion": {
+  "title": "Lesion",
+  "sides": {
+   "left": "Left hemisphere",
+   "right": "Right hemisphere",
+   "both": "Both hemispheres"
+  },
+  "meta": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha ·  radius · Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \" · Alpha radius · \""
+  ],
+  "caveat": "A simulated lesion, not a patient’s. It predicts no deficit.",
+  "measuring": "Measuring…",
+  "failed": "The lesion could not be measured.",
+  "volumeCaption": "Volume inside, cm³",
+  "tissue": {
+   "cortex": "Cortex",
+   "white": "White matter",
+   "deep": "Deep grey",
+   "brainstem": "Brainstem",
+   "cerebellar": "Cerebellar cortex",
+   "fluid": "CSF",
+   "outside": "Outside"
+  },
+  "cortex": "Cortex",
+  "shareNote": "Share of each region inside the lesion, measured on 1<NNBSP>mm label grids (0.8<NNBSP>mm for NextBrain)",
+  "deep": "Deep structures",
+  "white": "Gyral white matter",
+  "whiteNote": "Within 5<NNBSP>mm of the cortex, named by the gyrus above",
+  "territories": "Arterial territories",
+  "territoryNote": "Each typical territory’s share of the lesion volume that lies in any territory, with that volume in mm³ (Liu et al. 2023, registered onto this brain); not this brain’s own vessels",
+  "slightRegions": [
+   "[\"Alpha\"] → \"Alpha more under 1%\"",
+   "[\"\"] → \" more under 1%\""
+  ],
+  "tracts": "Tracts",
+  "tractsNote": "Streamlines with a point inside the lesion",
+  "countTracts": [
+   "[\"Alpha\"] → \"Count Alpha\"",
+   "[\"\"] → \"Count \""
+  ],
+  "tractsDownload": "Downloads each bundle’s streamlines: tens of megabytes.",
+  "counting": [
+   "[\"Alpha\",\"\"] → \"Counting bundle Alpha of …\"",
+   "[\"\",\"Alpha\"] → \"Counting bundle  of Alpha…\""
+  ],
+  "tractsFailed": "The tracts could not be counted.",
+  "ofTotal": [
+   "[\"Alpha\",\"\"] → \"Alpha of \"",
+   "[\"\",\"Alpha\"] → \" of Alpha\""
+  ],
+  "notReached": [
+   "[0] → \"0 bundles not reached\"",
+   "[1] → \"1 bundle not reached\"",
+   "[2] → \"2 bundles not reached\"",
+   "[183] → \"183 bundles not reached\"",
+   "[12345] → \"12345 bundles not reached\""
+  ],
+  "tractsChoose": "Choose a bundle to draw only its streamlines through the lesion.",
+  "showTract": [
+   "[\"Alpha\",\"\"] → \"Draw the  streamlines of Alpha through the lesion\"",
+   "[\"\",\"Alpha\"] → \"Draw the Alpha streamlines of  through the lesion\""
+  ],
+  "tractLoading": "Loading the bundle…",
+  "tractShown": [
+   "[\"Alpha\"] → \"Drawing Alpha through the lesion.\"",
+   "[\"\"] → \"Drawing  through the lesion.\""
+  ],
+  "tractShowFailed": "The streamlines could not be drawn.",
+  "tractsCaveat": "Reconstructed streamlines from this brain’s diffusion scan, not axons; a crossing is not a measure of disconnection, and overlapping bundles can count one streamline twice. The corticospinal bundle mostly reaches the leg area, so few of its streamlines cross a hand or face lesion.",
+  "noTracts": "This anatomy publishes no tracts of its own.",
+  "findings": "Findings citing these regions",
+  "findingsNote": "Ranked by how much of a cited region lies inside. Overlap with a cited region, not a predicted deficit.",
+  "noFindings": "No finding cites a region this lesion reaches.",
+  "onBrain": "On the brain",
+  "modes": {
+   "lesion": "Lesion only",
+   "functions": "Functions",
+   "deficits": "Deficits"
+  },
+  "nothingReached": "No mapped function or finding is reached.",
+  "onlySlight": "All measured overlaps with functional territories or cited regions are under 1%.",
+  "functionsLabel": "Functions",
+  "functionsNote": "Share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z<NBSP>≥<NBSP>3)",
+  "deficitsLabel": "Deficits",
+  "deficitsNote": "From findings whose cited regions it reaches",
+  "deficitReach": [
+   "[\"Alpha\",\"\"] → \"Alpha · up to  of a cited region inside\"",
+   "[\"\",\"Alpha\"] → \" · up to Alpha of a cited region inside\""
+  ],
+  "more": [
+   "[\"Alpha\"] → \"Alpha more\"",
+   "[\"\"] → \" more\""
+  ],
+  "slightFunctions": [
+   "[\"Alpha\"] → \"Alpha functions under 1%\"",
+   "[\"\"] → \" functions under 1%\""
+  ],
+  "findingsDetail": "Findings in detail",
+  "anatomy": "Anatomy measured",
+  "cited": [
+   "[\"Alpha\",1] → \"Alpha of 1 cited\"",
+   "[\"\",2] → \" of 2 cited\"",
+   "[\"Alpha\",183] → \"Alpha of 183 cited\"",
+   "[\"\",12345] → \" of 12345 cited\"",
+   "[\"Alpha\",0] → \"Alpha of 0 cited\""
+  ],
+  "oneSide": {
+   "left": "The lesion overlaps this finding’s cited regions in the left hemisphere, not in the right.",
+   "right": "The lesion overlaps this finding’s cited regions in the right hemisphere, not in the left."
+  },
+  "openFinding": "Open the finding",
+  "slightFindings": [
+   "[\"Alpha\"] → \"Alpha findings with overlaps under 1%\"",
+   "[\"\"] → \" findings with overlaps under 1%\""
+  ],
+  "unmapped": [
+   "[\"Alpha\",\"\"] → \"Alpha of  findings have no mapped region and cannot appear here.\"",
+   "[\"\",\"Alpha\"] → \" of Alpha findings have no mapped region and cannot appear here.\""
+  ]
+ },
+ "mri": {
+  "tissueNames": {
+   "Unknown": "Unlabelled",
+   "???": "Unlabelled",
+   "Left-Cerebral-White-Matter": "Cerebral white matter",
+   "Right-Cerebral-White-Matter": "Cerebral white matter",
+   "Left-Cerebral-Cortex": "Left cerebral cortex",
+   "Right-Cerebral-Cortex": "Right cerebral cortex",
+   "CSF": "Cerebrospinal fluid (CSF)",
+   "Left-vessel": "Cerebral vessel",
+   "Right-vessel": "Cerebral vessel",
+   "WM-hypointensities": "White matter hypointensities",
+   "ctx_lh_Medial_wall": "Medial wall",
+   "ctx_rh_Medial_wall": "Medial wall"
+  }
+ },
+ "receptors": {
+  "heading": "Receptor densities",
+  "compare": "Compare receptor densities",
+  "parts": "Sampled part",
+  "dorsal": "Dorsal",
+  "ventral": "Ventral",
+  "noSd": "no SD",
+  "notMeasured": [
+   "[\"Alpha\"] → \"Not measured: Alpha.\"",
+   "[\"\"] → \"Not measured: .\""
+  ],
+  "noSdPublished": [
+   "[\"Alpha\"] → \"No SD published for Alpha.\"",
+   "[\"\"] → \"No SD published for .\""
+  ],
+  "withheld": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha SD withheld (published as ): Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \" SD withheld (published as Alpha): \""
+  ],
+  "note": [
+   "[\"Alpha\",1,2,\"\",12345] → \"Mean ± SD in Alpha, by in vitro receptor autoradiography of 1 hemispheres from 2 post-mortem brains aged ; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 12345 published fingerprints.\"",
+   "[\"\",2,183,\"Alpha\",0] → \"Mean ± SD in , by in vitro receptor autoradiography of 2 hemispheres from 183 post-mortem brains aged Alpha; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 0 published fingerprints.\"",
+   "[\"Alpha\",183,12345,\"\",1] → \"Mean ± SD in Alpha, by in vitro receptor autoradiography of 183 hemispheres from 12345 post-mortem brains aged ; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 1 published fingerprints.\"",
+   "[\"\",12345,0,\"Alpha\",2] → \"Mean ± SD in , by in vitro receptor autoradiography of 12345 hemispheres from 0 post-mortem brains aged Alpha; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 2 published fingerprints.\"",
+   "[\"Alpha\",0,1,\"\",183] → \"Mean ± SD in Alpha, by in vitro receptor autoradiography of 0 hemispheres from 1 post-mortem brains aged ; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the 183 published fingerprints.\""
+  ],
+  "measuredIn": [
+   "[\"Alpha\"] → \"Measured in: Alpha. Carried to this brain by name and not measured in it; both hemispheres show the same values.\"",
+   "[\"\"] → \"Measured in: . Carried to this brain by name and not measured in it; both hemispheres show the same values.\""
+  ],
+  "sidesDiffer": [
+   "[\"Alpha\"] → \"Alpha report major differences between the hemispheres in this area, which these pooled values do not show.\"",
+   "[\"\"] → \" report major differences between the hemispheres in this area, which these pooled values do not show.\""
+  ],
+  "dataset": "EBRAINS dataset"
  },
  "bilateral-effects": {
   "measure": "Measure",
@@ -4800,70 +4830,6 @@
   "loading": "Reading the language and label grids…",
   "error": "Could not match the language and label grids.",
   "mriError": "Could not open linked MRI."
- },
- "layer-profiles": {
-  "context": "BigBrain · one post-mortem donor. The bars show relative thickness in each parcel, independent of the brain on screen.",
-  "choose": "Choose parcels",
-  "plot": "Show profiles",
-  "layer": "Layer to compare",
-  "depth": "Depth from the pial surface",
-  "key": "The vertical line marks the same relative depth in every bar. The highlighted band is the layer you chose.",
-  "pia": "Pial surface",
-  "white": "White matter",
-  "reference": "Reference",
-  "difference": "Difference from the reference in percentage points",
-  "cursor": [
-   "[\"Alpha\",\"\"] → \"Alpha · layer \"",
-   "[\"\",\"Alpha\"] → \" · layer Alpha\""
-  ],
-  "depthRange": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Layer Alpha spans  to Alpha\"",
-   "[\"\",\"Alpha\",\"\"] → \"Layer  spans Alpha to \""
-  ],
-  "open": [
-   "[\"Alpha\"] → \"Open Alpha on the brain\"",
-   "[\"\"] → \"Open  on the brain\""
-  ],
-  "remove": [
-   "[\"Alpha\"] → \"Remove Alpha\"",
-   "[\"\"] → \"Remove \""
-  ],
-  "suggestion": "The initial pair shows the largest difference from the reference in layer IV share within this atlas.",
-  "search": "Parcel name or code",
-  "clear": "Clear search",
-  "side": "Hemisphere",
-  "both": "Both",
-  "order": "Order by layer share",
-  "high": "Largest first",
-  "low": "Smallest first",
-  "patchesOnly": "Only areas with cell counts",
-  "matched": [
-   "[\"Alpha\",\"\"] → \"Alpha of  parcels with layer profiles\"",
-   "[\"\",\"Alpha\"] → \" of Alpha parcels with layer profiles\""
-  ],
-  "limit": "Remove a parcel before adding another.",
-  "number": [
-   "[\"Alpha\",\"\"] → \"Alpha / \"",
-   "[\"\",\"Alpha\"] → \" / Alpha\""
-  ],
-  "empty": "No parcel matches these filters.",
-  "previous": "Previous",
-  "next": "Next",
-  "selected": "Selected",
-  "add": "Add",
-  "cells": "Cells per (0.1<NNBSP>mm)³",
-  "cellNote": "Mean ± sample SD across image patches. Counts include all segmented cell bodies. Both hemispheres refer to the same sample for an area. Cells were counted in a few image patches per area, the thicknesses averaged over the whole parcel.",
-  "patches": [
-   "[\"Alpha\"] → \"Alpha patches\"",
-   "[\"\"] → \" patches\""
-  ],
-  "missing": "No cell counts for the remaining parcels.",
-  "csv": "Save all six layers as CSV",
-  "sources": "Method and sources",
-  "method": "Each band is the area-weighted mean thickness of one layer divided by the sum across all six. Their cumulative shares draw a schematic profile. At an internal boundary the line reads the deeper layer. At 100% it reads the last band.",
-  "basis": "The layers were registered to fsaverage, then matched by atlas name and hemisphere. These are parcel averages. They cannot locate a layer at a point in a scan or give its thickness in millimetres.",
-  "licence": "BigBrain and cell counts · CC BY-NC-SA 4.0",
-  "counts": "Cell counts · Dickscheid et al. (EBRAINS)"
  },
  "morphometry": {
   "more": "Show more",

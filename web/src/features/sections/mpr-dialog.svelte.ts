@@ -27,6 +27,8 @@ export interface MprDialogDeps {
   };
   /** The region the 3D brain draws under the crosshair becomes the selection. */
   select: (regionId: string) => void;
+  /** Whether a slider or wheel move selects too; a click on a picture always does. */
+  selectsOnMove?: () => boolean;
   /** The stage cuts on the plane a picture was clicked in, through the crosshair. */
   showPlane: (plane: MprPlane) => unknown;
 }
@@ -46,7 +48,12 @@ export function wheelCoordinate(coordinate: number, deltaY: number, step = 1): n
   return deltaY === 0 || next === coordinate ? null : next;
 }
 
-export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
+export function createMprDialog({
+  engine,
+  select,
+  selectsOnMove = () => true,
+  showPlane,
+}: MprDialogDeps) {
   const { sections } = engine;
   const { scale } = readoutOf(engine.model.manifest.coordinate_spaces);
   let open = $state(false);
@@ -136,7 +143,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       const point = along(name, coordinate);
       if (sections.state.crosshair[AXES[name]] !== coordinate)
         sections.setCrosshair(point, preview);
-      if (!preview) selectAt();
+      if (!preview && selectsOnMove()) selectAt();
     });
   }
 

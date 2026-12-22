@@ -46,6 +46,22 @@ describe('an excursion into a deficit', () => {
     assert.deepEqual(framed.args, [scene.clinical.mappedRegions(DEFICIT)]);
   });
 
+  test('every published deficit opens, and so does each region it lists', async () => {
+    const scene = createScene();
+    const failed: string[] = [];
+    const opens = async (what: string, open: () => Promise<boolean>) => {
+      const opened = await open().catch((error: Error) => error.message);
+      if (opened !== true) failed.push(`${what}: ${opened}`);
+    };
+    for (const { id } of scene.clinical.search('', 'en')) {
+      await opens(id, () => scene.excursions.openDeficit(id));
+      for (const region of scene.clinical.mappedRegions(id)) {
+        await opens(`${id}, ${region}`, () => scene.excursions.openListedRegion(region));
+      }
+    }
+    assert.deepEqual(failed, []);
+  });
+
   for (const open of ['openDeficit', 'openFunction'] as const) {
     test(`${open} ends Focus, after holding the scene that had it for Restore`, async () => {
       const scene = createScene();
@@ -592,10 +608,74 @@ describe('the stage key', () => {
   test('on Deficits a row shows one finding alone', async () => {
     const scene = createScene();
     await scene.excursions.openDeficit(DEFICIT);
-    scene.excursions.pickPaint('finding');
-    assert.equal(scene.session.state.selectedFinding, 'finding');
+    scene.excursions.pickPaint('acalculia-parietal');
+    assert.equal(scene.session.state.selectedFinding, 'acalculia-parietal');
     scene.excursions.pickPaint(null);
     assert.equal(scene.session.state.selectedFinding, null);
+  });
+
+  describe('a finding alone', () => {
+    // Akinetic mutism also cites the cingulate cortex, so it opens with the cortex shown.
+    async function opened() {
+      const scene = createScene();
+      await scene.excursions.openDeficit('akinetic-mutism');
+      assert.equal(scene.engine.model.settings.cortexVisible, true);
+      return { scene, camera: scene.engine.camera };
+    }
+
+    test('of deep structures out of sight hides the cortex over them and frames them; all findings bring it back', async () => {
+      const { scene, camera } = await opened();
+      vi.spyOn(camera, 'outOfSight').mockImplementation((ids) => ids);
+      const frame = vi.spyOn(camera, 'frameRegions');
+      scene.excursions.pickPaint('akinetic-mutism-thalamic');
+      assert.equal(scene.engine.model.settings.cortexVisible, false);
+      assert.equal(frame.mock.calls.length, 1);
+      scene.excursions.pickPaint(null);
+      assert.equal(scene.engine.model.settings.cortexVisible, true);
+      assert.equal(frame.mock.calls.length, 2, 'all findings are framed again');
+      assert.ok(frame.mock.lastCall![0].some((id) => id.startsWith('destrieux:')));
+    });
+
+    test('with a region already in sight moves nothing', async () => {
+      const { scene, camera } = await opened();
+      vi.spyOn(camera, 'outOfSight').mockReturnValue([]);
+      const frame = vi.spyOn(camera, 'frameRegions');
+      scene.excursions.pickPaint('akinetic-mutism-thalamic');
+      assert.equal(scene.engine.model.settings.cortexVisible, true);
+      assert.equal(frame.mock.calls.length, 0);
+    });
+  });
+});
+
+describe('regions said to be out of sight', () => {
+  const [ONE, TWO] = ['destrieux:left:21', 'destrieux:right:21'] as const;
+
+  test('are said no more once the reader has turned to them', async () => {
+    const scene = createScene();
+    const { camera } = scene.engine;
+    vi.spyOn(camera, 'frameRegions').mockReturnValue([ONE, TWO]);
+    const hidden = vi.spyOn(camera, 'outOfSight').mockReturnValue([ONE, TWO]);
+    await scene.excursions.openDeficit(DEFICIT);
+    const said = () => scene.session.state.notice?.text ?? '';
+    assert.match(said(), /left and right/i);
+    scene.excursions.cameraRested();
+    assert.match(said(), /left and right/i, 'neither is in sight yet');
+    hidden.mockReturnValue([TWO]);
+    scene.excursions.cameraRested();
+    assert.match(said(), /\(right\)/i);
+    hidden.mockReturnValue([]);
+    scene.excursions.cameraRested();
+    assert.doesNotMatch(said(), /sight/i);
+  });
+
+  test('stay dismissed once the reader has dismissed the notice', async () => {
+    const scene = createScene();
+    vi.spyOn(scene.engine.camera, 'frameRegions').mockReturnValue([ONE, TWO]);
+    await scene.excursions.openDeficit(DEFICIT);
+    scene.session.dismissNotice();
+    vi.spyOn(scene.engine.camera, 'outOfSight').mockReturnValue([TWO]);
+    scene.excursions.cameraRested();
+    assert.equal(scene.session.state.notice, null);
   });
 
   test('choosing an atlas or a colour lifts the open paint first', async () => {
@@ -615,13 +695,12 @@ describe('the stage key', () => {
     assert.equal(scene.engine.model.settings.atlas, other.id);
   });
 
-  test('STATE-68 · another atlas keeps the reader’s highlights and layer IV, which every atlas carries, and lifts any other paint', async () => {
+  test('STATE-68 · another atlas keeps the reader’s highlights and lifts any other paint', async () => {
     const scene = createScene();
     const atlas = scene.engine.model.settings.atlas;
     const other = scene.engine.model.manifest.atlases.find((entry) => entry.id !== atlas)!;
     for (const [id, lifted] of [
       ['highlight:destrieux:left:30:blue', false],
-      [`layers:${atlas}`, false],
       ['connectivity:julich:left:1', true],
     ] as const) {
       scene.session.showPaint();

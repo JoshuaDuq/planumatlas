@@ -213,7 +213,7 @@ Nine region-keyed group tables from the default anatomy carry onto a reader's sc
 | [Stimulation responses](stimulation-responses.md), F-TRACT | Julich-Brain areas (centroid distances recomputed on the scan to 0.1 mm) | Registered / subject folder |
 | [Functional connectivity](functional-connectivity.md) | Julich-Brain areas | Registered / subject folder |
 | Network matrix ([functional networks](functional-networks.md)) | Schaefer 200 parcels by Yeo network | Registered / subject folder |
-| [Cortical layers](cortical-layers.md) | Parcels of all five atlases | Desikan-Killiany always; others once registered |
+| [Cell density by layer](cortical-layers.md) | 12 Julich-Brain areas | Registered / subject folder |
 
 #### Group maps
 

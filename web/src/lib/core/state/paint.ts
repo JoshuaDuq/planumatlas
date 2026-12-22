@@ -31,8 +31,6 @@ import { connectivityPaint } from '../catalog/functional-connectivity.ts';
 import { DISORDER_ATLAS, disorderPaint } from '../catalog/disorder-effects.ts';
 import type { DisorderEffects } from '../catalog/disorder-effects.ts';
 import type { FunctionalConnectivity } from '../catalog/functional-connectivity.ts';
-import { layerPaint } from '../catalog/cortical-layers.ts';
-import type { CorticalLayers } from '../catalog/cortical-layers.ts';
 import { decimal, percent } from '../format.ts';
 import { t } from '../i18n/index.ts';
 import { scaleNumber } from '../user-map/display.ts';
@@ -51,8 +49,7 @@ export type PaintState = Pick<ModelState, 'atlas'> &
     | 'paintFrom'
     | 'connectivitySeed'
     | 'disorderShown'
-  > &
-  Partial<Pick<SessionState, 'layersShown'>> & { paint?: Paint | null };
+  > & { paint?: Paint | null };
 
 /** The findings near a placed lesion on the brain: its paint and the coloured findings, in rank order. */
 export interface LesionPaint {
@@ -72,8 +69,6 @@ export interface PaintSources {
   lesion?: LesionPaint | null;
   connectivity?: FunctionalConnectivity | null;
   disorders?: DisorderEffects | null;
-  /** BigBrain's cortical layers, once a region's sheet has downloaded them. */
-  layers?: CorticalLayers | null;
   /** How many of the reader's maps are drawn: a function is compared with one alone. */
   mapsDrawn?: number;
   /** The reader's highlighted regions, in the order they were added. */
@@ -170,7 +165,6 @@ function evidencePaint(
     lesion = null,
     connectivity = null,
     disorders = null,
-    layers = null,
     mapsDrawn = 0,
   }: PaintSources,
 ): Paint | null {
@@ -188,10 +182,6 @@ function evidencePaint(
     connectivity?.atlases[state.atlas]
   ) {
     return connectivityPaint(connectivity, state.connectivitySeed);
-  }
-  // Layer IV's share on whichever cortical atlas is shown: every one carries the layers.
-  if (state.explorer === 'anatomy' && state.layersShown && layers) {
-    return layerPaint(layers, state.atlas);
   }
   if (state.explorer === 'anatomy' && lesion) return lesion.paint;
   // On its own atlas where the function was measured there, else on HCP-MMP.
@@ -232,7 +222,7 @@ export interface LegendRow {
 }
 
 export interface Legend {
-  map: 'function' | 'deficit' | 'lesion' | 'connectivity' | 'disorder' | 'layers' | 'highlight';
+  map: 'function' | 'deficit' | 'lesion' | 'connectivity' | 'disorder' | 'highlight';
   title: string;
   note: string;
   /** False for a z scale, whose bands are not toggles. */
@@ -265,7 +255,6 @@ export function legendFor(
     lesion = null,
     connectivity = null,
     disorders = null,
-    layers = null,
     label = null,
     named = null,
     map = null,
@@ -276,7 +265,6 @@ export function legendFor(
     lesion?: LesionPaint | null;
     connectivity?: FunctionalConnectivity | null;
     disorders?: DisorderEffects | null;
-    layers?: CorticalLayers | null;
     /** A region's name, for the connectivity key's seed. */
     label?: ((id: string) => string) | null;
     /** A region's name and side as a sentence gives them ("Cuneus, right"), for the highlighted regions. */
@@ -335,30 +323,6 @@ export function legendFor(
       ],
     };
   }
-  if (kind === 'layers') {
-    const copy = t(lang, 'layers');
-    const scale = layers!.layer_iv_scale;
-    // A step no painted parcel carries is outlined, as a function's band is.
-    const carried = new Set([...state.paint!.colors.values()].map((color) => color.join()));
-    return {
-      map: 'layers',
-      title: copy.keyTitle,
-      note: copy.keyNote(ground),
-      pickable: false,
-      rows: scale
-        .map((step, index) => ({
-          id: `iv-${step.from}`,
-          color: step.color,
-          pressed: false,
-          absent: !carried.has(step.color.join()),
-          label: copy.step(
-            percent(step.from, lang),
-            index + 1 < scale.length ? percent(scale[index + 1]!.from, lang) : null,
-          ),
-        }))
-        .reverse(),
-    };
-  }
   if (kind === 'connectivity') {
     const copy = t(lang, 'connectivity');
     const scale = connectivity!.r_scale;
@@ -384,7 +348,7 @@ export function legendFor(
     };
   }
   if (kind === 'lesion') {
-    const copy = t(lang, 'lesion');
+    const copy = t(lang, 'lesionTool');
     const functions = lesion!.kind === 'functions';
     return {
       map: 'lesion',

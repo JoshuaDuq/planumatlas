@@ -8,6 +8,8 @@ import { codeOf } from '../../lib/core/i18n/errors.ts';
 import { atlasSwitchLabel, circuitMapName, cutCopy, t } from '../../lib/core/i18n/index.ts';
 import type { CircuitMap } from '../../lib/core/learning/session.ts';
 import { subjectName } from '../../lib/core/panels/header.ts';
+import { onStage } from '../../lib/core/panels/on-stage.ts';
+import type { OnStage, StageFacts } from '../../lib/core/panels/on-stage.ts';
 import type { SceneCommands } from '../../lib/core/state/scene-commands.ts';
 import type { Engine, EngineCamera, Rect, SnapshotOptions } from '../../lib/engine/api.ts';
 import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
@@ -60,6 +62,8 @@ export interface CaptionFacts {
   section?: SnapshotSection | null;
   /** The selected region's name, with its side as a word when it has one. */
   selection?: string | null;
+  /** The circuit, tracts, coordinate or lesion the stage shows, which its panel names. */
+  shown?: OnStage[];
   /** The reader's own maps on the stage, the one on top first: each title, then its file, template and scale, worded. */
   overlays?: { title: string; details: string[] }[];
   /** The reader's highlights on the stage: the key's title, that they are the reader's marks, the regions. */
@@ -84,6 +88,7 @@ export function snapshotCaption(
     view,
     section,
     selection,
+    shown = [],
     overlays = [],
     highlights,
   }: CaptionFacts,
@@ -129,6 +134,9 @@ export function snapshotCaption(
     lines.push(line);
   } else if (view) {
     lines.push([fact(t(lang, 'viewport').namedView(t(lang, 'views')[view]))]);
+  }
+  for (const { title, details } of shown) {
+    lines.push([fact(title, { strong: true }), ...details.map((detail) => fact(detail))]);
   }
   if (selection) lines.push([fact(t(lang, 'viewport').snapshotSelected(selection))]);
   if (!reference) {
@@ -622,6 +630,8 @@ export interface SnapshotSubject {
   section: SnapshotSection | null;
   /** The selected region, named with its side, or null. */
   selection: string | null;
+  /** The circuit, tracts, coordinate or lesion on the stage. */
+  shown?: StageFacts;
   /** The reader’s own maps on the stage, the one on top first. */
   overlays?: CaptionFacts['overlays'];
 }
@@ -646,6 +656,7 @@ export function snapshotPlan(
     view: engine.camera.viewHeld ? subject.view : null,
     section: reference ? null : subject.section,
     selection: subject.selection,
+    ...(subject.shown && { shown: onStage(lang, subject.shown) }),
     overlays: subject.overlays,
     // Read from the key the image draws, so the caption names the regions it does.
     highlights: highlightCaption(plates, lang),

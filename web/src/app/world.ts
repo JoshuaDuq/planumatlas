@@ -27,6 +27,7 @@ import { loadCircuitCatalog } from '../lib/core/learning/load.ts';
 import type { ReaderState } from '../lib/core/state/reader-state.ts';
 import { createSceneCommands } from '../lib/core/state/scene-commands.ts';
 import type { Engine } from '../lib/engine/api.ts';
+import { gatherersAt } from '../lib/engine/tissues/palette.ts';
 import { createCatalogStore } from '../lib/state/catalog.svelte.ts';
 import {
   createEngineSync,
@@ -205,6 +206,7 @@ export async function composeWorld(
       },
       cortex: { hold: cortexHold, seeThrough: engine.tracts.defaultOpacity },
       associations: clinical.associations,
+      gatherers: gatherersAt(model.regions, 'nextbrain'),
       domains,
       deficitGroup: (id) => clinical.get(id).group,
     });
@@ -264,7 +266,7 @@ export async function composeWorld(
         : null,
     });
     syncRegionOverlaps(view, regionOverlaps);
-    // Published beside the manifest; downloaded when a cortical region's sheet first asks.
+    // Published beside the manifest; downloaded when a Julich-Brain area's sheet first asks.
     const layersFile = model.manifest.cortical_layers?.file;
     const corticalLayers = createCorticalLayersStore({
       url: layersFile
@@ -284,7 +286,6 @@ export async function composeWorld(
           lesion: lesion.paint,
           connectivity: model.connectivity,
           disorders: model.disorders,
-          layers: corticalLayers.data,
           mapsDrawn: userMap.drawnMaps.length,
         }),
       showPaint: () => showOverLift(session, lesion),
@@ -295,7 +296,6 @@ export async function composeWorld(
       lesion,
       connectivity: model.connectivity,
       disorders: model.disorders,
-      layers: corticalLayers,
       userMap,
       highlights,
     });
@@ -551,6 +551,7 @@ export async function composeWorld(
       session.notify(failureNotice(error, session.state.lang, 'whiteMatter')),
     ),
     engine.on('pick', ({ id }) => world.anatomy.pickRegion(id)),
+    engine.on('cameraSettled', () => world.excursions.cameraRested()),
     engine.on('visualFieldPoint', ({ reading, visualArea }) =>
       world.visualFieldMap.read(reading, visualArea),
     ),

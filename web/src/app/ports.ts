@@ -33,8 +33,11 @@ export interface UiPorts
   openLessonStep(index: number): unknown;
   /** The Tracts panel's way to draw a link's bundles. */
   showTracts: LinkHooks['showTracts'];
-  /** A stage tool opened from the panel, as its own press would (the Deficits list's Simulate a lesion). */
-  openStageTool(tool: 'lesion'): void;
+  /**
+   * A stage tool opened from the panel, as its own press would: the Deficits list's Simulate a lesion,
+   * or Coordinate with the numbers typed in the Anatomy search in its field.
+   */
+  openStageTool(tool: 'lesion' | 'coordinate', entry?: string): void;
   /** The masthead's guided tour, with the short route offered on the opening stage. */
   startGuide(short?: boolean): void;
   /** Return the phone sheet to peek so the reader can use the stage. */

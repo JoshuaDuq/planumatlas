@@ -17,6 +17,8 @@
     settings: overrides = {},
     selected = null,
     crowd = 0,
+    area44 = false,
+    shownAtlas = crowd > 0 ? 'hcp-mmp' : 'destrieux',
     elsewhere = [],
   }: {
     calls?: string[];
@@ -32,6 +34,9 @@
     selected?: string | null;
     /** This many HCP-MMP areas whose names all contain "V1", more than a search lists. */
     crowd?: number;
+    /** HCP-MMP's area 44 too, which “broca” finds beside Destrieux's opercular part. */
+    area44?: boolean;
+    shownAtlas?: 'destrieux' | 'hcp-mmp';
     /** What the other tabs find, whatever the words. */
     elsewhere?: Elsewhere[];
   } = $props();
@@ -74,6 +79,9 @@
       ...region('t:left:small', 'left', 'tissue-region', 'nextbrain', 'Small_nucleus'),
       source_label_id: 117,
     }),
+    ...(untrack(() => area44)
+      ? [region('h:left:44', 'left', 'cortex', 'hcp-mmp', 'L_44_ROI')]
+      : []),
     ...Array.from({ length: untrack(() => crowd) }, (_, index) =>
       region(`h:left:${index}`, 'left', 'cortex', 'hcp-mmp', `L_V1${index}_ROI`),
     ),
@@ -91,7 +99,7 @@
   let expanded = $state(new Set<string>());
   let hiddenRegions = $state(new Set<string>());
   let selectedId = $state<string | null>(untrack(() => selected));
-  let atlas = $state(untrack(() => (crowd > 0 ? 'hcp-mmp' : 'destrieux')));
+  let atlas = $state(untrack<string>(() => shownAtlas));
   let switching = $state(false);
   let cortexVisible = $state(true);
   const current = $derived(
@@ -156,6 +164,7 @@
       atlas = id;
     }}
     elsewhere={() => elsewhere}
+    onCoordinate={(entry) => calls.push(`coordinate ${entry}`)}
     onElsewhere={(mode) => {
       calls.push(`tab ${mode}`);
     }}
