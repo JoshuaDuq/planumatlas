@@ -94,13 +94,16 @@ interface Indexes {
   regions: Map<string, Region>;
 }
 
-/** Whether this anatomy holds every region a finding maps, under the name the catalog gives it. */
+/** A profile shows its regions in 3D with the cut off, so a region only cuts draw cannot be shown. */
+const hasModel = ({ kind }: Region) => kind === 'cortex' || kind === 'structure';
+
+/** Whether this anatomy draws every region a finding maps, under the name the catalog gives it. */
 function resolves(association: ClinicalAssociation, regions: Map<string, Region>) {
   return association.mappings.every((mapping) => {
     const region = regions.get(mapping.region);
     return (
       region !== undefined &&
-      region.kind !== 'non-region' &&
+      hasModel(region) &&
       canonicalSourceName(region.source_name!) === canonicalSourceName(mapping.source_name)
     );
   });
@@ -145,6 +148,7 @@ function validateAssociation(
       region && region.kind !== 'non-region',
       `${context}: unknown region ${mapping.region}`,
     );
+    requireValue(hasModel(region), `${context}: ${mapping.region} has no 3D model`);
     // Compared canonically: the catalog names a parcel, and two recons spell
     // some parcel names differently. A genuine re-pointing still fails here.
     requireValue(

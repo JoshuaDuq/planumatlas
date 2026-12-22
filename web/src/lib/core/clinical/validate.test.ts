@@ -235,6 +235,13 @@ const rejections: [string, (f: Fixture) => void, string][] = [
     'hippocampal-amnesia: unknown region destrieux:left:-1',
   ],
   [
+    'a mapped region without a 3D model',
+    (f) => {
+      f.regions[0].kind = 'tissue-region';
+    },
+    'hippocampal-amnesia: aseg:left:17 has no 3D model',
+  ],
+  [
     'a different source name',
     (f) => (association(f).mappings[0].source_name = 'Invented'),
     'hippocampal-amnesia: source_name disagrees with aseg:left:17',
