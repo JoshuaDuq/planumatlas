@@ -492,6 +492,15 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   email is valid.
 - Dialogs and the atlas chooser reopen at the top. Page Up and Page Down in a dialog move by the height
   below its sticky heading.
+- **Deficits**: the findings on stereopsis and synaesthesia after a left posterior thalamic haemorrhage
+  colour the anterior, medial, lateral and inferior pulvinar nuclei. They coloured NextBrain's
+  `pulvinar_of_thalamus`, a 28 mm³ remainder. Their notes say that the reports do not name the part of
+  the pulvinar that was damaged.
+- **Deficits**: seven findings on pontine lesions also colour the pontine nuclei, which NextBrain's pons
+  label leaves out. They do so where the report describes a basal lesion or names no part of the pons.
+  Findings on tegmental lesions still colour the pons label alone.
+- **Deficits**: micrographia after a midbrain infarct also colours the right substantia nigra. Notes on
+  the pons, midbrain and ventral posteromedial nucleus name the parts that NextBrain labels separately.
 
 ## [0.1.3] - 2026-11-27
 

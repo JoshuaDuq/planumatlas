@@ -126,7 +126,7 @@ test('export preserves one citation per finding use, unmapped rows, limitations 
   const use = csv.find((row) => row.includes(',dysarthria-corticobulbar,'))!;
   assert.ok(
     use.includes(
-      'destrieux:left:29|destrieux:right:29|nextbrain:left:580|nextbrain:right:10580,destrieux:left:29,',
+      'destrieux:left:29|destrieux:right:29|nextbrain:left:580|nextbrain:left:414|nextbrain:right:10580|nextbrain:right:10414,destrieux:left:29,',
     ),
   );
   const empty = csv.find((row) => row.includes(',dysarthria-medullary,'))!;
