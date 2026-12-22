@@ -302,6 +302,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- **Case–control differences** in schizophrenia: the left thalamus is smaller and the left putamen does
+  not differ, as van Erp et al. (2016) report. The ENIGMA Toolbox file prints four left-side p values one
+  row too low, and Planum had shown the thalamus as unaffected and the putamen as larger.
 - The scale bar on the stage could stay up to 30% too short or too long. It happened when **Escape**
   closed a tool such as **Display** while the camera was still moving aside for it. The bar now follows
   the camera back.

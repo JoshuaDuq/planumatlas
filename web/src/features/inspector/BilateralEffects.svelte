@@ -128,6 +128,7 @@
         {/each}
       </div>
       {#if s.corrections.length}<p>{copy.corrected}</p>{/if}
+      {#if s.moved.length}<p>{copy.moved}</p>{/if}
       <p>{copy.tested(s.meta.tested)} · {s.bh ? copy.calculated : copy.published}</p>
       <p>{copy.patients} · {s.meta.patients === null ? copy.missing : grouped(s.meta.patients)}</p>
       <p>{copy.controls} · {s.meta.controls === null ? copy.missing : grouped(s.meta.controls)}</p>

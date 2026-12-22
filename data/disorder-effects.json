@@ -10,6 +10,8 @@
     "thickness": {
      "file": "scz_case-controls_CortThick.csv",
      "route": "published FDR",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 4392,
      "controls": 5033,
      "fdr_agreement": 1.0,
@@ -563,6 +565,13 @@
     "volume": {
      "file": "scz_case-controls_SubVol.csv",
      "route": "Benjamini–Hochberg over the published p",
+     "intervals_checked": true,
+     "p_moved": [
+      "LLatVent",
+      "Lpal",
+      "Lput",
+      "Lthal"
+     ],
      "patients": null,
      "controls": null,
      "fdr_agreement": null,
@@ -613,7 +622,7 @@
         "put"
        ],
        "d": 0.05,
-       "significant": true
+       "significant": false
       },
       {
        "region": [
@@ -621,7 +630,7 @@
         "thal"
        ],
        "d": -0.3,
-       "significant": false
+       "significant": true
       },
       {
        "region": [
@@ -705,6 +714,8 @@
     "thickness": {
      "file": "bd_case-controls_CortThick_adult.csv",
      "route": "published FDR",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 1834,
      "controls": 2574,
      "fdr_agreement": 0.9264705882352942,
@@ -1258,6 +1269,8 @@
     "volume": {
      "file": "bd_case-controls_SubVol_typeI.csv",
      "route": "Benjamini–Hochberg over the published p",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 1304,
      "controls": 2522,
      "fdr_agreement": null,
@@ -1400,6 +1413,8 @@
     "thickness": {
      "file": "mddadult_case-controls_CortThick.csv",
      "route": "published FDR",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 1896,
      "controls": 7645,
      "fdr_agreement": 1.0,
@@ -1953,6 +1968,8 @@
     "volume": {
      "file": "mdd_case-controls_SubVol.csv",
      "route": "Benjamini–Hochberg over the published p",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 1682,
      "controls": 7037,
      "fdr_agreement": null,
@@ -2095,6 +2112,8 @@
     "thickness": {
      "file": "ocdadults_case-controls_CortThick.csv",
      "route": "published FDR",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 1478,
      "controls": 1420,
      "fdr_agreement": 1.0,
@@ -2648,6 +2667,8 @@
     "volume": {
      "file": "ocdadult_case-controls_SubVol.csv",
      "route": "Benjamini–Hochberg over the published p",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 1442,
      "controls": 1421,
      "fdr_agreement": null,
@@ -2790,6 +2811,8 @@
     "thickness": {
      "file": "adhdallages_case-controls_CortThick.csv",
      "route": "published FDR",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 2234,
      "controls": 1926,
      "fdr_agreement": 1.0,
@@ -3343,6 +3366,8 @@
     "volume": {
      "file": "adhdallages_case-controls_SubVol.csv",
      "route": "Benjamini–Hochberg over the published p",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 1651,
      "controls": 1471,
      "fdr_agreement": null,
@@ -3469,6 +3494,8 @@
     "thickness": {
      "file": "asd_meta-analysis_case-controls_CortThick.csv",
      "route": "published FDR",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 1058,
      "controls": 976,
      "fdr_agreement": null,
@@ -4022,6 +4049,8 @@
     "volume": {
      "file": "asd_meta-analysis_case-controls_SubVol.csv",
      "route": "published FDR",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 984,
      "controls": 1070,
      "fdr_agreement": null,
@@ -4164,6 +4193,8 @@
     "thickness": {
      "file": "22q_case-controls_CortThick.csv",
      "route": "published FDR",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": null,
      "controls": null,
      "fdr_agreement": 1.0,
@@ -4717,6 +4748,8 @@
     "volume": {
      "file": "22q_case-controls_SubVol.csv",
      "route": "published FDR",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 429,
      "controls": 328,
      "fdr_agreement": 0.9375,
@@ -4859,6 +4892,8 @@
     "thickness": {
      "file": "tlemtsl_case-controls_CortThick.csv",
      "route": "published FDR",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 412,
      "controls": 1344,
      "fdr_agreement": 1.0,
@@ -5412,6 +5447,8 @@
     "volume": {
      "file": "tlemtsl_case-controls_SubVol.csv",
      "route": "published FDR",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 413,
      "controls": 1409,
      "fdr_agreement": 1.0,
@@ -5554,6 +5591,8 @@
     "thickness": {
      "file": "tlemtsr_case-controls_CortThick.csv",
      "route": "published FDR",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 338,
      "controls": 1291,
      "fdr_agreement": 1.0,
@@ -6107,6 +6146,8 @@
     "volume": {
      "file": "tlemtsr_case-controls_SubVol.csv",
      "route": "published FDR",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 336,
      "controls": 1278,
      "fdr_agreement": 0.875,
@@ -6249,6 +6290,8 @@
     "thickness": {
      "file": "gge_case-controls_CortThick.csv",
      "route": "published FDR",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 297,
      "controls": 1046,
      "fdr_agreement": 0.9705882352941176,
@@ -6802,6 +6845,8 @@
     "volume": {
      "file": "gge_case-controls_SubVol.csv",
      "route": "published FDR",
+     "intervals_checked": true,
+     "p_moved": [],
      "patients": 362,
      "controls": 1204,
      "fdr_agreement": 0.875,
@@ -6944,6 +6989,8 @@
     "thickness": {
      "file": "parkinsons_case-controls_CortThick_PDvsCN.csv",
      "route": "Benjamini–Hochberg over the published p",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 2281,
      "controls": 1164,
      "fdr_agreement": null,
@@ -7497,6 +7544,8 @@
     "volume": {
      "file": "parkinsons_case-controls_Subvol_PDvsCN.csv",
      "route": "Benjamini–Hochberg over the published p",
+     "intervals_checked": false,
+     "p_moved": [],
      "patients": 2272,
      "controls": 1149,
      "fdr_agreement": null,

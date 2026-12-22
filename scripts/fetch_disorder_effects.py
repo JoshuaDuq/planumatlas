@@ -72,14 +72,43 @@ def region_of(structure, measure, structures):
     return [side, name]
 
 
-def read_table(path, measure, structures, rate):
+def observed_p(rows, moved):
+    """Each row's uncorrected p, a misplaced one read from the row that carries it."""
+    printed = {row["Structure"].strip(): p_value(row.get("pobs") or "") for row in rows}
+    if set(moved) != set(moved.values()) or not set(moved) <= printed.keys():
+        raise SystemExit(f"p_from_row must rearrange the table's own rows: {moved}")
+    return [printed[moved.get(name, name)] for name in printed]
+
+
+def check_intervals(name, rows, observed):
+    """Stop where a 95% interval in units of d and the row's p disagree at 0.05."""
+    try:
+        d, low, high = (np.array([float(row[column]) for row in rows]) for column in ("d_icv", "low_ci_icv", "up_ci_icv"))
+    except (KeyError, ValueError):
+        return False
+    # An interval in other units is not centred on d. Bounds are printed to two decimals.
+    if None in observed or np.any(np.abs((low + high) / 2 - d) > 0.0151):
+        return False
+    p = np.array(observed)
+    contradicted = ((low > 0.005) | (high < -0.005)) & (p >= 0.05) | (low < -0.005) & (high > 0.005) & (p < 0.05)
+    if contradicted.any():
+        raise SystemExit(f"{name}: the interval and p disagree for "
+                         f"{[row['Structure'].strip() for row, bad in zip(rows, contradicted) if bad]}")
+    return True
+
+
+def read_table(path, measure, structures, rate, moved=None):
     with path.open(newline="", encoding="utf-8") as handle:
         sample = handle.readline()
         handle.seek(0)
         reader = csv.DictReader(handle, delimiter=";" if ";" in sample else ",")
         rows = [row for row in reader if row["Structure"].strip() and row["d_icv"].strip()]
     corrected = [p_value(row.get("fdr_p") or "") for row in rows]
-    observed = [p_value(row.get("pobs") or "") for row in rows]
+    regions = [region_of(row["Structure"].strip(), measure, structures) for row in rows]
+    if len({tuple(region) for region in regions}) != len(regions):
+        raise SystemExit(f"{path.name}: a region is listed twice")
+    observed = observed_p(rows, moved or {})
+    intervals_checked = check_intervals(path.name, rows, observed)
     derived = list(false_discovery_control(observed, method="bh")) if None not in observed else None
     if None not in corrected:
         route, decided = "published FDR", corrected
@@ -88,11 +117,10 @@ def read_table(path, measure, structures, rate):
     else:
         raise SystemExit(f"{path.name}: neither an FDR p nor an uncorrected p on every row")
     both = [(c, d) for c, d in zip(corrected, derived or []) if c is not None]
-    regions = [region_of(row["Structure"].strip(), measure, structures) for row in rows]
-    if len({tuple(region) for region in regions}) != len(regions):
-        raise SystemExit(f"{path.name}: a region is listed twice")
     return {
         "route": route,
+        "intervals_checked": intervals_checked,
+        "p_moved": sorted(moved or {}),
         "patients": count(rows, patient_column(reader.fieldnames, path.name)),
         "controls": count(rows, "n_controls"),
         "fdr_agreement": float(sum((c < rate) == (d < rate) for c, d in both) / len(both)) if both else None,
@@ -139,7 +167,8 @@ def main():
             name, digest = disorder[measure]["file"]
             path, url = fetch(definition, f"{directory}/{name}", digest)
             origins.append({"url": url, "sha256": digest})
-            measures[measure] = {"file": name, **read_table(path, measure, definition["structures"], rate)}
+            measures[measure] = {"file": name, **read_table(
+                path, measure, definition["structures"], rate, disorder[measure].get("p_from_row"))}
         disorders.append({"id": disorder["id"], "measures": measures})
         print(disorder["id"], {m: f"{sum(r['significant'] for r in t['rows'])}/{len(t['rows'])} ({t['route']})"
                                for m, t in measures.items()})

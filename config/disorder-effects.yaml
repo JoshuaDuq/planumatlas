@@ -16,8 +16,10 @@ source:
   license: [LICENSE, aecec6f9b8e75153c441e8332d349407df4082aaf367775df49553cb07f424fe]
 # A region is painted and listed only where its difference survives a false discovery rate of 5%
 # within its table: the table's own FDR-corrected p where every row has one, otherwise
-# Benjamini–Hochberg over the table's uncorrected p ("<0.001" read as 0.001). The tables' SE and CI
-# columns are not used: several give them in millimetres, not in units of d.
+# Benjamini–Hochberg over the table's uncorrected p ("<0.001" read as 0.001). Several tables give SE
+# and CI in millimetres; where a table's intervals are in units of d, an interval that excludes zero
+# beside p >= 0.05, or the reverse, stops the run. `p_from_row` names, for a row whose p is misplaced
+# in the table, the row that carries it.
 false_discovery_rate: 0.05
 # Two steps each way, split at Cohen's conventional small effect, 0.2: three steps each way cannot
 # stay apart from the cortex, deep grey and ventricle colours under dichromacy. Chosen 2026-11-12
@@ -50,6 +52,11 @@ disorders:
     volume:
       file: [scz_case-controls_SubVol.csv, 91b12a51a0aab819ffb6ceb5f236a29739c1b5f5c902925c80f4e2b02cf6fcc0]
       pmid: 26033243
+      # Four left p values sit one row too low, the ventricle's wrapped round to the pallidum: the
+      # table gives the thalamus p 0.514 beside a 95% CI of -0.44 to -0.16. Moved back, each agrees
+      # with its own d and SE and with the paper's Table 2 (thalamus 1.31e-6, putamen 0.36, pallidum
+      # 0.02, ventricle 1.38e-9, both sides together).
+      p_from_row: {Lpal: Lput, Lput: Lthal, Lthal: LLatVent, LLatVent: Lpal}
   - id: bipolar
     name: {en: Bipolar disorder, fr: Trouble bipolaire}
     thickness:

@@ -4312,6 +4312,7 @@
   "source": "The data come from the named Toolbox files. The papers describe the original analyses. Participant counts are medians across rows where available and may differ from study totals.",
   "correction": "Correction notice",
   "corrected": "The Toolbox does not specify whether it incorporated these corrections.",
+  "moved": "The Toolbox file prints the p values of the left pallidum, putamen, thalamus and lateral ventricle one row too low. Planum reads each from its own row, in agreement with the paper and with the file’s confidence intervals.",
   "published": "FDR from the source table",
   "calculated": "Benjamini–Hochberg applied to the reported p values",
   "contrast": "Comparing significance across groups",

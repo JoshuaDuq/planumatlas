@@ -135,6 +135,8 @@ test('study-specific populations, correction notices and adjustment methods stay
   assert.deepEqual(find('adhd').corrections, ['10.1016/S2215-0366(17)30213-4']);
   assert.equal(find('ocd').corrections.length, 2);
   assert.equal(find('tle-left').corrections.length, 0);
+  assert.deepEqual(find('schizophrenia').moved, ['LLatVent', 'Lpal', 'Lput', 'Lthal']);
+  assert.equal(volume.studies.filter((s) => s.moved.length).length, 1);
 });
 
 test('one centred scale covers both extrema and keeps equal effects aligned', () => {

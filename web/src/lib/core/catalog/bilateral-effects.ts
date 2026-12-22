@@ -39,6 +39,8 @@ export interface Study {
   sha256: string;
   bh: boolean;
   corrections: string[];
+  /** Rows whose p the source table prints on another row (config/disorder-effects.yaml, p_from_row). */
+  moved: string[];
   values: Map<string, Estimate>;
   /** Every reported pair carries one value on both sides: the study pooled the hemispheres. */
   pooled: boolean;
@@ -137,6 +139,7 @@ function verifyStudy(
     sha256: pin.file[1],
     bh: raw.route === BH_ROUTE,
     corrections: corrections[meta.pmid] ?? [],
+    moved: raw.p_moved,
     values,
     pooled: pairs.every((pair) => values.get(pair.left.id)?.d === values.get(pair.right.id)?.d),
   };
@@ -209,6 +212,7 @@ export function studyCsv(data: DisorderEffects, rows: BilateralRow[]) {
             : 'not_reported',
           fdr_threshold: data.false_discovery_rate,
           fdr_method: study.bh ? BH_ROUTE : 'published FDR',
+          p_moved_from_another_row: study.moved.join(' '),
           median_patients: meta.patients ?? '',
           median_controls: meta.controls ?? '',
           tested_regions: meta.tested,

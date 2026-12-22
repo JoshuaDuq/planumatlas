@@ -69,6 +69,38 @@ def test_a_table_with_neither_p_on_every_row_stops_the_fetch(tmp_path):
         fetch.read_table(path, "volume", STRUCTURES, 0.05)
 
 
+INTERVALS = ["SubcorticalVolume", "Structure", "d_icv", "low_ci_icv", "up_ci_icv", "n_controls", "n_patients", "pobs", "fdr_p"]
+
+
+def test_an_interval_that_contradicts_its_p_stops_the_fetch_unless_the_p_is_moved_back(tmp_path):
+    rows = [["X", "Lput", "0.05", "-0.11", "0.22", "9", "9", "0.0001", ""],
+            ["X", "Lthal", "-0.3", "-0.44", "-0.16", "9", "9", "0.5", ""]]
+    path = write_table(tmp_path / "v.csv", INTERVALS, rows)
+    with pytest.raises(SystemExit, match=r"disagree for \['Lput', 'Lthal'\]"):
+        fetch.read_table(path, "volume", STRUCTURES, 0.05)
+    table = fetch.read_table(path, "volume", STRUCTURES, 0.05, {"Lput": "Lthal", "Lthal": "Lput"})
+    assert [row["significant"] for row in table["rows"]] == [False, True]
+    assert table["intervals_checked"] and table["p_moved"] == ["Lput", "Lthal"]
+    # A move may only rearrange the table's own p values, never drop or repeat one.
+    with pytest.raises(SystemExit, match="rearrange"):
+        fetch.read_table(path, "volume", STRUCTURES, 0.05, {"Lput": "Lthal"})
+
+
+def test_an_interval_in_other_units_than_d_is_not_read_against_p(tmp_path):
+    path = write_table(tmp_path / "v.csv", INTERVALS, [
+        ["X", "Lput", "0.4", "-9.5", "80.1", "9", "9", "0.0001", ""],
+        ["X", "Lthal", "-0.3", "-60.2", "-20.4", "9", "9", "0.5", ""]])
+    assert not fetch.read_table(path, "volume", STRUCTURES, 0.05)["intervals_checked"]
+
+
+def test_schizophrenia_agrees_with_van_erp_2016_on_the_left():
+    # Table 2 of the paper: thalamus smaller, pallidum and ventricle larger, putamen no difference.
+    published = json.loads((ROOT / "public/models/cdmd/disorder-effects.json").read_text(encoding="utf-8"))
+    effects = next(d for d in published["disorders"] if d["id"] == "schizophrenia")["effects"]
+    assert effects["aseg:left:10"] == -0.3 and effects["aseg:left:13"] == 0.19 and effects["aseg:left:4"] == 0.35
+    assert "aseg:left:12" not in effects
+
+
 def test_an_unknown_structure_or_a_repeated_region_stops_the_fetch(tmp_path):
     header = ["SubcorticalVolume", "Structure", "d_icv", "pobs"]
     unknown = write_table(tmp_path / "u.csv", header, [["X", "Lbrainstem", "-0.4", "0.01"]])
