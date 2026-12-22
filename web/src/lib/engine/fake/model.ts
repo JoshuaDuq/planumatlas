@@ -9,6 +9,7 @@ import type {
 } from '../../types/index.ts';
 import { HEMISPHERES, SURFACE_COLORS } from '../../types/index.ts';
 import type {
+  BoundaryCertaintyData,
   CabNpData,
   DomainsData,
   EngineCamera,
@@ -45,6 +46,7 @@ export interface FakeModelOptions {
   cabNp?: FakeFile;
   functionalRegions?: FakeFile;
   domains?: FakeFile;
+  boundaryCertainty?: BoundaryCertaintyData;
   segmentationAgreement?: SegmentationAgreementData;
   /** Called after every state change, as the real model's `change` event (brain-atlas.js:602). */
   changed: () => void;
@@ -103,6 +105,7 @@ export function createFakeModel({
   cabNp,
   functionalRegions,
   domains,
+  boundaryCertainty,
   segmentationAgreement,
   changed,
   camera,
@@ -236,7 +239,7 @@ export function createFakeModel({
     cabNp: (cabNp ?? null) as unknown as CabNpData | null,
     functionalRegions: (functionalRegions ?? null) as unknown as FunctionalRegionsData | null,
     domains: (domains ?? null) as unknown as DomainsData | null,
-    boundaryCertainty: null,
+    boundaryCertainty: boundaryCertainty ?? null,
     segmentationAgreement: segmentationAgreement ?? null,
     receptors: null,
     stimulation: null,
