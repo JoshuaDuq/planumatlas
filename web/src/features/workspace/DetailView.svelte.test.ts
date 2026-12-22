@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createShell } from '../../app/regions/shell-test-support.ts';
 import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
-import { expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
+import { expectAxeCleanOnce, withMedia } from '../../lib/ui/a11y-test-support.ts';
 
 // The reports' chunk, refused as a dropped connection refuses it. A failed import stays failed for the
 // page, so this file never loads the reports.
@@ -192,15 +192,22 @@ describe('a circuit’s diagram', () => {
 });
 
 describe('the phone sheet', () => {
+  // The app's first paint can hold frames back for over a second, longer than a poll waits. What the
+  // app does on a frame is awaited on that frame: its own callbacks run before one asked for later.
+  const nextFrame = () => new Promise(requestAnimationFrame);
+
   test('opening a section at the bottom shows its first row and keeps the summary in reach', async () => {
     await shell.open();
     await page.viewport(375, 667);
-    await pick('learning:right:hippocampus');
-    await pick('learning:right:hippocampus');
+    await nextFrame(); // The sheet takes its phone shell.
+    // Reduced motion puts the raised sheet on its rest at once, so the panel measured below is still.
+    await withMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }], async () => {
+      await pick('learning:right:hippocampus');
+      await pick('learning:right:hippocampus');
+    });
     const body = detail().querySelector<HTMLElement>('.detail-body')!;
-    // Wait for the second pick to finish raising the sheet before placing the heading.
-    await expect.poll(() => body.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
-    await expect.poll(() => body.clientHeight).toBeGreaterThan(120);
+    expect(body.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+    expect(body.clientHeight).toBeGreaterThan(120);
     // The last of the linked sections, with enough above it to stand at the panel's bottom.
     const summary = [
       ...detail().querySelectorAll<HTMLElement>('.region-index .related summary'),
@@ -211,7 +218,8 @@ describe('the phone sheet', () => {
     expect(summary.getBoundingClientRect().bottom).toBeCloseTo(frame.bottom, 0);
     const before = body.scrollTop;
     await userEvent.click(summary);
-    await expect.poll(() => body.scrollTop).toBeGreaterThan(before);
+    await nextFrame();
+    expect(body.scrollTop).toBeGreaterThan(before);
     const row = section.querySelector('button')!;
     expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.bottom + 1);
     expect(summary.getBoundingClientRect().top).toBeGreaterThanOrEqual(frame.top - 1);
@@ -224,7 +232,7 @@ describe('the phone sheet', () => {
     expect(section.open).toBe(false);
     expect(moved()).toBeLessThanOrEqual(1);
     await userEvent.keyboard('{Enter}');
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await nextFrame();
     expect(moved()).toBeLessThanOrEqual(1);
   });
 
