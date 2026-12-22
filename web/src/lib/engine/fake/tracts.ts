@@ -178,6 +178,17 @@ export function createFakeTracts({
     // The surface sits off the scanner, so a caller that skips the conversion is caught.
     scannerToSurface: ([x, y, z]) => [x + 1, y - 2, z + 3],
     surfaceToScanner: ([x, y, z]) => [x - 1, y + 2, z - 3],
+    // Each bundle's centre is its place in the catalog, so a test can tell one from another.
+    centre: (id) => {
+      if (anatomy !== tractAnatomy) return null;
+      const drawn = landmarkTract
+        ? [landmarkTract]
+        : streamlinesVisible()
+          ? [...loaded.keys()].filter((key) => loaded.get(key))
+          : [];
+      const shown = id !== null && drawn.includes(id) ? id : drawn.at(-1);
+      return shown === undefined ? null : [10 * [...catalog.keys()].indexOf(shown), 5, 20];
+    },
     onPlane,
     // One plane at a time: the real tracts' one pass draws the same pieces, for the same planes.
     onPlanes: (frames) => {

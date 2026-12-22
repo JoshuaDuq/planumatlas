@@ -18,6 +18,8 @@ function failingWorker(error: () => Event) {
 /** The page as the app starts it: `dispatchEvent` on the window reaches the startup listener. */
 function page() {
   const window = new EventTarget();
+  vi.stubGlobal('location', { pathname: '/' });
+  vi.stubGlobal('fetch', async () => new Response(null));
   vi.stubGlobal('dispatchEvent', (event: Event) => window.dispatchEvent(event));
   const notices: Notice[] = [];
   offerReloadAfterDeploy(
@@ -41,6 +43,7 @@ test('a worker script that did not load fails the job as asset-updated and offer
   await expect(jobs.feather([new Mesh(new BoxGeometry())])).rejects.toMatchObject({
     code: 'asset-updated',
   });
+  await vi.waitFor(() => expect(notices).toHaveLength(1));
   expect(notices).toEqual([
     {
       kind: 'error',

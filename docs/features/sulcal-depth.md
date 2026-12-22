@@ -29,7 +29,7 @@ The fragment shader reads the depth the fold shading already decodes, so the col
 
 ## Display
 
-The whole cortical surface takes the colour, the medial wall too: FreeSurfer computes the depth on every vertex, and the picture is the same under every atlas. The deep structures, the cerebellum and the cut faces keep their tissue colours. A paint, or the grey of a Focus ghost, covers the colour as it covers any other. The stage key reads "Sulcal depth", "−18 to +18 mm" and what the depth is. The URL parameter is `colors=sulc`.
+The whole cortical surface takes the colour, the medial wall too: FreeSurfer computes the depth on every vertex, and the picture is the same under every atlas. The deep structures, the cerebellum and the cut faces keep their tissue colours. A paint, or the grey of a Focus ghost, covers the colour as it covers any other. The stage key reads "Sulcal depth", with a scale marked from −18 to +18 mm, and what the depth is. The pointer's label gives the depth of the vertex under it. The URL parameter is `colors=sulc`.
 
 Seen on the pial surface the brain is mostly blue, since what shows of it is gyral crowns and the sulci are closed (Fig. 1a). **Display** › **Cortex surface** › **White** opens the sulci and shows their red floors (Fig. 1b).
 

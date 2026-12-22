@@ -18,7 +18,7 @@ import type { ReaderState } from '../core/state/reader-state.ts';
 import { publishesSpinalCord, requiredAtlas } from '../core/state/scene-commands.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import type { CameraSnapshot, MoveOptions } from '../engine/api.ts';
-import type { Explorer, SurfaceColor, ViewName } from '../types/index.ts';
+import type { Explorer, Hemisphere, RegionSight, SurfaceColor, ViewName } from '../types/index.ts';
 import { FOCUS_TARGETS, requestFocus, rescueFocus } from '../ui/focus.ts';
 import type { AppContext } from './context.ts';
 import type { PreparedDisplay } from '../state/display-state.ts';
@@ -127,11 +127,49 @@ export function createAnatomyCommands(
     if (group && !view.current.expanded.has(group.key)) session.toggleGroup(group.key);
   }
 
+  /** The hemisphere shown alone for a region on its medial face, until Focus or another choice ends it. */
+  let shownAlone: Hemisphere | null = null;
+
+  /** Bring back the hemisphere a medial region hid, unless the reader has chosen the sides since. */
+  function endShownAlone() {
+    const alone = shownAlone;
+    shownAlone = null;
+    if (alone && model.settings.hemisphere === alone) model.setHemisphere('both');
+  }
+
+  /** Where the opaque cortex of the whole, uncut brain shows a region; null where it is hidden or not so drawn. */
+  function sightOnCortex(id: string): RegionSight | null {
+    const { cortexVisible, cortexOpacity, isolatedRegion, exploded, ghostedAround } =
+      model.settings;
+    const whole = cortexVisible && cortexOpacity >= 1 && !isolatedRegion && !exploded;
+    return whole && !ghostedAround && !sections.active ? camera.clearestView(id) : null;
+  }
+
+  /**
+   * Show a cortical region chosen by name on the whole brain: in its colour, the rest opaque grey, from
+   * the present heading where that shows it well, else from the view that shows most of it. A region of
+   * the medial face is seen with the other hemisphere hidden. False where no view shows it.
+   */
+  function showOnBrain(id: string, { immediate }: MoveOptions): boolean {
+    endShownAlone();
+    const sight = sightOnCortex(id);
+    if (!sight) return false;
+    if (sight.medial) {
+      shownAlone = model.regions.get(id)!.hemisphere as Hemisphere;
+      model.setHemisphere(shownAlone);
+    }
+    model.setFocused(true, { keepsCortex: true });
+    if (sight.view && session.setView(sight.view, { keepNotice: true }))
+      camera.applyView(sight.view, { immediate });
+    else camera.frameWhole();
+    return true;
+  }
+
   /**
    * Frame the selected region from where the camera already is (app.js:516-524). A structure the opaque
    * cortex hides is framed with its surroundings and focused, so it shows in its colour through
-   * everything ghosted around it. A cortical region chosen by name (`named`) is focused too: among the
-   * atlas's colours its outline alone is hard to find (2026-11-20 review).
+   * everything ghosted around it. So is a cortical region chosen by name (`named`) that no view of the
+   * brain shows (`showOnBrain`).
    */
   function focusSelection({
     immediate = false,
@@ -141,20 +179,26 @@ export function createAnatomyCommands(
     const id = engineState.model.selectedRegion?.id;
     if (!id) return;
     const region = model.regions.get(id)!;
+    if (named && region.kind === 'cortex' && showOnBrain(id, { immediate })) return;
     const { cortexVisible, cortexOpacity, isolatedRegion } = model.settings;
     const hidden = beneathCortex(region) && cortexVisible && cortexOpacity >= 1;
     const lost = named && region.kind === 'cortex';
-    if ((hidden || lost) && !isolatedRegion && !model.settings.focused) model.setFocused(true);
+    if ((hidden || lost) && !isolatedRegion) model.setFocused(true);
     camera.frameRegion(id, { immediate, context: hidden });
   }
 
-  /** The inspector's Focus and the F key: frame the selection drawn alone in its colour, or end that. */
+  /**
+   * The inspector's Focus and the F key: frame the selection drawn alone in its colour, or end that.
+   * The cortex turns see-through unless the selection lies on it, in sight from here.
+   */
   function toggleFocus({ immediate = false }: MoveOptions = {}) {
     if (model.settings.focused) {
       model.setFocused(false);
+      endShownAlone();
       return;
     }
-    model.setFocused(true);
+    const sight = sightOnCortex(engineState.model.selectedRegion!.id);
+    model.setFocused(true, { keepsCortex: sight !== null && !sight.view });
     focusSelection({ immediate });
   }
 
@@ -207,7 +251,10 @@ export function createAnatomyCommands(
     model.select(id);
     // What is open and where the detail stands now are not the reader's doing in the new region.
     if (!same) ui.markReadingPlace();
-    if (id === null) return;
+    if (id === null) {
+      endShownAlone();
+      return;
+    }
     commands.succeeded('region');
     if (fromQuery && session.state.query === fromQuery) session.setQuery('');
     revealInTree(id);
@@ -374,6 +421,7 @@ export function createAnatomyCommands(
     current: () => boolean,
   ): Promise<boolean> {
     if (reason === 'removed') model.showRegions([id]);
+    if (reason === 'other-atlas') await commands.loadAtlas(model.regions.get(id)!.atlas!, current);
     if (reason === 'no-mri') await commands.applySurfaceColor('tissue', current);
     if (reason === 'cortex-hidden') {
       model.setCortexVisible(true);
@@ -429,6 +477,12 @@ export function createAnatomyCommands(
    * reveal changed of the reader's own settings is said, with the way back.
    */
   async function revealRegion(reason: HiddenReason, id: string, fromQuery?: string) {
+    // The other hemisphere, hidden for a medial region, is not the reader's own setting to undo.
+    if (reason === 'hemisphere' && shownAlone) {
+      endShownAlone();
+      selectRegion(id, { frame: true, fromQuery });
+      return;
+    }
     const current = beginSelection();
     const scene = reader.capture();
     const before = settingsNow();
@@ -461,6 +515,7 @@ export function createAnatomyCommands(
     const failures = await reader.apply(scene, current);
     if (!current()) return;
     beforeReveal = null;
+    shownAlone = null;
     if (surface) cortexSurface.setSurface(surface);
     session.notify(null);
     if (failures.length) {
@@ -745,8 +800,9 @@ export function createAnatomyCommands(
     },
     showParts,
     chooseLayer,
-    setHemisphere: (value: Parameters<typeof model.setHemisphere>[0]) =>
+    setHemisphere: (value: Hemisphere) =>
       display(() => {
+        shownAlone = null;
         model.setHemisphere(value);
         camera.frameWhole();
       }),

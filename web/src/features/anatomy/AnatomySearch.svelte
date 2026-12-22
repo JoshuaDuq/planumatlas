@@ -3,10 +3,11 @@
   with the sentences that say what else there is, after the list. The tree's groups the words name
   come first, and choosing one opens it there. One option stands for a structure's sides, as one tree
   row does, and the matches another structure set holds follow under its name (2026-11-20 review).
-  Matches that another atlas draws are reported with a button that switches to it, not dropped. The
-  other tabs that find the same words are on the line under the field (U1). A region the colour or
-  the internal anatomy keeps off the cut is listed, and revealed by changing that. Selection clears
-  the originating query once the region is available.
+  Matches that another atlas draws are counted after the list, with a button that switches to it.
+  Where this atlas has none, the list is the first few of each other atlas, under its name: choosing
+  one shows that atlas and the region. The other tabs that find the same words are on the line under
+  the field (U1). A region the colour or the internal anatomy keeps off the cut is listed, and
+  revealed by changing that. Selection clears the originating query once the region is available.
 -->
 <script lang="ts">
   import {
@@ -15,6 +16,7 @@
     type CatalogGroup,
     type CatalogRow,
   } from '../../lib/core/catalog/catalog.ts';
+  import { parseCoordinate } from '../../lib/core/coordinates/parse.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
   import type { Elsewhere } from '../../lib/core/elsewhere.ts';
   import { count } from '../../lib/core/format.ts';
@@ -62,6 +64,8 @@
     elsewhere: (query: string) => Elsewhere[];
     /** Carries the query to another tab. A rejection is the caller's to report. */
     onElsewhere: (mode: Explorer) => void | Promise<void>;
+    /** Three numbers were typed: open Add › Coordinate with them. Absent where none can be placed. */
+    onCoordinate?: ((entry: string) => void) | undefined;
   }
 
   let {
@@ -78,6 +82,7 @@
     onAtlas,
     elsewhere,
     onElsewhere,
+    onCoordinate,
   }: Props = $props();
 
   interface Note {
@@ -89,13 +94,15 @@
 
   /** How many results the list shows: past it, a sentence says how many there are. */
   const RESULT_CAP = 50;
+  /** How many of each other atlas's structures the list shows, where the shown atlas has none. */
+  const OTHER_ATLAS_CAP = 4;
 
   const copy = $derived(t(lang, 'navigator'));
   const trimmed = $derived(query.trim());
   const term = $derived(withoutNetwork(regionQuery(trimmed).name));
   // Every match: the list is capped by structure, after the sides are put together.
   const found = $derived(trimmed ? search(trimmed, Infinity) : { rows: [], total: 0 });
-  // A row hidden by an atlas mismatch is elsewhere, not absent: it is reported with the switch.
+  // A row hidden by an atlas mismatch is elsewhere, not absent: it is no match of this atlas's.
   const everySection = $derived(
     searchSections(found.rows.filter((row) => row.reason !== 'other-atlas')),
   );
@@ -122,16 +129,38 @@
       })
       .filter((section) => section.structures.length);
   });
+  const inOtherAtlases = $derived(
+    matchesElsewhere(
+      found.rows.filter((row) => row.reason === 'other-atlas'),
+      atlases,
+      atlas,
+    ).map(({ atlas: other, rows }) => {
+      const structures = searchStructures(rows);
+      return {
+        atlas: other,
+        total: structures.length,
+        set: other.id,
+        structures: total === 0 ? structures.slice(0, OTHER_ATLAS_CAP) : [],
+      };
+    }),
+  );
   /** Each listed structure by its option's value, its first side's region. */
   const here = $derived(
     new Map(
-      sections.flatMap(({ set, structures }) =>
+      [...sections, ...inOtherAtlases].flatMap(({ set, structures }) =>
         structures.map((sides) => [sides[0]!.region.id, { set, sides }] as const),
       ),
     ),
   );
-  const listed = $derived(groupsHere.size + here.size);
+  const listed = $derived(
+    groupsHere.size + sections.reduce((sum, section) => sum + section.structures.length, 0),
+  );
   const matches = $derived(count(total, 'match', lang));
+  /** The value of the option that places what was typed as a coordinate. */
+  const COORDINATE = 'coordinate';
+  const coordinate = $derived(
+    Boolean(onCoordinate) && total === 0 && parseCoordinate(trimmed) !== null,
+  );
   const others = $derived(trimmed ? elsewhere(trimmed) : []);
   const shared = $derived(sharedGroupNames(groups));
   const place = (row: CatalogRow) => groupDisplayName(row.label.group, row.region, shared, lang);
@@ -147,36 +176,37 @@
         ? t(lang, 'reasons')['other-detail']
         : copy.alsoIn(atlasSwitchLabel(set, lang));
 
+  const atlasCount = ({ atlas: { id, label }, total }: (typeof inOtherAtlases)[number]) =>
+    copy.matchesInOther(
+      count(total, 'match', lang),
+      (t(lang, 'atlases') as Record<string, string | undefined>)[id] ?? label,
+    );
+  /** Only another atlas or tab has the words: said above what they found, or after the empty list. */
+  const noneHere = $derived(
+    trimmed && total === 0 && (inOtherAtlases.length || others.length)
+      ? copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang))
+      : null,
+  );
+
   const sentences = $derived.by((): Note[] => {
-    const atlasNames = t(lang, 'atlases') as Record<string, string | undefined>;
-    const named = ({ id, label }: Surface) => atlasNames[id] ?? label;
     // Nothing is being searched for: the notes are not shown (navigator.js:745-755).
     if (!trimmed) return [];
     const result: Note[] = [];
     if (total > listed) {
       result.push({ text: copy.showingCapped(listed, matches) });
     }
-    for (const { atlas: other, rows } of matchesElsewhere(
-      found.rows.filter((row) => row.reason === 'other-atlas'),
-      atlases,
-      atlas,
-    )) {
+    for (const other of inOtherAtlases) {
+      if (other.total === other.structures.length) continue;
       result.push({
-        text: copy.matchesInOther(
-          count(searchStructures(rows).length, 'match', lang),
-          named(other),
-        ),
+        text: atlasCount(other),
         action: {
-          label: copy.switchToAtlas(atlasSwitchLabel(other.id, lang)),
-          run: () => onAtlas(other.id),
+          label: copy.switchToAtlas(atlasSwitchLabel(other.atlas.id, lang)),
+          run: () => onAtlas(other.atlas.id),
         },
       });
     }
-    if (total === 0) {
-      // Found in another atlas or tab: only this atlas has no such region.
-      const title = copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang));
-      if (result.length) result[0]!.title = title;
-      else if (others.length) result.push({ title, text: '' });
+    if (total === 0 && !inOtherAtlases.length && !coordinate) {
+      if (noneHere) result.push({ title: noneHere, text: '' });
       else result.push({ title: copy.noMatch(trimmed), text: copy.noMatchHint });
     }
     return result;
@@ -186,7 +216,12 @@
   const status = $derived(
     [
       total > 0 && total === listed ? `${matches}.` : '',
-      ...sentences.flatMap((note) => [note.title ? `${note.title}.` : '', note.text.trim()]),
+      coordinate ? `${copy.placeCoordinate(trimmed)}.` : '',
+      noneHere && inOtherAtlases.length ? `${noneHere}.` : '',
+      ...sentences
+        .filter((note) => !note.action)
+        .flatMap((note) => [note.title ? `${note.title}.` : '', note.text.trim()]),
+      ...inOtherAtlases.map((other) => atlasCount(other).trim()),
       ...others.map(({ mode, count: found }) =>
         copy.matchesInTab(count(found, 'match', lang), t(lang, 'workspace').modes[mode]).trim(),
       ),
@@ -196,9 +231,15 @@
   );
 
   const groupsOfOptions = $derived<SearchGroup[]>([
+    { options: coordinate ? [{ value: COORDINATE }] : [] },
     { options: [...groupsHere.keys()].map((value) => ({ value })) },
-    ...sections.map(({ set, structures }) => ({
-      heading: heading(set),
+    ...[
+      ...sections.map((section) => ({ ...section, heading: heading(section.set) })),
+      ...inOtherAtlases
+        .filter((other) => other.structures.length)
+        .map((other) => ({ ...other, heading: copy.inAtlas(atlasSwitchLabel(other.set, lang)) })),
+    ].map(({ heading, structures }) => ({
+      heading,
       options: structures.map((sides) => ({
         value: sides[0]!.region.id,
         disabled: sides.every((row) => UNREVEALABLE.has(row.reason)),
@@ -230,6 +271,10 @@
 
   /** U6 never offers a disabled option, so a structure that cannot be revealed is not chosen here. */
   function choose(value: string, from?: Element) {
+    if (value === COORDINATE) {
+      onCoordinate!(trimmed);
+      return;
+    }
     const chosen = groupsHere.get(value);
     if (chosen) {
       onGroup(chosen.group.key);
@@ -266,7 +311,10 @@
   >
     {#snippet option({ value })}
       {@const match = groupsHere.get(value)}
-      {#if match}
+      {#if value === COORDINATE}
+        <span class="place-coordinate">{copy.placeCoordinate(trimmed)}</span>
+        <span class="place-note">{copy.placeCoordinateNote}</span>
+      {:else if match}
         <GroupResult {lang} group={match.group} label={match.label} query={match.words} />
       {:else}
         {@const { set, sides } = here.get(value)!}
@@ -282,6 +330,7 @@
     {/snippet}
     {#snippet under()}
       <OtherTabs {lang} {others} onchoose={(mode) => run(() => onElsewhere(mode))} />
+      {#if noneHere && inOtherAtlases.length}<p class="none-here">{noneHere}</p>{/if}
     {/snippet}
     {#snippet notes()}
       {#each sentences as note (note.text)}
@@ -302,6 +351,22 @@
     .anatomy-search,
     .anatomy-search > :global(.search) {
       display: contents;
+    }
+    .place-coordinate {
+      display: block;
+      line-height: var(--lh-ui);
+    }
+    .place-note {
+      display: block;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+    }
+    .none-here {
+      margin: var(--space-2) 0 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
     }
   }
 </style>

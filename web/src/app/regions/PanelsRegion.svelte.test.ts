@@ -28,6 +28,10 @@ import { shellOptions, startApp } from '../boot.ts';
 import { expectAxeCleanFitted } from './shell-test-support.ts';
 
 // The index of published brains is a file of the site, which the test page does not serve.
+vi.mock('../../lib/engine/render/quality.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/engine/render/quality.ts')>()),
+  qualityProfile: () => ({ prefetchLayers: true, prefetchCut: false }),
+}));
 vi.mock('../../lib/core/assets/published-anatomy.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/assets/published-anatomy.ts')>()),
   loadAnatomies: async () => ({ default: 'cdmd', anatomies: [{ id: 'cdmd' }] }),
@@ -101,6 +105,16 @@ afterEach(() => {
   target.remove();
   history.replaceState(null, '', location.pathname);
   vi.restoreAllMocks();
+});
+
+test('opening the Functions tab fetches ahead the atlas its maps are drawn on', async () => {
+  await boot();
+  const layers = () =>
+    engine.calls.filter((call) => call.method === 'prefetchLayer').map((call) => call.args);
+  expect(layers()).toEqual([]);
+  app.session.setExplorer('functions');
+  flushSync();
+  expect(layers()).toEqual([['hcp-mmp']]);
 });
 
 describe('before the engine', () => {
@@ -414,6 +428,19 @@ describe('clinical material in the Deficits list (4.2)', () => {
     // The report is a chunk of its own (BUILD-15).
     await expect.poll(() => detail().querySelector('h2.region-name')?.textContent).toBe('Lesion');
     expect(detail().hidden).toBe(false);
+  });
+
+  test('a coordinate typed in the Anatomy search opens Add on Coordinate with it, placed by the reader', async () => {
+    await boot();
+    await userEvent.click(page.getByRole('combobox', { name: /search/i }));
+    await userEvent.keyboard('-44, 22, 18{Enter}');
+    const field = () => document.querySelector<HTMLInputElement>('.stage-popover form input');
+    await expect.poll(() => field()?.value).toBe('-44, 22, 18');
+    expect(page.getByRole('radio', { name: 'Coordinate', exact: true }).element().ariaChecked).toBe(
+      'true',
+    );
+    // Nothing is placed until the reader presses Place.
+    expect(document.querySelector('.stage-popover .centre')).toBeNull();
   });
 
   test('DEF-38 · with a cohort published, the list still offers Simulate a lesion alone', async () => {

@@ -299,6 +299,8 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
       if (!matchingAnatomy) throw new Error('The linked MRI draws only its own anatomy’s tracts.');
       return engine.onPlanes(frames);
     },
+    // Another subject's tracts lie nowhere on this anatomy's scan.
+    centre: (id) => (matchingAnatomy ? engine.centre(id) : null),
     loadFa,
     setClippingPlanes: engine.setClippingPlanes,
     setMotion: engine.setMotion,

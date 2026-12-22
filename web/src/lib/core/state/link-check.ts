@@ -101,6 +101,7 @@ export function checkLink(
   }
   // Focus is the selection's, and means nothing without one.
   if (state.focused && !state.selectedRegion) reject('focused');
+  if (state.focusKeepsCortex && !state.focused) reject('focusKeepsCortex');
   // Stroke cases are picked in a region's sheet, and are not shown without one.
   if ('strokeCases' in state && !state.selectedRegion) reject('strokeCases');
   // Ticked tracts are the Tracts tab's, and are drawn from another only while kept.

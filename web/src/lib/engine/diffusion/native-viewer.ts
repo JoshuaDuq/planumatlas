@@ -451,8 +451,34 @@ export function createNativeTractViewer(
     });
   }
 
+  /**
+   * The point of a drawn bundle nearest the mean of its points, in surface RAS: `id`'s, or the bundle
+   * loaded last where `id` is not drawn. A bent bundle's mean can lie outside it. Null with none drawn.
+   */
+  function centre(id: string | null): Ras | null {
+    if (!group.visible) return null;
+    const drawn = [...bundles.values()].filter((entry) => entry.lines.visible);
+    const entry = drawn.find(({ bundle }) => bundle.id === id) ?? drawn.at(-1);
+    if (!entry) return null;
+    const points = entry.still.getAttribute('position').array as Float32Array;
+    const mean = [0, 0, 0];
+    for (let i = 0; i < points.length; i++) mean[i % 3]! += (3 * points[i]!) / points.length;
+    let nearest = 0;
+    let least = Infinity;
+    for (let i = 0; i < points.length; i += 3) {
+      const distance =
+        (points[i]! - mean[0]!) ** 2 +
+        (points[i + 1]! - mean[1]!) ** 2 +
+        (points[i + 2]! - mean[2]!) ** 2;
+      if (distance < least) [least, nearest] = [distance, i];
+    }
+    const point = [...points.subarray(nearest, nearest + 3)] as unknown as Ras;
+    return worldToRas(rasToWorld(point).applyMatrix4(group.matrix));
+  }
+
   return {
     group,
+    centre,
     scannerToSurface(point: Ras) {
       return worldToRas(rasToWorld(point).applyMatrix4(group.matrix));
     },

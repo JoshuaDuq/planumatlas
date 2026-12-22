@@ -1,11 +1,30 @@
 import type { CoordinateSpaces, Language, WarpRefusal } from '../../types/index.ts';
 import { decimal, grouped, withUnit } from '../format.ts';
 import { scanCopy, t } from '../i18n/index.ts';
-import { UNSTATED, inScannerSpace, scannerSpace } from './spaces.ts';
+import type { Coordinate } from './parse.ts';
+import { UNSTATED, inScannerSpace, readIn, scannerSpace } from './spaces.ts';
 
 /** A share as a percentage to at most two decimals: 0.9995 is 99.95 %, 0.98 is 98 %. */
 export const share = (fraction: number, lang: Language): string =>
   withUnit(decimal(fraction * 100, 2, lang, { trim: true }), '%', lang);
+
+/** A coordinate as entered, every digit kept: rounding can put it in another Julich-Brain voxel. */
+export const enteredPoint = (entered: Coordinate, lang: Language): string =>
+  withUnit(
+    entered
+      .map((value) =>
+        value.toLocaleString(lang, { maximumSignificantDigits: 17 }).replace('-', '−'),
+      )
+      .join(lang === 'fr' ? ' ; ' : ', '),
+    'mm',
+    lang,
+  );
+
+/** The template a coordinate was entered in, or that none was stated. */
+export const enteredSpace = (spaces: CoordinateSpaces, space: string, lang: Language): string =>
+  space === UNSTATED && !scannerSpace(spaces)
+    ? t(lang, 'coordinate').unstated
+    : readIn(spaces, space).label;
 
 /**
  * The spaces Coordinate and Overlay offer: each published template, then a template not stated. The
@@ -39,23 +58,8 @@ export function warpRefusal(lang: Language, refusal: WarpRefusal): string {
 }
 
 /** A sentence after a scan's own note: why its folder's warp to MNI was refused, if it was. */
-const refusedNote = (lang: Language, spaces: CoordinateSpaces) =>
+export const refusedNote = (lang: Language, spaces: CoordinateSpaces) =>
   spaces.warp_refused ? ` ${warpRefusal(lang, spaces.warp_refused)}` : '';
-
-/** Overlay's wording for a map in `space`; on the reader's scan, its own space is scanner millimetres. */
-export function overlayWording(lang: Language, spaces: CoordinateSpaces, space: string) {
-  const copy = t(lang, 'overlay');
-  if (!scannerSpace(spaces)) return copy;
-  const scan = scanCopy(lang);
-  const intro =
-    (spaces.spaces.length > 1 ? scan.template.overlayIntro : scan.overlay.intro) +
-    refusedNote(lang, spaces);
-  if (!inScannerSpace(spaces, space)) {
-    return { ...copy, space: scan.spaceChoice, intro, caveat: scan.template.overlayCaveat };
-  }
-  const { outside, caption: _caption, ...own } = scan.overlay;
-  return { ...copy, ...own, space: scan.spaceChoice, intro, reasons: { ...copy.reasons, outside } };
-}
 
 /** Coordinate's wording for a coordinate in `space`; on the reader's scan, its own space is scanner millimetres. */
 export function coordinateWording(lang: Language, spaces: CoordinateSpaces, space: string) {

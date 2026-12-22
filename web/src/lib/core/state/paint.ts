@@ -384,7 +384,7 @@ export function legendFor(
     };
   }
   if (kind === 'lesion') {
-    const copy = t(lang, 'lesion');
+    const copy = t(lang, 'lesionTool');
     const functions = lesion!.kind === 'functions';
     return {
       map: 'lesion',

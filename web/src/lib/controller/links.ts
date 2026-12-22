@@ -392,6 +392,7 @@ export function createLinks({
       anatomy: id,
       selectedRegion: null,
       focused: false,
+      focusKeepsCortex: false,
       strokeCases: null,
       isolatedRegion: null,
       hiddenRegions: new Set(),

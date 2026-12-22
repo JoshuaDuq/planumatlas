@@ -20,6 +20,7 @@
   import { decimal, grouped } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as words from '../../lib/core/i18n/areas/receptor-comparison.ts';
+  import * as receptorWords from '../../lib/core/i18n/areas/receptors.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Select from '../../lib/ui/Select.svelte';
@@ -47,7 +48,7 @@
 
   const uid = $props.id();
   const copy = $derived(lang === 'fr' ? words.fr : words.en);
-  const labels = $derived(t(lang, 'receptors'));
+  const labels = $derived(lang === 'fr' ? receptorWords.fr : receptorWords.en);
   let title: HTMLHeadingElement;
   let key = $state<string | null>(null);
   let view = $state('');

@@ -26,7 +26,7 @@ export const en = {
   // Section headings; `network` also names the group of a region whose atlas groups by network.
   lead: { network: 'Network', functions: 'Functions', deficits: 'Linked deficits' },
   // Column heads over a section's rows.
-  heads: { share: '% of region', z: 'z', studies: 'Supporting studies' },
+  heads: { share: '% of region', z: 'z', group: 'Group', cases: 'Cases' },
   // Between names that hold commas themselves, in a closed section's value.
   nameBreak: '; ',
   copyValue: { copy: 'Copy', copied: 'Copied', failed: 'Could not copy' },
@@ -40,7 +40,7 @@ export const en = {
   // Opens the row of dissection commands (Isolate, Hide) under Focus and Linked MRI.
   moreActions: 'More',
   // One line each on what the command does: the button's tooltip and its description.
-  focusHint: 'Frame this region in its colour, with the rest see-through grey',
+  focusHint: 'Frame this region in its colour, with the rest in grey',
   isolateHint: 'Show this region alone, framed',
   showParts: 'Parts',
   showPartsHint: (level: string) => `Show its parts alone, as ${level} draws them`,
@@ -103,7 +103,7 @@ export const fr: typeof en = {
   measurements: 'Mesures',
   compareSides: 'Comparer gauche et droite',
   lead: { network: 'Réseau', functions: 'Fonctions', deficits: 'Déficits associés' },
-  heads: { share: '% de la région', z: 'z', studies: 'Études à l’appui' },
+  heads: { share: '% de la région', z: 'z', group: 'Groupe', cases: 'Cas' },
   nameBreak: '\u202f; ',
   copyValue: { copy: 'Copier', copied: 'Copié', failed: 'Copie impossible' },
   linkedMri: 'IRM liée',
@@ -114,7 +114,7 @@ export const fr: typeof en = {
   isolate: 'Isoler',
   restore: 'Rétablir',
   moreActions: 'Plus',
-  focusHint: 'Cadrer cette région dans sa couleur, le reste en gris transparent',
+  focusHint: 'Cadrer cette région dans sa couleur, le reste en gris',
   isolateHint: 'Afficher cette région seule, cadrée',
   showParts: 'Parties',
   showPartsHint: (level: string) => `Afficher ses parties seules, telles que ${level} les dessine`,

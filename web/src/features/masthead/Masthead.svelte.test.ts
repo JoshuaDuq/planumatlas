@@ -77,6 +77,18 @@ describe('Masthead', () => {
     }
   });
 
+  test('the mark starts over, once the anatomy is on screen, and leaves the heading its name', async () => {
+    const calls: string[] = [];
+    const { rerender } = await render(Fixture, { calls, ready: false });
+    const home = page.getByRole('button', { name: 'Planum: start over', exact: true });
+    expect(el(home).hasAttribute('disabled')).toBe(true);
+    await rerender({ calls, ready: true });
+    // The heading keeps its own name; the button lies over it and the mark.
+    await expect.element(page.getByRole('heading', { level: 1, name: 'Planum' })).toBeVisible();
+    await userEvent.click(home);
+    expect(calls).toEqual(['start over']);
+  });
+
   test('Full screen and Save image are disabled until the anatomy is on screen; ⋯ is not', async () => {
     await render(Fixture, { ready: false });
     expect(el(button('Full screen')).hasAttribute('disabled')).toBe(true);

@@ -172,6 +172,15 @@ describe('keyPlates', () => {
       'rgb(188 223 39)',
       'rgb(253 231 37)',
     ]);
+    expect(plate!.rows[0]!.ticks).toEqual([
+      { at: 0, label: '1' },
+      { at: 1 / 3, label: '2' },
+      { at: 2 / 3, label: '3' },
+      { at: 1, label: '4\u202fmm' },
+    ]);
+    // Ends between whole millimetres: only the whole ones are named, where they fall.
+    const [between] = keyPlates(sources({ surfaceColor: 'thickness', thickness: [1.5, 4] }));
+    expect(between!.rows[0]!.ticks!.map(({ at }) => at)).toEqual([0.2, 0.6, 1]);
     expect(plate!.note).toMatch(/^Measured on this scan by FreeSurfer\./);
     // On the reader's own scan the surfaces are TopoFit's.
     const fitted = sources({ surfaceColor: 'thickness', thickness: [1, 4], thicknessFitted: true });
@@ -230,6 +239,11 @@ describe('keyPlates', () => {
       'rgb(221 221 221)',
       'rgb(180 4 38)',
       33,
+    ]);
+    expect(plate!.rows[0]!.ticks).toEqual([
+      { at: 0, label: '\u221218' },
+      { at: 0.5, label: '0' },
+      { at: 1, label: '+18\u202fmm' },
     ]);
     expect(plate!.note).toMatch(/outward in sulci \(red\), inward on gyral crowns \(blue\)/);
     expect(

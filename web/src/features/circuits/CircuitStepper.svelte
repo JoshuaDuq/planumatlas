@@ -1,9 +1,8 @@
 <!--
   The lesson's place and its landmark steps, for the location bar's `stepper` slot (viewer/ui/panels/
   circuits.js:74-100, index.html:335). Previous and Next are separate named buttons in a labelled
-  group (APG Carousel's pair); at an end the control leaves rather than greying out, and a fixed
-  three-column grid keeps the count still. Start route opens the first landmark, whose Previous
-  returns to the whole route. While a run is in flight a control stays focusable and refuses
+  group (APG Carousel's pair); past either end is the whole route, and a fixed three-column grid
+  keeps the count still. Start route opens the first landmark. While a run is in flight a control stays focusable and refuses
   (deviations/x3-busy-keeps-focus.md).
 -->
 <script lang="ts">
@@ -17,8 +16,6 @@
   const copy = $derived(t(model.lang, 'circuits'));
   const total = $derived(model.circuit?.steps.length ?? 0);
   const targets = $derived(stepperTargets(model.lesson.step, total));
-  // The first landmark's Previous is the whole route.
-  const toRoute = $derived(targets.previous === null);
   let root = $state<HTMLElement | null>(null);
 
   $effect(() => {
@@ -26,17 +23,17 @@
   });
 </script>
 
-{#snippet control(direction: Direction, label: string)}
-  {@const routeBack = direction === 'previous' && toRoute}
+{#snippet control(direction: Direction, toLandmark: string)}
+  {@const target = targets[direction]}
+  {@const label = target === null ? copy.wholeRoute : toLandmark}
   <IconButton
     icon={direction}
     {label}
     class="stepper-{direction}"
     data-tooltip={label}
     data-step-direction={direction}
-    hidden={targets[direction] === null && !routeBack}
     aria-disabled={model.busy ? 'true' : undefined}
-    onclick={() => (routeBack ? model.openRoute() : model.openStep(targets[direction]!, direction))}
+    onclick={() => (target === null ? model.openRoute() : model.openStep(target, direction))}
   />
 {/snippet}
 
@@ -53,7 +50,7 @@
         {copy.startRoute}
       </button>
     {:else}
-      {@render control('previous', toRoute ? copy.wholeRoute : copy.previousLandmark)}
+      {@render control('previous', copy.previousLandmark)}
       <p class="progress">
         <span class="visually-hidden">{copy.landmark}{' '}</span>{copy.stepShort(
           model.lesson.step,

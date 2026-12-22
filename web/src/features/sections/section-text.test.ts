@@ -168,8 +168,8 @@ describe('the status sentence', () => {
       /^Could not prepare the section\. /,
     );
     expect(sectionSentences(input({ active: false }))).toEqual({
-      said: 'Full brain, no cut',
-      shown: 'Full brain, no cut',
+      said: 'Whole brain, no cut',
+      shown: 'Whole brain, no cut',
     });
   });
 

@@ -92,11 +92,11 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
   });
 
   /**
-   * A new landmark starts at the top. The stepper keeps focus so it can be pressed again; with
-   * nothing to press the landmark's title takes it (circuits.js:281-289).
+   * A new landmark starts at the top. The stepper keeps focus so it can be pressed again, on the
+   * whole route as Start route; without it the title takes focus (circuits.js:281-289).
    */
   async function settle(direction: Direction | undefined) {
-    // The controller has drawn the lesson; the hidden end of the stepper has left the page.
+    // The controller has drawn the lesson.
     await tick();
     // A newer scene command overtook the opening: no lesson was started, so there is nothing to focus.
     if (!exploring || !lesson.circuit) return;
@@ -104,20 +104,21 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     scrollToTop(profile);
     const control =
       direction &&
-      (stepper?.querySelector<HTMLElement>(`[data-step-direction="${direction}"]:not([hidden])`) ??
-        stepper?.querySelector<HTMLElement>('[data-step-direction]:not([hidden])'));
+      (stepper?.querySelector<HTMLElement>(`[data-step-direction="${direction}"]`) ??
+        stepper?.querySelector<HTMLElement>('[data-step-direction]'));
     const target = control || profile.querySelector<HTMLElement>('[data-circuit-title]');
     if (!target) throw new Error('The lesson profile has no title to focus.');
     target.focus();
   }
 
   /**
-   * The step is said when the selection sentence will not be: a landmark on the region already
-   * selected changes nothing the announcer speaks (deviations/x3-step-announcement.md).
+   * The landmark is said unless focus on its title says it. The control that opened it may have kept
+   * focus, and the selection's own sentence names the atlas's region and is soon replaced by what the
+   * landmark set on the stage (deviations/x3-step-announcement.md).
    */
-  function announceStep(regionBefore: string | undefined) {
+  function announceStep(regionBefore: string | undefined, keptFocus: boolean) {
     const { selectedRegion, lang, lesson: shown } = view.current;
-    if (selectedRegion?.id === regionBefore && shown.circuit && !shown.route) {
+    if ((keptFocus || selectedRegion?.id === regionBefore) && shown.circuit && !shown.route) {
       const { steps } = circuits.get(shown.circuit);
       announce(
         `${t(lang, 'circuits').step(shown.step, steps.length)}: ${steps[shown.step]!.name[lang]}`,
@@ -154,7 +155,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     });
     if (done && landmark) {
       if (!landmark.stay) await settle(landmark.direction);
-      announceStep(regionBefore);
+      announceStep(regionBefore, Boolean(landmark.direction || landmark.stay));
     }
     return done;
   }

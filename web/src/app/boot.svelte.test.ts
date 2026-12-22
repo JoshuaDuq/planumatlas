@@ -24,7 +24,7 @@ import { attachAnnouncer } from '../lib/ui/announcer.svelte.ts';
 import { createApp } from './application.svelte.ts';
 import type { App } from './application.svelte.ts';
 import AppShell from './App.svelte';
-import { prefetchOtherAtlas, shellOptions, startApp } from './boot.ts';
+import { prefetchFunctionAtlas, prefetchOtherAtlas, shellOptions, startApp } from './boot.ts';
 import type { UiPorts } from './ports.ts';
 
 // The index of published brains is a file of the site, which the test page does not serve.
@@ -406,6 +406,18 @@ describe('the start', () => {
     prefetchOtherAtlas(app.world!.engine.model);
     prefetchOtherAtlas(app.world!.engine.model);
     expect(layers()).toEqual([['hcp-mmp']]);
+  });
+
+  test('fetches ahead the atlas a function is drawn on, unless it is shown', async () => {
+    const { app } = await boot();
+    const { model } = app.world!.engine;
+    const layers = () =>
+      engine.calls.filter((call) => call.method === 'prefetchLayer').map((c) => c.args);
+    prefetchFunctionAtlas(model);
+    expect(layers()).toEqual([['hcp-mmp']]);
+    await model.setAtlas('hcp-mmp');
+    prefetchFunctionAtlas(model);
+    expect(layers()).toHaveLength(1);
   });
 
   test('stays on the link’s address bar until a settled camera writes the scene', async () => {

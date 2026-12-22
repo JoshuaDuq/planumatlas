@@ -41,6 +41,8 @@ export interface DisplaySettings {
   isolatedRegion: string | null;
   /** The selection drawn alone in its colour, everything else ghosted in tissue grey. */
   focused: boolean;
+  /** Under Focus, the grey cortex keeps its own opacity: the selection lies on it, in plain sight. */
+  focusKeepsCortex: boolean;
   /** The regions a whole route or the Tracts view keeps in colour, the rest a grey ghost; null when neither is in front. */
   ghostedAround: ReadonlySet<string> | null;
   hiddenRegions: ReadonlySet<string>;

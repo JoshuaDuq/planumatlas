@@ -1,5 +1,5 @@
 import { SLOW_CONNECTIONS } from '../../core/state/boot.ts';
-import { detectIntegratedGpu, isCoarse, isPhone, pixelRatioCap } from './device.ts';
+import { detectIntegratedGpu, isCoarse, onPhoneBudget, pixelRatioCap } from './device.ts';
 
 /** `navigator.connection` and `deviceMemory` are not in lib.dom. */
 interface NavigatorWithHints {
@@ -40,7 +40,7 @@ export interface QualityProfile {
  */
 export function qualityProfile(input: QualityInput = {}): QualityProfile {
   const hints = globalThis.navigator as NavigatorWithHints | undefined;
-  const phone = input.phone ?? isPhone();
+  const phone = input.phone ?? onPhoneBudget();
   const coarse = input.coarse ?? isCoarse();
   const saveData = input.saveData ?? Boolean(hints?.connection?.saveData);
   const effectiveType = input.effectiveType ?? hints?.connection?.effectiveType ?? '';

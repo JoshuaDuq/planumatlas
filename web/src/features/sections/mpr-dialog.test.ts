@@ -107,7 +107,7 @@ describe('a slider', () => {
     mpr.moveTo('sagittal', 5);
     mpr.moveTo('coronal', -6);
     nextFrame();
-    expect(crosshair()).toEqual([5, -6, 0]);
+    expect(crosshair()).toEqual([5, -6, engine.sections.opening[2]]);
   });
 
   test('window and level set in one frame arrive together; the one not moved keeps its value', () => {
@@ -123,12 +123,26 @@ describe('a slider', () => {
     expect(was.windowWidth).not.toBe(120);
   });
 
+  test('selects on a move only where the panel in front allows it; a click still does', async () => {
+    const regionAt = vi.spyOn(engine.sections, 'regionAt');
+    const mpr = createMprDialog({
+      engine: { sections: engine.sections },
+      select,
+      selectsOnMove: () => false,
+      showPlane,
+    });
+    mpr.moveTo('axial', 40);
+    nextFrame();
+    expect(crosshair()[2]).toBe(40);
+    expect(regionAt).not.toHaveBeenCalled();
+  });
+
   test('a disposed dialog runs nothing that was waiting', () => {
     const mpr = build();
     mpr.moveTo('axial', 40);
     mpr.dispose();
     nextFrame();
-    expect(crosshair()).toEqual([0, 0, 0]);
+    expect(crosshair()).toEqual(engine.sections.opening);
   });
 });
 
@@ -209,7 +223,7 @@ describe('MRI-3 a lookup the reader has left', () => {
     mpr.moveTo('coronal', 40);
     mpr.close({ instant: false });
     nextFrame();
-    expect(crosshair()).toEqual([0, 0, 0]);
+    expect(crosshair()).toEqual(engine.sections.opening);
     expect(answers).toHaveLength(0);
   });
 
@@ -229,6 +243,7 @@ describe('MRI-3 a lookup the reader has left', () => {
 
   test('a failure at the crosshair is reported at that point until the crosshair moves on', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    engine.sections.setCrosshair([0, 0, 0]);
     const mpr = build();
     mpr.show({ instant: true });
     mpr.wheel('axial', 1);
@@ -256,7 +271,7 @@ describe('a click on the 3D brain', () => {
   test('leaves the crosshair alone while the MRI is closed', () => {
     const mpr = build();
     mpr.follow([12, -30, 41.5]);
-    expect(crosshair()).toEqual([0, 0, 0]);
+    expect(crosshair()).toEqual(engine.sections.opening);
   });
 
   test('outranks an MRI click whose region is still being found', async () => {

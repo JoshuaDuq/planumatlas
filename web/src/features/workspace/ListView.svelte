@@ -39,6 +39,7 @@
     deficits,
     circuits,
     listVisible,
+    onCoordinate,
   }: {
     app: App;
     world: World;
@@ -46,6 +47,8 @@
     deficits: DeficitsExplorer;
     circuits: CircuitExplorer;
     listVisible: boolean;
+    /** Open Add › Coordinate with the numbers typed in the Anatomy search. */
+    onCoordinate: (entry: string) => void;
   } = $props();
 
   const { engine, session, view, catalog, anatomy, excursions, speech } = $derived(world);
@@ -204,6 +207,7 @@
     }}
     elsewhere={othersOf('anatomy')}
     onElsewhere={(mode) => carry(mode, current.query)}
+    onCoordinate={world.coordinates ? onCoordinate : undefined}
     table={tabled
       ? () => ({
           anatomy: brain,

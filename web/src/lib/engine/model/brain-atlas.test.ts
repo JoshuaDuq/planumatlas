@@ -1406,6 +1406,30 @@ test('focus draws the selection alone in its colour, everything else a grey ghos
   atlas.dispose();
 });
 
+test('Focus on a selection that lies on the opaque cortex greys the rest without seeing through it', async () => {
+  const { atlas } = fixture();
+  await atlas.initialize('a');
+  const opacities = () =>
+    ['a-left', 'a-right', 'stem'].map(
+      (id) => atlas.visibleMeshes.find((m) => m.userData['region_id'] === id)!.material.opacity,
+    );
+  const seeThrough = appearance.see_through_opacity as number;
+  atlas.setCortexOpacity(1);
+  atlas.select('a-left');
+  atlas.setFocused(true, { keepsCortex: true });
+  // The deep parts are as opaque as the cortex they are seen beside.
+  assert.deepEqual(opacities(), [1, 1, 1]);
+  atlas.setCortexOpacity(0.5);
+  assert.deepEqual(opacities(), [1, 0.5, seeThrough]);
+  // Without it, and once Focus has ended and begun again, the cortex is seen through.
+  atlas.setCortexOpacity(1);
+  atlas.setFocused(false);
+  assert.equal(atlas.settings.focusKeepsCortex, false);
+  atlas.setFocused(true);
+  assert.deepEqual(opacities(), [1, seeThrough, seeThrough]);
+  atlas.dispose();
+});
+
 test('ghosting around a route keeps its regions and the selection in colour, the rest a grey ghost', async () => {
   const { atlas } = fixture();
   await atlas.initialize('a');
@@ -1474,6 +1498,7 @@ test('settings is a cheap snapshot that does not walk the scene graph', async ()
     paint: null,
     isolatedRegion: null,
     focused: false,
+    focusKeepsCortex: false,
     ghostedAround: null,
     hiddenRegions: new Set(),
     dissectionCanUndo: false,

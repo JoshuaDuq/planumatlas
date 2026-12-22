@@ -19,7 +19,7 @@ import { createEngineSync } from '../state/engine-sync.svelte.ts';
 import { createLessonStore, createSessionStore } from '../state/session.svelte.ts';
 import { createView } from '../state/view.svelte.ts';
 import { VIEW_NAMES } from '../types/index.ts';
-import type { Manifest, SurfaceColor } from '../types/index.ts';
+import type { LesionSphere, Manifest, SurfaceColor } from '../types/index.ts';
 import { createExcursions } from './excursion.svelte.ts';
 
 export const manifest = manifestFile as unknown as Manifest;
@@ -108,6 +108,7 @@ export function createScene() {
 
   // A lesion whose streamlines a test can mark as drawn.
   const lesion = {
+    sphere: null as LesionSphere | null,
     selectedTract: null as string | null,
     heldOpacity: null as number | null,
     clearTract: vi.fn(() => {

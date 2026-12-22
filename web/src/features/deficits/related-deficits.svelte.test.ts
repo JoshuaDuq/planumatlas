@@ -1,5 +1,5 @@
 // The linked deficits of a region, over the real clinical catalogue: those with the most supporting
-// studies first, and on another atlas's cortex, the Destrieux regions that carry the evidence.
+// studies first, and on another atlas's cortex, those of the Destrieux regions it overlaps.
 import { beforeEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -77,34 +77,64 @@ test('the closed row names the two deficits with the most supporting studies and
     `Linked deficits, ${listed[0]}, ${listed[1]} · ${listed.length}`,
   );
   // The head names the figures, which run down.
-  expect(section().querySelector('.heads')!.textContent!.trim()).toBe('Supporting studies');
-  const counts = [...section().querySelectorAll('.link-row .figure')].map((figure) => {
-    expect(figure.textContent!.trim()).toMatch(/^Supporting studies \d+$/);
-    return Number(figure.textContent!.match(/\d+/)![0]);
+  const heads = [...section().querySelectorAll('.heads > *')].map((head) => head.textContent);
+  expect(heads).toEqual(['Group', 'Cases']);
+  const counts = [...section().querySelectorAll('.link-row')].map((row) => {
+    const [group, cases] = [...row.querySelectorAll('.figure')].map((figure) =>
+      figure.textContent!.replace(/\s+/g, ' ').trim(),
+    );
+    expect(group).toMatch(/^Group \d+$/);
+    expect(cases).toMatch(/^Cases \d+$/);
+    return Number(group!.match(/\d+/)![0]) + Number(cases!.match(/\d+/)![0]);
   });
   expect(counts).toHaveLength(listed.length);
   expect(counts).toEqual([...counts].sort((a, b) => b - a));
   expect(counts[0]).toBeGreaterThan(counts.at(-1)!);
 });
 
-test('area 4 says its evidence is on Destrieux and lists the regions that carry it, never their deficits', async () => {
+test('hemiparesis rests on case studies and aphasia on group studies in the precentral gyrus', async () => {
+  mount(PRECENTRAL);
+  await userEvent.click(summary());
+  const figures = (name: string) => {
+    const row = [...section().querySelectorAll('.link-row')].find(
+      (entry) => entry.querySelector('.name')!.textContent === name,
+    )!;
+    return [...row.querySelectorAll('.figure')].map(
+      (figure) => figure.textContent!.match(/\d+/)![0],
+    );
+  };
+  expect(figures('Post-stroke hemiparesis')).toEqual(['0', '5']);
+  expect(figures('Aphasia')).toEqual(['2', '0']);
+});
+
+test('area 4 says its evidence is on Destrieux and lists each region’s deficits under it with its share', async () => {
   mount(AREA_4);
-  expect(summary().textContent).toMatch(/Mapped on Destrieux/);
+  expect(summary().textContent!.replace(/\s+/g, ' ').trim()).toBe(
+    `Linked deficits, Precentral gyrus · ${deficitsOn(PRECENTRAL).size} deficits`,
+  );
   await userEvent.click(summary());
   expect(section().textContent).toContain('not on this region itself');
-  expect(names()).toEqual([PRECENTRAL, PARACENTRAL].map((id) => labelOf(region(id), 'en')!.name));
-  const seconds = [...section().querySelectorAll('.link-row .secondary')].map(
-    (line) => line.textContent,
-  );
-  expect(seconds).toEqual([
-    `Holds 32% of this region · ${deficitsOn(PRECENTRAL).size} deficits`,
-    `Holds 27% of this region · ${deficitsOn(PARACENTRAL).size} deficit`,
+  const groups = [...section().querySelectorAll('.overlap')];
+  expect(
+    groups.map((group) =>
+      group.querySelector('.overlap-head')!.textContent!.replace(/\s+/g, ' ').trim(),
+    ),
+  ).toEqual([
+    'Precentral gyrus Holds 32% of this region',
+    'Paracentral lobule and sulcus Holds 27% of this region',
   ]);
-  for (const id of deficitsOn(PRECENTRAL))
-    expect(section().textContent).not.toContain(clinical.get(id).name.en);
+  const listed = (group: Element) => group.querySelectorAll('.link-row').length;
+  expect(groups.map(listed)).toEqual([3, deficitsOn(PARACENTRAL).size]);
+  await userEvent.click(section().querySelector<HTMLElement>('.show-all')!);
+  expect(listed(groups[0]!)).toBe(deficitsOn(PRECENTRAL).size);
+  await vi.waitFor(() =>
+    expect(document.activeElement).toBe(groups[0]!.querySelectorAll('.link-row')[3]),
+  );
   await userEvent.click(section().querySelector<HTMLElement>('.link-row')!);
+  expect(openDeficit).toHaveBeenCalledExactlyOnceWith('hemiparesis');
+  expect(onregion).not.toHaveBeenCalled();
+  await userEvent.click(section().querySelector<HTMLElement>('.overlap-head button')!);
   expect(onregion).toHaveBeenCalledExactlyOnceWith(PRECENTRAL);
-  expect(openDeficit).not.toHaveBeenCalled();
 });
 
 // The switch of atlas clears the selection on the way, and the workspace then focuses the tab.
@@ -124,7 +154,7 @@ test.each([
   try {
     mount(AREA_4, { view: view as unknown as View });
     await userEvent.click(summary());
-    await userEvent.click(section().querySelector<HTMLElement>('.link-row')!);
+    await userEvent.click(section().querySelector<HTMLElement>('.overlap-head button')!);
     await vi.waitFor(() => expect(document.activeElement).toBe(moves ? title : tab));
   } finally {
     unregister();
@@ -142,10 +172,9 @@ test('at 320 px in French the row and its note wrap inside the panel', async () 
   await page.viewport(320, 640);
   try {
     mount(AREA_4, { lang: 'fr' });
-    expect(summary().textContent).toMatch(/Rattachés à Destrieux/);
     await userEvent.click(summary());
-    expect(section().querySelector('.secondary')!.textContent).toBe(
-      `Contient 32\u202f% de cette région · ${deficitsOn(PRECENTRAL).size} déficits`,
+    expect(section().querySelector('.overlap-head span')!.textContent).toBe(
+      'Contient 32\u202f% de cette région',
     );
     expect(section().scrollWidth).toBeLessThanOrEqual(section().clientWidth);
   } finally {

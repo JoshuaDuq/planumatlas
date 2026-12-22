@@ -13,7 +13,7 @@ export const en = {
   outlinesNote:
     'Surface outlines: where the white and pial surfaces of both hemispheres cross each plane, cut from their triangles.',
   outlinesFailed: 'The surfaces could not be loaded.',
-  overlay: 'Overlay',
+  overlay: 'Labels',
   overlays: { none: 'None', segmentation: 'Segmentation', colours: '3D view' },
   coloursNote:
     'Segmentation uses the FreeSurfer aseg colours. 3D view uses the colours of the cut faces. The selected region is tinted in its colour and outlined where a cut grid labels it. Showing segmentation agreement hides these marks.',
@@ -80,7 +80,7 @@ export const fr: typeof en = {
   outlinesNote:
     'Contours des surfaces\u202f: là où les surfaces blanche et piale des deux hémisphères coupent chaque plan, découpées dans leurs triangles.',
   outlinesFailed: 'Les surfaces n’ont pas pu être chargées.',
-  overlay: 'Superposition',
+  overlay: 'Étiquettes',
   overlays: { none: 'Aucune', segmentation: 'Segmentation', colours: 'Vue 3D' },
   coloursNote:
     'Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D reprend les couleurs des faces coupées. La région sélectionnée est teintée de sa couleur et son contour est tracé là où une grille de coupe l’identifie. L’affichage de l’accord des segmentations masque ces marques.',
@@ -115,12 +115,12 @@ export const fr: typeof en = {
   conventions: { neurological: 'neurologique', radiological: 'radiologique' },
   conventionMarks: { neurological: 'Neurologique', radiological: 'Radiologique' },
   seenFrom: {
-    right: 'depuis la droite',
-    left: 'depuis la gauche',
-    anterior: 'depuis l’avant',
-    posterior: 'depuis l’arrière',
-    superior: 'depuis le haut',
-    inferior: 'depuis le bas',
+    right: 'vue de droite',
+    left: 'vue de gauche',
+    anterior: 'vue de face',
+    posterior: 'vue de derrière',
+    superior: 'vue de dessus',
+    inferior: 'vue de dessous',
   },
   adjective: { sagittal: 'sagittale', coronal: 'coronale', axial: 'axiale' },
   saved: (adjective: string) => `Coupe ${adjective} enregistrée au format PNG.`,

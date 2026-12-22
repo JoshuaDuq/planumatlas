@@ -61,6 +61,7 @@ export interface LinkState {
   selectedRegion: string | null;
   isolatedRegion: string | null;
   focused: boolean;
+  focusKeepsCortex: boolean;
   internalSystem: string | null;
   anatomy: string | null;
   atlas: string;

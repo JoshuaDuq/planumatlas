@@ -25,6 +25,7 @@
   import Workspace from '../../features/workspace/Workspace.svelte';
   import { APP, getApp } from '../application.svelte.ts';
   import type { World } from '../application.svelte.ts';
+  import { prefetchFunctionAtlas } from '../boot.ts';
 
   let { lang }: { lang: Language } = $props();
 
@@ -170,6 +171,12 @@
 
   $effect(() => {
     document.title = documentTitle(selection);
+  });
+
+  $effect(() => {
+    if (world?.view.current.explorer !== 'functions') return;
+    const { model } = world.engine;
+    untrack(() => prefetchFunctionAtlas(model));
   });
 
   /** The location bar's place within a mode: a lesson's circuit (app.js:1598-1603). */
@@ -406,6 +413,11 @@
             functions={panels.functions}
             deficits={panels.deficits}
             circuits={panels.circuits}
+            onCoordinate={(entry) => {
+              sheet?.uncover();
+              flushSync();
+              app!.ports.openStageTool('coordinate', entry);
+            }}
           />
         {/snippet}
         {#snippet detail()}

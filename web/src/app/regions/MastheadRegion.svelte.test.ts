@@ -95,9 +95,9 @@ describe('what the masthead region holds', () => {
             ? element.labels?.[0]?.textContent
             : element.textContent!.trim()),
       );
+    expect(names.slice(0, 3)).toEqual(['Skip to model', 'Planum', 'Planum: start over']);
     // The data bar is its one summary, named with every value it holds.
-    expect(names.slice(0, 2)).toEqual(['Skip to model', 'Planum']);
-    expect(names[2]).toMatch(/^Subject Individual, Atlas \S.*, Colour \S/);
+    expect(names[3]).toMatch(/^Subject Individual, Atlas \S.*, Colour \S/);
     expect(names.slice(-5)).toEqual([
       'Save image (PNG)',
       'Share this view',

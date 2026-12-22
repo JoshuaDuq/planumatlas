@@ -9,6 +9,7 @@ import type {
   Object3D,
   Texture,
 } from 'three';
+import { hasten } from '../../core/assets/asset-cache.ts';
 import type { Region } from '../../types/index.ts';
 import { loadRibbonSources } from '../tissues/solid-assets.ts';
 import { createWhiteMatterSurfaces } from '../tissues/white-matter-surfaces.ts';
@@ -143,6 +144,7 @@ export class ModelLayers {
     if (this.envelopes) return this.envelopes;
     if (this.pending.has(ENVELOPES)) {
       this.join(ENVELOPES, onProgress);
+      if (priority !== 'low') hasten(host.manifest.solid_envelopes.file);
       return this.pending.get(ENVELOPES) as Promise<Mesh[]>;
     }
     const loading = Promise.all([
@@ -209,6 +211,7 @@ export class ModelLayers {
     if (!layers.length) throw new Error('This anatomy does not publish a spinal cord.');
     if (this.pending.has(SPINAL_CORD)) {
       this.join(SPINAL_CORD, onProgress);
+      if (priority !== 'low') for (const { file } of layers) hasten(file);
       return this.pending.get(SPINAL_CORD) as Promise<void>;
     }
     if (layers.every((layer) => this.layers.has(layer.id))) return;
@@ -321,6 +324,7 @@ export class ModelLayers {
     // Pending first: a cortex is among the layers while its blend is still on its way.
     if (this.pending.has(id)) {
       this.join(id, onProgress);
+      if (priority !== 'low') hasten(file);
       return this.pending.get(id) as Promise<Layer>;
     }
     const loaded = this.layers.get(id);

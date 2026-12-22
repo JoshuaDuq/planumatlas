@@ -1,6 +1,14 @@
-import { Plane, SRGBColorSpace, Vector3 } from 'three';
+import { Box3, Plane, SRGBColorSpace, Vector3 } from 'three';
 import type { BufferGeometry, Mesh, MeshStandardMaterial, Raycaster } from 'three';
-import type { CutMode, LanguageNetwork, Paint, Region, Rgb, SliceCrop } from '../../types/index.ts';
+import type {
+  CutMode,
+  LanguageNetwork,
+  Paint,
+  Region,
+  Rgb,
+  SliceCrop,
+  Vec3,
+} from '../../types/index.ts';
 import { MAP_ATLASES, cutAtlasFor } from '../../core/catalog/cut-labels.ts';
 import { categoryAt } from '../../core/catalog/segmentation-agreement.ts';
 import type {
@@ -8,6 +16,7 @@ import type {
   ComparedStructure,
   SegmentationAgreement,
 } from '../../core/catalog/segmentation-agreement.ts';
+import { openingPoint } from '../../core/coordinates/opening.ts';
 import { hitRegion } from '../model/picking.ts';
 import type { CircuitMapKind } from '../render/materials.ts';
 import { RestingGroup } from '../render/resting-group.ts';
@@ -24,8 +33,9 @@ import type {
   Highlight,
   VolumeMetadata,
 } from '../tissues/gpu-sections.ts';
-import { centeredFrame, clippingPlane } from './coordinates.ts';
+import { centeredFrame, clippingPlane, rasToWorld, worldToRas } from './coordinates.ts';
 import type { Frame, Ras } from './coordinates.ts';
+import { worldBounds } from './region-at.ts';
 import { sampleSlice, windowSlice } from './sampling.ts';
 import type { SliceMap, SlicePaint, SliceSamples, SliceSelection } from './sampling.ts';
 import { loadVolume } from './volume.ts';
@@ -175,6 +185,8 @@ export class BrainSections extends EventTarget {
   private requestNumber = 0;
   /** The cut atlases the build publishes, which `cutAtlasFor` chooses among. */
   private readonly published: ReadonlySet<string>;
+  /** Where the crosshair starts, and stays until something is cut or sought elsewhere. */
+  readonly opening: Vec3;
   private appearanceRequest = 0;
   private readonly clipPlane = new Plane();
   private visibilityKey = '';
@@ -194,10 +206,11 @@ export class BrainSections extends EventTarget {
     this.group.add(tissues.group);
     this.group.visible = false;
     this.published = new Set((model.manifest.cut_atlases ?? []).map(({ id }) => id));
+    this.opening = openingPoint(model.regions);
     this.state = {
       mode: 'off',
       cutAtlas: cutAtlasFor(model.state, this.published),
-      crosshair: [0, 0, 0],
+      crosshair: [...this.opening],
       reverse: false,
       overlay: false,
       colours: false,
@@ -330,6 +343,35 @@ export class BrainSections extends EventTarget {
     const axis = OFFSET_AXIS[this.state.mode];
     const [low, high] = this.coordinateBounds;
     return [low[axis], high[axis]];
+  }
+
+  /** The brain's box, with the shown cord's, in whole millimetres; null while no surface is loaded. */
+  private get anatomyBounds(): Bounds | null {
+    const layers = this.model.manifest.supplemental_layers ?? [];
+    const cord = this.model.state.spinalCordVisible && layers.find(({ id }) => id === 'pam50');
+    const box = new Box3();
+    for (const [id, { meshes }] of this.model.layers) {
+      if (layers.some((layer) => layer.id === id)) continue;
+      for (const mesh of meshes) box.union(worldBounds(mesh));
+    }
+    if (box.isEmpty()) return null;
+    if (cord) {
+      for (const corner of cord.bounds_ras_mm ?? []) box.expandByPoint(rasToWorld(corner as Ras));
+    }
+    // The z axis turns over between the two frames, so each end is read from both corners.
+    const [a, b] = [worldToRas(box.min), worldToRas(box.max)];
+    const end = (pick: (...values: number[]) => number, round: (value: number) => number) =>
+      a.map((value, axis) => round(pick(value, b[axis]!))) as [number, number, number];
+    return [end(Math.min, Math.floor), end(Math.max, Math.ceil)];
+  }
+
+  /** The part of `offsetRange` where the plane meets the anatomy, which the position slider travels. */
+  get anatomyRange(): [number, number] {
+    const range = this.offsetRange;
+    const bounds = this.anatomyBounds;
+    if (!bounds) return range;
+    const [low, high] = projectBounds(bounds, this.frame.normal);
+    return [Math.max(range[0], Math.floor(low)), Math.min(range[1], Math.ceil(high))];
   }
 
   /**

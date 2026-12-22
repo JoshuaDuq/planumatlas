@@ -1,6 +1,13 @@
 import { gzipSync } from 'node:zlib';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchAsset, handOverUnseen, type AssetProgress, type UnseenFile } from './asset-cache.ts';
+import {
+  fetchAsset,
+  handOverUnseen,
+  hasten,
+  withoutGivingWay,
+  type AssetProgress,
+  type UnseenFile,
+} from './asset-cache.ts';
 import { versionOf } from './published-assets.ts';
 import { publish, recordOf, sha256 } from './published-test-support.ts';
 
@@ -137,6 +144,134 @@ describe('fetchAsset', () => {
       async () => new Response(bytesOf(29), { headers: { 'Content-Encoding': 'gzip' } }),
     );
     await expect(fetchAsset(url)).rejects.toMatchObject({ code: 'asset-updated' });
+  });
+});
+
+describe('a file fetched ahead of need', () => {
+  /** A response whose bytes come one at a time, as the test sends them, and how many were read. */
+  function trickle(count: number) {
+    let read = 0;
+    let send!: () => void;
+    const body = new ReadableStream<Uint8Array>(
+      {
+        async pull(controller) {
+          await new Promise<void>((resolve) => (send = resolve));
+          read += 1;
+          controller.enqueue(new Uint8Array([read]));
+          if (read === count) controller.close();
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    return { response: new Response(body), read: () => read, send: () => send() };
+  }
+  const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+  it('pauses while a file the reader waits for downloads, then goes on', async () => {
+    const [ahead, wanted] = [trickle(2), trickle(1)];
+    const answers = [ahead.response, wanted.response, responseFor(1)];
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => answers.shift()!);
+    const prefetched = fetchAsset('https://example.test/ahead.glb', { priority: 'low' });
+    await settle();
+    const asked = fetchAsset('https://example.test/wanted.glb');
+    await settle();
+    ahead.send();
+    await settle();
+    // The chunk on its way arrives; no other is read, and no other file is asked for.
+    const later = fetchAsset('https://example.test/later.glb', { priority: 'low' });
+    await settle();
+    expect(ahead.read()).toBe(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    wanted.send();
+    await asked;
+    await settle();
+    ahead.send();
+    expect((await prefetched).byteLength).toBe(2);
+    expect((await later).byteLength).toBe(1);
+  });
+
+  it('stops giving way once the reader asks for it', async () => {
+    const [ahead, wanted] = [trickle(1), trickle(1)];
+    const answers = [wanted.response, ahead.response];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => answers.shift()!);
+    const asked = fetchAsset('https://example.test/wanted-2.glb');
+    const prefetched = fetchAsset('https://example.test/ahead-2.glb', { priority: 'low' });
+    await settle();
+    const joined = fetchAsset('https://example.test/ahead-2.glb');
+    await settle();
+    ahead.send();
+    expect((await joined).byteLength).toBe(1);
+    expect(await prefetched).toBe(await joined);
+    wanted.send();
+    await asked;
+  });
+
+  it('is hastened alone by the end of its path, for a loader that shares its request', async () => {
+    const [wanted, one, other] = [trickle(1), trickle(1), trickle(1)];
+    const answers = [wanted.response];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
+      String(url).includes('one') ? one.response : (answers.shift() ?? other.response),
+    );
+    const asked = fetchAsset('https://example.test/wanted-3.glb');
+    const first = fetchAsset('https://example.test/models/one.glb', { priority: 'low' });
+    const second = fetchAsset('https://example.test/models/other.glb', { priority: 'low' });
+    hasten('one.glb');
+    await settle();
+    one.send();
+    expect((await first).byteLength).toBe(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    wanted.send();
+    await asked;
+    await settle();
+    other.send();
+    expect((await second).byteLength).toBe(1);
+  });
+
+  it('does not give way during a load the reader waits for, whenever it is asked for', async () => {
+    const [wanted, shared] = [trickle(1), trickle(1)];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
+      String(url).includes('wanted') ? wanted.response : shared.response,
+    );
+    const asked = fetchAsset('https://example.test/wanted-5.glb');
+    const buffer = await withoutGivingWay(async () => {
+      const stage = fetchAsset('https://example.test/stage.glb', { priority: 'low' });
+      await settle();
+      shared.send();
+      return stage;
+    });
+    expect(buffer.byteLength).toBe(1);
+    wanted.send();
+    await asked;
+  });
+
+  it('is asked for once more when the server closed it while it waited', async () => {
+    const wanted = trickle(1);
+    let stream!: ReadableStreamDefaultController<Uint8Array>;
+    const body = new ReadableStream<Uint8Array>({
+      start: (controller) => void (stream = controller),
+    });
+    const answers = [new Response(body), wanted.response, responseFor(5)];
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => answers.shift()!);
+    const prefetched = fetchAsset('https://example.test/closed.glb', { priority: 'low' });
+    await settle();
+    const asked = fetchAsset('https://example.test/wanted-4.glb');
+    stream.enqueue(new Uint8Array([1]));
+    await settle();
+    stream.error(new TypeError('network error'));
+    wanted.send();
+    await asked;
+    expect((await prefetched).byteLength).toBe(5);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('goes on after a file the reader waited for fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
+      String(url).includes('lost') ? new Response('', { status: 503 }) : responseFor(3),
+    );
+    const lost = fetchAsset('https://example.test/lost.glb');
+    const prefetched = fetchAsset('https://example.test/ahead-3.glb', { priority: 'low' });
+    await expect(lost).rejects.toMatchObject({ code: 'asset-fetch' });
+    expect((await prefetched).byteLength).toBe(3);
   });
 });
 

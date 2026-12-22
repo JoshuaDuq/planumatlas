@@ -1,13 +1,13 @@
 export const en = {
   cuttingPlane: 'Cutting plane',
   modes: {
-    off: 'Full brain',
+    off: 'Whole brain',
     sagittal: 'Sagittal',
     coronal: 'Coronal',
     axial: 'Axial',
     oblique: 'Oblique',
   },
-  // Full brain in the phone's single-row chooser; its accessible name stays the full one.
+  // Whole brain in the phone's single-row chooser; its accessible name stays the full one.
   fullShort: 'Full',
   axes: {
     off: 'Position (mm)',
@@ -26,11 +26,11 @@ export const en = {
   reverseSide: 'Reverse retained side',
   reverseShort: 'Reverse side',
   openLinkedMpr: 'Linked MRI',
-  closeCut: 'Close section and show the full brain',
+  closeCut: 'Close section and show the whole brain',
   moreControls: 'More section controls',
   openMprTitle: 'Open linked MRI slices',
   closeMprTitle: 'Close linked MRI slices',
-  statusFull: 'Full brain, no cut',
+  statusFull: 'Whole brain, no cut',
   statusPreparing: 'Preparing anatomy…',
   // Numbers arrive formatted (format.js decimal); the narrow no-break space keeps each with its unit.
   statusActive: (offset: string, label: string, spacing: string) =>

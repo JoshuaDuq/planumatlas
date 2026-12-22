@@ -8,6 +8,17 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- A cortical region chosen by name is shown on the brain: in its colour on an opaque grey cortex, from
+  a view that shows it. The present view stays if it shows the region well. For a region of the medial
+  face the other hemisphere is hidden until **Focus** ends.
+- The search in **Anatomy** lists matches of the other atlases under each atlas's name when the shown
+  one has none. Three numbers, such as `-42, 22, 6`, offer to place them as a coordinate.
+- With **Cortical thickness** or **Sulcal depth** drawn, the key has a marked scale and the pointer's
+  label gives the value under it.
+- Saved images and embedded frames name the circuit, tracts, coordinate or simulated lesion they show.
+  An embedded link to tracts draws them.
+- The sections of a region's sheet link their sources.
+- The Planum mark starts over.
 - **Add** › **Overlay** has **Open from NeuroVault**: a public image's number or page address opens its
   map, with its title, statistic and template. The link carries the map, with its threshold, colours and
   opacity, so a published map can be shared on the brain (`#neurovault=3155:10`). Files opened from the
@@ -170,6 +181,20 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- A cut and **Linked MRI** open midway between the thalami when no region is selected, and the cut's
+  slider travels the anatomy instead of the empty space around it.
+- A tract opened by name is drawn without the two tracts the tab opens with. Tracts the reader ticked
+  stay.
+- **Linked deficits** counts group studies and case reports in separate columns, and lists the deficits
+  of overlapping Destrieux regions under each region on the other atlases.
+- **Functions**, closed, names the functions whose map covers at least half of the region. A
+  coordinate's report leads with the entry and where it lands, and each atlas's row names its largest
+  region.
+- **Next landmark** past a circuit's last landmark returns to the whole route, as does a **Whole
+  route** button over the landmark list.
+- A finding opened alone turns the brain to its regions when none of them is in sight.
+- A file the reader asks for downloads ahead of those fetched in advance. Opening **Functions** fetches
+  the atlas its maps are drawn on.
 - Region borders are smooth, sharp lines. A border no longer zig-zags along the surface mesh or fades
   into the neighbouring region's colour, and a hairline separates neighbouring regions drawn in
   different colours. The outline of a selected region follows the same border, without steps on
@@ -306,6 +331,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- A lost connection is no longer announced as an update of Planum, and the page is not reloaded while
+  the server does not answer.
+- Opening **Linked MRI** reports the download it waits for.
 - The scale bar on the stage could stay up to 30% too short or too long. It happened when **Escape**
   closed a tool such as **Display** while the camera was still moving aside for it. The bar now follows
   the camera back.

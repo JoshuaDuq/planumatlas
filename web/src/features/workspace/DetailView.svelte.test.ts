@@ -84,7 +84,7 @@ describe('a region’s detail', () => {
     );
     const rows = summaries.map((summary) => summary.textContent!.replace(/\s+/g, ' ').trim());
     expect(rows.slice(0, 3)).toEqual([
-      'Functions, Motor functions, Language · 39',
+      'Functions, Motor functions 100%, Touch (somatosensation) 80%',
       expect.stringMatching(/^Linked deficits, Post-stroke hemiparesis, ./),
       expect.stringMatching(/^Network, Somatomotor 69\s?%$/),
     ]);

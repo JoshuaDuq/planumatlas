@@ -2,8 +2,7 @@
   The region inspector's linked deficits (clinical.js:332-350): the deficits mapped on the selected
   region or on anatomy it shares (`involved`), those with the most supporting studies first, under one
   disclosure whose value names two and counts them. The cortical findings are mapped on one atlas: a region of another
-  has instead the mapped regions it overlaps, each opening that region. Their deficits are never
-  listed as its own.
+  has instead the mapped regions it overlaps, each with the share it holds and its own deficits under it.
 -->
 <script lang="ts">
   import { tick } from 'svelte';
@@ -21,6 +20,7 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { FOCUS_TARGETS, requestFocus } from '../../lib/ui/focus.ts';
   import LinkRow, { linkHeads } from '../../lib/ui/LinkRow.svelte';
+  import ShowAll from '../../lib/ui/ShowAll.svelte';
 
   let {
     explorer,
@@ -45,8 +45,25 @@
   const regionId = $derived(view.selectedRegion?.id ?? null);
   const linked = $derived(regionId ? deficitsByStudies(explorer, regionId, lang) : []);
   const evidence = $derived(
-    regionId && !linked.length ? overlappingEvidence(explorer, overlaps, regionId) : [],
+    regionId && !linked.length ? overlappingEvidence(explorer, overlaps, regionId, lang) : [],
   );
+  /** Deficits first listed under each region a region of another atlas overlaps. */
+  const OVERLAP_ROWS = 3;
+  let unfolded = $state.raw<ReadonlySet<string>>(new Set());
+  $effect.pre(() => {
+    void regionId;
+    unfolded = new Set();
+  });
+  let list = $state<HTMLElement>();
+  /** "Show all" leaves as it adds the rest: the first row it added takes focus in its place. */
+  async function showAll(region: string) {
+    unfolded = new Set([...unfolded, region]);
+    await tick();
+    list
+      ?.querySelector(`[data-overlap="${CSS.escape(region)}"]`)
+      ?.querySelectorAll<HTMLElement>('.link-row')
+      [OVERLAP_ROWS]?.focus();
+  }
   const visible = $derived(
     relatedRegionVisible(view.selectedRegion, linked.length || evidence.length),
   );
@@ -64,6 +81,24 @@
   }
 </script>
 
+{#snippet deficits(rows: ReturnType<typeof deficitsByStudies>)}
+  <ul role="list">
+    {#each rows as { deficit, studies, group } (deficit.id)}
+      <li>
+        <LinkRow
+          name={deficit.name[lang]}
+          secondary={deficit.domain[lang]}
+          figures={[
+            { label: inspector.heads.group, value: String(group) },
+            { label: inspector.heads.cases, value: String(studies - group) },
+          ]}
+          onclick={() => explorer.openDeficit(deficit.id)}
+        />
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
 <section class="related evidence-section" hidden={!visible}>
   {#if visible}
     <Disclosure
@@ -71,31 +106,30 @@
       summary={inspector.lead.deficits}
       value={linked.length
         ? namesValue(linked.map(({ deficit }) => deficit.name[lang]))
-        : copy.mappedOn(atlas)}
+        : `${label(evidence[0]!.region)}\u00a0· ${copy.results(evidence[0]!.linked.length)}`}
     >
       {#if evidence.length}<p class="mapped-note">{copy.mappedOnNote(atlas)}</p>{/if}
-      {#if linked.length}{@render linkHeads([inspector.heads.studies])}{/if}
-      <ul role="list">
-        {#each linked as { deficit, studies } (deficit.id)}
-          <li>
-            <LinkRow
-              name={deficit.name[lang]}
-              secondary={deficit.domain[lang]}
-              figures={[{ label: inspector.heads.studies, value: String(studies) }]}
-              onclick={() => explorer.openDeficit(deficit.id)}
-            />
-          </li>
+      {@render linkHeads([inspector.heads.group, inspector.heads.cases])}
+      {#if linked.length}{@render deficits(linked)}{/if}
+      <div bind:this={list}>
+        {#each evidence as { region, share, linked: found } (region)}
+          <div class="overlap" data-overlap={region}>
+            <p class="overlap-head">
+              <button type="button" onclick={() => void openRegion(region)}>{label(region)}</button>
+              <span>{copy.holdsShare(percent(share, lang))}</span>
+            </p>
+            {@render deficits(unfolded.has(region) ? found : found.slice(0, OVERLAP_ROWS))}
+            {#if found.length > OVERLAP_ROWS && !unfolded.has(region)}
+              <ShowAll
+                label={t(lang, 'navigator').showAll(found.length)}
+                inset={false}
+                onclick={() => void showAll(region)}
+              />
+            {/if}
+          </div>
         {/each}
-        {#each evidence as { region, share, deficits } (region)}
-          <li>
-            <LinkRow
-              name={label(region)}
-              secondary={`${copy.holdsShare(percent(share, lang))} · ${copy.results(deficits)}`}
-              onclick={() => void openRegion(region)}
-            />
-          </li>
-        {/each}
-      </ul>
+      </div>
+      <p class="detail-note">{copy.studyDesigns}</p>
     </Disclosure>
   {/if}
 </section>
@@ -113,6 +147,42 @@
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       text-wrap: pretty;
+    }
+    /* A region of the findings' atlas, over its deficits. */
+    .overlap-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 var(--space-2);
+      margin: var(--space-3) 0 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      font-variant-numeric: tabular-nums;
+    }
+    .overlap-head button {
+      height: auto;
+      min-height: 24px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 600;
+      text-align: start;
+      cursor: pointer;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .overlap-head button:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+    @media (pointer: coarse) {
+      .overlap-head button {
+        min-height: 44px;
+      }
     }
   }
 </style>

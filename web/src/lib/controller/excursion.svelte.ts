@@ -22,7 +22,7 @@ import { revealNotice, revealSettings as settingsOf } from '../core/panels/clini
 import type { RevealSettings } from '../core/panels/clinical.ts';
 import { createInvolvement } from '../core/panels/related.ts';
 import type { ReaderState } from '../core/state/reader-state.ts';
-import { clinicalLayers } from '../core/state/clinical-navigation.ts';
+import { clinicalLayers, showClinicalRegions } from '../core/state/clinical-navigation.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import type { AppContext } from './context.ts';
 import { DEFAULT_DISPLAY } from '../state/display-state.ts';
@@ -43,6 +43,9 @@ export type { MriDialog, SceneReader, Shell } from './lesson.ts';
 /** A strongest region within this many, when the cortex hides it, is worth seeing through to. */
 const DEEP_RANKS = 5;
 
+/** Keys the notice of regions out of sight, which goes once they are in sight. */
+const UNSEEN = 'unseen';
+
 interface PaintMriOptions {
   instant: boolean;
   signal?: AbortSignal;
@@ -58,6 +61,7 @@ export interface ExcursionDeps {
   commands: Pick<
     SceneCommands,
     | 'begin'
+    | 'download'
     | 'fail'
     | 'failIfCurrent'
     | 'revealRegions'
@@ -84,7 +88,7 @@ export interface ExcursionDeps {
   };
   /** Apply pending state to the page: the legacy `render()`. Framing reads the page it has drawn. */
   render: () => void;
-  lesion: Pick<LesionStore, 'selectedTract' | 'clearTract' | 'heldOpacity'>;
+  lesion: Pick<LesionStore, 'sphere' | 'selectedTract' | 'clearTract' | 'heldOpacity'>;
   strokeCases: Pick<StrokeCasesStore, 'chosen' | 'show' | 'clear' | 'heldOpacity' | 'heldColor'>;
   /** The anatomy commands' count of the reader's region choices, clearing included. */
   selectionIntent: () => number;
@@ -124,7 +128,12 @@ export function createExcursions(
     const state = view.current;
     if (!state.paint || !['function', 'deficit'].includes(paintKind(state.paint)!)) return 0;
     const painted = [...state.paint.colors.keys()].map((id) => model.regions.get(id)!);
-    if (!painted.some((region) => region.kind === 'cortex')) return 0;
+    // A finding shown alone is one of a deficit's: the offer stands for the whole of it.
+    const cited =
+      state.selectedFinding && state.selectedDeficit
+        ? clinical.mappedRegions(state.selectedDeficit).map((id) => model.regions.get(id)!)
+        : painted;
+    if (!cited.some((region) => region.kind === 'cortex')) return 0;
     return painted.filter(
       (region) => region.kind === 'structure' && visibilityOf(region, state).visible,
     ).length;
@@ -167,6 +176,7 @@ export function createExcursions(
     chooseExplorer,
     openMriPanel: panels.openMri,
     render,
+    lesion,
     prepare: (display) => (lessonDisplay = display),
     stage: {
       settings: revealSettings,
@@ -332,25 +342,51 @@ export function createExcursions(
    */
   function sayRevealed(
     before: RevealSettings,
-    unseen: string | null = null,
+    unseen: readonly string[] = [],
     {
       atlasInProfile = false,
       focusRegion,
     }: { atlasInProfile?: boolean; focusRegion?: string } = {},
   ): boolean {
     const said = revealNotice(lang(), before, revealSettings(), { atlasInProfile });
-    if (!said && !unseen) return false;
+    if (said) session.notify({ kind: 'info', text: said, action: null });
+    sayUnseen(unseen, focusRegion);
+    return Boolean(said || unseen.length);
+  }
+
+  // The regions the standing notice says are out of sight. It goes as the reader turns to them.
+  let saidUnseen: { ids: readonly string[]; focusRegion?: string | undefined } | null = null;
+
+  function sayUnseen(ids: readonly string[], focusRegion?: string) {
+    session.resolveNotice(UNSEEN);
+    saidUnseen = ids.length ? { ids, focusRegion } : null;
+    if (!ids.length) return;
     session.notify({
       kind: 'info',
-      text: [said, unseen].filter(Boolean).join(' '),
+      key: UNSEEN,
+      text: unseenNotice(ids),
       ...(focusRegion ? { action: 'focus-region', focusRegion } : { action: null }),
     });
-    return true;
+  }
+
+  /** The camera came to rest: what is now in plain sight is no longer said to be out of it. */
+  function cameraRested() {
+    if (!saidUnseen) return;
+    const { ids, focusRegion } = saidUnseen;
+    const text = unseenNotice(ids);
+    // The reader dismissed it, or another action retired it.
+    if (!session.state.notice?.parts.some((part) => part.text === text)) {
+      saidUnseen = null;
+      return;
+    }
+    const still = camera.outOfSight(ids);
+    if (still.length < ids.length) {
+      sayUnseen(still, still.includes(focusRegion ?? '') ? focusRegion : undefined);
+    }
   }
 
   /** Coloured cortical regions the framing could not show, each name once with its sides. */
-  function unseenNotice(ids: readonly string[]): string | null {
-    if (!ids.length) return null;
+  function unseenNotice(ids: readonly string[]): string {
     const list = new Intl.ListFormat(lang(), { type: 'conjunction' });
     const sides = new Map<string, string[]>();
     for (const id of ids) {
@@ -381,6 +417,7 @@ export function createExcursions(
     // Before the detail opens: on a phone, raising the sheet reframes the camera. A lesson it is
     // opened from ends here and hands over the scene from before it, for Restore to return to.
     leaveForPaint();
+    cortexBeforeFinding = null;
     session.setDeficit(id);
     chooseExplorer('deficits');
     render();
@@ -390,7 +427,7 @@ export function createExcursions(
     // Drawn first, so the framing measures the key this paint brings.
     render();
     const unseen = camera.frameRegions(regions);
-    sayRevealed(before, unseenNotice(unseen));
+    sayRevealed(before, unseen);
     render();
     return true;
   }
@@ -428,7 +465,7 @@ export function createExcursions(
           ),
     );
     // The profile status and masthead already identify the atlas it borrowed.
-    sayRevealed(before, unseenNotice(unseen), { atlasInProfile: true });
+    sayRevealed(before, unseen, { atlasInProfile: true });
     render();
     return true;
   }
@@ -523,7 +560,7 @@ export function createExcursions(
     const unseen = camera.frameRegions(shown);
     // The whole-map notice described the old framing. Replace its information with the current view.
     session.notify(null);
-    sayRevealed(before, unseenNotice(unseen), {
+    sayRevealed(before, unseen, {
       focusRegion: unseen.includes(shown[0]!) ? shown[0] : undefined,
     });
     render();
@@ -564,7 +601,39 @@ export function createExcursions(
       panels.openFunction(id ?? ALL_DOMAINS);
       return;
     }
+    const turned = cortexBeforeFinding !== null;
+    if (turned) model.setCortexVisible(cortexBeforeFinding!);
+    cortexBeforeFinding = null;
     session.setFinding(id);
+    render();
+    if (id) showFinding(id);
+    else if (turned) frameFindings(clinical.mappedRegions(session.state.selectedDeficit!));
+  }
+
+  // Whether the cortex was shown before a finding turned the stage to itself; null when none has.
+  let cortexBeforeFinding: boolean | null = null;
+
+  /**
+   * A finding shown alone with none of its regions in sight is shown as a deficit of those regions
+   * alone would be: framed, with the cortex hidden over deep structures. One in sight moves nothing.
+   */
+  function showFinding(id: string) {
+    const painted = [...clinical.paint(session.state.selectedDeficit!, id).paint.colors.keys()];
+    const drawn = painted.filter(
+      (region) => visibilityOf(model.regions.get(region)!, model.settings).visible,
+    );
+    if (!painted.length || camera.outOfSight(drawn).length < drawn.length) return;
+    cortexBeforeFinding = model.settings.cortexVisible;
+    showClinicalRegions(model, painted);
+    frameFindings(painted);
+  }
+
+  function frameFindings(ids: readonly string[]) {
+    // Drawn first, so the framing measures what is shown.
+    render();
+    sayUnseen(
+      camera.frameRegions(ids.flatMap((id) => clinical.drawnAs(id, model.settings.detail))),
+    );
     render();
   }
 
@@ -640,6 +709,7 @@ export function createExcursions(
     resumeDeficit: () => shell.showDetail(),
     focusListedRegion,
     pickPaint,
+    cameraRested,
     offerReload,
 
     chooseAtlas,

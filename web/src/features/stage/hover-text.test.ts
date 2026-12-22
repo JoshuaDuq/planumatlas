@@ -68,12 +68,9 @@ describe('hoverText', () => {
       sources({ catalogName: (id) => labelOf(published.get(id)!, lang)!.name });
     const gyrus = published.get('destrieux:left:29')!;
     const words = (lang: Language, borders: string | null) =>
-      hoverText(
-        gyrus,
-        view({ lang }),
-        named(lang),
-        borders === null ? null : published.get(borders)!,
-      );
+      hoverText(gyrus, view({ lang }), named(lang), {
+        borders: borders === null ? null : published.get(borders)!,
+      });
     expect(words('en', 'hcp-mmp:left:8')).toBe('Destrieux: Precentral gyrus · HCP-MMP: 4 · Left');
     expect(words('fr', 'hcp-mmp:left:8')).toBe(
       'Destrieux\u202f: Gyrus précentral · HCP-MMP\u202f: 4 · Gauche',
@@ -87,6 +84,16 @@ describe('hoverText', () => {
     );
     // Without borders, the shown atlas's name alone.
     expect(words('en', null)).toBe('Precentral gyrus · Left');
+  });
+
+  test('a cortex coloured by a measure adds its value at the point, a depth with its sign', () => {
+    const at = (kind: 'thickness' | 'sulc', mm: number, lang: Language = 'en') =>
+      hoverText(region('a'), view({ surfaceColor: kind, lang }), sources(), {
+        measure: { kind, mm },
+      });
+    expect(at('thickness', 2.86)).toBe('Area A · Left · 2.9\u202fmm');
+    expect(at('sulc', 7.24)).toBe('Area A · Left · +7.2\u202fmm');
+    expect(at('sulc', -5.2, 'fr')).toBe('Area A · Gauche · \u22125,2\u202fmm');
   });
 
   test('the catalog name and the capitalised side, joined by a middle dot', () => {

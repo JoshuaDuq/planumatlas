@@ -43,6 +43,10 @@ export const en = {
   includes: (name: string) => `includes ${name}`,
   // The heading over the matches another structure set holds, after those on screen.
   alsoIn: (set: string) => `Also in ${set}`,
+  inAtlas: (atlas: string) => `In ${atlas}`,
+  // Three numbers typed in the search open Add › Coordinate with them.
+  placeCoordinate: (entry: string) => `Place ${entry}`,
+  placeCoordinateNote: 'As a coordinate, in the template you choose',
   rowHiddenAria: (name: string, side: string, reason: string) =>
     `${name}, ${side}: ${reason}. Activate to reveal.`,
   rowUnavailableAria: (name: string, side: string, reason: string) =>
@@ -89,6 +93,9 @@ export const fr: typeof en = {
   showInTab: (tab: string, countText: string) => `Afficher dans l’onglet ${tab}, ${countText}`,
   includes: (name: string) => `comprend ${name}`,
   alsoIn: (set: string) => `Aussi dans ${set}`,
+  inAtlas: (atlas: string) => `Dans ${atlas}`,
+  placeCoordinate: (entry: string) => `Placer ${entry}`,
+  placeCoordinateNote: 'Comme coordonnée, dans le gabarit de votre choix',
   rowHiddenAria: (name: string, side: string, reason: string) =>
     `${name}, ${side} : ${reason}. Activer pour afficher.`,
   rowUnavailableAria: (name: string, side: string, reason: string) =>

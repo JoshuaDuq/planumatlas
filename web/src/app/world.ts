@@ -549,6 +549,7 @@ export async function composeWorld(
       session.notify(failureNotice(error, session.state.lang, 'whiteMatter')),
     ),
     engine.on('pick', ({ id }) => world.anatomy.pickRegion(id)),
+    engine.on('cameraSettled', () => world.excursions.cameraRested()),
     engine.on('visualFieldPoint', ({ reading, visualArea }) =>
       world.visualFieldMap.read(reading, visualArea),
     ),

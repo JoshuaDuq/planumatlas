@@ -10,6 +10,7 @@
   import './report.css';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { count, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
+  import * as words from '../../lib/core/i18n/areas/lesion.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import {
     lesionSides,
@@ -74,8 +75,9 @@
   const uid = $props.id();
   const modeLabelId = `lesion-mode-${uid}`;
 
-  const copy = $derived(t(lang, 'lesion'));
-  const centred = $derived(aroundValue(copy.centre));
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
+  const tool = $derived(t(lang, 'lesionTool'));
+  const centred = $derived(aroundValue(tool.centre));
   const sphere = $derived(lesion.sphere!);
   const measured = $derived(lesion.measured);
   const measurement = $derived(measured?.status === 'ready' ? measured.measurement : null);
@@ -255,7 +257,7 @@
   <!-- Before any share: what follows measures overlap on this brain and predicts nothing. -->
   <p class="detail-note">{copy.caveat}</p>
   <div class="actions">
-    <button type="button" onclick={lesion.remove}>{copy.remove}</button>
+    <button type="button" onclick={lesion.remove}>{tool.remove}</button>
   </div>
 
   <p id={modeLabelId} class="lesion-label">{copy.onBrain}</p>

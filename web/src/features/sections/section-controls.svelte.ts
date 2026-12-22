@@ -24,6 +24,9 @@ export function enteredOffset(applied: number, entered: number | null): number |
   return Math.abs(applied - entered) <= tolerance ? entered : null;
 }
 
+const sliderTravel = ([low, high]: readonly [number, number], offset: number) =>
+  [Math.min(low, offset), Math.max(high, offset)] as const;
+
 export interface SectionControlsDeps {
   engine: {
     sections: Pick<
@@ -32,6 +35,7 @@ export interface SectionControlsDeps {
       | 'active'
       | 'frame'
       | 'offsetRange'
+      | 'anatomyRange'
       | 'offset'
       | 'setMode'
       | 'setCrosshair'
@@ -97,6 +101,7 @@ export function createSectionControls({
       active: sections.active,
       offset: sections.offset,
       offsetRange: sections.offsetRange,
+      travel: sliderTravel(sections.anatomyRange, sections.offset),
       spacing: sections.cutSpacingMm(state.cutAtlas),
     };
   });
@@ -194,6 +199,10 @@ export function createSectionControls({
     },
     get offsetRange() {
       return measures.offsetRange;
+    },
+    /** The slider's ends: the anatomy's, or the cut's own position where a link set it beyond. */
+    get travel() {
+      return measures.travel;
     },
     get spacing() {
       return measures.spacing;

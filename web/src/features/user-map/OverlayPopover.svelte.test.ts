@@ -4,6 +4,7 @@ import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import * as neurovaultWords from '../../lib/core/i18n/areas/neurovault.ts';
+import * as overlayPopover from '../../lib/core/i18n/areas/overlayPopover.ts';
 import * as overlayTable from '../../lib/core/i18n/areas/overlayTable.ts';
 import { loadTemplateCopy, scanCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
 import type { Cluster } from '../../lib/core/user-map/clusters.ts';
@@ -16,7 +17,7 @@ import { createUserMapStore } from '../../lib/state/user-map.svelte.ts';
 import type { CoordinateField, CoordinateSpaces } from '../../lib/types/index.ts';
 import OverlayPopover from './OverlayPopover.svelte';
 
-const fr = t('fr', 'overlay');
+const fr = { ...t('fr', 'overlay'), ...overlayPopover.fr };
 const nv = neurovaultWords.fr;
 // toHaveTextContent folds every space, U+202F included, into a plain one; fold the expectation alike.
 const said = (text: string) => text.replace(/\s+/g, ' ');
@@ -419,6 +420,39 @@ test('OVERLAY-2 · an empty table names the filter that emptied it, and offers n
   await expect.element(page.getByText(fr.clustersNoneAtSize)).toBeInTheDocument();
   await expect.element(page.getByText(fr.clustersNone)).not.toBeInTheDocument();
   await expect.element(hint).not.toBeInTheDocument();
+});
+
+test('a threshold lists the clusters it leaves straight under it, five first, each placed under its map’s name', async () => {
+  const engines = createFakeUserMap(true, () =>
+    Array.from({ length: 7 }, (_, index) => ({
+      id: index + 1,
+      sign: 1,
+      voxels: 10,
+      sizeMm3: 80,
+      peaks: [{ mm: [index, 0, 0], value: 9 - index }],
+    })),
+  );
+  const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
+  const onPlace = vi.fn();
+  await render(OverlayPopover, { map: maps, spaces, lang: 'fr', onPlace });
+  const map = maps.maps[0]!;
+  const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  engines.maps[0]!.settle(summary);
+  await reading;
+  map.setSettings({ ...map.settings, threshold: 1 });
+  const peaks = () => [...document.querySelectorAll<HTMLElement>('.peaks button')];
+  await expect.poll(() => peaks().length).toBe(5);
+  expect(peaks()[0]!.checkVisibility()).toBe(true);
+  const colours = page.getByLabelText(fr.colours).element();
+  expect(
+    peaks()[4]!.compareDocumentPosition(colours) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  await userEvent.click(page.getByRole('button', { name: t('fr', 'navigator').showAll(7) }));
+  await expect.poll(() => peaks().length).toBe(7);
+  await expect.poll(() => document.activeElement).toBe(peaks()[5]);
+  await userEvent.click(peaks()[1]!);
+  expect(onPlace).toHaveBeenCalledExactlyOnceWith([1, 0, 0], map.space, map.title);
 });
 
 test('OVERLAY-3 · a cluster table that failed is announced, and Retry finds it at the same settings', async () => {

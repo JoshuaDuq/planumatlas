@@ -15,6 +15,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
+  import SourceLinks from './SourceLinks.svelte';
 
   let {
     region,
@@ -62,8 +63,14 @@
       .join(' '),
   );
 
-  const sourceName = (record: FunctionalRegion) =>
-    (functionalRegions!.sources[record.source] as { short: string }).short;
+  const sourceOf = (record: FunctionalRegion) =>
+    functionalRegions!.sources[record.source] as { short: string; doi: string };
+  const sources = $derived(
+    [...new Set(rows.map(({ record }) => sourceOf(record)))].map(({ short, doi }) => ({
+      label: short,
+      href: doi,
+    })),
+  );
 </script>
 
 {#if section}
@@ -81,13 +88,14 @@
             <span class="network-row-name">
               <span>{functionalName(record, lang)}</span>
               <span class="functional-row-meta">
-                {[kind, sourceName(record), copy.areas(record.areas.join(' '))].join(' · ')}
+                {[kind, sourceOf(record).short, copy.areas(record.areas.join(' '))].join(' · ')}
               </span>
             </span>
           </li>
         {/each}
       </ul>
       <p class="detail-note">{note}</p>
+      <SourceLinks {lang} {sources} />
     </Disclosure>
   </div>
 {/if}

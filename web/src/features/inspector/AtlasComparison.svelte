@@ -28,6 +28,7 @@
   import { overlapArea, overlapShare } from '../../lib/core/comparison-format.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { failureNotice } from '../../lib/core/i18n/errors.ts';
+  import * as comparisonWords from '../../lib/core/i18n/areas/comparison.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import type { Engine } from '../../lib/engine/api.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
@@ -95,7 +96,7 @@
   /** The load finished since the reader last did anything: said once, then dropped. */
   let justLoaded = $state(false);
 
-  const copy = $derived(t(lang, 'comparison'));
+  const copy = $derived(lang === 'fr' ? comparisonWords.fr : comparisonWords.en);
   const matchCopy = $derived(Match && (lang === 'fr' ? Match.words.fr : Match.words.en));
   // Only atlases a declared pair compares have overlaps; another atlas has no section.
   const partners = $derived(

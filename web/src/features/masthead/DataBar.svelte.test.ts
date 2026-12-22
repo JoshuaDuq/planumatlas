@@ -234,7 +234,7 @@ describe('DataBar lists', () => {
     const view = await wide(barProps({ atlas: 'hcp-mmp' }));
     expect(notes('Atlas')).toEqual([
       'Sulcal and gyral regions, 74 per hemisphere',
-      'Multimodal areas, 180 per hemisphere',
+      'Multimodal parcellation, 180 areas per hemisphere',
       'Standard subcortical segmentation',
     ]);
     expect(notes('Internal anatomy')).toEqual([
@@ -250,11 +250,11 @@ describe('DataBar lists', () => {
     // Named by all it shows, the note too, so the visible text is the name (WCAG 2.5.3).
     await expect
       .element(list('Atlas').getByRole('button', { name: /^HCP-MMP / }))
-      .toHaveAccessibleName('HCP-MMP Multimodal areas, 180 per hemisphere');
+      .toHaveAccessibleName('HCP-MMP Multimodal parcellation, 180 areas per hemisphere');
     await view.rerender({ bar: barProps({ atlas: 'destrieux', lang: 'fr' }) });
     expect(notes('Atlas').slice(0, 2)).toEqual([
       'Sillons et gyrus, 74 par hémisphère',
-      'Aires multimodales, 180 par hémisphère',
+      'Parcellisation multimodale, 180 aires par hémisphère',
     ]);
   });
 
@@ -318,7 +318,7 @@ describe('DataBar lists', () => {
     await view.rerender({ bar: barProps({ atlas: 'hcp-mmp', surfaceColor: 'cab-np' }) });
     expect(notes('Atlas')).toEqual([
       'Colour becomes Regions',
-      'Multimodal areas, 180 per hemisphere',
+      'Multimodal parcellation, 180 areas per hemisphere',
       'Colour becomes Regions',
     ]);
     expect(notes('Colour')[0]).toBeNull();
@@ -540,7 +540,7 @@ describe('DataBar lists', () => {
   test('an atlas a function set names the tab beside it, and its note the atlas that comes back', async () => {
     const view = await wide(barProps({ atlas: 'hcp-mmp' }));
     expect(chosen('Atlas')).toBe('HCP-MMP');
-    expect(note('Atlas')).toMatch(/^Multimodal areas/);
+    expect(note('Atlas')).toMatch(/^Multimodal parcellation/);
 
     await view.rerender({
       bar: barProps({ atlas: 'hcp-mmp', borrowed: { own: 'destrieux', by: 'functions' } }),
@@ -1138,7 +1138,7 @@ describe('DataBar summary and popover', () => {
     const drawn = () => el(summary()).innerText.split(/\s+/).slice(0, 2).join(' ');
     expect(drawn()).toBe('Subject Template');
     await view.rerender({ bar: barProps({ anatomy: template, lang: 'fr' }) });
-    expect(drawn()).toBe('Sujet Modèle');
+    expect(drawn()).toBe('Sujet Gabarit');
     await view.rerender({ bar: barProps({ lang: 'fr' }) });
     expect(drawn()).toBe('Sujet Individuel');
   });
@@ -1561,7 +1561,7 @@ describe('DataBar tract reference', () => {
     expect(document.getElementById(name.getAttribute('aria-describedby')!)!.textContent).toBe(
       reference.description,
     );
-    el(page.getByRole('link', { name: 'Skip to model' })).focus();
+    el(page.getByRole('button', { name: 'Planum: start over' })).focus();
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement).toBe(name);
     await expect.element(page.getByRole('tooltip')).toHaveTextContent(reference.description);
@@ -1577,7 +1577,7 @@ describe('DataBar tract reference', () => {
   test('focus stays on the name when the reference is passed again or the language changes', async () => {
     const props = $state(barProps({ reference }));
     await wide(props);
-    el(page.getByRole('link', { name: 'Skip to model' })).focus();
+    el(page.getByRole('button', { name: 'Planum: start over' })).focus();
     await userEvent.keyboard('{Tab}');
     const name = bar().querySelector<HTMLElement>('.study-name')!;
     expect(document.activeElement).toBe(name);

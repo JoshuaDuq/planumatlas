@@ -1,16 +1,8 @@
+/** What a simulated lesion's report says. Loaded with it (BUILD-15); the tool's own wording is `lesionTool`. */
 export const en = {
-  radius: 'Radius',
-  // What a click on the brain does while the Lesion popover is open.
-  click: 'A click on the brain',
-  clicks: { select: 'Selects a region', place: 'Places the lesion' },
-  placeHint: 'Click the brain or a cut face to place its centre.',
-  moveHint: 'Click the brain or a cut face to move its centre.',
-  showReport: 'Show the report',
-  remove: 'Remove',
   title: 'Lesion',
   sides: { left: 'Left hemisphere', right: 'Right hemisphere', both: 'Both hemispheres' },
   meta: (side: string, radius: string, volume: string) => `${side} · ${radius} radius · ${volume}`,
-  centre: (point: string) => `Centre ${point} surface RAS`,
   caveat: 'A simulated lesion, not a patient’s. It predicts no deficit.',
   measuring: 'Measuring…',
   failed: 'The lesion could not be measured.',
@@ -84,22 +76,9 @@ export const en = {
     `${count} ${count === '1' ? 'finding' : 'findings'} with overlaps under 1%`,
   unmeasured:
     'Only findings linked to regions on a label grid can appear here. The findings on fornix injury and mammillary body atrophy have no mapped regions.',
-  keyFunctionsTitle: 'Functions the lesion reaches',
-  keyFunctionsNote:
-    'Each function’s whole territory, one colour per function in rank order; an area several functions share takes the first one’s colour.',
-  keyTitle: 'Findings near the lesion',
-  keyNote:
-    'One colour per finding, in rank order; a region several findings cite takes the first one’s colour.',
 };
 
 export const fr: typeof en = {
-  radius: 'Rayon',
-  click: 'Un clic sur le cerveau',
-  clicks: { select: 'Sélectionne une région', place: 'Place la lésion' },
-  placeHint: 'Cliquez sur le cerveau ou une face de coupe pour placer son centre.',
-  moveHint: 'Cliquez sur le cerveau ou une face de coupe pour déplacer son centre.',
-  showReport: 'Afficher le rapport',
-  remove: 'Retirer',
   title: 'Lésion',
   sides: {
     left: 'Hémisphère gauche',
@@ -108,7 +87,6 @@ export const fr: typeof en = {
   },
   meta: (side: string, radius: string, volume: string) =>
     `${side} · rayon de ${radius} · ${volume}`,
-  centre: (point: string) => `Centre ${point}, RAS de surface`,
   caveat: 'Une lésion simulée, pas celle d’un patient. Elle ne prédit aucun déficit.',
   measuring: 'Mesure en cours…',
   failed: 'La lésion n’a pas pu être mesurée.',
@@ -183,10 +161,4 @@ export const fr: typeof en = {
     `${count} ${count === '1' ? 'constat' : 'constats'} avec un chevauchement inférieur à 1 %`,
   unmeasured:
     'Seuls les constats associés à des régions sur une grille d’étiquettes peuvent apparaître ici. Aucune région n’est associée aux constats sur les lésions du fornix et l’atrophie des corps mamillaires.',
-  keyFunctionsTitle: 'Fonctions atteintes par la lésion',
-  keyFunctionsNote:
-    'Le territoire entier de chaque fonction, une couleur par fonction dans l’ordre du classement\u202f; une aire partagée par plusieurs fonctions prend la couleur de la première.',
-  keyTitle: 'Constats près de la lésion',
-  keyNote:
-    'Une couleur par constat, dans l’ordre du classement ; une région citée par plusieurs constats prend la couleur du premier.',
 };

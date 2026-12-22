@@ -13,7 +13,8 @@
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Select from '../../lib/ui/Select.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
-  import { overlayWording, spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
+  import { overlayWording } from '../../lib/core/coordinates/overlay-wording.ts';
+  import { spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
   import NeuroVaultForm from './NeuroVaultForm.svelte';
   import OverlayMap from './OverlayMap.svelte';
 
@@ -27,7 +28,7 @@
     spaces: CoordinateSpaces;
     lang: Language;
     /** Place a peak (template mm in `space`) as a published coordinate and show its report. */
-    onPlace: (mm: [number, number, number], space: string) => void;
+    onPlace: (mm: [number, number, number], space: string, map: string) => void;
   } = $props();
 
   const uid = $props.id();

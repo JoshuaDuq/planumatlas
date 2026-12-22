@@ -32,6 +32,7 @@
     CerebellarFunctions,
     Explorer,
     Language,
+    Manifest,
     Region,
     Rgb,
     StriatalNetworks,
@@ -49,6 +50,7 @@
     landmarkSelected,
     underProfile,
     slots = true,
+    cited = false,
     calls = [],
     connectivityPainted = null,
     disorderPainted = null,
@@ -66,6 +68,8 @@
     landmarkSelected?: boolean;
     underProfile?: boolean;
     slots?: boolean;
+    /** Hands the manifest over, which the atlas comparison and the network papers read. */
+    cited?: boolean;
     calls?: unknown[];
     connectivityPainted?: string | null;
     disorderPainted?: string | null;
@@ -100,6 +104,7 @@
   {underProfile}
   catalog={{ get: (id) => catalog.get(id), label }}
   centroidOf={(id) => (id === 'aseg:left:8' ? null : [-12.34, 56.78, -9])}
+  manifest={cited ? (manifest as unknown as Manifest) : undefined}
   networkColors={manifest.networks.colors as unknown as Record<string, Rgb>}
   cabNp={cabNpFile as unknown as CabNpPartition}
   functionalRegions={functionalFile as unknown as FunctionalRegions}

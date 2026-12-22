@@ -73,6 +73,7 @@ import type {
   Presentation,
   Rect,
   Region,
+  RegionSight,
   ScreenPoint,
   SectionsState,
   SeenPoint,
@@ -273,8 +274,11 @@ export interface EngineModel {
   /** Throws without a selection (brain-atlas.js:844). */
   isolate(): void;
   clearIsolation(): void;
-  /** Throws without a selection; clearing the selection ends it. */
-  setFocused(focused: boolean): void;
+  /**
+   * Throws without a selection; clearing the selection ends it. The cortex turns see-through, or with
+   * `keepsCortex` keeps its own opacity in grey, for a selection that lies on it.
+   */
+  setFocused(focused: boolean, options?: { keepsCortex?: boolean }): void;
   /** Grey every region but these and their constituents, the selection and a paint's; null or `reset` ends it. */
   ghostAround(ids: readonly string[] | null): void;
   hideRegions(ids: readonly string[]): void;
@@ -335,6 +339,10 @@ export interface EngineSections {
   readonly frame: PlaneFrame;
   /** The permitted offsets along the cut's normal, `[min, max]` mm (sections.js:133). */
   readonly offsetRange: readonly [number, number];
+  /** The part of `offsetRange` where the plane meets the brain, and the cord while it is shown. */
+  readonly anatomyRange: readonly [number, number];
+  /** Where the crosshair starts: midway between the thalami (core/coordinates/opening.ts). */
+  readonly opening: Vec3;
   /** The offset of the crosshair along the cut's normal (ui/chrome/sections.js:198). */
   readonly offset: number;
   /** The linked MRI is loaded (sections.js:150). */
@@ -465,6 +473,17 @@ export interface EngineCamera {
   /** Frame one drawn region from the current heading (app.js:510-524). Releases the view; false when it has no drawn mesh. */
   frameRegion(id: string, options?: FrameRegionOptions): boolean;
   /**
+   * Where a drawn cortical region is in plain sight with the whole brain framed: along the present
+   * heading, in a named view, or in a medial view with the other hemisphere hidden. Null when none
+   * shows a tenth of it, or it has no drawn mesh. Moves nothing.
+   */
+  clearestView(id: string): RegionSight | null;
+  /**
+   * The drawn regions among `ids` under a tenth of whose surface is in sight from where the camera is
+   * going: behind other anatomy, not merely off the stage's edge.
+   */
+  outOfSight(ids: readonly string[]): readonly string[];
+  /**
    * Frame a lesson landmark as authored, or several together: its view, with the context margin around
    * it (app.js:457). Releases the view. False when no region has a drawn mesh.
    */
@@ -585,6 +604,11 @@ export interface EngineTracts {
   scannerToSurface(point: Vec3): Vec3;
   /** The sections' crosshair as a point of the scan, in scanner RAS mm (native-ui.js:107). */
   surfaceToScanner(point: Vec3): Vec3;
+  /**
+   * The point of a drawn bundle nearest its mean, in surface RAS mm: `id`'s, else the one loaded last.
+   * Null while none is drawn, or over another subject's anatomy.
+   */
+  centre(id: string | null): Vec3 | null;
   /** The streamlines the stage draws, on a linked MRI plane given in surface RAS mm. */
   onPlane(frame: Pick<PlaneFrame, 'center' | 'normal' | 'u' | 'v'>): PlaneTracts;
   /**

@@ -1,7 +1,7 @@
 import { Box3, Matrix4, Sphere, Vector3 } from 'three';
 import type { BufferAttribute, Intersection, Mesh, Quaternion, Raycaster } from 'three';
 import { orbitWithin } from '../core/state/url-state.ts';
-import type { ModelState, Orbit, Region, ViewName } from '../types/index.ts';
+import type { ModelState, Orbit, Region, RegionSight, ViewName } from '../types/index.ts';
 import type {
   CameraSnapshot,
   CameraView,
@@ -34,7 +34,7 @@ import { HALF_TURNED, anatomicalBasis, cameraBasis, edgeLabels } from './render/
 import { scaleBar } from './render/scale-bar.ts';
 import { planFraming } from './render/scene.ts';
 import type { CameraPlan, EngineScene } from './render/scene.ts';
-import { clearlyShown, createSight } from './sight.ts';
+import { SIGHT_SHOWN, chooseSight, clearlyShown, createSight, drawnMeshes } from './sight.ts';
 import { rasToWorld } from './slices/coordinates.ts';
 import type { Frame } from './slices/coordinates.ts';
 
@@ -95,8 +95,8 @@ export interface FramingModel {
   settledMatrixWorld(mesh: Mesh, target?: Matrix4): Matrix4;
   /** World x onto the brain's own left–right axis (`BrainAtlas.anatomicalFrame`). */
   readonly anatomicalFrame: Quaternion;
-  /** The nearest drawn surface along a ray. */
-  intersect(raycaster: Raycaster): Intersection<AtlasMesh> | null;
+  /** The nearest drawn surface along a ray, of `meshes` when given. */
+  intersect(raycaster: Raycaster, meshes?: readonly AtlasMesh[]): Intersection<AtlasMesh> | null;
 }
 
 /** What framing reads of the cut. */
@@ -580,15 +580,12 @@ export function createFraming({
 
   const sightFrom = createSight(model);
 
-  /** The drawn meshes of the cortical regions among `ids`, by region. */
-  function corticalMeshes(ids: ReadonlySet<string>): Map<string, Mesh[]> {
-    const cortical = new Map<string, Mesh[]>();
-    for (const mesh of model.visibleMeshes) {
-      const id = mesh.userData['region_id'] as string;
-      if (!ids.has(id) || model.regions.get(id)?.kind !== 'cortex') continue;
-      cortical.set(id, [...(cortical.get(id) ?? []), mesh]);
-    }
-    return cortical;
+  const corticalMeshes = (ids: ReadonlySet<string>) => drawnMeshes(model, ids, 'cortex');
+
+  /** See `EngineCamera.outOfSight`. */
+  function outOfSight(ids: readonly string[]): string[] {
+    const shares = sightFrom(scene.destination.position, drawnMeshes(model, new Set(ids)));
+    return [...shares].filter(([, share]) => share < SIGHT_SHOWN).map(([id]) => id);
   }
 
   /**
@@ -618,6 +615,37 @@ export function createFraming({
     }
     camera.up.copy(up);
     return { chosen, shares, turned };
+  }
+
+  /** See `EngineCamera.clearestView`. */
+  function clearestView(id: string): RegionSight | null {
+    const cortical = corticalMeshes(new Set([id]));
+    if (!cortical.size || model.medialPair) return null;
+    const [bounds, fit, points] = [framingBounds(), framingFit(), framingPoints()];
+    const up = camera.up.clone();
+    const shareAlong = (direction: Vector3, among?: readonly AtlasMesh[]) => {
+      const plan = planFraming(camera, controls, bounds, direction, frameTo, fit, points);
+      return sightFrom(plan.position, cortical, among).get(id)!;
+    };
+    const shareFrom = (name: ViewName, among?: readonly AtlasMesh[]) => {
+      camera.up.copy(upOf(name));
+      return shareAlong(directionOf(name), among);
+    };
+    const side = model.regions.get(id)!.hemisphere;
+    const other = side === 'left' ? 'right' : 'left';
+    const hidden = model.state.hemisphere === 'both' && (side === 'left' || side === 'right');
+    const alone = () =>
+      model.visibleMeshes.filter(
+        (mesh) => model.regions.get(mesh.userData['region_id'] as string)?.hemisphere !== other,
+      );
+    const chosen = chooseSight(
+      SIGHT_VIEWS,
+      shareAlong(heading()),
+      shareFrom,
+      hidden ? { view: other, share: () => shareFrom(other, alone()) } : null,
+    );
+    camera.up.copy(up);
+    return chosen;
   }
 
   /**
@@ -896,6 +924,8 @@ export function createFraming({
 
     frameCurrent,
     applyView: frameCurrent,
+    clearestView,
+    outOfSight,
     frameRegions,
     frameRegion,
     frameLandmark,

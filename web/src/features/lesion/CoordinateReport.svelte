@@ -1,8 +1,8 @@
 <!--
   A published coordinate's report, Anatomy's detail while its sphere is placed and no region is
-  selected. It says what was entered and where registration carried it on this brain, then what lies
-  within the sphere as shares of the sphere, never one parcel as the coordinate's label, and last
-  Julich-Brain's probabilities at the coordinate itself. A coordinate is usually an activation peak,
+  selected. It says what was entered and where registration carried it on this brain, then each atlas's
+  largest region within the sphere beside the share no region covers, never one parcel as the
+  coordinate's label, Julich-Brain's probabilities at the coordinate itself, and what else lies near. A coordinate is usually an activation peak,
   so no function, deficit or finding is attached to it.
 -->
 <script lang="ts">
@@ -25,6 +25,7 @@
     scannerSpace,
   } from '../../lib/core/coordinates/spaces.ts';
   import { decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
+  import * as words from '../../lib/core/i18n/areas/lesion.ts';
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { regionWithSide, sharePercent } from '../../lib/core/lesion/report.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
@@ -35,7 +36,11 @@
   import Swatch from '../../lib/ui/Swatch.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
   import SphereTracts from './SphereTracts.svelte';
-  import { coordinateWording } from '../../lib/core/coordinates/space-wording.ts';
+  import {
+    coordinateWording,
+    enteredPoint,
+    enteredSpace,
+  } from '../../lib/core/coordinates/space-wording.ts';
   import ReportFailure from './ReportFailure.svelte';
   import JulichSection, { type JulichReading } from './JulichProbabilities.svelte';
 
@@ -70,7 +75,8 @@
     networksOf: (id: string) => readonly { network: string; fraction: number }[] | undefined;
   } = $props();
 
-  const lesionCopy = $derived(t(lang, 'lesion'));
+  const lesionCopy = $derived(lang === 'fr' ? words.fr : words.en);
+  const tool = $derived(t(lang, 'lesionTool'));
   const sphere = $derived(lesion.sphere!);
   const coordinate = $derived(lesion.coordinate!);
   const copy = $derived(coordinateWording(lang, spaces, coordinate.space));
@@ -78,7 +84,7 @@
   const own = $derived(inScannerSpace(spaces, coordinate.space));
   const unstated = $derived(coordinate.space === UNSTATED && !scannerSpace(spaces));
   const space = $derived(readIn(spaces, coordinate.space));
-  const spaceLabel = $derived(unstated ? copy.unstated : space.label);
+  const spaceLabel = $derived(enteredSpace(spaces, coordinate.space, lang));
   const radius = $derived(withUnit(grouped(sphere.radius), 'mm', lang));
   const measured = $derived(lesion.measured);
   const measurement = $derived(measured?.status === 'ready' ? measured.measurement : null);
@@ -88,9 +94,7 @@
     tractsNote: copy.tracts.tractsNote(radius),
   });
 
-  let atlas = $state<string | null>(null);
-  const shownAtlas = $derived(atlas ?? atlases[0]!.id);
-  let cortexOpen = $state(true);
+  let atlasesOpen = $state.raw<ReadonlySet<string>>(new Set());
   let networksOpen = $state(false);
   let deepOpen = $state(false);
   let territoriesOpen = $state(false);
@@ -150,23 +154,30 @@
   const share = (fraction: number) => sharePercent(fraction, lang);
   const mm3 = (value: number) => withUnit(grouped(Math.round(value)), 'mm³', lang);
   const millimetres = (value: number) => withUnit(decimal(value, 1, lang), 'mm', lang);
-  /** Rounding the entry can put it in a different Julich-Brain voxel. Keep full precision. */
-  const entered = $derived(
-    withUnit(
-      coordinate.entered
-        .map((value) =>
-          value.toLocaleString(lang, { maximumSignificantDigits: 17 }).replace('-', '−'),
-        )
-        .join(lang === 'fr' ? ' ; ' : ', '),
-      'mm',
-      lang,
-    ),
-  );
+  const entered = $derived(enteredPoint(coordinate.entered, lang));
   const landed = $derived(aroundValue(copy.landed));
   const reached = (spread: SphereShares) => spread.shown.length + spread.slight.length > 0;
   // What no row covers, kept while it is a whole mm³ of the sphere.
   const rest = (spread: SphereShares) =>
     measurement && Math.round(spread.rest * measurement.volume) > 0 ? spread.rest : null;
+
+  /** A closed row's answer: the largest region with its share. */
+  function leading(spread: SphereShares, name: (id: string) => string) {
+    const first = spread.shown[0];
+    // Its side and share stay together on a line.
+    return first
+      ? `${name(first.id).replace(' · ', '\u00a0· ')}\u00a0${share(first.share)}`
+      : copy.rest;
+  }
+  // Said once over the atlases' rows, so a largest region is read as the share it is.
+  const corticalAtlases = $derived(
+    atlases.some(({ id }) => shares && reached(shares.cortex.get(id)!)) ? atlases : [],
+  );
+  const uncovered = $derived.by(() => {
+    const parts = atlases.map(({ id }) => shares?.cortex.get(id)!.rest ?? 0);
+    const [least, most] = [share(Math.min(...parts)), share(Math.max(...parts))];
+    return copy.uncovered(least === most ? most : copy.range(least, most));
+  });
 
   function download() {
     const { volume, centre } = measurement!;
@@ -277,7 +288,9 @@
 
 <div class="region-detail lesion-report coordinate-report">
   <div class="selection-head">
-    <h2 class="region-name" tabindex="-1">{copy.reportTitle}</h2>
+    <h2 class="region-name" tabindex="-1">
+      {coordinate.map === undefined ? copy.reportTitle : copy.peakTitle(coordinate.map)}
+    </h2>
   </div>
   <p class="selection-context">{copy.entered(entered, spaceLabel)}</p>
   <p class="coordinate-fact">
@@ -330,7 +343,7 @@
     {copy.labelNote}
   </p>
   <div class="actions">
-    <button type="button" onclick={lesion.remove}>{lesionCopy.remove}</button>
+    <button type="button" onclick={lesion.remove}>{tool.remove}</button>
     <button
       type="button"
       disabled={!shares || julichReading?.status === 'loading'}
@@ -353,62 +366,93 @@
 
   {#if shares}
     <h3 class="lesion-heading">{copy.within(radius)}</h3>
+    <p class="detail-note">
+      {uncovered}
+      {#if corticalAtlases.length}{copy.largest}{/if}
+    </p>
 
-    <div class="evidence-section lesion-first-section">
-      <Disclosure variant="section" summary={lesionCopy.cortex} bind:open={cortexOpen}>
-        {#if atlases.length > 1}
-          <div class="lesion-atlases" role="group" aria-label={lesionCopy.cortex}>
-            {#each atlases as choice (choice.id)}
-              <button
-                type="button"
-                aria-pressed={choice.id === shownAtlas}
-                onclick={() => (atlas = choice.id)}
-              >
-                {choice.name}
-              </button>
-            {/each}
-          </div>
-        {/if}
-        {@render list(shares.cortex.get(shownAtlas)!, sidedLabel)}
-      </Disclosure>
-    </div>
+    <div class="lesion-first-section">
+      {#each corticalAtlases as atlas (atlas.id)}
+        {@const spread = shares.cortex.get(atlas.id)!}
+        <div class="evidence-section">
+          <Disclosure
+            variant="section"
+            summary={atlas.name}
+            value={leading(spread, sidedLabel)}
+            bind:open={
+              () => atlasesOpen.has(atlas.id),
+              (open) => {
+                const next = new Set(atlasesOpen);
+                if (open) next.add(atlas.id);
+                else next.delete(atlas.id);
+                atlasesOpen = next;
+              }
+            }
+          >
+            {@render list(spread, sidedLabel)}
+          </Disclosure>
+        </div>
+      {/each}
 
-    {#if shares.networks}
-      <div class="evidence-section">
-        <Disclosure variant="section" summary={copy.networks} bind:open={networksOpen}>
-          {@render list(shares.networks, (id) => networkName(id, lang))}
-          <p class="detail-note">{t(lang, 'networks').caveat}</p>
-        </Disclosure>
-      </div>
-    {/if}
-
-    <!-- A section the sphere reaches no region of is left out; the CSV still gives its whole share. -->
-    {#if reached(shares.deep)}
-      <div class="evidence-section">
-        <Disclosure variant="section" summary={copy.deep} bind:open={deepOpen}>
-          {@render list(shares.deep, sidedLabel)}
-        </Disclosure>
-      </div>
-    {/if}
-
-    {#if shares.territories && reached(shares.territories)}
-      <div class="evidence-section">
-        <Disclosure variant="section" summary={lesionCopy.territories} bind:open={territoriesOpen}>
-          <p class="detail-note">{copy.territoryNote}</p>
-          {@render list(shares.territories, sidedLabel)}
-        </Disclosure>
-      </div>
-    {/if}
-
-    <div class="evidence-section">
-      <Disclosure variant="section" summary={copy.tracts.tracts(radius)} bind:open={tractsOpen}>
-        <SphereTracts {lesion} {lang} {anatomy} {bundleName} copy={tractCopy} />
-      </Disclosure>
+      <!-- A section the sphere reaches no region of is left out; the CSV still gives its whole share. -->
+      {#if reached(shares.deep)}
+        <div class="evidence-section">
+          <Disclosure
+            variant="section"
+            summary={copy.deep}
+            value={leading(shares.deep, sidedLabel)}
+            bind:open={deepOpen}
+          >
+            <p class="detail-note">{copy.deepFrom}</p>
+            {@render list(shares.deep, sidedLabel)}
+          </Disclosure>
+        </div>
+      {/if}
     </div>
   {/if}
 
   {#if julichReading}
     <JulichSection reading={julichReading} {lang} retry={() => julichAttempt++} />
+  {/if}
+
+  {#if shares}
+    <h3 class="lesion-heading">{copy.also(radius)}</h3>
+    <div class="lesion-first-section">
+      {#if shares.networks}
+        <div class="evidence-section">
+          <Disclosure
+            variant="section"
+            summary={copy.networks}
+            value={leading(shares.networks, (id) => networkName(id, lang))}
+            bind:open={networksOpen}
+          >
+            <p class="detail-note">{copy.networksFrom}</p>
+            {@render list(shares.networks, (id) => networkName(id, lang))}
+            <p class="detail-note">{t(lang, 'networks').caveat}</p>
+          </Disclosure>
+        </div>
+      {/if}
+
+      {#if shares.territories && reached(shares.territories)}
+        <div class="evidence-section">
+          <Disclosure
+            variant="section"
+            summary={lesionCopy.territories}
+            value={leading(shares.territories, sidedLabel)}
+            bind:open={territoriesOpen}
+          >
+            <p class="detail-note">{copy.territoryNote}</p>
+            {@render list(shares.territories, sidedLabel)}
+          </Disclosure>
+        </div>
+      {/if}
+
+      <div class="evidence-section">
+        <Disclosure variant="section" summary={copy.tracts.tracts(radius)} bind:open={tractsOpen}>
+          <SphereTracts {lesion} {lang} {anatomy} {bundleName} copy={tractCopy} />
+        </Disclosure>
+      </div>
+    </div>
   {/if}
 </div>
 

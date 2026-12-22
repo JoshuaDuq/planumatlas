@@ -12,9 +12,16 @@ import {
   scoredSource,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains, TermRecord } from '../../lib/core/catalog/neuropsych-domains.ts';
+import { decimal, withUnit } from '../../lib/core/format.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { paintKind } from '../../lib/core/state/paint.ts';
-import type { Language, ModelState, Region, SessionState } from '../../lib/types/index.ts';
+import type {
+  HoverEvent,
+  Language,
+  ModelState,
+  Region,
+  SessionState,
+} from '../../lib/types/index.ts';
 
 /** What the hover chip reads from the reader's state. */
 export type HoverView = Pick<ModelState, 'surfaceColor' | 'paint'> &
@@ -67,13 +74,13 @@ function domainNames(
  * What the chip says about the region under the pointer, or null where the model does not let it be
  * selected (app.js:1694-1717). Both hemispheres share every name, so the chip says which side as well.
  * While another atlas's borders are drawn, `borders` is its region at the point, named after the shown
- * atlas's, each with its atlas.
+ * atlas's, each with its atlas. A cortex coloured by thickness or sulcal depth adds the value there.
  */
 export function hoverText(
   region: Region,
   view: HoverView,
   sources: HoverSources,
-  borders: Region | null = null,
+  { borders, measure }: Pick<HoverEvent, 'borders' | 'measure'> = {},
 ): string | null {
   if (!sources.canSelect(region)) return null;
   const { lang, surfaceColor, paint } = view;
@@ -105,5 +112,8 @@ export function hoverText(
     functions = domainNames(region, view, sources.domains);
   }
   const side = t(lang, 'sides').capitalized[region.hemisphere];
-  return [name, network, functions, side].filter(Boolean).join(' · ');
+  const value =
+    measure &&
+    withUnit(decimal(measure.mm, 1, lang, { signed: measure.kind === 'sulc' }), 'mm', lang);
+  return [name, network, functions, side, value].filter(Boolean).join(' · ');
 }

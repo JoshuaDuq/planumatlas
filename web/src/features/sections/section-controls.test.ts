@@ -176,7 +176,7 @@ test('the slider builds one cut at a time and skips to the newest value', async 
 });
 
 describe('choosing again before a download ends', () => {
-  test('Axial, Full brain, Axial: the first Axial settling does not end the second one’s preparation', async () => {
+  test('Axial, Whole brain, Axial: the first Axial settling does not end the second one’s preparation', async () => {
     const first = deferred<boolean>();
     const second = deferred<boolean>();
     const controls = build();
@@ -274,11 +274,32 @@ describe('Linked MRI', () => {
 test('the caption gives the cut on screen, and nothing while one is prepared', async () => {
   const controls = build();
   expect(controls.current).toBeNull();
+  engine.sections.setCrosshair([0, 0, 0]);
   await controls.choose('oblique');
   expect(controls.current).toEqual({ plane: 'oblique', offset: 0, tilt: 30, azimuth: 30 });
   cut.mockImplementationOnce(() => new Promise(() => {}));
   void controls.choose('axial');
   expect(controls.current).toBeNull();
+});
+
+test('with nothing selected, each plane opens through the thalami rather than the volume’s centre', async () => {
+  const controls = build();
+  const [x, y, z] = engine.sections.opening;
+  expect([x, y, z]).not.toEqual([0, 0, 0]);
+  await controls.choose('axial');
+  expect(controls.offset).toBe(z);
+  await controls.choose('coronal');
+  expect(controls.offset).toBe(y);
+});
+
+test('the slider travels the anatomy, or as far as a position set beyond it', async () => {
+  vi.spyOn(engine.sections, 'anatomyRange', 'get').mockReturnValue([-48, 84]);
+  const controls = build();
+  await controls.choose('axial');
+  expect(controls.travel).toEqual([-48, 84]);
+  expect(controls.offsetRange).toEqual([-128, 128]);
+  controls.setOffset(100);
+  expect(controls.travel).toEqual([-48, 100]);
 });
 
 describe('FIG-4 the position the caption gives', () => {

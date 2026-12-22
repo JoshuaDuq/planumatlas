@@ -17,7 +17,9 @@ export const en = {
   // The Deficits list's first group while a region is selected.
   atRegion: 'Involving this region',
   // Under a cortical region of another atlas than the one the findings are mapped on.
-  mappedOn: (atlas: string) => `Mapped on ${atlas}`,
+  // Under the linked deficits' two columns.
+  studyDesigns:
+    'Supporting studies. Group: lesion mapping and meta-analyses. Cases: case reports and series.',
   mappedOnNote: (atlas: string) =>
     `The evidence is mapped on ${atlas} regions that overlap this one, not on this region itself.`,
   holdsShare: (share: string) => `Holds ${share} of this region`,
@@ -106,7 +108,8 @@ export const fr: typeof en = {
   results: (count: number) =>
     count ? `${count} ${count === 1 ? 'déficit' : 'déficits'}` : 'Aucun résultat',
   atRegion: 'Touchant cette région',
-  mappedOn: (atlas: string) => `Rattachés à ${atlas}`,
+  studyDesigns:
+    'Études à l’appui. Groupe\u202f: cartographie lésion–symptôme et méta-analyses. Cas\u202f: études et séries de cas.',
   mappedOnNote: (atlas: string) =>
     `Les données sont rattachées aux régions de ${atlas} qui recoupent celle-ci, et non à cette région elle-même.`,
   holdsShare: (share: string) => `Contient ${share} de cette région`,

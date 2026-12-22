@@ -1,8 +1,8 @@
 import type { CorticalThickness, Region, Rgb } from '../../types/index.ts';
 import { rgbBytes } from '../rgb.ts';
-import { THICKNESS_RAMP } from './thickness-ramp.ts';
+import { THICKNESS_RAMP, thicknessOf } from './thickness-ramp.ts';
 
-export { THICKNESS_RAMP };
+export { THICKNESS_RAMP, thicknessOf };
 
 /** The ramp's colour `share` of the way along it, in sRGB bytes; outside 0–1 it holds its end. */
 export function rampColour(share: number): Rgb {
@@ -13,11 +13,6 @@ export function rampColour(share: number): Rgb {
   return rgbBytes(
     (channel) => THICKNESS_RAMP[low]![channel] * (1 - t) + THICKNESS_RAMP[high]![channel] * t,
   );
-}
-
-/** The thickness a published byte stands for, in mm; null for the unmeasured. */
-export function thicknessOf(code: number, { encoding }: Pick<CorticalThickness, 'encoding'>) {
-  return code === encoding.unmeasured ? null : (code / encoding.levels) * encoding.maximum_mm;
 }
 
 /** The colour each published byte draws, from 1 to `levels`, over the record's display range. */

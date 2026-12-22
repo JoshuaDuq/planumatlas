@@ -19,10 +19,69 @@ export interface AssetProgress {
 
 type ProgressListener = (event: AssetProgress) => void;
 
-const inflight = new Map<
-  string,
-  { promise: Promise<ArrayBuffer>; listeners: ProgressListener[] }
->();
+interface Transfer {
+  promise: Promise<ArrayBuffer>;
+  listeners: ProgressListener[];
+  /** Fetched ahead of need: it gives way while a file the reader waits for is downloading. */
+  ahead: boolean;
+  /** Its body has been left unread, which a server may answer by closing it. */
+  paused: boolean;
+}
+
+const inflight = new Map<string, Transfer>();
+
+/** Downloads the reader waits for, and the ones fetched ahead that wait on them. */
+let awaited = 0;
+/** Loads the reader waits for that may share, stage by stage, what a prefetch asks for. */
+let sharing = 0;
+let held: (() => void)[] = [];
+
+function release() {
+  const resumed = held;
+  held = [];
+  for (const resume of resumed) resume();
+}
+
+/** Resolves once a file fetched ahead may take the line. Unread, its stream stops the server. */
+async function turn(transfer: Transfer): Promise<void> {
+  while (transfer.ahead && awaited > 0 && !sharing) {
+    transfer.paused = true;
+    await new Promise<void>((resolve) => held.push(resolve));
+  }
+}
+
+/** Counts a transfer among those the reader waits for until it ends. */
+function awaitTransfer(transfer: Transfer): void {
+  transfer.ahead = false;
+  awaited += 1;
+  release();
+  const settled = () => {
+    awaited -= 1;
+    if (!awaited) release();
+  };
+  transfer.promise.then(settled, settled);
+}
+
+/**
+ * The reader now waits for `file`, by the end of its path, if it is being fetched ahead. For a loader
+ * that shares its own request, so the reader's never reaches `fetchAsset`.
+ */
+export function hasten(file: string): void {
+  for (const [key, transfer] of inflight) {
+    if (transfer.ahead && key.endsWith(`/${file}`)) awaitTransfer(transfer);
+  }
+}
+
+/** Runs a load the reader waits for: until it ends, nothing fetched ahead gives way. */
+export async function withoutGivingWay<T>(run: () => Promise<T>): Promise<T> {
+  sharing += 1;
+  release();
+  try {
+    return await run();
+  } finally {
+    sharing -= 1;
+  }
+}
 
 /** A verified download the service worker never saw, as the page received it. */
 export interface UnseenFile {
@@ -70,6 +129,7 @@ async function readWithProgress(
   response: Response,
   onChunk: ProgressListener,
   size: number | undefined,
+  transfer: Transfer,
 ): Promise<ArrayBuffer> {
   const length = response.headers.get('Content-Encoding')
     ? 0
@@ -84,6 +144,7 @@ async function readWithProgress(
   const chunks: Uint8Array[] = [];
   let loaded = 0;
   for (;;) {
+    await turn(transfer);
     const { done, value } = await reader.read();
     if (done) break;
     chunks.push(value);
@@ -105,15 +166,16 @@ async function download(
   early: Promise<Response> | undefined,
   notify: ProgressListener,
   priority: RequestPriority | undefined,
+  transfer: Transfer,
 ): Promise<ArrayBuffer> {
   const record = publishedRecord(key);
   const passesWorker =
     import.meta.env.PROD && 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
-  let buffer: ArrayBuffer;
-  let response: Response;
   let expected: { sha256: string; size: number } | undefined = record ?? undefined;
-  try {
-    response = early ? await early : await fetchPublished(key, priority && { priority });
+  const receive = async (early?: Promise<Response>) => {
+    await turn(transfer);
+    transfer.paused = false;
+    const response = early ? await early : await fetchPublished(key, priority && { priority });
     if (!response.ok) {
       throw new AssetError(
         'asset-fetch',
@@ -125,12 +187,19 @@ async function download(
     }
     // A `.gz` file sent with Content-Encoding arrives as its contents.
     if (record?.gunzipped && response.headers.get('Content-Encoding')) expected = record.gunzipped;
-    buffer = await readWithProgress(response, notify, expected?.size);
-  } catch (error) {
-    // fetch and a dropped body stream both reject with a TypeError.
+    return { response, buffer: await readWithProgress(response, notify, expected?.size, transfer) };
+  };
+  // fetch and a dropped body stream both reject with a TypeError.
+  const failed = (error: unknown): never => {
     if (!(error instanceof TypeError)) throw error;
     throw new AssetError('asset-fetch', `Asset download failed: ${key}`, { cause: error });
-  }
+  };
+  const { response, buffer } = await receive(early)
+    // Closed while it waited its turn: asked for once more.
+    .catch((error: unknown) =>
+      transfer.paused && error instanceof TypeError ? receive() : failed(error),
+    )
+    .catch(failed);
   if (expected && (await sha256Hex(buffer)) !== expected.sha256) {
     throw new AssetError('asset-updated', `Published file changed since this page loaded: ${key}`);
   }
@@ -155,7 +224,8 @@ async function download(
 
 /**
  * The verified bytes of one published file, as an ArrayBuffer shared by concurrent callers. A
- * prefetch asks for `low` priority; a caller that joins it waits on that same request.
+ * prefetch asks for `low` priority and pauses while any other file is downloading; a caller that
+ * joins it waits on that same request, which then pauses for nothing.
  */
 export function fetchAsset(
   url: string | URL,
@@ -182,6 +252,7 @@ export function fetchAsset(
   const existing = inflight.get(key);
   if (existing) {
     if (onProgress) existing.listeners.push(onProgress);
+    if (existing.ahead && priority !== 'low') awaitTransfer(existing);
     return existing.promise;
   }
   const listeners = onProgress ? [onProgress] : [];
@@ -190,7 +261,11 @@ export function fetchAsset(
   };
   const early = globalThis.__planumAssets?.[key];
   if (early) delete globalThis.__planumAssets![key];
-  const promise = download(key, early, notify, priority).finally(() => inflight.delete(key));
-  inflight.set(key, { promise, listeners });
-  return promise;
+  const transfer = { listeners, ahead: priority === 'low', paused: false } as Transfer;
+  transfer.promise = download(key, early, notify, priority, transfer).finally(() =>
+    inflight.delete(key),
+  );
+  inflight.set(key, transfer);
+  if (!transfer.ahead) awaitTransfer(transfer);
+  return transfer.promise;
 }
