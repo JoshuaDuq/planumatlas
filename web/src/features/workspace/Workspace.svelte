@@ -16,7 +16,6 @@
   import { tick, untrack, type Snippet } from 'svelte';
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
   import { t } from '../../lib/core/i18n/index.ts';
-  import { regionGroup } from '../../lib/core/panels/navigator.ts';
   import {
     currentItem,
     detailAvailable,
@@ -45,8 +44,6 @@
     selection: ContextSelection;
     /** Where in its mode the detail sits: a lesson's circuit (app.js:1598). */
     place: string | null;
-    /** The tree's groups, to name the group of a region read from Anatomy. */
-    groups: Parameters<typeof regionGroup>[0];
     notice: NoticeState | null;
     /** `rails` owns the selection strip; the sheet has its own in its grip (H6). */
     shell?: 'rails' | 'sheet';
@@ -64,8 +61,8 @@
     onClear: () => void;
     /** The reader stepped back to the list, as opposed to the list shown because the context went away. */
     onReturn: () => void;
-    /** Opens the selected region's place in the tree, before its group crumb returns there. */
-    onLocate: () => void;
+    /** Opens the selected region's group in the tree. False while a search stands in front of the tree. */
+    onLocate: () => boolean;
     /** The layout changed with the view. */
     onViewChange: (view: WorkspaceView) => void;
     onNoticeAction: (action: NonNullable<NoticeState['action']>) => unknown;
@@ -77,7 +74,6 @@
     snapshot,
     selection,
     place,
-    groups,
     notice,
     shell = 'rails',
     list,
@@ -106,10 +102,7 @@
   const backToResults = $derived(
     mode === 'deficits' && Boolean(snapshot.selectedDeficit && snapshot.clinicalQuery?.trim()),
   );
-  const group = $derived(
-    mode === 'anatomy' && selectedId ? regionGroup(groups, selectedId, lang) : null,
-  );
-  const crumbs = $derived(locationCrumbs({ mode, place, group, labels: copy.modes }));
+  const crumbs = $derived(locationCrumbs({ mode, place, labels: copy.modes }));
 
   let view = $state<WorkspaceView>('list');
   const panelId = $derived(view === 'detail' ? 'inspector' : 'navigator');
@@ -202,7 +195,12 @@
         if (mode === 'anatomy' && selectedId && selectedId !== regionBeforeList)
           restoreReadingPlace({ scrollTop: 0 });
         opener = moved.fromList ? moved.active : null;
-        if (moved.fromList) backButton?.focus({ preventScroll: true });
+        // The title is what opened. It is not a control, so it takes no ring; the next Tab is its first.
+        if (
+          moved.fromList &&
+          !requestFocus(FOCUS_TARGETS.regionTitle, { preventScroll: true, focusVisible: false })
+        )
+          backButton?.focus({ preventScroll: true });
       } else {
         regionBeforeList = mode === 'anatomy' ? selectedId : null;
         void revealListItem(moved.fromDetail);
@@ -232,6 +230,8 @@
 
   function returnToList() {
     if (view !== 'detail') return;
+    // The tree comes back on the region's own row, whatever was picked on the brain meanwhile.
+    if (mode === 'anatomy' && selectedId && onLocate()) opener = null;
     move('list');
     onReturn();
   }
@@ -245,25 +245,6 @@
     opener = null;
     move('list');
     onMode(next);
-  }
-
-  // From Anatomy the group crumb returns to the region's own row: its group open, the row in view
-  // and focused. Elsewhere the place is the list itself, which comes back showing its current item.
-  async function locate() {
-    if (mode !== 'anatomy') {
-      returnToList();
-      return;
-    }
-    // The row is focused below, once, so the old opener must not take focus first.
-    opener = null;
-    onLocate();
-    returnToList();
-    await tick();
-    const row = currentItem();
-    if (!row) return;
-    row.scrollIntoView({ block: 'center' });
-    // A click need not have focused the crumb (Safari), and then the return moves no focus.
-    if (document.activeElement !== row) row.focus({ preventScroll: true });
   }
 
   const showStrip = $derived(shell === 'rails' && stripVisible({ view, mode, selection }));
@@ -425,7 +406,7 @@
         (backToResults ? t(lang, 'clinical').backToResults : undefined)}
       backBusy={detailBack?.busy}
       onBack={back}
-      onGroup={locate}
+      onGroup={returnToList}
       bind:back={backButton}
       {stepper}
       {trailing}

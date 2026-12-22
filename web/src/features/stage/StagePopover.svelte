@@ -160,6 +160,10 @@
       border-color: var(--stage-edge);
       --scroll-ground: var(--overlay-plate);
     }
+    /* The fade ends at the plate's edge, where the rows are cut, not above its padding. */
+    :global(.popover.stage-popover.scroll-edge::after) {
+      bottom: calc(-1 * var(--space-3));
+    }
     /* The popover's words start on the tools' words: the dock's inset and a tool's padding. */
     :global(.stage-field-label) {
       display: block;

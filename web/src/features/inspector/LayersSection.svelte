@@ -16,7 +16,7 @@
     layerIvStep,
     sharesOf,
   } from '../../lib/core/catalog/cortical-layers.ts';
-  import { decimal, withUnit } from '../../lib/core/format.ts';
+  import { decimal } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -69,7 +69,6 @@
   const shares = $derived(region && data ? sharesOf(data, region.id) : null);
   const cells = $derived(region && data ? cellsOf(data, region.id) : null);
   const failed = $derived(cortical && layers?.state.status === 'error');
-  const share = (fraction: number) => withUnit(decimal(fraction * 100, 1, lang), '%', lang);
   const ivColor = $derived(
     data && shares
       ? `rgb(${data.layer_iv_scale[layerIvStep(data, shares[LAYER_IV]!)]!.color.join(' ')})`
@@ -88,12 +87,7 @@
 
 {#if shares || failed}
   <div class="evidence-section">
-    <Disclosure
-      variant="section"
-      summary={copy.heading}
-      value={shares ? copy.headingValue(share(shares[LAYER_IV]!)) : null}
-      bind:open
-    >
+    <Disclosure variant="section" summary={copy.heading} bind:open>
       {#if shares && data}
         <div class="layers-bar" aria-hidden="true">
           {#each LAYERS as layer, index (layer)}
@@ -120,7 +114,7 @@
             {#each LAYERS as layer, index (layer)}
               <tr>
                 <th scope="row">{layer}</th>
-                <td>{share(shares[index]!)}</td>
+                <td>{decimal(shares[index]! * 100, 1, lang)}</td>
                 {#if cells}
                   <td>
                     {decimal(cells.mean[index], 1, lang)} ± {decimal(cells.sd[index], 1, lang)}

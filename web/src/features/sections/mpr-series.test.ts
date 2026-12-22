@@ -11,6 +11,7 @@ import {
   lineOnLocalizer,
   onCrop,
   pointOnCrop,
+  scanCrop,
   seriesPositions,
 } from './mpr-series.ts';
 
@@ -92,6 +93,23 @@ describe('SECT-41 one scale for every picture', () => {
       width: 320,
       height: 358,
     });
+  });
+
+  test('a plane is cropped to the scan’s own box to even pixels, so its half-size preview crops alike', () => {
+    // 176 × 220 × 220 mm of voxels whose faces lie at half millimetres: one more is taken to be even.
+    const scan = { min: [-87.5, -108.5, -109.5], max: [88.5, 111.5, 110.5] } as const;
+    expect(scanCrop(panel('axial'), scan, FOV, SIZE)).toEqual({
+      x: 80,
+      y: 32,
+      width: 354,
+      height: 442,
+    });
+    // The planes share each axis's extent, and so one scale.
+    const coronal = scanCrop(panel('coronal'), scan, FOV, SIZE);
+    const sagittal = scanCrop(panel('sagittal'), scan, FOV, SIZE);
+    expect([coronal.width, coronal.height, sagittal.width, sagittal.height]).toEqual([
+      354, 442, 442, 442,
+    ]);
   });
 
   test('a click on a cropped picture finds the point under it, and that point falls back where it was clicked', () => {

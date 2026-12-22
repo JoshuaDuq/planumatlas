@@ -41,6 +41,7 @@
   import RangeField from '../../lib/ui/RangeField.svelte';
   import OtherTabs from '../../lib/ui/OtherTabs.svelte';
   import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
+  import SearchField from '../../lib/ui/SearchField.svelte';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import { announce, createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import { downloadText } from '../../lib/ui/download.ts';
@@ -139,8 +140,7 @@
   const loaded = $derived(new Map(snapshot.map((bundle) => [bundle.catalogId, bundle])));
 
   let root = $state<HTMLElement>();
-  let searchBox: HTMLDivElement;
-  let searchInput = $state<HTMLInputElement>();
+  let searchInput = $state<HTMLInputElement | null>(null);
   let retryButton = $state<HTMLButtonElement>();
   let listBody: HTMLDivElement;
   $effect(() => {
@@ -462,6 +462,7 @@
     );
     if (!first) return;
     // In a short panel the whole tab scrolls. Leave the pinned input above the result.
+    const searchBox = searchInput!.parentElement!;
     const pinned = getComputedStyle(searchBox).position === 'sticky';
     const scroller = getComputedStyle(root).overflowY === 'auto' ? root : listBody;
     const frame = scroller.getBoundingClientRect();
@@ -498,63 +499,28 @@
 <div class="tracts" class:filtering={!!needle} bind:this={root} hidden={!active}>
   <div class="head">
     <h2 class="visually-hidden">{t(lang, 'workspace').modes.diffusion}</h2>
-    <label class="search-label" for="native-tract-search">{text.search}</label>
-    <div class="search-box" bind:this={searchBox}>
-      <svg
-        class="search-affordance"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="7" />
-        <path d="M20 20l-3.5-3.5" />
-      </svg>
-      <input
-        id="native-tract-search"
-        bind:this={searchInput}
-        type="search"
-        autocomplete="off"
-        spellcheck="false"
-        aria-controls="native-tract-bundles"
-        value={query}
-        oninput={(event) => search(event.currentTarget.value)}
-        onkeydown={(event) => {
-          if (!event.isComposing && event.key === 'Escape' && query !== '') {
-            event.preventDefault();
-            clearSearch();
-          }
-        }}
-      />
-      {#if query === ''}
-        <kbd class="search-shortcut" aria-hidden="true">/</kbd>
-      {:else}
-        <button
-          type="button"
-          class="search-clear"
-          aria-label={t(lang, 'navigator').clearSearch}
-          onclick={clearSearch}
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="m6 6 12 12M6 18 18 6" />
-          </svg>
-        </button>
-      {/if}
-    </div>
+    <SearchField
+      bind:input={searchInput}
+      {query}
+      label={text.search}
+      inside
+      clearLabel={t(lang, 'navigator').clearSearch}
+      showShortcut
+      controls="native-tract-bundles"
+      onquery={(words) => (words ? search(words) : clearSearch())}
+    />
     <OtherTabs {lang} {others} onchoose={(mode) => onElsewhere(mode, query)} />
+    {#if ends && !needle}
+      <button
+        type="button"
+        class="quiet by-region"
+        aria-haspopup="dialog"
+        disabled={busy || !ready}
+        onclick={findTracts}
+      >
+        {text.findByRegion}
+      </button>
+    {/if}
   </div>
 
   <div class="body" bind:this={listBody}>
@@ -636,11 +602,6 @@
           <button type="button" class="quiet" onclick={exportCsv}>{text.exportMetrics}</button>
         </div>
       </details>
-      {#if ends}
-        <button type="button" class="quiet by-region" aria-haspopup="dialog" onclick={findTracts}>
-          {text.findByRegion}
-        </button>
-      {/if}
       <div id="native-tract-bundles" class="list">
         {#each groups as group (group.fibreClass)}
           {@const count = bundlesKept(group.rows)}
@@ -759,45 +720,6 @@
       border-bottom: 1px solid var(--border-subtle);
       background: var(--surface-base);
     }
-    .search-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-    }
-    .search-affordance {
-      position: absolute;
-      left: 10px;
-      color: var(--text-tertiary);
-      pointer-events: none;
-    }
-    .search-shortcut {
-      position: absolute;
-      right: 6px;
-      padding: 0 6px;
-      pointer-events: none;
-    }
-    :global(:root[data-single-keys='off']) .search-shortcut {
-      display: none;
-    }
-    .search-clear {
-      position: absolute;
-      inset-block: 0;
-      right: var(--space-1);
-      margin-block: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: 0;
-      border-radius: var(--radius-control);
-      background: transparent;
-      color: var(--text-tertiary);
-      cursor: pointer;
-    }
-
     .body {
       /* Keeps the absolutely positioned hidden text inside the scrolling panel. */
       position: relative;
@@ -806,7 +728,8 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
-      /* A focused key scrolls clear of the docked command (WCAG 2.4.11). */
+      /* A focused key scrolls clear of its sticky heading and the docked command (WCAG 2.4.11). */
+      scroll-padding-block-start: calc(var(--lh-caption) + var(--space-6));
       scroll-padding-block-end: calc(var(--control-height) + var(--space-6));
       padding-bottom: var(--space-6);
     }
@@ -821,6 +744,9 @@
       .body {
         flex: none;
         overflow: visible;
+      }
+      .list-heading {
+        position: static;
       }
     }
     /* On a phone the line of other tabs can take two rows of 44 px: the head scrolls with the rows. */
@@ -844,13 +770,10 @@
       .filtering .head {
         display: contents;
       }
-      .filtering .search-label {
-        margin: var(--space-3) var(--panel-inset) 0;
-      }
       .filtering :global(.other-tabs) {
         padding-inline: var(--panel-inset);
       }
-      .filtering .search-box {
+      .filtering :global(.search-box) {
         position: sticky;
         top: 0;
         z-index: 2;
@@ -859,15 +782,15 @@
         background: var(--surface-base);
         box-shadow: 0 1px 0 var(--border-subtle);
       }
-      .filtering .search-affordance {
+      .filtering :global(.search-box > .affordance) {
         left: calc(var(--panel-inset) + 10px);
       }
-      .filtering .search-clear {
+      .filtering :global(.search-clear) {
         right: var(--panel-inset);
         width: 44px;
         height: 44px;
       }
-      .filtering input[type='search'] {
+      .filtering :global(input[type='search']) {
         padding-right: 44px;
       }
     }
@@ -916,14 +839,18 @@
       border: 0;
     }
 
-    /* The list's caption counts the bundles the search keeps, in the column the keys end on. */
+    /* The list's caption counts the bundles the search keeps, in the column the keys end on. It stays
+     * in view while its rows scroll under it, as the other lists' headings. */
     .list-heading {
+      position: sticky;
+      top: -1px;
+      z-index: 1;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: var(--space-3);
       margin: 0;
-      padding: var(--space-3) var(--panel-inset) var(--space-2);
+      padding: var(--space-3) var(--panel-inset) var(--space-1);
       background: var(--surface-base);
       font-size: var(--text-caption);
       font-weight: 600;
@@ -1113,11 +1040,18 @@
     .quiet:disabled {
       background: none;
     }
+    /* The tab's one command, on the line the other tabs' stand on. */
     .quiet.by-region {
-      margin-inline: var(--panel-inset);
-      padding-inline: 0;
+      align-self: flex-start;
+      margin-inline-start: calc(-1 * var(--space-2));
+      border: 0;
       color: var(--accent);
-      font-size: var(--text-ui);
+      font-size: var(--text-caption);
+      font-weight: 400;
+      line-height: var(--lh-caption);
+    }
+    .quiet.by-region:disabled {
+      color: var(--text-tertiary);
     }
     .note {
       margin: var(--space-2) 0 0;
@@ -1178,27 +1112,13 @@
         background: var(--primary-fill-hover);
         border-color: var(--primary-fill-hover);
       }
-      .search-clear:hover:not(:disabled) {
-        color: var(--text-primary);
-        background: var(--surface-hover);
-      }
       .settings > summary:hover {
         color: var(--accent);
       }
     }
-    /* The phone layout (PHONE_QUERY; phone.css:26, 46). */
-    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .search-clear {
-        width: 36px;
-        height: 36px;
-      }
-      .search-shortcut {
-        display: none;
-      }
-    }
     /* Native fields stay at 16px so focusing them does not zoom the page on iOS (phone.css:346-347). */
     @media (pointer: coarse), (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      input[type='search'] {
+      .head :global(input[type='search']) {
         font-size: var(--text-title);
       }
     }
@@ -1210,17 +1130,6 @@
       .check input::before {
         width: 11px;
         height: 6px;
-      }
-      .search-clear {
-        width: 44px;
-        height: 44px;
-        right: 0;
-      }
-      input[type='search'] {
-        padding-right: 44px;
-      }
-      .search-shortcut {
-        display: none;
       }
       .quiet,
       .settings > summary {
@@ -1244,11 +1153,9 @@
       }
     }
     @media (forced-colors: active) {
-      button,
-      input[type='search'] {
+      button {
         border-color: CanvasText;
       }
-      input[type='search']:focus-visible,
       .check input:focus-visible {
         outline: 2px solid Highlight;
       }

@@ -68,10 +68,10 @@ export const en = {
       ],
     ],
   ] as ShortcutGroup,
-  singleKeysNote: (on: boolean): string =>
-    on
-      ? 'Page-wide single-key shortcuts (letters, numbers, / and ?) can be turned off in the settings menu.'
-      : 'Page-wide single-key shortcuts are off. Turn them back on in the settings menu.',
+  singleKeys: 'Single-key shortcuts',
+  singleKeysOn: 'On',
+  singleKeysOff: 'Off',
+  singleKeysNote: 'Letters, numbers, / and ? anywhere on the page',
 };
 
 export const fr: typeof en = {
@@ -142,8 +142,8 @@ export const fr: typeof en = {
       ],
     ],
   ] as ShortcutGroup,
-  singleKeysNote: (on: boolean): string =>
-    on
-      ? 'Les raccourcis à une touche valables sur toute la page (lettres, chiffres, / et ?) peuvent être désactivés dans le menu des réglages.'
-      : 'Les raccourcis à une touche valables sur toute la page sont désactivés. Réactivez-les dans le menu des réglages.',
+  singleKeys: 'Raccourcis à une touche',
+  singleKeysOn: 'Oui',
+  singleKeysOff: 'Non',
+  singleKeysNote: 'Lettres, chiffres, / et ? partout dans la page',
 };

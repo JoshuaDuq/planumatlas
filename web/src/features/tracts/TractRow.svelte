@@ -137,7 +137,6 @@
       min-width: 0;
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
-      font-weight: 500;
       text-wrap: pretty;
       overflow-wrap: anywhere;
     }

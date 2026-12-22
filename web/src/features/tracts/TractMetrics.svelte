@@ -94,6 +94,13 @@
     .drawn > :global(.section > summary) {
       font-weight: 500;
     }
+    .drawn > :global(.section > summary > .summary-text) {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+    }
     @media not (pointer: coarse) {
       .drawn > :global(.section > summary) {
         min-height: var(--row-height);

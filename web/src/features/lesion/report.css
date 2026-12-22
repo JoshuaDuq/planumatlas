@@ -34,10 +34,10 @@
     color: var(--text-tertiary);
     font-variant-numeric: tabular-nums;
   }
-  /* Four names never fit one row of the panel: two even rows keep each whole, not split at its hyphen. */
+  /* The names never fit one row of the panel: each is as wide as its words and each row is full. */
   .lesion-report .lesion-atlases {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 2px;
     margin: 0 0 var(--space-1);
     padding: 2px;
@@ -45,6 +45,7 @@
     background: var(--surface-tonal);
   }
   .lesion-report .lesion-atlases button {
+    flex: 1 1 auto;
     min-height: calc(var(--control-height) - 4px);
     padding: 0 var(--space-3);
     border: 0;

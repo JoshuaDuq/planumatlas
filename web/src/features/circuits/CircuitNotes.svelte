@@ -1,5 +1,5 @@
 <!--
-  The lesson's sequence and background, below the landmark's data (viewer/ui/panels/circuits.js:
+  The lesson's sequence and background, above the landmark's data sheet (viewer/ui/panels/circuits.js:
   198-226, 100-130): every landmark as a way to it, then four notes (connections and scope, what the
   atlas shows, clinical context, sources). The sequence is an ordered list of buttons: `aria-current=
   "step"` marks the current one, a visually hidden "seen" the visited ones, and a ring, a disc and
@@ -33,17 +33,6 @@
   const lang = $derived(model.lang);
   const english = $derived(lang === 'fr' ? 'en' : undefined);
   const copy = $derived(t(lang, 'circuits'));
-  const closed = () => ({ connections: false, mapping: false, clinical: false, sources: false });
-
-  // A note's state is the reader's own, so it is kept while the lesson moves between landmarks and
-  // starts closed again with the next lesson.
-  let open = $state(closed());
-  let shown: string | null = null;
-  $effect.pre(() => {
-    if (model.lesson.circuit === shown) return;
-    shown = model.lesson.circuit;
-    open = closed();
-  });
 
   // On the whole route no landmark is the current one.
   const progressOf = (index: number) =>
@@ -108,7 +97,7 @@
     {/if}
 
     <div class="note">
-      <Disclosure summary={copy.connections} variant="section" bind:open={open.connections}>
+      <Disclosure summary={copy.connections} variant="section" bind:open={model.notes.connections}>
         <div class="body">
           <p>{circuit.summary[lang]}</p>
           <p class="route">{circuit.route[lang]}</p>
@@ -119,9 +108,12 @@
     </div>
     {#if step}
       <div class="note">
-        <Disclosure summary={copy.mapping} variant="section" bind:open={open.mapping}>
+        <Disclosure summary={copy.mapping} variant="section" bind:open={model.notes.mapping}>
           <div class="body">
             <p>{step.mapping[lang]}</p>
+            {#if model.landmarkSelected && model.selectedRegion?.notes}
+              <p>{model.selectedRegion.notes[lang]}</p>
+            {/if}
             {#if model.streamlines}<p class="small">{model.streamlines}</p>{/if}
             <p class="small">{copy.mriNote}</p>
           </div>
@@ -133,7 +125,7 @@
         summary={copy.clinical}
         value={deficitName?.(circuit.deficit)}
         variant="section"
-        bind:open={open.clinical}
+        bind:open={model.notes.clinical}
       >
         <div class="body">
           <button
@@ -150,7 +142,7 @@
       </Disclosure>
     </div>
     <div class="note">
-      <Disclosure summary={copy.evidence} variant="section" bind:open={open.sources}>
+      <Disclosure summary={copy.evidence} variant="section" bind:open={model.notes.sources}>
         <div class="body">
           {#each circuit.references as id (id)}
             {@const reference = model.reference(id)}
@@ -192,7 +184,7 @@
       line-height: var(--lh-prose);
     }
     /* The notes supply their own panel inset, including inside a landmark's region detail. */
-    :global(.region-index) > .circuit-notes {
+    :global(.region-detail) > .circuit-notes {
       margin-inline: calc(-1 * var(--panel-inset));
     }
     .landmarks-heading {
@@ -275,7 +267,6 @@
 
     .note {
       margin-inline: var(--panel-inset);
-      padding-block: var(--space-1);
       border-bottom: 1px solid var(--border-subtle);
     }
     /* The notes are a ruled index, as the region's sections: the first opens on a rule, clear of the sequence. */
@@ -292,6 +283,8 @@
     }
     .note :global(details > summary) {
       min-height: var(--row-height);
+      padding-block: var(--space-2);
+      font-weight: 500;
     }
     .body > :global(* + *) {
       margin-top: var(--space-2);
@@ -365,6 +358,7 @@
       }
       .note :global(details > summary) {
         min-height: 44px;
+        padding-block: var(--space-3);
       }
     }
   }

@@ -14,6 +14,7 @@ import {
   paintAtlas,
   type NeuropsychDomains,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
+import type { ClinicalCatalog } from '../../lib/core/clinical/catalog.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import { stageMessage } from '../../lib/core/panels/clinical.ts';
 import type { Excursions } from '../../lib/controller/excursion.svelte.ts';
@@ -44,8 +45,9 @@ export interface FunctionExplorerDeps {
   domains: NeuropsychDomains;
   anatomy: Pick<ReturnType<typeof createCatalog>, 'get'>;
   functionalRegions: FunctionalRegions | null;
-  /** X2's entry point, which opens a deficit under its own runner. */
-  openDeficit: (id: string) => unknown;
+  clinical: Pick<ClinicalCatalog, 'forDeficit'>;
+  /** The Deficits tab's entry point, which opens a finding under its own runner. */
+  openFinding: (deficit: string, finding: string) => unknown;
   /** The atlas the cortex is drawn on now. */
   atlas: () => string;
   /** What shows where the paint leaves an area (paint.ts `keyGround`). */
@@ -214,6 +216,7 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
     },
     anatomy: deps.anatomy,
     functionalRegions: deps.functionalRegions,
+    clinical: deps.clinical,
     deficitsMatching: excursions.deficitsMatching,
     get beneath() {
       return excursions.beneath;
@@ -223,7 +226,7 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
     setQuery: (query: string) => session.setFunctionQuery(query),
     /** A search carried to the Deficits tab. */
     searchDeficits: (query: string) => excursions.searchIn('deficits', query),
-    openDeficit: deps.openDeficit,
+    openFinding: deps.openFinding,
 
     /** Enters or leaves compare mode; leaving forgets the picks. */
     toggleComparing() {

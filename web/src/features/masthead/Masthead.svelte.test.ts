@@ -321,13 +321,13 @@ describe('Masthead', () => {
     expect(document.querySelector('.settings-menu')!.hasAttribute('data-instant')).toBe(true);
   });
 
-  test('three radio groups, each one Tab stop on its checked radio, with lang on English and Français', async () => {
+  test('two radio groups, each one Tab stop on its checked radio, with lang on English and Français', async () => {
     await render(Fixture);
     await open();
-    for (const group of ['Language', 'Theme', 'Single-key shortcuts']) {
+    for (const group of ['Language', 'Theme']) {
       await expect.element(page.getByRole('radiogroup', { name: group })).toBeVisible();
     }
-    expect(checkedNames()).toEqual(['English', 'System', 'On']);
+    expect(checkedNames()).toEqual(['English', 'System']);
     expect(el(radio('English')).getAttribute('lang')).toBe('en');
     expect(el(radio('Français')).getAttribute('lang')).toBe('fr');
     expect(el(radio('English')).tabIndex).toBe(0);
@@ -336,17 +336,17 @@ describe('Masthead', () => {
     expect(el(radio('English')).textContent!.trim().toLowerCase()).toBe('en');
   });
 
-  test('Tab order inside the panel: language, theme, single keys, How to use Planum, Keyboard shortcuts', async () => {
+  test('Tab order inside the panel: language, theme, How to use Planum, Keyboard shortcuts', async () => {
     await render(Fixture);
     el(more()).focus();
     await userEvent.keyboard('{Enter}');
     const order: string[] = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 4; i++) {
       await userEvent.keyboard('{Tab}');
       order.push(nameOf(document.activeElement!));
     }
-    expect(order.slice(0, 4)).toEqual(['English', 'System', 'On', 'How to use Planum']);
-    expect(order[4]).toMatch(/^Keyboard shortcuts/);
+    expect(order.slice(0, 3)).toEqual(['English', 'System', 'How to use Planum']);
+    expect(order[3]).toMatch(/^Keyboard shortcuts/);
   });
 
   test('arrows move and select and wrap; a keyboard choice keeps the panel open', async () => {
@@ -395,10 +395,6 @@ describe('Masthead', () => {
     el(radio('System')).focus();
     await userEvent.keyboard('{ArrowRight}{ArrowRight}');
     expect(announced()).toBe('Theme: Grey');
-    el(radio('On')).focus();
-    await userEvent.keyboard('{ArrowRight}');
-    expect(announced()).toBe('Single-key shortcuts: Off');
-    expect(document.documentElement.dataset.singleKeys).toBe('off');
     el(radio('English')).focus();
     await userEvent.keyboard('{ArrowRight}');
     expect(announced()).toBe('Langue : Français');
@@ -406,7 +402,6 @@ describe('Masthead', () => {
     // The panel's own text follows.
     await expect.element(page.getByRole('radiogroup', { name: 'Langue' })).toBeVisible();
     await expect.element(radio('Sombre')).toBeVisible();
-    await expect.element(radio('Non')).toBeVisible();
   });
 
   test('the System note is a permanent description and the tooltip text', async () => {
@@ -590,7 +585,7 @@ describe('Masthead', () => {
     await page.viewport(390, 844);
     await render(Fixture, { ready: false });
     await open();
-    (page.getByRole('link', { name: 'Contact' }).element() as HTMLElement).focus();
+    el(button('Copy link to this view')).focus();
     await page.viewport(1280, 800);
     const shortcuts = page.getByRole('button', { name: /Keyboard shortcuts/ });
     await expect.poll(() => document.activeElement).toBe(shortcuts.element());
@@ -671,12 +666,12 @@ describe('Masthead', () => {
       expect(items).toEqual([
         'Full screen',
         'Copy link to this view',
-        'Feedback',
-        'Contact',
-        'Provenance',
         'How to use Planum',
         'Keyboard shortcuts and gestures ?',
         'Methods (opens in a new tab)',
+        'Provenance',
+        'Feedback',
+        'Contact',
         'Source code on GitHub (opens in a new tab)',
         'Start over',
       ]);

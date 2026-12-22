@@ -4,9 +4,8 @@ import { readRepoYaml } from '../../../../test/repo.ts';
 import type { ClinicalData } from '../clinical/types.ts';
 import { TRANSLATIONS } from '../i18n/index.ts';
 import {
-  deficitNames,
+  deficitsByStudies,
   deficitsForRegion,
-  groupedDeficitsForRegion,
   overlappingEvidence,
   publishedCorrections,
   relatedRegionVisible,
@@ -181,48 +180,42 @@ const GROUPED = [
   { group: { id: 'memory' }, deficits: [{ id: 'amnesia' }] },
   { group: { id: 'language' }, deficits: [{ id: 'agraphia' }, { id: 'aphasia' }] },
   { group: { id: 'motor' }, deficits: [{ id: 'apraxia' }, { id: 'paresis' }] },
-  { group: { id: 'social' }, deficits: [{ id: 'apathy' }] },
-].map(({ group, deficits }) => ({
-  group,
-  deficits: deficits.map(({ id }) => ({ id, name: { en: id, fr: `${id}-fr` } })),
-}));
-const onGyrus = ['apathy', 'paresis', 'apraxia', 'aphasia', 'agraphia'];
-const grouping = {
-  involved: (id: string) => [id],
-  deps: {
-    clinical: {
-      forRegion: (id: string) => (id === 'gyrus' ? onGyrus : []).map((deficit) => ({ deficit })),
-      grouped: () => GROUPED,
+];
+const supporting = (...references: string[]) =>
+  references.map((reference) => ({ reference, role: 'supporting' }));
+const FINDINGS: Record<string, { deficit: string; evidence: object[] }[]> = {
+  gyrus: [
+    { deficit: 'paresis', evidence: supporting('a', 'b') },
+    // A second finding on the same region: one of its studies is counted already.
+    { deficit: 'paresis', evidence: supporting('b', 'c') },
+    { deficit: 'apraxia', evidence: supporting('d') },
+    // More studies in all than apraxia, as many that support it.
+    {
+      deficit: 'aphasia',
+      evidence: [...supporting('e'), { reference: 'f', role: 'qualifying' }],
     },
+  ],
+  // Anatomy the gyrus shares.
+  part: [{ deficit: 'agraphia', evidence: supporting('g', 'h') }],
+};
+const linked = {
+  involved: (id: string) => (id === 'gyrus' ? ['gyrus', 'part'] : [id]),
+  deps: {
+    clinical: { forRegion: (id: string) => FINDINGS[id] ?? [], grouped: () => GROUPED },
   },
-} as unknown as Parameters<typeof groupedDeficitsForRegion>[0];
+} as unknown as Parameters<typeof deficitsByStudies>[0];
 
-test('a region’s deficits come under the tab’s groups, in its order, without the groups it has none of', () => {
+test('a region’s deficits run by their supporting studies there, each study once, then in the tab’s order', () => {
   assert.deepEqual(
-    groupedDeficitsForRegion(grouping, 'gyrus', 'en').map(({ group, deficits }) => [
-      group.id,
-      deficits.map(({ id }) => id),
-    ]),
+    deficitsByStudies(linked, 'gyrus', 'en').map(({ deficit, studies }) => [deficit.id, studies]),
     [
-      ['language', ['agraphia', 'aphasia']],
-      ['motor', ['apraxia', 'paresis']],
-      ['social', ['apathy']],
+      ['paresis', 3],
+      ['agraphia', 2],
+      ['aphasia', 1],
+      ['apraxia', 1],
     ],
   );
-  assert.deepEqual(groupedDeficitsForRegion(grouping, 'sulcus', 'en'), []);
-});
-
-test('the names lead with one deficit from each of the first two groups, and give every deficit once', () => {
-  const groups = groupedDeficitsForRegion(grouping, 'gyrus', 'fr');
-  assert.deepEqual(deficitNames(groups, 'fr'), [
-    'agraphia-fr',
-    'apraxia-fr',
-    'aphasia-fr',
-    'paresis-fr',
-    'apathy-fr',
-  ]);
-  assert.deepEqual(deficitNames(groups.slice(0, 1), 'en'), ['agraphia', 'aphasia']);
-  assert.deepEqual(deficitNames([], 'en'), []);
+  assert.deepEqual(deficitsByStudies(linked, 'sulcus', 'en'), []);
 });
 
 test('an area’s overlaps name the regions that carry deficits, each with its count, and none that carries none', () => {
@@ -234,11 +227,11 @@ test('an area’s overlaps name the regions that carry deficits, each with its c
       ],
     },
   } as const;
-  assert.deepEqual(overlappingEvidence(grouping, overlaps, 'area'), [
-    { region: 'gyrus', share: 0.6, deficits: 5 },
+  assert.deepEqual(overlappingEvidence(linked, overlaps, 'area'), [
+    { region: 'gyrus', share: 0.6, deficits: 4 },
   ]);
-  assert.deepEqual(overlappingEvidence(grouping, overlaps, 'elsewhere'), []);
-  assert.deepEqual(overlappingEvidence(grouping, null, 'area'), []);
+  assert.deepEqual(overlappingEvidence(linked, overlaps, 'elsewhere'), []);
+  assert.deepEqual(overlappingEvidence(linked, null, 'area'), []);
 });
 
 test('neuropsychology is omitted when the region has no associations', () => {

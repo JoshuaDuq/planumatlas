@@ -9,7 +9,7 @@ const same = (a: unknown, b: unknown) =>
     : a === b;
 
 /**
- * What the view derives from the catalog (app.js:1620-1623): its language, groups and count, and the
+ * What the view derives from the catalog (app.js:1620-1623): its language and groups, and the
  * settings and search the stage's lobe key and the list's system picker and searches read.
  */
 export function createCatalogStore(catalog: ReturnType<typeof createCatalog>, view: ViewStore) {
@@ -36,11 +36,6 @@ export function createCatalogStore(catalog: ReturnType<typeof createCatalog>, vi
       ? groups
       : catalog.groups({ ...shown, internalSystem: null, lang }),
   );
-  // In an object, so the count's version moves with each walk: a derived run again to an equal
-  // value keeps its version, older than the settings', and Svelte runs it at every later change of
-  // the view. A setting that leaves the count as it was, as a surface colour does, would
-  // otherwise bring the walk back with every camera preset.
-  const counted = $derived({ visible: catalog.visibleCount(shown) });
   return {
     get lang() {
       return lang;
@@ -55,9 +50,6 @@ export function createCatalogStore(catalog: ReturnType<typeof createCatalog>, vi
     /** The groups with no system chosen. */
     get everySystem() {
       return everySystem;
-    },
-    get visibleCount() {
-      return counted.visible;
     },
     /** A region's label in the view's language, read reactively. */
     label: (id: string) => catalog.label(id, view.current),

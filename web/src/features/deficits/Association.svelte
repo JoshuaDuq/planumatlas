@@ -1,9 +1,8 @@
 <!--
-  One association (clinical.js:128-190): its title and the colour its regions take on the brain, its
-  mapped regions always in reach, and its evidence behind a disclosure (APG Disclosure on the native
-  <details>). `sideOnRow` is false when the profile states the one side all its associations share.
-  The summary reads "Evidence" and, to a screen reader, which association (deviation
-  x2-evidence-summary-name), so the page does not list the same name once per association.
+  One finding: one ruled row that names it, where it is and what it rests on, beside the colour its
+  regions take on the brain. Opening it shows it alone on the brain (ProfileBody) and gives its
+  regions as links, then its evidence (APG Disclosure on the native <details>).
+  `sideOnRow` is false when the profile states the one side all its findings share.
 -->
 <script lang="ts">
   import type { createCatalog } from '../../lib/core/catalog/catalog.ts';
@@ -14,6 +13,7 @@
   import { sideStated } from '../../lib/core/panels/clinical.ts';
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import Swatch from '../../lib/ui/Swatch.svelte';
+  import { evidenceBasis } from './evidence-basis.ts';
   import FindingEvidence from './FindingEvidence.svelte';
 
   let {
@@ -23,10 +23,8 @@
     sideOnRow,
     open = $bindable(false),
     opening,
-    pressed,
     clinical,
     anatomy,
-    onselect,
     onregion,
   }: {
     association: ClinicalAssociation;
@@ -36,16 +34,13 @@
     open?: boolean;
     /** A deficit is opening: region buttons stay focusable, say they are unavailable and do nothing. */
     opening: boolean;
-    pressed: boolean;
     clinical: ClinicalCatalog;
     anatomy: Pick<ReturnType<typeof createCatalog>, 'get'>;
-    onselect?: () => void;
     onregion: (id: string, trigger: HTMLButtonElement) => void;
   } = $props();
 
-  const uid = $props.id();
   const text = $derived(t(lang, 'clinical'));
-  const sides = $derived(t(lang, 'sides').capitalized);
+  const sides = $derived(t(lang, 'sides'));
   const entries = $derived.by(() => {
     // The catalog rebuilds its labels when the language changes, so entries read earlier are stale.
     void lang;
@@ -61,66 +56,69 @@
       entries.map(({ entry }) => entry.region.hemisphere),
     ),
   );
+  /** Each region once. A bilateral finding gives the side of a region it maps on one side only. */
+  const places = $derived.by(() => {
+    const names = new Map<string, string[]>();
+    for (const { entry } of entries) {
+      const { name } = entry.label;
+      names.set(name, [...(names.get(name) ?? []), sides.glyphs[entry.region.hemisphere]]);
+    }
+    return [...names]
+      .map(([name, on]) =>
+        association.laterality === 'bilateral' && on.length === 1 ? `${name} (${on[0]})` : name,
+      )
+      .join(', ');
+  });
 </script>
 
-{#snippet titleContent()}
-  <!-- The colour this finding's regions take on the brain, as the stage key shows it. -->
-  <span class="mark"><Swatch colour={networkCss(color)} /></span>
-  <span class="name">{association.title[lang]}</span>
-  <!-- A finding button's name includes its visible side. The description supplies the full side. -->
-  {#if sideOnRow}
-    <span class="side" aria-hidden={onselect ? undefined : true}>
-      {text.lateralityShort[association.laterality]}
-    </span>
-  {/if}
-  {#if !sideOnRow || !onselect}
-    <span class="visually-hidden">{` · ${text.laterality[association.laterality]}`}</span>
-  {/if}
-{/snippet}
-
 <article class="association" data-association={association.id}>
-  <h4 class="title">
-    {#if onselect}
-      <button
-        type="button"
-        class="title-content finding-pick"
-        aria-describedby={sideOnRow ? `${uid}-side` : undefined}
-        aria-pressed={pressed}
-        aria-disabled={opening || undefined}
-        onclick={() => !opening && onselect()}
-      >
-        {@render titleContent()}
-      </button>
-      {#if sideOnRow}
-        <span id="{uid}-side" hidden>{text.laterality[association.laterality]}</span>
+  <details bind:open>
+    <!-- Opened by its state, so the finding open before it closes in the same frame. -->
+    <summary
+      onclick={(event) => {
+        event.preventDefault();
+        open = !open;
+      }}
+    >
+      <span class="mark" class:unmapped={!entries.length}>
+        <Swatch colour={networkCss(color)} />
+      </span>
+      <h4>{association.title[lang]}</h4>
+      <!-- Once open, the regions follow as links; the finding's side stays. -->
+      {#if !open || sideOnRow}
+        <span class="line" data-places>
+          <span class="visually-hidden">, </span>
+          {[
+            sideOnRow && text.lateralityShort[association.laterality],
+            !open && (places || text.mappingEmpty),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
       {/if}
-    {:else}
-      <span class="title-content">{@render titleContent()}</span>
-    {/if}
-  </h4>
-
-  <div class="regions">
-    {#each entries as { id, entry } (id)}
-      {@const full = `${entry.label.name} · ${sides[entry.region.hemisphere]}`}
-      <button
-        type="button"
-        class="region"
-        data-clinical-region={id}
-        aria-label="{text.openRegion}: {full}"
-        aria-disabled={opening ? 'true' : undefined}
-        onclick={(event) => onregion(id, event.currentTarget)}
-      >
-        {stated ? entry.label.name : full}
-      </button>
-    {/each}
-    {#if !association.mappings.length}<p class="note">{text.mappingEmpty}</p>{/if}
-  </div>
-
-  <details class="evidence" bind:open>
-    <summary>
-      {text.findings}<span class="visually-hidden">{`, ${association.title[lang]}`}</span>
+      <span class="line" data-basis>
+        <span class="visually-hidden">, </span>
+        {evidenceBasis(association, clinical.reference, lang)}
+      </span>
     </summary>
     <div class="body">
+      <div class="regions">
+        {#each entries as { id, entry } (id)}
+          {@const full = `${entry.label.name} · ${sides.capitalized[entry.region.hemisphere]}`}
+          <button
+            type="button"
+            class="region"
+            data-clinical-region={id}
+            aria-label="{text.openRegion}: {full}"
+            aria-disabled={opening ? 'true' : undefined}
+            onclick={(event) => onregion(id, event.currentTarget)}
+          >
+            {stated ? entry.label.name : full}
+          </button>
+        {:else}
+          <p class="note">{text.mappingEmpty}</p>
+        {/each}
+      </div>
       <FindingEvidence {association} {clinical} {lang} />
     </div>
   </details>
@@ -129,83 +127,87 @@
 <style>
   @layer features {
     .association {
-      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--border-subtle);
     }
-    .association + :global(.association),
-    :global(.findings-heading) + .association {
-      border-top: 1px solid var(--border-subtle);
-    }
-    p {
-      margin: 0;
-    }
-    .title {
-      margin: 0;
-      font-size: var(--text-ui);
-      font-weight: 600;
-      line-height: var(--lh-ui);
-      text-wrap: pretty;
-    }
-    .title-content {
-      display: flex;
-      align-items: baseline;
-      gap: var(--space-2);
-    }
-    .finding-pick {
-      min-height: var(--control-height);
-      padding: var(--space-1) var(--space-2);
-      margin-inline: calc(-1 * var(--space-2));
-      width: calc(100% + 2 * var(--space-2));
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-control);
-      background: none;
-      color: inherit;
-      font: inherit;
-      text-align: start;
+    summary {
+      display: grid;
+      grid-template-columns: 12px minmax(0, 1fr) 12px;
+      align-items: center;
+      column-gap: var(--space-2);
+      padding-block: var(--space-2);
+      list-style: none;
       cursor: pointer;
     }
-    .finding-pick[aria-pressed='true'] {
-      border-color: var(--accent);
-      background: var(--accent-wash);
-      color: var(--accent);
+    summary::-webkit-details-marker {
+      display: none;
     }
-    .finding-pick[aria-disabled='true'] {
-      cursor: default;
+    /* The one chevron, at the row's end as on a region's sections: down closed, up open. */
+    summary::after {
+      content: '';
+      grid-area: 1 / 3 / span 3;
+      width: 6px;
+      height: 6px;
+      margin: 0 3px;
+      color: var(--text-tertiary);
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: rotate(var(--chevron-turn, 90deg)) translateX(-1.6px) rotate(-45deg);
+      transition: transform var(--ui-transition) var(--ease-ui);
+    }
+    details[open] > summary {
+      --chevron-turn: -90deg;
+    }
+    summary:focus-visible {
+      outline-offset: -2px;
     }
     .mark {
-      flex: none;
-      align-self: flex-start;
+      grid-area: 1 / 1;
+      align-self: start;
       margin: calc((var(--lh-ui) - 10px) / 2) 1px 0;
     }
     .mark :global(.network-swatch) {
       margin-top: 0;
     }
-    .name {
-      flex: 1;
-      min-width: 0;
+    /* No region takes this colour: hatched, as in the stage key. */
+    .unmapped :global(.network-swatch) {
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent 0 2px,
+        color-mix(in srgb, var(--text-secondary) 60%, transparent) 2px 3px
+      );
+      box-shadow: inset 0 0 0 1px var(--text-secondary);
+    }
+    h4 {
+      margin: 0;
+      font-size: var(--text-ui);
+      font-weight: 500;
+      line-height: var(--lh-ui);
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+    .line {
+      grid-column: 2;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
       overflow-wrap: anywhere;
     }
-    .side {
-      flex: none;
+    .line[data-basis] {
       color: var(--text-tertiary);
-      font-size: var(--text-caption);
-      font-weight: 400;
-      line-height: var(--lh-caption);
     }
-    .regions,
     .body {
-      padding-left: calc(var(--indent) - var(--panel-inset));
+      padding: 0 0 var(--space-4) calc(var(--indent) - var(--panel-inset));
     }
     .regions {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      margin-top: var(--space-1);
+      flex-wrap: wrap;
+      column-gap: var(--space-4);
     }
     .region {
       max-width: 100%;
       height: auto;
-      min-height: var(--row-height);
-      padding: var(--space-1) 0;
+      min-height: 24px;
+      padding: 0;
       border: 0;
       border-radius: 0;
       background: none;
@@ -224,82 +226,33 @@
     .region:focus-visible {
       outline-offset: 0;
     }
-    .regions > .note {
-      padding: var(--space-1) 0;
-    }
     .note {
+      margin: 0;
       color: var(--text-secondary);
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
     }
-    summary {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      min-height: 32px;
-      list-style: none;
-      cursor: pointer;
-      font-size: var(--text-ui);
-      font-weight: 400;
-      line-height: var(--lh-ui);
-      color: var(--text-secondary);
-    }
-    summary::-webkit-details-marker {
-      display: none;
-    }
-    /* The one chevron, as U4's Disclosure draws it. */
-    summary::before {
-      content: '';
-      flex: none;
-      width: 6px;
-      height: 6px;
-      margin: 0 3px;
-      color: var(--text-tertiary);
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      transform: rotate(var(--chevron-turn, 0deg)) translateX(-1.6px) rotate(-45deg);
-      transition: transform var(--ui-transition) var(--ease-ui);
-    }
-    details[open] > summary {
-      --chevron-turn: 90deg;
-    }
-    summary:focus-visible {
-      outline-offset: -2px;
-    }
-    .body {
-      padding-bottom: var(--space-2);
-    }
     @media (hover: hover) and (pointer: fine) {
-      .finding-pick:hover:not([aria-disabled='true'], [aria-pressed='true']) {
-        background: var(--surface-hover);
-      }
       .region:hover:not([aria-disabled='true']) {
         color: var(--accent-hover);
         text-decoration: underline;
         text-underline-offset: 3px;
       }
-      summary:hover {
+      summary:hover h4 {
         color: var(--accent);
       }
     }
     /* WCAG 2.5.8: touch gets 44px targets. */
     @media (pointer: coarse) {
-      .region,
-      summary {
+      .region {
         min-height: 44px;
       }
     }
   }
   @layer a11y {
     @media (prefers-reduced-motion: reduce) {
-      summary::before {
+      summary::after {
         transition: none;
-      }
-    }
-    @media (forced-colors: active) {
-      .finding-pick[aria-pressed='true'] {
-        outline: 1px solid Highlight;
-        outline-offset: -1px;
       }
     }
   }

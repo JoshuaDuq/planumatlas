@@ -1,6 +1,6 @@
 export const en = {
   browser: 'Find regions by territory',
-  heading: 'Typical arterial supply',
+  heading: 'Arterial territory',
   basis: {
     vertices:
       'Share of this region’s vertices in each territory, sampled halfway between the pial and white matter surfaces.',
@@ -20,7 +20,7 @@ export const en = {
 
 export const fr: typeof en = {
   browser: 'Régions par territoire',
-  heading: 'Vascularisation artérielle typique',
+  heading: 'Territoire artériel',
   basis: {
     vertices:
       'Part des sommets de cette région dans chaque territoire, mesurée à mi-distance entre la surface piale et celle de la substance blanche.',

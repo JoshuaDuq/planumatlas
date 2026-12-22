@@ -4,7 +4,9 @@
   Under Subject, the reader opens the dialog that takes their own scan, segmented in this browser;
   while it is the subject, an atlas the test scans failed says so, and so does a registration past
   their checks or a cortex meshed from the labels.
-  Each atlas but the shown one has a second toggle in its row that draws its borders over the shown one.
+  Under Atlas, one field draws another atlas's borders over the shown one.
+  Each choice says what it is in the same line before and after it is chosen, and what is said of the
+  chosen colour stands under the list, so no row moves under the pointer.
   A chunk of its own (BUILD-15): the data bar fetches it when the reader first points at, focuses or
   opens the summary. The bar holds what is chosen; this draws it and says what each option is.
 -->
@@ -20,7 +22,7 @@
   import { defaultDetailOf } from '../../lib/core/catalog/visibility.ts';
   import type { PaletteSources } from '../../lib/core/panels/palettes.ts';
   import type { ModelPort } from '../../lib/core/state/ports.ts';
-  import { atlasSwitchLabel, t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import * as scanWords from '../../lib/core/i18n/areas/scan.ts';
   import { DEFAULTS } from '../../lib/core/state/url-state.ts';
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
@@ -42,6 +44,7 @@
   } from '../../lib/types/index.ts';
   import type { PublishedAnatomy } from '../../lib/core/assets/published-anatomy.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
+  import Select from '../../lib/ui/Select.svelte';
   import { roving } from '../../lib/ui/Toolbar.svelte';
   import type { SubjectScan } from './data-lists.svelte.ts';
 
@@ -50,9 +53,9 @@
   interface Choice {
     value: string;
     name: string;
-    /** What else choosing it changes, or how far the chosen one has loaded. */
+    /** At the end of its name's line: how far the chosen one has loaded, or the tab that set it. */
     aside: string | null;
-    /** What it is: the chosen one's note, another's few words, or nothing. */
+    /** Under its name: what it is, or what else choosing it changes. */
     note: string | null;
     /** A colouring's own colours, drawn beside its name. */
     palette?: readonly Rgb[] | null;
@@ -60,8 +63,6 @@
     isDefault?: boolean;
     /** How fine a detail level's segmentation is, beside its name. */
     precision?: string;
-    /** An atlas whose borders can be drawn over the shown one: whether they are. */
-    borders?: boolean;
   }
 
   interface ChoiceGroup {
@@ -152,52 +153,25 @@
 
   const copy = $derived(t(lang, 'header'));
   const display = $derived(t(lang, 'display'));
-  // Notes: what the chosen option is, printed under its name; the other atlases and levels say it in a few words.
-  const atlasNote = (id: string) =>
-    (copy.notes as Record<string, string | undefined>)[id] ??
-    (t(lang, 'atlases') as Record<string, string | undefined>)[id] ??
-    '';
   const scanCopy = $derived(lang === 'fr' ? scanWords.fr : scanWords.en);
   const hasScan = $derived(anatomies.some(({ id }) => id === SCAN_ANATOMY));
-  const atlasLine = $derived(
-    borrowed
-      ? copy.borrowedNote[borrowed.by](
-          atlasSwitchLabel(shown.atlas, lang),
-          atlasSwitchLabel(borrowed.own, lang),
-        )
-      : atlasNote(shown.atlas),
-  );
-  const notes = $derived({
-    subject:
-      anatomy.id === SCAN_ANATOMY
-        ? [
-            // Which file is open, then what becomes of it.
-            [scanFile, scan.keepsOpen ? scanCopy.keptNote : scanCopy.note]
-              .filter(Boolean)
-              .join(' · '),
-            ...(scanCortex && scanCortex !== 'fitted' ? [scanCopy.cortex[scanCortex]] : []),
-          ].join(' ')
-        : anatomy.individual === false
-          ? templateCopy(lang).subjectNote
-          : typeof anatomy.individual === 'boolean'
-            ? t(lang, 'footer').kind(anatomy.individual)
-            : '',
-    atlas: atlasLine,
-    colour:
-      (painted
-        ? (display.paintTitles as Record<string, string>)[painted]
-        : (display.surfaceColorTitles as Record<string, string | undefined>)[shown.colour]) ?? '',
-    detail: atlasNote(shown.detail),
-  });
   const brief = (id: string) => (copy.briefs as Record<string, string | undefined>)[id] ?? null;
-  const line = (field: 'subject' | Field, value: string, pressed: string, other: string | null) =>
-    value === pressed ? notes[field] || null : other;
+  const subjectNote = $derived(
+    [
+      // Which file is open, then what becomes of it.
+      [scanFile, scan.keepsOpen ? scanCopy.keptNote : scanCopy.note].filter(Boolean).join(' · '),
+      ...(scanCortex && scanCortex !== 'fitted' ? [scanCopy.cortex[scanCortex]] : []),
+    ].join(' '),
+  );
+  const colourNote = $derived(
+    (painted
+      ? (display.paintTitles as Record<string, string>)[painted]
+      : (display.surfaceColorTitles as Record<string, string | undefined>)[shown.colour]) ?? '',
+  );
 
-  // The pressed option says how far it has loaded, or the tab that set an atlas; every other
-  // option says what else choosing it would change.
-  const aside = (field: Field, value: string, other: string | null) =>
+  const aside = (field: Field, value: string) =>
     value !== shown[field]
-      ? other
+      ? null
       : held[field]
         ? loadingText(lang, progress)
         : field === 'atlas' && borrowed
@@ -208,12 +182,16 @@
     atlases.map((id) => ({
       value: id,
       name: atlasSwitchLabel(id, lang),
-      aside: aside('atlas', id, atlasAside(lang, id, required(shown.colour, id))),
-      note: line('atlas', id, shown.atlas, brief(id)),
+      aside: aside('atlas', id),
+      note:
+        borrowed && id === shown.atlas
+          ? copy.borrowedNote[borrowed.by](atlasSwitchLabel(borrowed.own, lang))
+          : (atlasAside(lang, id, required(shown.colour, id)) ?? brief(id)),
       isDefault: id === atlases[0],
-      ...(bordersOver.get(shown.atlas)?.has(id) && { borders: id === atlasBorders }),
     })),
   );
+  /** The atlases whose borders the shown one can draw. */
+  const borderAtlases = $derived(atlases.filter((id) => bordersOver.get(shown.atlas)?.has(id)));
   const colourOptions = $derived<ChoiceGroup[]>([
     ...(painted
       ? [
@@ -223,7 +201,7 @@
                 value: paintValue,
                 name: display.paints[painted as keyof typeof display.paints],
                 aside: null,
-                note: notes.colour || null,
+                note: null,
               },
             ],
           },
@@ -234,12 +212,10 @@
       options: modes.map((mode) => ({
         value: mode,
         name: display.surfaceColors[mode],
-        aside: aside(
-          'colour',
-          mode,
-          colourAside(lang, { atlas: shown.atlas, required: required(mode, shown.atlas) }),
-        ),
-        note: line('colour', mode, shown.colour, brief(mode)),
+        aside: aside('colour', mode),
+        note:
+          colourAside(lang, { atlas: shown.atlas, required: required(mode, shown.atlas) }) ??
+          brief(mode),
         palette: palette(mode),
         isDefault: mode === DEFAULTS.surfaceColor,
       })),
@@ -253,8 +229,8 @@
     detailLevels.map((id) => ({
       value: id,
       name: atlasSwitchLabel(id, lang),
-      aside: aside('detail', id, null),
-      note: line('detail', id, shown.detail, brief(id)),
+      aside: aside('detail', id),
+      note: brief(id),
       isDefault: id === defaultDetail,
       // Each level's precision is said against the other's, so only where both are listed.
       precision: comparesPrecision ? copy.precision[id] : undefined,
@@ -265,6 +241,8 @@
       (scan.lobulesRefused !== null ||
         (scan.state.status === 'working' && scan.state.lobules !== null)),
   );
+  const bordersId = `atlas-borders-${uid}`;
+  const colourNoteId = `colour-note-${uid}`;
   const scanNoteId = `scan-note-${uid}`;
   const scanStatusId = `scan-status-${uid}`;
   const scanKeepId = `scan-keep-${uid}`;
@@ -282,7 +260,14 @@
       value: entry.id,
       name: subjectName(entry, lang),
       aside: null,
-      note: line('subject', entry.id, anatomy.id, null),
+      note:
+        entry.id === SCAN_ANATOMY
+          ? entry.id === anatomy.id
+            ? subjectNote
+            : null
+          : entry.individual
+            ? t(lang, 'footer').kind(true)
+            : brief('template'),
     })),
   );
 </script>
@@ -405,26 +390,7 @@
             <h3 id={groupId} class="data-group-label">{group.label}</h3>
           {/if}
           {#each group.options as option (option.value)}
-            {#if name === 'atlas'}
-              <div class:data-option-row={option.borders !== undefined}>
-                {@render choice(name, option, pressed, onpress, unavailable)}
-                {#if option.borders !== undefined}
-                  <button
-                    type="button"
-                    class="data-option-borders"
-                    disabled={held.atlas}
-                    aria-pressed={option.borders}
-                    aria-label={copy.bordersOf(option.name)}
-                    data-tooltip={copy.bordersTip(option.name, atlasSwitchLabel(shown.atlas, lang))}
-                    onclick={() => onBorders(option.borders ? null : option.value)}
-                  >
-                    <span class="data-option-line" aria-hidden="true"></span>{copy.borders}
-                  </button>
-                {/if}
-              </div>
-            {:else}
-              {@render choice(name, option, pressed, onpress, unavailable)}
-            {/if}
+            {@render choice(name, option, pressed, onpress, unavailable)}
           {/each}
         </div>
       {/each}
@@ -447,6 +413,9 @@
     aria-labelledby={[`${id}-name`, option.aside && `${id}-aside`, option.note && `${id}-note`]
       .filter(Boolean)
       .join(' ')}
+    aria-describedby={name === 'colour' && option.value === pressed && colourNote
+      ? colourNoteId
+      : undefined}
     aria-pressed={option.value === pressed}
     aria-disabled={unavailable || undefined}
     onpointerenter={name === 'atlas' ? onAtlasIntent : undefined}
@@ -465,7 +434,7 @@
           {option.precision}
         </span>{/if}
     </span>
-    {#if option.palette}
+    {#if option.palette && !option.aside}
       <span class="data-option-palette" aria-hidden="true">
         {#each option.palette as [r, g, b], index (index)}
           <span style:background="rgb({r} {g} {b})"></span>
@@ -479,6 +448,29 @@
       <span class="data-option-note" id="{id}-note">{option.note}</span>
     {/if}
   </button>
+{/snippet}
+
+{#snippet atlasFoot()}
+  {#if borderAtlases.length}
+    <div class="data-borders">
+      <label for={bordersId}>{copy.borders}</label>
+      <Select
+        id={bordersId}
+        disabled={held.atlas}
+        value={atlasBorders ?? ''}
+        options={[
+          { value: '', label: copy.noBorders },
+          ...borderAtlases.map((id) => ({ value: id, label: atlasSwitchLabel(id, lang) })),
+        ]}
+        onchange={(id) => onBorders(id || null)}
+      />
+    </div>
+  {/if}
+  {@render scanAtlases()}
+{/snippet}
+
+{#snippet colourFoot()}
+  {#if colourNote}<p class="data-colour-note" id={colourNoteId}>{colourNote}</p>{/if}
 {/snippet}
 
 {#snippet scanLobules()}
@@ -516,10 +508,16 @@
   shown.atlas,
   (value) => onChoose('atlas', value),
   false,
-  scanAtlases,
+  atlasFoot,
 )}
-{@render list('colour', copy.colour, colourOptions, shown.colour, (value) =>
-  onChoose('colour', value),
+{@render list(
+  'colour',
+  copy.colour,
+  colourOptions,
+  shown.colour,
+  (value) => onChoose('colour', value),
+  false,
+  colourFoot,
 )}
 <!-- Another subject reloads the page, so it waits for a download to land, a scan to finish and the tour to end. -->
 {#if anatomies.length > 1}
@@ -642,74 +640,6 @@
         background: var(--surface-hover);
       }
     }
-    /*
-     * An atlas's row with its borders toggle at the end of its name's line. The choice shares the row's
-     * columns, so its note runs on under the toggle at the full width of the other options.
-     */
-    .data-option-row {
-      display: grid;
-      grid-template-columns: 16px minmax(0, 1fr) auto;
-      align-items: start;
-      column-gap: var(--space-2);
-      padding-inline: var(--space-2);
-    }
-    .data-option-row > .data-option {
-      grid-column: 1 / -1;
-      grid-row: 1;
-      grid-template-columns: subgrid;
-      width: auto;
-      margin-inline: calc(-1 * var(--space-2));
-    }
-    /* A 24px target centred on the name's line, clear of the note under it. */
-    .data-option-row > .data-option-borders {
-      grid-column: 3;
-      grid-row: 1;
-      min-height: 24px;
-      margin-block-start: calc(var(--space-1) + (var(--lh-ui) - 24px) / 2);
-      margin-inline-end: calc(-1 * var(--space-2));
-    }
-    .data-option-borders {
-      display: inline-flex;
-      flex: none;
-      align-items: center;
-      gap: var(--space-1);
-      min-height: 30px;
-      padding: 0 var(--space-2);
-      border: 0;
-      border-radius: var(--radius-small);
-      background: none;
-      color: var(--text-secondary);
-      font: inherit;
-      font-size: var(--text-caption);
-      line-height: var(--lh-caption);
-      cursor: pointer;
-    }
-    .data-option-borders[aria-pressed='true'] {
-      background: var(--surface-pressed);
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-    .data-option-borders:focus-visible {
-      outline-offset: -2px;
-    }
-    .data-option-borders:disabled {
-      background: var(--surface-sunken);
-      color: var(--text-tertiary);
-      cursor: default;
-    }
-    /* The line the borders are drawn with on the stage (BORDER_INK). */
-    .data-option-line {
-      width: 12px;
-      height: 3px;
-      background: #f2f2f2;
-      box-shadow: 0 0 0 1px #1b1b1b;
-      forced-color-adjust: none;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .data-option-borders:hover:not(:disabled, [aria-pressed='true']) {
-        background: var(--surface-hover);
-      }
-    }
     .data-option-check {
       display: flex;
       grid-row: 1;
@@ -737,7 +667,8 @@
       flex: 1;
     }
     .data-option-aside {
-      grid-column: 2 / -1;
+      grid-column: 3;
+      grid-row: 1;
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-tertiary);
@@ -751,12 +682,39 @@
       text-wrap: pretty;
     }
 
+    /* Under the lists, in line with the options' names. */
+    .data-borders {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--space-2) * 2 + 16px);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
+    /* The masthead control's own quiet ground: the lists hold no other box. */
+    .data-borders :global(select) {
+      height: 28px;
+      padding-inline: var(--space-2);
+      border-color: transparent;
+      background-color: var(--surface-tonal);
+    }
+    .data-colour-note {
+      margin: var(--space-2) 0 0;
+      padding: var(--space-2) var(--space-2) 0;
+      border-top: 1px solid var(--border-subtle);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+      text-wrap: pretty;
+    }
+
     /* The scan's opener under the subjects, its text in line with their names. */
     .data-scan-open {
       display: block;
       width: 100%;
       min-height: 30px;
-      margin-top: var(--space-1);
       padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--space-2) * 2 + 16px);
       border: 0;
       border-radius: var(--radius-small);
@@ -798,37 +756,19 @@
       color: var(--text-primary);
     }
     .data-scan-note {
-      margin-top: var(--space-1);
       color: var(--text-tertiary);
+    }
+    /* As near its name as an option's note is. */
+    .data-scan-open ~ .data-scan-note {
+      margin-top: calc(-1 * var(--space-1));
     }
 
     /* Touch targets: 44px options, whatever --control-height is. */
     @media (pointer: coarse), (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .data-option,
-      .data-option-borders {
+      .data-scan-open,
+      .data-borders :global(select) {
         min-height: 44px;
-      }
-      /* A 44px toggle reaches past the name's line, so the note keeps clear of it. */
-      .data-option-row > .data-option-borders {
-        min-height: 44px;
-        margin-block-start: 0;
-      }
-      .data-option-row .data-option-aside,
-      .data-option-row .data-option-note {
-        grid-column: 2;
-      }
-      .data-field[data-field='atlas'] .data-options {
-        container: atlas-options / inline-size;
-      }
-      /* In a narrow column, start the description below the touch target and use its full line. */
-      @container atlas-options (max-width: 16rem) {
-        .data-option-row > .data-option {
-          grid-template-rows: minmax(calc(44px - var(--space-1)), auto);
-        }
-        .data-option-row .data-option-aside,
-        .data-option-row .data-option-note {
-          grid-column: 2 / -1;
-        }
       }
     }
   }

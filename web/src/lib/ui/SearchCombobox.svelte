@@ -36,11 +36,8 @@
     /** The field's text. */
     query: string;
     groups: SearchGroup[];
-    /** The field's visible label. */
+    /** The field's name, shown in it while it is empty. */
     label: string;
-    /** Visible count next to the label. The debounced status already announces it. */
-    resultCount?: string;
-    placeholder?: string;
     /** The listbox's accessible name. */
     listLabel: string;
     clearLabel: string;
@@ -62,8 +59,6 @@
     query = $bindable(),
     groups,
     label,
-    resultCount,
-    placeholder,
     listLabel,
     clearLabel,
     status,
@@ -166,12 +161,6 @@
   pointed at with `aria-activedescendant`. Escape is handled only in the field.
 -->
 <div class="search">
-  <label class="search-label" for="{uid}-field">
-    {label}
-    {#if resultCount}
-      <span class="search-count measure" aria-hidden="true">{resultCount}</span>
-    {/if}
-  </label>
   <div class="search-box">
     <svg
       class="search-affordance"
@@ -189,9 +178,9 @@
     </svg>
     <input
       bind:this={input}
-      id="{uid}-field"
       type="search"
-      {placeholder}
+      placeholder={label}
+      aria-label={label}
       role="combobox"
       aria-autocomplete="list"
       aria-expanded={expanded}
@@ -263,16 +252,6 @@
 
 <style>
   @layer components {
-    .search-label {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      column-gap: var(--space-2);
-    }
-    .search-count {
-      margin-inline-start: auto;
-      font-weight: 400;
-    }
     .search-box {
       position: relative;
       display: flex;
@@ -313,10 +292,13 @@
       margin: 0;
       padding: 0;
     }
-    /* The armed option takes the tree's keyboard ring (navigator.css:30). */
+    /* One ring: on the option Enter opens. The field keeps its teal edge and its caret. */
     .search-option[data-active='true'] {
       outline: 2px solid var(--accent);
       outline-offset: -2px;
+    }
+    input[type='search'][aria-activedescendant]:focus-visible {
+      outline: 0;
     }
     .search-option[aria-disabled='true'] {
       cursor: default;
@@ -366,7 +348,7 @@
   @layer a11y {
     @media (forced-colors: active) {
       input[type='search']:focus-visible {
-        outline-color: Highlight;
+        outline: 2px solid Highlight;
       }
     }
   }

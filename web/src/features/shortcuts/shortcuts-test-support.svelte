@@ -7,7 +7,7 @@
 
   let {
     lang,
-    singleKeys = true,
+    singleKeys = $bindable(true),
     withOpener = true,
   }: { lang: Language; singleKeys?: boolean; withOpener?: boolean } = $props();
 
@@ -38,4 +38,11 @@
   </button>
 {/if}
 <button type="button" bind:this={more}>More</button>
-<ShortcutsDialog bind:open bind:instant {lang} {singleKeys} fallbackFocus={() => more} />
+<ShortcutsDialog
+  bind:open
+  bind:instant
+  {lang}
+  {singleKeys}
+  onSingleKeys={(on) => (singleKeys = on)}
+  fallbackFocus={() => more}
+/>

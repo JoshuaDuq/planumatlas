@@ -1,7 +1,12 @@
 <!--
   A link in a profile or a region's detail (clinical.css:118-145): a primary-ink row on the text
-  column whose name underlines on hover, with an optional colour mark and a second line.
+  column whose name underlines on hover, with an optional colour mark and a second line. Figures
+  stand in columns at its end, under the heads `linkHeads` draws from the same labels.
 -->
+<script module lang="ts">
+  export { linkHeads };
+</script>
+
 <script lang="ts">
   import Swatch from './Swatch.svelte';
 
@@ -10,6 +15,7 @@
     nameLang,
     secondary,
     colour,
+    figures = [],
     onclick,
   }: {
     name: string;
@@ -17,16 +23,28 @@
     nameLang?: string;
     secondary?: string;
     colour?: string;
+    /** Each figure under its column's head, which holds the unit. */
+    figures?: { label: string; value: string }[];
     onclick: () => void;
   } = $props();
 </script>
 
-<button type="button" class="link-row" {onclick}>
+{#snippet linkHeads(labels: string[])}
+  <p class="heads" aria-hidden="true">
+    {#each labels as label (label)}<span class="figure">{label}</span>{/each}
+  </p>
+{/snippet}
+
+<button type="button" class="link-row" class:single={!secondary} {onclick}>
   {#if colour}<span class="mark"><Swatch {colour} /></span>{/if}
   <span class="text">
     <span class="name" lang={nameLang}>{name}</span>
     {#if secondary}<span class="secondary">{secondary}</span>{/if}
   </span>
+  {#each figures as { label, value } (label)}
+    <!-- The head's words, out of sight, name the figure. -->
+    <span class="figure"><span class="visually-hidden">{` ${label} `}</span>{value}</span>
+  {/each}
   <span class="chevron" aria-hidden="true"></span>
 </button>
 
@@ -38,7 +56,8 @@
       gap: var(--space-2);
       width: 100%;
       height: auto;
-      min-height: var(--row-height);
+      --link-row-height: var(--row-height);
+      min-height: var(--link-row-height);
       margin: 0;
       padding: var(--space-1) 0;
       border: 0;
@@ -48,6 +67,10 @@
       text-align: left;
       font-weight: 400;
       cursor: pointer;
+    }
+    /* Figures stand on the name's first line, so a row of one line is centred by its padding. */
+    .link-row.single {
+      padding-block: max(var(--space-1), (var(--link-row-height) - var(--lh-ui)) / 2);
     }
     .link-row:focus-visible {
       outline-offset: 0;
@@ -78,6 +101,28 @@
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
+    .heads {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      margin: 0;
+      /* The rows' chevron and its gap. */
+      padding: var(--space-1) calc(12px + var(--space-2)) var(--space-1) 0;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+    }
+    /* One width in the heads and the rows, so a column keeps its right edge; a longer head reaches left. */
+    .figure {
+      flex: none;
+      align-self: flex-start;
+      min-width: 2.5rem;
+      line-height: var(--lh-ui);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
     /* The chevron always shows, as on the circuit rows, so the row reads as a link. */
     @media (hover: hover) and (pointer: fine) {
       .link-row:hover .name {
@@ -88,7 +133,7 @@
     }
     @media (pointer: coarse) {
       .link-row {
-        min-height: 44px;
+        --link-row-height: 44px;
       }
     }
   }

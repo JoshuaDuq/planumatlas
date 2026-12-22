@@ -9,13 +9,14 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 ### Added
 
 - A region's sheet compares where it used to list. **Overlap with** another atlas has **Match whole
-  parcels**: the set of that atlas's parcels that best reproduces the region, by Dice. **Measurements
-  and source** has **Compare left and right**, with the selected pair first and the rest of the label
-  set under it; the MNI template shows the selected pair alone. **Receptor densities**, **Layers** and
-  **Donor tissue** each open two samples side by side, the donor sections at one scale.
-- **In disorders** has **Explore both hemispheres · all estimates**: every ENIGMA estimate for a region,
-  left and right on one axis, those that miss the 5% false-discovery threshold included. A study that
-  pooled the hemispheres shows one value.
+  parcels**: the set of that atlas's parcels that best reproduces the region, by Dice.
+  **Measurements** has **Compare left and right**, with the selected pair first and the rest of the label
+  set under it; the MNI template shows the selected pair alone. **Receptor densities**, **Cortical
+  layers (BigBrain)** and **Donor tissue** each open two samples side by side, the donor sections at one
+  scale.
+- **Case–control differences** has **Explore both hemispheres · all estimates**: every ENIGMA
+  estimate for a region, left and right on one axis, those that miss the 5% false-discovery
+  threshold included. A study that pooled the hemispheres shows one value.
 - Three colour keys on the stage lead to a table. **Arterial territories** finds the regions a
   territory supplies. **Cerebellar functions** lists each functional region by lobule. Yeo 7, Yeo 17
   and CAB-NP have **Compare network maps**, the shared pial area of two maps network by network.
@@ -185,8 +186,36 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A region's sheet says each thing once. The summary under the name is gone, and each closed section
   gives its own answer, such as the first functions and their count. Functions, linked deficits, the
   network and guided circuits come first, and the measurements and research data last.
-- **Linked MRI** opens with **Overlay** set to **3D view**, so the planes show the 3D cut faces' colours.
-  **Reset display** returns to it.
+- **Linked MRI** opens on the scan alone, with the selected region tinted and outlined; the 3D
+  view's colours stay one choice away under **Overlay**. The planes are cropped to the scan, so they
+  are drawn about 30% larger and every control fits on screen. The crosshair leaves a gap at its
+  centre, and the readout leads with the structure's name.
+- A deficit's findings are one row each, with the regions and the number of supporting studies.
+  Opening a row shows that finding alone on the brain. A region's linked deficits are ordered by
+  their number of supporting studies.
+- A function's profile names the lesion findings that overlap it and opens each one in **Deficits**.
+  The method, the sources and the secondary limits are under **About this data**. The slider is
+  named **Display threshold**, and z is given to two decimals.
+- A region's sheet sets its sections in two columns, and units stand in the column headings. An
+  HCP-MMP area is titled **Area 4**, with its named region beside it. **Cortical layers (BigBrain)**
+  is under **Research data**. A circuit's landmark shows its lesson before the region's data, and
+  the notes you open stay open at the next landmark.
+- The top bar's data list fits a laptop screen without scrolling and leaves the brain and the colour
+  key in view. Each option has one line of description. **Compare borders** replaces the **Borders**
+  toggle of each atlas.
+- In all five lists the search label is inside the field, and the counts and side keys share one
+  edge. A circuit shows its route when the route matches the search. **Simulate a lesion** and
+  **Find tracts by cortical region** are under the search field, and **Download table as CSV** is in
+  **About this data**.
+- Opening a search result focuses the region's title, and **Back** returns to that region's row.
+- The brain opens near its final size, on a stage that is black from the first frame. It is fitted
+  again when a phone is turned.
+- The orientation control shows its turn arrows on hover or keyboard focus. The stage no longer
+  counts the visible regions, and the **Display** menu is shorter.
+- The lesion report lists functions and deficits strongest first, with bars on a 0–100% scale. The
+  coordinate report's notes are shorter.
+- **Keyboard shortcuts** has two columns on a wide window and holds the switch for single-key
+  shortcuts.
 - The brain appears a few tenths of a second sooner on a first visit: its lighting is prepared while
   the cortex downloads. Turning the brain or pointing at it while a region is outlined, choosing a
   region, typing in a search field and switching tabs each do less work.
@@ -261,9 +290,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   the pair is complete, Tab skips the other rows. The arrow keys still reach them.
 - On a portrait phone, the search button and **/** raise the sheet to full height. The skip link lowers
   the sheet and focuses the brain.
-- **Keyboard shortcuts** sets each key beside its description when the dialog is wide enough, and
-  gesture names are bold. It opens at its first group.
-- A finding whose regions take no colour in the view shows a hatched swatch in the stage key.
+- A finding whose regions take no colour in the view shows a hatched swatch in the stage key and in its
+  profile.
 
 ### Removed
 
@@ -282,6 +310,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - On a landscape phone, **Linked MRI** shows the whole slice beside its slider, and the loading message
   stays clear of the sheet. **Linked MRI** opens on the plane the brain is cut along where one plane
   fits.
+- **Escape** in an open menu of choices closes that menu alone, not the panel around it.
 - An embedded view's section controls are legible on the dark stage, and its caption fits a narrow frame.
 - On a phone, a failed atlas download closes the top bar's lists, so its message and **Retry** show.
 - **Find tracts by cortical region** says when it is loading, and its action bar stays above the column

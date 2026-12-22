@@ -154,11 +154,12 @@ test('the caveat comes before any share, and each share is of the sphere, with t
     p.textContent!.startsWith('A template location registered onto this brain'),
   )!;
   const within = [...document.querySelectorAll('h3')].find(
-    (h) => h.textContent === 'Within 5\u202fmm',
+    (h) => h.textContent === 'Share of the sphere within 5\u202fmm',
   )!;
+  expect(caveat.textContent!.trim()).toMatch(/No one region is the coordinate’s label\.$/);
   expect(caveat.compareDocumentPosition(within) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(text()).toContain('−42, 22, 6\u202fmm in MNI152NLin2009cAsym');
-  expect(text()).toContain('Lands at −40.0, +20.0, +7.0\u202fmm on this brain');
+  expect(text()).toContain('Lands at −40.0, +20.0, +7.0\u202fmm surface RAS');
   // 40 of the sphere's 100 mm³, not 40 of the region's 1,000.
   expect(rowOf('destrieux:left:34').textContent).toContain('40%');
   expect(rowOf('In none of these regions').textContent).toContain('60%');
@@ -251,12 +252,17 @@ test('a coordinate in no stated template reads as reads_as, beside each alternat
   expect(text()).toContain(
     'MNI152NLin6Asym lands a median 1.6\u202fmm (95%: 3.2\u202fmm) away on this brain',
   );
+  // Folded, but its size is said before the shares.
+  const away = page.getByText('In another template, up to a median 1.6\u202fmm away');
+  await expect.element(away).toBeVisible();
+  expect(document.querySelector('.coordinate-alternatives')!.checkVisibility()).toBe(false);
+  await away.click();
   // Each alternative's description is printed under it, never a hover-only native title.
   const alternative = document.querySelector<HTMLElement>('.coordinate-alternatives li')!;
   expect(alternative.hasAttribute('title')).toBe(false);
   const description = alternative.querySelector<HTMLElement>('.alternative-description')!;
   expect(description.textContent).toBe('FSL');
-  expect(description.checkVisibility()).toBe(true);
+  await expect.poll(() => description.checkVisibility()).toBe(true);
   expect(description.hasAttribute('lang')).toBe(false);
   cleanup();
   stop();
@@ -318,7 +324,7 @@ test('the landing point is copied as shown, in the reader’s notation', async (
   try {
     await mount('fr', 'mni152nlin2009casym');
     const landed = '\u221240,0\u202f; +20,0\u202f; +7,0\u202fmm';
-    expect(text()).toContain(`Placée en ${landed} sur ce cerveau (RAS de surface)`);
+    expect(text()).toContain(`Placée en ${landed}, RAS de surface`);
     await page.getByRole('button', { name: `${landed}, Copier`, exact: true }).click();
     expect(write).toHaveBeenCalledExactlyOnceWith(landed);
     await expect.poll(() => region.textContent).toBe('Copié');
@@ -369,7 +375,7 @@ test('a coordinate’s Julich-Brain probabilities follow the sphere’s shares, 
   await expect.poll(() => text()).toContain('Julich-Brain 3.1 (Amunts et al. 2020)');
   const headings = [...document.querySelectorAll('h3')].map((h) => h.textContent);
   expect(headings.indexOf('At the coordinate itself')).toBeGreaterThan(
-    headings.indexOf('Within 5\u202fmm'),
+    headings.indexOf('Share of the sphere within 5\u202fmm'),
   );
   // −42, 22, 6 in MNI152NLin2009cAsym (julich-probabilities-reference.json): Op8 138/255, Op9 58/255.
   const op8 = rowOf('Area Op8 (Frontal Operculum)');

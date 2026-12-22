@@ -5,16 +5,19 @@
 -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { networkCss } from '../../lib/core/catalog/networks.ts';
-  import type { ClinicalDeficit } from '../../lib/core/clinical/types.ts';
+  import type { ClinicalAssociation, ClinicalDeficit } from '../../lib/core/clinical/types.ts';
+  import { count } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { namesValue } from '../../lib/core/panels/inspector.ts';
   import type { Language, Rgb } from '../../lib/types/index.ts';
+  import Disclosure from '../../lib/ui/Disclosure.svelte';
+  import LinkRow from '../../lib/ui/LinkRow.svelte';
+  import MethodsLink from '../info/MethodsLink.svelte';
+  import DeepToggle from '../sections/DeepToggle.svelte';
+  import LinkedMriButton from '../sections/LinkedMriButton.svelte';
   import Association from './Association.svelte';
   import DeficitCircuits, { type CircuitLinks } from './DeficitCircuits.svelte';
   import type { DeficitsExplorer } from './explorer.svelte.ts';
-  import LinkRow from '../../lib/ui/LinkRow.svelte';
-  import { focusHeading } from '../../lib/ui/focus.ts';
-  import MethodsLink from '../info/MethodsLink.svelte';
 
   let {
     explorer,
@@ -41,7 +44,6 @@
   const found = $derived(clinical.forDeficit(deficit.id));
   const maps = $derived(explorer.checkedMaps(deficit.id, lang));
 
-  let expanded = $state<Record<string, boolean>>({});
   let Comparison = $state<typeof import('./EvidenceComparison.svelte').default>();
   let comparison = $state<{ launch: (event: MouseEvent) => void }>();
   let compareButton = $state<HTMLButtonElement>();
@@ -52,48 +54,58 @@
     // Absent once the reader has left this profile during the download.
     comparison?.launch(event);
   }
-  let findingsSection: HTMLElement;
-  let findingsHeading: HTMLHeadingElement;
+  let findings: HTMLElement;
+  const rowOf = (id: string) =>
+    findings.querySelector<HTMLElement>(`[data-association="${CSS.escape(id)}"] summary`)!;
 
-  async function clearFinding() {
-    if (explorer.opening || !selectedFinding) return;
-    const previous = findingsSection.querySelector<HTMLButtonElement>(
-      `[data-association="${CSS.escape(selectedFinding)}"] .finding-pick`,
-    );
-    explorer.deps.excursions.pickPaint(null);
+  /** The open finding: the one shown alone on the brain, or one with nothing to show alone there. */
+  let reading = $derived(selectedFinding);
+
+  /** One finding is open at a time. The one before it closes above, so the pressed row is held in place. */
+  async function setOpen({ id, mappings }: ClinicalAssociation, open: boolean) {
+    if (open === (reading === id)) return;
+    const top = rowOf(id).getBoundingClientRect().top;
+    const alone = open && found.length > 1 && mappings.length ? id : null;
+    if (alone !== selectedFinding) explorer.deps.excursions.pickPaint(alone);
+    reading = open ? id : null;
     await tick();
-    if (previous?.checkVisibility()) previous.focus();
-    else if (findingsHeading?.checkVisibility()) focusHeading(findingsHeading);
+    const { scroller } = explorer.refs;
+    if (scroller) scroller.scrollTop += rowOf(id).getBoundingClientRect().top - top;
   }
+
+  // Chosen in the stage key, a finding opens here too, and its row is brought into view.
+  $effect(() => {
+    if (selectedFinding) rowOf(selectedFinding).scrollIntoView({ block: 'nearest' });
+  });
 </script>
 
-<p class="kind">{text.evidenceKind(found.length)}</p>
-<p class="summary">{deficit.summary[lang]}</p>
-<button
-  type="button"
-  class="compare"
-  bind:this={compareButton}
-  aria-haspopup="dialog"
-  onclick={compare}
->
-  {text.compare}
-</button>
+<div class="actions">
+  <LinkedMriButton {lang} onopen={explorer.openMri} />
+  <button
+    type="button"
+    class="compare"
+    bind:this={compareButton}
+    aria-haspopup="dialog"
+    onclick={compare}
+  >
+    {text.compare}
+  </button>
+  {#if explorer.deps.excursions.beneath}
+    <DeepToggle
+      {lang}
+      beneath={explorer.deps.excursions.beneath}
+      ontoggle={explorer.deps.excursions.showBeneathCortex}
+    />
+  {/if}
+</div>
 {#if Comparison && compareButton}
   <Comparison bind:this={comparison} {explorer} {deficit} {lang} trigger={compareButton} />
 {/if}
-<section class="section" bind:this={findingsSection}>
+<p class="summary">{deficit.summary[lang]}</p>
+<section bind:this={findings}>
   <div class="findings-heading">
-    <h3 class="section-heading" bind:this={findingsHeading} tabindex="-1">{text.associations}</h3>
-    {#if selectedFinding}
-      <button
-        type="button"
-        class="all-findings"
-        aria-disabled={explorer.opening || undefined}
-        onclick={clearFinding}
-      >
-        {t(lang, 'deficitKey').allFindings}
-      </button>
-    {/if}
+    <h3>{text.evidenceKind}</h3>
+    <span class="tally">{count(found.length, 'finding', lang)}</span>
   </div>
   {#each found as association (association.id)}
     <Association
@@ -101,40 +113,30 @@
       {lang}
       color={colours.get(association.id)!}
       sideOnRow={!side}
-      bind:open={
-        () => expanded[association.id] ?? false, (open) => (expanded[association.id] = open)
-      }
+      bind:open={() => reading === association.id, (open) => void setOpen(association, open)}
       opening={explorer.opening}
-      pressed={association.id === selectedFinding}
       {clinical}
       {anatomy}
-      onselect={found.length > 1
-        ? () =>
-            explorer.deps.excursions.pickPaint(
-              selectedFinding === association.id ? null : association.id,
-            )
-        : undefined}
       onregion={(id, trigger) => explorer.openRegion(id, trigger)}
     />
   {/each}
 </section>
-<DeficitCircuits model={circuits} deficit={deficit.id} {lang} />
-{#if maps.length}
-  <section class="section">
-    <h3 class="section-heading">{text.checkedMaps}</h3>
-    <ul>
-      {#each maps as map (map.id)}
-        <li>
-          <LinkRow
-            name={map.name}
-            colour={networkCss(map.color)}
-            onclick={() => explorer.openFunction(map.id)}
-          />
-        </li>
-      {/each}
-    </ul>
-  </section>
-{/if}
+<div class="index">
+  <DeficitCircuits model={circuits} deficit={deficit.id} {lang} />
+  {#if maps.length}
+    <Disclosure
+      variant="section"
+      summary={text.checkedMaps}
+      value={namesValue(maps.map(({ name }) => name))}
+    >
+      <ul>
+        {#each maps as map (map.id)}
+          <li><LinkRow name={map.name} onclick={() => explorer.openFunction(map.id)} /></li>
+        {/each}
+      </ul>
+    </Disclosure>
+  {/if}
+</div>
 <div class="profile-notes">
   <p class="note caveat">{text.referenceOnly}</p>
   <p class="note sources">
@@ -147,39 +149,35 @@
 <style>
   @layer features {
     p,
-    ul {
+    ul,
+    h3 {
       margin: 0;
     }
-    .kind {
-      margin-top: var(--space-4);
-      color: var(--text-secondary);
-      font-size: var(--text-caption);
-      font-weight: 600;
-      line-height: var(--lh-caption);
-      font-variant-numeric: tabular-nums;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
     }
-    .summary {
-      margin-top: var(--space-2);
-      text-wrap: pretty;
+    .actions > :global(button) {
+      margin: 0;
     }
+    /* Quiet beside the tonal commands, as More is on a region. */
     .compare {
-      display: block;
       min-height: var(--control-height);
-      margin-top: var(--space-2);
-      padding: var(--space-1) 0;
-      background: none;
+      padding: var(--space-1) var(--space-3);
       border: 0;
-      color: var(--accent);
+      border-radius: var(--radius-control);
+      background: none;
+      color: var(--text-secondary);
       cursor: pointer;
-      text-align: left;
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
     }
     @media (hover: hover) and (pointer: fine) {
       .compare:hover {
-        color: var(--accent-hover);
-        text-decoration: underline;
-        text-underline-offset: 3px;
+        background: var(--surface-hover);
+        color: var(--text-primary);
       }
     }
     @media (pointer: coarse) {
@@ -187,68 +185,61 @@
         min-height: 44px;
       }
     }
+    .summary {
+      margin-top: var(--space-4);
+      text-wrap: pretty;
+    }
+    .findings-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-top: var(--space-5);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    h3 {
+      color: var(--text-primary);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      line-height: var(--lh-ui);
+    }
+    .tally {
+      flex: none;
+      color: var(--text-tertiary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      font-variant-numeric: tabular-nums;
+    }
+    /* Where the evidence leads: closed rows, ruled as a region's sections are. */
+    .index:has(:global(details)) {
+      margin-top: var(--space-4);
+    }
+    .index :global(details) {
+      margin-top: 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .index :global(details[open]) {
+      padding-bottom: var(--space-3);
+    }
+    .index :global(summary) {
+      min-height: var(--row-height);
+      padding-block: var(--space-2);
+      font-weight: 500;
+    }
     .note {
       color: var(--text-secondary);
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
     }
     .profile-notes {
-      margin-top: var(--space-6);
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--border-subtle);
+      margin-top: var(--space-5);
     }
     .profile-notes > .note + .note {
       margin-top: var(--space-2);
     }
     .sources {
       color: var(--text-tertiary);
-    }
-    .section {
-      margin-top: var(--space-6);
-    }
-    .section-heading {
-      margin: 0 0 var(--space-2);
-      font-size: var(--text-ui);
-      font-weight: 600;
-      line-height: var(--lh-ui);
-      color: var(--text-primary);
-    }
-    .findings-heading {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-1) var(--space-2);
-      margin-bottom: var(--space-2);
-    }
-    .findings-heading .section-heading {
-      margin-bottom: 0;
-    }
-    .all-findings {
-      min-height: 24px;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--accent);
-      font-size: var(--text-caption);
-      line-height: var(--lh-caption);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-    }
-    .all-findings[aria-disabled='true'] {
-      color: var(--text-tertiary);
-      cursor: default;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .all-findings:hover:not([aria-disabled='true']) {
-        color: var(--accent-hover);
-      }
-    }
-    @media (pointer: coarse) {
-      .all-findings {
-        min-height: 44px;
-      }
     }
     ul {
       padding: 0;

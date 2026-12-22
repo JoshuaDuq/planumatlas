@@ -131,9 +131,7 @@
     }
   });
   $effect(() =>
-    registerCurrentItem(
-      () => listElement?.querySelector<HTMLElement>('[aria-current="true"]') ?? null,
-    ),
+    registerCurrentItem(() => picker?.querySelector<HTMLElement>('[aria-current="true"]') ?? null),
   );
 
   // The count of results is said once typing pauses, from the query and the counts only: a
@@ -173,23 +171,27 @@
       bind:input
       query={model.query}
       label={copy.search}
+      inside
       clearLabel={t(lang, 'navigator').clearSearch}
       showShortcut
       controls="{uid}-list"
       onquery={model.setQuery}
-    >
-      {#snippet action()}
-        <button
-          type="button"
-          class="compare-toggle"
-          aria-pressed={model.comparing}
-          onclick={() => model.toggleComparing()}
-        >
-          {model.comparing ? copy.compareCancel : copy.compare}
-        </button>
-      {/snippet}
-    </SearchField>
-    <OtherTabs {lang} {others} onchoose={(mode) => onElsewhere(mode, query)} />
+    />
+    <!-- One line of commands, as the Anatomy tab's scope and Expand all. -->
+    <div class="commands">
+      {#if content.overview && !model.comparing}
+        {@render row(content.overview, true)}
+      {/if}
+      <OtherTabs {lang} {others} onchoose={(mode) => onElsewhere(mode, query)} />
+      <button
+        type="button"
+        class="compare-toggle"
+        aria-pressed={model.comparing}
+        onclick={() => model.toggleComparing()}
+      >
+        {model.comparing ? copy.compareCancel : copy.compare}
+      </button>
+    </div>
   </div>
 
   <div class="browser scroll-fade" hidden={!model.exploring} bind:this={scroller}>
@@ -227,11 +229,6 @@
             </p>
           {/if}
         </div>
-      {/if}
-      {#if content.overview && !model.comparing}
-        <ul class="rows" role="list">
-          <li>{@render row(content.overview, true)}</li>
-        </ul>
       {/if}
       {#each [...content.groups, ...content.termGroups] as group, index (group.id)}
         <div
@@ -355,37 +352,42 @@
       border-bottom: 1px solid var(--border-subtle);
       background: var(--surface-base);
     }
-    /* Compare and Cancel are text, like Restore: an accent word at the label's end. */
-    .compare-toggle {
+    /* The overview and Compare, or a search's other tabs and Compare: text on the rows' two edges. */
+    .commands {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: var(--control-height);
+    }
+    .commands > :global(.other-tabs) {
+      flex: 1;
+      min-width: 0;
+    }
+    .commands > button {
       flex: none;
-      min-height: 24px;
+      width: auto;
+      min-height: var(--control-height);
       height: auto;
-      margin: min(0px, calc((var(--lh-caption) - 24px) / 2)) 0;
-      padding: 0;
+      margin-inline: calc(-1 * var(--space-2));
+      padding: 0 var(--space-2);
       border: 0;
+      border-radius: var(--radius-control);
       background: none;
       color: var(--accent);
       font-size: var(--text-caption);
       font-weight: 400;
       line-height: var(--lh-caption);
     }
-    .compare-toggle:focus-visible {
-      outline-offset: 2px;
+    .commands > .function-row > .chevron {
+      display: none;
+    }
+    .commands > .compare-toggle {
+      margin-inline-start: auto;
     }
     @media (pointer: coarse), (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      /* Keep the two 44px targets on separate rows, clear of the tabs above. */
-      .head {
-        padding-top: 0;
-        gap: 0;
-      }
-      .head .compare-toggle {
+      .commands > button {
         min-width: 44px;
         min-height: 44px;
-        padding-inline: var(--space-1);
-        margin: 0 calc(-1 * var(--space-1)) 0 0;
-      }
-      .head .compare-toggle:focus-visible {
-        outline-offset: -2px;
       }
     }
     .group {
@@ -397,8 +399,7 @@
       list-style: none;
     }
     /* Groups follow the tree's section rhythm: ruled captions after the first, each staying in view while its rows scroll under it. */
-    .group + .group,
-    .rows + .group {
+    .group + .group {
       margin-top: var(--space-2);
     }
     .group-heading {
@@ -532,7 +533,7 @@
         background: var(--primary-fill-hover);
         border-color: var(--primary-fill-hover);
       }
-      .compare-toggle:hover {
+      .commands > button:hover {
         color: var(--accent-hover);
         text-decoration: underline;
         text-underline-offset: 3px;
@@ -540,7 +541,7 @@
       .chevron {
         opacity: 0;
       }
-      .function-row:hover:not([data-selected='true']) {
+      .rows .function-row:hover:not([data-selected='true']) {
         background: var(--surface-hover);
       }
       .function-row:hover .chevron {

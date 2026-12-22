@@ -384,7 +384,9 @@
     }
     .provenance-link {
       display: inline-block;
-      min-height: var(--control-height);
+      /* A line and the smallest target (WCAG 2.5.8), so a link's text stands level with its row's label. */
+      min-height: 24px;
+      margin-block: -2px;
       align-content: center;
       overflow-wrap: anywhere;
       /* A focused link scrolls clear of the sticky header (WCAG 2.4.11). */
@@ -447,7 +449,8 @@
       }
     }
     @media (pointer: coarse) {
-      .provenance-actions button {
+      .provenance-actions button,
+      .provenance-link {
         min-height: 44px;
       }
     }

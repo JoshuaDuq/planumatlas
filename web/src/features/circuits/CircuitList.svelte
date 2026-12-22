@@ -115,6 +115,7 @@
     bind:input
     {query}
     label={copy.search}
+    inside
     clearLabel={navigator.clearSearch}
     {showShortcut}
     controls="{uid}-list"
@@ -174,7 +175,7 @@
                 data-selected={String(current)}
                 onclick={() => model.openCircuit(circuit.id)}
               >
-                <span class="text guided-text">
+                <span class="text">
                   <span class="row-name">
                     {#if match === 'name'}
                       <QueryMatch text={circuit.name[lang]} query={words} />
@@ -190,13 +191,12 @@
                       />
                     </span>
                   {/if}
-                  <span class="route" class:matched={match === 'route'}>
-                    {#if match === 'route'}
+                  <!-- The lesson opens on its route: a row carries it only as the reason it matched. -->
+                  {#if match === 'route'}
+                    <span class="route">
                       <QueryMatch text={circuit.route[lang]} query={words} />
-                    {:else}
-                      {circuit.route[lang]}
-                    {/if}
-                  </span>
+                    </span>
+                  {/if}
                 </span>
                 <span class="group-count" aria-hidden="true">{circuit.steps.length}</span>
                 <span class="visually-hidden">, {copy.landmarkCount(circuit.steps.length)}</span>
@@ -242,10 +242,15 @@
       padding: 0 0 var(--space-2);
       list-style: none;
     }
+    /* Stays in view while its rows scroll under it, as the other lists' headings. */
     .group-heading {
+      position: sticky;
+      top: -1px;
+      z-index: 1;
       margin: 0;
       padding: var(--space-4) var(--panel-inset) var(--space-1);
       border-top: 1px solid var(--border-subtle);
+      background: var(--surface-base);
       color: var(--text-secondary);
       font-size: var(--text-caption);
       font-weight: 600;
@@ -256,10 +261,11 @@
       align-items: baseline;
       justify-content: space-between;
       gap: var(--space-3);
-      padding-inline-end: calc(var(--panel-inset) + var(--space-5));
     }
     .column-head {
       flex: none;
+      /* Where touch keeps the chevron in the row, the head ends before its slot and gap. */
+      margin-right: var(--space-5);
       color: var(--text-tertiary);
       font-weight: 400;
       white-space: nowrap;
@@ -277,7 +283,7 @@
       min-height: var(--row-height);
       height: auto;
       margin: 0;
-      padding: var(--space-2) var(--panel-inset);
+      padding: max(0px, (var(--row-height) - var(--lh-ui)) / 2) var(--panel-inset);
       border: 0;
       border-radius: 0;
       background: transparent;
@@ -286,7 +292,12 @@
       font-weight: 400;
       line-height: var(--lh-ui);
       text-align: left;
+      /* Arrow navigation keeps the focused row below its sticky group heading. */
+      scroll-margin-block-start: calc(var(--lh-caption) + var(--space-6));
       transition: background-color var(--ui-transition) var(--ease-ui);
+    }
+    .circuit-choice:has(.route, .landmark-match) {
+      padding-block: var(--space-2);
     }
     .circuit-choice:focus-visible {
       outline-offset: -2px;
@@ -300,7 +311,6 @@
       color: var(--text-tertiary);
       cursor: default;
     }
-    /* The route under the name says what the lesson walks through before it is opened. */
     .text {
       display: grid;
       flex: 1;
@@ -309,7 +319,6 @@
     .row-name {
       overflow-wrap: anywhere;
       text-wrap: pretty;
-      font-weight: 500;
     }
     .landmark-match,
     .route {
@@ -320,22 +329,12 @@
       line-height: var(--lh-caption);
       text-wrap: pretty;
     }
-    /* Never truncate the words that made a route a search result. */
-    .guided-text .route:not(.matched) {
-      display: -webkit-box;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      text-wrap: wrap;
-    }
     .circuit-choice[data-selected='true'] .row-name {
       font-weight: 600;
     }
     .circuit-choice[data-selected='true'] .route {
       color: inherit;
     }
-    /* Counts stay on the same edge as their column heading, including on hover and focus. */
     .group-count {
       flex: none;
       align-self: flex-start;
@@ -356,10 +355,22 @@
     .circuit-choice[aria-current='true'] .chevron {
       color: inherit;
     }
-    /* Keep the chevron's gutter even when it is quiet, so it never takes the count's place. */
+    /* As the Functions rows: a count keeps the data edge and gives its place to the chevron. */
     @media (hover: hover) and (pointer: fine) {
       .chevron {
         opacity: 0;
+      }
+      .column-head {
+        margin-right: 0;
+      }
+      .group-count ~ .chevron {
+        position: absolute;
+        top: 50%;
+        right: var(--panel-inset);
+        margin-top: -3px;
+      }
+      .circuit-choice:is(:hover, :focus-visible, [aria-current='true']) .group-count {
+        visibility: hidden;
       }
       .circuit-choice:hover:not([data-selected='true'], [aria-disabled='true']) {
         background: var(--surface-hover);
@@ -381,6 +392,15 @@
     @media (pointer: coarse) {
       .circuit-choice {
         min-height: 44px;
+      }
+    }
+    /* A short panel scrolls its field and headings away with the rows. */
+    @container explorer-list (max-height: 12rem) {
+      .group-heading {
+        position: static;
+      }
+      .circuit-choice {
+        scroll-margin-block-start: 0;
       }
     }
     /* A list's scope: one tertiary line at its foot. */

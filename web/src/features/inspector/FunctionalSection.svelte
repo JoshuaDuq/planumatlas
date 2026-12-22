@@ -68,7 +68,12 @@
 
 {#if section}
   <div class="evidence-section">
-    <Disclosure variant="section" summary={copy.heading} bind:open>
+    <Disclosure
+      variant="section"
+      summary={copy.heading}
+      value={functionalName(section, lang)}
+      bind:open
+    >
       <ul class="network-list">
         {#each rows as { record, kind } (record.id)}
           <li class="network-row functional-row">

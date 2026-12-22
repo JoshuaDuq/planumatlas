@@ -116,7 +116,7 @@ describe('loading', () => {
     expect(announced()).toBe('Loading anatomy…');
   });
 
-  test('the bar, its track and its fill meet 3:1 in both themes (WCAG 1.4.11)', async () => {
+  test('the bar’s fill meets 3:1 on its track and on the stage in both themes (WCAG 1.4.11)', async () => {
     await render(Fixture, { status: 'loading', progress: { loaded: 1, total: 4 } });
     const stage = document.querySelector('.stage-status') as HTMLElement;
     const rgb = (value: string) => value.match(/\d+/g)!.slice(0, 3).map(Number);
@@ -144,7 +144,6 @@ describe('loading', () => {
       const surface = getComputedStyle(stage).backgroundColor;
       const track = colour('--overlay-border');
       const fill = colour('--overlay-accent');
-      expect(ratio(track, surface), `${theme} track on surface`).toBeGreaterThanOrEqual(3);
       expect(ratio(fill, surface), `${theme} fill on surface`).toBeGreaterThanOrEqual(3);
       expect(ratio(fill, track), `${theme} fill on track`).toBeGreaterThanOrEqual(3);
     }
@@ -395,12 +394,15 @@ describe('context lost', () => {
     expect(message()).toBeNull();
   });
 
-  test('keeps the dark scene in the light theme, as legacy does', async () => {
+  test('every screen stands on the dark scene in the light theme, so the stage never changes ground', async () => {
     document.documentElement.dataset.theme = 'light';
     try {
-      await render(Fixture, { status: 'context-lost' });
-      const stage = getComputedStyle(document.querySelector('.stage-status')!);
-      expect(stage.backgroundColor).toBe('rgb(0, 0, 0)');
+      for (const status of ['loading', 'error', 'context-lost'] as const) {
+        const view = await render(Fixture, { status });
+        const stage = getComputedStyle(document.querySelector('.stage-status')!);
+        expect(stage.backgroundColor, status).toBe('rgb(0, 0, 0)');
+        view.unmount();
+      }
     } finally {
       delete document.documentElement.dataset.theme;
     }

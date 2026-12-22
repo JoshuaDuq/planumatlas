@@ -48,11 +48,17 @@ const functionalRegions = validateFunctionalRegions(
   readModel<FunctionalRegions>('cdmd/functional-regions.json'),
   regions,
 );
+const clinical = createClinicalCatalog(
+  readRepoYaml<ClinicalData>('data/neuropsychology.yaml'),
+  manifest,
+  domains.units,
+);
 const deps = (found = 0) => ({
   atlas: domains.atlas,
   domains,
   anatomy: createCatalog(manifest),
   functionalRegions,
+  clinical,
   deficitsMatching: () => found,
 });
 
@@ -67,7 +73,7 @@ describe('the selected region’s functions (1.1)', () => {
     expect(ids).toContain('fear');
     const z = functionsAt(domains, amygdala.id).map((record) => record.z);
     expect(z).toEqual([...z].sort((a, b) => b - a));
-    expect(list.atRegion!.rows[0]!.figure).toBe(z[0]!.toFixed(1));
+    expect(list.atRegion!.rows[0]!.figure).toBe(z[0]!.toFixed(2));
     expect(list.atRegion!.unit).toBe(false);
     expect(functionList(domains, '', 'en').atRegion).toBeNull();
     expect(functionList(domains, '', 'en', null).atRegion).toBeNull();
@@ -93,7 +99,7 @@ describe('the selected region’s functions (1.1)', () => {
     expect(opercular.rows[0]).toMatchObject({
       id: 'language',
       figure: `${Math.round(share! * 100)}%`,
-      detail: `${Math.round(share! * 100)}% · z ${z.toFixed(1)}`,
+      detail: `${Math.round(share! * 100)}% · z ${z.toFixed(2)}`,
     });
   });
 
@@ -103,7 +109,9 @@ describe('the selected region’s functions (1.1)', () => {
       (entry) => entry.atlas === 'hcp-mmp' && entry.kind === 'cortex' && !domains.regions[entry.id],
     )!;
     expect(functionList(domains, '', 'en', quiet).atRegion!.rows).toEqual([]);
-    expect(functionList(domains, '', 'fr', amygdala).atRegion!.rows[0]!.figure).toMatch(/^\d+,\d$/);
+    expect(functionList(domains, '', 'fr', amygdala).atRegion!.rows[0]!.figure).toMatch(
+      /^\d+,\d\d$/,
+    );
   });
 });
 
@@ -112,7 +120,7 @@ describe('a function painted on the reader’s atlas (3.1)', () => {
     const profile = functionProfile({ ...deps(), atlas: 'julich' }, 'language', 'en');
     expect(profile.areas.length).toBe(domainAreas(domains, 'language', 'julich').length);
     expect(profile.areas.every((row) => /^(julich|aseg):/.test(row.region))).toBe(true);
-    expect(profile.lesionsOn).toBe('Cortical checks use HCP-MMP areas.');
+    expect(profile.lesionsOn).toBe('Cortical shares use HCP-MMP areas.');
     expect(areaCount(domains, 'language', 'en', 'julich')).toMatch(
       /^\d+ Julich-Brain areas( and \d+ structures?)? at z\u00a0≥\u00a03$/,
     );
@@ -257,7 +265,7 @@ describe('functionProfile', () => {
     const list = functionList(domains, '', 'fr', regions.get(id)!);
     expect(list.atRegion!.rows.find((row) => row.id === name)!.figure).toBe('4,98');
     const pair = comparisonProfile(deps(), 'compare:language,working-memory', 'fr');
-    expect(pair.shared.areas.find((row) => row.region === id)!.z).toEqual(['4,98', '5,6']);
+    expect(pair.shared.areas.find((row) => row.region === id)!.z).toEqual(['4,98', '5,60']);
   });
 
   test('the overview lists the overview functions as links and has no areas', () => {
@@ -285,7 +293,7 @@ describe('functionProfile', () => {
     assert.ok(profile.lesions !== null);
     assert.match(
       `${profile.term!.before}${profile.term!.term}${profile.term!.after}`,
-      /^Activation evidence: Neurosynth term “.+”, [\d,]+|\d+ studies?/,
+      /^Neurosynth meta-analysis of [\d\s]+ studies that use the term “.+”\.$/,
     );
     assert.equal(profile.lesionBridge, null);
   });
@@ -318,25 +326,20 @@ describe('functionProfile', () => {
       paintFrom: 23.5,
     } as unknown as FunctionExplorer;
     const text = render(FunctionProfile, { props: { model } }).body.replace(/<[^>]*>/g, '');
-    expect(text).toContain('Amygdala (R) 100% coloured');
-    expect(text).toContain('These checks always use z\u00a0≥\u00a03.');
+    expect(text).toContain('Amygdala (R) 100%');
+    expect(text).toContain('in this map’s areas at z\u00a0≥\u00a03.');
     expect(text).toContain('the whole structure’s mean');
   });
 
-  test('FUNC-21 · a lesion check names its parcels as the regions they are, not by source name', () => {
+  test('FUNC-21 · a lesion check is named by its finding, and its parcels as the regions they are, not by source name', () => {
     const anatomy = createCatalog(manifest);
     const [first, , third] = functionProfile({ ...deps(), anatomy }, 'language', 'en').lesions!;
-    assert.equal(
-      first!.detail,
-      'Dronkers et al. 2004, Biondo et al. 2024, Salvas et al. 2025 · Middle temporal gyrus (L) 76% coloured',
-    );
+    assert.equal(first!.name, 'Word and sentence comprehension');
+    assert.equal(first!.detail, 'Aphasia · Middle temporal gyrus (L) 76%');
     assert.doesNotMatch(third!.detail, /G_|_and_|&/);
     anatomy.setLanguage('fr');
     const [french] = functionProfile({ ...deps(), anatomy }, 'language', 'fr').lesions!;
-    assert.match(
-      french!.detail,
-      /^Dronkers et al\. 2004, Biondo et al\. 2024, Salvas et al\. 2025 · Gyrus temporal moyen \(G\), part colorée 76\u202f%$/,
-    );
+    assert.match(french!.detail, /^Aphasie · Gyrus temporal moyen \(G\) 76\u202f%$/);
     assert.doesNotMatch(french!.detail, /G_temporal_middle/);
   });
 
@@ -369,11 +372,6 @@ describe('functionProfile', () => {
 
   // Read one by one for relevance. A deficit that joins or leaves a list needs the same reading.
   test('the deficits a function’s bridge leads to are those reviewed for it', () => {
-    const clinical = createClinicalCatalog(
-      readRepoYaml<ClinicalData>('data/neuropsychology.yaml'),
-      manifest,
-      domains.units,
-    );
     const bridged = (lang: 'en' | 'fr') =>
       Object.fromEntries(
         domains.domains.flatMap(({ id }) => {
@@ -488,7 +486,7 @@ describe('comparisonProfile', () => {
     const zOf = (areas: typeof memory) =>
       areas
         .find(({ region }) => region === first.region)!
-        .z.toFixed(1)
+        .z.toFixed(2)
         .replace('.', ',');
     assert.deepEqual(first.z, [zOf(memory), zOf(action)]);
     assert.match(first.name, / · (Gauche|Droit|Médian)/);

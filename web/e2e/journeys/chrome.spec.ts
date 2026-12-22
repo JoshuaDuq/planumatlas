@@ -98,5 +98,5 @@ test('SHORT-13: the settings menu opens the shortcuts, and ? does nothing once s
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: 'More settings' }).click();
   await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
-  await expect(dialog).toContainText('Turn them back on in the settings menu');
+  await expect(dialog.getByRole('radio', { name: 'Off' })).toBeChecked();
 });

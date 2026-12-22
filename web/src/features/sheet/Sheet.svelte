@@ -72,10 +72,9 @@
     onClear: () => void;
     /**
      * The search of the tab in front, offered at rest (2026-11-20 review); `onopen` shows its list and
-     * focuses its field once the sheet has risen. A shorter prompt can fit the grip while
-     * the full label still names the button. None on a tab without a search.
+     * focuses its field once the sheet has risen. None on a tab without a search.
      */
-    search?: { label: string; prompt?: string; query?: string; onopen: () => void } | null;
+    search?: { label: string; query?: string; onopen: () => void } | null;
     /** The panel `<aside>` with the workspace in it. */
     children: Snippet;
   };
@@ -633,7 +632,7 @@
       >
         {@render iconGraphic('search')}
         <span class="sheet-search-label" class:filled={search.query}>
-          {search.query || search.prompt || search.label}
+          {search.query || search.label}
         </span>
       </button>
     {/if}

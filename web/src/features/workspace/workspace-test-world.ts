@@ -36,11 +36,3 @@ export const newWorld = (fields: Partial<World> = {}): World => ({
 });
 
 export const REGIONS = ['left:1', 'left:2', 'left:3'];
-export const GROUPS = [
-  {
-    name: 'Frontal',
-    key: 'cortex:Frontal',
-    kind: 'cortex',
-    rows: REGIONS.map((id) => ({ region: { id, kind: 'cortex' as const, atlas: 'destrieux' } })),
-  },
-];

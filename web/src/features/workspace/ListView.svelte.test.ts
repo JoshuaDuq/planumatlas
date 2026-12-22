@@ -3,9 +3,11 @@
 // words there (U1).
 import '../../styles/index.css'; // The page's styles: a hidden panel takes no focus, as in the app.
 import { flushSync } from 'svelte';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createShell, manifest } from '../../app/regions/shell-test-support.ts';
+import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { sharedGroupNames } from '../../lib/core/panels/navigator.ts';
 import { systemOptions } from '../anatomy/system-options.ts';
 import type { Manifest } from '../../lib/types/index.ts';
@@ -38,6 +40,13 @@ async function type(field: { element(): Element }, words: string) {
 test('the region table is offered for a subject folder, and not for a T1, whose figures are estimates', async () => {
   const scan = (cortex: NonNullable<Manifest['scan_statistics']>['cortex']): Manifest => ({
     ...manifest,
+    // The fake regions carry no measurements, which the table requires.
+    regions: manifest.regions.map((region) => ({
+      ...region,
+      centroid_ras_mm: [0, 0, 0],
+      anchor_ras_mm: [0, 0, 0],
+      surface_area_mm2: 1,
+    })),
     scan_statistics: {
       file: 'scan.json',
       sha256: '',
@@ -46,14 +55,64 @@ test('the region table is offered for a subject folder, and not for a T1, whose 
       input_file: 'bert',
     },
   });
-  const offered = () =>
-    page.getByRole('button', { name: 'Download table as CSV' }).elements().length;
+  const table = page.getByRole('button', { name: 'Download table as CSV' });
+  /** Opens the tree's own About this data, where the table is offered. */
+  const about = async () => {
+    await page.getByText('About this data').first().click();
+    await expect.element(page.getByText('Method and limits').first()).toBeVisible();
+  };
+  await loadTemplateCopy(SCAN_ANATOMY);
   await shell.open({ manifest: scan('subject') });
-  await expect.poll(offered).toBe(1);
+  await about();
+  await expect.element(table).toBeVisible();
+  const saved: string[] = [];
+  const press = vi.spyOn(HTMLAnchorElement.prototype, 'click');
+  onTestFinished(() => press.mockRestore());
+  press.mockImplementation(function (this: HTMLAnchorElement) {
+    saved.push(this.download);
+  });
+  await table.click();
+  expect(saved).toEqual([expect.stringMatching(/^planum-regions-cdmd-destrieux-.+\.csv$/)]);
+  expect(shell.announcer.textContent).toBe('Region table CSV downloaded.');
   shell.close();
   await shell.open({ manifest: scan('fitted') });
-  await expect.element(regionsField()).toBeVisible();
-  expect(offered()).toBe(0);
+  await about();
+  await expect.element(table).not.toBeInTheDocument();
+});
+
+test('with a classic scrollbar the rows and the search fields of every list end on one edge', async () => {
+  // Headless Chromium draws no classic scrollbar: a border takes its 11 px from the scroller's content.
+  const bar = document.head.appendChild(document.createElement('style'));
+  bar.textContent =
+    '#navigator :is(.tree-pane, .browser, .deficit-body, .body, .explorer[data-searching]) { border-right: 11px solid; }';
+  onTestFinished(() => bar.remove());
+  await shell.open();
+  const right = (element: Element) => {
+    const style = getComputedStyle(element);
+    return element.getBoundingClientRect().right - parseFloat(style.paddingRight);
+  };
+  const shown = (selector: string) =>
+    [...document.querySelectorAll('#navigator ' + selector)].find((e) => e.checkVisibility())!;
+  for (const [tab, scroller, row] of [
+    ['anatomy', '.tree-pane', '.anatomy-tree .group-count'],
+    ['functions', '.browser', '.rows .function-row'],
+    ['deficits', '.deficit-body', '.rows .row'],
+    ['circuits', '.browser', '.circuit-choice'],
+    ['diffusion', '.body', '.bundle'],
+  ] as const) {
+    await shell.app.world!.excursions.chooseMode(tab);
+    flushSync();
+    await expect.poll(() => shown(row), { message: tab }).toBeDefined();
+    expect(getComputedStyle(shown(scroller)).borderRightWidth, tab).toBe('11px');
+    const field = shown('input[type="search"]').getBoundingClientRect().right;
+    expect(right(shown(row)), tab).toBeCloseTo(field, 0);
+  }
+  // Typing makes the whole explorer the scroller, and the field keeps its width.
+  await shell.app.world!.excursions.chooseMode('anatomy');
+  const before = regionsField().element().getBoundingClientRect().right;
+  await type(regionsField(), 'gyrus');
+  await expect.element(page.getByRole('option').first()).toBeVisible();
+  expect(regionsField().element().getBoundingClientRect().right).toBe(before);
 });
 
 describe('from Anatomy', () => {
@@ -72,9 +131,7 @@ describe('from Anatomy', () => {
     await deficits.click();
     await expect.poll(() => state().explorer).toBe('deficits');
     expect(state().clinicalQuery).toBe('aphasia');
-    expect(focused()).toBe(
-      page.getByRole('searchbox', { name: 'Search deficits or cognitive functions' }).element(),
-    );
+    expect(focused()).toBe(page.getByRole('searchbox', { name: 'Search deficits' }).element());
     expect(focused().value).toBe('aphasia');
     await expect.element(page.getByRole('button', { name: /^Aphasia/ }).first()).toBeVisible();
   });
@@ -204,10 +261,7 @@ describe('from the other lists', () => {
 
   test('Deficits lists every other tab that finds the words, in tab order', async () => {
     await shell.open({ hash: '#tab=deficits' });
-    await type(
-      page.getByRole('searchbox', { name: 'Search deficits or cognitive functions' }),
-      'corticospinal',
-    );
+    await type(page.getByRole('searchbox', { name: 'Search deficits' }), 'corticospinal');
     await expect
       .element(page.getByRole('button', { name: 'Show in Anatomy, 4 matches' }))
       .toBeVisible();
@@ -223,10 +277,7 @@ describe('from the other lists', () => {
 
   test('Circuits receives the bridged search and offers the named circuit', async () => {
     await shell.open({ hash: '#tab=deficits' });
-    await type(
-      page.getByRole('searchbox', { name: 'Search deficits or cognitive functions' }),
-      'basal ganglia',
-    );
+    await type(page.getByRole('searchbox', { name: 'Search deficits' }), 'basal ganglia');
     await page.getByRole('button', { name: 'Show in Circuits, 1 match' }).click();
     await expect.poll(() => state().explorer).toBe('circuits');
     const search = page.getByRole('searchbox', { name: 'Search circuits and maps' });
@@ -272,9 +323,7 @@ describe('from the other lists', () => {
     await type(page.getByRole('searchbox', { name: 'Search functions' }), 'aphasia');
     await page.getByRole('button', { name: /^Show in Deficits, \d+ matches$/ }).click();
     await expect.poll(() => state().explorer).toBe('deficits');
-    expect(focused()).toBe(
-      page.getByRole('searchbox', { name: 'Search deficits or cognitive functions' }).element(),
-    );
+    expect(focused()).toBe(page.getByRole('searchbox', { name: 'Search deficits' }).element());
   });
 });
 

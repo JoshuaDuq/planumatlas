@@ -374,8 +374,8 @@ export function createSession({ views, theme = 'dark', lang = 'en' }: SessionOpt
 
     /**
      * One object, assembled once per change. Derived values — search results,
-     * groups, visible counts — are computed by the catalog at render time and
-     * deliberately absent here.
+     * groups — are computed by the catalog at render time and deliberately
+     * absent here.
      */
     assemble<M extends object>(modelState: M): M & SessionState {
       return { ...modelState, ...state };

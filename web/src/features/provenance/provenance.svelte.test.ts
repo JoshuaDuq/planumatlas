@@ -240,7 +240,7 @@ describe('Provenance dialog', () => {
     expect(document.activeElement).toBe(title());
   });
 
-  test('PROV-6 every source and Methods link is at least a control tall: 32 px for a mouse, 44 px for a finger', async () => {
+  test('PROV-6 every source and Methods link is a full target: 24 px for a mouse, 44 px for a finger (WCAG 2.5.8)', async () => {
     const heights = () =>
       [...dialog().querySelectorAll<HTMLElement>('.provenance-link')].map(
         (link) => link.getBoundingClientRect().height,
@@ -248,7 +248,7 @@ describe('Provenance dialog', () => {
     render(Fixture, props());
     await openFromKeyboard();
     expect(heights().length).toBeGreaterThan(10);
-    expect(Math.min(...heights())).toBeGreaterThanOrEqual(32);
+    expect(Math.min(...heights())).toBeGreaterThanOrEqual(24);
     const session = cdp();
     await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     try {

@@ -164,7 +164,6 @@ const KINDS: Record<string, string> = {
   'footer.kind': 'b',
   'overlayTable.hint': 'b',
   'footer.sourceFiles': 'nb',
-  'footer.visibleRegions': 'n',
   'footer.feedbackFailed.rateLimited': 'w',
   'boundary.summary': 'snn',
   'boundary.more': 'n',
@@ -204,7 +203,6 @@ const KINDS: Record<string, string> = {
   'mpr.readout': 'ssn',
   'navigator.showingCapped': 'ns',
   'workspace.groupBridge': 'nns',
-  'shortcuts.singleKeysNote': 'b',
   'clinical.evidenceKind': 'n',
   'clinical.functionBridge': 'ns',
   'clinical.results': 'n',
@@ -319,7 +317,7 @@ const misspaced = (text: string) =>
 
 /** French text kept as written although a mark has no NNBSP before it. */
 const FRENCH_SPACING_KEPT = [
-  { path: 'shortcuts.singleKeysNote', excerpt: '/ et ?)', why: 'names the / and ? keys' },
+  { path: 'shortcuts.singleKeysNote', excerpt: '/ et ?', why: 'names the / and ? keys' },
 ];
 
 test('I18N-31 · the French spacing check finds a missing or wrong space', () => {

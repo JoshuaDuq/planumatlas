@@ -53,6 +53,11 @@
     onpointerenter?: () => void;
     onfocus?: () => void;
   } = $props();
+
+  // The open list holds the focus on its options. Escape there closes the list, and nothing around it.
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && event.target !== event.currentTarget) event.stopPropagation();
+  }
 </script>
 
 <select
@@ -66,6 +71,7 @@
   onchange={(event) => onchange?.(event.currentTarget.value)}
   {onpointerenter}
   {onfocus}
+  {onkeydown}
 >
   {#if hiddenOption}
     <option value={hiddenOption.value} hidden>{hiddenOption.label}</option>

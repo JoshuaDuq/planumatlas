@@ -57,7 +57,8 @@
       domains,
       anatomy: regions,
       functionalRegions,
-      openDeficit: (id) => deficits.openDeficit(id),
+      clinical,
+      openFinding: (deficit, finding) => deficits.openFinding(deficit, finding),
       atlas: () => view.current.atlas,
       ground: () => keyGround(view.current),
       mapOverlap: () => mapOverlap.current,
@@ -189,14 +190,14 @@
     if (current.explorer === 'deficits' && current.selectedDeficit) excursions.closeDeficit();
   }
 
-  /** The group crumb leads to the selected row, so the tree shows it rather than a search (app.js:1497-1503). */
+  /** Back leads to the selected row, so its group opens. A search in front keeps its results. */
   function locate() {
     const { catalog, session, view } = world!;
+    if (view.current.query.trim()) return false;
     const id = view.current.selectedRegion?.id;
-    if (!id) return;
-    session.setQuery('');
     const group = catalog.groups.find((entry) => entry.rows.some((row) => row.region.id === id));
     if (group && !view.current.expanded.has(group.key)) session.toggleGroup(group.key);
+    return true;
   }
 
   /** A reveal from the tree changed the reader's settings, and the region it opened is still in front. */
@@ -330,7 +331,6 @@
     search={label
       ? {
           label,
-          prompt: current.explorer === 'deficits' ? t(lang, 'clinical').search : undefined,
           query,
           onopen: () => app.ports.focusSearch(current.explorer),
         }
@@ -355,7 +355,6 @@
         }}
         {selection}
         {place}
-        groups={world.catalog.groups}
         notice={offeredNotice(current.notice, {
           lesionReplaced: world.lesion.replaced !== null,
           pickUndoable: world.anatomy.pickUndoable,

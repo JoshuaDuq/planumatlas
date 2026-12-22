@@ -45,7 +45,6 @@
     onSkipToModel: () => void;
     onLanguage: (lang: Language) => void;
     onTheme: (choice: ThemeChoice) => void;
-    onSingleKeys: (on: boolean) => void;
     onFullscreen: () => void;
     /** Save image at `scale` image pixels per CSS pixel of the stage. */
     onSnapshot: (scale: number) => void;
@@ -78,7 +77,6 @@
     onSkipToModel,
     onLanguage,
     onTheme,
-    onSingleKeys,
     onFullscreen,
     onSnapshot,
     onCopyImage,
@@ -331,7 +329,6 @@
       bind:open={settingsOpen}
       {onLanguage}
       {onTheme}
-      {onSingleKeys}
       {onFullscreen}
       onCopyLink={copyLink}
       {onProvenance}

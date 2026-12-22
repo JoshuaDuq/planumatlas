@@ -107,6 +107,7 @@ export function createWorld() {
   const shell = { showDetail: vi.fn(), showList: vi.fn() };
   const mri = { show: vi.fn(), openPreparedPlane: vi.fn(async () => undefined) };
   const openDeficit = vi.fn();
+  const openFinding = vi.fn();
 
   // The panels' entry points are the explorer's own, as I1 wires them.
   const excursions = createExcursions(
@@ -138,7 +139,8 @@ export function createWorld() {
     domains,
     anatomy,
     functionalRegions,
-    openDeficit,
+    clinical,
+    openFinding,
     atlas: () => view.current.atlas,
     ground: () => keyGround(view.current),
     mapOverlap: () => mapOverlap.current,
@@ -153,7 +155,7 @@ export function createWorld() {
     explorer,
     commands,
     reader,
-    openDeficit,
+    openFinding,
     hold,
     /** The curated functions and the terms a Neurosynth search finds, by id. */
     terms: [...domains.search!.terms.values()],

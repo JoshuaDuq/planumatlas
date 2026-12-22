@@ -140,6 +140,8 @@ export interface MriDisplay {
   size: number;
   windowCenter: number;
   windowWidth: number;
+  /** The box of the scan's non-zero voxels, RAS mm to their outer faces: beyond it the grid is padding. */
+  box: { readonly min: Vec3; readonly max: Vec3 };
 }
 
 /** A plane as `slice` sampled it: opaque outside the engine, and only given back to `pixels`. */

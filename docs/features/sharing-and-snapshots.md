@@ -47,7 +47,7 @@ A written link always names its subject (`anatomy`), its cortical atlas, its int
 | `mri` | Magnetic resonance imaging (MRI) window | `centre,width`, centre 0–255, width 1–256, written to 0.1; only when it differs from the published window |
 | `tab` | Panel tab | `anatomy`, `functions`, `deficits`, `circuits`, `diffusion` (Tracts) |
 | `function`, `deficit` | Open function or deficit | Id; written only from its own tab |
-| `zmin` | The open function's **Paint areas from z ≥** | Above the published 3, up to 100, in half steps; written only with `function` |
+| `zmin` | The open function's **Display threshold** | Above the published 3, up to 100, in half steps; written only with `function` |
 | `circuit`, `step`, `route` | Guided circuit, step, whole route on screen | Id; step counted from 1; `1`/`0` |
 | `map`, `dot` | Visual field map and its dot | Id; `x,y,radius` in degrees from fixation, $\sqrt{x^2+y^2} \le 90$, radius 0.01–90, written to 0.01 |
 | `tracts` | Bundles ticked on the Tracts tab | Comma-separated ids, empty for none; omitted while they are the initial set |
@@ -77,7 +77,7 @@ At start-up `decodeState` reads the hash. A subject the site does not publish is
 4. It applies the scene field by field (`applyReaderState`). A failed step adds its fields to the not-applied list and the rest still applies. A link with a cut but no view faces its cut.
 5. It restores the tab, lesson or map, function or deficit, then the lesion, or the coordinate mapped again through its template's field (keeping the link's own cut and camera), then the stroke cases.
 
-`linkNotice` names what was not applied in the reader's language ("Not applied from this link: section position and language."), each parameter by its name in the `link.fields` table. Editing the hash on the same subject applies the new link as scene commands (`onHashChange`). A hash that names another subject reloads the page.
+`linkNotice` names what was not applied in the reader's language ("Part of this link could not be used: section position and language."), each parameter by its name in the `link.fields` table. Editing the hash on the same subject applies the new link as scene commands (`onHashChange`). A hash that names another subject reloads the page.
 
 ### Image capture
 

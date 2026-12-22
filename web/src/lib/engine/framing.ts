@@ -1,5 +1,5 @@
-import { Box3, Matrix4, Raycaster, Sphere, Vector3 } from 'three';
-import type { BufferAttribute, Intersection, Mesh, Quaternion } from 'three';
+import { Box3, Matrix4, Sphere, Vector3 } from 'three';
+import type { BufferAttribute, Intersection, Mesh, Quaternion, Raycaster } from 'three';
 import { orbitWithin } from '../core/state/url-state.ts';
 import type { ModelState, Orbit, Region, ViewName } from '../types/index.ts';
 import type {
@@ -34,6 +34,7 @@ import { HALF_TURNED, anatomicalBasis, cameraBasis, edgeLabels } from './render/
 import { scaleBar } from './render/scale-bar.ts';
 import { planFraming } from './render/scene.ts';
 import type { CameraPlan, EngineScene } from './render/scene.ts';
+import { clearlyShown, createSight } from './sight.ts';
 import { rasToWorld } from './slices/coordinates.ts';
 import type { Frame } from './slices/coordinates.ts';
 
@@ -45,7 +46,7 @@ const CORD_CUT_HALF_BOX_M = 0.04;
 const CORD_MIN_DISTANCE_M = 0.015;
 /** Vertices past which framing keeps one in `THINNED_STRIDE` (app.js:325). */
 const THINNED_VERTICES = 60000;
-const THINNED_STRIDE = 8;
+export const THINNED_STRIDE = 8;
 /** At most this many framed vertices are projected a frame for the anatomy's extent on the stage. */
 const EXTENT_SAMPLES = 8000;
 const projectionView = new Matrix4();
@@ -55,13 +56,7 @@ const FOLLOW_INSET = 1 / 3;
 const WHOLE_ZOOM = 1;
 /** Beyond this the up vector differs from the named view's and a link carries it (app.js:821). */
 const UP_DIFFERS = 1e-3;
-const MM_PER_M = 1000;
-/** Surface points tried per mesh of a coloured cortical region when judging whether a framing shows it. */
-const SIGHT_SAMPLES = 24;
-/** A point is seen when nothing lies this far in front of it, in metres: a shared border is no cover. */
-const SIGHT_TOLERANCE_M = 0.0005;
-/** The share of a region's sampled points in sight before a framing turns to show it: a sliver is no reason to turn. */
-const SIGHT_SHOWN = 0.1;
+export const MM_PER_M = 1000;
 /** The views a deficit's framing may turn to when its own heading hides coloured regions. */
 const SIGHT_VIEWS: readonly ViewName[] = [
   'oblique',
@@ -158,6 +153,7 @@ export interface Framing {
   onReference(): void;
   /** The tract reference finished loading (app.js:1442). */
   onReferenceReady(): void;
+  dispose(): void;
 }
 
 const thinned = (vertices: number) => (vertices > THINNED_VERTICES ? THINNED_STRIDE : 1);
@@ -203,6 +199,11 @@ export function createFraming({
   // A link's camera stands where it was written, beside the keys its scene brings, which are measured
   // after it is placed: until the camera next moves, a dock change re-reads the magnification instead.
   let linked = false;
+  let fittedTo = scene.hostSize;
+  let turned: number | null = null;
+  const stopTurn = () => {
+    if (turned !== null) cancelAnimationFrame(turned);
+  };
   let shown: CameraView = describeCamera();
 
   function describeCamera(): CameraView {
@@ -577,51 +578,7 @@ export function createFraming({
     return true;
   }
 
-  /** Frame a deficit's drawn regions together, from the side they lie on when they share one. */
-  const sight = new Raycaster();
-  sight.firstHitOnly = true;
-
-  /** Whether a surface point of region `id` is in sight from `eye`: the first surface the ray meets is its own, or none in front. */
-  function inSight(eye: Vector3, point: Vector3, id: string): boolean {
-    const toward = point.clone().sub(eye);
-    const distance = toward.length();
-    sight.set(eye, toward.divideScalar(distance));
-    sight.far = distance + SIGHT_TOLERANCE_M;
-    const hit = model.intersect(sight);
-    return (
-      !hit ||
-      hit.object.userData['region_id'] === id ||
-      hit.distance >= distance - SIGHT_TOLERANCE_M
-    );
-  }
-
-  /** The share of each cortical region's sampled surface points that `eye` can see. */
-  function sightFrom(
-    eye: Vector3,
-    cortical: ReadonlyMap<string, readonly Mesh[]>,
-  ): Map<string, number> {
-    const point = new Vector3();
-    const shares = new Map<string, number>();
-    for (const [id, meshes] of cortical) {
-      let sampled = 0;
-      let seen = 0;
-      for (const mesh of meshes) {
-        const position = mesh.geometry.attributes['position']!;
-        const stride = Math.max(1, Math.floor(position.count / SIGHT_SAMPLES));
-        mesh.updateWorldMatrix(true, false);
-        for (let i = 0; i < position.count; i += stride) {
-          point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
-          sampled += 1;
-          if (inSight(eye, point, id)) seen += 1;
-        }
-      }
-      shares.set(id, seen / sampled);
-    }
-    return shares;
-  }
-
-  const clearlyShown = (shares: ReadonlyMap<string, number>) =>
-    [...shares.values()].filter((share) => share >= SIGHT_SHOWN).length;
+  const sightFrom = createSight(model);
 
   /** The drawn meshes of the cortical regions among `ids`, by region. */
   function corticalMeshes(ids: ReadonlySet<string>): Map<string, Mesh[]> {
@@ -1081,6 +1038,17 @@ export function createFraming({
     onResize({ canvasChanged }) {
       publishViewport();
       if (canvasChanged) refitViewport();
+      const { width, height } = scene.hostSize;
+      if (width !== fittedTo.width || height !== fittedTo.height) {
+        fittedTo = { width, height };
+        // A phone turned on its side also moves the sheet, the markings and the gizmo, which are laid out
+        // for the new shape by the next frame: fit the room they leave then, not the one they left.
+        stopTurn();
+        turned = requestAnimationFrame(() => {
+          turned = null;
+          refitDock({ immediate: true });
+        });
+      }
       publishCamera();
     },
     onReference() {
@@ -1092,5 +1060,6 @@ export function createFraming({
     onReferenceReady() {
       if (reference.active) frameCurrent(view, { immediate: true });
     },
+    dispose: stopTurn,
   };
 }

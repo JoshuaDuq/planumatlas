@@ -31,14 +31,14 @@ export function sampleName(raw: string, lang: Language): string {
 }
 
 /**
- * The crosshair's position and what is under it (deviations/g5-unlabelled-sample.md): a sample with
- * no name is "unlabelled" rather than "(label undefined)". The region the stage's cut labels name
- * there leads, `cutName`, worded by the caller; the segmentation's structure and label number follow
- * it, as the overlay inks that. Where agreement is shown, the voxel's category follows, so the
- * picture's colours are also said.
+ * What is under the crosshair, then where that is (deviations/g5-unlabelled-sample.md): a sample with
+ * no name is "Unlabelled". The region the stage's cut labels name there, `cutName`, worded by the
+ * caller, is the name; the segmentation's structure and its aseg label number follow the position, as
+ * the overlay inks that. Where agreement is shown, the voxel's category follows, so the picture's
+ * colours are also said.
  */
 export function readoutText(
-  ras: string,
+  position: string,
   sample: {
     name: string;
     labelId: number;
@@ -47,7 +47,7 @@ export function readoutText(
   },
   lang: Language,
   cutName: string | null = null,
-): string {
+): { name: string; details: string[] } {
   let structure = sampleName(sample.name, lang);
   const cutSide = sample.cutRegion?.hemisphere;
   const asegSide = sample.name.startsWith('Left-')
@@ -61,11 +61,13 @@ export function readoutText(
     // Only the cerebral cortex already carries its side in the translated aseg name.
     if (!sample.name.endsWith('-Cerebral-Cortex')) structure += `, ${sides[asegSide]}`;
   }
-  const name = cutName && cutName !== structure ? `${cutName} · ${structure}` : structure;
-  const text = structure
-    ? mprCopy(lang).readout(ras, name, sample.labelId)
-    : mprCopy(lang).unlabelled(ras, t(lang, 'mri').tissueNames.Unknown);
-  return sample.agreement ? `${text} · ${t(lang, 'agreement').category[sample.agreement]}` : text;
+  const details = [mprCopy(lang).ras(position)];
+  if (structure) {
+    const label = `aseg ${sample.labelId}`;
+    details.push(cutName && cutName !== structure ? `${structure} (${label})` : label);
+  }
+  if (sample.agreement) details.push(t(lang, 'agreement').category[sample.agreement]);
+  return { name: cutName ?? (structure || t(lang, 'mri').tissueNames.Unknown), details };
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;

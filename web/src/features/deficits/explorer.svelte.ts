@@ -147,6 +147,15 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
     return opened;
   }
 
+  /** Open a deficit with one of its findings shown alone; a finding with no region has nothing to show. */
+  async function openFinding(deficit: string, finding: string): Promise<void> {
+    if (!(await openDeficit(deficit))) return;
+    const { explorer, selectedDeficit } = deps.session.state;
+    if (explorer !== 'deficits' || selectedDeficit !== deficit) return;
+    const found = deps.clinical.forDeficit(deficit).find(({ id }) => id === finding);
+    if (found?.mappings.length) deps.excursions.pickPaint(finding);
+  }
+
   /** Open a mapped region at the top of the inspector and hold the profile's reading position. */
   async function openRegion(id: string, trigger: HTMLButtonElement): Promise<void> {
     if (opening) return;
@@ -241,6 +250,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
     openFunction: deps.openFunction,
     clinicalLinks: deps.clinicalLinks ?? null,
     openDeficit,
+    openFinding,
     openRegion,
     resumeDeficit: deps.excursions.resumeDeficit,
     get canReturnToFinding() {

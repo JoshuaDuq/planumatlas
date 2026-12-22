@@ -276,7 +276,7 @@ describe('the list', () => {
     await expect
       .element(
         page.getByRole('button', {
-          name: 'Visual pathway Optic chiasm → left optic tract → left dorsal lateral geniculate nucleus → left V1 , 4 landmarks',
+          name: 'Visual pathway , 4 landmarks',
         }),
       )
       .toBeVisible();
@@ -292,7 +292,7 @@ describe('the list', () => {
     await expect
       .element(
         page.getByRole('button', {
-          name: 'Voie visuelle Chiasma optique → tractus optique gauche → noyau géniculé latéral dorsal gauche → V1 gauche , 4 repères',
+          name: 'Voie visuelle , 4 repères',
         }),
       )
       .toBeVisible();
@@ -397,15 +397,16 @@ describe('the list', () => {
     await expect.element(page.getByText(/Aucun résultat pour/)).toBeVisible();
   });
 
-  test('a landmark missing from the route appears with its number and original spelling', async () => {
+  test('a row shows its route or a landmark only when that is what matched', async () => {
     mount();
+    expect(rowOf('vision').querySelector('.route')).toBeNull();
     await search().fill('primary visual cortex');
     const row = rowOf('vision');
     expect(row.querySelector('.landmark-match')!.textContent).toBe(
       'Landmark 4 · Left primary visual cortex',
     );
     expect(row.querySelector('mark')!.textContent).toBe('primary visual cortex');
-    expect(row.querySelector('.route')!.textContent).toContain('left V1');
+    expect(row.querySelector('.route')).toBeNull();
     await search().fill('V1');
     expect(row.querySelector('.landmark-match')).toBeNull();
     expect(row.querySelector('.route mark')!.textContent).toBe('V1');
@@ -738,6 +739,14 @@ describe('the landmark sequence', () => {
     expect(commands.map((b) => b.textContent!.trim())).toEqual(['Open deficit evidence']);
   });
 
+  test('a landmark’s region note is read under What this atlas shows', async () => {
+    mount();
+    await open('vision');
+    const note = manifest.regions.find((r) => r.id === world.explorer.step!.region)!.notes!.en;
+    await userEvent.click(summary('What this atlas shows'));
+    await expect.element(page.getByText(note)).toBeVisible();
+  });
+
   test('Open deficit evidence goes to the circuit’s deficit through X2’s entry point', async () => {
     mount();
     await open('vision');
@@ -902,7 +911,7 @@ describe('related circuits', () => {
     const link = page.getByRole('button', { name: 'Visual pathway 1 of 4 , Landmark' });
     await expect.element(link).not.toBeInTheDocument();
     const summary = document.querySelector<HTMLElement>('.related summary')!;
-    expect(summary.textContent).toBe('In guided circuits, 1');
+    expect(summary.textContent).toBe('Guided circuits, 1');
     await userEvent.click(summary);
     await expect.element(link).toBeVisible();
     // Label in name: what is seen, in order, begins the name (WCAG 2.5.3).

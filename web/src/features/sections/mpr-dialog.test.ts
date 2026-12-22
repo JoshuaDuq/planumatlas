@@ -133,27 +133,17 @@ describe('a slider', () => {
 });
 
 describe('a click on a picture', () => {
-  test('places the crosshair at the point under it, in the plane through the crosshair', () => {
-    const mpr = build();
-    engine.sections.setCrosshair([0, 0, 12]);
-    const { fieldOfView } = engine.sections.display!;
-    mpr.place('axial', 0.75, 0.25);
-    expect(crosshair()).toEqual([fieldOfView / 4, fieldOfView / 4, 12]);
-  });
-
   test('cuts the stage on its own plane; the wheel and the slider move a slice and leave the cut', () => {
     const mpr = build();
     mpr.wheel('axial', 1);
     mpr.moveTo('coronal', 4);
     nextFrame();
     expect(showPlane).not.toHaveBeenCalled();
-    mpr.place('sagittal', 0.5, 0.5);
-    mpr.place('coronal', 0.5, 0.5);
+    mpr.pick('sagittal', [0, 0, 0]);
+    mpr.pick('coronal', [0, 0, 0]);
     expect(showPlane.mock.calls).toEqual([['sagittal'], ['coronal']]);
   });
-});
 
-describe('a click on a serial section', () => {
   test('SECT-42 places the crosshair at the point clicked, cuts the stage on its plane, and selects what is there', async () => {
     const mpr = build();
     mpr.pick('axial', [-30.5, -0.6, 19]);

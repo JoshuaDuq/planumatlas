@@ -90,7 +90,7 @@
         min={model.domains.threshold_z}
         max={Math.max(range?.maximum ?? model.paintFrom, Math.floor(content.top * 2) / 2)}
         step={0.5}
-        format={(value) => decimal(value, 1, lang)}
+        format={(value) => copy.paintFromValue(decimal(value, 1, lang))}
         oninput={model.setPaintFrom}
       />
       <!-- At the published threshold nothing differs from the lists, so there is nothing to say. -->
@@ -98,11 +98,6 @@
         <p class="note paint-from-note">{copy.paintFromNote(threshold)}</p>
       {/if}
     </div>
-  {/if}
-  {#if content?.term}
-    <p class="kind">
-      {content.term.before}<span lang="en">{content.term.term}</span>{content.term.after}
-    </p>
   {/if}
   {#if model.mapOverlap?.error}
     {@const stale = codeOf(model.mapOverlap.error) === 'asset-updated'}
@@ -143,6 +138,17 @@
   {/if}
   {#if comparison}
     <div class="content">
+      {#if comparison.commonCaveat}
+        <p class="note summary">{comparison.commonCaveat} {copy.compareNote}</p>
+      {:else}
+        <p class="note summary">{copy.compareNote}</p>
+        {#each comparison.functions as entry (entry.id)}
+          <p class="note caveat">
+            <span lang={entry.lang ?? undefined}>{entry.name}.</span>
+            {entry.caveat}
+          </p>
+        {/each}
+      {/if}
       <div class="section">
         <h3 class="section-heading">{copy.overviewHeading}</h3>
         <ul class="links">
@@ -220,30 +226,23 @@
         </div>
       {/each}
 
-      <div class="profile-notes">
-        {#if comparison.commonCaveat}
-          <p class="note caveat">{comparison.commonCaveat}</p>
-        {:else}
-          {#each comparison.functions as entry (entry.id)}
-            <p class="note caveat">
-              <span lang={entry.lang ?? undefined}>{entry.name}.</span>
-              {entry.caveat}
-            </p>
-          {/each}
-        {/if}
-        <p class="note caveat">{copy.consistencyNote} {copy.compareNote}</p>
-        <p class="note method">{comparison.method}</p>
-        <p class="note sources" lang={english}>{comparison.citation}</p>
-        {@render neurosynthLinks(comparison.functions.flatMap((entry) => entry.neurosynth ?? []))}
-        <p class="note methods"><MethodsLink page="functions" {lang} /></p>
-      </div>
+      {@render about(
+        [copy.consistencyNote, comparison.method],
+        comparison.citation,
+        comparison.functions.flatMap((entry) => entry.neurosynth ?? []),
+      )}
     </div>
   {/if}
   {#if content && id}
     <div class="content">
-      {#if content.all}
-        <p class="summary">{t(lang, 'domains').keyAll(model.ground)}</p>
-      {/if}
+      <p class="note summary">
+        {#if content.term}
+          {content.term.before}<span lang="en">{content.term.term}</span>{content.term.after}
+        {:else}
+          {t(lang, 'domains').keyAll(model.ground)}
+        {/if}
+        {content.caveat}
+      </p>
 
       {#if content.all}
         <div class="section">
@@ -297,14 +296,15 @@
           <div class="section bridge">
             <h3 class="section-heading">{copy.lesionHeading}</h3>
             {#if content.lesions.length}
+              <p class="note lesion-share">{copy.lesionShare(threshold)}</p>
               <ul class="links">
                 {#each content.lesions as check (check.association)}
                   <li>
                     <button
                       type="button"
                       class="link"
-                      data-deficit={check.deficit}
-                      onclick={() => model.openDeficit(check.deficit)}
+                      data-finding={check.association}
+                      onclick={() => model.openFinding(check.deficit, check.association)}
                     >
                       <span class="link-text">
                         <span class="link-name">{check.name}</span>
@@ -316,9 +316,6 @@
                   </li>
                 {/each}
               </ul>
-              <p class="note lesion-note">
-                {copy.lesionNote(threshold)}{#if content.lesionsOn}{' '}{content.lesionsOn}{/if}
-              </p>
             {:else if !content.lesionsElsewhere}
               <p class="note">{t(lang, 'domains').noLesionCheck}</p>
               {#if content.lesionBridge}{@render deficitBridge(content.lesionBridge)}{/if}
@@ -328,19 +325,39 @@
         {/if}
       {/if}
 
-      <div class="profile-notes">
-        <p class="note caveat">{content.caveat}</p>
-        <p class="note caveat">
-          {copy.consistencyNote}{#if content.all}{' '}{copy.overviewNote}{/if}
-        </p>
-        <p class="note method">{content.method}</p>
-        <p class="note sources" lang={english}>{content.citation}</p>
-        {@render neurosynthLinks(content.neurosynth ? [content.neurosynth] : [])}
-        <p class="note methods"><MethodsLink page="functions" {lang} /></p>
-      </div>
+      {@render about(
+        [
+          content.all ? `${copy.consistencyNote} ${copy.overviewNote}` : copy.consistencyNote,
+          content.method,
+          content.lesions?.length && copy.lesionNote(threshold),
+          content.lesionsOn,
+        ],
+        content.citation,
+        content.neurosynth ? [content.neurosynth] : [],
+      )}
     </div>
   {/if}
 </div>
+
+<!-- How the map was made and may be read, closed under the lists as a tab's About this data is. -->
+{#snippet about(
+  notes: (string | 0 | null | undefined)[],
+  citation: string,
+  links: NeurosynthLink[],
+)}
+  <div class="about">
+    {#key id}
+      <Disclosure variant="section" summary={t(lang, 'link').aboutData}>
+        {#each notes.filter(Boolean) as note (note)}
+          <p class="note">{note}</p>
+        {/each}
+        <p class="note sources" lang={english}>{citation}</p>
+        {@render neurosynthLinks(links)}
+        <p class="note methods"><MethodsLink page="functions" {lang} /></p>
+      </Disclosure>
+    {/key}
+  </div>
+{/snippet}
 
 <!-- What differs on the site, then each function's page there; nothing for a term it has no page for. -->
 {#snippet neurosynthLinks(links: NeurosynthLink[])}
@@ -488,45 +505,45 @@
     .content {
       padding-bottom: var(--panel-inset);
     }
+    /* What the map rests on and what it does not say, above the lists it qualifies. */
     .summary {
-      margin-top: var(--space-4);
+      margin-top: var(--space-3);
+      text-wrap: pretty;
     }
-    /* Which kind of evidence a profile rests on, said under its headline. */
-    .kind {
+    .summary + .note,
+    .note + .note {
       margin-top: var(--space-2);
-      color: var(--text-secondary);
-      font-size: var(--text-caption);
-      font-weight: 600;
-      line-height: var(--lh-caption);
-      font-variant-numeric: tabular-nums;
     }
     .note {
       color: var(--text-secondary);
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
     }
-    /* Caveats, method and citation sit together in one quiet footer below the areas. */
-    .profile-notes {
+    .about {
       margin-top: var(--space-6);
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--border-subtle);
+      padding-block: var(--space-1);
+      border-block: 1px solid var(--border-subtle);
     }
-    .profile-notes > .note + .note {
-      margin-top: var(--space-2);
+    .about :global(details) {
+      margin-top: 0;
     }
-    .profile-notes > .sources {
+    .about :global(details[open]) {
+      padding-bottom: var(--space-3);
+    }
+    .about :global(summary) {
+      min-height: var(--row-height);
+      font-weight: 500;
+    }
+    .sources {
       color: var(--text-tertiary);
     }
     /* The site's page sits with the sentence that says how its map differs. */
-    .profile-notes > .neurosynth {
+    .note + .neurosynth {
       margin-top: var(--space-1);
     }
 
     .section {
       margin-top: var(--space-5);
-    }
-    .content > .section:first-child {
-      margin-top: var(--space-4);
     }
     .section-heading {
       margin-bottom: var(--space-2);
@@ -549,7 +566,6 @@
       line-height: var(--lh-caption);
       white-space: nowrap;
     }
-    .lesion-note,
     .unmapped {
       margin-top: var(--space-2);
     }
@@ -564,6 +580,7 @@
       align-self: center;
       margin: 0 1px;
     }
+    .lesion-share,
     .only-note {
       margin: calc(-1 * var(--space-1)) 0 var(--space-2);
     }
@@ -715,8 +732,7 @@
       .profile-name {
         margin-top: var(--space-3);
       }
-      .meta:not(:empty),
-      .kind {
+      .meta:not(:empty) {
         margin-top: var(--space-1);
       }
       .map-actions,

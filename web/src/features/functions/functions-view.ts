@@ -27,6 +27,7 @@ import {
   type NeuropsychDomains,
   type TermRecord,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
+import type { ClinicalCatalog } from '../../lib/core/clinical/catalog.ts';
 import { count, decimal, functionScore, percent } from '../../lib/core/format.ts';
 import { scanCopy, t } from '../../lib/core/i18n/index.ts';
 import { checkedParcels } from '../../lib/core/panels/checked-parcels.ts';
@@ -269,7 +270,9 @@ export interface LesionRow {
   /** Unique among a function's checks; several checks can name the same deficit. */
   association: string;
   deficit: string;
+  /** The finding's own title. */
   name: string;
+  /** Its deficit, then the share of each of its regions in the map's areas. */
   detail: string;
 }
 
@@ -297,7 +300,7 @@ export interface FunctionProfileContent {
   searched: boolean;
   /** The function's own name, or "All functions". */
   name: string;
-  /** A searched term, for the kind line; null for a curated function and the overview. */
+  /** The meta-analysis behind the map, its term apart; null for the overview. */
   term: { before: string; term: string; after: string } | null;
   caveat: string;
   /** The Deficits tab's matches for the name of a clinical group, or of a function no lesion study checks. */
@@ -353,6 +356,7 @@ export function functionProfile(
     domains,
     anatomy,
     functionalRegions,
+    clinical,
     deficitsMatching,
     atlas,
   }: {
@@ -361,6 +365,7 @@ export function functionProfile(
     atlas: string;
     anatomy: { get(id: string): { region: Region; label: { name: string } } | null };
     functionalRegions: FunctionalRegions | null;
+    clinical: Pick<ClinicalCatalog, 'forDeficit'>;
     deficitsMatching: (query: string, lang: Language) => number;
   },
   id: string,
@@ -401,6 +406,11 @@ export function functionProfile(
     if (!entry) throw new Error(`Unknown region in a lesion check of ${id}: ${region}`);
     return entry.label.name;
   };
+  const findingTitle = ({ association, deficit }: LesionCheck) => {
+    const finding = clinical.forDeficit(deficit).find((entry) => entry.id === association);
+    if (!finding) throw new Error(`Unknown finding in a lesion check of ${id}: ${association}`);
+    return finding.title[lang];
+  };
 
   let term: FunctionProfileContent['term'] = null;
   if (record) {
@@ -433,8 +443,8 @@ export function functionProfile(
       ? checks.map((check) => ({
           association: check.association,
           deficit: check.deficit,
-          name: check.deficit_name[lang],
-          detail: `${check.references.join(', ')} · ${checkedParcels(check, lang, parcelName)}`,
+          name: findingTitle(check),
+          detail: `${check.deficit_name[lang]} · ${checkedParcels(check, lang, parcelName)}`,
         }))
       : null,
     lesionsElsewhere: elsewhere ? scanCopy(lang).checksElsewhere(elsewhere) : null,

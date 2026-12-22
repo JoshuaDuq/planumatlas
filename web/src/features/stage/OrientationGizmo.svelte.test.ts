@@ -714,8 +714,25 @@ describe('size', () => {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
       vi.useRealTimers();
     }
-    // A mouse sees them at rest.
-    (document.activeElement as HTMLElement).blur();
+  });
+
+  test('with a mouse the chevrons wait for the pointer on the gizmo or a key', async () => {
+    await mount();
+    const shown = () =>
+      [...gizmo().querySelectorAll<HTMLElement>('.gizmo-turn')].map(
+        (node) => getComputedStyle(node).opacity === '1',
+      );
+    await expect.poll(shown).toEqual([false, false, false, false]);
+    await userEvent.hover(letter('S'));
+    await expect.poll(shown).toEqual([true, true, true, true]);
+    await userEvent.unhover(letter('S'));
+    await expect.poll(shown).toEqual([false, false, false, false]);
+    // A press on a letter keeps the focus there, but not the chevrons.
+    await userEvent.click(letter('S'));
+    await userEvent.unhover(letter('S'));
+    await expect.poll(shown).toEqual([false, false, false, false]);
+    await userEvent.keyboard('{Shift>}{/Shift}');
+    button('Turn up').focus();
     await expect.poll(shown).toEqual([true, true, true, true]);
   });
 

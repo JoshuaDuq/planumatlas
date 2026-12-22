@@ -77,12 +77,12 @@ async function open(id: string) {
 }
 
 describe('the list', () => {
-  test('opens with the overview row, then each group of curated functions as a labelled list', async () => {
+  test('opens with the overview command, then each group of curated functions as a labelled list', async () => {
     mount();
     const list = page.getByRole('group', { name: 'Functions', exact: true });
     await expect.element(list).toBeVisible();
     const overview = document.querySelector('[data-function="all"]')!;
-    expect(overview.closest('li')).not.toBeNull();
+    expect(list.element().contains(overview)).toBe(false);
     const groups = [...document.querySelectorAll('[role="group"][aria-labelledby]')];
     expect(groups.length).toBe(world.domains.groups.length);
     for (const group of groups) {
@@ -113,12 +113,10 @@ describe('the list', () => {
     }
   });
 
-  test('the search field has a visible label, aria-controls the list and the / hint', async () => {
+  test('the search field shows its own name, aria-controls the list and the / hint', async () => {
     mount();
-    const label = document.querySelector<HTMLLabelElement>('label.search-label')!;
-    expect(label.textContent).toBe('Search functions');
-    expect(label.checkVisibility()).toBe(true);
-    expect(label.htmlFor).toBe(fieldElement().id);
+    expect(fieldElement().getAttribute('aria-label')).toBe('Search functions');
+    expect(fieldElement().placeholder).toBe('Search functions');
     expect(fieldElement().getAttribute('aria-controls')).toBe(
       document.querySelector('[role="group"][aria-label="Functions"]')!.id,
     );
@@ -402,11 +400,11 @@ describe('keys in the list', () => {
     mount();
     await userEvent.click(field());
     await userEvent.keyboard('{ArrowDown}');
-    expect(document.activeElement).toBe(document.querySelector('.function-row'));
+    expect(document.activeElement).toBe(document.querySelector('.rows .function-row'));
     await userEvent.keyboard('{ArrowUp}');
     expect(document.activeElement).toBe(fieldElement());
     await userEvent.keyboard('{Enter}');
-    expect(document.activeElement).toBe(document.querySelector('.function-row'));
+    expect(document.activeElement).toBe(document.querySelector('.rows .function-row'));
   });
 
   test('ArrowDown and ArrowUp walk every row and suggestion, not the line of other tabs, and stop at the ends', async () => {
@@ -426,7 +424,7 @@ describe('keys in the list', () => {
 
   test('every row stays a Tab stop and the keys leave other keys alone', async () => {
     mount();
-    const rows = [...document.querySelectorAll<HTMLElement>('.function-row')];
+    const rows = [...document.querySelectorAll<HTMLElement>('.rows .function-row')];
     expect(rows.every((r) => r.tabIndex === 0)).toBe(true);
     rows[0]!.focus();
     const home = new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true });
@@ -517,10 +515,10 @@ describe('opening a function', () => {
     const reads = (selector: string) =>
       document.querySelector(`.profile ${selector}`)!.closest('[lang]')!.getAttribute('lang');
     await open(few().id);
-    expect([reads('.note.sources'), reads('.note.method')]).toEqual(['en', 'fr']);
+    expect([reads('.note.sources'), reads('.about .note')]).toEqual(['en', 'fr']);
     await world.explorer.openFunction('compare:language,working-memory');
     await expect.poll(() => title()!.textContent).toMatch(/Mémoire de travail/);
-    expect([reads('.note.sources'), reads('.note.method')]).toEqual(['en', 'fr']);
+    expect([reads('.note.sources'), reads('.about .note')]).toEqual(['en', 'fr']);
   });
 
   test('a profile links the English methods page, said so in French', async () => {
@@ -621,50 +619,55 @@ describe('opening a function', () => {
     await expect.poll(() => document.activeElement).toBe(title());
   });
 
-  test("the overview's summary is the stage key's sentence, naming the scan under the T1 colour", async () => {
+  test("the overview's summary opens with the stage key's sentence, naming the scan under the T1 colour", async () => {
     mount();
     await open('all');
     const summary = () => document.querySelector('.profile .summary')!.textContent;
-    expect(summary()).toBe(
+    expect(summary()).toContain(
       'Colour shows which function has the highest z relative to its HCP-MMP peak. Tissue-coloured areas have no z\u00a0≥\u00a03 among the 11 functions shown.',
     );
     await world.engine.sections.setSurfaceColor('mri');
     await expect
       .poll(summary)
-      .toBe(
+      .toContain(
         'Colour shows which function has the highest z relative to its HCP-MMP peak. Areas where the scan shows have no z\u00a0≥\u00a03 among the 11 functions shown.',
       );
   });
 
-  test('a searched term opens with its kind line, its caveat and its areas; the term is English', async () => {
+  test('a searched term opens with the meta-analysis behind it, its caveat and its areas; the term is English', async () => {
     mount('fr');
     await search('aphasia');
     const target = document.querySelector<HTMLElement>('[data-function^="term:"]')!;
     await userEvent.click(target);
     await expect.poll(() => meta().textContent).toMatch(/HCP-MMP/);
     expect(title()!.getAttribute('lang')).toBe('en');
-    const kind = document.querySelector('.kind')!;
-    expect(kind.querySelector('span')!.getAttribute('lang')).toBe('en');
-    expect(document.querySelector('.caveat')!.textContent).toMatch(/Neurosynth|groupe|terme/);
+    const summary = document.querySelector('.summary')!;
+    expect(summary.textContent).toMatch(/Méta-analyse Neurosynth de \d+ études/);
+    expect(summary.textContent).toMatch(/groupe clinique|terme Neurosynth, et non une fonction/);
+    expect(summary.querySelector('span')!.getAttribute('lang')).toBe('en');
   });
 
-  test('a curated function lists its lesion checks as buttons that open the deficit', async () => {
+  test('a curated function lists the lesion findings it is checked against as buttons that open the finding', async () => {
     mount();
     const target = world.domains.domains.find(
       (d) => (world.domains.lesion_checks as Record<string, unknown[]>)[d.id]!.length > 0,
     )!;
     await open(target.id);
-    const check = document.querySelector<HTMLElement>('[data-deficit]')!;
-    await userEvent.click(check);
-    expect(world.openDeficit).toHaveBeenCalledWith(check.dataset.deficit);
+    const [check] = (
+      world.domains.lesion_checks as Record<string, { deficit: string; association: string }[]>
+    )[target.id]!;
+    await userEvent.click(document.querySelector('[data-finding]')!);
+    expect(world.openFinding).toHaveBeenCalledWith(check!.deficit, check!.association);
   });
 
-  test('a function whose checks repeat a deficit lists every check: language has six on aphasia', async () => {
+  test('findings of one deficit are told apart by their titles: language has six on aphasia', async () => {
     mount();
     await open('language');
-    const checks = [...document.querySelectorAll<HTMLElement>('[data-deficit]')];
-    expect(checks).toHaveLength(6);
-    expect(checks.filter((check) => check.dataset.deficit === 'aphasia').length).toBeGreaterThan(1);
+    const names = [...document.querySelectorAll('[data-finding] .link-name')].map(
+      (name) => name.textContent,
+    );
+    expect(names).toHaveLength(6);
+    expect(new Set(names).size).toBe(6);
   });
 
   test('a population term with matching lesion profiles bridges to the Deficits tab', async () => {
@@ -711,7 +714,7 @@ describe('opening a function', () => {
     const headings = [...document.querySelectorAll('.profile h3')].map((h) =>
       h.textContent!.trim(),
     );
-    expect(headings).toContain('Deficits that check this map');
+    expect(headings).toContain('Overlap with lesion findings');
   });
 });
 
@@ -724,7 +727,7 @@ describe('the paint threshold (3.2)', () => {
     const range = slider()!;
     expect(range.checkVisibility()).toBe(true);
     expect(range.closest('.paint-from')?.previousElementSibling?.matches('.meta')).toBe(true);
-    expect(range.labels![0]!.textContent).toContain('Paint areas from z ≥');
+    expect(range.labels![0]!.textContent).toContain('Display threshold');
     expect([range.min, range.step, range.value]).toEqual(['3', '0.5', '3']);
     // At the published threshold the paint and the lists agree, so no note stands under it.
     expect(document.querySelector('.profile .paint-from-note')).toBeNull();
@@ -762,7 +765,7 @@ describe('the paint threshold (3.2)', () => {
     expect([range.max, range.value, range.getAttribute('aria-valuetext')]).toEqual([
       '19.5',
       '19.5',
-      '19.5',
+      'z\u00a0≥\u00a019.5',
     ]);
     expect(world.session.state.paintFrom).toBe(19.5);
     range.focus();
@@ -827,7 +830,7 @@ describe('the paint threshold (3.2)', () => {
     await open('working-memory');
     slider()!.focus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect.poll(() => slider()!.getAttribute('aria-valuetext')).toBe('3,5');
+    await expect.poll(() => slider()!.getAttribute('aria-valuetext')).toBe('z\u00a0≥\u00a03,5');
   });
 });
 
@@ -839,18 +842,16 @@ describe('areas', () => {
     expect(document.querySelectorAll('.profile .areas > li').length).toBe(all.length);
     const details = document.querySelector<HTMLDetailsElement>('.profile .more details')!;
     expect(details.open).toBe(false);
-    expect(details.querySelector('summary')!.textContent).toBe(
-      `${all.length - AREAS_SHOWN} more regions`,
-    );
+    expect(details.querySelector('summary')!.textContent).toBe(`${all.length - AREAS_SHOWN} more`);
     expect(details.querySelectorAll('li').length).toBe(all.length - AREAS_SHOWN);
-    await userEvent.click(page.getByText(/more regions$/));
+    await userEvent.click(page.getByText(/^\d+ more$/));
     expect(details.open).toBe(true);
   });
 
   test('the disclosure closes again on another function', async () => {
     mount();
     await open(many().id);
-    await userEvent.click(page.getByText(/more regions$/));
+    await userEvent.click(page.getByText(/^\d+ more$/));
     const second = world.domains.domains.filter(
       (d) => domainAreas(world.domains, d.id).length > AREAS_SHOWN,
     )[1]!;
@@ -1220,7 +1221,7 @@ describe('compare', () => {
     // A shared area says both z, each named for a screen reader.
     expect(sharedRows[0]!.querySelectorAll('.area-z').length).toBe(2);
     expect(sharedRows[0]!.textContent).toMatch(/, Working memory z .*, Attention z /);
-    // Both z columns keep one width, whichever rows carry a second decimal.
+    // Both z columns keep one width, whichever rows carry a second digit before the decimal.
     const widths = [...shared.querySelectorAll('.area-z')].map(
       (z) => z.getBoundingClientRect().width,
     );
@@ -1241,15 +1242,15 @@ describe('compare', () => {
     await world.explorer.openFunction('compare:language,term:aphasia');
     await expect.poll(() => meta().textContent).toMatch(/^Both reach/);
     expect(caveats().slice(0, 2)).toEqual([
-      'Language. These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.',
+      'Language. Activation maps show where studies report activation, not activity in this brain or what damage would impair.',
       'aphasia. A clinical group: its studies mostly compare people with the condition with healthy people. The map shows where they report activation, not where damage causes the condition.',
     ]);
     await world.explorer.openFunction('compare:language,working-memory');
     await expect.poll(() => title()!.textContent).toMatch(/Working memory/);
-    expect(caveats()[0]).toBe(
-      'These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.',
+    expect(caveats()).toEqual([]);
+    expect(document.querySelector('.profile .summary')!.textContent).toMatch(
+      /^Activation maps show where studies report activation.+A map’s z grows with the number of studies/s,
     );
-    expect(caveats()[1]).toMatch(/^Colour reflects the consistency/);
   });
 
   test('Restore returns focus to Compare, with the picks kept', async () => {
@@ -1308,26 +1309,37 @@ describe('accessibility', () => {
 
   test('only the overview says it combines several term maps', async () => {
     mount();
-    const notes = () => [...document.querySelectorAll('.note.caveat')].map((n) => n.textContent);
+    const notes = () => [...document.querySelectorAll('.about .note')].map((n) => n.textContent);
     await open(few().id);
     expect(notes().join(' ')).not.toContain('combines several term maps');
     await open(ALL_DOMAINS);
     expect(notes().join(' ')).toContain('The overview combines several term maps.');
   });
 
-  test('the two caveats are separate paragraphs with a gap between them', async () => {
+  test('the main caveat stands above the areas; the method, the other caveats and the citation are folded under them', async () => {
     mount();
-    await open(few().id);
-    const [caveat, consistency] = [...document.querySelectorAll('.note.caveat')].map((note) =>
-      note.getBoundingClientRect(),
-    );
-    expect(consistency!.top - caveat!.bottom).toBeGreaterThanOrEqual(8);
+    await open('language');
+    const caveat = document.querySelector('.profile .summary')!;
+    expect(caveat.textContent).toContain('not activity in this brain or what damage would impair');
+    const areas = document.querySelector('.profile .areas')!;
+    expect(caveat.compareDocumentPosition(areas) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const about = document.querySelector<HTMLDetailsElement>('.about details')!;
+    expect(about.open).toBe(false);
+    await userEvent.click(about.querySelector('summary')!);
+    for (const words of [
+      'may include clinical groups',
+      'It does not mean a region serves only that function',
+      'from Neurosynth',
+      'The map was never tuned to match these findings',
+      'Yarkoni T',
+    ])
+      expect(about.textContent).toContain(words);
   });
 
   test('targets: 24 px or more with a fine pointer', async () => {
     mount();
     await open(many().id);
-    await userEvent.click(page.getByText(/more regions$/));
+    await userEvent.click(page.getByText(/^\d+ more$/));
     await search('x');
     const targets = [...document.querySelectorAll<HTMLElement>('button, summary')].filter((b) =>
       b.checkVisibility(),
@@ -1345,7 +1357,7 @@ describe('accessibility', () => {
       mount();
       expect(matchMedia('(pointer: coarse)').matches).toBe(true);
       await open(many().id);
-      await userEvent.click(page.getByText(/more regions$/));
+      await userEvent.click(page.getByText(/^\d+ more$/));
       const check = (selector: string) => {
         const targets = [...document.querySelectorAll<HTMLElement>(selector)].filter((e) =>
           e.checkVisibility(),
@@ -1369,8 +1381,7 @@ describe('accessibility', () => {
       expect(clear.width).toBeGreaterThanOrEqual(44);
       const toggle = compareToggle().getBoundingClientRect();
       expect(toggle.width).toBeGreaterThanOrEqual(44);
-      expect(toggle.bottom).toBeLessThanOrEqual(fieldElement().getBoundingClientRect().top);
-      expect(toggle.bottom).toBeLessThanOrEqual(clear.top);
+      expect(toggle.top).toBeGreaterThanOrEqual(clear.bottom);
     } finally {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
       await page.viewport(1280, 800);
@@ -1380,7 +1391,7 @@ describe('accessibility', () => {
   test('200 % text with the WCAG 1.4.12 spacing: names wrap, nothing is clipped or overflows', async () => {
     mount();
     await open(many().id);
-    await userEvent.click(page.getByText(/more regions$/));
+    await userEvent.click(page.getByText(/^\d+ more$/));
     const style = document.head.appendChild(document.createElement('style'));
     style.textContent = `html { font-size: 200%; }
       * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }

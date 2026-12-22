@@ -1,5 +1,5 @@
-import { Plane, Vector3 } from 'three';
-import type { Mesh, Raycaster } from 'three';
+import { Plane, SRGBColorSpace, Vector3 } from 'three';
+import type { BufferGeometry, Mesh, MeshStandardMaterial, Raycaster } from 'three';
 import type { CutMode, LanguageNetwork, Paint, Region, Rgb, SliceCrop } from '../../types/index.ts';
 import { MAP_ATLASES, cutAtlasFor } from '../../core/catalog/cut-labels.ts';
 import { categoryAt } from '../../core/catalog/segmentation-agreement.ts';
@@ -97,6 +97,13 @@ interface MriDisplay {
   size: number;
   windowCenter: number;
   windowWidth: number;
+  box: { min: Ras; max: Ras };
+}
+
+function boxOf(volume: Volume): { min: Ras; max: Ras } {
+  const box = volume.labelledBox();
+  if (!box) throw new Error('A linked volume has no voxel above zero.');
+  return box;
 }
 
 function projectBounds(bounds: Bounds, normal: Vector3): [number, number] {
@@ -114,9 +121,6 @@ function projectBounds(bounds: Bounds, normal: Vector3): [number, number] {
   const projections = corners.map(([x, y, z]) => x * normal.x + y * normal.y + z * normal.z);
   return [Math.min(...projections), Math.max(...projections)];
 }
-
-/** The selection's outline on the linked MRI: the dark stage's accent (tokens.css --overlay-accent). */
-const SELECTION_INK = [127, 208, 204] as const;
 
 /** A short name for a long text, FNV-1a: what a key needs of a whole palette. */
 function fingerprint(text: string): string {
@@ -196,7 +200,7 @@ export class BrainSections extends EventTarget {
       crosshair: [0, 0, 0],
       reverse: false,
       overlay: false,
-      colours: true,
+      colours: false,
       agreement: null,
       paint: null,
       labels: null,
@@ -355,6 +359,7 @@ export class BrainSections extends EventTarget {
         size: d.texture_size,
         windowCenter: d.window_center,
         windowWidth: d.window_width,
+        box: boxOf(anatomy.volume),
       };
       this.tissues.setWindow(this.display.windowCenter, this.display.windowWidth);
       this.succeed();
@@ -645,12 +650,7 @@ export class BrainSections extends EventTarget {
   /** The segmentation's labelled box, measured the first time it is asked for; null before the MRI loads. */
   get labelBox(): { min: Ras; max: Ras } | null {
     if (!this.volumes) return null;
-    if (!this.box) {
-      const box = this.volumes.segmentation.labelledBox();
-      if (!box) throw new Error('The linked segmentation labels no voxel.');
-      this.box = box;
-    }
-    return this.box;
+    return (this.box ??= boxOf(this.volumes.segmentation));
   }
 
   /**
@@ -708,11 +708,10 @@ export class BrainSections extends EventTarget {
     );
     // Linked MRI can already be drawing this atlas before the first 3D cut.
     const { cutAtlas } = this.state;
-    const layer = this.tissues.layers.get(cutAtlas);
-    const grid = layer?.volume ?? this.grids.get(cutAtlas);
-    const metadata = layer?.metadata ?? this.tissues.metadata?.atlases[cutAtlas];
-    const cutId =
-      grid && !(grid instanceof Promise) ? metadata?.labels[grid.label(point)]?.region_id : null;
+    const grid = this.heldGrid(cutAtlas);
+    const metadata =
+      this.tissues.layers.get(cutAtlas)?.metadata ?? this.tissues.metadata?.atlases[cutAtlas];
+    const cutId = grid && metadata?.labels[grid.label(point)]?.region_id;
     return {
       labelId,
       name: volumes.metadata.labels[labelId]!.name,
@@ -733,11 +732,11 @@ export class BrainSections extends EventTarget {
 
   /**
    * Draw, on the linked MRI, what the stage draws by the cut atlas's own labels: the model's paint,
-   * the cut faces' colours while `colours` is on, and the selection's outline. The label grid
-   * downloads the first time one is needed; `state.paint` and `state.labels` name what is drawn once
-   * it is, so the planes are sampled again when it changes (SECT-38). A failed download is reported
-   * once, leaves the planes without any of them, and is tried again when the paint, cut atlas,
-   * colours or selection change.
+   * the cut faces' colours while `colours` is on, and the selection. The atlas's grid is held even
+   * when none is drawn: it names the voxel under the crosshair (`sample`). `state.paint` and
+   * `state.labels` name what is drawn once it is, so the planes are sampled again when it changes
+   * (SECT-38). A failed download is reported once, leaves the planes without any of them, and is
+   * tried again when the paint, cut atlas, colours or selection change.
    */
   private async syncPaint(): Promise<void> {
     if (!this.volumes) return;
@@ -752,8 +751,9 @@ export class BrainSections extends EventTarget {
     if (key === this.paintKey) return;
     this.paintKey = key;
     const request = ++this.paintRequest;
+    const unnamed = !this.heldGrid(atlas);
     let drawn = null;
-    if (!((paint || colours || region) && wanted === this.failedLabels)) {
+    if (wanted !== this.failedLabels) {
       try {
         drawn = await this.labelsToDraw(paint, colours, region, atlas);
       } catch (error) {
@@ -776,10 +776,18 @@ export class BrainSections extends EventTarget {
         ? JSON.stringify([
             atlas,
             drawn.colours && fingerprint(JSON.stringify(drawn.colours.colors)),
-            drawn.selection && [region!.id, drawn.selection.atlas],
+            drawn.selection && [
+              region!.id,
+              drawn.selection.atlas,
+              fingerprint(JSON.stringify(drawn.selection.colors)),
+            ],
           ])
         : null;
-    if (JSON.stringify([this.state.paint, this.state.labels]) !== before) this.emit();
+    if (
+      (unnamed && this.heldGrid(atlas)) ||
+      JSON.stringify([this.state.paint, this.state.labels]) !== before
+    )
+      this.emit();
   }
 
   /**
@@ -792,10 +800,9 @@ export class BrainSections extends EventTarget {
     region: Region | null,
     atlas: string,
   ) {
-    if (!paint && !colours && !region) return { paint: null, colours: null, selection: null };
     if (paint) await this.tissues.load(atlas);
     const layer = paint ? this.tissues.layers.get(atlas)! : null;
-    if (colours || region) await this.tissues.loadMetadata();
+    await this.tissues.loadMetadata();
     const atlases = this.tissues.metadata?.atlases ?? {};
     const ids = new Set(region ? [region.id, ...(region.constituent_regions ?? [])] : []);
     const codesIn = (name: string) =>
@@ -810,9 +817,23 @@ export class BrainSections extends EventTarget {
         )
       : undefined;
     const [grid, selectionGrid] = await Promise.all([
-      colours ? this.labelGrid(atlas) : null,
+      this.labelGrid(atlas),
       chosen ? this.labelGrid(chosen) : null,
     ]);
+    // Under MRI colour the stage shows the scan, so the selection has no colour to carry. A region that
+    // only gathers another atlas's labels takes its own surface's colour, not theirs.
+    const shown = (name: string) => {
+      if (this.model.state.surfaceColor === 'mri') return [];
+      const colours = this.tissues.labelColours(name);
+      if (atlases[name]!.labels.some((label) => label.region_id === region!.id)) return colours;
+      const surface = this.model.visibleMeshes.find(
+        (mesh) => mesh.userData['region_id'] === region!.id,
+      ) as Mesh<BufferGeometry, MeshStandardMaterial> | undefined;
+      if (!surface) return colours;
+      const { r, g, b } = surface.material.color.getRGB({ r: 0, g: 0, b: 0 }, SRGBColorSpace);
+      const own: Rgb = [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+      return colours.map(() => own);
+    };
     return {
       paint: layer && {
         volume: layer.volume,
@@ -820,10 +841,10 @@ export class BrainSections extends EventTarget {
           (label) => (label.region_id && paint!.colors.get(label.region_id)) || null,
         ),
       },
-      colours: grid && { volume: grid, colors: this.tissues.labelColours(atlas) },
+      colours: colours ? { volume: grid, colors: this.tissues.labelColours(atlas) } : null,
       selection:
         chosen && selectionGrid
-          ? { volume: selectionGrid, codes: codesIn(chosen), colour: SELECTION_INK, atlas: chosen }
+          ? { volume: selectionGrid, codes: codesIn(chosen), colors: shown(chosen), atlas: chosen }
           : null,
     };
   }
@@ -890,6 +911,12 @@ export class BrainSections extends EventTarget {
         file: lana.volume.file,
       },
     };
+  }
+
+  /** A cut atlas's label grid if it has loaded. */
+  private heldGrid(atlas: string): Volume | null {
+    const grid = this.tissues.layers.get(atlas)?.volume ?? this.grids.get(atlas);
+    return grid && !(grid instanceof Promise) ? grid : null;
   }
 
   /** A cut atlas's label grid: the cut's own once it has loaded, else downloaded for the linked MRI alone. */

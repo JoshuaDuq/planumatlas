@@ -14,7 +14,6 @@ import {
   matchSegments,
   nextEnabledIndex,
   reasonText,
-  regionGroup,
   rowStatesReason,
   searchSections,
   searchStructures,
@@ -145,27 +144,6 @@ test('a qualified name is sorted by what the list shows, within its family', () 
     labelledGroups(groups, 'fr').map((entry) => entry.label),
     ['Insula', 'Lobe limbique', 'Cervelet', 'Système limbique', 'Tronc cérébral'],
   );
-});
-
-test("a region's group is the one the tree lists it under, qualified as the tree shows it", () => {
-  const row = (id: string, fields: Region) => ({ region: { ...fields, id } });
-  const groups = [
-    { name: 'Limbic', key: 'cortex:Limbic', kind: 'cortex', rows: [row('a', lobe)] },
-    {
-      name: 'Frontal',
-      key: 'cortex:Frontal',
-      kind: 'cortex',
-      rows: [row('b', lobe), row('c', lobe)],
-    },
-    { name: 'Limbic', key: 'structure:Limbic', kind: 'structure', rows: [row('d', structure)] },
-  ];
-  assert.deepEqual(regionGroup(groups, 'c', 'en'), { key: 'cortex:Frontal', label: 'Frontal' });
-  assert.deepEqual(regionGroup(groups, 'a', 'en'), { key: 'cortex:Limbic', label: 'Limbic lobe' });
-  assert.deepEqual(regionGroup(groups, 'd', 'en'), {
-    key: 'structure:Limbic',
-    label: 'Limbic system',
-  });
-  assert.equal(regionGroup(groups, 'elsewhere', 'en'), null);
 });
 
 test('a match in another surface atlas offers that atlas, and only one that draws it', () => {

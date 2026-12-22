@@ -145,6 +145,43 @@ export function drawOutlines(
 /** The crosshair's ink and the dark ring that holds it off bright tissue, on screen and in a saved picture. */
 export const CROSSHAIR_INK = '#4fb6e0';
 export const CROSSHAIR_RING = '#0e1116';
+/** The crosshair stops this far short of the point it marks, in pixels of a saved picture. */
+const CROSSHAIR_GAP = 10;
+
+/**
+ * The crosshair on a saved picture: a line down through `x` and one across through `y`, parted about
+ * the point where they meet so that what is there shows. One line alone runs whole.
+ */
+export function strokeCrosshair(
+  context: CanvasRenderingContext2D,
+  { width, height }: { width: number; height: number },
+  { x, y }: { x?: number | undefined; y?: number | undefined },
+): void {
+  const parts = (length: number, at: number | undefined) =>
+    at === undefined
+      ? [[0, length]]
+      : [
+          [0, at - CROSSHAIR_GAP],
+          [at + CROSSHAIR_GAP, length],
+        ].filter(([from, to]) => from! < to!);
+  context.beginPath();
+  if (x !== undefined)
+    for (const [from, to] of parts(height, y)) {
+      context.moveTo(x, from!);
+      context.lineTo(x, to!);
+    }
+  if (y !== undefined)
+    for (const [from, to] of parts(width, x)) {
+      context.moveTo(from!, y);
+      context.lineTo(to!, y);
+    }
+  context.strokeStyle = CROSSHAIR_RING;
+  context.lineWidth = 3;
+  context.stroke();
+  context.strokeStyle = CROSSHAIR_INK;
+  context.lineWidth = 1;
+  context.stroke();
+}
 
 /** Where the crosshair falls on a panel's picture, as fractions from its top-left corner. */
 export function crosshairOnPlane(
@@ -194,6 +231,9 @@ export interface PanelMarks {
   exact?: boolean;
   frame: PlaneFrame;
   fieldOfView: number;
+  /** The side of the sampled square, and the part of it the drawn slice is. */
+  size: number;
+  crop: SliceCrop;
   crosshair: Vec3;
   /** The crosshair is drawn only as the panel shows it. */
   crosshairShown: boolean;
@@ -207,31 +247,24 @@ export interface PanelMarks {
  * the side convention of an axial or coronal panel and the plane's offset in the bitmap.
  */
 export function annotatedCopy(slice: HTMLCanvasElement, marks: PanelMarks): HTMLCanvasElement {
-  const { plane, frame, fieldOfView, crosshair, crosshairShown, outlines, lang } = marks;
-  const size = slice.width;
+  const { plane, frame, fieldOfView, size, crop, crosshair, crosshairShown, outlines, lang } =
+    marks;
+  const { width, height } = slice;
   const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext('2d')!;
   context.drawImage(slice, 0, 0);
-  if (outlines)
+  if (outlines) {
+    context.save();
+    context.translate(-crop.x, -crop.y);
     drawOutlines(context, outlines.value, { size, fieldOfView, inks: outlines.inks, width: 1 });
+    context.restore();
+  }
 
   if (crosshairShown) {
     const [across, down] = crosshairOnPlane(frame, crosshair, fieldOfView);
-    const x = across * size;
-    const y = down * size;
-    context.beginPath();
-    context.moveTo(x, 0);
-    context.lineTo(x, size);
-    context.moveTo(0, y);
-    context.lineTo(size, y);
-    context.strokeStyle = CROSSHAIR_RING;
-    context.lineWidth = 3;
-    context.stroke();
-    context.strokeStyle = CROSSHAIR_INK;
-    context.lineWidth = 1;
-    context.stroke();
+    strokeCrosshair(context, slice, { x: across * size - crop.x, y: down * size - crop.y });
   }
 
   context.textAlign = 'center';
@@ -240,10 +273,10 @@ export function annotatedCopy(slice: HTMLCanvasElement, marks: PanelMarks): HTML
   context.strokeStyle = CROSSHAIR_RING;
   context.fillStyle = '#f2f6fa';
   const places: [number, number][] = [
-    [size / 2, 22],
-    [size - 16, size / 2],
-    [size / 2, size - 14],
-    [16, size / 2],
+    [width / 2, 22],
+    [width - 16, height / 2],
+    [width / 2, height - 14],
+    [16, height / 2],
   ];
   for (const [index, place] of places.entries()) {
     const letter = edgeLetter(frame.edges[index]!, lang);
@@ -266,8 +299,8 @@ export function annotatedCopy(slice: HTMLCanvasElement, marks: PanelMarks): HTML
     : decimal(offset, 1, lang, { signed: true });
   const annotation = `${mprCopy(lang).labels[plane]} ${position} mm`;
   context.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
-  context.strokeText(annotation, 10, size - 12);
-  context.fillText(annotation, 10, size - 12);
+  context.strokeText(annotation, 10, height - 12);
+  context.fillText(annotation, 10, height - 12);
   return canvas;
 }
 

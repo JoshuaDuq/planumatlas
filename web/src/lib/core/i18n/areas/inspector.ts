@@ -6,6 +6,8 @@ export const en = {
   // The region sheet's two indexes: what is known about the region, then research data measured on it.
   aboutIndex: 'About this region',
   researchIndex: 'Research data',
+  // An HCP-MMP code, titled in the atlas's own word.
+  areaTitle: (code: string) => `Area ${code}`,
   hintCortex: 'Select a region on the model or in the anatomy list.',
   hintStructures: 'Cortex is hidden. Internal structures are selectable.',
   hemisphere: 'Hemisphere',
@@ -19,10 +21,12 @@ export const en = {
   centroid: 'Centroid (surface RAS)',
   sourceLabel: 'Source label',
   // The datasheet's one closed row, its summary hinting at the area or volume.
-  measurements: 'Measurements and source',
+  measurements: 'Measurements',
   compareSides: 'Compare left and right',
   // Section headings; `network` also names the group of a region whose atlas groups by network.
   lead: { network: 'Network', functions: 'Functions', deficits: 'Linked deficits' },
+  // Column heads over a section's rows.
+  heads: { share: '% of region', z: 'z', studies: 'Supporting studies' },
   // Between names that hold commas themselves, in a closed section's value.
   nameBreak: '; ',
   copyValue: { copy: 'Copy', copied: 'Copied', failed: 'Could not copy' },
@@ -71,7 +75,7 @@ export const en = {
     lifted: 'Not drawn under the colour you chose.',
     show: 'Show on the brain',
   },
-  constituentsHeading: 'Constituent regions',
+  constituentsHeading: 'Parts',
   constituentsNote:
     'Union of source regions. Surface smoothed; volume measured from source voxels. Small regions without a surface appear on cuts.',
   constituentCutOnly: 'Cut only',
@@ -84,6 +88,7 @@ export const fr: typeof en = {
   noRegionSelected: 'Aucune région sélectionnée',
   aboutIndex: 'À propos de cette région',
   researchIndex: 'Données de recherche',
+  areaTitle: (code: string) => `Aire ${code}`,
   hintCortex: 'Sélectionnez une région sur le modèle ou dans la liste anatomique.',
   hintStructures: 'Le cortex est masqué. Les structures internes sont sélectionnables.',
   hemisphere: 'Hémisphère',
@@ -95,9 +100,10 @@ export const fr: typeof en = {
   volume: 'Volume',
   centroid: 'Centroïde (RAS de surface)',
   sourceLabel: 'Étiquette source',
-  measurements: 'Mesures et source',
+  measurements: 'Mesures',
   compareSides: 'Comparer gauche et droite',
   lead: { network: 'Réseau', functions: 'Fonctions', deficits: 'Déficits associés' },
+  heads: { share: '% de la région', z: 'z', studies: 'Études à l’appui' },
   nameBreak: '\u202f; ',
   copyValue: { copy: 'Copier', copied: 'Copié', failed: 'Copie impossible' },
   linkedMri: 'IRM liée',
@@ -146,7 +152,7 @@ export const fr: typeof en = {
     lifted: 'Non affichés sous la couleur choisie.',
     show: 'Afficher sur le cerveau',
   },
-  constituentsHeading: 'Régions constitutives',
+  constituentsHeading: 'Parties',
   constituentsNote:
     'Union de régions sources. Surface lissée\u202f; volume mesuré sur les voxels sources. Les petites régions sans surface apparaissent en coupe.',
   constituentCutOnly: 'Coupe seulement',

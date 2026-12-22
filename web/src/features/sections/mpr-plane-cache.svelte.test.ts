@@ -12,7 +12,13 @@ test('LANG-09 a plane is sampled again when the language network comes to or lea
     fa: () => null,
   });
   const view = (languageNetwork: boolean): PlanesView<'axial'> => ({
-    display: { size, fieldOfView: 4, windowCenter: 127.5, windowWidth: 255 },
+    display: {
+      size,
+      fieldOfView: 4,
+      windowCenter: 127.5,
+      windowWidth: 255,
+      box: { min: [-2, -2, -2], max: [2, 2, 2] },
+    },
     shown: ['axial'],
     canvases: { axial: document.createElement('canvas') },
     frames: {

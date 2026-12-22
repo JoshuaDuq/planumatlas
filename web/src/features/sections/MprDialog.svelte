@@ -61,13 +61,12 @@
     CROSSHAIR_RING,
     PLANES,
     annotatedCopy,
-    crosshairOnPlane,
     drawOutlines,
     edgeLetter,
   } from './mpr-draw.ts';
-  import type { OutlineInks } from './mpr-draw.ts';
+  import type { Crop, OutlineInks } from './mpr-draw.ts';
   import { createPlaneCache } from './mpr-plane-cache.ts';
-  import { SERIES_COUNT } from './mpr-series.ts';
+  import { SERIES_COUNT, onCrop, pointOnCrop, scanCrop } from './mpr-series.ts';
   import {
     canvasName,
     mprCopy,
@@ -131,6 +130,11 @@
     tracts = null,
   }: Props = $props();
 
+  /**
+   * The planes as they are laid out, as SPM and NiiVue lay theirs: the coronal and sagittal share
+   * their height, the coronal and axial their width.
+   */
+  const LAID_OUT = ['coronal', 'sagittal', 'axial'] as const satisfies readonly MprPlane[];
   /** The readout waits for the crosshair to rest, so a drag or a held key is not said per step. */
   const READOUT_QUIET_MS = 250;
   const EDGES = ['top', 'right', 'bottom', 'left'] as const;
@@ -167,6 +171,8 @@
   const singlePlane = $derived(
     modal ? phone.current : dockWidth > 0 && dockWidth < MULTI_PLANE_DOCK_MIN,
   );
+  // The dock's header holds the layout choice where it has room for it.
+  const headed = $derived(!modal && !singlePlane);
   // The region's one live region: the phone's modal makes the page's announcer inert.
   let said = $state('');
   let quiet: ReturnType<typeof setTimeout> | undefined;
@@ -238,6 +244,15 @@
       PLANES.map((plane) => [plane, engine.sections.mprFrame(plane)]),
     ) as Record<MprPlane, PlaneFrame>;
   });
+  // Each picture is the part of the grid the scan fills, so the three share one scale and none spends
+  // its panel on padding.
+  const crops = $derived.by(() => {
+    if (!reading) return null;
+    const { box, fieldOfView, size } = reading.display;
+    return Object.fromEntries(
+      PLANES.map((plane) => [plane, scanCrop(frames[plane], box, fieldOfView, size)]),
+    ) as Record<MprPlane, Crop>;
+  });
   const series = $derived(mpr.layout === 'series');
   const OVERLAYS = ['none', 'segmentation', 'colours'] as const;
   const overlay = $derived(
@@ -249,8 +264,8 @@
   );
   const visible = $derived(series ? [] : singlePlane ? [mpr.plane] : PLANES);
   const readout = $derived.by(() => {
-    if (!reading) return '';
-    const text = readoutText(
+    if (!reading) return null;
+    const { name, details } = readoutText(
       formatRas(crosshair, lang, exactPlane ? AXES[exactPlane] : undefined),
       reading.sample,
       lang,
@@ -259,19 +274,16 @@
     const values = new Map(
       (reading.sample.mapValues ?? []).map(({ slot, value }) => [slot, value]),
     );
-    const mapped = [
-      text,
-      ...(maps?.drawn ?? []).flatMap(({ slot, title, statistic, settings }) => {
-        const value = values.get(slot);
-        return value !== undefined && Number.isFinite(value)
-          ? [t(lang, 'overlay').readout(title, statistic, mapNumber(value, lang, settings))]
-          : [];
-      }),
-    ].join(' · ');
+    for (const { slot, title, statistic, settings } of maps?.drawn ?? []) {
+      const value = values.get(slot);
+      if (value !== undefined && Number.isFinite(value))
+        details.push(
+          t(lang, 'overlay').readout(title, statistic, mapNumber(value, lang, settings)),
+        );
+    }
     const anisotropy = faShown ? fa!(crosshair) : NaN;
-    return Number.isNaN(anisotropy)
-      ? mapped
-      : `${mapped} · ${copy.fa(decimal(anisotropy, 2, lang))}`;
+    if (!Number.isNaN(anisotropy)) details.push(copy.fa(decimal(anisotropy, 2, lang)));
+    return { name, details: details.join(' · ') };
   });
 
   // Each plane redrawn only when its picture changes, from what it kept (SECT-38, mpr-plane-cache.ts).
@@ -287,6 +299,7 @@
       preview,
       canvases,
       frames,
+      crops: crops!,
       sections: engineState.sections,
       mapKey: maps?.key,
       tractsKey: tracts && tracts.key,
@@ -332,22 +345,29 @@
   $effect(() => {
     for (const plane of PLANES) {
       const canvas = outlineCanvases[plane];
-      const size = outlineSizes[plane];
-      if (!canvas || !size) continue;
+      const width = outlineSizes[plane];
+      const crop = crops?.[plane];
+      if (!canvas || !width || !crop) continue;
       const frame = frames[plane];
-      const shown = Boolean(outline && outlinesShown && reading && visible.includes(plane));
-      const key = shown ? JSON.stringify([frame.center, frame.u, frame.v, size]) : '';
+      const shown = Boolean(outline && outlinesShown && visible.includes(plane));
+      const key = shown ? JSON.stringify([frame.center, frame.u, frame.v, crop, width]) : '';
       const last = outlined.get(plane);
       if (last?.canvas === canvas && last.key === key) continue;
       outlined.set(plane, { canvas, key });
       untrack(() => {
-        if (canvas.width !== size) canvas.width = canvas.height = size;
+        const scale = width / crop.width;
+        const height = Math.round(crop.height * scale);
+        if (canvas.width !== width || canvas.height !== height)
+          Object.assign(canvas, { width, height });
         const context = canvas.getContext('2d')!;
-        context.clearRect(0, 0, size, size);
+        context.resetTransform();
+        context.clearRect(0, 0, width, height);
         if (!shown) return;
+        const { size, fieldOfView } = reading!.display;
+        context.translate(-crop.x * scale, -crop.y * scale);
         drawOutlines(context, planeOutlines(plane), {
-          size,
-          fieldOfView: reading!.display.fieldOfView,
+          size: size * scale,
+          fieldOfView,
           inks: inks!,
           width: devicePixelRatio,
         });
@@ -359,7 +379,7 @@
   // said once it has rested.
   let spoken: string | null = null;
   $effect(() => {
-    const text = readout;
+    const text = readout ? `${readout.name} · ${readout.details}` : '';
     clearTimeout(quiet);
     if (!mpr.open) {
       spoken = null;
@@ -391,24 +411,28 @@
   const picker = $derived(singlePlane || series);
   let handOff: 'picker' | 'layout' | 'slider' | null = null;
   let wasModal = false;
+  let wasHeaded = false;
   $effect.pre(() => {
     const shellChanged = modal !== wasModal;
+    const choiceMoves = shellChanged || headed !== wasHeaded;
     wasModal = modal;
+    wasHeaded = headed;
     const pickerShown = picker;
     const shown = visible;
     untrack(() => {
       const focused = document.activeElement;
-      if (!root?.contains(focused)) return;
+      if (!(dock ?? root)?.contains(focused)) return;
       const inPlane = (focused as Element).closest<HTMLElement>('.plane');
       if (inPlane && !shown.includes(inPlane.dataset.plane as MprPlane))
         handOff = pickerShown ? 'picker' : null;
       else if ((shellChanged || !pickerShown) && (focused as Element).closest('.mpr-plane-picker'))
         handOff = pickerShown ? 'picker' : 'slider';
-      else if (shellChanged && (focused as Element).closest('.mpr-layout')) handOff = 'layout';
+      else if (choiceMoves && (focused as Element).closest('.mpr-layout')) handOff = 'layout';
     });
   });
   $effect(() => {
     void modal;
+    void headed;
     void visible;
     if (!handOff) return;
     const target = handOff;
@@ -419,7 +443,7 @@
           ? root?.querySelector<HTMLElement>(
               `.plane[data-plane="${mpr.plane}"] input[type="range"]`,
             )
-          : root?.querySelector<HTMLElement>(
+          : (dock ?? root)?.querySelector<HTMLElement>(
               `.mpr-${target === 'picker' ? 'plane-picker' : 'layout'} [role="radio"][aria-checked="true"]`,
             );
       next?.focus();
@@ -503,10 +527,17 @@
       const stops = [
         on(canvas, 'click', (event) => {
           const rect = canvas.getBoundingClientRect();
-          mpr.place(
+          const { fieldOfView, size } = reading!.display;
+          mpr.pick(
             plane,
-            (event.clientX - rect.left) / rect.width,
-            (event.clientY - rect.top) / rect.height,
+            pointOnCrop(
+              frames[plane],
+              crops![plane],
+              (event.clientX - rect.left) / rect.width,
+              (event.clientY - rect.top) / rect.height,
+              fieldOfView,
+              size,
+            ),
           );
         }),
         // Not passive: a wheel that moves the slice must not also scroll the page.
@@ -526,7 +557,9 @@
   }
 
   function save(plane: MprPlane) {
-    if (canvases[plane]!.width !== reading!.display.size) drawPlanes(null);
+    const { fieldOfView, size } = reading!.display;
+    const crop = crops![plane];
+    if (canvases[plane]!.width !== crop.width) drawPlanes(null);
     const link = document.createElement('a');
     const exact = plane === exactPlane;
     link.download = pngFileName(anatomy.subject, plane, crosshair[AXES[plane]], exact);
@@ -534,7 +567,9 @@
       plane,
       exact,
       frame: frames[plane],
-      fieldOfView: reading!.display.fieldOfView,
+      fieldOfView,
+      size,
+      crop,
       crosshair,
       crosshairShown: mpr.crosshairShown,
       outlines: outline && outlinesShown ? { value: planeOutlines(plane), inks: inks! } : null,
@@ -553,6 +588,18 @@
   }
 </script>
 
+{#snippet layoutChoice()}
+  <ChoiceGroup
+    class="mpr-layout"
+    label={serial.layout}
+    options={(['planes', 'series'] as const).map((layout) => ({
+      value: layout,
+      label: serial.layouts[layout],
+    }))}
+    bind:value={mpr.layout}
+  />
+{/snippet}
+
 {#snippet body()}
   <div
     class="mpr"
@@ -562,15 +609,7 @@
     style:--crosshair-ink={CROSSHAIR_INK}
     style:--crosshair-ring={CROSSHAIR_RING}
   >
-    <ChoiceGroup
-      class="mpr-layout"
-      label={serial.layout}
-      options={(['planes', 'series'] as const).map((layout) => ({
-        value: layout,
-        label: serial.layouts[layout],
-      }))}
-      bind:value={mpr.layout}
-    />
+    {#if !headed}{@render layoutChoice()}{/if}
     {#if picker}
       <ChoiceGroup
         class="mpr-plane-picker"
@@ -580,7 +619,11 @@
       />
     {/if}
 
-    <div class="grid">
+    <div
+      class="grid"
+      style:--left-right={crops && `${crops.coronal.width}fr`}
+      style:--front-back={crops && `${crops.sagittal.width}fr`}
+    >
       {#if series && reading}
         <MprSeries
           {engine}
@@ -600,7 +643,8 @@
           {announce}
         />
       {/if}
-      {#each PLANES as plane (plane)}
+      {#each LAID_OUT as plane (plane)}
+        {@const crop = crops?.[plane]}
         {@const frame = frames[plane]}
         {@const position = millimetres(crosshair[AXES[plane]], lang, plane === exactPlane)}
         {@const convention = sideConvention(frame.edges)}
@@ -619,7 +663,7 @@
                 {`· ${copy.conventions[convention]}`}
               </span>{/if}
           </h3>
-          <div class="picture">
+          <div class="picture" style:--aspect={crop && crop.width / crop.height}>
             <!-- A picture of data is an image (ARIA 1.2 img; HTML-AAM allows it on canvas). -->
             <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
             <canvas
@@ -633,16 +677,23 @@
             {#if outlinable}
               <canvas class="outlines" aria-hidden="true" {@attach outlineCanvas(plane)}></canvas>
             {/if}
-            {#if reading}
-              {@const [across, down] = crosshairOnPlane(
-                frame,
-                crosshair,
-                reading.display.fieldOfView,
-              )}
+            {#if reading && crop}
+              {@const { fieldOfView, size } = reading.display}
+              {@const [across, down] = onCrop(frame, crop, crosshair, fieldOfView, size)}
               <!-- The canvas's name says which way each edge faces; these marks are its picture. -->
               {#if mpr.crosshairShown}
-                <div class="crosshair-across" aria-hidden="true" style:top="{down * 100}%"></div>
-                <div class="crosshair-down" aria-hidden="true" style:left="{across * 100}%"></div>
+                <div
+                  class="crosshair-across"
+                  aria-hidden="true"
+                  style:top="{down * 100}%"
+                  style:--meet="{across * 100}%"
+                ></div>
+                <div
+                  class="crosshair-down"
+                  aria-hidden="true"
+                  style:left="{across * 100}%"
+                  style:--meet="{down * 100}%"
+                ></div>
               {/if}
               {#each EDGES as edge, index (edge)}
                 <span class="edge" data-edge={edge} aria-hidden="true">
@@ -658,10 +709,9 @@
             {/if}
           </div>
           <div class="position">
-            <label for="{uid}-position-{plane}">{positionLabel(plane, lang)}</label>
-            <output class="value" for="{uid}-position-{plane}" aria-hidden="true">
-              {position}
-            </output>
+            <label class="visually-hidden" for="{uid}-position-{plane}">
+              {positionLabel(plane, lang)}
+            </label>
             <input
               id="{uid}-position-{plane}"
               class="slider"
@@ -677,6 +727,9 @@
               onpointerup={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}
               onpointercancel={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}
             />
+            <output class="value" for="{uid}-position-{plane}" aria-hidden="true">
+              {position}
+            </output>
           </div>
           <IconButton
             class="save"
@@ -689,7 +742,12 @@
       {/each}
 
       <div class="controls">
-        <p class="where measure">{readout}</p>
+        <p class="where measure">
+          <strong class:unlabelled={readout?.name === t(lang, 'mri').tissueNames.Unknown}>
+            {readout?.name}
+          </strong>
+          {readout?.details}
+        </p>
         {#if mpr.lookupFailedAt(crosshair)}<p class="alert lookup-error" role="alert">
             {copy.lookupFailed}
           </p>{/if}
@@ -715,26 +773,24 @@
         <StatusLine class="visually-hidden" text={said} />
 
         <div class="display">
-          <div class="window-controls">
-            <RangeField
-              label={copy.contrastWindow}
-              value={reading?.display.windowWidth ?? 0}
-              min={10}
-              max={256}
-              step={1}
-              format={(value) => decimal(value, 0, lang)}
-              oninput={(width) => mpr.setWindow({ width })}
-            />
-            <RangeField
-              label={copy.windowCenter}
-              value={reading?.display.windowCenter ?? 0}
-              min={0}
-              max={255}
-              step={1}
-              format={(value) => decimal(value, 0, lang)}
-              oninput={(center) => mpr.setWindow({ center })}
-            />
-          </div>
+          <RangeField
+            label={copy.contrastWindow}
+            value={reading?.display.windowWidth ?? 0}
+            min={10}
+            max={256}
+            step={1}
+            format={(value) => decimal(value, 0, lang)}
+            oninput={(width) => mpr.setWindow({ width })}
+          />
+          <RangeField
+            label={copy.windowCenter}
+            value={reading?.display.windowCenter ?? 0}
+            min={0}
+            max={255}
+            step={1}
+            format={(value) => decimal(value, 0, lang)}
+            oninput={(center) => mpr.setWindow({ center })}
+          />
           {#if tracts && engine.tracts.hasFa}
             <RangeField
               label={copy.faOpacity}
@@ -757,13 +813,9 @@
               ariaDisabled={agreementName !== null}
             />
           </div>
-          <Switch
-            class="crosshair-switch"
-            label={copy.crosshair}
-            bind:checked={mpr.crosshairShown}
-          />
-          {#if outlinable && !series}
-            <div class="outlines-control">
+          <div class="marks">
+            <Switch label={copy.crosshair} bind:checked={mpr.crosshairShown} />
+            {#if outlinable && !series}
               <Switch
                 label={copy.outlines}
                 bind:checked={() => outlinesShown, (shown) => (outlinesChosen = shown)}
@@ -778,11 +830,11 @@
                   {/each}
                 </ul>
               {/if}
-            </div>
-          {/if}
-          <button type="button" class="save reset" onclick={resetDisplay}>
-            {copy.resetDisplay}
-          </button>
+            {/if}
+            <button type="button" class="save reset" onclick={resetDisplay}>
+              {copy.resetDisplay}
+            </button>
+          </div>
         </div>
         {#if faFailed}<p class="alert" role="alert">{copy.faFailed}</p>{/if}
         {#if outlinesFailed}<p class="alert" role="alert">{copy.outlinesFailed}</p>{/if}
@@ -850,6 +902,7 @@
     ></div>
     <div class="mpr-dock-header">
       <h2 id="{uid}-title">{copy.title}</h2>
+      {#if headed}{@render layoutChoice()}{/if}
       <IconButton
         class="mpr-dock-close"
         icon="close"
@@ -872,8 +925,8 @@
       --outline-pial: var(--overlay-halo-core);
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-4);
-      margin-top: var(--space-4);
+      gap: var(--space-2);
+      margin-top: var(--space-3);
       min-width: 0;
     }
     .mpr :global(:is(button, input, canvas)) {
@@ -881,9 +934,10 @@
       scroll-margin-top: calc(var(--header-clearance, var(--header-height)) + var(--space-2));
     }
     .grid {
+      --columns: minmax(0, var(--left-right, 1fr)) minmax(0, var(--front-back, 1fr));
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-4);
+      grid-template-columns: var(--columns) minmax(0, var(--left-right, 1fr));
+      gap: var(--space-3) var(--space-4);
     }
     /* Each plane's heading, picture and position on the grid's own rows, so the pictures of a row
        line up when one heading wraps. */
@@ -949,7 +1003,8 @@
       grid-column: 1 / -1;
       grid-row: 2;
       position: relative;
-      margin-top: var(--space-2);
+      aspect-ratio: var(--aspect, 1);
+      margin-top: var(--space-1);
       overflow: hidden;
       border-radius: var(--radius-mark);
       background: var(--mpr-canvas);
@@ -958,34 +1013,38 @@
     canvas {
       display: block;
       width: 100%;
-      height: auto;
+      height: 100%;
       cursor: crosshair;
     }
     .outlines {
       position: absolute;
       inset: 0;
-      height: 100%;
       pointer-events: none;
     }
-    /* The crosshair at one screen pixel, ringed in dark, however small the panel draws the slice. */
-    .crosshair-across,
-    .crosshair-down {
+    /* The crosshair at one screen pixel, edged in dark, however small the panel draws the slice. Its
+       lines part about the point they mark, so that what is there shows. The serial sections' too. */
+    .mpr :global(:is(.crosshair-across, .crosshair-down)) {
+      --parted: #000 calc(var(--meet) - 6px), transparent 0 calc(var(--meet) + 6px), #000 0;
       position: absolute;
+      border: 0 solid var(--crosshair-ring);
       background: var(--crosshair-ink);
-      box-shadow: 0 0 0 1px var(--crosshair-ring);
       pointer-events: none;
     }
-    .crosshair-across {
+    .mpr :global(.crosshair-across) {
       left: 0;
       right: 0;
-      height: 1px;
-      translate: 0 -0.5px;
+      height: 3px;
+      border-width: 1px 0;
+      margin-top: -1.5px;
+      mask: linear-gradient(to right, var(--parted));
     }
-    .crosshair-down {
+    .mpr :global(.crosshair-down) {
       top: 0;
       bottom: 0;
-      width: 1px;
-      translate: -0.5px 0;
+      width: 3px;
+      border-width: 0 1px;
+      margin-left: -1.5px;
+      mask: linear-gradient(to bottom, var(--parted));
     }
     /* The edge letters as the stage marks its own: haloed type, not plates (Orientation.svelte). */
     .edge,
@@ -1048,43 +1107,52 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-content: start;
-      gap: var(--space-4);
+      gap: var(--space-3);
       min-width: 0;
+      container: mpr-controls / inline-size;
     }
-    /* The label, its value and the slider, as the legacy label wrapped them: the slider always shows
-       the crosshair, which a RangeField holds back while it has focus. */
+    /* The slider always shows the crosshair, which a RangeField holds back while it has focus. */
     .position {
       grid-column: 1 / -1;
       grid-row: 3;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: baseline;
-      column-gap: var(--space-3);
-      margin-top: var(--space-2);
-      font-size: var(--text-ui);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-1);
     }
-    .position label {
-      font-weight: 500;
-      color: var(--text-secondary);
+    .position input {
+      flex: 1;
+      min-width: 0;
     }
     .value {
+      /* The slider keeps its length as the digits change. */
+      min-width: 4.5em;
+      text-align: right;
       color: var(--text-tertiary);
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       font-variant-numeric: tabular-nums;
     }
-    .position input {
-      grid-column: 1 / -1;
-    }
-    /* The crosshair's position and label: a tonal readout, not a boxed field. */
+    /* What is under the crosshair, then where that is. Two lines of it are kept, so the controls
+       stay still as the crosshair moves. */
     .where {
+      min-height: calc(var(--lh-ui) + 2 * var(--lh-caption));
       margin: 0;
-      padding: var(--space-2) var(--space-3);
-      border-radius: var(--radius-control);
-      background: var(--surface-navigation);
-      font-size: var(--text-ui);
-      line-height: var(--lh-ui);
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
       overflow-wrap: anywhere;
+    }
+    .where strong {
+      display: block;
+      color: var(--text-primary);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      line-height: var(--lh-ui);
+    }
+    .where .unlabelled {
+      color: inherit;
+      font-weight: 400;
     }
     /* The agreement shown: what is compared, the planes' key, and the way back to the segmentation. */
     .agreement {
@@ -1121,36 +1189,52 @@
     .agreement .save {
       margin-left: auto;
     }
+    /* One line a control: its label, its slider and its value; two to a line where there is room. */
     .display {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--space-2) var(--space-6);
-      padding-top: var(--space-2);
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
     }
-    .window-controls {
+    .display > :global(.control-field) {
+      grid-column: span 3;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: center;
+    }
+    .display :global(.control-field > .head) {
       display: contents;
     }
-    .overlay {
-      grid-column: 1 / -1;
-      display: grid;
-      gap: var(--space-1);
-      font-size: var(--text-ui);
+    .display :global(.control-field > .inputs) {
+      grid-area: 1 / 2;
     }
-    .overlay-label {
-      font-weight: 500;
-      color: var(--text-secondary);
+    .display :global(.control-field > .head > .readout) {
+      grid-area: 1 / 3;
+      text-align: right;
     }
-    .display :global(.crosshair-switch) {
-      grid-column: 1 / -1;
-      justify-self: start;
+    @container mpr-controls (width >= 26rem) {
+      .display {
+        grid-template-columns: repeat(2, auto minmax(0, 1fr) auto);
+      }
+      .where {
+        min-height: calc(var(--lh-ui) + var(--lh-caption));
+      }
     }
-    /* The switch, then while it is on the key of its two lines. */
-    .outlines-control {
+    .overlay,
+    .marks {
       grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-1) var(--space-4);
+      gap: var(--space-1) var(--space-2);
+      font-size: var(--text-ui);
+    }
+    .marks {
+      column-gap: var(--space-4);
+    }
+    .overlay-label {
+      font-weight: 500;
+      color: var(--text-secondary);
     }
     .outline-key {
       display: flex;
@@ -1182,10 +1266,7 @@
     .outline-swatch[data-boundary='pial'] {
       --line: var(--outline-pial);
     }
-    .display .reset {
-      grid-column: 1 / -1;
-      grid-row: auto;
-      justify-self: start;
+    .marks .reset {
       margin-left: calc(-1 * var(--space-2));
     }
     .alert {
@@ -1230,11 +1311,6 @@
     @media (pointer: coarse) {
       .save {
         height: 44px;
-      }
-    }
-    @media (max-width: 700px) {
-      .display {
-        grid-template-columns: 1fr;
       }
     }
     /* The imaging dialog's dark in both themes; layout.css places it. */
@@ -1311,6 +1387,10 @@
       font-size: var(--text-ui);
       font-weight: 600;
     }
+    .mpr-dock-header :global(.mpr-layout) {
+      flex: none;
+      margin-left: auto;
+    }
     /* The glyph, not its ground, meets the content edge. */
     .mpr-dock-header :global(.mpr-dock-close) {
       flex: none;
@@ -1325,7 +1405,7 @@
       position: relative;
       flex: 1;
       min-height: 0;
-      padding: 0 var(--space-4) var(--space-4);
+      padding: 0 var(--space-4) var(--space-3);
       overflow: auto;
       overscroll-behavior: contain;
       container: mpr-dock / size;
@@ -1336,7 +1416,7 @@
        * rows and part its heading from its picture: the last row, alone flexible, takes it all.
        */
       .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: var(--columns);
         grid-template-rows: repeat(5, auto) 1fr;
       }
       .controls {
@@ -1346,14 +1426,8 @@
       .position {
         align-self: start;
       }
-      .display {
-        grid-template-columns: minmax(0, 1fr);
-      }
     }
     /* One plane or the serial sections take the whole width, with the controls under them. */
-    .mpr:is([data-single-plane], [data-series]) {
-      row-gap: var(--space-2);
-    }
     .mpr:is([data-single-plane], [data-series]) .grid {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
@@ -1362,19 +1436,6 @@
       grid-column: 1;
       grid-row: auto;
       gap: var(--space-2);
-    }
-    .mpr:is([data-single-plane], [data-series]) .display {
-      padding-top: 0;
-    }
-    .mpr:is([data-single-plane], [data-series]) .window-controls {
-      display: flex;
-      flex-wrap: wrap;
-      grid-column: 1 / -1;
-      gap: var(--space-2) var(--space-4);
-    }
-    .mpr:is([data-single-plane], [data-series]) .window-controls > :global(.control-field) {
-      flex: 1 1 min(7rem, 100%);
-      min-width: 0;
     }
     /* On a sideways phone the full-width square is taller than the window: it takes the height the
        header leaves, with its heading and slider beside it, and the pickers share a line. */
@@ -1395,7 +1456,8 @@
         grid-row: 1 / -1;
         width: min(
           50vw,
-          100dvh - var(--header-clearance, var(--header-height)) - 2 * var(--space-4)
+          var(--aspect, 1) *
+            (100dvh - var(--header-clearance, var(--header-height)) - 2 * var(--space-4))
         );
         margin-top: 0;
       }
@@ -1414,10 +1476,17 @@
     .mpr :global(:is(.mpr-plane-picker, .mpr-layout, .mpr-overlay)) {
       flex-wrap: wrap;
     }
+    /* Under its label rather than on two lines of its own. */
+    .overlay :global(.mpr-overlay) {
+      flex: 1 1 auto;
+    }
     .mpr :global(:is(.mpr-plane-picker, .mpr-layout, .mpr-overlay) [role='radio']) {
       flex: 1;
       min-width: min-content;
       padding-inline: var(--space-2);
+    }
+    .overlay :global(.mpr-overlay [role='radio']) {
+      padding-inline: 6px;
     }
   }
 

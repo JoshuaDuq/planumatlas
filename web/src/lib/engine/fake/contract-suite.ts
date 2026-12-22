@@ -1305,8 +1305,8 @@ export function defineEngineContract(
         const { reverse, overlay, colours } = sections.state;
         assert.deepEqual(
           [reverse, overlay, colours],
-          [false, false, true],
-          'the cut faces’ colours by default',
+          [false, false, false],
+          'the scan without an overlay by default',
         );
         sections.setDisplay({ reverse: true, overlay: true });
         sections.setDisplay({ overlay: false });

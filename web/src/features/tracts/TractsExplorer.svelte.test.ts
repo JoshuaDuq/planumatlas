@@ -1240,16 +1240,13 @@ describe('keys and sliders', () => {
     expect(document.activeElement).toBe(el('Cingulum · gauche'));
   });
 
-  test('the search head has a visible label and the / keycap, and captions come before their rows', async () => {
+  test('the search field shows its own name and the / keycap, and captions come before their rows', async () => {
     await ready();
     const keycap = document.querySelector('.head kbd')!;
     expect(keycap.textContent).toBe('/');
     expect(keycap.getAttribute('aria-hidden')).toBe('true');
-    const label = document.querySelector<HTMLLabelElement>('.head label.search-label')!;
-    expect(label.textContent).toBe('Search tracts');
-    expect(label.checkVisibility()).toBe(true);
-    expect(label.htmlFor).toBe(searchEl().id);
-    expect(searchEl().placeholder).toBe('');
+    expect(searchEl().getAttribute('aria-label')).toBe('Search tracts');
+    expect(searchEl().placeholder).toBe('Search tracts');
     const heading = document.querySelector('#native-tract-bundles h4')!;
     const first = document.querySelector('#native-tract-bundles section')!;
     expect(heading.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -1329,16 +1326,16 @@ describe('media, reflow and targets', () => {
     spacing.remove();
   });
 
-  test('a short landscape window hides the keycap, takes a 36 px clear button and 16 px text', async () => {
+  test('a short landscape window hides the keycap, takes a 44 px clear button and 16 px text', async () => {
     await ready();
     await stage(740, 400);
-    const keycap = document.querySelector<HTMLElement>('.search-shortcut')!;
+    const keycap = document.querySelector<HTMLElement>('.head kbd')!;
     expect(getComputedStyle(keycap).display).toBe('none');
     expect(getComputedStyle(searchEl()).fontSize).toBe('16px');
     await search().fill('c');
     const clear = document.querySelector<HTMLElement>('.search-clear')!;
-    expect(clear.getBoundingClientRect().width).toBe(36);
-    expect(clear.getBoundingClientRect().height).toBe(36);
+    expect(clear.getBoundingClientRect().width).toBe(44);
+    expect(clear.getBoundingClientRect().height).toBe(44);
   });
 
   test('on a phone a focused key is never under the dock (WCAG 2.4.11)', async () => {

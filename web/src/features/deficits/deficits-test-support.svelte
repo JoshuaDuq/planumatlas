@@ -123,6 +123,7 @@
       calls.push(`deficit:${id}`);
       view.explorer = 'deficits';
       view.selectedDeficit = id;
+      view.selectedFinding = null;
       return hold.find((entry) => entry.id === id)?.release ?? true;
     },
     async openListedRegion(id: string) {

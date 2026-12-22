@@ -41,11 +41,19 @@
   }
   const nameOf = (entry: { name: string; name_fr: string }) =>
     lang === 'fr' ? entry.name_fr : entry.name;
+  // The shares are published largest first.
+  const value = $derived(
+    chosen
+      ? nameOf(functions!.domains[chosen.domain]!)
+      : shares[0]
+        ? `${nameOf(entryOf(shares[0].region.split(':')[2]!))} ${percent(shares[0].fraction, lang)}`
+        : null,
+  );
 </script>
 
 {#if shares.length || chosen}
   <div class="evidence-section">
-    <Disclosure variant="section" summary={copy.heading} bind:open>
+    <Disclosure variant="section" summary={copy.heading} {value} bind:open>
       {#if chosen}
         <p class="cerebellar-domain">{nameOf(functions!.domains[chosen.domain]!)}</p>
         <p class="detail-note">{lang === 'fr' ? chosen.description_fr : chosen.description}</p>

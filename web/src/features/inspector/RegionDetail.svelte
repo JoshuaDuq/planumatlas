@@ -31,7 +31,11 @@
   } from '../../lib/types/index.ts';
   import type { RegionLabel } from '../../lib/core/catalog/labels.ts';
   import type { CabNpPartition } from '../../lib/core/catalog/networks.ts';
-  import type { FunctionalRegions } from '../../lib/core/catalog/functional-regions.ts';
+  import {
+    functionalName,
+    functionalRegionOf,
+    type FunctionalRegions,
+  } from '../../lib/core/catalog/functional-regions.ts';
   import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';
   import type { BoundaryCertainty } from '../../lib/core/catalog/boundary-certainty.ts';
   import type { SegmentationAgreement } from '../../lib/core/catalog/segmentation-agreement.ts';
@@ -316,6 +320,14 @@
   });
   const chrome = $derived(inspectorEmptyChrome({ selectedRegion: region, explorer }));
   const label = $derived(region ? catalog.label(region.id) : null);
+  // An HCP-MMP code says nothing to a newcomer, so its line names the division the area belongs to, as
+  // the function profile's rows do. Its network has a row of its own.
+  const namedRegion = $derived(
+    region ? functionalRegionOf(functionalRegions, 'named', region.id) : null,
+  );
+  const division = $derived(
+    namedRegion ?? (region ? functionalRegionOf(functionalRegions, 'sections', region.id) : null),
+  );
 
   // A selected region always names its atlas; the facts and the source label read it.
   const atlasRegion = $derived.by(() => {
@@ -332,8 +344,11 @@
   {#if region && label && atlasRegion}
     <div class="selection-head">
       <h2 class="region-name" tabindex="-1" bind:this={title}>
-        <span class="region-title-text">{label.name}</span>
-        {#if swatch}<Swatch colour={swatch} />{/if}
+        <span class="region-title-text">
+          {label.code ? copy.areaTitle(label.code) : label.name}{#if swatch}&nbsp;<Swatch
+              colour={swatch}
+            />{/if}
+        </span>
       </h2>
       {#if onclear}
         <IconButton
@@ -349,11 +364,18 @@
       <dt class="visually-hidden">{copy.hemisphere}</dt>
       <dd>{t(lang, 'sides').capitalized[region.hemisphere] ?? region.hemisphere}</dd>
       <dt class="visually-hidden">
-        {vocabularyOf(region) === 'network' ? copy.lead.network : copy.group}
+        {division
+          ? t(lang, 'functional')[namedRegion ? 'named' : 'heading']
+          : vocabularyOf(region) === 'network'
+            ? copy.lead.network
+            : copy.group}
       </dt>
-      <dd class="context-group">{label.group ?? '—'}</dd>
+      <dd class="context-group">
+        {division ? functionalName(division, lang) : (label.group ?? '—')}
+      </dd>
     </dl>
-    {#if region.notes}<p class="selected-hint">{region.notes[lang]}</p>{/if}
+    <!-- A lesson says it in its own notes. -->
+    {#if region.notes && !landmarkSelected}<p class="selected-hint">{region.notes[lang]}</p>{/if}
     <div class="actions">
       <button
         type="button"
@@ -455,6 +477,8 @@
       <p class="selected-hint">{cortexVisible ? copy.hintCortex : copy.hintStructures}</p>
     {/if}
   {/if}
+  <!-- A lesson's own sequence and notes come before the data sheet of its landmark. -->
+  {#if landmarkSelected}{@render relatedCircuits?.()}{/if}
   <!-- What is known about the region, then what was measured on it. -->
   <div class="region-index" data-index="about">
     <h3 class="index-caption">{copy.aboutIndex}</h3>
@@ -474,20 +498,6 @@
     <FunctionalSection {region} {lang} {functionalRegions} />
     <CerebellarFunctionsSection {region} {lang} functions={cerebellarFunctions} />
     <SupplySection {region} {lang} {territories} />
-    {#if LayersSection}
-      <LayersSection
-        {region}
-        {lang}
-        layers={corticalLayers}
-        {manifest}
-        {onregion}
-        painted={layersPainted}
-        onpaint={paintLayers}
-        onrestore={restoreLayers}
-      />
-    {/if}
-    <!-- With a lesson open the slot holds the lesson's own notes, which follow the region's sections. -->
-    {#if landmarkSelected !== undefined}{@render relatedCircuits?.()}{/if}
   </div>
   {#if region && atlasRegion}
     <RegionFacts
@@ -502,7 +512,11 @@
 </div>
 <div class="region-detail region-research">
   <!-- `toggle` does not bubble, so a section opening inside is heard on the way down. -->
-  <div class="region-index" data-index="research" ontogglecapture={onResearchToggle}>
+  <div
+    class="region-index evidence-section"
+    data-index="research"
+    ontogglecapture={onResearchToggle}
+  >
     <Disclosure variant="section" summary={copy.researchIndex} bind:open={researchOpen}>
       <BoundarySection
         {region}
@@ -522,6 +536,18 @@
         <DonorSection {region} {lang} regions={donorRegions} />
       {/if}
       {@render comparison?.()}
+      {#if LayersSection}
+        <LayersSection
+          {region}
+          {lang}
+          layers={corticalLayers}
+          {manifest}
+          {onregion}
+          painted={layersPainted}
+          onpaint={paintLayers}
+          onrestore={restoreLayers}
+        />
+      {/if}
       {#if ReceptorSection}
         <ReceptorSection {region} {lang} {receptors} />
       {/if}
@@ -561,3 +587,5 @@
     </Disclosure>
   </div>
 </div>
+<!-- Any other region the reader opened is read whole before the lesson goes on. -->
+{#if landmarkSelected === false}{@render relatedCircuits?.()}{/if}

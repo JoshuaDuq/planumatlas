@@ -13,9 +13,7 @@ const FR_AREAS: Record<KeyGround, string> = {
 
 // Resting functional connectivity (plan 4.1): the region sheet's section and the stage key.
 export const en = {
-  heading: 'Functional connectivity',
-  // The closed section's quiet value; the note inside gives the group.
-  headingValue: 'resting fMRI',
+  heading: 'Functional connectivity (resting fMRI)',
   strongest: 'Strongest correlations',
   paint: 'Paint on the brain',
   shown: (name: string) => `The brain shows resting connectivity with ${name}.`,
@@ -34,8 +32,7 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  heading: 'Connectivité fonctionnelle',
-  headingValue: 'IRMf de repos',
+  heading: 'Connectivité fonctionnelle (IRMf de repos)',
   strongest: 'Corrélations les plus fortes',
   paint: 'Peindre sur le cerveau',
   shown: (name: string) => `Le cerveau montre la connectivité de repos avec ${name}.`,

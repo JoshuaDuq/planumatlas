@@ -287,16 +287,6 @@
     if (target && target !== current.atlas) void commands.chooseAtlas(target);
   }
 
-  async function openFinding(deficit: string, finding: string) {
-    const opened = await deficits.openDeficit(deficit);
-    if (
-      opened &&
-      session.state.explorer === 'deficits' &&
-      session.state.selectedDeficit === deficit
-    )
-      session.setFinding(finding);
-  }
-
   /** More's Highlight: the region joins the reader's highlights in the next colour, or leaves them. */
   function toggleHighlight(region: Region) {
     const { highlights } = world;
@@ -449,7 +439,7 @@
             onMode={chooseLesionMode}
             onFunction={(id) => void functions.openFunction(id)}
             onDeficit={(id) => void deficits.openDeficit(id)}
-            onFinding={(deficit, finding) => void openFinding(deficit, finding)}
+            onFinding={(deficit, finding) => void deficits.openFinding(deficit, finding)}
           />
         {/if}
       {:catch error}
@@ -573,13 +563,15 @@
       flex: 1;
       flex-direction: column;
       min-height: 0;
-      overflow-y: auto;
+      overflow: clip auto;
       overscroll-behavior: contain;
       /* A classic scrollbar arriving with a little overflow would narrow every row; the gutter is held instead. */
       scrollbar-gutter: stable;
       background: var(--surface-base);
     }
     .tab-group {
+      /* The text keeps the panel's right edge whether or not a classic scrollbar takes room. */
+      width: 100cqi;
       padding-bottom: var(--space-4);
       background: var(--surface-base);
     }

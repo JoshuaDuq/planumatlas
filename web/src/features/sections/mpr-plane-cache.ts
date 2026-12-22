@@ -31,7 +31,10 @@ export interface PlanesView<Id extends string = MprPlane> {
   preview?: Id | null;
   canvases: Partial<Record<Id, HTMLCanvasElement | null>>;
   frames: Record<Id, PlaneFrame>;
-  /** The part of each sampled square a picture shows; the whole square without one. */
+  /**
+   * The part of each sampled square a picture shows, in pixels at `display.size`; the whole square
+   * without one. A previewed plane's is even (`scanCrop`), so it halves to whole pixels.
+   */
   crops?: Partial<Record<Id, Crop>>;
   sections: Pick<SectionsState, 'overlay' | 'agreement' | 'paint' | 'labels' | 'languageNetwork'>;
   /** Changes whenever how the reader's map is drawn does; undefined while none is. */
@@ -94,8 +97,15 @@ export function createPlaneCache<Id extends string = MprPlane>({ engine, fa }: P
       for (const plane of shown) {
         const canvas = canvases[plane]!;
         const frame = frames[plane];
-        const crop = crops[plane];
         const size = plane === preview ? Math.max(2, Math.floor(display.size / 2)) : display.size;
+        const whole = crops[plane];
+        const share = size / display.size;
+        const crop = whole && {
+          x: whole.x * share,
+          y: whole.y * share,
+          width: whole.width * share,
+          height: whole.height * share,
+        };
         const place = JSON.stringify([frame.center, frame.u, frame.v]);
         // A crop samples only its own pixels, so what is kept is named by it too.
         const sampled = JSON.stringify([place, crop, size]);

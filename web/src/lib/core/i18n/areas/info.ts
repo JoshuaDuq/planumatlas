@@ -24,7 +24,7 @@ export const en = {
   deficits: {
     scope: 'Lesion evidence: where damage is linked to a deficit.',
     shows:
-      '177 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Some also cite studies that qualify the result.',
+      '177 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Most also cite studies that qualify the result.',
     source:
       'A curated selection of 1\u202f286 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 217 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.',
     caution:
@@ -115,7 +115,7 @@ export const fr: typeof en = {
   deficits: {
     scope: 'Données lésionnelles\u202f: là où une lésion est liée à un déficit.',
     shows:
-      '177 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit une à six observations. Seules celles associées à des régions de l’atlas peuvent colorer le cerveau. Chaque observation cite ses études, expose ses limites et explique le choix de cartographie. Certaines citent aussi des études qui la nuancent.',
+      '177 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit un à six constats. Seuls ceux associés à des régions de l’atlas peuvent colorer le cerveau. Chaque constat cite ses études, expose ses limites et explique sa cartographie. La plupart citent aussi des études qui les nuancent.',
     source:
       'Une sélection choisie de 1\u202f286 études indexées dans PubMed\u202f: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 217 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.',
     caution:
@@ -149,9 +149,9 @@ export const fr: typeof en = {
   },
   lesion: {
     shows:
-      'Une sphère de 3 à 30\u00a0mm de rayon placée sur le cerveau ou sur une face de coupe. Le rapport donne les tissus et les régions qu’elle contient, classe les fonctions et les observations de déficit dont elle recouvre les régions, et compte les trajectoires reconstruites qui la traversent.',
+      'Une sphère de 3 à 30\u00a0mm de rayon placée sur le cerveau ou sur une face de coupe. Le rapport donne les tissus et les régions qu’elle contient, classe les fonctions et les constats de déficit dont elle recouvre les régions, et compte les trajectoires reconstruites qui la traversent.',
     source:
-      'Mesurée dans le navigateur sur les volumes d’étiquettes de 1\u00a0mm publiés pour ce sujet, les territoires de l’onglet Fonctions, les régions citées par les observations de l’onglet Déficits et les faisceaux de ce cerveau.',
+      'Mesurée dans le navigateur sur les volumes d’étiquettes de 1\u00a0mm publiés pour ce sujet, les territoires de l’onglet Fonctions, les régions citées par les constats de l’onglet Déficits et les faisceaux de ce cerveau.',
     caution:
       'Elle mesure un recouvrement sur un seul cerveau\u202f; elle ne prédit aucun déficit. Une sphère ignore la forme vasculaire, de substance blanche et de réseau des lésions réelles. Les territoires des fonctions résument les pics rapportés par des études qui peuvent inclure des groupes cliniques. Ils ne cartographient pas les effets des lésions.',
   },

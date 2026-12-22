@@ -78,13 +78,13 @@ A structure under 100 mm³ takes no shares ([registration landing](registration-
 
 ## Display
 
-Colour **Arterial territories** (group **Blood supply** in the masthead; URL `colors=territory`) paints the cortex per vertex (Fig. 1a,b). `paletteTexture` (`network-colors.ts`) holds one colour per published territory, and each vertex's colour is looked up by its `_TERRITORY` index. `checkTerritories` throws on an index beyond the published territories. The material mixes the colour in by `territoryMix`, which is 1 only with no paint or ghost.
+Colour **Arterial territories** (URL `colors=territory`) paints the cortex per vertex (Fig. 1a,b). `paletteTexture` (`network-colors.ts`) holds one colour per published territory, and each vertex's colour is looked up by its `_TERRITORY` index. `checkTerritories` throws on an index beyond the published territories. The material mixes the colour in by `territoryMix`, which is 1 only with no paint or ghost.
 
 A deep structure drawn whole takes the territory holding ≥ 50% of it (`majorityTerritoryColor`), otherwise its tissue colour. A structure under 100 mm³ takes a territory's colour only when it is the sole territory to cover at least 1% of the labelled voxels within 3 mm of the structure.
 
 A cut under this colour samples `tissues-arterial.volume` ([which labels a cut samples](sections-and-cuts.md#which-labels-a-cut-samples)). Each voxel shows its own territory, structure caps included, and nothing else is recoloured (Fig. 1c,d). The stage's surfaces keep painting per vertex. Only a build without the arterial volume paints a cut region by its majority territory, as the status line then says.
 
-`SupplySection.svelte` (**Typical arterial supply**) lists a region's shares, of vertices for cortex and of voxels otherwise, and the unassigned share when it is ≥ 0.5%. For a structure under 100 mm³ it lists the names in `territories_near` without bars or percentages and says whether a border passes within 3 mm. Its closed line gives the largest share, or for such a structure the first two names, with the count when there are more. In the lesion report, `territoryRows` (`web/src/lib/core/lesion/report.ts`) gives each territory's share of the lesion volume that lies in any territory. Rows under 1% fold away.
+`SupplySection.svelte` (**Arterial territory**) lists a region's shares, of vertices for cortex and of voxels otherwise, and the unassigned share when it is ≥ 0.5%. For a structure under 100 mm³ it lists the names in `territories_near` without bars or percentages and says whether a border passes within 3 mm. Its closed line gives the largest share, or for such a structure the first two names, with the count when there are more. In the lesion report, `territoryRows` (`web/src/lib/core/lesion/report.ts`) gives each territory's share of the lesion volume that lies in any territory. Rows under 1% fold away.
 
 ### Find regions by territory
 

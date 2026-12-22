@@ -52,7 +52,6 @@
   };
 
   let themeChoice = $state<ThemeChoice>('system');
-  let singleKeys = $state(true);
   let settingsOpen = $state(false);
   let region: HTMLElement;
 
@@ -73,7 +72,7 @@
 <Masthead
   lang={bar.lang}
   {themeChoice}
-  {singleKeys}
+  singleKeys
   ready
   fullscreen={false}
   provenanceReady
@@ -81,7 +80,6 @@
   onSkipToModel={() => {}}
   onLanguage={(next: Language) => calls.push(`lang:${next}`)}
   onTheme={(next) => (themeChoice = next)}
-  onSingleKeys={(on) => (singleKeys = on)}
   onFullscreen={() => {}}
   onSnapshot={() => {}}
   currentLink={() => location.href}

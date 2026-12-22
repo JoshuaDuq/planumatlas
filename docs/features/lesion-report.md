@@ -40,11 +40,11 @@ For function $f$, let $T_f$ be its territory restricted to the hemispheres the l
 
 $$s_f = \frac{\sum_{a \in T_f \cap L} V_\text{inside}(a)}{\sum_{a \in T_f} V_\text{whole}(a)},$$
 
-where $L$ is the set of regions the lesion reaches. A territory area with no label-volume size raises an error. Functions are ranked by $s_f$, and those under 1% (`SLIGHT_SHARE = 0.01`) are given only as a count. Three functions lead each group (Fig. 1c).
+where $L$ is the set of regions the lesion reaches. A territory area with no label-volume size raises an error. Functions are ranked by $s_f$, and those under 1% (`SLIGHT_SHARE = 0.01`) are given only as a count. The five strongest are listed, and the rest fold under their count.
 
 ### Deficit findings
 
-A finding's share is the largest $V_\text{inside}/V_\text{whole}$ among its cited regions that the lesion reaches. A bilateral finding reached on one side only (midline regions excluded) is marked as such. A deficit takes the largest share of its findings. Groups are ordered by their strongest function or deficit. Findings under 1% are folded into a collapsed list.
+A finding's share is the largest $V_\text{inside}/V_\text{whole}$ among its cited regions that the lesion reaches. A bilateral finding reached on one side only (midline regions excluded) is marked as such. A deficit takes the largest share of its findings. Deficits are ranked by that share, the five strongest listed and the rest folded under their count. Findings under 1% are folded into a collapsed list.
 
 ### Arterial territories
 

@@ -345,16 +345,20 @@ test('SECT-46 the 3D view’s colours are mixed into the grey as the overlay’s
   expect(() => firstRow({ colours, paint })).toThrow('one grid of cut labels');
 });
 
-test('SECT-47 the selection is tinted as the overlay tints, and outlined two pixels wide across its edge', () => {
-  const selection = { volume: rightHalf(), codes: new Set([1]), colour: [127, 208, 204] };
+test('SECT-47 the selection is tinted in its own colour, and outlined near white two pixels wide across its edge', () => {
+  const selection = { volume: rightHalf(), codes: new Set([1]), colors: [null, [200, 40, 0]] };
   // x = 1 and 2 straddle the edge; x = 3 is inside: 73 × 0.55 + colour × 0.45.
-  expect(firstRow({ selection })).toEqual([70, 70, 70, 127, 208, 204, 127, 208, 204, 97, 134, 132]);
+  expect(firstRow({ selection })).toEqual([70, 70, 70, 241, 242, 244, 241, 242, 244, 130, 58, 40]);
+  // A label the stage gives no colour, as under MRI colour, is outlined alone.
+  expect(firstRow({ selection: { ...selection, colors: [] } })).toEqual([
+    70, 70, 70, 241, 242, 244, 241, 242, 244, 73, 73, 73,
+  ]);
   // Over a paint by another grid, the outline is still drawn.
   const paint = {
     volume: new Volume(metadata, new Uint16Array(64).fill(1)),
     colors: [null, [9, 9, 9]],
   };
-  expect(firstRow({ selection, paint })).toEqual([9, 9, 9, 127, 208, 204, 127, 208, 204, 9, 9, 9]);
+  expect(firstRow({ selection, paint })).toEqual([9, 9, 9, 241, 242, 244, 241, 242, 244, 9, 9, 9]);
   // The maps are drawn under the outline: x = 1 and 2 keep it, and x = 3 its own value, not theirs.
   const scale = { threshold: 3, max: 7, opacity: 1, colours: 'red-yellow' as const };
   const maps = [
@@ -362,7 +366,7 @@ test('SECT-47 the selection is tinted as the overlay tints, and outlined two pix
     { slot: 1, at: () => Number.NaN, display: scale, overlap: null },
   ];
   expect(firstRow({ selection, maps })).toEqual([
-    255, 128, 0, 127, 208, 204, 127, 208, 204, 0, 128, 255,
+    255, 128, 0, 241, 242, 244, 241, 242, 244, 0, 128, 255,
   ]);
 });
 
@@ -375,7 +379,7 @@ test('SECT-47 a shown agreement inks the selected structure itself, so the selec
       new Uint8Array(64).map((_, index) => (index % 4 < 2 ? 3 : 0)),
     ),
   };
-  const selection = { volume: rightHalf(), codes: new Set([1]), colour: [127, 208, 204] };
+  const selection = { volume: rightHalf(), codes: new Set([1]), colors: [null, [200, 40, 0]] };
   // Grey 70 to 73: 0.55 grey + 0.45 × both (236, 236, 236) on the left, aseg only (235, 70, 210) on the right.
   const inked = [145, 145, 145, 145, 145, 145, 145, 71, 134, 146, 72, 135];
   expect(firstRow({ agreement })).toEqual(inked);
@@ -402,9 +406,9 @@ test('LANG-09 the circuit map is drawn as a paint is, over the paint, under the 
     colors: [null, [9, 9, 9]],
   };
   expect(firstRow({ circuitMap, paint })).toEqual([70, 70, 70, 9, 9, 9, 200, 20, 0, 200, 20, 0]);
-  const selection = { volume: rightHalf(), codes: new Set([1]), colour: [127, 208, 204] };
+  const selection = { volume: rightHalf(), codes: new Set([1]), colors: [null, [200, 40, 0]] };
   expect(firstRow({ circuitMap, selection })).toEqual([
-    70, 70, 70, 127, 208, 204, 127, 208, 204, 200, 20, 0,
+    70, 70, 70, 241, 242, 244, 241, 242, 244, 200, 20, 0,
   ]);
   const scale = { threshold: 3, max: 7, opacity: 1, colours: 'red-yellow' as const };
   const maps = [

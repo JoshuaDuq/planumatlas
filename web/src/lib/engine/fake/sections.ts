@@ -20,8 +20,11 @@ export interface FakeSectionsOptions {
   model: FakeModel;
   /** Called after every state change, as the real sections' `change` event (sections.js:471). */
   changed: () => void;
-  /** The linked MRI the fake serves once loaded; defaults to a 32-pixel field. */
-  mri?: MriDisplay;
+  /**
+   * The linked MRI the fake serves once loaded; defaults to a 32-pixel field. The scan fills the
+   * field unless a `box` says otherwise.
+   */
+  mri?: Omit<MriDisplay, 'box'> & Partial<Pick<MriDisplay, 'box'>>;
 }
 
 type Vector = [number, number, number];
@@ -123,7 +126,7 @@ export function createFakeSections({
     crosshair: [0, 0, 0],
     reverse: false,
     overlay: false,
-    colours: true,
+    colours: false,
     agreement: null,
     // The fake draws no circuit map.
     languageNetwork: false,
@@ -135,11 +138,11 @@ export function createFakeSections({
   let solids = false;
   let modeRequest = 0;
   let display: MriDisplay | null = null;
-  const published: MriDisplay = mri ?? {
-    fieldOfView: 256,
-    size: 32,
-    windowCenter: 100,
-    windowWidth: 200,
+  const scan = mri ?? { fieldOfView: 256, size: 32, windowCenter: 100, windowWidth: 200 };
+  const half = scan.fieldOfView / 2;
+  const published: MriDisplay = {
+    box: { min: [-half, -half, -half], max: [half, half, half] },
+    ...scan,
   };
   const publishedWindow = { center: published.windowCenter, width: published.windowWidth };
 

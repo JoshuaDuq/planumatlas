@@ -869,7 +869,7 @@
       }
       /* Always compact here, on the tools' words. */
       .section-bar[data-shown] {
-        padding: 0 0 0 var(--space-3);
+        padding: var(--space-1) 0 0 var(--space-3);
       }
       .section-bar[data-shown]:not([data-measure]) {
         container: cut-bar / inline-size;

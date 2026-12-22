@@ -48,38 +48,46 @@ describe('what the crosshair is on', () => {
 
 describe('the readout', () => {
   const position = '+1.0, −2.0, +3.0 mm';
+  const ras = `${position} surface RAS`;
 
-  test('gives the position, the structure and its label number', () => {
-    expect(readoutText(position, { name: 'CSF', labelId: 24, agreement: null }, 'en')).toBe(
-      `${position}: Cerebrospinal fluid (CSF) (label 24)`,
-    );
-    expect(readoutText(position, { name: 'CSF', labelId: 24, agreement: null }, 'fr')).toBe(
-      `${position}\u202f: Liquide cérébro-spinal (LCS) (étiquette 24)`,
-    );
+  test('names the structure, then gives the position with its space and the aseg label', () => {
+    const sample = { name: 'CSF', labelId: 24, agreement: null };
+    expect(readoutText(position, sample, 'en')).toEqual({
+      name: 'Cerebrospinal fluid (CSF)',
+      details: [ras, 'aseg 24'],
+    });
+    expect(readoutText(position, sample, 'fr')).toEqual({
+      name: 'Liquide cérébro-spinal (LCS)',
+      details: [`${position}, RAS de surface`, 'aseg 24'],
+    });
   });
 
-  test('the region the cut labels name leads, then the structure and its label number', () => {
+  test('the region the cut labels name is the name, and the structure keeps its aseg label', () => {
     const sample = { name: 'Left-Cerebral-Cortex', labelId: 3, agreement: null };
     const opercular = 'Opercular part of the inferior frontal gyrus';
-    expect(readoutText(position, sample, 'en', opercular)).toBe(
-      `${position}: ${opercular} · Left cerebral cortex (label 3)`,
-    );
+    expect(readoutText(position, sample, 'en', opercular)).toEqual({
+      name: opercular,
+      details: [ras, 'Left cerebral cortex (aseg 3)'],
+    });
     // A structure the cut atlas names as the segmentation does is said once.
-    expect(readoutText(position, sample, 'en', 'Left cerebral cortex')).toBe(
-      `${position}: Left cerebral cortex (label 3)`,
-    );
+    expect(readoutText(position, sample, 'en', 'Left cerebral cortex')).toEqual({
+      name: 'Left cerebral cortex',
+      details: [ras, 'aseg 3'],
+    });
   });
 
   test('when the cut and aseg disagree on hemisphere, each label keeps its side', () => {
     // CDMD (−3, −54, +23): NextBrain 12025, aseg 3.
     const cut = { hemisphere: 'right' } as const;
     const sample = { name: 'Left-Cerebral-Cortex', labelId: 3, cutRegion: cut, agreement: null };
-    expect(readoutText('RAS', sample, 'en', 'Precuneus')).toBe(
-      'RAS: Precuneus, right · Left cerebral cortex (label 3)',
-    );
-    expect(readoutText('RAS', sample, 'fr', 'Précunéus')).toBe(
-      'RAS\u202f: Précunéus, droite · Cortex cérébral gauche (étiquette 3)',
-    );
+    expect(readoutText(position, sample, 'en', 'Precuneus')).toEqual({
+      name: 'Precuneus, right',
+      details: [ras, 'Left cerebral cortex (aseg 3)'],
+    });
+    expect(readoutText(position, sample, 'fr', 'Précunéus')).toEqual({
+      name: 'Précunéus, droite',
+      details: [`${position}, RAS de surface`, 'Cortex cérébral gauche (aseg 3)'],
+    });
     // CDMD (−3, −55, −11): neither translated name includes a side.
     const other = {
       name: 'Right-Cerebellum-Cortex',
@@ -87,29 +95,30 @@ describe('the readout', () => {
       cutRegion: { hemisphere: 'left' },
       agreement: null,
     } as const;
-    expect(readoutText('RAS', other, 'en', 'Granular cell layer of pva')).toBe(
-      'RAS: Granular cell layer of pva, left · Cerebellar cortex, right (label 47)',
-    );
+    expect(readoutText(position, other, 'en', 'Granular cell layer of pva')).toEqual({
+      name: 'Granular cell layer of pva, left',
+      details: [ras, 'Cerebellar cortex, right (aseg 47)'],
+    });
   });
 
-  test('a sample with no name is unlabelled, never "(label undefined)"', () => {
+  test('a sample with no name is unlabelled, never "aseg undefined"', () => {
     const empty = readoutText(
       position,
       { name: '', labelId: undefined as unknown as number, agreement: null },
       'en',
     );
-    expect(empty).toBe(`${position}: Unlabelled`);
-    expect(readoutText(position, { name: '', labelId: 0, agreement: null }, 'fr')).toBe(
-      `${position}\u202f: Non étiqueté`,
+    expect(empty).toEqual({ name: 'Unlabelled', details: [ras] });
+    expect(readoutText(position, { name: '', labelId: 0, agreement: null }, 'fr').name).toBe(
+      'Non étiqueté',
     );
   });
 
   test('where agreement is shown, says which segmentation labels the structure there', () => {
     const sample = { name: 'Left-Hippocampus', labelId: 17, agreement: 'aseg-only' } as const;
-    expect(readoutText(position, sample, 'en')).toMatch(/\(label 17\) · aseg only$/);
-    expect(readoutText(position, { ...sample, agreement: 'nextbrain-only' }, 'fr')).toMatch(
-      /\(étiquette 17\) · NextBrain seule$/,
-    );
+    expect(readoutText(position, sample, 'en').details.slice(1)).toEqual(['aseg 17', 'aseg only']);
+    expect(
+      readoutText(position, { ...sample, agreement: 'nextbrain-only' }, 'fr').details.slice(1),
+    ).toEqual(['aseg 17', 'NextBrain seule']);
   });
 });
 

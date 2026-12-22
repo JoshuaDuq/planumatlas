@@ -24,7 +24,7 @@
 <p>{association.limitation[lang]}</p>
 <h5>{text.mapping}</h5>
 <p class="note">{association.mapping_note[lang]}</p>
-<h5>{text.evidence} · {association.evidence.length}</h5>
+<h5>{text.evidence}</h5>
 {#each association.evidence as item (item.reference)}
   <Publication reference={clinical.reference(item.reference)} role={item.role} {lang} />
 {/each}

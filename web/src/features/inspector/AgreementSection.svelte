@@ -62,7 +62,7 @@
       <ul class="network-list">
         {#each AGREEMENT_CATEGORIES as category (category)}
           {@const voxels = structure.voxels[VOXELS[category]]}
-          <li class="network-row">
+          <li class="network-row agreement-row">
             <Swatch colour={rgb(category)} />
             <span class="network-row-name">{copy.category[category]}</span>
             <Swatch kind="bar" share={voxels / total} />

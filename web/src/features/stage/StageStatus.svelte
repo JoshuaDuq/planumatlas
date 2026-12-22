@@ -15,6 +15,7 @@
   import { captureInvoker } from '../../lib/ui/focus.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import Progress from '../../lib/ui/Progress.svelte';
+  import './stage-vars.css';
   import type { Language, LoadStatus } from '../../lib/types/index.ts';
 
   let {
@@ -110,7 +111,7 @@
 
 {#if status === 'loading' || status === 'error' || status === 'context-lost'}
   <div
-    class="stage-status"
+    class="stage-status stage"
     data-status={status}
     data-cortex={status === 'loading' && progress?.internal ? '' : undefined}
   >
@@ -128,7 +129,7 @@
 
 <style>
   @layer features {
-    /* The page's own surface and ink, so the screen follows the reader's theme (decisions 3 and 18). */
+    /* On the dark scene from the first frame, in every theme: the stage never changes ground as the anatomy arrives. */
     .stage-status {
       position: absolute;
       inset: 0;
@@ -139,36 +140,17 @@
       gap: var(--space-3);
       padding: var(--space-8);
       text-align: center;
-      background: var(--surface-base);
+      background: var(--scene-background);
       color: var(--text-secondary);
       font-size: var(--text-stage);
       line-height: var(--lh-ui);
     }
-    /* The bar's primitive paints from the overlay tokens, which are fixed dark-scene colours. */
-    .stage-status[data-status='loading']:not([data-cortex]) {
-      --overlay-border: var(--border-control);
-      --overlay-accent: var(--text-primary);
-    }
-    /* Over the drawn cortex the dark scene shows through, in both themes, and the bar keeps its tokens. */
+    /* Over the drawn cortex, low on the stage. */
     .stage-status[data-cortex] {
       /* Centred on the visible stage: a sideways phone's sheet covers its left. */
       inset-inline: var(--vis-left, 0px) var(--vis-right, 0px);
       place-content: end center;
-      padding-bottom: var(--space-8);
       background: none;
-      color: var(--overlay-ink-muted);
-    }
-    /* A running app whose view was interrupted keeps the dark scene, as legacy does (stage.css:292-310). */
-    .stage-status[data-status='context-lost'] {
-      background: var(--scene-background);
-      color: var(--overlay-ink-muted);
-    }
-    /* The ring is this screen's own: the stage's overlay ring (#viewport :focus-visible) is for the dark scene. */
-    :global(#viewport) .stage-status :focus-visible {
-      outline-color: var(--accent);
-    }
-    :global(#viewport) .stage-status[data-status='context-lost'] :focus-visible {
-      outline-color: var(--overlay-accent);
     }
     #stage-message {
       max-width: 44ch;
@@ -176,7 +158,7 @@
       text-wrap: pretty;
     }
     .stage-status[data-status='error'] #stage-message {
-      color: var(--danger);
+      color: var(--overlay-danger);
     }
     button {
       min-height: var(--control-height);

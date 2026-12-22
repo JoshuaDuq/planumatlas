@@ -400,6 +400,19 @@ describe('hover chip', () => {
     expect(chip().style.top).toBe(`${600 - height - 8}px`);
   });
 
+  test('a name that wraps leaves no empty room beside its lines', async () => {
+    await mount({}, { width: 200 });
+    // Too long for the stage's width.
+    pointerAt({ ...regionA, label: 'Lateral aspect of the superior temporal gyrus' }, 100, 100);
+    const words = document.createRange();
+    words.selectNodeContents(chip());
+    expect(words.getClientRects().length).toBeGreaterThan(1);
+    // 8 px of padding and a 1 px edge on each side, and the width rounded up.
+    const spare = chip().offsetWidth - 18 - words.getBoundingClientRect().width;
+    expect(spare).toBeGreaterThanOrEqual(0);
+    expect(spare).toBeLessThan(1.5);
+  });
+
   test('rewrites its text only when the words change', async () => {
     await mount();
     pointerAt(regionA, 100, 100);

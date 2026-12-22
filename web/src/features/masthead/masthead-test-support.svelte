@@ -27,7 +27,6 @@
 
   let lang = $state<Language>('en');
   let themeChoice = $state<ThemeChoice>('system');
-  let singleKeys = $state(true);
   let settingsOpen = $state(false);
   let dataOpen = $state(false);
   let region: HTMLElement;
@@ -50,7 +49,7 @@
 <Masthead
   {lang}
   {themeChoice}
-  {singleKeys}
+  singleKeys
   {ready}
   {snapshotReady}
   {fullscreen}
@@ -59,7 +58,6 @@
   onSkipToModel={() => calls.push('skip')}
   onLanguage={(next) => ((lang = next), calls.push(`lang:${next}`))}
   onTheme={(next) => ((themeChoice = next), calls.push(`theme:${next}`))}
-  onSingleKeys={(on) => ((singleKeys = on), calls.push(`keys:${on}`))}
   onFullscreen={() => calls.push('fullscreen')}
   onSnapshot={(scale) => calls.push(`snapshot:${scale}`)}
   onCopyImage={copyImage}

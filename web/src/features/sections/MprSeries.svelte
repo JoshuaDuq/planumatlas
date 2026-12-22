@@ -306,8 +306,18 @@
           ></canvas>
           {#if index === current && selectedPoint}
             {@const [x, y] = selectedPoint}
-            <div class="crosshair-across" aria-hidden="true" style:top="{y * 100}%"></div>
-            <div class="crosshair-down" aria-hidden="true" style:left="{x * 100}%"></div>
+            <div
+              class="crosshair-across"
+              aria-hidden="true"
+              style:top="{y * 100}%"
+              style:--meet="{x * 100}%"
+            ></div>
+            <div
+              class="crosshair-down"
+              aria-hidden="true"
+              style:left="{x * 100}%"
+              style:--meet="{y * 100}%"
+            ></div>
           {/if}
           {#if index === 0}
             {#each EDGES as edge, side (edge)}
@@ -331,7 +341,7 @@
     .series {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
       column-gap: var(--space-3);
       min-width: 0;
@@ -352,10 +362,11 @@
       font-weight: 400;
     }
     .series :global(.save) {
+      grid-area: 1 / 3;
       color: var(--text-secondary);
     }
     .spacing {
-      grid-column: 1 / -1;
+      grid-area: 1 / 2;
       margin: 0;
       color: var(--text-tertiary);
       font-size: var(--text-caption);
@@ -369,7 +380,7 @@
       display: grid;
       grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
       gap: 2px;
-      margin: var(--space-2) 0 0;
+      margin: var(--space-1) 0 0;
       padding: 0;
       overflow: hidden;
       border-radius: var(--radius-mark);
@@ -403,9 +414,7 @@
       height: 100%;
       cursor: crosshair;
     }
-    .line,
-    .crosshair-across,
-    .crosshair-down {
+    .line {
       position: absolute;
       pointer-events: none;
     }
@@ -413,21 +422,17 @@
     .line {
       background: color-mix(in srgb, var(--overlay-ink) 40%, transparent);
     }
-    .line.lit,
-    .crosshair-across,
-    .crosshair-down {
+    .line.lit {
       background: var(--crosshair-ink);
       box-shadow: 0 0 0 1px var(--crosshair-ring);
     }
-    .line:not(.vertical),
-    .crosshair-across {
+    .line:not(.vertical) {
       left: 0;
       right: 0;
       height: 1px;
       translate: 0 -0.5px;
     }
-    .line.vertical,
-    .crosshair-down {
+    .line.vertical {
       top: 0;
       bottom: 0;
       width: 1px;

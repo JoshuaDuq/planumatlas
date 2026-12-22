@@ -1,16 +1,14 @@
 <!--
-  A native search input with a visible label
-  (WCAG 3.3.2), a `/` hint, and one clear control (the browser's own is hidden).
+  A native search input, its label above it or, for a tab's own search, inside it, with a `/` hint
+  and one clear control (the browser's own is hidden).
   Not a combobox: the list under it is plain buttons. Escape with text clears it and keeps
   focus; with none it is left to the page's Escape cascade.
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
-
   let {
     query,
     label,
-    action,
+    inside = false,
     clearLabel,
     showShortcut,
     controls,
@@ -19,8 +17,8 @@
   }: {
     query: string;
     label: string;
-    /** Optional action alongside the field label, before the input in tab order. */
-    action?: Snippet;
+    /** The label is the field's placeholder: the tab above already names the list it searches. */
+    inside?: boolean;
     clearLabel: string;
     showShortcut: boolean;
     /** The id of the list the field filters. */
@@ -44,10 +42,7 @@
   }
 </script>
 
-<div class="label-row">
-  <label class="search-label" for="{uid}-field">{label}</label>
-  {@render action?.()}
-</div>
+{#if !inside}<label class="search-label" for="{uid}-field">{label}</label>{/if}
 <div class="search-box">
   <svg
     class="affordance"
@@ -69,6 +64,8 @@
     type="search"
     autocomplete="off"
     spellcheck="false"
+    aria-label={inside ? label : undefined}
+    placeholder={inside ? label : undefined}
     aria-controls={controls}
     value={query}
     oninput={(event) => onquery(event.currentTarget.value)}
@@ -96,14 +93,6 @@
 
 <style>
   @layer features {
-    .label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      column-gap: var(--space-2);
-      overflow-wrap: anywhere;
-    }
     .search-box {
       position: relative;
       display: flex;

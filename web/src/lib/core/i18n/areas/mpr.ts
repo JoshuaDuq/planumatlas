@@ -16,7 +16,7 @@ export const en = {
   overlay: 'Overlay',
   overlays: { none: 'None', segmentation: 'Segmentation', colours: '3D view' },
   coloursNote:
-    'Segmentation uses the FreeSurfer aseg colours. 3D view uses the colours of the cut faces. Where a cut grid labels the selected region, the scan shows its tint and outline. Showing segmentation agreement hides these marks.',
+    'Segmentation uses the FreeSurfer aseg colours. 3D view uses the colours of the cut faces. The selected region is tinted in its colour and outlined where a cut grid labels it. Showing segmentation agreement hides these marks.',
   resetDisplay: 'Reset display',
   faOpacity: 'FA opacity',
   faFailed: 'The FA map could not be loaded.',
@@ -32,8 +32,7 @@ export const en = {
   sliderAria: (name: string) => `${name} MRI position`,
   note: (anatomy: { individual: boolean }) =>
     `1\u202fmm ${anatomy.individual ? 'single-subject' : 'averaged-template'} grid · surface RAS coordinates.`,
-  readout: (ras: string, name: string, labelId: number) => `${ras}: ${name} (label ${labelId})`,
-  unlabelled: (ras: string, word: string) => `${ras}: ${word}`,
+  ras: (position: string) => `${position} surface RAS`,
   asStage:
     'Each plane faces the way its 3D cut does. Neurological: the patient’s left on the screen’s left; radiological: their right there.',
   conventions: { neurological: 'neurological', radiological: 'radiological' },
@@ -84,7 +83,7 @@ export const fr: typeof en = {
   overlay: 'Superposition',
   overlays: { none: 'Aucune', segmentation: 'Segmentation', colours: 'Vue 3D' },
   coloursNote:
-    'Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D reprend les couleurs des faces coupées. Là où une grille de coupe identifie la région sélectionnée, l’IRM la teinte et en trace le contour. L’affichage de l’accord des segmentations masque ces marques.',
+    'Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D reprend les couleurs des faces coupées. La région sélectionnée est teintée de sa couleur et son contour est tracé là où une grille de coupe l’identifie. L’affichage de l’accord des segmentations masque ces marques.',
   resetDisplay: 'Réinitialiser l’affichage',
   faOpacity: 'Opacité FA',
   faFailed: 'La carte FA n’a pas pu être chargée.',
@@ -110,9 +109,7 @@ export const fr: typeof en = {
   },
   note: (anatomy: { individual: boolean }) =>
     `Grille de 1\u202fmm ${anatomy.individual ? 'd’un sujet unique' : 'd’un gabarit moyenné'} · coordonnées RAS de surface.`,
-  readout: (ras: string, name: string, labelId: number) =>
-    `${ras}\u202f: ${name} (étiquette ${labelId})`,
-  unlabelled: (ras: string, word: string) => `${ras}\u202f: ${word}`,
+  ras: (position: string) => `${position}, RAS de surface`,
   asStage:
     'Chaque plan est orienté comme sa coupe 3D. Neurologique\u202f: la gauche du patient à gauche de l’écran\u202f; radiologique\u202f: sa droite.',
   conventions: { neurological: 'neurologique', radiological: 'radiologique' },

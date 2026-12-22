@@ -1,5 +1,5 @@
-// The linked deficits of a region, over the real clinical catalogue: named and ordered as the Deficits
-// tab groups them, and on another atlas's cortex, the Destrieux regions that carry the evidence.
+// The linked deficits of a region, over the real clinical catalogue: those with the most supporting
+// studies first, and on another atlas's cortex, the Destrieux regions that carry the evidence.
 import { beforeEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -67,20 +67,24 @@ const summary = () => section().querySelector('summary')!;
 const names = () =>
   [...section().querySelectorAll('.link-row .name')].map((name) => name.textContent);
 
-test('the closed row names a deficit from each of the first two groups and counts them all; the list keeps the tab’s order', async () => {
+test('the closed row names the two deficits with the most supporting studies and counts them all; the list gives each its count', async () => {
   mount(PRECENTRAL);
-  const mapped = deficitsOn(PRECENTRAL);
-  const groups = clinical
-    .grouped('', 'en')
-    .map(({ deficits }) => deficits.filter(({ id }) => mapped.has(id)).map(({ name }) => name.en))
-    .filter((group) => group.length);
-  expect(groups.length).toBeGreaterThan(1);
-  expect(groups[0]!.length).toBeGreaterThan(1);
-  expect(summary().textContent!.replace(/\s+/g, ' ').trim()).toBe(
-    `Linked deficits, ${groups[0]![0]}, ${groups[1]![0]} · ${mapped.size}`,
-  );
   await userEvent.click(summary());
-  expect(names()).toEqual(groups.flat());
+  const listed = names();
+  expect(listed[0]).toBe('Post-stroke hemiparesis');
+  expect(new Set(listed).size).toBe(deficitsOn(PRECENTRAL).size);
+  expect(summary().textContent!.replace(/\s+/g, ' ').trim()).toBe(
+    `Linked deficits, ${listed[0]}, ${listed[1]} · ${listed.length}`,
+  );
+  // The head names the figures, which run down.
+  expect(section().querySelector('.heads')!.textContent!.trim()).toBe('Supporting studies');
+  const counts = [...section().querySelectorAll('.link-row .figure')].map((figure) => {
+    expect(figure.textContent!.trim()).toMatch(/^Supporting studies \d+$/);
+    return Number(figure.textContent!.match(/\d+/)![0]);
+  });
+  expect(counts).toHaveLength(listed.length);
+  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  expect(counts[0]).toBeGreaterThan(counts.at(-1)!);
 });
 
 test('area 4 says its evidence is on Destrieux and lists the regions that carry it, never their deficits', async () => {

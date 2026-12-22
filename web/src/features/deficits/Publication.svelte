@@ -26,11 +26,13 @@
     {reference.title}
   </ExternalLink>
   <p class="note" lang={english}>{reference.authors} ({reference.year}). {reference.journal}.</p>
-  <p>{text.population}: {reference.population[lang]}</p>
-  <p class="note">{text[reference.scope]}</p>
-  <ExternalLink href="https://pubmed.ncbi.nlm.nih.gov/{reference.pmid}/" {lang}>
-    PubMed · {reference.pmid}
-  </ExternalLink>
+  <p>{text.population(reference.population[lang])}</p>
+  <p class="note">
+    {text[reference.scope]} ·
+    <ExternalLink href="https://pubmed.ncbi.nlm.nih.gov/{reference.pmid}/" {lang}>
+      PubMed {reference.pmid}
+    </ExternalLink>
+  </p>
   {#each publishedCorrections(reference, lang) as correction (correction.doi)}
     <p class="note correction">{text.correction}</p>
     <p>{correction.summary}</p>

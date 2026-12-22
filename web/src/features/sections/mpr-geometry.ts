@@ -1,6 +1,6 @@
 /**
- * The Linked MRI's axes and the point under a click: all the dialog's controller needs, kept apart
- * from the drawing so that the page's first visit does not carry it (BUILD-15).
+ * The Linked MRI's axes and the point under a click, kept apart from the drawing so that the page's
+ * first visit does not carry it (BUILD-15).
  */
 import { byAxis } from '../../lib/core/coordinates/axes.ts';
 import type { MprPlane, PlaneFrame, Vec3 } from '../../lib/engine/api.ts';

@@ -13,14 +13,12 @@ const FR_AREAS: Record<KeyGround, string> = {
 
 // BigBrain's cortical layers: the region sheet's section and the stage key.
 export const en = {
-  heading: 'Layers (one histological brain)',
-  // The closed section's quiet value: layer IV's share, formatted.
-  headingValue: (share: string) => `IV ${share}`,
+  heading: 'Cortical layers (BigBrain)',
   tableCaption:
     'Each layer’s share of the cortex’s thickness in this parcel, and the cells counted in it where its area was sampled',
   columns: {
     layer: 'Layer',
-    share: 'Share of thickness',
+    share: 'Share of thickness (%)',
     cells: 'Cells per (0.1 mm)³',
   },
   patches: (count: number, area: string) =>
@@ -44,13 +42,12 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  heading: 'Couches (un cerveau histologique)',
-  headingValue: (share: string) => `IV ${share}`,
+  heading: 'Couches corticales (BigBrain)',
   tableCaption:
     'La part de chaque couche dans l’épaisseur du cortex de cette parcelle, et les cellules qui y sont comptées là où son aire a été échantillonnée',
   columns: {
     layer: 'Couche',
-    share: 'Part de l’épaisseur',
+    share: 'Part de l’épaisseur (%)',
     cells: 'Cellules par (0,1 mm)³',
   },
   patches: (count: number, area: string) =>

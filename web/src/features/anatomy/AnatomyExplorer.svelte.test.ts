@@ -46,9 +46,8 @@ describe('results', () => {
     const cuneus = optionNamed('Cuneus, left and right, Occipital');
     await expect.element(cuneus).toBeInTheDocument();
     expect(options()).toHaveLength(1);
-    // The two sides make one match. It is already announced, so the field keeps its name.
-    await expect.element(page.getByText('1 match', { exact: true })).toBeVisible();
-    await expect.element(field()).toHaveAccessibleName('Search regions');
+    // The two sides make one match.
+    await expect.poll(() => announced()).toBe('1 match.');
     // Its sides are the tree's keys, left before right.
     expect(keysOf(cuneus.element()).map((key) => key.textContent)).toEqual(['L', 'R']);
     expect(input().getAttribute('aria-expanded')).toBe('true');
@@ -57,7 +56,6 @@ describe('results', () => {
     // Escape empties the field and brings the tree back.
     await userEvent.keyboard('{Escape}');
     expect(input().value).toBe('');
-    expect(document.querySelector('.search-count')).toBeNull();
     expect(visible(grid())).toBe(true);
     expect(document.activeElement).toBe(input());
   });
@@ -340,10 +338,9 @@ describe('the sentences after the list', () => {
     expect(calls).toEqual(['reveal other-detail t:left:small']);
   });
 
-  test('a list cut off at fifty says how many there are, and the count is not said', async () => {
+  test('a list cut off at fifty says how many there are', async () => {
     mount({ crowd: 60 });
     await search('v1');
-    await expect.element(page.getByText('50 of 61', { exact: true })).toBeVisible();
     await expect
       .element(page.getByText('Showing 50 of 61 matches. Refine the search to narrow it.'))
       .toBeInTheDocument();
@@ -353,7 +350,7 @@ describe('the sentences after the list', () => {
       .toBe('Showing 50 of 61 matches. Refine the search to narrow it.');
   });
 
-  test('the French example fits a narrow landscape rail with a mouse or touch', async () => {
+  test('the French field name fits a narrow landscape rail with a mouse or touch', async () => {
     await page.viewport(568, 320);
     mount({ lang: 'fr' });
     // The collapsed rail, allowing 12 px for a classic scrollbar.
@@ -361,6 +358,7 @@ describe('the sentences after the list', () => {
     const sample = document.createElement('span');
     const box = input();
     sample.textContent = box.placeholder;
+    expect(box.placeholder).toBe('Rechercher des régions');
     document.body.appendChild(sample);
     const session = cdp();
     try {
@@ -379,16 +377,6 @@ describe('the sentences after the list', () => {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     }
   });
-
-  test('the French result count fits beside the label on a narrow phone', async () => {
-    await page.viewport(320, 568);
-    mount({ lang: 'fr', crowd: 60 });
-    const top = input().getBoundingClientRect().top;
-    await search('v1');
-    await expect.element(page.getByText('50 sur 61', { exact: true })).toBeVisible();
-    expect(input().getBoundingClientRect().top).toBe(top);
-    expect(document.documentElement.scrollWidth).toBe(window.innerWidth);
-  });
 });
 
 describe('the tree’s groups among the results', () => {
@@ -401,7 +389,7 @@ describe('the tree’s groups among the results', () => {
     expect(
       options().map((option) => option.querySelector('.visually-hidden')!.textContent),
     ).toEqual(['Frontal, 1 region', 'Opercular part of the inferior frontal gyrus, left, Frontal']);
-    await expect.element(page.getByText('2 matches', { exact: true })).toBeVisible();
+    await expect.poll(() => announced()).toBe('2 matches.');
     expect(armed()).toBe(options()[0]);
     await userEvent.keyboard('{ArrowDown}{Enter}');
     expect(calls).toEqual(['select d:left:ifg']);

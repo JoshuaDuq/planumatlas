@@ -50,9 +50,19 @@
     chip.hidden = false;
     if (chip.textContent !== text) {
       chip.textContent = text;
+      hug();
       size = null;
     }
     place(position);
+  }
+
+  /** A name that wraps leaves its box at full width: the chip is as wide as its longest line instead. */
+  function hug() {
+    chip.style.width = '';
+    chip.style.left = '0';
+    const words = document.createRange();
+    words.selectNodeContents(chip);
+    chip.style.width = `${Math.ceil(words.getBoundingClientRect().width)}px`;
   }
 
   function place(position: { x: number; y: number }) {
@@ -134,7 +144,9 @@
       pointer-events: none;
     }
     .hover-label {
-      max-width: min(280px, calc(100% - 16px));
+      /* Its words' width (`hug`); 280 px, or the stage less 16, with the padding and edge. */
+      box-sizing: content-box;
+      max-width: min(262px, calc(100% - 34px));
       overflow-wrap: anywhere;
       /* A name that wraps breaks into even lines, not a side or a word left alone on the last. */
       text-wrap: balance;

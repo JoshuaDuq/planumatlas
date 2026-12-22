@@ -107,7 +107,6 @@ const nameOf = (button: HTMLElement) => button.querySelector('.data-option-name'
 const asideOf = (button: HTMLElement) =>
   button.querySelector('.data-option-aside')?.textContent ?? null;
 const names = (name: string) => options(name).map(nameOf);
-const asides = (name: string) => options(name).map(asideOf);
 const option = (name: string, text: string) =>
   options(name).find((button) => nameOf(button) === text)!;
 const pressed = (name: string) =>
@@ -122,6 +121,8 @@ const noteOf = (button: HTMLElement) =>
   button.querySelector('.data-option-note')?.textContent ?? null;
 const note = (name: string) => noteOf(pressed(name)[0])!;
 const notes = (name: string) => options(name).map(noteOf);
+// What the chosen colour is, under its list.
+const colourNote = () => bar().querySelector('.data-colour-note')?.textContent ?? null;
 // Named for what it draws first: the subject's kind (FR « Sujet »), or the atlas where that is unknown.
 const summary = () => page.getByRole('button', { name: /^(Subject|Sujet|Atlas) / });
 const more = () => page.getByRole('button', { name: 'More settings', exact: true });
@@ -218,38 +219,41 @@ afterEach(() => {
 describe('DataBar lists', () => {
   test('four named lists, the chosen option described by its note; subject is offered only with a choice', async () => {
     await wide();
+    await expect
+      .element(pressed('Colour')[0]!)
+      .toHaveAccessibleDescription('Tissue colours, shaded by T1 brightness');
     for (const name of ['Subject', 'Atlas', 'Colour', 'Internal anatomy']) {
-      expect(note(name).length, name).toBeGreaterThan(0);
+      if (name !== 'Colour') expect(note(name).length, name).toBeGreaterThan(0);
       expect(el(list(name)).getAttribute('aria-orientation'), name).toBe('vertical');
     }
     expect(note('Atlas')).toBe('Sulcal and gyral regions, 74 per hemisphere');
     expect(names('Subject')).toEqual(['CDMD sub_013', 'CDMD sub_014']);
   });
 
-  test('every atlas and level says what it is, the chosen one in full; an option is named by all it shows', async () => {
+  test('every atlas, level and subject says what it is, the same chosen or not; an option is named by all it shows', async () => {
     const view = await wide(barProps({ atlas: 'hcp-mmp' }));
     expect(notes('Atlas')).toEqual([
       'Sulcal and gyral regions, 74 per hemisphere',
-      'Multimodal areas, 180 per hemisphere (Glasser 2016)',
-      'FreeSurfer’s standard subcortical segmentation',
+      'Multimodal areas, 180 per hemisphere',
+      'Standard subcortical segmentation',
     ]);
     expect(notes('Internal anatomy')).toEqual([
-      'Overview structures grouped from NextBrain and aseg labels, with CerebNet cerebellar lobules where published',
+      'Overview structures for teaching',
       'Histology-based atlas at 0.4\u202fmm',
     ]);
     expect(notes('Colour').filter(Boolean)).toEqual([
-      'Tissue colours, shaded by T1 brightness',
-      'One colour per lobe',
-      'Muted colours, one hue per lobe',
+      'Atlas becomes Destrieux',
+      'Atlas becomes Destrieux',
+      'On HCP-MMP areas',
     ]);
-    expect(notes('Subject')).toEqual(['One individual’s MRI reconstruction', null]);
+    expect(notes('Subject')).toEqual(Array(2).fill('One individual’s MRI reconstruction'));
     // Named by all it shows, the note too, so the visible text is the name (WCAG 2.5.3).
     await expect
       .element(list('Atlas').getByRole('button', { name: /^HCP-MMP / }))
-      .toHaveAccessibleName('HCP-MMP Multimodal areas, 180 per hemisphere (Glasser 2016)');
+      .toHaveAccessibleName('HCP-MMP Multimodal areas, 180 per hemisphere');
     await view.rerender({ bar: barProps({ atlas: 'destrieux', lang: 'fr' }) });
     expect(notes('Atlas').slice(0, 2)).toEqual([
-      'Régions des sillons et des gyrus, 74 par hémisphère',
+      'Sillons et gyrus, 74 par hémisphère',
       'Aires multimodales, 180 par hémisphère',
     ]);
   });
@@ -261,9 +265,7 @@ describe('DataBar lists', () => {
     await loadTemplateCopy('mni152');
     const template = anatomy('mni152', false);
     await wide(barProps({ anatomy: template, anatomies: [subjects[0], template] }));
-    expect(note('Subject')).toBe(
-      'An average of 152 young adults at mean adult size, with an averaged atlas’s tracts and no spinal cord',
-    );
+    expect(note('Subject')).toBe('Average of 152 young adults’ MRI');
   });
 
   test('one subject and one detail level offer no list at all', async () => {
@@ -284,7 +286,7 @@ describe('DataBar lists', () => {
   test('every option is listed, colours in named groups, each saying what else it changes', async () => {
     const view = await wide();
     // The opening atlas, colour and internal anatomy say so; no other option does. A detail level
-    // says how precise it is only beside aseg's level, so aseg as an atlas carries no tag, and
+    // says how fine it is only beside aseg's level, so aseg as an atlas carries no tag, and
     // neither does NextBrain here.
     expect(names('Atlas')).toEqual(['Destrieux (Default)', 'HCP-MMP', 'FreeSurfer aseg']);
     expect(names('Internal anatomy')).toEqual(['Teaching set (Default)', 'NextBrain']);
@@ -298,26 +300,37 @@ describe('DataBar lists', () => {
       'Yeo 7 networks',
       'CAB-NP networks',
     ]);
-    expect(asides('Colour')).toEqual([null, null, null, null, null, null, 'Atlas becomes HCP-MMP']);
-    expect(option('Colour', 'Lobes').textContent).toContain('One colour per lobe');
+    expect(notes('Colour')).toEqual([
+      null,
+      null,
+      null,
+      null,
+      'Muted colours, one hue per lobe',
+      null,
+      'Atlas becomes HCP-MMP',
+    ]);
     expect(
       [...el(list('Colour')).querySelectorAll('[role=group]')].map(
         (group) => document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent,
       ),
-    ).toEqual(['Appearance', 'Parcellation', 'Networks']);
+    ).toEqual(['Functional maps']);
     // Colour defined on HCP-MMP areas: the option for another atlas names the colour it drops.
     await view.rerender({ bar: barProps({ atlas: 'hcp-mmp', surfaceColor: 'cab-np' }) });
-    expect(asides('Atlas')).toEqual(['Colour becomes Regions', null, 'Colour becomes Regions']);
-    expect(asides('Colour')[0]).toBeNull();
+    expect(notes('Atlas')).toEqual([
+      'Colour becomes Regions',
+      'Multimodal areas, 180 per hemisphere',
+      'Colour becomes Regions',
+    ]);
+    expect(notes('Colour')[0]).toBeNull();
     // The teaching set is the default wherever it is listed; without it, the first level is.
     await view.rerender({ bar: barProps({ detailLevels: ['nextbrain', 'learning'] }) });
     expect(names('Internal anatomy')).toEqual(['NextBrain', 'Teaching set (Default)']);
     await view.rerender({ bar: barProps({ detailLevels: ['aseg', 'nextbrain'] }) });
     expect(names('Internal anatomy')).toEqual([
-      'FreeSurfer aseg (Default) (less precise)',
-      'NextBrain (more precise)',
+      'FreeSurfer aseg (Default) (coarser)',
+      'NextBrain (finer)',
     ]);
-    // A scan's aseg has no NextBrain to be less precise than.
+    // A scan's aseg has no NextBrain to be coarser than.
     await view.rerender({ bar: barProps({ detailLevels: ['aseg', 'subregions'] }) });
     expect(names('Internal anatomy')).toEqual(['FreeSurfer aseg (Default)', 'CerebNet lobules']);
   });
@@ -422,46 +435,44 @@ describe('DataBar lists', () => {
     expect(el(summary()).getAttribute('aria-expanded')).toBe('true');
   });
 
-  test('BORDER-03 each other atlas whose borders the shown one can draw offers them in its row, pressed while drawn', async () => {
+  test('BORDER-03 one field under Atlas draws the borders of any other atlas the shown one can, or none', async () => {
     const calls: string[] = [];
     const bordersOver = new Map([
       ['destrieux', new Set(['hcp-mmp'])],
       ['hcp-mmp', new Set(['destrieux'])],
     ]);
     const view = await wide(barProps({ bordersOver }), { calls });
-    const toggles = () => [
-      ...el(list('Atlas')).querySelectorAll<HTMLButtonElement>('.data-option-borders'),
-    ];
-    // Not on the shown atlas, nor on aseg, whose borders Destrieux's cortex cannot draw.
-    expect(
-      toggles().map((button) => [
-        button.closest('.data-option-row')!.querySelector('.data-option-name')!.textContent,
-        button.getAttribute('aria-label'),
-        button.textContent,
-        button.getAttribute('aria-pressed'),
-      ]),
-    ).toEqual([['HCP-MMP', 'HCP-MMP borders', 'Borders', 'false']]);
-    expect(toggles()[0]!.dataset['tooltip']).toBe('Draw HCP-MMP’s borders as lines over Destrieux');
-    // In the list's arrow order, right after its atlas.
-    option('Atlas', 'HCP-MMP').focus();
-    await userEvent.keyboard('{ArrowDown}');
-    expect(document.activeElement).toBe(toggles()[0]);
-    await userEvent.keyboard('{Enter}');
+    const field = page.getByRole('combobox', { name: 'Compare borders', exact: true });
+    const offered = () => [...(el(field) as HTMLSelectElement).options].map(({ label }) => label);
+    // Not the shown atlas, nor aseg, whose borders Destrieux's cortex cannot draw.
+    expect(offered()).toEqual(['None', 'HCP-MMP']);
+    expect((el(field) as HTMLSelectElement).value).toBe('');
+    await userEvent.selectOptions(field, 'HCP-MMP');
     await view.rerender({ bar: barProps({ bordersOver, atlasBorders: 'hcp-mmp' }) });
-    expect(toggles()[0]!.getAttribute('aria-pressed')).toBe('true');
-    // Pressed and not, the rows pass axe on a wide window and a phone, in both themes.
+    expect((el(field) as HTMLSelectElement).value).toBe('hcp-mmp');
     await expectAxeClean();
-    await page.viewport(...WIDE);
-    await userEvent.click(toggles()[0]!);
+    await userEvent.selectOptions(field, 'None');
     expect(commands(calls)).toEqual(['borders:hcp-mmp', 'borders:null']);
-    // With HCP-MMP shown, Destrieux's row offers them, in French too.
+    expect(el(summary()).getAttribute('aria-expanded')).toBe('true');
+    // With HCP-MMP shown, Destrieux's are offered, in French too.
     await view.rerender({ bar: barProps({ bordersOver, atlas: 'hcp-mmp', lang: 'fr' }) });
-    expect(toggles().map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Limites de Destrieux',
-    ]);
-    // Without published borders, no row has one.
+    expect(
+      [...bar().querySelectorAll('.data-borders option')].map((option) => option.textContent),
+    ).toEqual(['Aucune', 'Destrieux']);
+    // Without published borders there is no field.
     await view.rerender({ bar: barProps() });
-    expect(toggles()).toEqual([]);
+    expect(bar().querySelector('.data-borders')).toBeNull();
+  });
+
+  test('choosing a colour moves no other option, and its note stands under the list', async () => {
+    const view = await wide();
+    const tops = () => options('Colour').map((button) => button.getBoundingClientRect().top);
+    const before = tops();
+    for (const surfaceColor of ['mri', 'lobe', 'network'] as const) {
+      await view.rerender({ bar: barProps({ surfaceColor }) });
+      expect(tops(), surfaceColor).toEqual(before);
+      expect(colourNote(), surfaceColor).toBeTruthy();
+    }
   });
 
   test('arrows move between options without choosing; Enter chooses (decision 0003)', async () => {
@@ -501,8 +512,8 @@ describe('DataBar lists', () => {
     await view.rerender({ bar: barProps({ paint }) });
     expect(chosen('Colour')).toBe('Functions');
     expect(names('Colour')[0]).toBe('Functions');
-    expect(note('Colour')).toContain('The Functions tab highlights regions');
-    expect(note('Colour')).not.toContain('HCP-MMP');
+    expect(colourNote()).toContain('The Functions tab highlights regions');
+    expect(colourNote()).not.toContain('HCP-MMP');
     await view.rerender({ bar: barProps() });
     expect(chosen('Colour')).toBe('Tissue');
     expect(names('Colour')).not.toContain('Functions');
@@ -517,7 +528,7 @@ describe('DataBar lists', () => {
     ] as const) {
       await view.rerender({ bar: barProps({ paint: { id, colors: new Map() } }) });
       expect(chosen('Colour')).toBe(name);
-      expect(note('Colour')).toMatch(set);
+      expect(colourNote()).toMatch(set);
       expect(el(summary()).getAttribute('aria-label')).toContain(`Colour ${name},`);
     }
     await view.rerender({
@@ -535,9 +546,7 @@ describe('DataBar lists', () => {
       bar: barProps({ atlas: 'hcp-mmp', borrowed: { own: 'destrieux', by: 'functions' } }),
     });
     expect(chosen('Atlas')).toBe('HCP-MMP · via Functions');
-    expect(note('Atlas')).toBe(
-      'Set by the Functions tab: its maps lie on HCP-MMP areas. Leaving the function brings back Destrieux.',
-    );
+    expect(note('Atlas')).toBe('Destrieux returns when the function closes');
     // The note is printed under its list, so the list carries no tooltip saying it twice.
     expect(el(list('Atlas')).hasAttribute('data-tooltip')).toBe(false);
   });
@@ -567,9 +576,7 @@ describe('DataBar lists', () => {
     expect(opener.textContent!.trim()).toBe('Open your scan…');
     await expect
       .element(opener)
-      .toHaveAccessibleDescription(
-        'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, a FreeSurfer subject folder, or an archive Planum saved. Nothing is uploaded.',
-      );
+      .toHaveAccessibleDescription('Processed on this device, not uploaded');
     // The dialog takes the file: the list holds no file input of its own.
     expect(bar().querySelector('input[type="file"]')).toBeNull();
     opener.click();
@@ -1095,8 +1102,8 @@ describe('DataBar lists', () => {
       [...el(list('Couleur')).querySelectorAll('[role=group]')].map(
         (group) => document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent,
       ),
-    ).toEqual(['Apparence', 'Parcellisation', 'Réseaux']);
-    expect(asides('Couleur').at(-1)).toBe('L’atlas devient HCP-MMP');
+    ).toEqual(['Cartes fonctionnelles']);
+    expect(notes('Couleur').at(-1)).toBe('L’atlas devient HCP-MMP');
   });
 
   test('every option is a 24 px target at least (WCAG 2.5.8)', async () => {

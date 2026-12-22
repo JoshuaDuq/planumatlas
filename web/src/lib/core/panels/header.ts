@@ -3,13 +3,10 @@ import { percent } from '../format.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 
-/** The Colour field's groups, in order; the last choices stand on their own. */
+/** The Colour field's groups, in order; the first choices stand under the field's own caption. */
 const COLOUR_GROUPS: readonly (readonly [string | null, readonly SurfaceColor[]])[] = [
-  ['appearance', ['tissue', 'mri']],
-  ['parcellation', ['lobe', 'atlas', 'lobe-regions']],
-  ['networks', ['network', 'network-17', 'cab-np']],
-  ['subcortical', ['striatal', 'cerebellar']],
-  ['vascular', ['territory']],
+  [null, ['tissue', 'mri', 'lobe', 'atlas', 'lobe-regions', 'territory']],
+  ['functional', ['network', 'network-17', 'cab-np', 'striatal', 'cerebellar']],
   ['morphometry', ['thickness', 'sulc']],
 ];
 

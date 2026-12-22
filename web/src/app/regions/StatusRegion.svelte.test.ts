@@ -25,7 +25,7 @@ const count = () => colophon().querySelector('.region-count')!.textContent;
 const footer = t('en', 'footer');
 
 describe('what the status region holds', () => {
-  test('one contentinfo, #colophon, with the statement, the description, the count and Provenance', async () => {
+  test('one contentinfo, #colophon, with the statement, the description and Provenance', async () => {
     await shell.open();
     expect(document.querySelectorAll('footer')).toHaveLength(1);
     expect(page.getByRole('contentinfo').elements()).toEqual([colophon()]);
@@ -38,7 +38,7 @@ describe('what the status region holds', () => {
         shell.app.world!.engine.model.manifest.anatomy.individual,
       ),
     );
-    expect(count()).toBe(footer.visibleRegions(shell.app.world!.catalog.visibleCount));
+    expect(count()).toBe('');
     await expect.element(page.getByRole('button', { name: 'Provenance' })).toBeVisible();
   });
 
@@ -67,7 +67,7 @@ describe('what the status region holds', () => {
     flushSync();
     const fr = t('fr', 'footer');
     expect(colophon().querySelector('.colophon-statement')!.textContent).toBe(fr.statementAlone);
-    expect(count()).toBe(fr.visibleRegions(shell.app.world!.catalog.visibleCount));
+    expect(count()).toBe('');
   });
 });
 
@@ -177,7 +177,7 @@ describe('the count', () => {
     expect(count()).toBe(t('en', 'header').loadingProgress('34%'));
     shell.app.session.endSwitching();
     flushSync();
-    expect(count()).toBe(footer.visibleRegions(shell.app.world!.catalog.visibleCount));
+    expect(count()).toBe('');
   });
 
   test('a download the data bar holds is shown there only', async () => {
@@ -206,7 +206,7 @@ describe('the count', () => {
         (aside) => aside.textContent,
       );
     await expect.poll(asides).toEqual(['Loading 34%']);
-    expect(count()).toBe(footer.visibleRegions(world!.catalog.visibleCount));
+    expect(count()).toBe('');
     finish();
     await vi.waitFor(() => expect(shell.app.session.state.status).toBe('ready'));
     // The next download, started elsewhere, is the count's again.

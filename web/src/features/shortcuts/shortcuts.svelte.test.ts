@@ -116,12 +116,31 @@ describe('content', () => {
     expect(rows).toContainEqual(['Shift', ...Object.keys(PAN_KEYS).map((key) => arrows[key])]);
   });
 
-  test('the note follows the single-key preference', async () => {
+  test('single-key shortcuts are turned off and on above the keys (WCAG 2.1.4)', async () => {
     const screen = await render(Fixture, { lang: 'en' });
     await openFromKeyboard();
-    expect(dialog().querySelector('.shortcuts-note')!.textContent).toContain('can be turned off');
+    const keys = page.getByRole('radiogroup', { name: /^Single-key shortcuts/ });
+    const checked = () =>
+      keys.element().querySelector('[aria-checked="true"]')!.textContent!.trim();
+    expect(checked()).toBe('On');
+    expect(
+      keys.element().compareDocumentPosition(dialog().querySelector('kbd')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await userEvent.click(keys.getByRole('radio', { name: 'Off' }));
+    expect(checked()).toBe('Off');
+    expect(dialog().open).toBe(true);
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(checked()).toBe('On');
     await screen.rerender({ lang: 'en', singleKeys: false });
-    expect(dialog().querySelector('.shortcuts-note')!.textContent).toContain('are off');
+    expect(checked()).toBe('Off');
+  });
+
+  test('a wide window shows every row without scrolling', async () => {
+    await page.viewport(1366, 768);
+    render(Fixture, { lang: 'en' });
+    await openFromKeyboard();
+    expect(dialog().scrollHeight).toBe(dialog().clientHeight);
   });
 
   test('French strings, range read as "à", and the language of the dialog follows', async () => {
@@ -155,6 +174,7 @@ describe('content', () => {
 
 describe('keyboard, focus and instant', () => {
   test('a keyboard open is instant, a pointer open is not; focus starts on the title', async () => {
+    await page.viewport(1000, 600);
     render(Fixture, { lang: 'en' });
     await opener().click();
     await expect.poll(() => dialog().open).toBe(true);
@@ -187,9 +207,9 @@ describe('keyboard, focus and instant', () => {
     }
     expect(
       [...dialog().querySelectorAll('button, a[href], input, select, [tabindex="0"]')].map(
-        (element) => element.classList.contains('dialog-close'),
+        (element) => element.getAttribute('aria-label'),
       ),
-    ).toEqual([true]);
+    ).toEqual(['Close', 'On', 'Off']);
   });
 
   test('`?` is not isolated from the page: it reaches it and closes the dialog', async () => {
@@ -262,11 +282,10 @@ describe('size, reflow and media', () => {
     const session = cdp();
     await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     try {
-      render(Fixture, { lang: 'en', singleKeys: false });
+      render(Fixture, { lang: 'en' });
       await opener().click();
       await expect.poll(() => dialog().open).toBe(true);
       expect(dialog().querySelector('h3')!.textContent).toBe('Mouse and touch');
-      expect(dialog().querySelector('.shortcuts-note')!.textContent).toContain('are off');
       expect(dialog().querySelectorAll('dt')).toHaveLength(30);
     } finally {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });

@@ -26,63 +26,46 @@ export const en = {
   atlas: 'Atlas',
   colour: 'Colour',
   colourGroups: {
-    appearance: 'Appearance',
-    parcellation: 'Parcellation',
-    networks: 'Networks',
-    subcortical: 'Subcortical maps',
-    vascular: 'Blood supply',
+    functional: 'Functional maps',
     morphometry: 'Morphometry',
   },
   // Said under the option, before it is chosen: what else choosing it changes.
   atlasBecomes: (atlas: string) => `Atlas becomes ${atlas}`,
   colourBecomes: (colour: string) => `Colour becomes ${colour}`,
-  // Beside each other atlas in the Atlas list: its borders drawn as lines over the one shown.
-  borders: 'Borders',
-  bordersOf: (atlas: string) => `${atlas} borders`,
-  bordersTip: (atlas: string, shown: string) => `Draw ${atlas}’s borders as lines over ${shown}`,
+  // Under the Atlas list: another atlas's borders drawn as lines over the one shown, or none.
+  borders: 'Compare borders',
+  noBorders: 'None',
   dataSummary: 'Atlas and display settings',
   // Beside the atlas and colour a first visit opens on.
   isDefault: '(Default)',
   // Beside the two segmentations in Internal anatomy, so the finer one is plain before choosing.
-  precision: { nextbrain: '(more precise)', aseg: '(less precise)' } as Record<string, string>,
+  precision: { nextbrain: '(finer)', aseg: '(coarser)' } as Record<string, string>,
   // While a function or deficit shows its regions on another atlas than the reader's own.
   borrowedBy: { functions: 'via Functions', deficits: 'via Deficits' },
   borrowedNote: {
-    functions: (atlas: string, own: string) =>
-      `Set by the Functions tab: its maps lie on ${atlas} areas. Leaving the function brings back ${own}.`,
-    deficits: (atlas: string, own: string) =>
-      `Set by the Deficits tab: the open deficit’s regions lie on ${atlas}. Leaving the deficit brings back ${own}.`,
+    functions: (own: string) => `${own} returns when the function closes`,
+    deficits: (own: string) => `${own} returns when the deficit closes`,
   },
-  // What each loaded choice is, in a line: the field's tooltip and the summary popover's note.
-  notes: {
-    destrieux: 'Sulcal and gyral regions, 74 per hemisphere',
-    'hcp-mmp': 'Multimodal areas, 180 per hemisphere (Glasser 2016)',
-    julich:
-      'Cytoarchitectonic areas from histology, 139 per hemisphere (Amunts 2020); about a quarter of the cortex is not yet mapped',
-    schaefer:
-      'Resting-state functional parcels, 200 per hemisphere, coloured by Yeo network (Schaefer 2018)',
-    desikan:
-      'Gyral regions, 34 per hemisphere (Desikan 2006), the atlas ENIGMA reports disorders on',
-    learning:
-      'Overview structures grouped from NextBrain and aseg labels, with CerebNet cerebellar lobules where published',
-    aseg: 'FreeSurfer’s standard automatic subcortical segmentation',
-    nextbrain: 'Histology-based atlas, segmented on this subject at 0.4\u202fmm',
-    subregions:
-      'FastSurfer’s CerebNet lobules of this subject, from its folder or run in this browser',
-  },
-  // Each atlas and detail level in a few words, under its option, so they can be compared before choosing.
+  // What an atlas's few words leave out, beside its source in Provenance.
+  atlasNotes: {
+    julich: 'About a quarter of the cortex is not yet mapped',
+    schaefer: 'Parcels are coloured by Yeo network',
+    desikan: 'The atlas ENIGMA reports disorders on',
+  } as Record<string, string>,
+  // Each choice in one line under its name, the same once chosen, so no row moves.
   briefs: {
     destrieux: 'Sulcal and gyral regions, 74 per hemisphere',
     'hcp-mmp': 'Multimodal areas, 180 per hemisphere',
     julich: 'Cytoarchitectonic areas, 139 per hemisphere',
     schaefer: 'Resting-state parcels, 200 per hemisphere',
     desikan: 'Gyral regions, 34 per hemisphere',
-    lobe: 'One colour per lobe',
+    'cab-np': 'On HCP-MMP areas',
     'lobe-regions': 'Muted colours, one hue per lobe',
     learning: 'Overview structures for teaching',
-    aseg: 'FreeSurfer’s standard subcortical segmentation',
+    aseg: 'Standard subcortical segmentation',
     nextbrain: 'Histology-based atlas at 0.4\u202fmm',
     subregions: 'Cerebellar lobules by FastSurfer’s CerebNet',
+    template: 'Average of 152 young adults’ MRI',
   },
   skipToModel: 'Skip to model',
   copyLink: 'Copy link to this view',
@@ -100,7 +83,7 @@ export const en = {
   guideDecline: 'Dismiss the tour',
   // Under the tour invitation until dismissed or NextBrain is shown: the finer internal anatomy.
   detailTipSwitch: 'Switch to NextBrain',
-  detailTip: 'for more precise internal anatomy',
+  detailTip: 'for finer internal anatomy',
   detailTipDismiss: 'Dismiss the tip',
   startOver: 'Start over',
   licenceTerms:
@@ -113,9 +96,6 @@ export const en = {
   greyTheme: 'Grey',
   darkTheme: 'Dark',
   blackTheme: 'Black',
-  singleKeys: 'Single-key shortcuts',
-  singleKeysOn: 'On',
-  singleKeysOff: 'Off',
   loading: 'Loading…',
   loadingProgress: (share: string) => `Loading ${share}`,
 };
@@ -146,57 +126,39 @@ export const fr: typeof en = {
   atlas: 'Atlas',
   colour: 'Couleur',
   colourGroups: {
-    appearance: 'Apparence',
-    parcellation: 'Parcellisation',
-    networks: 'Réseaux',
-    subcortical: 'Cartes sous-corticales',
-    vascular: 'Vascularisation',
+    functional: 'Cartes fonctionnelles',
     morphometry: 'Morphométrie',
   },
   atlasBecomes: (atlas: string) => `L’atlas devient ${atlas}`,
   colourBecomes: (colour: string) => `La couleur devient ${colour}`,
-  borders: 'Limites',
-  bordersOf: (atlas: string) => `Limites de ${atlas}`,
-  bordersTip: (atlas: string, shown: string) =>
-    `Tracer les limites de ${atlas} en lignes sur ${shown}`,
+  borders: 'Comparer les limites',
+  noBorders: 'Aucune',
   dataSummary: 'Réglages de l’atlas et de l’affichage',
   isDefault: '(par défaut)',
-  precision: { nextbrain: '(plus précis)', aseg: '(moins précis)' },
+  precision: { nextbrain: '(plus fin)', aseg: '(moins fin)' },
   borrowedBy: { functions: 'via Fonctions', deficits: 'via Déficits' },
   borrowedNote: {
-    functions: (atlas: string, own: string) =>
-      `Choisi dans l’onglet Fonctions\u202f: ses cartes portent sur les aires ${atlas}. Quitter la fonction rétablit ${own}.`,
-    deficits: (atlas: string, own: string) =>
-      `Choisi dans l’onglet Déficits\u202f: les régions du déficit ouvert sont sur ${atlas}. Quitter le déficit rétablit ${own}.`,
+    functions: (own: string) => `Retour à ${own} à la fermeture de la fonction`,
+    deficits: (own: string) => `Retour à ${own} à la fermeture du déficit`,
   },
-  notes: {
-    destrieux: 'Régions des sillons et des gyrus, 74 par hémisphère',
-    'hcp-mmp': 'Aires multimodales, 180 par hémisphère (Glasser 2016)',
-    julich:
-      'Aires cytoarchitectoniques issues de l’histologie, 139 par hémisphère (Amunts 2020)\u202f; environ un quart du cortex n’est pas encore cartographié',
-    schaefer:
-      'Parcelles fonctionnelles de connectivité au repos, 200 par hémisphère, colorées par réseau de Yeo (Schaefer 2018)',
-    desikan:
-      'Régions gyrales, 34 par hémisphère (Desikan 2006), l’atlas sur lequel ENIGMA rapporte les troubles',
-    learning:
-      'Grandes structures regroupant des étiquettes NextBrain et aseg, avec les lobules cérébelleux CerebNet là où ils sont publiés',
-    aseg: 'Segmentation sous-corticale automatique standard de FreeSurfer',
-    nextbrain: 'Atlas d’origine histologique, segmenté sur ce sujet à 0,4\u202fmm',
-    subregions:
-      'Les lobules CerebNet de FastSurfer pour ce sujet, lus dans son dossier ou calculés dans ce navigateur',
+  atlasNotes: {
+    julich: 'Environ un quart du cortex n’est pas encore cartographié',
+    schaefer: 'Les parcelles sont colorées par réseau de Yeo',
+    desikan: 'L’atlas sur lequel ENIGMA rapporte les troubles',
   },
   briefs: {
-    destrieux: 'Régions des sillons et des gyrus, 74 par hémisphère',
+    destrieux: 'Sillons et gyrus, 74 par hémisphère',
     'hcp-mmp': 'Aires multimodales, 180 par hémisphère',
-    julich: 'Aires cytoarchitectoniques, 139 par hémisphère',
-    schaefer: 'Parcelles de connectivité au repos, 200 par hémisphère',
+    julich: 'Cytoarchitectonie, 139 aires par hémisphère',
+    schaefer: 'Parcelles fonctionnelles, 200 par hémisphère',
     desikan: 'Régions gyrales, 34 par hémisphère',
-    lobe: 'Une couleur par lobe',
-    'lobe-regions': 'Couleurs sourdes, une teinte par lobe',
+    'cab-np': 'Sur les aires HCP-MMP',
+    'lobe-regions': 'Tons sourds, une teinte par lobe',
     learning: 'Grandes structures pour l’enseignement',
-    aseg: 'Segmentation sous-corticale standard de FreeSurfer',
+    aseg: 'Segmentation sous-corticale standard',
     nextbrain: 'Atlas d’origine histologique à 0,4\u202fmm',
     subregions: 'Lobules cérébelleux par CerebNet de FastSurfer',
+    template: 'Moyenne des IRM de 152 jeunes adultes',
   },
   skipToModel: 'Aller au modèle',
   copyLink: 'Copier le lien de cette vue',
@@ -212,7 +174,7 @@ export const fr: typeof en = {
   guideInvitation: 'Suivre la visite guidée',
   guideDecline: 'Ignorer la visite guidée',
   detailTipSwitch: 'Passer à NextBrain',
-  detailTip: 'pour une anatomie interne plus précise',
+  detailTip: 'pour une anatomie interne plus fine',
   detailTipDismiss: 'Ignorer l’astuce',
   startOver: 'Recommencer',
   licenceTerms:
@@ -225,9 +187,6 @@ export const fr: typeof en = {
   greyTheme: 'Gris',
   darkTheme: 'Sombre',
   blackTheme: 'Noir',
-  singleKeys: 'Raccourcis à une touche',
-  singleKeysOn: 'Oui',
-  singleKeysOff: 'Non',
   loading: 'Chargement…',
   loadingProgress: (share: string) => `Chargement ${share}`,
 };

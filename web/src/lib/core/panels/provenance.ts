@@ -244,11 +244,16 @@ export function provenanceRows(
       {
         text: names[atlas.id] ?? atlas.label,
         note:
-          // Destrieux and Desikan-Killiany are the subject's own parcellations; every other surface
-          // atlas is projected.
-          !['destrieux', 'desikan'].includes(atlas.id) && anatomy?.hcp_projected_from
-            ? copy.projectedFrom(anatomy.hcp_projected_from)
-            : null,
+          [
+            // Destrieux and Desikan-Killiany are the subject's own parcellations; every other surface
+            // atlas is projected.
+            !['destrieux', 'desikan'].includes(atlas.id) &&
+              anatomy?.hcp_projected_from &&
+              copy.projectedFrom(anatomy.hcp_projected_from),
+            t(lang, 'header').atlasNotes[atlas.id],
+          ]
+            .filter(Boolean)
+            .join('. ') || null,
         link: link(atlas.citation),
       },
       licence(atlas.license_file),

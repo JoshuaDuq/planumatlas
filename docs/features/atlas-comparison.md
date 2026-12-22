@@ -82,7 +82,7 @@ A point is named by the same shares: the class with the largest share of its tri
 
 ### Display
 
-Each atlas's row in the masthead's **Atlas** list, the shown one aside, has a **Borders** toggle that draws its borders over the shown atlas; one other atlas at a time. The shown atlas's bytes for it download on its first showing. A change of atlas brings them for the new atlas, and showing the atlas whose borders are drawn drops them. The stage key names the atlas (**HCP-MMP borders**, **Limites de HCP-MMP**) over a swatch of the line, and Save image draws that key. A link carries `borders=<atlas>`. A link naming the shown atlas, an atlas with no file for the shown one, or an unknown atlas is not applied, and the notice says so.
+**Compare borders**, under the masthead's **Atlas** list, draws another atlas's borders over the shown one, one atlas at a time. The shown atlas's bytes for it download on its first showing. A change of atlas brings them for the new atlas, and showing the atlas whose borders are drawn drops them. The stage key names the atlas (**HCP-MMP borders**, **Limites de HCP-MMP**) over a swatch of the line, and Save image draws that key. A link carries `borders=<atlas>`. A link naming the shown atlas, an atlas with no file for the shown one, or an unknown atlas is not applied, and the notice says so.
 
 While borders are drawn, the chip under the pointer names the point in both atlases, each with its own names: "Destrieux: Precentral gyrus · HCP-MMP: 4 · Left" (French "Destrieux : Gyrus précentral · HCP-MMP : 4 · Gauche"). Over the other atlas's medial wall or a Julich-Brain gap map it says "Unlabelled" for that atlas, as every unlabelled point is called. A click still selects the shown atlas's region only.
 

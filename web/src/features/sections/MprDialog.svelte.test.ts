@@ -145,7 +145,18 @@ describe('docked beside the stage', () => {
     expect(box(dock()!).top).toBe(box(stage).top);
     expect(box(dock()!).height).toBe(box(stage).height);
     expect(box(canvas('coronal')).top).toBe(box(canvas('sagittal')).top);
-    expect(box(canvas('axial')).left).toBe(box(canvas('sagittal')).left);
+    expect(box(canvas('axial')).left).toBe(box(canvas('coronal')).left);
+  });
+
+  test('the dock’s header holds the view choice where it has room, and hands its focus on when it narrows', async () => {
+    await opened();
+    const choice = () => page.getByRole('radio', { name: 'Orthogonal views' });
+    const header = dock()!.querySelector('.mpr-dock-header')!;
+    expect(header.contains(choice().element())).toBe(true);
+    (choice().element() as HTMLElement).focus();
+    mpr.width = 300;
+    await expect.poll(() => header.querySelector('[role="radio"]'), { timeout: 10_000 }).toBeNull();
+    await expect.element(choice()).toHaveFocus();
   });
 
   test('a narrow dock switches planes in place and keeps the display controls below the current slice', async () => {
@@ -167,9 +178,8 @@ describe('docked beside the stage', () => {
     expect(box(canvas('coronal')).top).toBe(slice.top);
     expect(box(canvas('coronal')).width).toBe(slice.width);
     const windowSlider = box(sliderElement('Window'));
-    const levelSlider = box(sliderElement('Level'));
+    expect(windowSlider.top).toBeGreaterThan(box(canvas('coronal')).bottom);
     expect(windowSlider.bottom).toBeLessThan(box(dock()!).bottom);
-    expect(levelSlider.top).toBe(windowSlider.top);
   });
 
   test('resizing the dock hands focus between its plane selector and a slice control', async () => {
@@ -317,29 +327,30 @@ describe('the three planes', () => {
     expect(crosshair()).toEqual([0, 0, 0]);
   });
 
-  test("Tab visits Close, the view, then each plane's slider and Save, then Window, Level, the overlay and Reset display", async () => {
+  test("Tab goes from Close, which the view choice comes before, to each plane's slider and Save, then Window, Level, the overlay and Reset display", async () => {
     await opened();
     const nameOf = (element: HTMLElement) =>
       (element as HTMLInputElement).labels?.[0]?.textContent?.trim() ??
       element.getAttribute('aria-label') ??
       element.textContent!.trim();
     const names: string[] = [];
+    await userEvent.tab({ shift: true });
     for (let stop = 0; stop < 14; stop++) {
       names.push(nameOf(document.activeElement as HTMLElement));
       await userEvent.tab();
     }
     expect(names).toEqual([
-      'Close',
       'Orthogonal views',
-      'Sagittal position',
-      'Save PNG, sagittal',
+      'Close',
       'Coronal position',
       'Save PNG, coronal',
+      'Sagittal position',
+      'Save PNG, sagittal',
       'Axial position',
       'Save PNG, axial',
       'Window',
       'Level',
-      '3D view',
+      'None',
       'Crosshair',
       'Surface outlines',
       'Reset display',
@@ -493,11 +504,11 @@ describe('display', () => {
     expect(engine.sections.display).toMatchObject({ windowWidth: 181, windowCenter: 89 });
   });
 
-  test('SECT-46 the overlay is the 3D view’s colours, the segmentation or none, one at a time, and each draws the planes again', async () => {
+  test('SECT-46 the overlay is none, the segmentation or the 3D view’s colours, one at a time, and each draws the planes again', async () => {
     await opened();
     const shown = () => [engine.sections.state.overlay, engine.sections.state.colours];
-    await expect.element(page.getByRole('radio', { name: '3D view' })).toBeChecked();
-    expect(shown()).toEqual([false, true]);
+    await expect.element(page.getByRole('radio', { name: 'None' })).toBeChecked();
+    expect(shown()).toEqual([false, false]);
     const sampled = calls('slice').length;
     await page.getByRole('radio', { name: 'Segmentation' }).click();
     expect(shown()).toEqual([true, false]);
@@ -520,7 +531,7 @@ describe('display', () => {
     await expect.poll(() => calls('slice').length).toBe(sampled + 6);
   });
 
-  test("Reset display returns Window and Level to the scan's window and the overlay to the 3D view's colours", async () => {
+  test("Reset display returns Window and Level to the scan's window and takes the overlay off", async () => {
     await opened();
     engine.sections.setWindow(60, 40);
     await page.getByRole('radio', { name: 'Segmentation' }).click();
@@ -530,8 +541,8 @@ describe('display', () => {
     await frame();
     await frame();
     expect(engine.sections.display).toMatchObject({ windowWidth: 180, windowCenter: 90 });
-    expect([engine.sections.state.overlay, engine.sections.state.colours]).toEqual([false, true]);
-    await expect.element(page.getByRole('radio', { name: '3D view' })).toBeChecked();
+    expect([engine.sections.state.overlay, engine.sections.state.colours]).toEqual([false, false]);
+    await expect.element(page.getByRole('radio', { name: 'None' })).toBeChecked();
     expect(sliderElement('Window').value).toBe('180');
     expect(sliderElement('Level').value).toBe('90');
   });
@@ -601,7 +612,7 @@ describe('the pictures', () => {
     expect(lookup).toHaveBeenCalledExactlyOnceWith([0, 0, 0]);
   });
 
-  test("draw the slice alone at the scan's resolution, and mark the crosshair over it at one screen pixel", async () => {
+  test("draw the slice alone at the scan's resolution, and mark the crosshair over it", async () => {
     await mount();
     engine.sections.setCrosshair([1, 1, 0]);
     await openFromKeyboard();
@@ -618,10 +629,11 @@ describe('the pictures', () => {
     const picture = box(canvas('axial'));
     const down = box(section('axial').querySelector('.crosshair-down')!);
     const across = box(section('axial').querySelector('.crosshair-across')!);
-    expect(down.width).toBe(1);
-    expect(across.height).toBe(1);
-    expect(down.left + 0.5).toBeCloseTo(picture.left + picture.width * (0.5 + 1 / 256), 1);
-    expect(across.top + 0.5).toBeCloseTo(picture.top + picture.height * (0.5 - 1 / 256), 1);
+    // One pixel of ink, edged in dark on each side.
+    expect(down.width).toBe(3);
+    expect(across.height).toBe(3);
+    expect(down.left + 1.5).toBeCloseTo(picture.left + picture.width * (0.5 + 1 / 256), 1);
+    expect(across.top + 1.5).toBeCloseTo(picture.top + picture.height * (0.5 - 1 / 256), 1);
   });
 
   test('every voxel is shown, however the segmentation covers it', async () => {
@@ -825,6 +837,68 @@ describe('the pictures', () => {
   });
 });
 
+describe('a scan that fills part of its grid', () => {
+  // CDMD's shape: the scan is 176 mm across and 220 mm front to back and up.
+  const scanned = { min: [-88, -128, -108], max: [88, 92, 112] } as const;
+  beforeEach(() => {
+    engine = createFakeEngine({
+      manifest: manifest as unknown as Manifest,
+      mri: { fieldOfView: 256, size: SIZE, windowCenter: 90, windowWidth: 180, box: scanned },
+    });
+    mpr = createMprDialog({ engine, select: () => {}, showPlane: () => {} });
+  });
+
+  test('each picture shows that part alone, all three at one scale', async () => {
+    await opened();
+    // Half a pixel a millimetre.
+    const drawn = { sagittal: [110, 110], coronal: [88, 110], axial: [88, 110] };
+    const scales = Object.entries(drawn).map(([plane, [width, height]]) => {
+      expect([canvas(plane).width, canvas(plane).height], plane).toEqual([width, height]);
+      const shown = box(canvas(plane));
+      expect(shown.width / shown.height, plane).toBeCloseTo(width! / height!, 2);
+      return shown.width / width!;
+    });
+    expect(Math.max(...scales) - Math.min(...scales)).toBeLessThan(0.01);
+  });
+
+  test('the crosshair, a click, a half-size preview and a saved picture all follow the crop', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const saved: HTMLCanvasElement[] = [];
+    const toDataURL = HTMLCanvasElement.prototype.toDataURL;
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(function (
+      this: HTMLCanvasElement,
+      ...args
+    ) {
+      saved.push(this);
+      return toDataURL.apply(this, args);
+    });
+    await opened();
+    const picture = box(canvas('axial'));
+    canvas('axial').dispatchEvent(
+      new MouseEvent('click', {
+        clientX: picture.left + picture.width * 0.75,
+        clientY: picture.top + picture.height * 0.25,
+        bubbles: true,
+      }),
+    );
+    // Three quarters across 176 mm from −88, and a quarter down 220 mm from +92.
+    expect(crosshair()[0]).toBeCloseTo(44, -0.5);
+    expect(crosshair()[1]).toBeCloseTo(37, -0.5);
+    const mark = () => section('axial').querySelector<HTMLElement>('.crosshair-down')!.style;
+    await expect.poll(() => parseFloat(mark().left)).toBeCloseTo(75, -0.5);
+
+    const position = sliderElement('Axial position');
+    position.value = '5';
+    position.dispatchEvent(new Event('input', { bubbles: true }));
+    await expect.poll(() => [canvas('axial').width, canvas('axial').height]).toEqual([44, 55]);
+
+    await page.getByRole('button', { name: 'Save PNG, axial', exact: true }).click();
+    expect([saved[0]!.width, saved[0]!.height]).toEqual([88, 110]);
+    const column = Math.floor((crosshair()[0] + 88) / 2);
+    expect(pixel(saved[0]!, column, 70)).not.toEqual(pixel(canvas('axial'), column, 70));
+  });
+});
+
 describe('the tracts and FA', () => {
   /** The fake draws each shown bundle across a plane's centre, 10 mm either side along `u`, pure red. */
   async function withTracts() {
@@ -880,7 +954,7 @@ describe('the tracts and FA', () => {
     await userEvent.keyboard('{End}');
     // The fake's FA is 0.5 at x = 0.
     await expect
-      .poll(() => shell().querySelector('.where')!.textContent)
+      .poll(() => shell().querySelector('.where')!.textContent!.trim())
       .toMatch(/ · FA\u00a00\.50$/);
     expect(loadFa).toHaveBeenCalledTimes(1);
     // At full opacity a pixel off the tract is FA's own colour, (x + 50) / 100 at its centre.
@@ -897,7 +971,7 @@ describe('the tracts and FA', () => {
     sliderElement('FA opacity').focus();
     await userEvent.keyboard('{End}');
     await expect
-      .poll(() => shell().querySelector('.where')!.textContent)
+      .poll(() => shell().querySelector('.where')!.textContent!.trim())
       .toMatch(/ · FA\u00a00\.50$/);
     await page.getByRole('button', { name: 'Reset display' }).click();
     expect(sliderElement('FA opacity').value).toBe('0');
@@ -906,24 +980,20 @@ describe('the tracts and FA', () => {
 });
 
 describe('the readout', () => {
-  test('shows where the crosshair is and what is under it, at once', async () => {
+  const where = () => shell().querySelector('.where')!.textContent!.trim();
+
+  test('shows what is under the crosshair and where that is, at once', async () => {
     await opened();
-    expect(shell().querySelector('.where')!.textContent).toBe(
-      '0.0, 0.0, 0.0 mm: Unlabelled (label 0)',
-    );
+    expect(where()).toBe('Unlabelled 0.0, 0.0, 0.0 mm surface RAS · aseg 0');
     engine.sections.setCrosshair([1, -2, 3.5]);
-    await expect
-      .poll(() => shell().querySelector('.where')!.textContent)
-      .toBe('+1.0, −2.0, +3.5 mm: label-1 (label 1)');
+    await expect.poll(where).toBe('label-1 +1.0, −2.0, +3.5 mm surface RAS · aseg 1');
   });
 
   test("is in the reader's language", async () => {
     await opened();
     engine.sections.setCrosshair([1, -2, 3.5]);
     live.lang = 'fr';
-    await expect
-      .poll(() => shell().querySelector('.where')!.textContent)
-      .toBe('+1,0 ; −2,0 ; +3,5 mm\u202f: label-1 (étiquette 1)');
+    await expect.poll(where).toBe('label-1 +1,0 ; −2,0 ; +3,5 mm, RAS de surface · aseg 1');
   });
 
   test('is said once the crosshair has rested, and not at all on opening', async () => {
@@ -936,7 +1006,7 @@ describe('the readout', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
     await expect.poll(() => announced.length, { timeout: 2000 }).toBe(1);
-    expect(announced).toEqual(['+4.0, 0.0, 0.0\u202fmm: Unlabelled (label 0)']);
+    expect(announced).toEqual(['Unlabelled · +4.0, 0.0, 0.0 mm surface RAS · aseg 0']);
   });
 
   test('MRI-3 a region lookup that fails is an alert at that point, gone once the crosshair moves on', async () => {
@@ -1253,6 +1323,8 @@ describe('Save PNG', () => {
     expect(pixel(image!, 64, 40)).toEqual([79, 182, 224, 255]);
     expect(pixel(image!, 63, 40)).toEqual([14, 17, 22, 255]);
     expect(pixel(image!, 65, 40)).toEqual([14, 17, 22, 255]);
+    // The lines part about the point they mark, which keeps its own grey.
+    expect(pixel(image!, 64, 63)).toEqual(pixel(canvas('axial'), 64, 63));
     drawn.length = 0;
     live.lang = 'fr';
     await expect

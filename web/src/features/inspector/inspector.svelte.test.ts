@@ -104,11 +104,14 @@ describe('selected region', () => {
   test('names the region, its side and group, then the commands and facts, in that order', async () => {
     render(Fixture, { regionId: V1 });
     const title = page.getByRole('heading', { level: 2 });
-    await expect.element(title).toHaveTextContent('V1');
+    // The code is titled as the area it names, over the division it belongs to.
+    await expect.element(title).toHaveTextContent('Area V1');
     const context = root().querySelector('dl.selection-context')!;
-    expect([...context.querySelectorAll('dt')].map(text)).toEqual(['Hemisphere', 'Network']);
-    expect(text(context.querySelectorAll('dd')[0]!)).toBe('Left');
-    expect(text(context.querySelectorAll('dd')[1]!).length).toBeGreaterThan(0);
+    expect([...context.querySelectorAll('dt')].map(text)).toEqual(['Hemisphere', 'Named region']);
+    expect([...context.querySelectorAll('dd')].map(text)).toEqual([
+      'Left',
+      'Primary visual cortex (V1)',
+    ]);
     expect([...root().querySelectorAll('.actions button')].map(text)).toEqual([
       'Focus',
       'Linked MRI',
@@ -164,9 +167,11 @@ describe('selected region', () => {
     expect(text(root().querySelectorAll('dl.facts dd')[1]!)).toContain('−12,3');
   });
 
-  test('a region with notes shows them as the hint', async () => {
-    render(Fixture, { regionId: NOTED });
+  test('a region with notes shows them as the hint, except under a lesson, whose own notes hold them', async () => {
+    const screen = await render(Fixture, { regionId: NOTED });
     expect(text(root().querySelector('.selected-hint')!).length).toBeGreaterThan(0);
+    await screen.rerender({ regionId: NOTED, landmarkSelected: true });
+    expect(root().querySelector('.selected-hint')).toBeNull();
   });
 
   test.each([
@@ -214,7 +219,7 @@ describe('selected region', () => {
       'Functions',
       'Network',
       'Functional division',
-      'Typical arterial supply',
+      'Arterial territory',
     ]);
     expect(summaries(holder)).toEqual(['Atlas overlap']);
     for (const details of document.querySelectorAll<HTMLDetailsElement>('.region-index details'))
@@ -253,7 +258,7 @@ describe('selected region', () => {
     );
   });
 
-  test('INSP-61 · linked deficits follow the functions and guided circuits the network; a lesson’s notes come last', async () => {
+  test('INSP-61 · linked deficits follow the functions and guided circuits the network; a lesson’s notes come before them all', async () => {
     const screen = await render(Fixture, { regionId: V1 });
     // Each section by its heading, each slot by its name, in page order.
     const order = () =>
@@ -268,18 +273,18 @@ describe('selected region', () => {
       'Network',
       'circuits',
       'Functional division',
-      'Typical arterial supply',
+      'Arterial territory',
     ]);
-    // With a lesson open the circuits' slot holds the lesson's sequence and notes.
+    // With a lesson open the circuits' slot holds the lesson's sequence and notes: over its landmark's
+    // data sheet, and after the sheet of any other region the reader opened.
+    const about = document.querySelector('[data-index=about]')!;
+    const research = document.querySelector('[data-index=research]')!;
+    const lesson = () => document.querySelector('[data-slot=circuits]')!;
     await screen.rerender({ regionId: V1, landmarkSelected: true });
-    expect(order()).toEqual([
-      'Functions',
-      'deficits',
-      'Network',
-      'Functional division',
-      'Typical arterial supply',
-      'circuits',
-    ]);
+    expect(order()).not.toContain('circuits');
+    expect(lesson().compareDocumentPosition(about)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await screen.rerender({ regionId: V1, landmarkSelected: false });
+    expect(lesson().compareDocumentPosition(research)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   });
 
   test.each(['en', 'fr'] as const)(
@@ -300,6 +305,14 @@ describe('selected region', () => {
           );
           expect(summary.scrollWidth).toBeLessThanOrEqual(summary.clientWidth);
         }
+        // Whatever the length of its name, every value starts on one column.
+        const starts = values.flatMap((value) => {
+          const answer =
+            value.closest('.evidence-section') && value.querySelector('.summary-value');
+          return answer ? [answer.getBoundingClientRect().left] : [];
+        });
+        expect(starts.length).toBeGreaterThan(1);
+        expect(new Set(starts).size).toBe(1);
         return values.length;
       };
       expect(clear()).toBeGreaterThan(1);
@@ -548,9 +561,9 @@ describe('commands', () => {
     expect(walked.slice(4)).toEqual([
       'Functions, Visual perception',
       'Network, Yeo 7 · Visual 100%',
-      'Functional division',
-      'Typical arterial supply, Posterior cerebral artery, occipital >99%',
-      `Measurements and source, ${text(root().querySelector('dl.facts dd')!)}`,
+      'Functional division, Primary visual cortex (V1)',
+      'Arterial territory, Posterior cerebral artery, occipital >99%',
+      `Measurements, ${text(root().querySelector('dl.facts dd')!)}`,
       'Research data',
     ]);
     await userEvent.keyboard('{Shift>}{Tab}{Tab}{Tab}{Tab}{/Shift}');
@@ -643,9 +656,9 @@ describe('evidence sections', () => {
       'Functions, Visual perception, Working memory · 32',
       expect.stringMatching(/^Neurosynth terms, \d+$/),
       'Network, Yeo 7 · Dorsal attention 93%',
-      'Functional division',
-      'Typical arterial supply, Anterior cerebral artery 55%',
-      expect.stringMatching(/^Measurements and source, \d\S*\smm²$/),
+      'Functional division, Superior parietal cortex',
+      'Arterial territory, Anterior cerebral artery 55%',
+      expect.stringMatching(/^Measurements, \d\S*\smm²$/),
     ]);
     for (const details of sections) {
       expect(details.open).toBe(false);
@@ -821,7 +834,7 @@ describe('evidence sections', () => {
     const screen = await render(Fixture, { regionId: V1 });
     const domains = () => section('Functions');
     domains().open = true;
-    expect(text(domains().querySelector('.link-row')!)).toMatch(/“.+” · z \d+\.\d/);
+    expect(text(domains().querySelector('.link-row')!)).toMatch(/“.+” z \d+\.\d\d$/);
     expect(text(domains())).toContain('this whole HCP-MMP area');
     // The left amygdala, a sampled structure that lists functions.
     await screen.rerender({ regionId: 'aseg:left:18' });
@@ -876,13 +889,21 @@ describe('evidence sections', () => {
     const domains = () => section('Functions');
     domains().open = true;
     const first = domains().querySelector<HTMLElement>('.link-row')!;
-    expect(text(first)).toBe('Auditory perception “auditory” · 100% · z 22.2');
+    expect(text(first)).toBe('Auditory perception “auditory” % of region 100 z 22.20');
     expect(text(domains())).toContain('The share of this Destrieux region lying in HCP-MMP areas');
+    // The heads hold the units, each over its own column's right edge.
+    const heads = [...domains().querySelectorAll('.heads')][0]!;
+    expect([...heads.children].map(text)).toEqual(['% of region', 'z']);
+    const edges = (row: Element) =>
+      [...row.querySelectorAll('.figure')].map((cell) => cell.getBoundingClientRect().right);
+    expect(edges(first)).toEqual(edges(heads));
     await userEvent.click(first);
     expect(calls).toContain('function:auditory-perception');
     // Pars opercularis: language, at 99%, before motor at 100%, by share times z.
     await screen.rerender({ regionId: 'desikan:left:18' });
-    expect(text(domains().querySelector('.link-row')!)).toBe('Language “language” · 99% · z 15.0');
+    expect(text(domains().querySelector('.link-row')!)).toBe(
+      'Language “language” % of region 99 z 15.02',
+    );
   });
 
   test('FUNC-59 · the searched terms fold under the functions, clinical groups marked, each opening its map', async () => {
@@ -894,16 +915,16 @@ describe('evidence sections', () => {
     await userEvent.click(terms.querySelector('summary')!);
     const rows = [...terms.querySelectorAll<HTMLElement>('.link-row')];
     expect(rows.length).toBeLessThanOrEqual(8);
-    expect(text(rows[0]!)).toMatch(/^.+ z \d+\.\d$/);
+    expect(text(rows[0]!)).toMatch(/^.+ z \d+\.\d\d$/);
     await userEvent.click(rows[0]!);
     expect(calls.some((call) => String(call).startsWith('function:term:'))).toBe(true);
     // A Destrieux parcel's terms carry their share; a clinical group says so.
     await screen.rerender({ regionId: 'destrieux:left:33', lang: 'fr' });
     const fold = section('Termes Neurosynth');
-    expect(text(fold.querySelector('.link-row')!)).toMatch(/ \d+ % · z \d+,\d{1,2}$/);
+    expect(text(fold.querySelector('.link-row')!)).toMatch(/ % de la région \d+ z \d+,\d\d$/);
     expect(fold.querySelector('.link-row .name')!.getAttribute('lang')).toBe('en');
     await userEvent.click(fold.querySelector<HTMLElement>('.show-all')!);
-    expect(text(fold)).toMatch(/Groupe clinique · \d+ % · z/);
+    expect(text(fold)).toMatch(/Groupe clinique % de la région \d+ z/);
     // A clinical group listed brings its caveat.
     expect(text(fold)).toContain('La carte montre où elles rapportent une activation');
   });
@@ -998,7 +1019,7 @@ describe('evidence sections', () => {
     await screen.rerender({ regionId: 'learning:left:amygdala' });
     expect(rows()).toEqual(amygdala);
     // Highest z first, where share of peak had put disgust first.
-    expect(rows()[0]).toBe('Emotion “emotion” · z 23.5');
+    expect(rows()[0]).toBe('Emotion “emotion” z 23.52');
     expect(text(domains())).toContain('This teaching-set unit takes the score');
   });
 
@@ -1137,8 +1158,8 @@ describe('constituents', () => {
   test('a structure part is a button that opens it; a cut-only part is text with its tail', async () => {
     const calls: unknown[] = [];
     render(Fixture, { regionId: INNOMINATA, calls });
-    const constituents = section('Constituent regions');
-    expect(text(constituents.querySelector('summary')!)).toMatch(/^Constituent regions \d+$/);
+    const constituents = section('Parts');
+    expect(text(constituents.querySelector('summary')!)).toMatch(/^Parts, \d+$/);
     constituents.open = true;
     const rows = [...constituents.querySelectorAll('li')];
     const cutOnly = rows.filter((row) => !row.querySelector('button'));
@@ -1165,7 +1186,7 @@ describe('constituents', () => {
     for (const glyph of document.querySelectorAll('.constituent-side')) {
       expect(glyph.getAttribute('aria-hidden')).toBe('true');
     }
-    section('Constituent regions').open = true;
+    section('Parts').open = true;
     await expect.element(page.getByRole('button', { name: /, left$/ })).toBeVisible();
   });
 
@@ -1333,8 +1354,8 @@ describe('accessibility', () => {
       expect(getComputedStyle(restore).borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
     });
     await withMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }], () => {
-      const summary = root().querySelector<HTMLElement>('.constituents > summary')!;
-      expect(getComputedStyle(summary, '::after').transitionDuration).toBe('0s');
+      const summary = root().querySelector<HTMLElement>('.evidence-section > details > summary')!;
+      expect(getComputedStyle(summary, '::before').transitionDuration).toBe('0s');
     });
   });
 });
@@ -1515,7 +1536,7 @@ describe('stimulation responses', () => {
 describe('Functional connectivity', () => {
   const AREA_45 = 'julich:left:1';
   const AREA_44 = 'julich:left:2';
-  const HEADING = 'Functional connectivity, resting fMRI';
+  const HEADING = 'Functional connectivity (resting fMRI)';
   const rows = (details: Element) =>
     [...details.querySelectorAll('[data-connectivity-partners] li')].map(text);
 
@@ -1603,8 +1624,7 @@ describe('Brain differences in disorders', () => {
   test('INSP-54 · a reported region lists its disorders largest first; a row paints its disorder', async () => {
     const calls: unknown[] = [];
     const screen = await render(Fixture, { regionId: HIPPOCAMPUS, calls });
-    const details = section('In disorders');
-    expect(text(details.querySelector('summary')!)).toBe('In disorders, 7 disorders');
+    const details = section('Case–control differences');
     expect(details.open).toBe(false);
     details.open = true;
     expect(rows(details).slice(0, 4)).toEqual([
@@ -1621,12 +1641,12 @@ describe('Brain differences in disorders', () => {
     expect(calls).toEqual(['disorder:schizophrenia']);
     // The teaching set's hippocampus reads its aseg structure's rows.
     await screen.rerender({ regionId: HIPPOCAMPUS_UNIT });
-    expect(rows(section('In disorders'))[0]).toBe(
+    expect(rows(section('Case–control differences'))[0]).toBe(
       'Left temporal lobe epilepsy with hippocampal sclerosis smaller −1.73',
     );
     // A Desikan-Killiany region reads thickness, in both directions.
     await screen.rerender({ regionId: OPERCULAR });
-    expect(rows(section('In disorders'))).toEqual([
+    expect(rows(section('Case–control differences'))).toEqual([
       '22q11.2 deletion syndrome thicker 0.57',
       'Schizophrenia thinner −0.38',
       'Bipolar disorder thinner · adults −0.29',
@@ -1641,7 +1661,7 @@ describe('Brain differences in disorders', () => {
       calls,
       disorderPainted: 'schizophrenia',
     });
-    const details = section('In disorders');
+    const details = section('Case–control differences');
     details.open = true;
     const status = details.querySelector('[role="status"]')!;
     expect(text(status)).toBe(
@@ -1661,7 +1681,7 @@ describe('Brain differences in disorders', () => {
     ).toBeNull();
     // A region no table reports has no section.
     await screen.rerender({ regionId: 'destrieux:left:1', explorer: 'anatomy' });
-    expect(section('In disorders')).toBeUndefined();
+    expect(section('Case–control differences')).toBeUndefined();
   });
 });
 
@@ -1734,17 +1754,17 @@ describe('F-TRACT stimulation responses', () => {
   });
 });
 
-describe('typical arterial supply', () => {
+describe('arterial territory', () => {
   test('a deep structure lists its territories by voxel share, with the caveat', async () => {
     render(Fixture, { regionId: 'aseg:left:12' });
-    const supply = section('Typical arterial supply');
+    const supply = section('Arterial territory');
     expect(supply.open).toBe(false);
     supply.open = true;
     const rows = [...supply.querySelectorAll('.network-row')].map(text);
     expect(rows[0]).toBe('Lateral lenticulostriate 87%');
     // Closed, the row gives the largest.
     expect(text(supply.querySelector('summary')!)).toBe(
-      'Typical arterial supply, Lateral lenticulostriate 87%',
+      'Arterial territory, Lateral lenticulostriate 87%',
     );
     expect(rows.length).toBeGreaterThan(1);
     expect(text(supply)).toContain('Share of this region’s voxels in each territory.');
@@ -1754,22 +1774,22 @@ describe('typical arterial supply', () => {
 
   test('cortical shares use mid-thickness samples and are absent for territories and unreached regions', async () => {
     const screen = await render(Fixture, { regionId: 'julich:left:2' });
-    section('Typical arterial supply').open = true;
-    expect(text(section('Typical arterial supply'))).toContain(
+    section('Arterial territory').open = true;
+    expect(text(section('Arterial territory'))).toContain(
       'Share of this region’s vertices in each territory, sampled halfway between the pial and white matter surfaces.',
     );
-    expect(text(section('Typical arterial supply').querySelector('.network-row')!)).toMatch(
+    expect(text(section('Arterial territory').querySelector('.network-row')!)).toMatch(
       /^Middle cerebral artery, frontal \d+%$/,
     );
     await screen.rerender({ regionId: 'arterial:left:aca' });
-    expect(section('Typical arterial supply')).toBeUndefined();
+    expect(section('Arterial territory')).toBeUndefined();
     await screen.rerender({ regionId: NOTED });
-    expect(section('Typical arterial supply')).toBeUndefined();
+    expect(section('Arterial territory')).toBeUndefined();
   });
 
   test('French', async () => {
     render(Fixture, { regionId: 'aseg:left:12', lang: 'fr' });
-    const supply = section('Vascularisation artérielle typique');
+    const supply = section('Territoire artériel');
     supply.open = true;
     expect(text(supply.querySelector('.network-row')!)).toMatch(
       /^Lenticulo-striées latérales 87\s?%$/,
@@ -1779,13 +1799,13 @@ describe('typical arterial supply', () => {
   test('a structure under 100 mm³ names the territory round it, with no shares', async () => {
     // One territory reaches 1% of the labelled voxels within 3 mm of this nucleus.
     const screen = await render(Fixture, { regionId: 'nextbrain:left:285' });
-    const supply = () => section('Typical arterial supply');
+    const supply = () => section('Arterial territory');
     supply().open = true;
     expect([...supply().querySelectorAll('.network-row')].map(text)).toEqual([
       'Posterior choroidal and thalamoperforating',
     ]);
     const answer = () => text(supply().querySelector('summary')!);
-    expect(answer()).toBe('Typical arterial supply, Posterior choroidal and thalamoperforating');
+    expect(answer()).toBe('Arterial territory, Posterior choroidal and thalamoperforating');
     expect(supply().querySelector('.network-bar, .network-share')).toBeNull();
     expect(text(supply())).toContain(
       'Only this territory accounts for at least 1% of the labelled voxels within 3 mm of this structure.',
@@ -1805,23 +1825,23 @@ describe('typical arterial supply', () => {
     ]);
     expect(text(supply())).toContain('A territory border passes within 3 mm of this structure');
     expect(answer()).toBe(
-      'Typical arterial supply, Lateral lenticulostriate; Posterior choroidal and thalamoperforating',
+      'Arterial territory, Lateral lenticulostriate; Posterior choroidal and thalamoperforating',
     );
     // Three territories near: two named, then how many.
     await screen.rerender({ regionId: 'nextbrain:right:10349' });
     expect(answer()).toBe(
-      'Typical arterial supply, Middle cerebral artery, temporal; Anterior choroidal and thalamoperforating · 3',
+      'Arterial territory, Middle cerebral artery, temporal; Anterior choroidal and thalamoperforating · 3',
     );
     await screen.rerender({ regionId: 'nextbrain:left:103', lang: 'fr' });
-    section('Vascularisation artérielle typique').open = true;
-    expect(text(section('Vascularisation artérielle typique'))).toContain(
+    section('Territoire artériel').open = true;
+    expect(text(section('Territoire artériel'))).toContain(
       'Une limite de territoire passe à moins de 3 mm de cette structure',
     );
   });
 });
 
 describe('functional cerebellar regions', () => {
-  const HEADING = 'Functional regions (group atlas)';
+  const HEADING = 'Functional regions';
 
   test('the aseg cerebellar cortex spans several lobules', () => {
     render(Fixture, { regionId: 'aseg:left:8' });
@@ -1837,6 +1857,7 @@ describe('functional cerebellar regions', () => {
     render(Fixture, { regionId: 'learning:lobule-v-left' });
     const regions = section(HEADING);
     expect(regions.open).toBe(false);
+    expect(text(regions.querySelector('summary')!)).toBe('Functional regions, M3 · hand 49%');
     regions.open = true;
     const rows = [...regions.querySelectorAll('.network-row')].map(text);
     expect(rows[0]).toBe('M3 · hand · left Motor 49%');
@@ -1861,7 +1882,7 @@ describe('functional cerebellar regions', () => {
 
   test('French', async () => {
     render(Fixture, { regionId: 'learning:lobule-v-left', lang: 'fr' });
-    const regions = section('Régions fonctionnelles (atlas de groupe)');
+    const regions = section('Régions fonctionnelles');
     regions.open = true;
     expect(text(regions.querySelector('.network-row')!)).toMatch(
       /^M3 · main · gauche Moteur 49\s?%$/,

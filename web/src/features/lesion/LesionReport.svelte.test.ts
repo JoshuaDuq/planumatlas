@@ -63,7 +63,11 @@ afterEach(() => {
 async function mount(
   lang: Language,
   deficitsFirst = false,
-  { measured = measurement, anatomy }: { measured?: LesionMeasurement; anatomy?: string } = {},
+  {
+    measured = measurement,
+    anatomy,
+    published = domains,
+  }: { measured?: LesionMeasurement; anatomy?: string; published?: typeof domains } = {},
 ) {
   let settle!: (value: LesionMeasurement) => void;
   // With an anatomy, the lesion crosses one bundle, so its Tracts section counts it.
@@ -86,7 +90,7 @@ async function mount(
       lesion,
       cortex: { hold: createCortexHold({ opacity: 1, setOpacity() {} }), seeThrough: 0.3 },
       associations,
-      domains,
+      domains: published,
       deficitGroup: () => 'language-number',
     });
   });
@@ -138,10 +142,8 @@ test.each([
 test('the caveat comes before what the lesion reaches, and a deficit’s share is of a cited region', async () => {
   await mount('en');
   const caveat = paragraph(/predicts no deficit/);
-  const reaches = [...document.querySelectorAll('h3')].find(
-    (heading) => heading.textContent === 'What it reaches',
-  )!;
-  expect(caveat.compareDocumentPosition(reaches) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const share = document.querySelector('.lesion-target .network-share')!;
+  expect(caveat.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   // Said once: the note on the shares no longer repeats it.
   expect(
     [...document.querySelectorAll('p')].filter((p) =>
@@ -152,6 +154,42 @@ test('the caveat comes before what the lesion reaches, and a deficit’s share i
     button.textContent?.includes('Aphasia'),
   )!;
   expect(row.textContent).toContain('1 finding · up to 40% of a cited region inside');
+});
+
+test('the functions are one list, strongest first, with a bar for the share itself and the rest behind their count', async () => {
+  // Seven functions of two groups in turn, each the whole territory of its own area.
+  const areas = Array.from({ length: 7 }, (_, index) => `destrieux:left:${index + 1}`);
+  const inside = [10, 70, 30, 60, 20, 50, 40];
+  await mount('en', false, {
+    published: {
+      groups: [{ id: 'audition' }, { id: 'language-number' }],
+      domains: areas.map((_, index) => ({
+        id: `f${inside[index]}`,
+        group: ['audition', 'language-number'][index % 2],
+      })),
+      regions: Object.fromEntries(
+        areas.map((area, index) => [area, [{ domain: `f${inside[index]}` }]]),
+      ),
+    } as never,
+    measured: {
+      ...measurement,
+      regions: new Map(areas.map((area, index) => [area, { inside: inside[index]!, whole: 100 }])),
+      sizes: new Map(areas.map((area) => [area, 100])),
+      tissueOf: new Map(areas.map((area) => [area, 'cortex'])),
+    },
+  });
+  const listed = () =>
+    [...document.querySelectorAll('.lesion-target')]
+      .filter((row) => row.checkVisibility())
+      .map((row) => row.querySelector('.lesion-target-name')!.textContent!.trim());
+  expect(listed()).toEqual(['f70', 'f60', 'f50', 'f40', 'f30']);
+  const first = document.querySelector('.lesion-target')!;
+  expect(first.querySelector('.lesion-domain')!.textContent).toBe('language-number');
+  const bar = first.querySelector<HTMLElement>('.network-bar')!;
+  const fill = bar.firstElementChild!.getBoundingClientRect().width;
+  expect(fill / bar.getBoundingClientRect().width).toBeCloseTo(0.7, 1);
+  await page.getByText('2 more').click();
+  await expect.poll(listed).toEqual(['f70', 'f60', 'f50', 'f40', 'f30', 'f20', 'f10']);
 });
 
 test('in French, the share is of a cited region in the lesion', async () => {
@@ -169,9 +207,7 @@ test('the centre on this brain is given and copied as shown, in the reader’s n
   try {
     await mount('fr');
     const centre = '\u221250,0\u202f; \u221220,0\u202f; +5,0\u202fmm';
-    expect(paragraph(/^Centrée en/).textContent!.trim()).toBe(
-      `Centrée en ${centre} sur ce cerveau (RAS de surface)`,
-    );
+    expect(paragraph(/^Centre /).textContent!.trim()).toBe(`Centre ${centre}, RAS de surface`);
     await page.getByRole('button', { name: `${centre}, Copier`, exact: true }).click();
     expect(write).toHaveBeenCalledExactlyOnceWith(centre);
     await expect.poll(() => region.textContent).toBe('Copié');

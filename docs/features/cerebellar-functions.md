@@ -63,7 +63,7 @@ The fraction of aseg's cerebellar cortex that the atlas labels must be ≥ 0.95.
 
 ## Display
 
-The **Colour** option **Cerebellar functions** (group **Subcortical maps** in the masthead; URL parameter `colors=cerebellar`) labels a cut by `tissues-nettekoven.volume` ([which labels a cut samples](sections-and-cuts.md#which-labels-a-cut-samples)). Each cerebellar cortex voxel takes its region's colour, every structure cap the map reaches included (Fig. 1a). Every other label keeps its tissue colour (Fig. 1b). The cortical ribbon keeps the surface atlas's parcels, in tissue colour.
+The **Colour** option **Cerebellar functions** (group **Functional maps** in the masthead; URL parameter `colors=cerebellar`) labels a cut by `tissues-nettekoven.volume` ([which labels a cut samples](sections-and-cuts.md#which-labels-a-cut-samples)). Each cerebellar cortex voxel takes its region's colour, every structure cap the map reaches included (Fig. 1a). Every other label keeps its tissue colour (Fig. 1b). The cortical ribbon keeps the surface atlas's parcels, in tissue colour.
 
 Chosen with no cut open, the colour opens a coronal cut through the map's centre (its regions' centroids weighted by voxel count, `mapCut` in `cut-labels.ts`) and turns the view to face it. Through that centre a coronal cut shows 26 of the 32 sided regions on CDMD, an axial one 24 (counted once on the published volume). A cut already open stays where it is.
 
@@ -73,7 +73,7 @@ On CDMD's outer cerebellar surface (a marching-cubes surface of CerebNet's label
 
 The stage key lists the 16 regions and says that they are drawn on the cerebellum and its cut faces. S3 (216, 255, 199) and S4 (255, 255, 211) are close in colour to white matter.
 
-In the region detail, `CerebellarFunctionsSection.svelte` (**Functional regions (group atlas)**) lists, for a lobule, each region it reaches with swatch, domain, share bar and percentage. The side is added when the listed regions lie on both sides, as a vermal lobule's do. The share in no region is shown when it is ≥ 0.5%. For a functional region chosen on a cut, the section shows the domain and the paper's description. Left lobule V, for example, is 49.4% M3 (hand), 21.3% M2 and 11.1% A2.
+In the region detail, `CerebellarFunctionsSection.svelte` (**Functional regions**) lists, for a lobule, each region it reaches with swatch, domain, share bar and percentage. The side is added when the listed regions lie on both sides, as a vermal lobule's do. The share in no region is shown when it is ≥ 0.5%. For a functional region chosen on a cut, the section shows the domain and the paper's description. The closed line gives the largest share, or the domain of a region chosen on a cut. Left lobule V, for example, is 49.4% M3 (hand), 21.3% M2 and 11.1% A2.
 
 ### Compare cerebellar lobules
 

@@ -17,7 +17,7 @@ export const en = {
     `One colour per finding; a region several findings cite takes the first one’s colour, and ${EN_REGIONS[ground]} are not cited. Choose a finding to show it alone.`,
   keyOne: (ground: KeyGround) =>
     `The regions this finding cites; ${EN_REGIONS[ground]} are not cited.`,
-  keyAbsent: 'An outlined finding has no region coloured in this view.',
+  keyAbsent: 'A hatched finding has no region coloured in this view.',
   keyPicked: 'Only this finding’s regions are coloured.',
   allFindings: 'All findings',
   shared: 'Shared regions',
@@ -28,7 +28,7 @@ export const fr: typeof en = {
     `Une couleur par constat\u202f; une région citée par plusieurs constats prend la couleur du premier, et ${FR_REGIONS[ground]} ne sont pas citées. Choisissez un constat pour l’afficher seul.`,
   keyOne: (ground: KeyGround) =>
     `Les régions que cite ce constat\u202f; ${FR_REGIONS[ground]} ne sont pas citées.`,
-  keyAbsent: 'Un constat cerné n’a aucune région colorée dans cette vue.',
+  keyAbsent: 'Un constat hachuré n’a aucune région colorée dans cette vue.',
   keyPicked: 'Seules les régions de ce constat sont colorées.',
   allFindings: 'Tous les constats',
   shared: 'Régions partagées',

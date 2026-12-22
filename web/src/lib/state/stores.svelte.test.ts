@@ -382,17 +382,13 @@ describe('a lesson landmark’s tract', () => {
 });
 
 describe('the catalog store', () => {
-  test('groups and the visible count follow the view, in its language', () => {
+  test('groups follow the view, in its language', () => {
     const { catalogStore, session } = build();
-    const count = catalogStore.visibleCount;
-    expect(count).toBeGreaterThan(0);
     expect(catalogStore.groups).toEqual(catalog.groups({ ...engine.model.settings, lang: 'en' }));
 
     engine.model.setCortexVisible(false);
     flushSync();
-    expect(catalogStore.visibleCount).toBe(
-      catalog.visibleCount({ ...engine.model.settings, lang: 'en' }),
-    );
+    expect(catalogStore.groups).toEqual(catalog.groups({ ...engine.model.settings, lang: 'en' }));
 
     session.setLang('fr');
     flushSync();
@@ -402,17 +398,14 @@ describe('the catalog store', () => {
 
   test('a camera preset, a selection or a moved cut walks no region; a language or an atlas does', async () => {
     const groups = vi.spyOn(catalog, 'groups');
-    const visibleCount = vi.spyOn(catalog, 'visibleCount');
     const { catalogStore, session, view } = build();
     await engine.sections.setMode('axial');
     flushSync();
     const listed = catalogStore.groups;
-    const count = catalogStore.visibleCount;
-    /** The store's walks since the last call: the groups', then the count's. */
+    /** The store's walks since the last call. */
     const walks = () => {
-      const made = [groups.mock.calls.length, visibleCount.mock.calls.length];
+      const made = groups.mock.calls.length;
       groups.mockClear();
-      visibleCount.mockClear();
       return made;
     };
     walks();
@@ -431,46 +424,40 @@ describe('the catalog store', () => {
       flushSync();
       expect(view.current, change).not.toBe(previous);
       expect(catalogStore.groups, change).toBe(listed);
-      expect(catalogStore.visibleCount, change).toBe(count);
-      expect(walks(), change).toEqual([0, 0]);
+      expect(walks(), change).toBe(0);
     }
     expect(listed).toEqual(catalog.groups({ ...engine.model.settings, lang: 'en' }));
-    expect(count).toBe(catalog.visibleCount(engine.model.settings));
     walks();
 
     // A language changes the names and their order, not what is on screen.
     session.setLang('fr');
     flushSync();
     const french = catalogStore.groups;
-    expect(catalogStore.visibleCount).toBe(count);
-    expect(walks()).toEqual([1, 0]);
+    expect(walks()).toBe(1);
     expect(french).toEqual(catalog.groups({ ...engine.model.settings, lang: 'fr' }));
     walks();
 
     // The hidden regions arrive as a new set with every change, and are compared by their members.
     engine.model.hideRegions([selectable.id]);
     flushSync();
-    const hidden = { groups: catalogStore.groups, count: catalogStore.visibleCount };
-    expect(walks()).toEqual([1, 1]);
-    expect(hidden.count).toBe(count - 1);
-    expect(hidden.groups).toEqual(catalog.groups({ ...engine.model.settings, lang: 'fr' }));
+    const hidden = catalogStore.groups;
+    expect(walks()).toBe(1);
+    expect(hidden).toEqual(catalog.groups({ ...engine.model.settings, lang: 'fr' }));
     walks();
     session.setView('oblique');
     flushSync();
-    expect(catalogStore.groups).toBe(hidden.groups);
-    expect(walks()).toEqual([0, 0]);
+    expect(catalogStore.groups).toBe(hidden);
+    expect(walks()).toBe(0);
 
     await engine.model.setAtlas('hcp-mmp');
     flushSync();
-    const atlas = { groups: catalogStore.groups, count: catalogStore.visibleCount };
-    expect(walks()).toEqual([1, 1]);
-    expect(atlas.groups).toEqual(catalog.groups({ ...engine.model.settings, lang: 'fr' }));
-    expect(atlas.count).toBe(catalog.visibleCount(engine.model.settings));
+    const atlas = catalogStore.groups;
+    expect(walks()).toBe(1);
+    expect(atlas).toEqual(catalog.groups({ ...engine.model.settings, lang: 'fr' }));
   });
 
-  test('after a setting that keeps the count, with every system listed and a search held, a camera preset, a selection or a moved cut walks no region', async () => {
+  test('after a surface colour, with every system listed and a search held, a camera preset, a selection or a moved cut walks no region', async () => {
     const groups = vi.spyOn(catalog, 'groups');
-    const visibleCount = vi.spyOn(catalog, 'visibleCount');
     const search = vi.spyOn(catalog, 'search');
     const { catalogStore, session, view } = build();
     await engine.sections.setMode('axial');
@@ -481,18 +468,17 @@ describe('the catalog store', () => {
       found = () => held;
     });
     flushSync();
-    /** What the lobe key, the system picker, the footer and the searches read. */
+    /** What the lobe key, the system picker and the searches read. */
     const read = () => ({
       settings: catalogStore.settings,
       groups: catalogStore.groups,
       everySystem: catalogStore.everySystem,
-      count: catalogStore.visibleCount,
       found: found(),
     });
-    /** The store's walks since the last call: the groups', the count's, the search's. */
+    /** The store's walks since the last call: the groups', then the search's. */
     const walks = () => {
-      const made = [groups, visibleCount, search].map((spy) => spy.mock.calls.length);
-      for (const spy of [groups, visibleCount, search]) spy.mockClear();
+      const made = [groups, search].map((spy) => spy.mock.calls.length);
+      for (const spy of [groups, search]) spy.mockClear();
       return made;
     };
     const [one, other] = published.regions.filter(
@@ -513,20 +499,20 @@ describe('the catalog store', () => {
         flushSync();
         const after = { view: view.current, ...read() };
         expect(after.view, `${change}, ${when}`).not.toBe(before.view);
-        for (const key of ['settings', 'groups', 'everySystem', 'count', 'found'] as const) {
+        for (const key of ['settings', 'groups', 'everySystem', 'found'] as const) {
           expect(after[key], `${change}, ${when}: ${key}`).toBe(before[key]);
         }
-        expect(walks(), `${change}, ${when}`).toEqual([0, 0, 0]);
+        expect(walks(), `${change}, ${when}`).toEqual([0, 0]);
       }
     };
     read();
     walks();
 
-    // The colour decides no count: it is counted once, then not again.
+    // The colour is a visibility setting: one walk, then none.
     engine.model.setSurfaceColor('lobe');
     flushSync();
     const coloured = read();
-    expect(walks()).toEqual([1, 1, 1]);
+    expect(walks()).toEqual([1, 1]);
     expect(coloured.everySystem).toBe(coloured.groups);
     unchangedBy('after a colour');
 
@@ -535,7 +521,7 @@ describe('the catalog store', () => {
     engine.model.setInternalSystem(system);
     flushSync();
     const chosen = read();
-    expect(walks()).toEqual([2, 1, 1]);
+    expect(walks()).toEqual([2, 1]);
     expect(chosen.everySystem).not.toBe(chosen.groups);
     expect(chosen.everySystem).toEqual(
       catalog.groups({ ...engine.model.settings, internalSystem: null, lang: 'en' }),
@@ -543,11 +529,11 @@ describe('the catalog store', () => {
     walks();
     unchangedBy('with a system');
 
-    // A language lists both again, and searches again, but counts nothing.
+    // A language lists both again, and searches again.
     session.setLang('fr');
     flushSync();
     const french = read();
-    expect(walks()).toEqual([2, 0, 1]);
+    expect(walks()).toEqual([2, 1]);
     expect(french.everySystem).toEqual(
       catalog.groups({ ...engine.model.settings, internalSystem: null, lang: 'fr' }),
     );

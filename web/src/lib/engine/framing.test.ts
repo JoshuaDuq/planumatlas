@@ -43,6 +43,7 @@ afterAll(() => {
 // Only the renderer is replaced, since it needs a GL context. The animation loop is the test's to turn.
 const fakes = vi.hoisted(() => ({
   loop: null as ((now: number) => void) | null,
+  nextFrame: null as (() => void) | null,
   observers: [] as (() => void)[],
 }));
 
@@ -98,6 +99,13 @@ beforeEach(() => {
     },
   );
   vi.stubGlobal('document', { documentElement: {} });
+  vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
+    fakes.nextFrame = callback;
+    return 1;
+  });
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    fakes.nextFrame = null;
+  });
 });
 
 afterEach(() => {
@@ -1009,6 +1017,18 @@ describe('the reader’s magnification', () => {
     stage.resize(537, 695);
     const expected = stage.camera.fittedDistance() * (distance / before);
     assert.ok(Math.abs(stage.distance() - expected) < 1e-12);
+  });
+
+  it('a turned phone fits the room its sheet and markings leave once they have moved', () => {
+    const stage = fixture();
+    stage.camera.frameCurrent('left');
+    stage.resize(844, 338);
+    // The sheet and the gizmo take their new places after the canvas has its new size.
+    stage.setSource({ inset: { right: 40 }, scale: { horizontal: 1, vertical: 0.5 } });
+    fakes.nextFrame!();
+    const turned = stage.distance();
+    stage.camera.frameCurrent('left');
+    assert.ok(Math.abs(turned - stage.distance()) < 1e-9, `${turned} vs ${stage.distance()}`);
   });
 
   it('FACADE-12 every framing command updates the magnification the next resize keeps', () => {

@@ -12,8 +12,6 @@ interface NamedGroup {
   rows: readonly { region: Pick<Region, 'id' | 'kind' | 'atlas'> }[];
 }
 
-type TreeGroup = NamedGroup & { key: string };
-
 export type Vocabulary = 'system' | 'network' | 'lobe';
 
 /** Reasons no control can undo: the row explains, and activating it does nothing. */
@@ -145,18 +143,6 @@ export function groupsMatching<G extends NamedGroup>(
       (words.length >= GROUP_QUERY_LENGTH && startsAWord(foldForSearch(group.name, lang), words));
     return found ? [{ group, label, words: bare }] : [];
   });
-}
-
-/** The tree group that holds a region, named as the tree names it; null when the tree does not list it. */
-export function regionGroup(
-  groups: readonly TreeGroup[],
-  id: string,
-  lang: Language,
-): { key: string; label: string } | null {
-  const found = labelledGroups(groups, lang).find(({ group }) =>
-    group.rows.some((row) => row.region.id === id),
-  );
-  return found ? { key: found.group.key, label: found.label } : null;
 }
 
 /**

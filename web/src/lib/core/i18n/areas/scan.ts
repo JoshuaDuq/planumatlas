@@ -15,8 +15,7 @@ export const en = {
   // The same button once a scan is open.
   openAnother: 'Open another scan…',
   // The note under it.
-  openNote:
-    'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, a FreeSurfer subject folder, or an archive Planum saved. Nothing is uploaded.',
+  openNote: 'Processed on this device, not uploaded',
   // The same button while a scan is processed: it shows the dialog again.
   processing: 'Show processing…',
   // Under the Atlas list while the open scan is registered, then in a notice once it opens with them.
@@ -416,8 +415,7 @@ export const en = {
 export const fr: typeof en = {
   open: 'Ouvrir votre IRM…',
   openAnother: 'Ouvrir une autre IRM…',
-  openNote:
-    'Une IRM pondérée en T1, en NIfTI, en .mgz ou en série DICOM, segmentée sur cet appareil, un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum. Rien n’est envoyé.',
+  openNote: 'Traitée sur cet appareil, jamais envoyée',
   processing: 'Afficher le traitement…',
   atlasesFollow: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.',
   atlasesReady: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer sont recalés.',

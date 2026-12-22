@@ -437,14 +437,14 @@ test('I18N-11 · a counted phrase agrees with its count in both languages', () =
   assert.equal(DIFFUSION_TEXT.en.streamlines(12345, 12345), `12${NNBSP}345 streamlines`);
 });
 
-test('MAST-36 · every data choice has a note in both languages, and the field is Subject', () => {
+test('MAST-36 · every atlas and level says what it is in both languages, and the field is Subject', () => {
   for (const lang of ['en', 'fr'] as const) {
-    const notes: Record<string, string> = TRANSLATIONS[lang].header.notes;
+    const briefs: Record<string, string> = TRANSLATIONS[lang].header.briefs;
     for (const id of ['destrieux', 'hcp-mmp', 'learning', 'aseg', 'nextbrain']) {
-      assert.ok(notes[id]!.length > 10, `${lang} ${id}`);
+      assert.ok(briefs[id]!.length > 10, `${lang} ${id}`);
     }
     const titles = TRANSLATIONS[lang].display.surfaceColorTitles;
-    for (const choice of ['tissue', 'mri', 'atlas', 'network', 'cab-np']) {
+    for (const choice of ['tissue', 'mri', 'lobe', 'network', 'cab-np']) {
       assert.ok(Object.hasOwn(titles, choice), `${lang} ${choice}`);
     }
     assert.doesNotMatch(JSON.stringify(TRANSLATIONS[lang].header), /Specimen|Spécimen/);

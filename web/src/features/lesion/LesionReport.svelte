@@ -1,11 +1,11 @@
 <!--
-  The lesion's report, in Anatomy or Deficits. It leads with what the lesion reaches under the groups
-  the Functions and Deficits tabs share. From Deficits, cited regions' findings come first. The brain
+  The lesion's report, in Anatomy or Deficits. It leads with the functions and the deficits the lesion
+  reaches, strongest first; from Deficits, the deficits come before the functions. The brain
   shows the lesion alone, the functions' territories or the findings' regions. The anatomy measured
   folds away underneath. The report describes the measured overlap.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import '../inspector/inspector.css';
   import './report.css';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
@@ -30,8 +30,8 @@
   import SphereTracts from './SphereTracts.svelte';
   import ReportFailure from './ReportFailure.svelte';
 
-  type ProfileGroup = NonNullable<LesionStore['profile']>[number];
-  const resultKinds = ['deficits', 'functions'] as const;
+  type Functions = NonNullable<LesionStore['functions']>['shown'];
+  type Deficits = NonNullable<LesionStore['profile']>[number]['deficits'];
 
   let {
     lesion,
@@ -103,6 +103,10 @@
   const territories = $derived(measurement && territoryRows(measurement.regions));
   const findings = $derived(lesion.findings);
   const profile = $derived(lesion.profile);
+  const functions = $derived(lesion.functions?.shown ?? []);
+  const deficits = $derived(
+    (profile ?? []).flatMap((entry) => entry.deficits).sort((a, b) => b.share - a.share),
+  );
   // Each row's colour while its kind is on the brain.
   const colours = $derived(
     new Map(
@@ -111,12 +115,8 @@
         : [],
     ),
   );
-  // Territory shares are small beside a whole function, so the bars compare the functions with one another.
-  const topShare = $derived(
-    Math.max(0, ...(profile ?? []).flatMap((entry) => entry.functions.map((row) => row.share))),
-  );
-  /** Functions shown under each group before the rest fold. */
-  const LEADING = 3;
+  /** Rows of each list shown before the rest fold. */
+  const LEADING = 5;
 
   const label = (id: string) => regionWithSide(id, regionName(id), lang);
   const share = (fraction: number) => sharePercent(fraction, lang);
@@ -163,71 +163,76 @@
   {/if}
 {/snippet}
 
-{#snippet functionRow(row: { id: string; share: number })}
+{#snippet functionRow(row: Functions[number])}
   <li>
     <button type="button" class="lesion-target" onclick={() => onFunction(row.id)}>
       <span class="lesion-key">
         {#if colours.has(row.id)}<Swatch colour={colours.get(row.id)!} />{/if}
       </span>
-      <span class="lesion-target-name">{functionName(row.id)}</span>
-      <Swatch kind="bar" share={row.share / topShare} />
+      <span class="lesion-target-name">
+        {functionName(row.id)}
+      </span>
+      <Swatch kind="bar" share={row.share} />
       <span class="network-share measure">{share(row.share)}</span>
+      <span class="lesion-row-volume lesion-domain">{groupName(row.group)}</span>
     </button>
   </li>
 {/snippet}
 
-{#snippet profileGroups(groups: readonly ProfileGroup[], kind?: (typeof resultKinds)[number])}
-  {#each groups as entry (entry.group)}
-    {@const headingId = `lesion-group-${uid}-${kind ?? 'all'}-${entry.group}`}
-    <section class="lesion-group" aria-labelledby={headingId}>
-      <svelte:element this={kind ? 'h5' : 'h4'} class="lesion-group-heading" id={headingId}>
-        {groupName(entry.group)}
-      </svelte:element>
-      {#if kind !== 'deficits' && entry.functions.length}
-        {#if !kind}<p class="lesion-label">{copy.functionsLabel}</p>{/if}
-        <ul class="lesion-targets">
-          {#each entry.functions.slice(0, LEADING) as row (row.id)}
-            {@render functionRow(row)}
-          {/each}
-        </ul>
-        {#if entry.functions.length > LEADING}
-          <Disclosure summary={copy.more(grouped(entry.functions.length - LEADING))}>
-            <ul class="lesion-targets">
-              {#each entry.functions.slice(LEADING) as row (row.id)}
-                {@render functionRow(row)}
-              {/each}
-            </ul>
-          </Disclosure>
-        {/if}
-      {/if}
-      {#if kind !== 'functions' && entry.deficits.length}
-        {#if !kind}<p class="lesion-label">{copy.deficitsLabel}</p>{/if}
-        <ul class="lesion-targets">
-          {#each entry.deficits as row (row.deficit)}
-            <li>
-              <button type="button" class="lesion-target" onclick={() => onDeficit(row.deficit)}>
-                <span class="lesion-key">
-                  {#each row.findings.filter( (finding) => colours.has(finding.association.id) ) as finding (finding.association.id)}
-                    <Swatch colour={colours.get(finding.association.id)!} />
-                  {/each}
-                </span>
-                <span class="lesion-target-name">
-                  {deficitName(row.deficit)}
-                  <span class="lesion-row-volume">
-                    {copy.deficitReach(
-                      count(row.findings.length, 'finding', lang),
-                      share(row.share),
-                    )}
-                  </span>
-                </span>
-                <span class="lesion-chevron" aria-hidden="true"></span>
-              </button>
-            </li>
-          {/each}
-        </ul>
-      {/if}
-    </section>
-  {/each}
+{#snippet deficitRow(row: Deficits[number])}
+  <li>
+    <button type="button" class="lesion-target" onclick={() => onDeficit(row.deficit)}>
+      <span class="lesion-key">
+        {#each row.findings.filter( (finding) => colours.has(finding.association.id) ) as finding (finding.association.id)}
+          <Swatch colour={colours.get(finding.association.id)!} />
+        {/each}
+      </span>
+      <span class="lesion-target-name">
+        {deficitName(row.deficit)}
+        <span class="lesion-row-volume">
+          {copy.deficitReach(count(row.findings.length, 'finding', lang), share(row.share))}
+        </span>
+      </span>
+      <span class="lesion-chevron" aria-hidden="true"></span>
+    </button>
+  </li>
+{/snippet}
+
+<!-- Strongest first, the rest behind their count. -->
+{#snippet results<Row>(
+  heading: string,
+  note: string,
+  list: readonly Row[],
+  row: Snippet<[Row]>,
+  keyed: boolean,
+)}
+  <h3 class="lesion-heading">{heading}</h3>
+  <p class="detail-note">{note}</p>
+  <ul class="lesion-targets" class:keyed>
+    {#each list.slice(0, LEADING) as entry (entry)}{@render row(entry)}{/each}
+  </ul>
+  {#if list.length > LEADING}
+    <Disclosure summary={copy.more(grouped(list.length - LEADING))}>
+      <ul class="lesion-targets" class:keyed>
+        {#each list.slice(LEADING) as entry (entry)}{@render row(entry)}{/each}
+      </ul>
+    </Disclosure>
+  {/if}
+{/snippet}
+
+{#snippet functionResults()}
+  {#if functions.length}
+    {@render results(
+      copy.functionsLabel,
+      copy.functionsNote,
+      functions,
+      functionRow,
+      mode === 'functions',
+    )}
+  {/if}
+  {#if lesion.functions?.slight.length}
+    <p class="detail-note">{copy.slightFunctions(grouped(lesion.functions.slight.length))}</p>
+  {/if}
 {/snippet}
 
 <div class="region-detail lesion-report">
@@ -273,30 +278,24 @@
   {/if}
 
   {#if measurement && profile && findings}
-    <h3 class="lesion-heading">{copy.reaches}</h3>
-    <p class="detail-note">{copy.reachesNote}</p>
     {#if !profile.length}
       <p class="detail-note">
         {findings.slight.length || lesion.functions?.slight.length
           ? copy.onlySlight
           : copy.nothingReached}
       </p>
-    {:else if deficitsFirst}
-      {#each resultKinds as kind (kind)}
-        {@const groups = profile.filter((entry) => entry[kind].length)}
-        {#if groups.length}
-          <h4 class="lesion-result-heading">
-            {kind === 'deficits' ? copy.deficitsLabel : copy.functionsLabel}
-          </h4>
-          {@render profileGroups(groups, kind)}
-        {/if}
-      {/each}
-    {:else}
-      {@render profileGroups(profile)}
     {/if}
-    {#if lesion.functions?.slight.length}
-      <p class="detail-note">{copy.slightFunctions(grouped(lesion.functions.slight.length))}</p>
+    {#if !deficitsFirst}{@render functionResults()}{/if}
+    {#if deficits.length}
+      {@render results(
+        copy.deficitsLabel,
+        copy.deficitsNote,
+        deficits,
+        deficitRow,
+        mode === 'deficits',
+      )}
     {/if}
+    {#if deficitsFirst}{@render functionResults()}{/if}
 
     <div class="evidence-section lesion-first-section">
       <Disclosure
@@ -467,44 +466,18 @@
       padding: 0 var(--space-2);
       white-space: normal;
     }
-    /* One ruled block per group, the group named as the two tabs name it. */
-    .lesion-group {
-      margin-top: var(--space-3);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--border-subtle);
-    }
-    .lesion-group-heading,
-    .lesion-result-heading {
-      margin: 0;
-      font-size: var(--text-ui);
-      font-weight: 600;
-      line-height: var(--lh-ui);
-    }
-    .lesion-result-heading {
-      margin-top: var(--space-5);
-    }
-    .lesion-result-heading + .lesion-group {
-      margin-top: 0;
-      padding-top: var(--space-2);
-      border-top: 0;
-    }
-    h5.lesion-group-heading {
-      color: var(--text-secondary);
-      font-size: var(--text-caption);
-      line-height: var(--lh-caption);
-    }
-    .lesion-group .lesion-label {
-      margin: var(--space-2) 0 var(--space-1);
-    }
     .lesion-targets {
       margin: 0;
       padding: 0;
       list-style: none;
     }
-    /* A row opens its function or deficit: its key, its name, then its measure. */
+    .detail-note + .lesion-targets {
+      margin-top: var(--space-1);
+    }
+    /* A row opens its function or deficit: its name, then its measure, after its key while the brain wears it. */
     .lesion-target {
       display: grid;
-      grid-template-columns: 10px minmax(0, 1fr) minmax(32px, 56px) 3rem;
+      grid-template-columns: minmax(0, 1fr) minmax(32px, 56px) 3rem;
       align-items: start;
       gap: var(--space-2);
       width: calc(100% + 2 * var(--space-2));
@@ -532,18 +505,33 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+    .lesion-target:has(.lesion-chevron) {
+      grid-template-columns: minmax(0, 1fr) 12px;
+    }
+    .keyed .lesion-target {
+      grid-template-columns: 10px minmax(0, 1fr) minmax(32px, 56px) 3rem;
+    }
+    .keyed .lesion-target:has(.lesion-chevron) {
+      grid-template-columns: 10px minmax(0, 1fr) 12px;
+    }
     .lesion-key {
-      display: flex;
+      display: none;
       flex-direction: column;
-      gap: 2px;
-      padding-top: 5px;
+    }
+    .keyed .lesion-key {
+      display: flex;
     }
     .lesion-target-name {
       min-width: 0;
       overflow-wrap: anywhere;
     }
-    .lesion-target:has(.lesion-chevron) {
-      grid-template-columns: 10px minmax(0, 1fr) 12px;
+    /* The domain runs under the measure, so it keeps to one line. */
+    .lesion-domain {
+      grid-column: 1 / -1;
+      margin-top: calc(-1 * var(--space-2));
+    }
+    .keyed .lesion-domain {
+      grid-column-start: 2;
     }
     .lesion-chevron {
       width: 6px;

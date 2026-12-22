@@ -29,7 +29,8 @@ const mri = (plane, pos, view, state, extra) => ({ ...cut(plane, pos, view, stat
 const panel = (view, steps = [], extra) => ({ ...view, steps, shot: '#inspector .detail-body', themed: true, link: false, ...extra });
 // A section of the region detail under Research data, opened as a reader opens it.
 const research = (title) => [['css', '#inspector summary:has-text("Research data")'], ['css', `#inspector summary:has-text("${title}")`]];
-const section = (title) => `#inspector .evidence-section:has(summary:has-text("${title}"))`;
+// Research data holds sections of its own: the section, not the block around it.
+const section = (title) => `#inspector .evidence-section:not([data-index]):has(summary:has-text("${title}"))`;
 // Two stage panels beside one tall panel of the interface, in a grid of five columns.
 const SIDE = [[0, 0, 3, 1], [0, 1, 3, 1], [3, 0, 2, 2]];
 const lesion = '-45,-25,30,15';
@@ -43,9 +44,9 @@ const agreement = (label, pos, crop) => ({
 });
 // A NextBrain cut through the left red nucleus, the camera close on the midbrain.
 const redNucleus = { detail: 'nextbrain', region: 'nextbrain:left:385', cut: 'coronal', pos: '-7', view: 'anterior', cortex: '0', cam: '-8,12,-75,-8,12,7' };
-const layerPaint = [['css', '#inspector summary:has-text("Layers (one histological brain)")'], ['click', 'button', 'Paint layer IV across the cortex']];
+const layerPaint = [...research('Cortical layers'), ['click', 'button', 'Paint layer IV across the cortex']];
 const hippocampus = { atlas: 'desikan', detail: 'aseg', region: 'aseg:left:17' };
-const disorder = [...research('In disorders'), ['css', '#inspector .evidence-section :is(button, tr, li):has-text("Schizophrenia")']];
+const disorder = [...research('Case–control differences'), ['css', '#inspector .evidence-section :is(button, tr, li):has-text("Schizophrenia")']];
 const connectivity = [...research('Functional connectivity'), ['click', 'button', 'Paint on the brain']];
 const HIDE_TOOLBAR = ['style', '.stage-toolbar>.popover-host>button{visibility:hidden!important}'];
 const VIEW_3D = ['css', '.mpr-dock .mpr-overlay [role="radio"]:has-text("3D view")'];
@@ -353,7 +354,7 @@ export const FIGURES = [
     name: 'linked-mri-2', to: 'docs', columns: 2, aspect: 1.16,
     panels: [
       { ...cut('coronal', '-10', 'anterior', putamen), steps: [['click', 'button', 'Linked MRI'], ['click', 'radio', 'Serial sections'], ['click', 'radio', 'Axial'], VIEW_3D], shot: '.mpr-dock .series', viewport: [1600, 1000] },
-      mri('coronal', '-10', 'anterior', putamen, { steps: [['click', 'button', 'Linked MRI'], VIEW_3D], link: false, crop: [0.27, 0.11, 0.73, 0.57], enlarge: 8 }),
+      mri('coronal', '-10', 'anterior', putamen, { steps: [['click', 'button', 'Linked MRI'], VIEW_3D], link: false, crop: [0.17017, 0.04597, 0.83548, 0.57882], enlarge: 8 }),
     ],
   },
   {
@@ -368,8 +369,8 @@ export const FIGURES = [
   {
     name: 'segmentation-agreement-1', to: 'docs', columns: 3, aspect: 1,
     panels: [
-      agreement('18', '10', [0.531, 0.414, 0.648, 0.531]),
-      agreement('10', '-16', [0.485, 0.335, 0.625, 0.475]),
+      agreement('18', '10', [0.54766, 0.39812, 0.71688, 0.53365]),
+      agreement('10', '-16', [0.48113, 0.30661, 0.68362, 0.46878]),
       { plot: 'segmentation-dice' },
     ],
   },
@@ -393,7 +394,7 @@ export const FIGURES = [
     panels: [
       lateral({ atlas: 'hcp-mmp', region: 'hcp-mmp:left:8' }, { steps: layerPaint, keys: true }),
       lateral({ atlas: 'hcp-mmp', region: 'hcp-mmp:left:1', view: 'right' }, { steps: layerPaint, keys: true }),
-      panel(lateral({ atlas: 'julich', region: 'julich:left:8' }), [layerPaint[0]], { shot: section('Layers (one histological brain)') }),
+      panel(lateral({ atlas: 'julich', region: 'julich:left:8' }), research('Cortical layers'), { shot: section('Cortical layers') }),
       { plot: 'layer-iv' },
     ],
   },
@@ -416,7 +417,7 @@ export const FIGURES = [
     panels: [
       surface({ ...hippocampus }, { steps: disorder, keys: true }),
       surface({ ...hippocampus, cortex: '0' }, { steps: disorder }),
-      panel(surface({ ...hippocampus }), disorder, { shot: section('In disorders') }),
+      panel(surface({ ...hippocampus }), disorder, { shot: section('Case–control differences') }),
     ],
   },
   { name: 'disorder-effects-2', to: 'docs', columns: 1, aspect: 2.9, panels: [{ plot: 'disorder-effects' }] },

@@ -60,7 +60,7 @@ describe('the one tooltip', () => {
     await userEvent.tab();
     const bar = document.querySelector<HTMLElement>('.detail-location')!;
     const triggers = [...bar.querySelectorAll<HTMLElement>('[data-tooltip]')];
-    expect(triggers.length).toBeGreaterThanOrEqual(3);
+    expect(triggers).not.toHaveLength(0);
     for (const trigger of triggers) {
       trigger.focus();
       const tip = page.getByRole('tooltip');

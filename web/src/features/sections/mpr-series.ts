@@ -4,7 +4,7 @@
  * localizer on a crossing plane marking where they lie.
  */
 import type { MprPlane, PlaneFrame, Vec3 } from '../../lib/engine/api.ts';
-import { CROSSHAIR_INK, CROSSHAIR_RING, crosshairOnPlane, pointOnPlane } from './mpr-draw.ts';
+import { CROSSHAIR_RING, crosshairOnPlane, pointOnPlane, strokeCrosshair } from './mpr-draw.ts';
 import type { Crop } from './mpr-draw.ts';
 
 export const SERIES_COUNT = 11;
@@ -62,6 +62,7 @@ export function cropOf(
   fieldOfView: number,
   size: number,
   aspect?: number,
+  margin = MARGIN_MM,
 ): Crop {
   const range = (direction: Vec3) => {
     const values = [0, 1, 2, 3, 4, 5, 6, 7].map((corner) =>
@@ -73,7 +74,7 @@ export function cropOf(
         0,
       ),
     );
-    return [Math.min(...values) - MARGIN_MM, Math.max(...values) + MARGIN_MM];
+    return [Math.min(...values) - margin, Math.max(...values) + margin];
   };
   const scale = size / fieldOfView;
   const [left, right] = range(frame.u).map((across) => (across + fieldOfView / 2) * scale);
@@ -94,6 +95,15 @@ export function cropOf(
     }
   }
   return { x, y, width, height };
+}
+
+/**
+ * The part of the grid the scan fills, as a plane's picture shows it: planes cropped so share one
+ * scale. Measured at half size, so the half-size preview crops to whole pixels too.
+ */
+export function scanCrop(frame: PlaneFrame, box: Box, fieldOfView: number, size: number): Crop {
+  const half = cropOf(frame, box, fieldOfView, size / 2, undefined, 0);
+  return { x: 2 * half.x, y: 2 * half.y, width: 2 * half.width, height: 2 * half.height };
 }
 
 /** The point under (`xFraction`, `yFraction`) of a cropped picture, from its top-left corner. */
@@ -217,28 +227,16 @@ export function seriesSheet({
     }
 
     if (picture.crosshair) {
+      const { x, y } = picture.crosshair;
       context.save();
       context.beginPath();
       context.rect(left, top, cell.width, cell.height);
       context.clip();
-      context.beginPath();
-      const { x, y } = picture.crosshair;
-      if (x !== undefined) {
-        const column = left + Math.round(x * cell.width) + 0.5;
-        context.moveTo(column, top);
-        context.lineTo(column, top + cell.height);
-      }
-      if (y !== undefined) {
-        const row = top + Math.round(y * cell.height) + 0.5;
-        context.moveTo(left, row);
-        context.lineTo(left + cell.width, row);
-      }
-      context.lineWidth = 3;
-      context.strokeStyle = CROSSHAIR_RING;
-      context.stroke();
-      context.lineWidth = 1;
-      context.strokeStyle = CROSSHAIR_INK;
-      context.stroke();
+      context.translate(left, top);
+      strokeCrosshair(context, cell, {
+        x: x === undefined ? undefined : Math.round(x * cell.width) + 0.5,
+        y: y === undefined ? undefined : Math.round(y * cell.height) + 0.5,
+      });
       context.restore();
     }
     context.lineWidth = 3;

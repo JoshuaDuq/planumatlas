@@ -74,7 +74,7 @@ The gain is real but comes with deformation too sharp for a coordinate field. Th
 
 **Provenance** › **Registered group maps** (`registeredMaps`, `web/src/lib/core/panels/provenance.ts`) leads with the benchmark: the number of structures, the median and 90th-percentile centre miss, the median Dice by volume class, and the rule. Each registered map follows with the check its own registration was scored by.
 
-In a region's sheet, a small structure's **Typical arterial supply** (`SupplySection.svelte`) and striatal networks (`NetworkSection.svelte`) list names without bars or percentages, and say whether one or several values reach the reporting threshold within the radius. Under the arterial colour, a small structure drawn whole takes a territory's colour only when a single territory reaches that threshold (`majorityTerritoryColor`).
+In a region's sheet, a small structure's **Arterial territory** (`SupplySection.svelte`) and striatal networks (`NetworkSection.svelte`) list names without bars or percentages, and say whether one or several values reach the reporting threshold within the radius. Under the arterial colour, a small structure drawn whole takes a territory's colour only when a single territory reaches that threshold (`majorityTerritoryColor`).
 
 ## Validation
 

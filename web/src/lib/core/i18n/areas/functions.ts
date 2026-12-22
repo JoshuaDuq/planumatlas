@@ -13,7 +13,7 @@ export const en = {
     'Search a function, task or stimulus, such as “faces” or “reward”, or a clinical group such as “aphasia”.',
   // The study count arrives as words (format.js count).
   term: (term: string, studies: string) =>
-    `Activation evidence: Neurosynth term “${term}”, ${studies}`,
+    `Neurosynth meta-analysis of ${studies} that use the term “${term}”.`,
   // The atlas arrives as its short name (header.atlasShort): HCP-MMP, or the reader's own where it is painted.
   areas: (areas: number, structures: number, threshold: string, atlas = 'HCP-MMP') =>
     `${areas} ${atlas} ${areas === 1 ? 'area' : 'areas'}` +
@@ -25,23 +25,26 @@ export const en = {
   none: (threshold: string, atlas = 'HCP-MMP') =>
     `No ${atlas} area or structure reaches z\u00a0${threshold}.`,
   areasHeading: 'Areas and structures, strongest first',
-  more: (count: number) => `${count} more ${count === 1 ? 'region' : 'regions'}`,
+  more: (count: number) => `${count} more`,
   openArea: 'Show area',
   overviewHeading: 'Functions',
-  lesionHeading: 'Deficits that check this map',
+  lesionHeading: 'Overlap with lesion findings',
+  lesionShare: (threshold: string) =>
+    `The share of each region in this map’s areas at z\u00a0≥\u00a0${threshold}.`,
   lesionNote: (threshold: string) =>
-    `These checks always use z\u00a0≥\u00a0${threshold}. Cortical percentages are the share of each parcel’s vertices in qualifying areas on fsaverage. For FreeSurfer structures, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to pass these checks.`,
+    `The overlap with lesion findings always uses z\u00a0≥\u00a0${threshold}. A cortical share counts the parcel’s vertices on fsaverage. For a FreeSurfer structure, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to match these findings.`,
   loading: (atlas: string) => `Preparing the ${atlas} areas…`,
   failed: (atlas: string) => `The ${atlas} areas could not be shown.`,
   shown: (atlas: string) => `Shown on the ${atlas} areas`,
-  lesionsOn: 'Cortical checks use HCP-MMP areas.',
+  lesionsOn: 'Cortical shares use HCP-MMP areas.',
   // Julich-Brain's gap maps cover 25% of the cortex (fsaverage, CDMD and the MNI template, measured 2026-11-26).
   unmappedJulich:
     'Julich-Brain has not yet mapped about a quarter of the cortex. Those gap maps have no scores and receive no function colour, even where a function is strong.',
   // The profile's paint threshold: it changes the paint, the key and the count only.
-  paintFrom: 'Paint areas from z ≥',
+  paintFrom: 'Display threshold',
+  paintFromValue: (z: string) => `z\u00a0≥\u00a0${z}`,
   paintFromNote: (threshold: string) =>
-    `Changes what is painted and counted. Region lists and lesion checks keep the published z\u00a0≥\u00a0${threshold}.`,
+    `Changes what is painted and counted. The lists below keep the published z\u00a0≥\u00a0${threshold}.`,
   // The reader's map drawn against this function; numbers arrive formatted.
   mapOverlap: (title: string, threshold: string, inside: string, covered: string) =>
     `${inside} of the cortex where ${title} is above ${threshold} lies in these areas, and it covers ${covered} of their cortex. By surface area on this brain; deep structures are not counted.`,
@@ -54,9 +57,9 @@ export const en = {
   termsHeading: 'Neurosynth terms',
   populationsHeading: 'Neurosynth clinical groups',
   caveat:
-    'These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.',
+    'Activation maps show where studies report activation, not activity in this brain or what damage would impair.',
   consistencyNote:
-    'Colour reflects the consistency of reported activation in studies using the map’s term. It does not mean a region serves only that function or that damage there necessarily causes a deficit.',
+    'Colour reflects the consistency of reported activation in studies using the map’s term, which may include clinical groups. It does not mean a region serves only that function or that damage there necessarily causes a deficit.',
   // Said of the overview alone: a single function's map is one term's.
   overviewNote: 'The overview combines several term maps.',
   compare: 'Compare',
@@ -128,7 +131,7 @@ export const fr: typeof en = {
   noResults:
     'Cherchez une fonction, une tâche ou un stimulus, comme «\u00a0faces\u00a0» ou «\u00a0reward\u00a0», ou un groupe clinique comme «\u00a0aphasia\u00a0».',
   term: (term: string, studies: string) =>
-    `Données d’activation\u202f: terme Neurosynth «\u00a0${term}\u00a0», ${studies}`,
+    `Méta-analyse Neurosynth de ${studies} utilisant le terme «\u00a0${term}\u00a0».`,
   areas: (areas: number, structures: number, threshold: string, atlas = 'HCP-MMP') =>
     `${areas} ${areas === 1 ? 'aire' : 'aires'} ${atlas}` +
     (structures ? ` et ${structures} ${structures === 1 ? 'structure' : 'structures'}` : '') +
@@ -139,21 +142,24 @@ export const fr: typeof en = {
   none: (threshold: string, atlas = 'HCP-MMP') =>
     `Aucune aire ${atlas} ni structure n’atteint z\u00a0${threshold}.`,
   areasHeading: 'Aires et structures, de la plus forte à la plus faible',
-  more: (count: number) => `${count} ${count === 1 ? 'autre région' : 'autres régions'}`,
+  more: (count: number) => `${count} ${count === 1 ? 'autre' : 'autres'}`,
   openArea: 'Afficher l’aire',
   overviewHeading: 'Fonctions',
-  lesionHeading: 'Déficits qui vérifient cette carte',
+  lesionHeading: 'Recouvrement avec les constats lésionnels',
+  lesionShare: (threshold: string) =>
+    `La part de chaque région située dans les aires de cette carte à z\u00a0≥\u00a0${threshold}.`,
   lesionNote: (threshold: string) =>
-    `Ces vérifications utilisent toujours z\u00a0≥\u00a0${threshold}. Les pourcentages corticaux indiquent la part des sommets de chaque parcelle situés dans les aires atteignant ce seuil sur fsaverage. Pour chaque structure de FreeSurfer, 100\u202f% ou 0\u202f% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour réussir ces vérifications.`,
+    `Le recouvrement avec les constats lésionnels utilise toujours z\u00a0≥\u00a0${threshold}. Une part corticale compte les sommets de la parcelle sur fsaverage. Pour une structure de FreeSurfer, 100\u202f% ou 0\u202f% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour correspondre à ces constats.`,
   loading: (atlas: string) => `Préparation des aires ${atlas}…`,
   failed: (atlas: string) => `Les aires ${atlas} n’ont pas pu être affichées.`,
   shown: (atlas: string) => `Affichée sur les aires ${atlas}`,
-  lesionsOn: 'Les vérifications corticales utilisent les aires HCP-MMP.',
+  lesionsOn: 'Les parts corticales utilisent les aires HCP-MMP.',
   unmappedJulich:
     'Julich-Brain n’a pas encore cartographié environ un quart du cortex. Ces zones non cartographiées n’ont pas de score et ne reçoivent aucune couleur fonctionnelle, même là où une fonction est forte.',
-  paintFrom: 'Peindre les aires à partir de z ≥',
+  paintFrom: 'Seuil d’affichage',
+  paintFromValue: (z: string) => `z\u00a0≥\u00a0${z}`,
   paintFromNote: (threshold: string) =>
-    `Change ce qui est peint et compté. Les listes de régions et les vérifications lésionnelles gardent le seuil publié z\u00a0≥\u00a0${threshold}.`,
+    `Change ce qui est peint et compté. Les listes ci-dessous gardent le seuil publié z\u00a0≥\u00a0${threshold}.`,
   mapOverlap: (title: string, threshold: string, inside: string, covered: string) =>
     `${inside} du cortex où ${title} dépasse ${threshold} se trouve dans ces aires, et la carte couvre ${covered} de leur cortex. Par surface sur ce cerveau\u202f; les structures profondes ne sont pas comptées.`,
   mapNowhere: (title: string, threshold: string) =>
@@ -165,9 +171,9 @@ export const fr: typeof en = {
   termsHeading: 'Termes Neurosynth',
   populationsHeading: 'Groupes cliniques Neurosynth',
   caveat:
-    'Ces études peuvent inclure des groupes cliniques. Les pics rapportés ne mesurent pas l’activité de ce cerveau et ne prédisent pas les effets d’une lésion.',
+    'Les cartes d’activation montrent où les études rapportent une activation, et non l’activité de ce cerveau ni les effets d’une lésion.',
   consistencyNote:
-    'La couleur reflète la constance des activations rapportées dans les études utilisant le terme de la carte. Elle ne signifie pas qu’une région sert uniquement cette fonction ni qu’une lésion à cet endroit cause nécessairement un déficit.',
+    'La couleur reflète la constance des activations rapportées dans les études utilisant le terme de la carte, qui peuvent inclure des groupes cliniques. Elle ne signifie pas qu’une région sert uniquement cette fonction ni qu’une lésion à cet endroit cause nécessairement un déficit.',
   overviewNote: 'La vue d’ensemble combine plusieurs cartes de termes.',
   compare: 'Comparer',
   compareCancel: 'Annuler',

@@ -128,6 +128,32 @@ describe('Popover', () => {
     expect(seen).toEqual([true]);
   });
 
+  test('Escape in an open select list closes the list alone, and the next one the popover', async () => {
+    render(Fixture);
+    // What the page's keymap would act on, clearing the selected region.
+    const reached: KeyboardEvent[] = [];
+    const listener = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) reached.push(event);
+    };
+    window.addEventListener('keydown', listener);
+    await button('Data').click();
+    const select = page.getByRole('combobox', { name: 'Borders' });
+    await expect.element(select).toBeInTheDocument();
+    const node = select.element() as HTMLSelectElement;
+    await select.click();
+    await expect.poll(() => node.matches(':open')).toBe(true);
+    await userEvent.keyboard('{ArrowDown}{Escape}');
+    await expect.poll(() => node.matches(':open')).toBe(false);
+    expect(node.value).toBe('none');
+    expect(attr('Data', 'aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(node);
+
+    await userEvent.keyboard('{Escape}');
+    window.removeEventListener('keydown', listener);
+    await vi.waitFor(() => expect(attr('Data', 'aria-expanded')).toBe('false'));
+    expect(reached).toEqual([]);
+  });
+
   test('Escape with the popover closed is left to the page', async () => {
     render(Fixture);
     const seen: boolean[] = [];

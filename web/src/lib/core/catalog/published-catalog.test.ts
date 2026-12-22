@@ -309,8 +309,10 @@ describe('the published cdmd anatomy', () => {
     });
   });
 
-  test('CAT-27: the visible count is 230 on destrieux, 442 on hcp-mmp and 82 with the cortex hidden', () => {
-    const count = (over: object) => catalogs.en.visibleCount(settings(over));
+  test('CAT-27: the visible rows are 230 on destrieux, 442 on hcp-mmp and 82 with the cortex hidden', () => {
+    const count = (over: object) =>
+      catalogs.en.groups(settings(over)).flatMap(({ rows }) => rows.filter((row) => row.visible))
+        .length;
     assert.equal(count({}), 230);
     assert.equal(count({ atlas: 'hcp-mmp' }), 442);
     assert.equal(count({ cortexVisible: false }), 82);

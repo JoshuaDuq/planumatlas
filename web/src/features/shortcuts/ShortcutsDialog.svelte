@@ -1,6 +1,7 @@
 <!--
   The keyboard shortcuts sheet (ui/chrome/shortcuts.js, index.html:679-687): the keys grouped by
-  area and what a mouse or finger does on the model. A disabled shortcut preference is noted first.
+  area and what a mouse or finger does on the model. The single-key shortcuts are turned on and off
+  above the keys they are (WCAG 2.1.4).
   Opened by the settings menu's item and by `?` through `open`; mounted only by I3b (decision 0008).
   Native modal Dialog: trap, Escape, inert page, `data-instant` and focus return are U5's. It does
   not isolate keys: `?` must reach the page keymap to close it.
@@ -12,6 +13,7 @@
   import { PHONE_QUERY, type Language } from '../../lib/types/index.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { ShortcutGroup } from '../../lib/core/i18n/areas/shortcuts.ts';
+  import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Dialog from '../../lib/ui/Dialog.svelte';
 
   interface Props {
@@ -20,6 +22,7 @@
     lang: Language;
     /** The reader has not turned single-key shortcuts off (WCAG 2.1.4). */
     singleKeys: boolean;
+    onSingleKeys: (on: boolean) => void;
     /** Takes focus on close when the opener is hidden (the settings menu's item): the ⋯ button. */
     fallbackFocus: () => HTMLElement | null;
   }
@@ -29,6 +32,7 @@
     instant = $bindable(false),
     lang,
     singleKeys,
+    onSingleKeys,
     fallbackFocus,
   }: Props = $props();
 
@@ -45,6 +49,7 @@
   });
 
   const copy = $derived(t(lang, 'shortcuts'));
+  const singleKeysId = $props.id();
 
   /** A dash between two keys is a range, not a key to press (shortcuts.js:12-13). */
   const isRange = (token: string) => /^[–—-]$/.test(token);
@@ -91,21 +96,30 @@
     <!-- svelte-ignore a11y_autofocus -->
     <h2 {id} class="shortcuts-title" tabindex="-1" autofocus>{copy.title}</h2>
   {/snippet}
-  {#if !singleKeys}
-    <p class="shortcuts-note">{copy.singleKeysNote(false)}</p>
-  {/if}
   {#if gesturesFirst}
     {@render group(copy.gestures, false)}
   {/if}
-  {#each copy.groups as keys}
-    {@render group(keys, true)}
-  {/each}
-  {#if !gesturesFirst}
-    {@render group(copy.gestures, false)}
-  {/if}
-  {#if singleKeys}
-    <p class="shortcuts-note">{copy.singleKeysNote(true)}</p>
-  {/if}
+  <div class="shortcuts-single">
+    <p id={singleKeysId}>
+      {copy.singleKeys} <span class="shortcuts-note">{copy.singleKeysNote}</span>
+    </p>
+    <ChoiceGroup
+      labelledby={singleKeysId}
+      options={[
+        { value: 'on', label: copy.singleKeysOn, name: copy.singleKeysOn },
+        { value: 'off', label: copy.singleKeysOff, name: copy.singleKeysOff },
+      ]}
+      bind:value={() => (singleKeys ? 'on' : 'off'), (next) => onSingleKeys(next === 'on')}
+    />
+  </div>
+  <div class="shortcuts-groups">
+    {#each copy.groups as keys}
+      {@render group(keys, true)}
+    {/each}
+    {#if !gesturesFirst}
+      {@render group(copy.gestures, false)}
+    {/if}
+  </div>
 </Dialog>
 
 <style>
@@ -157,11 +171,47 @@
       font-weight: 600;
       overflow-wrap: anywhere;
     }
+    .shortcuts-single {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+      padding-top: var(--space-4);
+    }
+    .shortcuts-single p {
+      margin: 0;
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
+    }
+    .shortcuts-single :global(.choice-group [role='radio']) {
+      min-width: 3.5rem;
+    }
     .shortcuts-note {
-      margin: var(--space-4) 0 0;
+      display: block;
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
+    }
+    /* Two columns where the window has the width, so the sheet is read whole, without scrolling. */
+    @media (min-width: 1100px) and (min-height: 481px) {
+      :global(.dialog):has(.shortcuts-title) {
+        width: min(66rem, calc(100vw - var(--space-8)));
+      }
+      .shortcuts-groups {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: auto auto;
+        grid-auto-columns: minmax(0, 1fr);
+        column-gap: var(--space-8);
+      }
+      .shortcuts-groups .shortcuts-group {
+        padding-top: var(--space-4);
+      }
+      .shortcuts-groups dt,
+      .shortcuts-groups dd {
+        padding-block: 3px;
+      }
     }
     /* Stack only when the key column would leave too little room for the description. */
     @container shortcut-group (max-width: 28rem) {

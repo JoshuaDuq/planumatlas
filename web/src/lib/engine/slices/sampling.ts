@@ -28,18 +28,21 @@ export interface SliceVolumes {
   /** The colours the stage's cut faces show, by the same grid, mixed into the grey as the overlay's are. */
   colours?: SlicePaint;
   /**
-   * The selection, tinted as the overlay tints and outlined over everything else on the slice, but
-   * not over an agreement, which inks the selected structure itself.
+   * The selection, tinted in its own colour as the overlay tints and outlined over everything else on
+   * the slice, but not over an agreement, which inks the selected structure itself.
    */
   selection?: SliceSelection;
 }
 
-/** The cut atlas's labels that are the selected region, and the colour of its outline. */
+/** The label codes that are the selected region, and each code's colour on the stage, where it has one. */
 export interface SliceSelection {
   volume: Volume;
   codes: ReadonlySet<number>;
-  colour: Rgb;
+  colors: readonly (Rgb | null)[];
 }
+
+/** The selection's outline, near white as the stage draws it (tokens.css --overlay-ink). */
+const SELECTION_INK = [241, 242, 244];
 
 /** The cut atlas's label grid and, by label code, the paint's colour, or null where it paints nothing. */
 export interface SlicePaint {
@@ -176,11 +179,8 @@ export function sampleSlice(
       const label = volumes.segmentation.label(point);
       const code = cut ? cut.label(point) : 0;
       intensity[pixel] = volumes.mri.linear(point);
-      if (
-        chosen &&
-        selection!.codes.has(selection!.volume === cut ? code : selection!.volume.label(point))
-      )
-        chosen[pixel] = 1;
+      const own = chosen && (selection!.volume === cut ? code : selection!.volume.label(point));
+      if (chosen && selection!.codes.has(own!)) chosen[pixel] = 1;
       const category =
         agreement && categoryAt(agreement.structure, label, agreement.compared.label(point));
       tint[pixel] =
@@ -192,7 +192,7 @@ export function sampleSlice(
               ? volumes.metadata.labels[label]!.color
               : null) ?? null;
       // The selection is tinted as the overlay tints, over any other tint, and outlined below.
-      if (chosen?.[pixel]) tint[pixel] = selection!.colour;
+      if (chosen?.[pixel]) tint[pixel] = selection!.colors[own!] ?? tint[pixel]!;
       // The map covers the paint, as it covers every colour on the cortex.
       const colour = circuitMap?.(...point) ?? (paint && paint.colors[code]);
       if (colour) {
@@ -232,7 +232,7 @@ export function sampleSlice(
           (y < bottom - 1 && chosen[pixel + size] !== inside);
         if (!edge) continue;
         painted[pixel] = 1;
-        fixed.set([...Array.from(selection!.colour), 255], pixel * 4);
+        fixed.set([...SELECTION_INK, 255], pixel * 4);
       }
     // The maps are drawn under the outline, not over it.
     let kept = 0;

@@ -1,7 +1,7 @@
 <!--
   The ⋯ settings panel (viewer/ui/chrome/header.js:96-243, index.html:147-182, masthead.css:308-364).
   APG Disclosure, not a menu (decision 0005): the trigger carries aria-expanded and aria-controls,
-  the panel holds three radio groups (decision 0003, APG Radio Group) and three commands.
+  the panel holds two radio groups (decision 0003, APG Radio Group) and its commands.
   - a pointer choice or a command closes the panel and focuses ⋯; a keyboard choice keeps it open
     so arrows can walk the options (deviation h2-close-on-keyboard-choice);
   - every change is announced (WCAG 4.1.3, deviation h2-settings-announcements);
@@ -28,11 +28,10 @@
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import Popover from '../../lib/ui/Popover.svelte';
 
-  type SingleKeys = 'on' | 'off';
-
   interface Props {
     lang: Language;
     themeChoice: ThemeChoice;
+    /** `?` opens the shortcuts, so their item shows it. */
     singleKeys: boolean;
     /** The anatomy is on screen: Full screen waits for it. */
     ready: boolean;
@@ -47,7 +46,6 @@
     disabled?: boolean;
     onLanguage: (lang: Language) => void;
     onTheme: (choice: ThemeChoice) => void;
-    onSingleKeys: (on: boolean) => void;
     onFullscreen: () => void;
     /** Phones only: the masthead carries Copy link elsewhere. */
     onCopyLink: () => void;
@@ -73,7 +71,6 @@
     disabled = false,
     onLanguage,
     onTheme,
-    onSingleKeys,
     onFullscreen,
     onCopyLink,
     onProvenance,
@@ -111,11 +108,6 @@
     { value: 'dark', label: copy.darkTheme, name: copy.darkTheme },
     { value: 'black', label: copy.blackTheme, name: copy.blackTheme },
   ] as const);
-  const keyChoices = $derived([
-    { value: 'on', label: copy.singleKeysOn, name: copy.singleKeysOn },
-    { value: 'off', label: copy.singleKeysOff, name: copy.singleKeysOff },
-  ] as const);
-
   function chooseLanguage(next: Language) {
     // Said in the language just chosen.
     const name = languages.find((option) => option.value === next)!.name;
@@ -126,11 +118,6 @@
     announce(spoken(copy.theme, themes.find((option) => option.value === next)!.label));
     onTheme(next);
   }
-  function chooseSingleKeys(next: SingleKeys) {
-    announce(spoken(copy.singleKeys, keyChoices.find((option) => option.value === next)!.label));
-    onSingleKeys(next === 'on');
-  }
-
   // ChoiceGroup draws a radio from `label` and `name` only. The rest of what these radios need is
   // set on them here: the language of each name (WCAG 3.1.2), the System note (WCAG 1.3.1, 1.4.13)
   // and the drawn text as data-label, which holds the width of the bold checked item. The radios
@@ -190,7 +177,7 @@
   }
 </script>
 
-<Popover bind:open class="settings-menu">
+<Popover bind:open class="settings-menu scroll-edge">
   {#snippet trigger({ props })}
     <!-- Bits adds aria-haspopup="dialog"; this panel is a disclosure of plain controls, not a dialog. -->
     <IconButton
@@ -253,21 +240,6 @@
         </div>
         <span id={noteId} class="visually-hidden">{copy.systemThemeNote}</span>
       </div>
-      <div class="menu-row">
-        <span id={labelId('keys')} class="menu-label">{copy.singleKeys}</span>
-        <div
-          {@attach decorated({
-            on: { label: copy.singleKeysOn },
-            off: { label: copy.singleKeysOff },
-          })}
-        >
-          <ChoiceGroup
-            labelledby={labelId('keys')}
-            options={keyChoices}
-            bind:value={() => (singleKeys ? 'on' : 'off'), chooseSingleKeys}
-          />
-        </div>
-      </div>
       {#snippet item(
         label: string,
         action: (event: MouseEvent) => void,
@@ -290,19 +262,6 @@
         {@render item(fullscreenLabel, onFullscreen, { phone: true, disabled: !ready })}
       {/if}
       {@render item(copy.copyLink, onCopyLink, { phone: true })}
-      {@render item(t(lang, 'footer').feedback, onFeedback, { phone: true, dialog: true })}
-      <!-- Phones only: the masthead carries Contact elsewhere. A phone has an email app to open. -->
-      <a
-        class="menu-item phone-only"
-        {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
-        href="mailto:{CONTACT_ADDRESS}"
-        onclick={close}
-      >
-        {t(lang, 'footer').contact}
-      </a>
-      {#if provenanceReady}
-        {@render item(t(lang, 'footer').provenance, onProvenance, { phone: true, dialog: true })}
-      {/if}
       {@render item(copy.guide, onGuide, { dialog: true, disabled: !ready })}
       <button
         type="button"
@@ -335,6 +294,19 @@
         </a>
       {/snippet}
       {@render newTab(methodsHref(), t(lang, 'link').methods, { hreflang: 'en' })}
+      {#if provenanceReady}
+        {@render item(t(lang, 'footer').provenance, onProvenance, { phone: true, dialog: true })}
+      {/if}
+      {@render item(t(lang, 'footer').feedback, onFeedback, { phone: true, dialog: true })}
+      <!-- Phones only: the masthead carries Contact elsewhere. A phone has an email app to open. -->
+      <a
+        class="menu-item phone-only"
+        {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
+        href="mailto:{CONTACT_ADDRESS}"
+        onclick={close}
+      >
+        {t(lang, 'footer').contact}
+      </a>
       {@render newTab(SOURCE_HREF, t(lang, 'link').source, { phone: true })}
       {@render item(copy.startOver, onStartOver, { disabled: !ready, reset: true })}
       <!-- AGPL §5(d): the interface shows the copyright, the terms and the way to the licence. -->
@@ -364,6 +336,7 @@
       width: max-content;
       min-width: min(22rem, calc(100vw - var(--space-6)));
       scrollbar-gutter: stable;
+      --scroll-ground: var(--surface-base);
     }
     .menu {
       display: grid;
@@ -382,8 +355,8 @@
       padding: 0 var(--space-3);
     }
     /* One rule separates preferences from commands, rather than boxing every preference row. */
-    .menu-row:nth-of-type(3) {
-      /* The rule's room is added to the row, so its control keeps the pitch of the two above. */
+    .menu-row:nth-of-type(2) {
+      /* The rule's room is added to the row, so its control keeps the pitch of the one above. */
       min-height: calc(var(--control-height) + 2 * var(--space-1) + var(--space-2));
       margin-bottom: var(--space-1);
       padding-bottom: var(--space-2);
@@ -515,6 +488,16 @@
       }
       .phone-only {
         display: flex;
+      }
+      /* Ten commands at a finger's height, so all but the fine print show on a 390 x 844 screen. */
+      .menu-item {
+        min-height: 44px;
+      }
+    }
+    /* Without a keyboard at hand the key is noise. */
+    @media not ((hover: hover) and (pointer: fine)) {
+      .menu-item kbd {
+        display: none;
       }
     }
     /* Upright phones: keep the scrolling settings menu clear of the bottom sheet tabs. */

@@ -4,22 +4,27 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
+  import { evidenceBasis } from './evidence-basis.ts';
   import FindingEvidence from './FindingEvidence.svelte';
 
   let { use, clinical, lang }: { use: FindingUse; clinical: ClinicalCatalog; lang: Language } =
     $props();
   const text = $derived(t(lang, 'clinical'));
+  /** What the paper does for the finding; under a region or alone, its side and what it rests on. */
   const context = $derived(
     use.citation
       ? text[use.citation.role]
-      : use.finding.mappings.length
-        ? text.laterality[use.finding.laterality]
-        : null,
+      : [
+          use.finding.mappings.length && text.laterality[use.finding.laterality],
+          evidenceBasis(use.finding, clinical.reference, lang),
+        ]
+          .filter(Boolean)
+          .join(' · '),
   );
   let open = $state(false);
 </script>
 
-<Disclosure summary={use.finding.title[lang]} value={context ? '· ' + context : null} bind:open>
+<Disclosure summary={use.finding.title[lang]} value={'· ' + context} bind:open>
   {#if open}
     <div class="detail">
       <FindingEvidence association={use.finding} {clinical} {lang} />

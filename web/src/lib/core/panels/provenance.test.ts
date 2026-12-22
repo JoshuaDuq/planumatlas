@@ -294,7 +294,7 @@ test('PROV-03 the subject, its reconstruction and the source files are named in 
   assert.equal(rowOf(fr, 'Fichiers publiés').items[1].note, 'Index des anatomies publiées');
 });
 
-test('PROV-04 HCP-MMP and Julich-Brain say they were projected from fsaverage, and Destrieux says nothing', () => {
+test('PROV-04 HCP-MMP and Julich-Brain say they were projected from fsaverage, Julich-Brain that it is not complete, and Destrieux says nothing', () => {
   const atlases = (lang: 'en' | 'fr') =>
     rowOf(published(lang), lang === 'en' ? 'Cortical atlases' : 'Atlas corticaux').items;
   assert.equal(atlases('en')[0].text, 'Destrieux anatomical atlas');
@@ -305,7 +305,10 @@ test('PROV-04 HCP-MMP and Julich-Brain say they were projected from fsaverage, a
   const julich = atlases('en').find(
     (item) => item.text === 'Julich-Brain cytoarchitectonic atlas',
   )!;
-  assert.equal(julich.note, 'Projected from fsaverage');
+  assert.equal(
+    julich.note,
+    'Projected from fsaverage. About a quarter of the cortex is not yet mapped',
+  );
   assert.equal(julich.link?.href, 'https://doi.org/10.1126/science.abb4588');
 });
 
@@ -314,11 +317,11 @@ test('PROV-05 each domain lists how much of every lesion-mapped parcel its areas
   const text = (label: string) => domainItems.find((item) => item.text === label)!.note;
   assert.equal(
     text('Executive functions: “executive function”'),
-    'Lesion check: Executive dysfunction (Gläscher et al. 2012, Vuong and Martin 2011, Nakajima et al. 2021, Cipolotti et al. 2025, Godefroy et al. 2024): G_front_middle (L) 0% coloured.',
+    'Lesion check, as the share of each parcel in the function’s areas: Executive dysfunction (Gläscher et al. 2012, Vuong and Martin 2011, Nakajima et al. 2021, Cipolotti et al. 2025, Godefroy et al. 2024): G_front_middle (L) 0%.',
   );
   assert.equal(
     text('Pain: “pain”'),
-    'Lesion check: Central post-stroke pain (Kim et al. 2022, Sprenger et al. 2012, Karoam et al. 2025, Montes et al. 2005): caudal_division_of_ventral_posterior_lateral_nucleus (L), not measured, caudal_division_of_ventral_posterior_lateral_nucleus (R), not measured, anterior_nucleus_of_pulvinar (L), not measured, anterior_nucleus_of_pulvinar (R), not measured.',
+    'Lesion check, as the share of each parcel in the function’s areas: Central post-stroke pain (Kim et al. 2022, Sprenger et al. 2012, Karoam et al. 2025, Montes et al. 2005): caudal_division_of_ventral_posterior_lateral_nucleus (L), not measured, caudal_division_of_ventral_posterior_lateral_nucleus (R), not measured, anterior_nucleus_of_pulvinar (L), not measured, anterior_nucleus_of_pulvinar (R), not measured.',
   );
   assert.equal(
     text('Working memory: “working memory”'),
@@ -330,7 +333,7 @@ test('PROV-05 each domain lists how much of every lesion-mapped parcel its areas
   const [operculum] = domains.lesion_checks.touch as Parameters<typeof checkedParcels>[0][];
   assert.equal(
     checkedParcels(operculum, 'fr', (mapping) => mapping.source_name),
-    'Lat_Fis-post (G), part colorée 51\u202f%, Lat_Fis-post (D), part colorée 96\u202f%, G_and_S_subcentral (G), part colorée 100\u202f%, G_and_S_subcentral (D), part colorée 93\u202f%',
+    'Lat_Fis-post (G) 51\u202f%, Lat_Fis-post (D) 96\u202f%, G_and_S_subcentral (G) 100\u202f%, G_and_S_subcentral (D) 93\u202f%',
   );
   const midline = {
     ...executive,
@@ -341,7 +344,7 @@ test('PROV-05 each domain lists how much of every lesion-mapped parcel its areas
   };
   assert.equal(
     checkedParcels(midline, 'fr', (mapping) => mapping.source_name),
-    'M (Méd), part colorée 50\u202f%, N (G), part non mesurée',
+    'M (Méd) 50\u202f%, N (G), part non mesurée',
   );
 });
 
@@ -359,7 +362,7 @@ test('PROV-7 a lesion check that lists no parcels says so after its references, 
   );
   assert.ok(
     note('fr').endsWith(
-      `Apraxie gestuelle ${references} : aucune parcelle indiquée pour cette observation.`,
+      `Apraxie gestuelle ${references} : aucune parcelle indiquée pour ce constat.`,
     ),
     note('fr'),
   );

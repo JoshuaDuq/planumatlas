@@ -299,23 +299,35 @@
     <p class="detail-note">{copy.readsAs(space.label)}</p>
   {/if}
   {#if unstated && spaces.unstated.alternatives.length}
-    <p class="detail-note">{copy.alternativesNote}</p>
-    <ul class="coordinate-alternatives">
-      {#each spaces.unstated.alternatives as alternative (alternative.id)}
-        {@const offset = alternative.against[space.id]!.cortex_offset_mm}
-        <li>
-          {copy.alternative(alternative.label, millimetres(offset.median), millimetres(offset.p95))}
-          <!-- The published description is English. -->
-          <span class="alternative-description" lang={lang === 'en' ? undefined : 'en'}>
-            {alternative.description}
-          </span>
-        </li>
-      {/each}
-    </ul>
+    {@const farthest = Math.max(
+      ...spaces.unstated.alternatives.map(
+        (alternative) => alternative.against[space.id]!.cortex_offset_mm.median,
+      ),
+    )}
+    <Disclosure summary={copy.alternatives(millimetres(farthest))}>
+      <p class="detail-note">{copy.alternativesNote}</p>
+      <ul class="coordinate-alternatives">
+        {#each spaces.unstated.alternatives as alternative (alternative.id)}
+          {@const offset = alternative.against[space.id]!.cortex_offset_mm}
+          <li>
+            {copy.alternative(
+              alternative.label,
+              millimetres(offset.median),
+              millimetres(offset.p95),
+            )}
+            <!-- The published description is English. -->
+            <span class="alternative-description" lang={lang === 'en' ? undefined : 'en'}>
+              {alternative.description}
+            </span>
+          </li>
+        {/each}
+      </ul>
+    </Disclosure>
   {/if}
   <!-- Before any share: what follows is a template location on this brain, not this brain's function. -->
   <p class="detail-note">
     {nativeSpace(spaces) ? templateCopy(lang).coordinateCaveat : copy.caveat}
+    {copy.labelNote}
   </p>
   <div class="actions">
     <button type="button" onclick={lesion.remove}>{lesionCopy.remove}</button>
@@ -341,7 +353,6 @@
 
   {#if shares}
     <h3 class="lesion-heading">{copy.within(radius)}</h3>
-    <p class="detail-note">{copy.shareNote}</p>
 
     <div class="evidence-section lesion-first-section">
       <Disclosure variant="section" summary={lesionCopy.cortex} bind:open={cortexOpen}>

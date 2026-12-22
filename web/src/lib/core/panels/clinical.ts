@@ -167,37 +167,31 @@ export function deficitsForRegion(
   ];
 }
 
-type DeficitGroups = ReturnType<ClinicalCatalog['grouped']>;
-
-/** A region's deficits as the Deficits tab lists them: under its groups, in its order. */
-export function groupedDeficitsForRegion(
+/**
+ * A region's deficits, each with how many publications support its findings there, the most first.
+ * Deficits with as many keep the Deficits tab's order. The count orders the list; it grades nothing.
+ */
+export function deficitsByStudies(
   explorer: RegionDeficits<Pick<ClinicalCatalog, 'forRegion' | 'grouped'>>,
   regionId: string,
   lang: Language,
-): DeficitGroups {
-  const mapped = new Set(deficitsForRegion(explorer, regionId));
+) {
+  const studies = new Map<string, Set<string>>();
+  for (const id of explorer.involved(regionId)) {
+    for (const { deficit, evidence } of explorer.deps.clinical.forRegion(id)) {
+      const references = studies.get(deficit) ?? new Set();
+      studies.set(deficit, references);
+      for (const { reference, role } of evidence) {
+        if (role === 'supporting') references.add(reference);
+      }
+    }
+  }
   return explorer.deps.clinical
     .grouped('', lang)
-    .map(({ group, deficits }) => ({
-      group,
-      deficits: deficits.filter(({ id }) => mapped.has(id)),
-    }))
-    .filter(({ deficits }) => deficits.length > 0);
-}
-
-/** How many groups the closed section's names come from. */
-const GROUPS_NAMED = 2;
-
-/**
- * Every name once, starting with one from each of the first groups, so that the few a closed section
- * shows give the breadth of the list.
- */
-export function deficitNames(groups: DeficitGroups, lang: Language): string[] {
-  const names = groups.map(({ deficits }) => deficits.map(({ name }) => name[lang]));
-  return [
-    ...names.slice(0, GROUPS_NAMED).map(([first]) => first!),
-    ...names.flatMap((list, index) => (index < GROUPS_NAMED ? list.slice(1) : list)),
-  ];
+    .flatMap(({ deficits }) => deficits)
+    .filter(({ id }) => studies.has(id))
+    .map((deficit) => ({ deficit, studies: studies.get(deficit.id)!.size }))
+    .sort((a, b) => b.studies - a.studies);
 }
 
 /**

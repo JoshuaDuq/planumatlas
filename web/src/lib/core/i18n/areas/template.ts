@@ -10,8 +10,6 @@ export const en = {
     coordinate:
       'These reconstructed streamlines come from the HCP1065 population atlas. A nearby streamline does not establish a connection to the coordinate or give an axon count.',
   },
-  subjectNote:
-    'An average of 152 young adults at mean adult size, with an averaged atlas’s tracts and no spinal cord',
   provenance: (scale: string) =>
     `An average of 152 young adults’ MRI, scaled by ${scale} to the mean brain size of the CDMD adults. Averaging smooths its folds and blurs its scan, and it has no spinal cord. Its cerebellar lobules are CerebNet’s segmentation of the averaged scan, which no longer shows the fissures of the hemispheres. Its tracts are an averaged atlas’s (HCP1065), not tracked in it. Coordinates and maps in its own space are placed on it directly, with no registration; those in SPM12’s space through a registration.`,
   coordinateCaveat:
@@ -64,8 +62,6 @@ export const fr: typeof en = {
     coordinate:
       'Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Un passage à proximité de la coordonnée ne permet ni de compter les axones ni d’établir une connexion.',
   },
-  subjectNote:
-    'La moyenne de 152 jeunes adultes à la taille adulte moyenne, avec les faisceaux d’un atlas moyen, sans moelle épinière',
   provenance: (scale: string) =>
     `La moyenne des IRM de 152 jeunes adultes, réduite d’un facteur ${scale} à la taille moyenne du cerveau des adultes de CDMD. La moyenne lisse ses plis et brouille son IRM, et il n’a pas de moelle épinière. Ses lobules cérébelleux sont la segmentation par CerebNet de l’IRM moyenne, qui ne montre plus les fissures des hémisphères. Ses faisceaux sont ceux d’un atlas moyen (HCP1065), et n’y ont pas été suivis. Les coordonnées et les cartes dans son propre espace y sont placées directement, sans recalage ; celles de l’espace de SPM12, par un recalage.`,
   coordinateCaveat:

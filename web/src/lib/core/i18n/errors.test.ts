@@ -98,11 +98,11 @@ test('every operation has words in both languages', () => {
 test('the fields a link could not apply are named in the reader’s words, once each', () => {
   assert.equal(
     linkNotice(['pos', 'lang', 'pos'], 'en').text,
-    'Not applied from this link: section position and language.',
+    'Part of this link could not be used: section position and language.',
   );
   assert.equal(
     linkNotice(['pos', 'lang'], 'fr').text,
-    'Éléments du lien non appliqués\u202f: position de la coupe et langue.',
+    'Une partie du lien n’a pas pu être utilisée\u202f: position de la coupe et langue.',
   );
   assert.deepEqual(Object.keys(t('fr', 'link').fields), Object.keys(t('en', 'link').fields));
 });
@@ -115,13 +115,22 @@ test('every link parameter has a name in both languages', () => {
 });
 
 test('a link whose circuit is unknown names the circuit, not its step as well', () => {
-  assert.equal(linkNotice(['circuit', 'step'], 'en').text, 'Not applied from this link: circuit.');
+  assert.equal(
+    linkNotice(['circuit', 'step'], 'en').text,
+    'Part of this link could not be used: circuit.',
+  );
   assert.equal(
     linkNotice(['step', 'circuit'], 'fr').text,
-    'Éléments du lien non appliqués\u202f: circuit.',
+    'Une partie du lien n’a pas pu être utilisée\u202f: circuit.',
   );
-  assert.equal(linkNotice(['step'], 'en').text, 'Not applied from this link: circuit step.');
-  assert.equal(linkNotice(['circuit', 'route'], 'en').text, 'Not applied from this link: circuit.');
+  assert.equal(
+    linkNotice(['step'], 'en').text,
+    'Part of this link could not be used: circuit step.',
+  );
+  assert.equal(
+    linkNotice(['circuit', 'route'], 'en').text,
+    'Part of this link could not be used: circuit.',
+  );
 });
 
 test('a failed start keeps the link for a download failure and drops it otherwise', () => {
@@ -239,7 +248,7 @@ test('I18N-19 · a failed start is worded with its button and whether Retry drop
 test('I18N-20 · the link notice names an unknown field as is and has no action', () => {
   assert.deepEqual(linkNotice(['unknown-field'], 'en'), {
     kind: 'info',
-    text: 'Not applied from this link: unknown-field.',
+    text: 'Part of this link could not be used: unknown-field.',
     action: null,
   });
   assert.equal(linkNotice(['pos', 'lang'], 'fr').action, null);

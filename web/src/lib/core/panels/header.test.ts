@@ -90,13 +90,11 @@ test('the reader’s scan is named and described in the reader’s language, wha
   );
 });
 
-test('Colour groups appearance, the lobes and atlas regions, networks, blood supply and morphometry', () => {
+test('Colour lists the anatomical colourings first, then functional maps and morphometry', () => {
   const all = { networks: {}, cabNp: {}, territories: {}, thickness: {}, sulc: [-14, 17] };
   assert.deepEqual(colourGroups(all), [
-    ['appearance', ['tissue', 'mri']],
-    ['parcellation', ['lobe', 'atlas', 'lobe-regions']],
-    ['networks', ['network', 'cab-np']],
-    ['vascular', ['territory']],
+    [null, ['tissue', 'mri', 'lobe', 'atlas', 'lobe-regions', 'territory']],
+    ['functional', ['network', 'cab-np']],
     ['morphometry', ['thickness', 'sulc']],
   ]);
   // The template publishes no thickness, but every cortex carries its sulcal depth.
@@ -104,15 +102,14 @@ test('Colour groups appearance, the lobes and atlas regions, networks, blood sup
   assert.deepEqual(
     colourGroups({ networks: {} }),
     [
-      ['appearance', ['tissue', 'mri']],
-      ['parcellation', ['lobe', 'atlas', 'lobe-regions']],
-      ['networks', ['network']],
+      [null, ['tissue', 'mri', 'lobe', 'atlas', 'lobe-regions']],
+      ['functional', ['network']],
     ],
     'a colouring the build does not publish is not offered',
   );
   assert.deepEqual(
     colourGroups({ networks: {}, networks17: {}, cabNp: {} }).at(-1),
-    ['networks', ['network', 'network-17', 'cab-np']],
+    ['functional', ['network', 'network-17', 'cab-np']],
     'Yeo’s 17 networks follow the seven, where the build publishes them',
   );
 });
@@ -160,11 +157,8 @@ test('MAST-28 a name loses its quotation marks and doubled spaces, and may end u
 });
 
 test('MAST-29 Colour offers only the published colourings, in fixed groups', () => {
-  assert.deepEqual(colourGroups({}), [
-    ['appearance', ['tissue', 'mri']],
-    ['parcellation', ['lobe', 'atlas', 'lobe-regions']],
-  ]);
-  assert.deepEqual(colourGroups({ cabNp: {} }).slice(2), [['networks', ['cab-np']]]);
+  assert.deepEqual(colourGroups({}), [[null, ['tissue', 'mri', 'lobe', 'atlas', 'lobe-regions']]]);
+  assert.deepEqual(colourGroups({ cabNp: {} }).slice(1), [['functional', ['cab-np']]]);
 });
 
 test('MAST-30 an option names the atlas or colouring it switches to, in both languages', () => {

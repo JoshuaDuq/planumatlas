@@ -38,6 +38,13 @@ const row = (id: string) =>
   document.querySelector<HTMLElement>(`[data-deficit="${id}"] .row`) as HTMLElement;
 const heading = () => document.querySelector('h2.clinical-profile-name') as HTMLElement;
 const meta = () => document.querySelector('.clinical-profile [role="status"]') as HTMLElement;
+/** One finding's row, by its place in the profile. */
+const finding = (index = 0) =>
+  document.querySelectorAll<HTMLElement>('article.association summary')[index]!;
+const openFindings = () =>
+  [...document.querySelectorAll<HTMLElement>('article.association')]
+    .filter((article) => article.querySelector('details')!.open)
+    .map((article) => article.dataset.association);
 const announced = () => document.querySelector('.visually-hidden[role="status"]')!.textContent;
 /** Two animation frames: styles and layout have been applied. */
 const settled = () =>
@@ -202,14 +209,10 @@ describe('the list', () => {
     await expect.poll(() => heading().textContent!.trim()).toBe('Aphasia');
   });
 
-  test('the field has a visible label, no placeholder and aria-controls the list (x2-search-label)', async () => {
+  test('the field shows its own name and aria-controls the list', async () => {
     await mount();
-    const label = document.querySelector<HTMLLabelElement>('label.search-label')!;
-    expect(label.textContent).toBe('Search deficits or cognitive functions');
-    // Not the 1 px box of a visually hidden label.
-    expect(label.getBoundingClientRect().height).toBeGreaterThan(8);
-    expect(label.htmlFor).toBe(field().id);
-    expect(field().placeholder).toBe('');
+    expect(field().getAttribute('aria-label')).toBe('Search deficits');
+    expect(field().placeholder).toBe('Search deficits');
     expect(field().getAttribute('aria-controls')).toBe(
       document.querySelector('[role="group"][aria-label="Deficits"]')!.id,
     );
@@ -349,16 +352,14 @@ describe('opening a deficit', () => {
       document.querySelector<HTMLElement>(`article.association[data-association="${id}"]`)!;
     const unmapped = finding('motor-neglect-parietal');
     expect(unmapped.querySelectorAll('button.region')).toHaveLength(0);
-    expect(unmapped.querySelector('.regions')!.textContent!.trim()).toBe(
-      'No atlas mapping available.',
-    );
+    expect(unmapped.querySelector('.regions')!.textContent!.trim()).toBe('Not mapped to a region');
     expect(finding('motor-neglect-putamen').querySelectorAll('button.region')).toHaveLength(1);
     unmapped.querySelector<HTMLElement>('summary')!.click();
     expect(unmapped.querySelectorAll('article.publication')).toHaveLength(3);
     view.lang = 'fr';
     await expect.poll(() => heading().textContent!.trim()).toBe('Négligence motrice');
     expect(unmapped.querySelector('.regions')!.textContent!.trim()).toBe(
-      'Aucune correspondance disponible dans l’atlas.',
+      'Rattaché à aucune région',
     );
   });
 
@@ -462,38 +463,86 @@ describe('opening a deficit', () => {
     expect(document.activeElement).toBe(heading());
   });
 
-  test('associations: a title with its swatch, the full side to a screen reader, region buttons named with their side', async () => {
+  test('a closed finding states its regions and what it rests on; open, its regions are buttons named with their side', async () => {
     await mount();
     await row('visual-extinction').click();
-    const articles = document.querySelectorAll('article.association');
-    expect(articles.length).toBeGreaterThan(1);
-    const title = articles[0].querySelector('h4')!;
-    expect(title.querySelector('.network-swatch')!.getAttribute('aria-hidden')).toBe('true');
+    const article = document.querySelector<HTMLElement>('article.association')!;
+    expect(article.querySelector('.network-swatch')!.getAttribute('aria-hidden')).toBe('true');
     // Every finding is right-sided, so the profile states it once and the rows drop it.
     await expect.poll(() => meta().textContent).toMatch(/^Right hemisphere · /);
-    expect(title.querySelector('.side')).toBeNull();
-    expect(title.querySelector('.visually-hidden')!.textContent).toBe(' · Right hemisphere');
-    const region = articles[0].querySelector<HTMLElement>('button.region')!;
-    expect(region.getAttribute('aria-label')).toMatch(/^Open region: .+ · Right$/);
-    expect(region.textContent!.trim()).not.toContain('Right');
-    expect(page.getByRole('heading', { level: 3, name: 'Associations' }).elements()).toHaveLength(
-      1,
+    const places = article.querySelector('[data-places]')!.textContent!;
+    expect(places).not.toContain('Right');
+    expect(article.querySelector('[data-basis]')!.textContent).toMatch(
+      /\d\s.+(study|studies|case)/,
     );
+    finding().click();
+    flushSync();
+    expect(article.querySelector('[data-places]')).toBeNull();
+    const region = article.querySelector<HTMLElement>('button.region')!;
+    expect(region.getAttribute('aria-label')).toMatch(/^Open region: .+ · Right$/);
+    expect(places).toContain(region.textContent!.trim());
+    expect(
+      page.getByRole('heading', { level: 3, name: 'Lesion and clinical evidence' }).elements(),
+    ).toHaveLength(1);
   });
 
-  test('Checked maps open the Functions explorer with that map', async () => {
+  test('a finding on one side of a profile with both sides states it closed and open', async () => {
+    await mount();
+    await row('neglect').click();
+    const places = () => document.querySelector('article.association [data-places]')!.textContent;
+    expect(places()).toMatch(/Right · Angular gyrus/);
+    finding(0).click();
+    flushSync();
+    expect(
+      places()!
+        .replace(/^[\s,]+/, '')
+        .trim(),
+    ).toBe('Right');
+  });
+
+  test('opening a finding shows it alone on the brain and closes the one before; closing it shows them all', async () => {
+    const { view } = await mount();
+    await row('aphasia').click();
+    finding(0).click();
+    await expect.poll(openFindings).toEqual(['aphasia-comprehension']);
+    expect(view.selectedFinding).toBe('aphasia-comprehension');
+    finding(3).click();
+    await expect.poll(openFindings).toEqual(['aphasia-naming']);
+    expect(view.selectedFinding).toBe('aphasia-naming');
+    finding(3).click();
+    await expect.poll(openFindings).toEqual([]);
+    expect(view.selectedFinding).toBeNull();
+  });
+
+  test('a finding with no region opens with every finding still on the brain', async () => {
+    const { view } = await mount();
+    await row('neglect').click();
+    finding(0).click();
+    await expect.poll(() => view.selectedFinding).not.toBeNull();
+    finding(5).click();
+    await expect.poll(openFindings).toHaveLength(1);
+    expect(finding(5).closest('details')!.open).toBe(true);
+    expect(view.selectedFinding).toBeNull();
+  });
+
+  test('Related activation maps open the Functions explorer with that map', async () => {
     const { calls } = await mount();
     await row('aphasia').click();
+    await page.getByText(/^Related activation maps/).click();
     await page.getByRole('button', { name: 'Language' }).click();
     expect(calls.at(-1)).toBe('function:language');
   });
 
-  test('a deficit a guided circuit names lists that circuit after its associations, and the row opens its first landmark', async () => {
+  test('a deficit a guided circuit names lists that circuit after its findings, and the row opens its first landmark', async () => {
     const { view, calls } = await mount();
     await row('hemiparesis').click();
     const section = document.querySelector<HTMLElement>('[data-deficit-circuits]')!;
-    expect(section.previousElementSibling!.querySelector('h3')!.textContent).toBe('Associations');
-    expect(section.querySelector('h3')!.textContent).toBe('Guided circuits');
+    const findings = document.querySelector('article.association')!;
+    expect(
+      findings.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(section.querySelector('summary')!.textContent).toContain('Guided circuits');
+    section.querySelector('summary')!.click();
     const links = () =>
       [...section.querySelectorAll('button')].map((link) => link.textContent!.trim());
     expect(links()).toEqual(['Corticospinal descent and crossing']);
@@ -530,6 +579,20 @@ describe('Compare deficits', () => {
     await expect.element(page.getByRole('dialog')).toBeVisible();
   });
 
+  test('a compared finding says its side and what it rests on', async () => {
+    const { view } = await mount();
+    view.selectedDeficit = 'aphasia';
+    await compare().click();
+    await userEvent.click(page.getByRole('dialog').getByRole('button', { name: /^Acalculia/ }));
+    const naming = () =>
+      [...document.querySelectorAll('dialog summary')].find((summary) =>
+        summary.textContent!.trim().startsWith('Naming pictures'),
+      )?.textContent;
+    await expect
+      .poll(naming)
+      .toMatch(/Left hemisphere · 1\slesion-mapping study, qualified\sby\s1/);
+  });
+
   test('another deficit opened while the dialog’s chunk loads ends the request', async () => {
     const rejected = vi.fn((event: PromiseRejectionEvent) => event.preventDefault());
     addEventListener('unhandledrejection', rejected);
@@ -548,17 +611,16 @@ describe('Compare deficits', () => {
 });
 
 describe('evidence', () => {
-  test('each summary is named by its association and its visible label is contained in the name (x2-evidence-summary-name)', async () => {
+  test('each finding’s summary is named by the finding', async () => {
     await mount();
     await row('neglect').click();
-    // The profile's own summaries: the list ends with its About this data.
-    const summaries = [...document.querySelectorAll<HTMLElement>('.clinical-profile summary')];
-    expect(summaries.length).toBeGreaterThan(1);
-    const names = summaries.map((summary) => summary.textContent!.trim());
-    expect(new Set(names).size).toBe(names.length);
-    for (const name of names) expect(name).toMatch(/^Evidence, /);
-    // WCAG 2.5.3: the visible words begin the name.
-    expect(summaries[0].firstChild!.textContent).toBe('Evidence');
+    const titles = [...document.querySelectorAll('article.association h4')].map(
+      (title) => title.textContent!,
+    );
+    expect(new Set(titles).size).toBe(6);
+    titles.forEach((title, index) =>
+      expect(finding(index).textContent!.trim().startsWith(title)).toBe(true),
+    );
   });
 
   test('a toggled disclosure stays open across a language change and closes for another deficit', async () => {
@@ -572,9 +634,7 @@ describe('evidence', () => {
     expect(document.querySelector<HTMLDetailsElement>('.clinical-profile details')!.open).toBe(
       true,
     );
-    expect(document.querySelector('.clinical-profile summary')!.textContent).toMatch(
-      /^Données probantes, /,
-    );
+    expect(finding().textContent).toMatch(/études? lésion–symptôme/);
     await row('aphasia').click();
     await expect.poll(() => heading().textContent!.trim()).toMatch(/Aphasie/);
     await row('neglect').click();
@@ -589,7 +649,7 @@ describe('evidence', () => {
   test('publications link out with the new tab said in words, and English titles are marked in French', async () => {
     const { view } = await mount();
     await row('aphasia').click();
-    document.querySelector<HTMLElement>('summary')!.click();
+    finding().click();
     const link = document.querySelector<HTMLAnchorElement>('article.publication a')!;
     expect(link.target).toBe('_blank');
     expect(link.href).toMatch(/^https:\/\/doi\.org\//);
@@ -624,6 +684,7 @@ describe('opening a region from the profile', () => {
   test('the region’s name takes focus, scrolled to the top of its view', async () => {
     const { calls } = await mount();
     await row('aphasia').click();
+    finding().click();
     await page
       .getByRole('button', { name: /^Open region: Middle temporal gyrus/ })
       .first()
@@ -649,6 +710,8 @@ describe('opening a region from the profile', () => {
     await expect
       .poll(() => document.querySelector('button.region')!.getAttribute('aria-disabled'))
       .toBe('true');
+    finding().click();
+    flushSync();
     const disabled = document.querySelector<HTMLButtonElement>('button.region')!;
     expect(disabled.disabled).toBe(false);
     disabled.focus();
@@ -665,6 +728,8 @@ describe('opening a region from the profile', () => {
     const { calls } = await mount({ failWith: new Error('Unknown clinical region: x') });
     await row('aphasia').click();
     await expect.poll(() => document.activeElement).toBe(heading());
+    finding().click();
+    flushSync();
     const button = document.querySelector<HTMLButtonElement>('button.region')!;
     button.focus();
     button.click();

@@ -634,7 +634,7 @@
       padding: var(--space-1) var(--space-2);
       border: 0;
       border-radius: var(--radius-control);
-      background: var(--surface-navigation);
+      background: var(--surface-tonal);
       color: var(--text-secondary);
       font-weight: 400;
       transition:
@@ -645,11 +645,11 @@
       transform: scale(var(--press-scale));
     }
     .data-bar .data-toggle[aria-expanded='true'] {
-      background: var(--surface-tonal);
+      background: var(--surface-tonal-hover);
     }
     @media (hover: hover) and (pointer: fine) {
       .data-bar .data-toggle:hover {
-        background: var(--surface-tonal);
+        background: var(--surface-tonal-hover);
       }
     }
     .data-bar .data-toggle::after {
@@ -687,7 +687,7 @@
       display: flex;
       flex: 0 1 auto;
       align-items: baseline;
-      gap: var(--space-4);
+      gap: 10px;
       min-width: 0;
       overflow: hidden;
       white-space: nowrap;
@@ -698,8 +698,22 @@
       display: flex;
       flex: none;
       align-items: baseline;
-      gap: var(--space-2);
+      gap: var(--space-1);
       min-width: 0;
+    }
+    /* A hairline between two parts, so each caption reads with its own value. */
+    .data-summary-part + .data-summary-part::before {
+      content: '';
+      flex: none;
+      align-self: center;
+      width: 1px;
+      height: 14px;
+      margin-right: 6px;
+      background: var(--thumb-ring);
+      opacity: 0.5;
+    }
+    .data-summary:global([data-short~='subject'] [data-part='atlas'])::before {
+      display: none;
     }
     .data-summary-part[data-part='atlas'] {
       flex: 0 1 auto;
@@ -737,7 +751,7 @@
       top: calc(100% + var(--space-1));
       right: 0;
       display: none;
-      grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
       width: var(--data-width);
       max-height: calc(100dvh - var(--header-height) - var(--footer-height) - var(--space-2));
       overflow-y: auto;
@@ -833,6 +847,17 @@
           )
         );
         transform-origin: top left;
+      }
+    }
+    /*
+     * From the summary's edge the lists would leave the anatomy too little room beside them and a
+     * colour's key, and shrink the picture each choice changes. They open over the task panel instead.
+     */
+    @media (min-width: 801px) and (max-width: 1559px) and (min-height: 481px),
+      (min-width: 801px) and (max-width: 1559px) and (orientation: portrait) {
+      .masthead-data {
+        left: calc(var(--space-3) - var(--masthead-rail-width, var(--rail-width)));
+        transform-origin: var(--masthead-rail-width, var(--rail-width)) 0;
       }
     }
 

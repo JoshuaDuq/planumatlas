@@ -130,43 +130,24 @@ test('the selection strip leads only from a list that does not show the selectio
   assert.throws(() => strip('anatomy', 'atlas' as ContextSelection['kind']), /kind/);
 });
 
-test('a region read from Anatomy carries its tree group in the location bar', () => {
-  const labels = t('en', 'workspace').modes;
-  const frontal = { key: 'cortex:Frontal', label: 'Frontal' };
-  assert.deepEqual(locationCrumbs({ mode: 'anatomy', place: null, group: frontal, labels }), [
-    { kind: 'list', label: 'Anatomy' },
-    { kind: 'group', key: 'cortex:Frontal', label: 'Frontal' },
-  ]);
-  assert.deepEqual(
-    locationCrumbs({ mode: 'anatomy', place: null, group: null, labels }),
-    [{ kind: 'list', label: 'Anatomy' }],
-    'a region the tree does not list has no group to return to',
-  );
-});
-
-test('every mode reads Mode › Place: the way back is the mode, and a tree group belongs to Anatomy alone', () => {
+test('the location bar names the way back, then a lesson’s place in its mode', () => {
   const labels = t('fr', 'workspace').modes;
-  const group = { key: 'cortex:Frontal', label: 'Frontal' };
-  assert.deepEqual(locationCrumbs({ mode: 'deficits', place: 'Langage', group, labels }), [
-    { kind: 'list', label: 'Déficits' },
-    { kind: 'group', label: 'Langage' },
+  assert.deepEqual(locationCrumbs({ mode: 'anatomy', place: null, labels }), [
+    { kind: 'list', label: 'Anatomie' },
   ]);
-  assert.deepEqual(locationCrumbs({ mode: 'diffusion', place: null, group, labels }), [
-    { kind: 'list', label: 'Faisceaux' },
-  ]);
-  assert.deepEqual(locationCrumbs({ mode: 'circuits', place: 'Voie motrice', group, labels }), [
+  assert.deepEqual(locationCrumbs({ mode: 'circuits', place: 'Voie motrice', labels }), [
     { kind: 'list', label: 'Circuits' },
     { kind: 'group', label: 'Voie motrice' },
   ]);
 });
 
-test('the path and its group crumb are named in both languages', () => {
+test('the path and its place are named in both languages', () => {
   for (const lang of ['en', 'fr']) {
     const copy = t(lang, 'workspace');
     assert.ok(copy.path);
     assert.match(
-      copy.showInList('Frontal'),
-      /^Frontal\b/,
+      copy.showInList('Motor pathway'),
+      /^Motor pathway\b/,
       'the spoken name starts with the visible one',
     );
   }

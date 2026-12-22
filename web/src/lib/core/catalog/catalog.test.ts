@@ -259,7 +259,7 @@ test('while Yeo’s 17 networks colour the surface, Schaefer’s parcels group, 
   );
 });
 
-test('visible region count excludes unlabelled medial surfaces', () => {
+test('the visible rows exclude unlabelled medial surfaces', () => {
   const real = readModel<Manifest>(`${published}/manifest.json`);
   const full = createCatalog(real);
   const structures = real.detail_levels.find((level) => level.id === 'aseg')!.region_count;
@@ -268,11 +268,13 @@ test('visible region count excludes unlabelled medial surfaces', () => {
     0,
   );
   const internal = structures + supplemental;
+  const visible = (over: object) =>
+    full.groups(settings(over)).flatMap(({ rows }) => rows.filter((row) => row.visible)).length;
   // Exporter counts exclude medial walls and preserve each specimen's coverage.
   for (const atlas of real.atlases) {
-    assert.equal(full.visibleCount(settings({ atlas: atlas.id })), atlas.region_count + internal);
+    assert.equal(visible({ atlas: atlas.id }), atlas.region_count + internal);
   }
-  assert.equal(full.visibleCount(settings({ cortexVisible: false })), internal);
+  assert.equal(visible({ cortexVisible: false }), internal);
 });
 
 test('a capped result set reports the true total, never a silent cut', () => {

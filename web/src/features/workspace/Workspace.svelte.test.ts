@@ -1,9 +1,9 @@
 // The workspace frame against the APG Tabs and Breadcrumb tables and the legacy workspace.js and
 // notice.js cases (workspace.test.js:62-110, notice.test.js:50-83), as behaviour in a real browser.
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
-import { FOCUS_TARGETS, requestFocus } from '../../lib/ui/focus.ts';
+import { FOCUS_TARGETS, registerFocusTarget, requestFocus } from '../../lib/ui/focus.ts';
 import { expectAxeClean, expectAxeCleanOnce, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { whilePressed } from '../../lib/ui/press-test-support.ts';
 import '../../app/layout.css';
@@ -42,7 +42,7 @@ interface Setup {
 
 async function mount(
   fields: Partial<World> = {},
-  extra: { slots?: 'stepper' | 'trailing' | 'both'; manyRows?: boolean } = {},
+  extra: { slots?: 'stepper' | 'trailing' | 'both'; manyRows?: boolean; searching?: boolean } = {},
 ) {
   const world = $state(newWorld(fields));
   const calls: string[] = [];
@@ -374,50 +374,61 @@ describe('list and detail', () => {
 });
 
 describe('location bar', () => {
-  test('a breadcrumb: Back to the mode, then the group of a region read from Anatomy', async () => {
+  test('a region has Back alone: its group stands under its title', async () => {
     await mount({
       selectedRegion: { id: 'left:2' },
       selection: { kind: 'region', label: 'x', clearable: true },
     });
     const path = page.getByRole('navigation', { name: 'Breadcrumb' });
     await expect.element(path).toBeVisible();
-    expect(path.element().querySelectorAll('ol > li')).toHaveLength(2);
+    expect(path.element().querySelectorAll('ol > li')).toHaveLength(1);
     await expect.element(button('Back to Anatomy')).toHaveTextContent('Anatomy');
-    const crumb = button('Frontal, show in the list');
-    await expect.element(crumb).toHaveTextContent('Frontal');
-    expect(el(crumb).getAttribute('aria-current')).toBe('location');
-    expect(el(crumb).dataset.tooltip).toBe('Frontal, show in the list');
   });
 
-  test('the group crumb moves focus once, to the row, though the old opener is still on screen', async () => {
-    const { world } = await mount();
+  test('Back moves focus once, to the selected row, though the old opener is still on screen', async () => {
+    const { world, calls } = await mount();
     await row('left:1').click();
     await expect.poll(view).toBe('detail');
     // Picked on the canvas meanwhile: the opener (row 1) is on screen, the selection is row 3.
     world.selectedRegion = { id: 'left:3' };
     await settle();
-    const crumb = el(button('Frontal, show in the list'));
+    const back = el(button('Back to Anatomy'));
     const seen: Element[] = [];
     const record = (event: FocusEvent) => seen.push(event.target as Element);
     document.addEventListener('focusin', record);
-    await button('Frontal, show in the list').click();
+    await button('Back to Anatomy').click();
     await expect.poll(view).toBe('list');
     await expect.poll(() => focused()).toBe(el(row('left:3')));
     await settle();
     document.removeEventListener('focusin', record);
-    expect(seen.filter((target) => target !== crumb)).toEqual([el(row('left:3'))]);
+    expect(seen.filter((target) => target !== back)).toEqual([el(row('left:3'))]);
+    expect(calls).toContain('locate');
   });
 
-  test('the group crumb in Anatomy locates the row, returns, and focuses it', async () => {
-    const { calls } = await mount({ selectedRegion: { id: 'left:2' } });
+  test('Back to a search in front of the tree returns to the field that opened the region', async () => {
+    const { world } = await mount({}, { searching: true });
+    const field = page.getByRole('textbox', { name: 'Search regions' });
+    el(field).focus();
+    world.selectedRegion = { id: 'left:2' };
     await expect.poll(view).toBe('detail');
-    await button('Frontal, show in the list').click();
+    await button('Back to Anatomy').click();
     await expect.poll(view).toBe('list');
-    expect(calls).toEqual(expect.arrayContaining(['locate', 'return']));
-    await expect.poll(() => focused()).toBe(el(row('left:2')));
+    await expect.poll(() => focused()).toBe(el(field));
   });
 
-  test("in another mode the place is a crumb that goes Back, and the group is Anatomy's alone", async () => {
+  test('a region opened from the list puts focus on its title, and on Back when it has none', async () => {
+    await mount();
+    await row('left:1').click();
+    await expect.poll(() => focused()).toBe(el(button('Back to Anatomy')));
+    await button('Back to Anatomy').click();
+    const title = document.querySelector<HTMLElement>('#inspector h2')!;
+    title.tabIndex = -1;
+    onTestFinished(registerFocusTarget(FOCUS_TARGETS.regionTitle, () => title));
+    await row('left:2').click();
+    await expect.poll(() => focused()).toBe(title);
+  });
+
+  test("a lesson's place is a crumb that goes Back", async () => {
     const { calls } = await mount({
       explorer: 'circuits',
       selectedRegion: { id: 'left:2' },
@@ -475,10 +486,15 @@ describe('location bar', () => {
   });
 
   test('French names', async () => {
-    await mount({ lang: 'fr', selectedRegion: { id: 'left:2' } });
+    await mount({
+      lang: 'fr',
+      explorer: 'circuits',
+      selectedRegion: { id: 'left:2' },
+      place: 'Voie motrice',
+    });
     await expect.element(page.getByRole('navigation', { name: 'Fil d’Ariane' })).toBeVisible();
-    await expect.element(button('Retour : Anatomie')).toBeVisible();
-    await expect.element(button('Frontal, afficher dans la liste')).toBeVisible();
+    await expect.element(button('Retour : Circuits')).toBeVisible();
+    await expect.element(button('Voie motrice, afficher dans la liste')).toBeVisible();
   });
 });
 

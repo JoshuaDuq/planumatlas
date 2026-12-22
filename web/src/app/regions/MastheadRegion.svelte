@@ -121,7 +121,7 @@
     untrack(() => stage.setDataBand(band, { immediate }));
   });
 
-  // The preference is a plain store: the masthead's switch follows this copy of it.
+  // The preference is a plain store: the shortcuts dialog's switch follows this copy of it.
   let singleKeys = $state(app.keyPreference.enabled);
   let settingsOpen = $state(false);
 
@@ -398,10 +398,6 @@
   onSkipToModel={skipToModel}
   onLanguage={app.chooseLanguage}
   onTheme={app.theme.choose}
-  onSingleKeys={(on) => {
-    app.keyPreference.set(on);
-    singleKeys = on;
-  }}
   {onFullscreen}
   onSnapshot={saveImage}
   {onCopyImage}
@@ -485,6 +481,10 @@
   bind:instant={shortcutsInstant}
   {lang}
   {singleKeys}
+  onSingleKeys={(on) => {
+    app.keyPreference.set(on);
+    singleKeys = on;
+  }}
   fallbackFocus={settingsButton}
 />
 <FeedbackDialog

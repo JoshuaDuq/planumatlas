@@ -46,9 +46,11 @@
   .region-detail .region-title-text {
     min-width: 0;
   }
+  /* After the last word, whichever line it ends on. */
   .region-detail .region-name .network-swatch {
-    flex: none;
-    margin-block-start: calc((var(--lh-title) - 10px) / 2);
+    display: inline-block;
+    margin: 0 0 0 var(--space-1);
+    vertical-align: 0.1em;
     outline: 1px solid var(--border-subtle);
   }
   .region-detail .selection-context {
@@ -291,19 +293,11 @@
     .region-index[data-index='research']:not(:has(.evidence-section:not([hidden]) details)) {
     display: none;
   }
-  /* It follows the measurements, whose bottom rule opens it. */
-  .region-detail .region-index[data-index='research'] > details {
-    margin-top: 0;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  .region-detail .region-index[data-index='research'] > details > summary {
-    min-height: var(--row-height);
-  }
   /* Its sections are its rows: set in from the row that holds them, the last one closing on its rule. */
   .region-detail .region-index[data-index='research'] > details > .evidence-section {
     margin-left: var(--space-3);
   }
-  .region-detail .region-index[data-index='research'] > details[open] {
+  .region-detail .region-index[data-index='research']:has(> details[open]) {
     border-bottom: 0;
   }
   .region-detail .index-caption {
@@ -321,24 +315,43 @@
   .region-detail.region-research {
     padding-top: 0;
   }
-  /* Evidence and constituents read as one compact ruled index under the caption. */
-  .region-detail .evidence-section,
-  .region-detail .constituents {
+  /* Evidence reads as one compact ruled index under the caption. */
+  .region-detail .evidence-section {
     margin-top: 0;
     border-bottom: 1px solid var(--border-subtle);
   }
   .region-detail .evidence-section details {
     margin-top: 0;
   }
-  .region-detail .evidence-section > details > summary,
-  .region-detail .constituents > summary {
+  .region-detail .evidence-section > details > summary {
     min-height: var(--row-height);
     padding-block: var(--space-2);
     font-weight: 500;
     overflow-wrap: anywhere;
   }
-  .region-detail .evidence-section > details[open],
-  .region-detail .constituents[open] {
+  /* Names and values each keep a column down the sheet, a lesson's notes included. */
+  :is(.region-detail .evidence-section, .circuit-notes .note) > details > summary {
+    align-items: flex-start;
+  }
+  :is(.region-detail .evidence-section, .circuit-notes .note) > details > summary::before {
+    margin-top: 6px;
+  }
+  :is(.region-detail .evidence-section, .circuit-notes .note) > details > summary > .summary-text {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: baseline;
+  }
+  :is(.region-detail .evidence-section, .circuit-notes .note)
+    > details
+    > summary
+    > .summary-text
+    > .summary-value {
+    grid-area: 1 / 2;
+    text-wrap: pretty;
+  }
+  .region-detail .evidence-section > details[open] {
     padding-bottom: var(--space-4);
   }
   .region-detail .evidence-section .network-list {
@@ -386,6 +399,10 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  /* A volume in mm³ is wider than a share. */
+  .region-detail .agreement-row {
+    grid-template-columns: 10px minmax(0, 1fr) minmax(32px, 56px) 4.5rem;
+  }
   /* No swatch: the receptor's symbol, the bar, and a value wide enough for "3545 ± 913". */
   .region-detail .receptor-row {
     grid-template-columns: minmax(0, 1fr) minmax(32px, 56px) 6.5rem;
@@ -432,53 +449,6 @@
   }
 
   /* Constituent regions ------------------------------------------------ */
-  /* The summary reads as the other sections' (U4 Disclosure): the heading and its count, the chevron at the right end. */
-  .region-detail .constituents > summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    list-style: none;
-    cursor: pointer;
-    font-size: var(--text-ui);
-    line-height: var(--lh-ui);
-    color: var(--text-primary);
-  }
-  .region-detail .constituents > summary::-webkit-details-marker {
-    display: none;
-  }
-  .region-detail .constituents > summary::after {
-    content: '';
-    order: 1;
-    flex: none;
-    width: 6px;
-    height: 6px;
-    margin: 0 3px;
-    color: var(--text-tertiary);
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    transform: rotate(var(--chevron-turn, 90deg)) translateX(-1.6px) rotate(-45deg);
-    transition: transform var(--ui-transition) var(--ease-ui);
-  }
-  .region-detail .constituents[open] > summary::after {
-    --chevron-turn: -90deg;
-  }
-  .region-detail .constituents > summary:focus-visible {
-    outline-offset: -2px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .region-detail .constituents > summary:hover {
-      color: var(--accent);
-    }
-  }
-  .region-detail .disclosure-count {
-    margin-right: auto;
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    font-weight: 400;
-    color: var(--text-tertiary);
-    font-variant-numeric: tabular-nums;
-  }
   .region-detail .constituents-list {
     list-style: none;
     margin: 0;
@@ -543,9 +513,11 @@
   }
   @media (pointer: coarse), (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
     .region-detail .evidence-section > details > summary,
-    .region-detail .constituents > summary,
     .region-detail .constituents-list button {
       min-height: 44px;
+    }
+    .region-detail .evidence-section > details > summary {
+      padding-block: var(--space-3);
     }
   }
 }
@@ -558,7 +530,6 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .region-detail .constituents > summary::after,
     .region-detail .actions button {
       transition: none;
     }

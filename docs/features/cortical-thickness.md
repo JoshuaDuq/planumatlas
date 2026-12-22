@@ -1,6 +1,6 @@
 # Cortical thickness
 
-The **Colour** option **Cortical thickness**, under **Morphometry**, colours the cortex by its own thickness, as FreeSurfer measured it on the T1-weighted (T1) magnetic resonance imaging (MRI) scan of sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) (Fig. 1). A cortical region's **Measurements and source** gives its mean. The published region means and standard deviations equal FreeSurfer's own tables to within 0.0005 mm ([Validation](#validation)). It is one individual's measurement, not a population's, and it is published for CDMD alone. A reader's [own scan](your-scan.md) is coloured in the same way, by the thickness between its fitted surfaces.
+The **Colour** option **Cortical thickness**, under **Morphometry**, colours the cortex by its own thickness, as FreeSurfer measured it on the T1-weighted (T1) magnetic resonance imaging (MRI) scan of sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) (Fig. 1). A cortical region's **Measurements** gives its mean. The published region means and standard deviations equal FreeSurfer's own tables to within 0.0005 mm ([Validation](#validation)). It is one individual's measurement, not a population's, and it is published for CDMD alone. A reader's [own scan](your-scan.md) is coloured in the same way, by the thickness between its fitted surfaces.
 
 ```{figure} figures/cortical-thickness-1-light.webp
 :alt: Two views of the left hemisphere of CDMD coloured by cortical thickness on viridis, dark blue for thin and yellow for thick cortex, above a key reading 1.0 to 4.0 mm. a, the lateral side. b, the medial side, where the unmeasured medial wall keeps its tissue colour.
@@ -34,7 +34,7 @@ In the viewer the file downloads only when the colour is chosen, about 0.3 MB gz
 
 ## Display
 
-The cortex takes its vertices' colours; the unmeasured medial wall (Fig. 1b), the deep structures, the cerebellum and the cut faces keep their tissue colours, since thickness is measured on the cortical surface alone. The stage key reads "Cortical thickness", "1.0 to 4.0 mm" and what the measure misses. A paint, or the grey of a Focus ghost, covers the colour as it covers any other. **Measurements and source** of a cortical region lists **Mean thickness**, for example the left precentral gyrus (Desikan-Killiany) 2.535 ± 0.512 mm. The three decimals preserve FreeSurfer’s reported precision and avoid a second rounding step. The URL parameter is `colors=thickness`.
+The cortex takes its vertices' colours; the unmeasured medial wall (Fig. 1b), the deep structures, the cerebellum and the cut faces keep their tissue colours, since thickness is measured on the cortical surface alone. The stage key reads "Cortical thickness", "1.0 to 4.0 mm" and what the measure misses. A paint, or the grey of a Focus ghost, covers the colour as it covers any other. **Measurements** of a cortical region lists **Mean thickness**, for example the left precentral gyrus (Desikan-Killiany) 2.535 ± 0.512 mm. The three decimals preserve FreeSurfer’s reported precision and avoid a second rounding step. The URL parameter is `colors=thickness`.
 
 On CDMD, the means and standard deviations per Desikan-Killiany region, as the measurements give them:
 

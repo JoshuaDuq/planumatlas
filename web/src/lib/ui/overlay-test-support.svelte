@@ -2,6 +2,7 @@
 <script lang="ts">
   import Dialog from './Dialog.svelte';
   import Popover from './Popover.svelte';
+  import Select from './Select.svelte';
   import Tooltip from './Tooltip.svelte';
   import { isKeyboardActivation } from './instant.ts';
 
@@ -39,6 +40,14 @@
   {/snippet}
   {#snippet children()}
     <button type="button">Subject</button>
+    <Select
+      label="Borders"
+      value="none"
+      options={[
+        { value: 'none', label: 'None' },
+        { value: 'lobes', label: 'Lobes' },
+      ]}
+    />
   {/snippet}
 </Popover>
 

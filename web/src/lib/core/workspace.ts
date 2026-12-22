@@ -32,7 +32,7 @@ export type WorkspaceView = 'list' | 'detail';
 export function searchLabel(mode: Explorer, lang: Language): string | null {
   if (mode === 'anatomy') return t(lang, 'navigator').searchLabel;
   if (mode === 'functions') return t(lang, 'functions').search;
-  if (mode === 'deficits') return t(lang, 'clinical').searchLabel;
+  if (mode === 'deficits') return t(lang, 'clinical').search;
   if (mode === 'circuits') return t(lang, 'circuits').search;
   return null;
 }
@@ -130,28 +130,23 @@ export function stripVisible({
 export interface Crumb {
   kind: 'list' | 'group';
   label: string;
-  key?: string;
 }
 
 /**
- * The location bar's path: the mode the detail returns to, then the place in it: the tree
- * group that holds a region read from Anatomy, or the `place` another mode names (a lesson's
- * circuit, a function's group, a deficit's group).
+ * The location bar's path: the mode the detail returns to, then the `place` it names in it, a
+ * lesson's circuit. A region's group stands under its title, so the path does not repeat it.
  */
 export function locationCrumbs({
   mode,
   place,
-  group,
   labels,
 }: {
   mode: Explorer;
   place: string | null;
-  group: { key: string; label: string } | null;
   labels: Record<Explorer, string>;
 }): Crumb[] {
   const crumbs: Crumb[] = [{ kind: 'list', label: labels[mode] }];
-  const inner = mode === 'anatomy' ? group : place && { label: place };
-  if (inner) crumbs.push({ kind: 'group', ...inner });
+  if (place) crumbs.push({ kind: 'group', label: place });
   return crumbs;
 }
 

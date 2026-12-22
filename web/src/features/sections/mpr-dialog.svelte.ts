@@ -6,7 +6,7 @@
  */
 import type { EngineSections, MprPlane, Vec3 } from '../../lib/engine/api.ts';
 import { SETTLE_MS } from '../../lib/engine/render/quality.ts';
-import { AXES, COORDINATE_LIMIT, PLANES, pointOnPlane } from './mpr-geometry.ts';
+import { AXES, COORDINATE_LIMIT, PLANES } from './mpr-geometry.ts';
 
 export interface MprDialogDeps {
   engine: {
@@ -21,7 +21,6 @@ export interface MprDialogDeps {
       | 'setDisplay'
       | 'setAgreement'
       | 'regionAt'
-      | 'mprFrame'
     >;
   };
   /** The region the 3D brain draws under the crosshair becomes the selection. */
@@ -221,13 +220,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
     finishDrag(name: MprPlane, coordinate: number) {
       if (dragging === name || waiting.has(`position-${name}`)) moveTo(name, coordinate);
     },
-    /** A click at a fraction of a panel's picture. */
-    place(name: MprPlane, xFraction: number, yFraction: number) {
-      const { fieldOfView } = sections.display!;
-      selectPoint(pointOnPlane(sections.mprFrame(name), xFraction, yFraction, fieldOfView));
-      void showPlane(name);
-    },
-    /** A click on a serial section or its localizer, at the point under it; the stage cuts on `name`. */
+    /** A click on a picture, at the point under it; the stage cuts on `name`. */
     pick(name: MprPlane, point: Vec3) {
       selectPoint(point);
       void showPlane(name);
@@ -254,7 +247,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       sections.setDisplay({ overlay: choice === 'segmentation', colours: choice === 'colours' });
     },
     /**
-     * The scan's own window, the 3D view's colours and the crosshair shown, at once: a move still waiting
+     * The scan in its own window with no overlay and the crosshair shown, at once: a move still waiting
      * for its frame is dropped.
      */
     resetDisplay() {
@@ -263,7 +256,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       waiting.delete('window');
       windowChange = null;
       sections.setWindow(center, width);
-      sections.setDisplay({ overlay: false, colours: true });
+      sections.setDisplay({ overlay: false, colours: false });
     },
     /** Hiding never downloads, so it cannot fail. */
     hideAgreement() {

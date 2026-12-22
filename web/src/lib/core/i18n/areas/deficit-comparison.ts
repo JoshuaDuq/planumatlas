@@ -31,12 +31,12 @@ export const fr: typeof en = {
   only: (name: string) => 'Uniquement dans «\u00a0' + name + '\u00a0»',
   noLabels: 'Aucune région de l’atlas en commun.',
   noPapers: 'Aucune publication en commun.',
-  unmapped: 'Observations sans correspondance dans l’atlas',
+  unmapped: 'Constats sans correspondance dans l’atlas',
   labelNote:
     'Une correspondance exige la même région du même atlas et le même côté. La cartographie est approximative. Une région commune peut recouvrir des lésions distinctes et des régions différentes ne prouvent pas une dissociation.',
   paperNote:
-    'Chaque PMID compte une seule fois. Un article peut étayer une observation et en nuancer une autre. Plusieurs articles peuvent décrire les mêmes patients.',
+    'Chaque PMID compte une seule fois. Un article peut appuyer un constat et en nuancer un autre. Plusieurs articles peuvent décrire les mêmes patients.',
   scope:
-    'La comparaison inclut toutes les observations des deux profils. Les références portent sur chaque observation dans son ensemble. Une entrée propre à un profil reste possible dans l’autre.',
+    'La comparaison inclut tous les constats des deux profils. Les références portent sur chaque constat dans son ensemble. Une entrée propre à un profil reste possible dans l’autre.',
   csv: 'Télécharger les données probantes (CSV)',
 };

@@ -236,8 +236,9 @@ describe('the settings the reader chooses', () => {
     expect(document.documentElement.dataset.singleKeys).toBe('on');
     press('1');
     expect(shell.app.session.state.view).toBe('left');
-    await userEvent.click(button('More settings'));
+    press('?');
     await userEvent.click(page.getByRole('radio', { name: 'Off' }));
+    await userEvent.keyboard('{Escape}');
     expect(document.documentElement.dataset.singleKeys).toBe('off');
     expect(localStorage.getItem('planum.single-key-shortcuts')).toBe('off');
     press('2');
@@ -465,17 +466,6 @@ describe('the dialogs', () => {
     await userEvent.keyboard('{Enter}');
     await vi.waitFor(() => expect(dialog.open).toBe(true));
     expect(dialog.hasAttribute('data-instant')).toBe(true);
-  });
-
-  test('its note follows the single-keys switch', async () => {
-    await shell.open();
-    await userEvent.click(button('More settings'));
-    await userEvent.click(page.getByRole('radio', { name: 'Off' }));
-    shell.app.ports.toggleShortcuts({ instant: true });
-    flushSync();
-    expect(dialogNamed('Keyboard shortcuts and gestures').textContent).toContain(
-      t('en', 'shortcuts').singleKeysNote(false),
-    );
   });
 
   test('it is in the reader’s language', async () => {

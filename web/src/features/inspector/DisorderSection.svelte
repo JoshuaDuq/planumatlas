@@ -73,12 +73,7 @@
 
 {#if reported}
   <div class="evidence-section">
-    <Disclosure
-      variant="section"
-      summary={copy.heading}
-      value={copy.headingValue(effects.length)}
-      bind:open
-    >
+    <Disclosure variant="section" summary={copy.heading} bind:open>
       <p class="network-map disorder-measure">{copy.measure[measure]}</p>
       {#if manifest && onregion}
         <button

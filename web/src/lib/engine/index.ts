@@ -38,6 +38,7 @@ import { BrainAtlas } from './model/brain-atlas.ts';
 import { seenAt } from './model/picking.ts';
 import type { FacingScene } from './model/picking.ts';
 import { anatomicalPoint } from './model/explode.ts';
+import { openingFrame } from './opening-frame.ts';
 import { createPresentation } from './presentation.ts';
 import { createPicker } from './render/picking.ts';
 import { VIEW_DIRECTIONS, frameTo, upFor } from './render/camera-views.ts';
@@ -154,9 +155,9 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     cleanups.push(() => cancelIdleCallback(idle));
   };
   /**
-   * Draw the cortex while the internal anatomy downloads, framed on the cortex alone (the start
-   * frames the whole brain once it is in). Its programs, then the outline's, compile off this
-   * thread before anything draws with them.
+   * Draw the cortex while the internal anatomy downloads, framed as the whole brain will be
+   * (`openingFrame`). Its programs, then the outline's, compile off this thread before anything
+   * draws with them.
    */
   const drawCortex = async (model: BrainAtlas) => {
     scene.applyTheme();
@@ -172,14 +173,21 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     const frame = model.anatomicalFrame;
     orbitAbout(scene.controls, new Vector3(0, 1, 0).applyQuaternion(frame));
     scene.camera.up.copy(upFor('oblique').applyQuaternion(frame));
+    const { detail } = model.settings;
+    const opening = openingFrame(
+      model.visibleMeshes,
+      [...model.regions.values()].filter(({ atlas }) => atlas === detail),
+      scene.hostSize.height,
+    );
     scene.moveTo(
       planFraming(
         scene.camera,
         scene.controls,
-        brainBounds(model),
+        opening.bounds,
         VIEW_DIRECTIONS.oblique.clone().applyQuaternion(frame),
         frameTo,
-        scene.viewportFit,
+        opening.fit,
+        opening.points,
       ),
       { immediate: true },
     );
@@ -316,6 +324,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       emit: events.emit,
     });
     const stage = framing;
+    cleanups.push(() => stage.dispose());
 
     // A lesion, a stroke case or a lesion's streamlines are drawn where the anatomy lies: once one is
     // shown, the brain goes back together around it, framed as the exploded view's own toggle frames it.

@@ -6,7 +6,6 @@ import type {
   EngineComparison,
   EngineEvents,
   LesionMeasurement,
-  MriDisplay,
   Presentation,
   Rect,
   SegmentationAgreementData,
@@ -29,6 +28,7 @@ import type { FakeLesion } from './lesion.ts';
 import { createFakeModel } from './model.ts';
 import type { FakeModel } from './model.ts';
 import { createFakeSections } from './sections.ts';
+import type { FakeSectionsOptions } from './sections.ts';
 import { canvasElement, coded, createEvents, recorded } from './support.ts';
 import type { Call } from './support.ts';
 import { DEFAULT_BUNDLES, createFakeTracts } from './tracts.ts';
@@ -59,7 +59,7 @@ export interface FakeEngineOptions {
   hostSize?: Size;
   /** The widest and tallest frame the device renders, in pixels; a larger snapshot is refused. */
   renderbufferLimit?: number;
-  mri?: MriDisplay;
+  mri?: FakeSectionsOptions['mri'];
   /** The anatomy the tracts belong to, when it is not the manifest's own. */
   tractAnatomy?: string;
   tractBundles?: FakeBundle[];

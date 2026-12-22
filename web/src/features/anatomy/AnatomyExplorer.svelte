@@ -8,12 +8,18 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
   import type { CatalogGroup, CatalogRow } from '../../lib/core/catalog/catalog.ts';
-  import type { RegionTableScope } from '../../lib/core/catalog/region-table.ts';
+  import {
+    regionTableCsv,
+    regionTableFilename,
+    type RegionTableScope,
+  } from '../../lib/core/catalog/region-table.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
   import type { Elsewhere } from '../../lib/core/elsewhere.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Explorer, Language } from '../../lib/types/index.ts';
+  import { announce } from '../../lib/ui/announcer.svelte.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
+  import { downloadText } from '../../lib/ui/download.ts';
   import AnatomySearch from './AnatomySearch.svelte';
   import AnatomyTree from './AnatomyTree.svelte';
   import TreeHeader from './TreeHeader.svelte';
@@ -54,7 +60,7 @@
     onElsewhere: (mode: Explorer) => void | Promise<void>;
     /** A3's picker of one internal system, shown while inside the anatomy. */
     systemPicker?: Snippet;
-    /** The shown atlas and level, for the header's region table; none of a T1's estimates. */
+    /** The shown atlas and level, for the region table in About this data; none of a T1's estimates. */
     table: (() => RegionTableScope) | null;
   }
 
@@ -117,6 +123,11 @@
     measurePinned();
   });
 
+  function downloadTable(scope: RegionTableScope) {
+    downloadText(regionTableCsv(scope), regionTableFilename(scope), 'text/csv;charset=utf-8');
+    announce(copy.tableDownloaded);
+  }
+
   let finder: ReturnType<typeof AnatomySearch>;
   let tree: ReturnType<typeof AnatomyTree>;
 
@@ -162,7 +173,7 @@
   />
   <div class="browse" hidden={searching}>
     <div class="tree-head">
-      <TreeHeader {lang} {groups} {expanded} {onExpandedChange} {table}>
+      <TreeHeader {lang} {groups} {expanded} {onExpandedChange}>
         <ChoiceGroup
           class="tree-scope"
           label={copy.scope}
@@ -193,7 +204,14 @@
         {onHide}
         {onShow}
       />
-      <AboutData place="anatomy" {lang} host="list" {template} {scan} />
+      <AboutData place="anatomy" {lang} host="list" {template} {scan}>
+        {#if table}
+          {@const read = table}
+          <button type="button" class="table-download" onclick={() => downloadTable(read())}>
+            {copy.downloadTable}
+          </button>
+        {/if}
+      </AboutData>
     </div>
   </div>
 </div>
@@ -226,13 +244,6 @@
      * The field is the head of the panel (layout.css:120-132): on the inset, with a ground behind it
      * that runs edge to edge so results scroll under it, not through it.
      */
-    .explorer :global(.search-label) {
-      /* Over the field's ground, which reaches further up than the gap between them. */
-      position: relative;
-      z-index: 3;
-      flex: none;
-      margin: var(--space-3) var(--panel-inset) 0;
-    }
     .explorer :global(.search-box) {
       position: sticky;
       top: var(--space-3);
@@ -249,13 +260,7 @@
       inset: calc(-1 * var(--space-3)) calc(-1 * var(--panel-inset)) 0;
       background: var(--surface-base);
     }
-    /*
-     * Results start below the ground, which reaches this far under the field. The label stands as far
-     * above it, clear of the ground, and scrolls away under it rather than over it.
-     */
-    .explorer[data-searching] :global(.search-label) {
-      z-index: auto;
-    }
+    /* Results start below the ground, which reaches this far under the field. */
     .explorer[data-searching] :global(.search-box) {
       top: var(--field-gap);
       margin-block: var(--field-gap);
@@ -367,6 +372,32 @@
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
       padding-bottom: var(--space-3);
+    }
+    /* A text link, as the methods link under it. */
+    .table-download {
+      display: block;
+      height: auto;
+      min-height: 24px;
+      margin-top: var(--space-2);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      text-align: left;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .table-download:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+    @media (pointer: coarse) {
+      .table-download {
+        min-height: 44px;
+      }
     }
     /* On a phone the line can take two rows of 44 px: a short panel lets it scroll with the results. */
     @container anatomy-list (max-height: 18rem) {

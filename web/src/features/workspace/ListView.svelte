@@ -322,17 +322,20 @@
     @supports (animation-timeline: scroll()) {
       .functions,
       .deficits,
-      .circuits {
+      .circuits,
+      .diffusion {
         timeline-scope: --list-scroll;
       }
       .functions :global(.browser),
       .deficits :global(.deficit-body),
-      .circuits > :global(.browser) {
+      .circuits > :global(.browser),
+      .diffusion :global(.tracts > .body) {
         scroll-timeline: --list-scroll block;
       }
       .functions :global(.head),
       .deficits > :global(.deficit-head),
-      .circuits > :global(.head) {
+      .circuits > :global(.head),
+      .diffusion :global(.tracts > .head) {
         border-bottom-color: transparent;
         animation: scroll-rule linear both;
         animation-timeline: --list-scroll;
@@ -348,6 +351,35 @@
     }
     .anatomy {
       container: anatomy-list / size;
+    }
+    /* A classic scrollbar lies over the inset, not beside it: rows, counts and captions keep the
+       field's right edge, and typing never narrows the field. */
+    .functions :global(.browser),
+    .deficits :global(.deficit-body),
+    .circuits > :global(.browser),
+    .anatomy :global(.tree-pane),
+    .diffusion :global(.tracts > .body) {
+      display: grid;
+      grid-template-columns: 100cqi;
+      align-content: start;
+      overflow-x: clip;
+    }
+    /* The same where a short panel scrolls the head too. */
+    .anatomy :global(.explorer .search),
+    .anatomy :global(.explorer > .browse),
+    .functions :global(.head),
+    .deficits > :global(.deficit-head),
+    .circuits > :global(.head),
+    .diffusion :global(.tracts > .head) {
+      width: 100cqi;
+    }
+    .anatomy :global(.explorer .search) {
+      display: block;
+      flex: none;
+    }
+    .mode,
+    .functions :global(.function-picker) {
+      overflow-x: clip;
     }
     /* Share the panel with search when pinning the field would leave barely one result line. */
     @container explorer-list (max-height: 12rem) {

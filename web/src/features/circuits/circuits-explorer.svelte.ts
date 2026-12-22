@@ -78,6 +78,12 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
   const circuit = $derived(lesson.circuit ? circuits.get(lesson.circuit) : null);
   // On the whole route no one landmark is open.
   const step = $derived(circuit && !lesson.route ? circuit.steps[lesson.step]! : null);
+  // The notes the reader has opened: kept from landmark to landmark, closed again with the next lesson.
+  const notes = $derived.by(() => {
+    void circuit;
+    const open = $state({ connections: false, mapping: false, clinical: false, sources: false });
+    return open;
+  });
   const exploring = $derived(view.current.explorer === 'circuits');
   const related = $derived.by(() => {
     const id = view.current.selectedRegion?.id;
@@ -194,10 +200,16 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     },
     /**
      * Whether the selected region is the lesson's landmark (true), or the reader is exploring another
-     * one (false); undefined without a lesson. I1 hands it to `RegionDetail`.
+     * one (false); undefined without a lesson. A landmark on its way counts as selected, so the lesson
+     * keeps its place while its region changes. I1 hands it to `RegionDetail`.
      */
     get landmarkSelected(): boolean | undefined {
-      return step ? view.current.selectedRegion?.id === step.region : undefined;
+      return step
+        ? opening === 'landmark' || view.current.selectedRegion?.id === step.region
+        : undefined;
+    },
+    get notes() {
+      return notes;
     },
     get selectedRegion() {
       return view.current.selectedRegion;

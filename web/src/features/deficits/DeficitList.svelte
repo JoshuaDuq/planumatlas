@@ -14,7 +14,6 @@
   import type { Explorer } from '../../lib/types/index.ts';
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import DrillRow from '../../lib/ui/DrillRow.svelte';
-  import LinkRow from '../../lib/ui/LinkRow.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
   import OtherTabs from '../../lib/ui/OtherTabs.svelte';
@@ -143,7 +142,7 @@
   });
   $effect(() => {
     if (!list || !field) return;
-    const nav = listNav(list, { field, rows: '.link-row, .row, .search-bridge, .show-all' });
+    const nav = listNav(list, { field, rows: '.row, .search-bridge, .show-all' });
     return () => nav.destroy();
   });
 </script>
@@ -153,13 +152,20 @@
   <SearchField
     bind:input={field}
     query={view.clinicalQuery}
-    label={text.searchLabel}
+    label={text.search}
+    inside
     clearLabel={navigator.clearSearch}
     {showShortcut}
     controls="{uid}-list"
     onquery={(value) => explorer.setQuery(value)}
   />
   <OtherTabs {lang} {others} onchoose={(mode) => onElsewhere(mode, query)} />
+  {#if explorer.clinicalLinks && !query}
+    {@const links = explorer.clinicalLinks}
+    <button type="button" class="simulate" onclick={links.simulateLesion}>
+      {text.simulateLesion}
+    </button>
+  {/if}
 </div>
 <div class="deficit-content scroll-fade" bind:this={contentScroller}>
   {#if activeMap}
@@ -190,12 +196,6 @@
   {/if}
   <div class="deficit-body scroll-fade" bind:this={scroller}>
     <div id="{uid}-list" role="group" aria-label={text.deficits} bind:this={list}>
-      {#if explorer.clinicalLinks && !query}
-        {@const links = explorer.clinicalLinks}
-        <ul class="clinical-links">
-          <li><LinkRow name={text.simulateLesion} onclick={links.simulateLesion} /></li>
-        </ul>
-      {/if}
       {#if atRegion.length}
         <div class="group" role="group" aria-labelledby="{uid}-group-region" data-region-deficits>
           <h3 id="{uid}-group-region" class="group-heading">{text.atRegion}</h3>
@@ -357,34 +357,31 @@
     .group {
       isolation: isolate;
     }
-    /* The tab's clinical tools, set apart as compact tonal commands above the deficit index. */
-    .clinical-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-      margin: 0;
-      padding: var(--space-3) var(--panel-inset);
-      border-bottom: 1px solid var(--border-subtle);
-      list-style: none;
-    }
-    .clinical-links :global(.link-row) {
-      width: auto;
+    /* The tab's one command, on the line the other tabs' stand on. */
+    .simulate {
+      align-self: flex-start;
+      height: auto;
       min-height: var(--control-height);
-      padding: var(--space-1) var(--space-3);
+      margin-inline-start: calc(-1 * var(--space-2));
+      padding: 0 var(--space-2);
+      border: 0;
       border-radius: var(--radius-control);
-      background: var(--surface-tonal);
-      font-weight: 500;
+      background: none;
+      color: var(--accent);
+      font-size: var(--text-caption);
+      font-weight: 400;
+      line-height: var(--lh-caption);
+      text-align: left;
     }
     @media (hover: hover) and (pointer: fine) {
-      .clinical-links :global(.link-row:hover) {
-        background: var(--surface-tonal-hover);
-      }
-      .clinical-links :global(.link-row:hover .link-name) {
-        text-decoration: none;
+      .simulate:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+        text-underline-offset: 3px;
       }
     }
     @media (pointer: coarse) {
-      .clinical-links :global(.link-row) {
+      .simulate {
         min-height: 44px;
       }
     }

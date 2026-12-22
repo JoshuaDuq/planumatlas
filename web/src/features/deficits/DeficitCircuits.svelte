@@ -16,6 +16,7 @@
 <script lang="ts">
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
+  import Disclosure from '../../lib/ui/Disclosure.svelte';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
 
   let {
@@ -33,32 +34,27 @@
 
 {#if named.length}
   <section data-deficit-circuits>
-    <h3>{t(lang, 'circuits').ofDeficit}</h3>
-    <ul>
-      {#each named as circuit (circuit.id)}
-        <li>
-          <LinkRow
-            name={circuit.name[lang]}
-            onclick={() => void model.openLandmark(circuit.id, 0)}
-          />
-        </li>
-      {/each}
-    </ul>
+    <Disclosure
+      variant="section"
+      summary={t(lang, 'circuits').ofDeficit}
+      value={String(named.length)}
+    >
+      <ul>
+        {#each named as circuit (circuit.id)}
+          <li>
+            <LinkRow
+              name={circuit.name[lang]}
+              onclick={() => void model.openLandmark(circuit.id, 0)}
+            />
+          </li>
+        {/each}
+      </ul>
+    </Disclosure>
   </section>
 {/if}
 
 <style>
   @layer features {
-    section {
-      margin-top: var(--space-6);
-    }
-    h3 {
-      margin: 0 0 var(--space-2);
-      font-size: var(--text-ui);
-      font-weight: 600;
-      line-height: var(--lh-ui);
-      color: var(--text-primary);
-    }
     ul {
       margin: 0;
       padding: 0;

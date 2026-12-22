@@ -8,7 +8,7 @@
   import { createMedia } from '../../lib/state/media.svelte.ts';
   import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import Workspace from '../workspace/Workspace.svelte';
-  import { GROUPS, REGIONS, type World } from '../workspace/workspace-test-world.ts';
+  import { REGIONS, type World } from '../workspace/workspace-test-world.ts';
   import Sheet from './Sheet.svelte';
   import type { Recorded } from './sheet-test-support.ts';
 
@@ -101,7 +101,6 @@
         snapshot={world}
         selection={world.selection}
         place={world.place}
-        groups={GROUPS}
         notice={world.notice}
         shell={media.phone ? 'sheet' : 'rails'}
         onMode={(mode) => {
@@ -114,7 +113,7 @@
           world.selection = {};
         }}
         onReturn={() => recorded.calls.push('return')}
-        onLocate={() => recorded.calls.push('locate')}
+        onLocate={() => recorded.calls.push('locate') > 0}
         onViewChange={(next) => (view = next)}
         onNoticeAction={(action) => recorded.calls.push(`action:${action}`)}
         onDismiss={() => {

@@ -1,5 +1,5 @@
 export const en = {
-  heading: 'Functional regions (group atlas)',
+  heading: 'Functional regions',
   basis: 'Share of the selected structure’s voxels in each functional region.',
   browser: 'Compare cerebellar lobules',
   unassigned: (share: string) => `${share} lies in no region the atlas draws on this brain.`,
@@ -8,7 +8,7 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  heading: 'Régions fonctionnelles (atlas de groupe)',
+  heading: 'Régions fonctionnelles',
   basis: 'Part des voxels de la structure sélectionnée dans chaque région fonctionnelle.',
   browser: 'Comparer les lobules cérébelleux',
   unassigned: (share: string) =>

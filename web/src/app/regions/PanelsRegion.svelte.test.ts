@@ -126,10 +126,7 @@ test('Deficits returns to the exact finding and resumes its map from search resu
   const finding = world.clinical
     .forDeficit('aphasia')
     .find(({ title }) => title.en === 'Naming pictures')!;
-  world.excursions.pickPaint(finding.id);
-  const association = [...detail().querySelectorAll('article.association')].find((article) =>
-    article.querySelector('h4')?.textContent?.includes(finding.title.en),
-  )!;
+  const association = detail().querySelector(`[data-association="${finding.id}"]`)!;
   const evidence = association.querySelector('details')!;
   await userEvent.click(evidence.querySelector('summary')!);
   const trigger = association.querySelector<HTMLButtonElement>('button.region')!;
@@ -314,7 +311,8 @@ test('finding filters stay in sync between the deficit profile and stage key', a
   const second = findings.find(({ id }) => id === 'aphasia-naming')!;
   const region = second.mappings[0]!.region;
   const profile = (id: string) =>
-    document.querySelector<HTMLButtonElement>(`[data-association="${id}"] h4 button`)!;
+    document.querySelector<HTMLDetailsElement>(`[data-association="${id}"] details`)!;
+  const press = (id: string) => userEvent.click(profile(id).querySelector('summary')!);
   const legend = page.getByRole('toolbar', { name: 'Aphasia' });
   const firstKey = () => legend.getByRole('button', { name: first.title.en });
   const secondKey = () => legend.getByRole('button', { name: second.title.en });
@@ -324,47 +322,40 @@ test('finding filters stay in sync between the deficit profile and stage key', a
     .toBeVisible();
   const combinedColor = world.view.current.paint?.colors.get(region);
   expect(combinedColor).toBeDefined();
-  await userEvent.click(profile(first.id));
+  await press(first.id);
   await expect.element(firstKey()).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => world.view.current.paint?.id).toBe(`deficit:aphasia:${first.id}`);
 
   await secondKey().click();
-  expect(profile(second.id).getAttribute('aria-pressed')).toBe('true');
-  expect(profile(first.id).getAttribute('aria-pressed')).toBe('false');
+  await expect.poll(() => profile(second.id).open).toBe(true);
+  expect(profile(first.id).open).toBe(false);
   await expect.poll(() => world.view.current.paint?.id).toBe(`deficit:aphasia:${second.id}`);
   expect(world.view.current.paint?.colors.get(region)).not.toEqual(combinedColor);
 
   const clear = page.getByRole('button', { name: 'All findings', exact: true });
-  expect(clear.elements()).toHaveLength(2);
-  await userEvent.click(
-    document.querySelector<HTMLButtonElement>('.clinical-profile .all-findings')!,
-  );
+  await press(second.id);
   await expect.poll(() => world.view.current.selectedFinding).toBeNull();
-  expect(document.activeElement).toBe(profile(second.id));
   expect(world.view.current.paint?.colors.get(region)).toEqual(combinedColor);
   expect(clear.elements()).toHaveLength(0);
 
   await firstKey().click();
   await userEvent.click(document.querySelector<HTMLButtonElement>('#paint-key .all-findings')!);
   await expect.poll(() => world.view.current.paint?.id).toBe('deficit:aphasia');
+  expect(profile(first.id).open).toBe(false);
   expect(document.activeElement).toBe(firstKey().element());
 });
 
 describe('clinical material in the Deficits list (4.2)', () => {
-  const links = () => [...list().querySelectorAll<HTMLElement>('.clinical-links .link-row')];
+  const links = () => [...list().querySelectorAll<HTMLElement>('.simulate')];
   const deficits = async () => {
     await userEvent.click(page.getByRole('tab', { name: 'Deficits' }));
     flushSync();
   };
 
-  test('DEF-37 · Simulate a lesion stands above the groups and opens the Lesion tool', async () => {
+  test('DEF-37 · Simulate a lesion stands under the search and opens the Lesion tool', async () => {
     await boot();
     await deficits();
     expect(links().map((row) => row.textContent!.trim())).toEqual(['Simulate a lesion']);
-    const first = list().querySelector('.clinical-links')!;
-    // The navigator holds every tab's list: the groups are this one's.
-    const groups = first.parentElement!.querySelector(':scope > [role="group"][aria-labelledby]')!;
-    expect(first.compareDocumentPosition(groups) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await userEvent.click(links()[0]!);
     // Add opens on Lesion, whatever it last held.
     const add = document.querySelector<HTMLElement>('.stage-tool[data-tool="place"]')!;
@@ -777,12 +768,14 @@ describe('the keymap’s ports', () => {
     );
   });
 
-  test('/ starts another search with focus on Back after opening a result', async () => {
+  test('Enter on a result puts focus on the region’s title, and / starts another search from there', async () => {
     await boot();
     const field = page.getByRole('combobox', { name: 'Search regions' });
     await userEvent.fill(field, nameOf(REGION));
     await userEvent.keyboard('{Enter}');
-    await expect.element(page.getByRole('button', { name: 'Back to Anatomy' })).toHaveFocus();
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(document.querySelector('#inspector h2.region-name'));
     await userEvent.keyboard('/motor');
     await expect.element(field).toHaveFocus();
     await expect.element(field).toHaveValue('motor');
@@ -934,7 +927,7 @@ describe('the phone sheet’s strip and its clear', () => {
 });
 
 describe('the location bar and the notice', () => {
-  test('the group crumb clears a search and opens the collapsed group of the selected row', async () => {
+  test('Back opens the collapsed group of the selected row, and keeps a search in front of the tree', async () => {
     const world = await boot();
     engine.emit('pick', { id: REGION, point: null });
     flushSync();
@@ -944,10 +937,19 @@ describe('the location bar and the notice', () => {
     if (world.view.current.expanded.has(group.key)) app.session.toggleGroup(group.key);
     app.session.setQuery('gyrus');
     flushSync();
+    const back = page.getByRole('button', { name: 'Back to Anatomy' });
+    await userEvent.click(back);
+    expect(world.view.current.query).toBe('gyrus');
     expect(world.view.current.expanded.has(group.key)).toBe(false);
-    await userEvent.click(page.getByRole('button', { name: /, show in the list$/ }));
-    expect(world.view.current.query).toBe('');
+    app.session.setQuery('');
+    world.anatomy.selectRegion(null);
+    engine.emit('pick', { id: REGION, point: null });
+    flushSync();
+    await userEvent.click(back);
     expect(world.view.current.expanded.has(group.key)).toBe(true);
+    await expect
+      .poll(() => document.activeElement?.closest('[role="row"]')?.getAttribute('aria-selected'))
+      .toBe('true');
   });
 
   test('a deficit painting deep structures keeps its cortex opaque, and its profile hides it to show them', async () => {
@@ -1030,20 +1032,20 @@ describe('the phone sheet', () => {
     async (lang) => {
       await page.viewport(320, 568);
       await boot(`#tab=deficits&lang=${lang}`);
-      const { search, searchLabel } = t(lang, 'clinical');
-      const button = page.getByRole('button', { name: searchLabel, exact: true });
+      const { search } = t(lang, 'clinical');
+      const button = page.getByRole('button', { name: search, exact: true });
       await expect.element(button).toBeVisible();
       const prompt = button.element().querySelector('.sheet-search-label')!;
       expect(prompt.textContent).toBe(search);
       expect(prompt.scrollWidth).toBeLessThanOrEqual(prompt.clientWidth);
       await userEvent.click(button);
-      const field = page.getByRole('searchbox', { name: searchLabel, exact: true });
+      const field = page.getByRole('searchbox', { name: search, exact: true });
       await expect.element(field).toHaveFocus();
       await field.fill('aphasi');
       app.ports.lowerSheet();
       flushSync();
       await expect
-        .element(page.getByRole('button', { name: `${searchLabel} (aphasi)`, exact: true }))
+        .element(page.getByRole('button', { name: `${search} (aphasi)`, exact: true }))
         .toHaveTextContent('aphasi');
     },
   );

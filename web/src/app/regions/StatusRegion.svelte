@@ -55,7 +55,6 @@
         : null,
       status: current.status,
       progress: current.progress,
-      visibleCount: world.catalog.visibleCount,
       choosing,
     })}
     displayChanges={tractReference

@@ -575,8 +575,8 @@ describe('selection and focus', () => {
     // The reader is outside the grid, like a pointer press on Expand all: the stop follows the choice.
     await userEvent.click(page.getByRole('button', { name: 'Expand all' }));
     expect(tabStops()).toEqual([row('d:left:3')]);
-    // The table download is the header's last control, just before the grid.
-    page.getByRole('button', { name: 'Download table as CSV' }).element().focus();
+    // Expand all, now Collapse all, is the header's last control, just before the grid.
+    page.getByRole('button', { name: 'Collapse all' }).element().focus();
     await press('{Tab}');
     expect(active()).toBe(row('d:left:3'));
     await press('{Tab}');

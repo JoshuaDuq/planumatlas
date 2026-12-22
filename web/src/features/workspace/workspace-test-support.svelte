@@ -8,7 +8,7 @@
   import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import Tooltip from '../../lib/ui/Tooltip.svelte';
   import Workspace from './Workspace.svelte';
-  import { GROUPS, REGIONS, type World } from './workspace-test-world.ts';
+  import { REGIONS, type World } from './workspace-test-world.ts';
 
   type Props = {
     world: World;
@@ -17,8 +17,17 @@
     holder?: { workspace?: Workspace };
     slots?: 'stepper' | 'trailing' | 'both';
     manyRows?: boolean;
+    /** A search stands in front of the tree. */
+    searching?: boolean;
   };
-  let { world, calls = [], holder = {}, slots, manyRows = false }: Props = $props();
+  let {
+    world,
+    calls = [],
+    holder = {},
+    slots,
+    manyRows = false,
+    searching = false,
+  }: Props = $props();
 
   let workspace = $state<Workspace>();
   let region: HTMLElement;
@@ -65,7 +74,6 @@
     snapshot={world}
     selection={world.selection}
     place={world.place}
-    groups={GROUPS}
     notice={world.notice}
     shell={world.shell}
     onMode={(mode) => {
@@ -78,7 +86,10 @@
       world.selection = {};
     }}
     onReturn={() => calls.push('return')}
-    onLocate={() => calls.push('locate')}
+    onLocate={() => {
+      calls.push('locate');
+      return !searching;
+    }}
     onViewChange={(view: WorkspaceView) => calls.push(`view:${view}`)}
     onNoticeAction={(action) => calls.push(`action:${action}`)}
     onDismiss={() => {

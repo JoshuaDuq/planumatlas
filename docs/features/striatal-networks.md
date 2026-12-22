@@ -61,7 +61,7 @@ On CDMD the largest shares of the aseg structures are these:
 
 ## Display
 
-The **Colour** option **Striatal networks** (group **Subcortical maps** in the masthead; URL parameter `colors=striatal`) labels a cut by `tissues-choi.volume` ([which labels a cut samples](sections-and-cuts.md#which-labels-a-cut-samples)). Striatal voxels are named and coloured by their network, and every other label keeps its tissue colour (Fig. 1a). The cortical ribbon keeps the surface atlas's parcels. The stage key says that the map is drawn on cut faces.
+The **Colour** option **Striatal networks** (group **Functional maps** in the masthead; URL parameter `colors=striatal`) labels a cut by `tissues-choi.volume` ([which labels a cut samples](sections-and-cuts.md#which-labels-a-cut-samples)). Striatal voxels are named and coloured by their network, and every other label keeps its tissue colour (Fig. 1a). The cortical ribbon keeps the surface atlas's parcels. The stage key says that the map is drawn on cut faces.
 
 Chosen with no cut open, the colour opens an axial cut through the map's centre (its regions' centroids weighted by voxel count) and turns the view to face it (`mapCut` in `cut-labels.ts`). Through that centre an axial cut shows 10 of the 14 sided networks on CDMD, a coronal one 6 (counted once on the published volume). A cut already open stays where it is.
 

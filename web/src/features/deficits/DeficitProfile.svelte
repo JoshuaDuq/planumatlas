@@ -9,8 +9,6 @@
   import { sharedSide, stageMessage } from '../../lib/core/panels/clinical.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
-  import DeepToggle from '../sections/DeepToggle.svelte';
-  import LinkedMriButton from '../sections/LinkedMriButton.svelte';
   import type { CircuitLinks } from './DeficitCircuits.svelte';
   import type { DeficitsExplorer } from './explorer.svelte.ts';
   import { loadProfileBody, profileBodyPanel } from './profile-body.svelte.ts';
@@ -91,28 +89,18 @@
       {deficit?.name[lang]}
     </h2>
     <StatusLine class={explorer.actionError ? 'meta error' : 'meta'} text={meta} />
-    {#if deficit}
-      <LinkedMriButton {lang} onopen={explorer.openMri} />
-      {#if explorer.deps.excursions.beneath}
-        <DeepToggle
+    {#if deficit && ProfileBody}
+      {#key deficit.id}
+        <ProfileBody
+          {explorer}
+          {circuits}
+          {deficit}
           {lang}
-          beneath={explorer.deps.excursions.beneath}
-          ontoggle={explorer.deps.excursions.showBeneathCortex}
+          {side}
+          {colours}
+          selectedFinding={view.selectedFinding}
         />
-      {/if}
-      {#if ProfileBody}
-        {#key deficit.id}
-          <ProfileBody
-            {explorer}
-            {circuits}
-            {deficit}
-            {lang}
-            {side}
-            {colours}
-            selectedFinding={view.selectedFinding}
-          />
-        {/key}
-      {/if}
+      {/key}
     {/if}
   </div>
 </div>

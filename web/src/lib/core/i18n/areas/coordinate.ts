@@ -15,9 +15,10 @@ export const en = {
   lesionRestored: 'Lesion restored.',
   reportTitle: 'Published coordinate',
   entered: (point: string, space: string) => `${point} in ${space}`,
-  landed: (point: string) => `Lands at ${point} on this brain (surface RAS)`,
+  landed: (point: string) => `Lands at ${point} surface RAS`,
   at: (what: string) => `At that point: ${what}`,
   readsAs: (space: string) => `Template not stated: read as ${space}.`,
+  alternatives: (median: string) => `In another template, up to a median ${median} away`,
   alternativesNote:
     'Read in another template, the same numbers land elsewhere (offsets measured over template cortex):',
   alternative: (space: string, median: string, p95: string) =>
@@ -25,8 +26,8 @@ export const en = {
   caveat:
     'A template location registered onto this brain: not this person’s own peak, nor what this brain does here.',
   failedMeasure: 'What lies near the coordinate could not be measured.',
-  within: (radius: string) => `Within ${radius}`,
-  shareNote: 'Share of the sphere in each region; no one region is the coordinate’s label',
+  within: (radius: string) => `Share of the sphere within ${radius}`,
+  labelNote: 'No one region is the coordinate’s label.',
   rest: 'In none of these regions',
   networks: 'Yeo 7 networks, from Schaefer’s parcels',
   deep: 'Deep grey, brainstem and cerebellum (aseg)',
@@ -63,9 +64,11 @@ export const fr: typeof en = {
   lesionRestored: 'Lésion rétablie.',
   reportTitle: 'Coordonnée publiée',
   entered: (point: string, space: string) => `${point} dans ${space}`,
-  landed: (point: string) => `Placée en ${point} sur ce cerveau (RAS de surface)`,
+  landed: (point: string) => `Placée en ${point}, RAS de surface`,
   at: (what: string) => `À ce point\u202f: ${what}`,
   readsAs: (space: string) => `Gabarit non précisé : lue dans ${space}.`,
+  alternatives: (median: string) =>
+    `Dans un autre gabarit, jusqu’à une médiane de ${median} plus loin`,
   alternativesNote:
     'Lus dans un autre gabarit, les mêmes nombres se placent ailleurs (écarts mesurés sur le cortex du gabarit)\u202f:',
   alternative: (space: string, median: string, p95: string) =>
@@ -73,9 +76,8 @@ export const fr: typeof en = {
   caveat:
     'Une position du gabarit recalée sur ce cerveau : ni le pic propre à cette personne, ni ce que fait ce cerveau ici.',
   failedMeasure: 'Ce qui se trouve près de la coordonnée n’a pas pu être mesuré.',
-  within: (radius: string) => `À moins de ${radius}`,
-  shareNote:
-    'Part de la sphère dans chaque région ; aucune région n’est à elle seule l’étiquette de la coordonnée',
+  within: (radius: string) => `Part de la sphère à moins de ${radius}`,
+  labelNote: 'Aucune région n’est à elle seule l’étiquette de la coordonnée.',
   rest: 'Dans aucune de ces régions',
   networks: 'Réseaux de Yeo (7), d’après les parcelles de Schaefer',
   deep: 'Gris profond, tronc cérébral et cervelet (aseg)',

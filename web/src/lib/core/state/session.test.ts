@@ -147,7 +147,7 @@ test('the snapshot never carries derived data', () => {
   // results and groups are computed by the catalog at render time; storing
   // them is how a list comes to disagree with the model.
   const snapshot = session().assemble(modelState);
-  for (const derived of ['results', 'groups', 'visibleCount']) {
+  for (const derived of ['results', 'groups']) {
     assert.ok(!(derived in snapshot), `${derived} must not be stored in state`);
   }
 });

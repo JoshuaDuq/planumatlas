@@ -25,7 +25,7 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import ShowAll from '../../lib/ui/ShowAll.svelte';
   import { REGION_ROWS_SHOWN } from '../../lib/types/constants.ts';
-  import LinkRow from '../../lib/ui/LinkRow.svelte';
+  import LinkRow, { linkHeads } from '../../lib/ui/LinkRow.svelte';
 
   let {
     region,
@@ -68,11 +68,14 @@
   });
   const shown = $derived(unfolded ? found : found.slice(0, REGION_ROWS_SHOWN));
   const termsShown = $derived(termsUnfolded ? terms : terms.slice(0, REGION_ROWS_SHOWN));
-  const z = (record: RegionFunction) => functionScore(record.z, lang);
-  const termScore = (record: RegionFunction) =>
-    record.share === undefined
-      ? copy.termScore(z(record))
-      : copy.termShareScore(percent(record.share, lang), z(record));
+  const heads = $derived(t(lang, 'inspector').heads);
+  const figures = (record: RegionFunction) => {
+    const z = { label: heads.z, value: functionScore(record.z, lang) };
+    // The head holds the unit.
+    return record.share === undefined
+      ? [z]
+      : [{ label: heads.share, value: percent(record.share, lang).replace(/\s*%/, '') }, z];
+  };
   const note = $derived.by(() => {
     if (!scored) return '';
     const sources = domains!.sources as Record<string, { short: string }>;
@@ -135,15 +138,15 @@
       bind:open
     >
       {#if found.length}
+        {@render linkHeads(byShare ? [heads.share, heads.z] : [heads.z])}
         <ul class="function-links" bind:this={rows}>
           {#each shown as record (record.id)}
             <li>
               <LinkRow
                 name={domainName(record, lang)}
-                secondary={record.share === undefined
-                  ? copy.score(record.term, z(record))
-                  : copy.shareScore(record.term, percent(record.share, lang), z(record))}
+                secondary={copy.term(record.term)}
                 colour={networkCss(record.color)}
+                figures={figures(record)}
                 onclick={() => openMap(record.id, false)}
               />
             </li>
@@ -164,15 +167,15 @@
             value={String(terms.length)}
             bind:open={termsOpen}
           >
+            {@render linkHeads(byShare ? [heads.share, heads.z] : [heads.z])}
             <ul class="function-links" bind:this={termRows}>
               {#each termsShown as record (record.id)}
                 <li>
                   <LinkRow
                     name={record.term}
                     nameLang={lang === 'en' ? undefined : 'en'}
-                    secondary={record.kind === 'population'
-                      ? copy.population(termScore(record))
-                      : termScore(record)}
+                    secondary={record.kind === 'population' ? copy.population : undefined}
+                    figures={figures(record)}
                     onclick={() => openMap(record.id, true)}
                   />
                 </li>

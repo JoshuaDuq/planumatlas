@@ -35,6 +35,8 @@ test('open a function and Restore, open a deficit, then search and step a circui
     .click();
   await expect(page.getByRole('heading', { level: 2, name: 'Aphasia', exact: true })).toBeFocused();
   await expect.poll(() => app.hash()).toContain('deficit=aphasia');
+  // A finding's regions are links once its row is open.
+  await page.locator('[data-association] summary').first().click();
   await page
     .getByRole('button', { name: /^Open region: .+ · Left$/ })
     .first()

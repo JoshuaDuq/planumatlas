@@ -361,16 +361,5 @@ export function createCatalog(
         ...buildGroup(volumetric, 'tissue'),
       ];
     },
-
-    /**
-     * Selectable regions; the two unlabelled medial surfaces are not regions.
-     */
-    visibleCount(settings: CatalogSettings) {
-      let count = 0;
-      for (const entry of selectable) {
-        if (visibilityOf(entry.region, settings).visible) count += 1;
-      }
-      return count;
-    },
   };
 }

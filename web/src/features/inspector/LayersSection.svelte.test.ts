@@ -96,21 +96,21 @@ test('INSP-58 · a cortical parcel downloads the layers once and shows its six s
   answer(published);
   await expect.poll(() => store.state.status).toBe('ready');
   const section = details()!;
-  expect(text(section.querySelector('summary')!)).toBe('Layers (one histological brain), IV 5.0%');
+  expect(text(section.querySelector('summary')!)).toBe('Cortical layers (BigBrain)');
   section.open = true;
   // Cell by cell, as a screen reader reads the table: each row headed by its layer.
   expect(cells(section, 'tbody tr')).toEqual([
-    ['I', '8.0%', '30.5 ± 9.5'],
-    ['II', '9.0%', '79.5 ± 23.7'],
-    ['III', '31.0%', '50.3 ± 12.3'],
-    ['IV', '5.0%', '49.9 ± 24.5'],
-    ['V', '22.0%', '45.8 ± 8.7'],
-    ['VI', '25.0%', '43.8 ± 7.9'],
+    ['I', '8.0', '30.5 ± 9.5'],
+    ['II', '9.0', '79.5 ± 23.7'],
+    ['III', '31.0', '50.3 ± 12.3'],
+    ['IV', '5.0', '49.9 ± 24.5'],
+    ['V', '22.0', '45.8 ± 8.7'],
+    ['VI', '25.0', '43.8 ± 7.9'],
   ]);
   expect(
     [...section.querySelectorAll('tbody th')].map((cell) => cell.getAttribute('scope')),
   ).toEqual(Array(6).fill('row'));
-  expect(cells(section, 'thead tr')[0]!.slice(0, 2)).toEqual(['Layer', 'Share of thickness']);
+  expect(cells(section, 'thead tr')[0]!.slice(0, 2)).toEqual(['Layer', 'Share of thickness (%)']);
   expect(section.querySelectorAll('thead th')[2]!.textContent).toBe('Cells per (0.1 mm)³');
   expect(text(section)).toContain('the mean over 9 image patches of Area 4a (PreCG)');
   expect([...section.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
@@ -121,7 +121,7 @@ test('INSP-58 · a cortical parcel downloads the layers once and shows its six s
   await expectAxeClean();
   // Another atlas's parcel has no cells column; one without shares has no section.
   await screen.rerender({ region: SENSORY });
-  expect(cells(details()!, 'thead tr')).toEqual([['Layer', 'Share of thickness']]);
+  expect(cells(details()!, 'thead tr')).toEqual([['Layer', 'Share of thickness (%)']]);
   expect(details()!.querySelectorAll('a')).toHaveLength(2);
   await screen.rerender({ region: HIPPOCAMPUS });
   expect(details()).toBeNull();
@@ -157,7 +157,5 @@ test('INSP-58 · a failed download says so and Retry asks again', async () => {
   expect(asked).toHaveLength(1);
   answer(published);
   await expect.poll(() => store.data).not.toBeNull();
-  expect(text(details()!.querySelector('summary')!)).toBe(
-    'Layers (one histological brain), IV 5.0%',
-  );
+  expect(text(details()!.querySelector('summary')!)).toBe('Cortical layers (BigBrain)');
 });

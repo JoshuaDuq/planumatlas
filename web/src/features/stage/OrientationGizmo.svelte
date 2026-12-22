@@ -687,7 +687,13 @@
         opacity var(--ui-transition) var(--ease-ui),
         color var(--ui-transition) var(--ease-ui);
     }
-    /* On a touch screen the chevrons wait for a touch on the gizmo, or a key's focus in it. */
+    /* The chevrons wait for the pointer on the gizmo, a touch on it, or a key's focus in it. */
+    @media (hover: hover) and (pointer: fine) {
+      .orientation-gizmo:not([data-expanded], [data-touched], :hover, :has(:focus-visible))
+        :global(.gizmo-turn) {
+        opacity: 0;
+      }
+    }
     @media (pointer: coarse) {
       .orientation-gizmo:not([data-expanded], [data-touched], :focus-within) :global(.gizmo-turn) {
         opacity: 0;

@@ -38,7 +38,7 @@ test('the Destrieux precentral gyrus lists the circuits through area 4, and by h
     steps.some((step) => step.region === 'hcp-mmp:left:8'),
   );
   expect(through.length).toBeGreaterThan(1);
-  expect(summary()!.textContent).toBe(`In guided circuits, ${through.length}`);
+  expect(summary()!.textContent).toBe(`Guided circuits, ${through.length}`);
   await userEvent.click(summary()!);
   for (const { id } of through) expect(relation(id)).toBe('Holds 32% of the landmark (area 4)');
   await userEvent.click(row('motor'));
@@ -56,7 +56,7 @@ test('direct landmarks come without a relation, those overlapped after them, and
     'mdlf-parietotemporal',
     'slf3-opercular',
   ]);
-  expect(summary()!.textContent).toBe('In guided circuits, 2');
+  expect(summary()!.textContent).toBe('Guided circuits, 2');
   expect(relation('mdlf-parietotemporal')).toBeNull();
   const { code } = world.explorer.regionLabel('hcp-mmp:left:148');
   expect(relation('slf3-opercular')).toBe(`72% of this region lies in the landmark (area ${code})`);
@@ -64,7 +64,7 @@ test('direct landmarks come without a relation, those overlapped after them, and
 
 test('until the overlaps are in, or without them, the direct links stand alone', async () => {
   await mount(ANGULAR, { overlaps: null });
-  expect(summary()!.textContent).toBe('In guided circuits, 1');
+  expect(summary()!.textContent).toBe('Guided circuits, 1');
 });
 
 test('at 320 px in French, a relation wraps inside its row', async () => {

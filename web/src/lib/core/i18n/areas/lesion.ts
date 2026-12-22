@@ -9,10 +9,9 @@ export const en = {
   remove: 'Remove',
   title: 'Lesion',
   sides: { left: 'Left hemisphere', right: 'Right hemisphere', both: 'Both hemispheres' },
-  meta: (side: string, radius: string, volume: string) => `${side} · ${radius} sphere · ${volume}`,
-  centre: (point: string) => `Centred at ${point} on this brain (surface RAS)`,
-  caveat:
-    'This simulated lesion is measured on 1\u202fmm label grids and a 0.8\u202fmm grid for NextBrain. Not a patient’s lesion; it predicts no deficit.',
+  meta: (side: string, radius: string, volume: string) => `${side} · ${radius} radius · ${volume}`,
+  centre: (point: string) => `Centre ${point} surface RAS`,
+  caveat: 'A simulated lesion, not a patient’s. It predicts no deficit.',
   measuring: 'Measuring…',
   failed: 'The lesion could not be measured.',
   volumeCaption: 'Volume inside, cm³',
@@ -26,7 +25,8 @@ export const en = {
     outside: 'Outside',
   },
   cortex: 'Cortex',
-  shareNote: 'Share of each region inside the lesion',
+  shareNote:
+    'Share of each region inside the lesion, measured on 1\u202fmm label grids (0.8\u202fmm for NextBrain)',
   deep: 'Deep structures',
   white: 'Gyral white matter',
   whiteNote: 'Within 5\u202fmm of the cortex, named by the gyrus above',
@@ -58,13 +58,13 @@ export const en = {
   noFindings: 'No finding cites a region this lesion reaches.',
   onBrain: 'On the brain',
   modes: { lesion: 'Lesion only', functions: 'Functions', deficits: 'Deficits' },
-  reaches: 'What it reaches',
-  reachesNote:
-    'Functions: the share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z ≥ 3). Bars are scaled to the largest share. Deficits: findings whose cited regions it reaches.',
   nothingReached: 'No mapped function or finding is reached.',
   onlySlight: 'All measured overlaps with functional territories or cited regions are under 1%.',
   functionsLabel: 'Functions',
+  functionsNote:
+    'Share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z\u00a0≥\u00a03)',
   deficitsLabel: 'Deficits',
+  deficitsNote: 'From findings whose cited regions it reaches',
   // `share` is the most of any one cited region inside the lesion, not a chance of the deficit.
   deficitReach: (findings: string, share: string) =>
     `${findings} · up to ${share} of a cited region inside`,
@@ -107,10 +107,9 @@ export const fr: typeof en = {
     both: 'Les deux hémisphères',
   },
   meta: (side: string, radius: string, volume: string) =>
-    `${side} · sphère de ${radius} · ${volume}`,
-  centre: (point: string) => `Centrée en ${point} sur ce cerveau (RAS de surface)`,
-  caveat:
-    'Cette lésion simulée est mesurée sur des grilles d’étiquettes de 1\u202fmm et sur une grille de 0,8\u202fmm pour NextBrain. Pas la lésion d’un patient ; elle ne prédit aucun déficit.',
+    `${side} · rayon de ${radius} · ${volume}`,
+  centre: (point: string) => `Centre ${point}, RAS de surface`,
+  caveat: 'Une lésion simulée, pas celle d’un patient. Elle ne prédit aucun déficit.',
   measuring: 'Mesure en cours…',
   failed: 'La lésion n’a pas pu être mesurée.',
   volumeCaption: 'Volume compris, cm³',
@@ -124,7 +123,8 @@ export const fr: typeof en = {
     outside: 'Hors cerveau',
   },
   cortex: 'Cortex',
-  shareNote: 'Part de chaque région comprise dans la lésion',
+  shareNote:
+    'Part de chaque région comprise dans la lésion, mesurée sur des grilles d’étiquettes de 1\u202fmm (0,8\u202fmm pour NextBrain)',
   deep: 'Structures profondes',
   white: 'Substance blanche gyrale',
   whiteNote: 'À moins de 5\u202fmm du cortex, nommée d’après le gyrus au-dessus',
@@ -156,14 +156,14 @@ export const fr: typeof en = {
   noFindings: 'Aucun constat ne cite une région atteinte par cette lésion.',
   onBrain: 'Sur le cerveau',
   modes: { lesion: 'Lésion seule', functions: 'Fonctions', deficits: 'Déficits' },
-  reaches: 'Ce qu’elle atteint',
-  reachesNote:
-    'Fonctions\u202f: la part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de cohérence Neurosynth, z ≥ 3). Les barres sont à l’échelle de la plus grande part. Déficits\u202f: constats dont les régions citées sont atteintes.',
   nothingReached: 'Aucune fonction cartographiée ni aucun constat n’est atteint.',
   onlySlight:
     'Tous les chevauchements mesurés avec les territoires fonctionnels ou les régions citées sont inférieurs à 1 %.',
   functionsLabel: 'Fonctions',
+  functionsNote:
+    'Part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de constance Neurosynth, z\u00a0≥\u00a03)',
   deficitsLabel: 'Déficits',
+  deficitsNote: 'D’après les constats dont elle atteint les régions citées',
   deficitReach: (findings: string, share: string) =>
     `${findings} · jusqu’à ${share} d’une région citée dans la lésion`,
   more: (count: string) => `${count} de plus`,

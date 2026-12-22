@@ -12,8 +12,7 @@
    * Before the scripts run the mount point is empty, for seconds on a slow connection. It paints
    * the frame the app will fill, so the page opens on the workspace and not on a blank sheet:
    * the masthead, the tabs' band, the panel and the status bar on their grounds, each with its
-   * rule, around the stage. Flat fills only, listed front to back. The stage takes the loading
-   * screen's ground (StageStatus), so the page turns dark once, when the anatomy is drawn.
+   * rule, around the dark stage. Flat fills only, listed front to back.
    */
   #app:empty {
     --shell-ground: linear-gradient(var(--surface-base), var(--surface-base));
@@ -30,7 +29,7 @@
       var(--shell-band) left 0 top var(--header-height) / var(--rail-width) var(--tab-height)
         no-repeat,
       var(--shell-ground) left top / var(--rail-width) 100% no-repeat,
-      var(--surface-base);
+      var(--scene-background);
   }
   /* A frame in a course page is the stage alone (the head script reads `embed=1` before the app does). */
   :root[data-embed] #app:empty {

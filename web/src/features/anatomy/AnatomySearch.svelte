@@ -17,7 +17,7 @@
   } from '../../lib/core/catalog/catalog.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
   import type { Elsewhere } from '../../lib/core/elsewhere.ts';
-  import { count, grouped } from '../../lib/core/format.ts';
+  import { count } from '../../lib/core/format.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import {
     groupDisplayName,
@@ -132,9 +132,6 @@
   );
   const listed = $derived(groupsHere.size + here.size);
   const matches = $derived(count(total, 'match', lang));
-  const resultCount = $derived(
-    total > listed ? copy.shownOfTotal(grouped(listed), grouped(total)) : matches,
-  );
   const others = $derived(trimmed ? elsewhere(trimmed) : []);
   const shared = $derived(sharedGroupNames(groups));
   const place = (row: CatalogRow) => groupDisplayName(row.label.group, row.region, shared, lang);
@@ -261,8 +258,6 @@
     bind:query
     groups={groupsOfOptions}
     label={copy.searchLabel}
-    resultCount={total ? resultCount : undefined}
-    placeholder={copy.searchExample}
     listLabel={copy.searchResults}
     clearLabel={copy.clearSearch}
     {status}

@@ -85,13 +85,10 @@ describe('a region’s detail', () => {
     const rows = summaries.map((summary) => summary.textContent!.replace(/\s+/g, ' ').trim());
     expect(rows.slice(0, 3)).toEqual([
       'Functions, Motor functions, Language · 39',
-      expect.stringMatching(/^Linked deficits, ./),
+      expect.stringMatching(/^Linked deficits, Post-stroke hemiparesis, ./),
       expect.stringMatching(/^Network, Somatomotor 69\s?%$/),
     ]);
-    expect(rows.slice(-2)).toEqual([
-      expect.stringMatching(/^Measurements and source, /),
-      'Research data',
-    ]);
+    expect(rows.slice(-2)).toEqual([expect.stringMatching(/^Measurements, /), 'Research data']);
     const headings = rows.map((row) => row.split(',')[0]);
     expect(new Set(headings).size).toBe(headings.length);
     // The commands come first.
@@ -152,7 +149,36 @@ describe('other tabs', () => {
     await expect
       .poll(() => detail().querySelector('[data-deficit]')?.textContent?.trim())
       .toBe('Post-stroke hemiparesis');
-    await expect.poll(() => detail().querySelectorAll('.clinical-content summary').length).toBe(4);
+    await expect
+      .poll(() => detail().querySelectorAll('article.association summary').length)
+      .toBe(4);
+  });
+
+  test('a lesson’s notes stay as the reader left them from landmark to landmark, and while another region is open', async () => {
+    await shell.open({ hash: '#tab=circuits&circuit=vision&step=3&lang=en' });
+    const note = () =>
+      [...detail().querySelectorAll<HTMLDetailsElement>('.circuit-notes details')].find((details) =>
+        details.textContent!.trim().startsWith('Connections and scope'),
+      );
+    await expect.poll(() => note()?.open).toBe(false);
+    await userEvent.click(note()!.querySelector('summary')!);
+    expect(note()!.open).toBe(true);
+    const sheet = () => detail().querySelector('[data-index=about]')!;
+    // The lesson comes before its landmark's data sheet.
+    expect(note()!.compareDocumentPosition(sheet())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await userEvent.click(page.getByRole('button', { name: 'Next landmark' }));
+    await expect.poll(() => state().lesson.step).toBe(3);
+    expect(note()!.open).toBe(true);
+    // Another region's sheet is read whole first; the lesson goes on after it.
+    const other = 'hcp-mmp:left:4';
+    shell.engine.emit('pick', { id: other, point: null });
+    await expect.poll(() => state().selectedRegion?.id).toBe(other);
+    flushSync();
+    expect(note()!.compareDocumentPosition(sheet())).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+    expect(note()!.open).toBe(true);
+    await userEvent.click(page.getByRole('button', { name: 'Return to landmark' }));
+    await expect.poll(() => state().selectedRegion?.id).not.toBe(other);
+    expect(note()!.open).toBe(true);
   });
 
   test('the Circuits search icon shows the list and puts focus in its search field', async () => {

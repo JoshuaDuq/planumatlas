@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { test, vi } from 'vitest';
 import {
+  BufferGeometry,
   Group,
   Mesh,
   PlaneGeometry,
@@ -30,6 +31,7 @@ function fixture() {
   const region = { id: 'aseg:left:10', kind: 'structure', source_label_id: 10 };
   const model: Stub = Object.assign(new EventTarget(), {
     clippingPlanes: [],
+    visibleMeshes: [],
     manifest: {
       cut_atlases: ['destrieux', 'hcp-mmp', 'julich', 'nextbrain', 'arterial'].map((id) => ({
         id,
@@ -51,6 +53,7 @@ function fixture() {
   const tissues: Stub = {
     group: new Group(),
     async load() {},
+    async loadMetadata() {},
     layers: new Map([['destrieux', {}]]),
     ribbonAtlas: (atlas: string) => atlas,
     hasDetail: () => true,
@@ -174,7 +177,8 @@ test("a compared volume that fails to download rejects to its caller and is not 
 
 test('window changes reach the MRI renderer as well as the linked slices', () => {
   const { sections, tissues } = fixture();
-  sections.display = { fieldOfView: 256, size: 256, windowCenter: 90, windowWidth: 180 };
+  const box = { min: [-128, -128, -128], max: [128, 128, 128] } as const;
+  sections.display = { fieldOfView: 256, size: 256, windowCenter: 90, windowWidth: 180, box };
   let window;
   tissues.setWindow = (center: number, width: number) => {
     window = [center, width];
@@ -209,7 +213,7 @@ test('SLICE-41 a sampled plane is drawn through each new window without reading 
     mri,
     segmentation,
   } as never;
-  sections.display = { fieldOfView: 4, size: 4, windowCenter: 127.5, windowWidth: 255 };
+  sections.display = { fieldOfView: 4, size: 4, windowCenter: 127.5, windowWidth: 255 } as never;
   tissues.setWindow = () => {};
   // Axial z = 1 through (1.5, 1.5): the first pixel's MRI value is 70 (SLICE-11).
   const slice = sections.slice(createFrame('axial', [1.5, 1.5, 1]));
@@ -854,17 +858,21 @@ test('SECT-47 the selection is drawn by the cut’s labels when they hold it, el
   // A teaching-set region: Destrieux does not hold it, NextBrain holds what it gathers.
   select({ id: 'learning:left:putamen', constituent_regions: ['nextbrain:left:79'] });
   await vi.waitFor(() =>
-    assert.deepEqual(JSON.parse(sections.state.labels!), [
-      'destrieux',
-      null,
-      ['learning:left:putamen', 'nextbrain'],
-    ]),
+    assert.match(
+      sections.state.labels!,
+      /^\["destrieux",null,\["learning:left:putamen","nextbrain",/,
+    ),
   );
   // Red channel: x = 0 inside and outlined, x = 1 outlined across the edge, then the scan.
-  assert.deepEqual(row(), [127, 127, 100, 100]);
+  assert.deepEqual(row(), [241, 241, 100, 100]);
   select({ id: 'aseg:left:12' });
-  await vi.waitFor(() => assert.match(sections.state.labels!, /"destrieux"\]\]$/));
-  assert.deepEqual(row(), [100, 100, 127, 127]);
+  await vi.waitFor(() => assert.match(sections.state.labels!, /"aseg:left:12","destrieux"/));
+  assert.deepEqual(row(), [100, 100, 241, 241]);
+  // The stage colouring the region otherwise draws its tint again.
+  const { labels } = sections.state;
+  tissues.labelColours = () => [null, [200, 40, 90]];
+  model.dispatchEvent(new Event('change'));
+  await vi.waitFor(() => assert.notEqual(sections.state.labels, labels));
   select(null);
   await vi.waitFor(() => assert.equal(sections.state.labels, null));
   assert.deepEqual(row(), [100, 100, 100, 100]);
@@ -880,6 +888,41 @@ test('SECT-47 the selection is drawn by the cut’s labels when they hold it, el
   assert.equal(sections.state.colours, false);
   await vi.waitFor(() => assert.equal(sections.state.labels, null));
   assert.throws(() => sections.setDisplay({ overlay: true, colours: true }), TypeError);
+});
+
+test('a selection that gathers another atlas’s labels is tinted in its own surface’s colour, a labelled one in its label’s', async () => {
+  const { model, tissues, sections } = fixture();
+  openViews(sections);
+  const labels = [{ region_id: null }, { region_id: 'nextbrain:left:79' }];
+  const everywhere = new Volume(
+    { shape: [4, 4, 4], order: 'F', voxel_to_surface_ras_mm: IDENTITY },
+    new Uint16Array(64).fill(1),
+  );
+  const destrieux = { labels: [{ region_id: null }, { region_id: null }] };
+  tissues.layers = new Map([
+    ['destrieux', { volume: everywhere, metadata: destrieux }],
+    ['nextbrain', { volume: everywhere, metadata: { labels } }],
+  ]);
+  tissues.loadMetadata = async () => {};
+  tissues.metadata = { atlases: { destrieux, nextbrain: { labels } } };
+  tissues.labelColours = () => [null, [0, 0, 0]];
+  const surface = new Mesh(new BufferGeometry(), new MeshStandardMaterial({ color: '#c88000' }));
+  surface.userData['region_id'] = 'learning:left:putamen';
+  model.visibleMeshes = [surface];
+  const pixel = async (region: { id: string; constituent_regions?: string[] }) => {
+    model.state.selectedRegion = region;
+    model.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => assert.match(sections.state.labels!, new RegExp(region.id)));
+    const slice = sections.slice(createFrame('axial', [1.5, 1.5, 1]));
+    return Array.from(sections.pixels(slice).slice(0, 3));
+  };
+
+  // 100 × 0.55 + (200, 128, 0) × 0.45, then the scan under a black label.
+  assert.deepEqual(
+    await pixel({ id: 'learning:left:putamen', constituent_regions: ['nextbrain:left:79'] }),
+    [145, 113, 55],
+  );
+  assert.deepEqual(await pixel({ id: 'nextbrain:left:79' }), [55, 55, 55]);
 });
 
 const IDENTITY = [
@@ -940,6 +983,7 @@ test('a selection whose labels fail to load clears the outline of the one before
     ],
   ]);
   tissues.loadMetadata = async () => {};
+  tissues.labelColours = () => [];
   tissues.metadata = { atlases };
   openViews(sections);
   const row = () =>
@@ -952,7 +996,7 @@ test('a selection whose labels fail to load clears the outline of the one before
   };
   select({ id: 'aseg:left:12' });
   await vi.waitFor(() => assert.notEqual(sections.state.labels, null));
-  assert.deepEqual(row(), [100, 100, 127, 127]);
+  assert.deepEqual(row(), [100, 100, 241, 241]);
   select({ id: 'julich:left:5' });
   await vi.waitFor(() => assert.equal(error.mock.calls.length, 1));
   assert.equal(sections.state.labels, null);
@@ -961,7 +1005,7 @@ test('a selection whose labels fail to load clears the outline of the one before
   sections.dispose();
 });
 
-test('the linked MRI names a voxel from its own colour grid before the first 3D cut', async () => {
+test('the linked MRI names a voxel by the cut atlas’s grid before the first 3D cut, with no overlay', async () => {
   const { model, tissues, sections } = fixture();
   const alveus = { id: 'nextbrain:left:354', atlas: 'nextbrain' };
   model.regions.set(alveus.id, alveus);
@@ -983,9 +1027,10 @@ test('the linked MRI names a voxel from its own colour grid before the first 3D 
   change(model, { detail: 'nextbrain' });
   openViews(sections);
   assert.equal(sections.sample([1, 1, 1]).cutRegion, null);
-  await vi.waitFor(() => assert.notEqual(sections.state.labels, null));
+  // Without an overlay or a selection, nothing is drawn by the grid the name is read from.
+  await vi.waitFor(() => assert.equal(sections.sample([1, 1, 1]).cutRegion, alveus));
+  assert.equal(sections.state.labels, null);
   assert.equal(tissues.layers.has('nextbrain'), false);
-  assert.equal(sections.sample([1, 1, 1]).cutRegion, alveus);
   assert.equal(fetchGrid.mock.calls.length, 1);
   sections.dispose();
 });

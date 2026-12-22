@@ -282,9 +282,18 @@ async function capture(contexts, panel, theme, files) {
     if (kind === 'stage') result.mm = await readScale(page) / scale;
     if (kind === 'mri') {
       // The plane's own pixels, as the viewer drew them, once the picture on the page has come to rest.
-      result.png = Buffer.from((await target.evaluate((canvas) => canvas.toDataURL('image/png'))).split(',')[1], 'base64');
-      // A Linked MRI plane spans the scan's field of view, 256 mm on both anatomies (volumes.json).
-      result.mm = 256 / result.png.readUInt32BE(16);
+      // It is sampled at 512 px over the scan's 256 mm field of view (volumes.json), then cropped to the scan:
+      // unless the figure crops it further, it is centred on that field again, so planes share one scale.
+      const FIELD = 512;
+      result.png = Buffer.from((await target.evaluate((canvas, field) => {
+        if (!field) return canvas.toDataURL('image/png');
+        const whole = Object.assign(document.createElement('canvas'), { width: field, height: field });
+        const context = whole.getContext('2d');
+        context.fillRect(0, 0, field, field);
+        context.drawImage(canvas, Math.round((field - canvas.width) / 2), Math.round((field - canvas.height) / 2));
+        return whole.toDataURL('image/png');
+      }, panel.crop ? 0 : FIELD)).split(',')[1], 'base64');
+      result.mm = 256 / FIELD;
     }
     if (errors.length) throw new Error(errors.join('\n'));
     return result;

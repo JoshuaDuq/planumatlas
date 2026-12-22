@@ -476,17 +476,11 @@
     align-items: center;
     gap: var(--space-2);
   }
-  /* Expand all and the table download, at the row's end or together under the scope. */
-  .tree-commands {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-2);
-    margin-inline-start: auto;
-  }
+  /* Its word ends on the rows' right edge; its ground reaches past, as Show all's does. */
   .tree-toggle-all {
     flex: none;
     height: auto;
+    margin-inline: auto calc(-1 * var(--space-2));
     border: 0;
     border-radius: var(--radius-control);
     background: none;
@@ -498,11 +492,6 @@
     font-weight: 400;
     line-height: var(--lh-caption);
     white-space: nowrap;
-  }
-  /* The table download ends the row, reaching into the inset as the toggle did alone. */
-  .tree-download {
-    flex: none;
-    margin-inline: calc(-1 * var(--space-2));
   }
 }
 

@@ -10,7 +10,7 @@ export const en = {
   star: 'Star Planum on GitHub',
   stars: (count: number) => `${count.toLocaleString('en')} ${count === 1 ? 'star' : 'stars'}`,
   licence: 'Licence',
-  notApplied: (fields: string) => `Not applied from this link: ${fields}.`,
+  notApplied: (fields: string) => `Part of this link could not be used: ${fields}.`,
   fields: {
     anatomy: 'subject',
     atlas: 'atlas',
@@ -69,7 +69,7 @@ export const fr: typeof en = {
   star: 'Mettre une étoile à Planum sur GitHub',
   stars: (count: number) => `${count.toLocaleString('fr')} ${count < 2 ? 'étoile' : 'étoiles'}`,
   licence: 'Licence (en anglais)',
-  notApplied: (fields: string) => `Éléments du lien non appliqués : ${fields}.`,
+  notApplied: (fields: string) => `Une partie du lien n’a pas pu être utilisée : ${fields}.`,
   fields: {
     anatomy: 'sujet',
     atlas: 'atlas',

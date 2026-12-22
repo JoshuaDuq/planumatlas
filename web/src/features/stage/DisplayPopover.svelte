@@ -87,8 +87,6 @@
 
   const uid = $props.id();
   const hemisphereLabelId = `hemisphere-label-${uid}`;
-  const visibilityLabelId = `visibility-label-${uid}`;
-  const viewAidsLabelId = `view-aids-label-${uid}`;
   const surfaceId = `display-surface-${uid}`;
   const surfaceHintId = `display-surface-hint-${uid}`;
   const explodeHintId = `display-explode-hint-${uid}`;
@@ -130,8 +128,7 @@
   options={sides}
   bind:value={() => hemisphere, onHemisphere}
 />
-<div class="display-group" role="group" aria-labelledby={visibilityLabelId}>
-  <p class="stage-field-label section-label" id={visibilityLabelId}>{copy.visibilitySection}</p>
+<div class="display-group" role="group" aria-label={copy.visibilitySection}>
   <label class="check">
     <input
       type="checkbox"
@@ -190,8 +187,7 @@
     </label>
   {/if}
 </div>
-<div class="display-group" role="group" aria-labelledby={viewAidsLabelId}>
-  <p class="stage-field-label section-label" id={viewAidsLabelId}>{copy.viewAidsSection}</p>
+<div class="display-group" role="group" aria-label={copy.viewAidsSection}>
   {#if explodable}
     <label class="check" data-tooltip={copy.explodeHint}>
       <input
@@ -258,14 +254,16 @@
       padding-top: var(--space-2);
       border-top: 1px solid var(--overlay-border);
     }
-    .section-label {
-      margin: 0;
-      color: var(--text-primary);
-      font-weight: 600;
-    }
     /* Indented to the checkbox's words: a 16px box and its 8px gap. */
     .cortex-controls {
       padding: 0 0 var(--space-2) var(--space-6);
+    }
+    .cortex-controls > :global(.control-field) {
+      gap: 0;
+    }
+    .cortex-controls :global(.control-field label) {
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
     }
     .surface-field {
       display: flex;
@@ -393,6 +391,9 @@
       .check,
       .reset-display {
         min-height: 44px;
+      }
+      .cortex-controls {
+        padding-left: calc(20px + var(--space-2));
       }
       /* The tick box itself is 20 px, as the legacy touch rule has it (phone.css:329). */
       input[type='checkbox'] {

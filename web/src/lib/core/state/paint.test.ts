@@ -498,7 +498,7 @@ test('a finding none of whose regions is drawn coloured is keyed as absent, and 
     hidden.rows.map((row) => row.absent),
     [false, true],
   );
-  assert.match(hidden.note, /outlined finding has no region coloured/);
+  assert.match(hidden.note, /hatched finding has no region coloured/);
   const picked = legendFor(
     { ...state, selectedFinding: 'naming', paint: clinical.paint('aphasia', 'naming').paint },
     sources,
