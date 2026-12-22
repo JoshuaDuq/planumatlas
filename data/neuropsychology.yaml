@@ -23173,10 +23173,13 @@ associations:
       en: This single case used self-report and a consistency battery without a matched clinical comparison group. The patient could voluntarily suppress the experiences. A later study used functional MRI 18 months after stroke to examine emotional responses in the same man and six healthy participants matched for age and education.
       fr: Cette observation unique repose sur les perceptions rapportées et sur une batterie évaluant la constance des associations, sans groupe clinique apparié. Le patient pouvait interrompre volontairement ces expériences. Une étude ultérieure a utilisé une IRM fonctionnelle 18 mois après l’AVC pour examiner les réponses émotionnelles chez ce même patient et chez six témoins sains appariés selon l’âge et la scolarité.
     mapping_note:
-      en: The left pulvinar and the lateral posterior nucleus approximate structures named in the MRI figure. The posterior nucleus is also named in the case discussions. The lesion affected portions of these parcels. The reports leave the affected subdivision of the ventral posterolateral nucleus unresolved. Schweizer and colleagues describe possible capsular extension.
-      fr: Le pulvinar et le noyau latéral postérieur gauches représentent approximativement des structures nommées sur la figure d’IRM. Le noyau postérieur est également mentionné dans les discussions du cas. La lésion touchait des portions de ces parcelles. Les comptes rendus ne précisent pas la subdivision atteinte du noyau ventral postérolatéral. Schweizer et coll. décrivent une éventuelle extension capsulaire.
+      en: The MRI figure names the left pulvinar and the lateral posterior nucleus. The posterior nucleus is also named in the case discussions. Neither report says which part of the pulvinar was damaged, so its anterior, medial, lateral and inferior nuclei together mark it. The lesion affected portions of these parcels. The reports leave the affected subdivision of the ventral posterolateral nucleus unresolved. Schweizer and colleagues describe possible capsular extension.
+      fr: La figure d’IRM nomme le pulvinar et le noyau latéral postérieur gauches. Le noyau postérieur est également mentionné dans les discussions du cas. Aucun des deux comptes rendus ne précise la partie lésée du pulvinar, que ses noyaux antérieur, médial, latéral et inférieur repèrent donc ensemble. La lésion touchait des portions de ces parcelles. Les comptes rendus ne précisent pas la subdivision atteinte du noyau ventral postérolatéral. Schweizer et coll. décrivent une éventuelle extension capsulaire.
     mappings:
-      - {region: 'nextbrain:left:578', source_name: pulvinar_of_thalamus}
+      - {region: 'nextbrain:left:454', source_name: anterior_nucleus_of_pulvinar}
+      - {region: 'nextbrain:left:508', source_name: medial_nucleus_of_pulvinar}
+      - {region: 'nextbrain:left:517', source_name: lateral_nucleus_of_pulvinar}
+      - {region: 'nextbrain:left:519', source_name: inferior_nucleus_of_pulvinar}
       - {region: 'nextbrain:left:441', source_name: lateral_posterior_nucleus_of_thalamus}
       - {region: 'nextbrain:left:478', source_name: posterior_nucleus_of_thalamus}
     evidence:
@@ -29076,10 +29079,13 @@ associations:
       en: This single case had measurements from one to 15 weeks, without a comparison group or measured premorbid threshold. Perfusion SPECT at one week showed reduced left temporoparieto-occipital perfusion. Its contribution to the stereoacuity deficit is uncertain.
       fr: Ce cas unique a fait l’objet de mesures d’une à quinze semaines, sans groupe de comparaison ni seuil mesuré avant l’hémorragie. La TEMP de perfusion à une semaine a montré une hypoperfusion temporo-pariéto-occipitale gauche. Sa contribution à la baisse de stéréoacuité reste incertaine.
     mapping_note:
-      en: The whole left pulvinar parcel marks the main component of the posterior thalamic haemorrhage identified on MRI at seven weeks. The separate SPECT change does not define additional structural lesions.
-      fr: La parcelle du pulvinar gauche entier repère la principale composante de l’hémorragie thalamique postérieure décrite à l’IRM à sept semaines. L’anomalie de perfusion à la TEMP ne définit pas de lésion structurelle supplémentaire.
+      en: The left anterior, medial, lateral and inferior pulvinar nuclei together mark the pulvinar, the main site of the posterior thalamic haemorrhage on MRI at seven weeks. The report does not say which part of the pulvinar was damaged. The separate SPECT change does not define additional structural lesions.
+      fr: Les noyaux antérieur, médial, latéral et inférieur du pulvinar gauche repèrent ensemble le pulvinar, siège principal de l’hémorragie thalamique postérieure à l’IRM à sept semaines. L’article ne précise pas quelle partie du pulvinar était lésée. L’anomalie de perfusion à la TEMP ne définit pas de lésion structurelle supplémentaire.
     mappings:
-      - {region: 'nextbrain:left:578', source_name: pulvinar_of_thalamus}
+      - {region: 'nextbrain:left:454', source_name: anterior_nucleus_of_pulvinar}
+      - {region: 'nextbrain:left:508', source_name: medial_nucleus_of_pulvinar}
+      - {region: 'nextbrain:left:517', source_name: lateral_nucleus_of_pulvinar}
+      - {region: 'nextbrain:left:519', source_name: inferior_nucleus_of_pulvinar}
     evidence:
       - {reference: takayama-1994, role: supporting}
 

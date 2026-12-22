@@ -576,6 +576,24 @@ describe('published clinical content: fixed values', () => {
     assert.equal(catalog.search('olfactory recognition', 'en')[0].id, 'olfactory-recognition');
   });
 
+  test('a pulvinar lesion colours the four named nuclei, not NextBrain’s 28 mm³ remainder label', () => {
+    const painted = (deficit: string, finding: string) => [
+      ...catalog.paint(deficit, finding).paint.colors.keys(),
+    ];
+    const nuclei = [454, 508, 517, 519].map((label) => `nextbrain:left:${label}`);
+    assert.deepEqual(
+      painted('stereopsis-impairment', 'stereopsis-impairment-left-pulvinar'),
+      nuclei,
+    );
+    assert.deepEqual(
+      painted('acquired-synaesthesia', 'acquired-synaesthesia-left-posterior-thalamus'),
+      [...nuclei, 'nextbrain:left:441', 'nextbrain:left:478'],
+    );
+    for (const side of ['left:578', 'right:10578']) {
+      assert.deepEqual(catalog.forRegion(`nextbrain:${side}`), [], side);
+    }
+  });
+
   test('reading and mood findings distinguish direct lesions from failed or indirect localizations', () => {
     assert.deepEqual(catalog.mappedRegions('phonological-alexia'), [
       'destrieux:left:29',
