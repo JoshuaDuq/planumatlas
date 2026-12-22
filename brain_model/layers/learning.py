@@ -130,6 +130,10 @@ def below_floors(labels, voxel_to_surface, groups, floors):
 def source_groups(config, nextbrain_source):
     """Each source's label grid and display units; the two grids need not match."""
     definition = read_definition(config)
+    for group in definition["nextbrain"]:
+        notes = nextbrain.region_notes(config, group["labels"], group.get("notes"))
+        if notes:
+            group["notes"] = notes
     grid, table = nextbrain_source
     yield "nextbrain", grid, table, expand_nextbrain(definition["nextbrain"], table)
     floors = nextbrain_floors(definition, nextbrain_source)

@@ -128,6 +128,9 @@
         {/each}
       </div>
       {#if s.corrections.length}<p>{copy.corrected}</p>{/if}
+      {#if s.moved.length}<p>{copy.moved}</p>{/if}
+      {#if s.swapped}<p>{copy.swapped}</p>{/if}
+      {#if s.meta.note}<p>{s.meta.note[lang]}</p>{/if}
       <p>{copy.tested(s.meta.tested)} · {s.bh ? copy.calculated : copy.published}</p>
       <p>{copy.patients} · {s.meta.patients === null ? copy.missing : grouped(s.meta.patients)}</p>
       <p>{copy.controls} · {s.meta.controls === null ? copy.missing : grouped(s.meta.controls)}</p>
@@ -179,6 +182,7 @@
         {/if}
       </div>
       {#if grid.omitted}<p role="alert">{copy.omitted}</p>{/if}
+      {#each grid.withheld as reason (reason)}<p class="note">{reason}</p>{/each}
       {#if rows.length && pair && study}
         <div class="summary">
           <h3>{mode === 'pair' ? pair.name : studyName(study)}</h3>
@@ -264,10 +268,10 @@
                 {/if}
               </div>
               <div class="chart">
-                {#each row.study.pooled ? SIDES.slice(0, 1) : SIDES as side (side)}
+                {#each row.study.meta.pooled ? SIDES.slice(0, 1) : SIDES as side (side)}
                   {@const value = row.study.values.get(row.pair[side].id)}
                   <div class="track">
-                    <span>{row.study.pooled ? copy.pooled : sides[side]}</span>
+                    <span>{row.study.meta.pooled ? copy.pooled : sides[side]}</span>
                     {#if value}
                       <div class="scale" aria-hidden="true">
                         <i
@@ -286,7 +290,7 @@
                     {/if}
                   </div>
                 {/each}
-                {#if row.study.pooled}<p class="pooled">{copy.pooledNote}</p>{/if}
+                {#if row.study.meta.pooled}<p class="pooled">{copy.pooledNote}</p>{/if}
                 {#if row.study.values.has(row.pair.left.id)}
                   <div class="track axis" aria-hidden="true">
                     <span></span>

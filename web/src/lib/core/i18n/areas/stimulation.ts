@@ -17,7 +17,7 @@ export const en = {
   none: 'No pairs tested on this side.',
   untested: (list: string) => `Not tested: ${list}.`,
   note: (subjects: number, min: number, excluded: string) =>
-    `Share of stereo-EEG channel pairs in which single-pulse stimulation evoked a response, pooled over ${subjects} people with epilepsy; a rate is drawn only from pairs tested in at least ${min} people. ${excluded} pairs the authors excluded as artefact or noise are not counted. Not measured in this brain; both hemispheres show the same values.`,
+    `Share of stereo-EEG channel pairs in which single-pulse stimulation evoked a response, pooled over ${subjects} people with epilepsy; a rate is drawn only from pairs tested in at least ${min} people. ${excluded} pairs the authors excluded are not counted: artefact, noise, sites within 5 mm, or one person whose data did not cluster. Not measured in this brain; both hemispheres show the same values.`,
   basisContacts: (label: string, share: string, channels: string, subjects: number) =>
     `Takes the authors’ label ${label}: ${share} of the ${channels} cortical channels from ${subjects} ${people(subjects)} that land in this parcel carry it.`,
   basisName: (label: string) => `Matched by name to the authors’ label ${label}.`,
@@ -43,7 +43,7 @@ export const fr: typeof en = {
   none: 'Aucune paire testée de ce côté.',
   untested: (list: string) => `Non testés : ${list}.`,
   note: (subjects: number, min: number, excluded: string) =>
-    `Part des paires de canaux de stéréo-EEG où une stimulation à impulsion unique a évoqué une réponse, regroupées sur ${subjects} personnes épileptiques ; un taux n’est tracé que pour les paires testées chez au moins ${min} personnes. Les ${excluded} paires exclues par les auteurs comme artefact ou bruit ne sont pas comptées. Non mesuré dans ce cerveau ; les deux hémisphères montrent les mêmes valeurs.`,
+    `Part des paires de canaux de stéréo-EEG où une stimulation à impulsion unique a évoqué une réponse, regroupées sur ${subjects} personnes épileptiques ; un taux n’est tracé que pour les paires testées chez au moins ${min} personnes. Les ${excluded} paires exclues par les auteurs ne sont pas comptées : artefact, bruit, sites à 5 mm ou moins, ou une personne dont les données ne se regroupaient pas. Non mesuré dans ce cerveau ; les deux hémisphères montrent les mêmes valeurs.`,
   basisContacts: (label: string, share: string, channels: string, subjects: number) =>
     `Prend l’étiquette ${label} des auteurs : ${share} des ${channels} canaux corticaux de ${subjects} ${personnes(subjects)} situés dans cette parcelle la portent.`,
   basisName: (label: string) => `Associée par son nom à l’étiquette ${label} des auteurs.`,

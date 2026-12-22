@@ -80,6 +80,62 @@ test('the region table is offered for a subject folder, and not for a T1, whose 
   await expect.element(table).not.toBeInTheDocument();
 });
 
+test('the MNI template’s region table gives its positions in MNI millimetres too', async () => {
+  await loadTemplateCopy('mni152');
+  const {
+    field: _field,
+    registration: _registration,
+    ...space
+  } = manifest.coordinate_spaces!.spaces[0]!;
+  const template: Manifest = {
+    ...manifest,
+    regions: manifest.regions.map((region) => ({
+      ...region,
+      centroid_ras_mm: [-21.9, 11.3, -34.2],
+      anchor_ras_mm: [-21.9, 11.3, -34.2],
+      surface_area_mm2: 1,
+      segmentation_volume_mm3: 1,
+    })),
+    coordinate_spaces: {
+      ...manifest.coordinate_spaces!,
+      spaces: [
+        {
+          ...space,
+          native: {
+            scale: 0.9,
+            template_to_surface_ras_mm: [
+              [0.9, 0, 0, -0.45],
+              [0, 0.9, 0, 15.75],
+              [0, 0, 0.9, -16.65],
+              [0, 0, 0, 1],
+            ],
+            bounds_ras_mm: [
+              [-71, -87, -91],
+              [70, 89, 66],
+            ],
+          },
+        },
+      ],
+    },
+  };
+  await shell.open({ manifest: template });
+  await page.getByText('About this data').first().click();
+  const files: Blob[] = [];
+  const url = vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    files.push(blob as Blob);
+    return 'blob:regions';
+  });
+  const press = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  onTestFinished(() => {
+    url.mockRestore();
+    press.mockRestore();
+  });
+  await page.getByRole('button', { name: 'Download table as CSV' }).click();
+  const [header, row] = (await files[0]!.text()).split('\r\n');
+  expect(header).toContain('centroid_mni152nlin2009casym_x_mm');
+  expect(row).toContain(',-21.9,11.3,-34.2,');
+});
+
 test('with a classic scrollbar the rows and the search fields of every list end on one edge', async () => {
   // Headless Chromium draws no classic scrollbar: a border takes its 11 px from the scroller's content.
   const bar = document.head.appendChild(document.createElement('style'));

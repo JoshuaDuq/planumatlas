@@ -2,7 +2,7 @@ export const en = {
   search: 'Search functions',
   list: 'Functions',
   all: 'All functions',
-  allDetail: 'Each area in its strongest core assessment function',
+  allDetail: 'Each area in the core assessment function that stands out there',
   coverage: (count: number, terms: number) =>
     `${count} ${count === 1 ? 'function, a' : 'functions, each a'} Neurosynth meta-analysis of activation studies. Maps use HCP-MMP, Julich-Brain or Schaefer areas and FreeSurfer structures` +
     (terms
@@ -59,9 +59,10 @@ export const en = {
   caveat:
     'Activation maps show where studies report activation, not activity in this brain or what damage would impair.',
   consistencyNote:
-    'Colour reflects the consistency of reported activation in studies using the map’s term, which may include clinical groups. It does not mean a region serves only that function or that damage there necessarily causes a deficit.',
+    'Colour shows how much more often studies using the map’s term, clinical groups included, report activation in an area than on average over the brain. Some areas are reported often in every literature: for the largest terms, a random set of as many studies reaches about as many areas. A region does not serve only that function, and damage there does not necessarily cause a deficit.',
   // Said of the overview alone: a single function's map is one term's.
-  overviewNote: 'The overview combines several term maps.',
+  overviewNote:
+    'The overview combines several term maps, and its colours name functions, not values of z.',
   compare: 'Compare',
   compareCancel: 'Cancel',
   // How many of the two are picked.
@@ -78,7 +79,7 @@ export const en = {
     `The two maps share no area or structure at z\u00a0${threshold}.`,
   noneOnly: 'The other map reaches every area this one does.',
   compareNote:
-    'A map’s z grows with the number of studies behind its term, so compare which areas each map reaches, not one map’s z against the other’s.',
+    'A map’s z and the number of areas it reaches both grow with the number of studies behind its term. An area that only one map reaches may reflect a larger literature, not a difference between the functions.',
   suggest: (name: string) => `Did you mean “${name}”?`,
   // The study count arrives as words (format.js count).
   termDetail: (studies: string, areas: string) => `${studies} · ${areas}`,
@@ -88,7 +89,7 @@ export const en = {
   termCaveat:
     'A Neurosynth term, not a curated function: chosen for naming a function, task or stimulus, but its map was not checked against what it names or against lesion studies.',
   populationCaveat:
-    'A clinical group: its studies mostly compare people with the condition with healthy people. The map shows where they report activation, not where damage causes the condition.',
+    'A clinical group: its studies mostly compare people with the condition with healthy people. The map shows where they report coordinates, of activation but also of atrophy, metabolism or white matter, not where damage causes the condition.',
   // The term arrives as Neurosynth's English.
   neurosynthOpen: (term: string) => `Open “${term}” on Neurosynth`,
   neurosynthNote:
@@ -96,7 +97,7 @@ export const en = {
   // The selected region's functions, first in the list.
   reportedHere: 'Reported here',
   reportedNote:
-    'Studies of these functions report activation here. That does not make the region specific to them.',
+    'Studies of these functions report activation here more often than on average over the brain. The region is not specific to them, and larger literatures rank higher.',
   noneHere: (threshold: string) => `No function reaches z\u00a0${threshold} here.`,
   // A Destrieux or Desikan-Killiany region's column.
   shareColumn: 'Share',
@@ -121,7 +122,7 @@ export const fr: typeof en = {
   search: 'Rechercher une fonction',
   list: 'Fonctions',
   all: 'Toutes les fonctions',
-  allDetail: 'Chaque aire dans la plus forte des fonctions de base de l’évaluation',
+  allDetail: 'Chaque aire dans la fonction de base de l’évaluation qui s’y démarque',
   coverage: (count: number, terms: number) =>
     `${count} ${count > 1 ? 'fonctions, chacune une' : 'fonction, une'} méta-analyse Neurosynth des études d’activation. Les cartes utilisent les aires de HCP-MMP, de Julich-Brain ou de Schaefer et les structures de FreeSurfer` +
     (terms
@@ -173,8 +174,9 @@ export const fr: typeof en = {
   caveat:
     'Les cartes d’activation montrent où les études rapportent une activation, et non l’activité de ce cerveau ni les effets d’une lésion.',
   consistencyNote:
-    'La couleur reflète la constance des activations rapportées dans les études utilisant le terme de la carte, qui peuvent inclure des groupes cliniques. Elle ne signifie pas qu’une région sert uniquement cette fonction ni qu’une lésion à cet endroit cause nécessairement un déficit.',
-  overviewNote: 'La vue d’ensemble combine plusieurs cartes de termes.',
+    'La couleur montre à quel point les études utilisant le terme de la carte, groupes cliniques compris, rapportent une activation dans une aire plus souvent qu’en moyenne dans le cerveau. Certaines aires sont souvent rapportées dans toutes les littératures\u202f: pour les plus grands termes, un ensemble aléatoire d’autant d’études atteint à peu près autant d’aires. Une région ne sert pas uniquement cette fonction, et une lésion à cet endroit ne cause pas nécessairement un déficit.',
+  overviewNote:
+    'La vue d’ensemble combine plusieurs cartes de termes, et ses couleurs désignent des fonctions, non des valeurs de z.',
   compare: 'Comparer',
   compareCancel: 'Annuler',
   comparePrompt: (picked: number) =>
@@ -192,7 +194,7 @@ export const fr: typeof en = {
     `Les deux cartes ne partagent aucune aire ni structure à z\u00a0${threshold}.`,
   noneOnly: 'L’autre carte atteint toutes les aires de celle-ci.',
   compareNote:
-    'Le z d’une carte croît avec le nombre d’études derrière son terme\u202f: comparez les aires que chaque carte atteint, et non le z d’une carte à celui de l’autre.',
+    'Le z d’une carte et le nombre d’aires qu’elle atteint croissent tous deux avec le nombre d’études derrière son terme. Une aire qu’une seule carte atteint peut refléter une littérature plus vaste, et non une différence entre les fonctions.',
   suggest: (name: string) => `Vouliez-vous dire «\u00a0${name}\u00a0»\u202f?`,
   termDetail: (studies: string, areas: string) => `${studies} · ${areas}`,
   studiesColumn: 'Études',
@@ -201,13 +203,13 @@ export const fr: typeof en = {
   termCaveat:
     'Un terme Neurosynth, et non une fonction retenue\u202f: choisi parce qu’il désigne une fonction, une tâche ou un stimulus, mais sa carte n’a été vérifiée ni par rapport à ce qu’il désigne ni par des études lésionnelles.',
   populationCaveat:
-    'Un groupe clinique\u202f: ses études comparent surtout des personnes atteintes à des personnes en bonne santé. La carte montre où elles rapportent une activation, et non où une lésion cause l’affection.',
+    'Un groupe clinique\u202f: ses études comparent surtout des personnes atteintes à des personnes en bonne santé. La carte montre où elles rapportent des coordonnées, d’activation mais aussi d’atrophie, de métabolisme ou de substance blanche, et non où une lésion cause l’affection.',
   neurosynthOpen: (term: string) => `Ouvrir «\u00a0${term}\u00a0» sur Neurosynth`,
   neurosynthNote:
     'La carte du test d’uniformité de Neurosynth.org est la plus proche de celle de Planum. Le site la seuille à un FDR attendu de 0,01\u202f; Planum peint la carte non seuillée, moyennée par aire\u202f: les deux diffèrent.',
   reportedHere: 'Rapportées ici',
   reportedNote:
-    'Les études de ces fonctions rapportent une activation ici. Cela ne signifie pas que la région leur soit propre.',
+    'Les études de ces fonctions rapportent une activation ici plus souvent qu’en moyenne dans le cerveau. La région ne leur est pas propre, et les littératures plus vastes sont classées plus haut.',
   noneHere: (threshold: string) => `Aucune fonction n’atteint z\u00a0${threshold} ici.`,
   shareColumn: 'Part',
   shareNote:

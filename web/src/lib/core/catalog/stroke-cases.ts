@@ -18,7 +18,7 @@ export interface StrokeCase {
   /** Days after the stroke of the scan the lesion was drawn on, and of the WAB. */
   scan_day: number;
   test_day: number;
-  /** The authors' lesion volume on SPM12's grid. */
+  /** The authors' lesion volume after normalisation, on SPM12's grid in MNI space. */
   volume_cm3: number;
   /** Share of each region's cut voxels the lesion covers, from 1%. */
   regions: Readonly<Record<string, number>>;

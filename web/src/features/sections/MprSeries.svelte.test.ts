@@ -8,13 +8,32 @@ import manifest from '../../../test/fixtures/cdmd-manifest.json' with { type: 'j
 import { createFakeEngine } from '../../lib/engine/fake.ts';
 import type { FakeEngine } from '../../lib/engine/fake.ts';
 import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
-import type { Language, Manifest } from '../../lib/types/index.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
+import type { CoordinateSpaces, Language, Manifest } from '../../lib/types/index.ts';
 import { expectAxeClean } from '../../lib/ui/a11y-test-support.ts';
 import { createMprDialog } from './mpr-dialog.svelte.ts';
 import type { MprDialogController } from './mpr-dialog.svelte.ts';
 import Fixture from './mpr-test-support.svelte';
 
 const SIZE = 128;
+
+/** The MNI template's own space: drawn at 0.9, shifted onto surface RAS. */
+const templateSpaces = {
+  spaces: [
+    {
+      id: 'mni152nlin2009casym',
+      native: {
+        scale: 0.9,
+        template_to_surface_ras_mm: [
+          [0.9, 0, 0, -0.449997],
+          [0, 0.9, 0, 15.75],
+          [0, 0, 0.9, -16.649994],
+          [0, 0, 0, 1],
+        ],
+      },
+    },
+  ],
+} as unknown as CoordinateSpaces;
 const NNBSP = ' ';
 const MINUS = '−';
 const AXIAL = [-55, -42, -29, -16, -3, 10, 23, 36, 49, 62, 75];
@@ -97,7 +116,7 @@ describe('SECT-40 serial sections', () => {
       ...AXIAL.map((at) => `Axial section at ${mm(at)}. Click to place the crosshair there.`),
     ]);
     expect(shell().querySelector('.series .spacing')!.textContent!.trim()).toBe(
-      `11 sections, 13${NNBSP}mm apart`,
+      `11 sections, 13${NNBSP}mm apart · Surface RAS`,
     );
     expect(page.getByRole('heading', { name: /^Axial from above/ }).query()).not.toBeNull();
     await expect.element(page.getByRole('radio', { name: 'Axial' })).toBeChecked();
@@ -111,6 +130,39 @@ describe('SECT-40 serial sections', () => {
       [84, 110],
       ...AXIAL.map(() => [64, 84]),
     ]);
+  });
+
+  test('of the MNI template lie at whole MNI millimetres, the slices still cut in surface RAS', async () => {
+    await loadTemplateCopy('mni152');
+    engine = createFakeEngine({
+      manifest: { ...(manifest as unknown as Manifest), coordinate_spaces: templateSpaces },
+      mri: { fieldOfView: 256, size: SIZE, windowCenter: 90, windowWidth: 180 },
+    });
+    mpr.dispose();
+    mpr = createMprDialog({ engine, select: () => {}, showPlane });
+    await render(Fixture, {
+      engine,
+      engineState: createEngineSync(engine),
+      mpr,
+      live,
+      anatomy: { subject: 'MNI152', individual: false },
+    });
+    await userEvent.click(page.getByRole('button', { name: 'Linked MRI' }));
+    await userEvent.click(page.getByRole('radio', { name: 'Serial sections' }));
+    // The labelled box is z −48 to 107 mm there: eleven sections 14 mm apart about 30.
+    await expect
+      .poll(() => names().slice(1))
+      .toEqual(
+        Array.from(
+          { length: 11 },
+          (_, n) => `Axial section at ${mm(-40 + 14 * n)}. Click to place the crosshair there.`,
+        ),
+      );
+    expect(shell().querySelector('.series .spacing')!.textContent!.trim()).toBe(
+      `11 sections, 14${NNBSP}mm apart · MNI`,
+    );
+    const frames = slices().map((call) => (call.args[0] as { center: number[] }).center[2]!);
+    expect(frames.at(-1)).toBeCloseTo(0.9 * 100 - 16.649994, 6);
   });
 
   test('another plane draws its own series, and each picture samples only what it shows', async () => {

@@ -416,11 +416,11 @@ describe('opening a deficit', () => {
     await row('aphasia').click();
     await expect.poll(() => meta().textContent).toBe('Opening anatomy…');
     release(true);
-    await expect.poll(() => meta().textContent).toBe('Left hemisphere · 6 regions visible');
+    await expect.poll(() => meta().textContent).toBe('Left hemisphere · 7 regions visible');
     expect(meta().getAttribute('role')).toBe('status');
     // The same mounted region is updated in place: it is the one the first text went into.
     view.hemisphere = 'right';
-    await expect.poll(() => meta().textContent).toBe('Left hemisphere · 0 of 6 regions visible');
+    await expect.poll(() => meta().textContent).toBe('Left hemisphere · 0 of 7 regions visible');
     view.hemisphere = 'left';
   });
 
@@ -498,6 +498,30 @@ describe('opening a deficit', () => {
         .replace(/^[\s,]+/, '')
         .trim(),
     ).toBe('Right');
+  });
+
+  test('a finding on injuries to either side says so, and its row names a main site that is not drawn', async () => {
+    await mount();
+    await row('optic-ataxia').click();
+    const places = () =>
+      document
+        .querySelector('article.association [data-places]')!
+        .textContent!.replace(/^[\s,]+/, '')
+        .trim();
+    expect(places()).toBe('Either side · Angular gyrus, Superior occipital gyrus, Precuneus');
+    await row('hemiparesis').click();
+    await expect.poll(places).toMatch(/^Bilateral · .+ · Not drawn: corticospinal tract$/);
+    finding(0).click();
+    flushSync();
+    expect(places()).toBe('Bilateral · Not drawn: corticospinal tract');
+  });
+
+  test('the clinical caveat stands under the profile title, before its findings', async () => {
+    await mount();
+    await row('aphasia').click();
+    const caveats = document.querySelectorAll('.clinical-content .caveat');
+    expect(caveats).toHaveLength(1);
+    expect(caveats[0]!.previousElementSibling).toBe(meta());
   });
 
   test('opening a finding shows it alone on the brain and closes the one before; closing it shows them all', async () => {
@@ -590,7 +614,7 @@ describe('Compare deficits', () => {
       )?.textContent;
     await expect
       .poll(naming)
-      .toMatch(/Left hemisphere · 1\slesion-mapping study, qualified\sby\s1/);
+      .toMatch(/Left hemisphere · 1\slesion-mapping study \(n\s=\s\d+\), qualified\sby\s1/);
   });
 
   test('another deficit opened while the dialog’s chunk loads ends the request', async () => {
@@ -914,13 +938,13 @@ describe('the selected region’s deficits', () => {
 
   test('DEF-36 · more than eight show eight and “Show all N”, which shows the rest and moves focus to the first of them', async () => {
     const { view } = await mount();
-    // The left opercular inferior frontal gyrus: 9 deficits.
+    // The left opercular inferior frontal gyrus: 10 deficits.
     view.selectedRegion = region('destrieux:left:12');
     await expect.poll(() => ids(group()!).length).toBe(8);
-    expect(showAll()!.textContent!.trim()).toBe('Show all 9');
+    expect(showAll()!.textContent!.trim()).toBe('Show all 10');
     showAll()!.focus();
     await userEvent.keyboard('{Enter}');
-    await expect.poll(() => ids(group()!).length).toBe(9);
+    await expect.poll(() => ids(group()!).length).toBe(10);
     expect(showAll()).toBeNull();
     expect(document.activeElement).toBe(group()!.querySelectorAll('.row')[8]);
     // Exactly eight: all shown, no command. Another region starts folded again.
@@ -930,7 +954,7 @@ describe('the selected region’s deficits', () => {
     view.selectedRegion = region('destrieux:left:12');
     await expect.poll(() => showAll()).not.toBeNull();
     view.lang = 'fr';
-    await expect.poll(() => showAll()!.textContent!.trim()).toBe('Afficher les 9');
+    await expect.poll(() => showAll()!.textContent!.trim()).toBe('Afficher les 10');
     expect(group()!.querySelector('h3')!.textContent).toBe('Touchant cette région');
   });
 });

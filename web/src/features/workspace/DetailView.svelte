@@ -427,6 +427,7 @@
           <LesionReport
             {lesion}
             anatomy={manifest.anatomy.id}
+            spaces={manifest.coordinate_spaces}
             lang={current.lang}
             deficitsFirst={current.explorer === 'deficits'}
             atlases={lesionAtlases}

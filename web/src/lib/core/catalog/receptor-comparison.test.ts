@@ -118,7 +118,7 @@ test('paired exports preserve distinct sample DOIs, raw SDs and one signed diffe
   assert.ok(lines[1].includes(',492,70,reported,3,72–77,1,3,' + dorsal.doi));
   assert.ok(lines[1].endsWith(',A,'));
   assert.ok(lines[2].includes(ventral.doi));
-  assert.ok(lines[2].includes('EBRAINS · tabulated by Planum'));
+  assert.ok(lines[2].includes('Zilles, Palomero-Gallagher et al. · EBRAINS · tabulated by Planum'));
   assert.ok(lines[2].endsWith(',B,-197'));
   assert.ok(lines.at(-1)!.includes(',fmol/mg,,,unmeasured,'));
   assert.ok(lines.at(-1)!.endsWith(',B,'));
@@ -128,7 +128,9 @@ test('paired exports preserve distinct sample DOIs, raw SDs and one signed diffe
 test('one-receptor exports include unavailable samples and never publish the suppressed SD', () => {
   const lines = seriesCsv(data, find('D1')).trim().split('\r\n');
   assert.equal(lines.length, 37);
-  assert.ok(lines.find((line) => line.startsWith('ifs1,'))!.includes(',78,,withheld,'));
+  const ifs1 = lines.find((line) => line.startsWith('ifs1,'))!;
+  assert.ok(ifs1.includes(',78,,withheld,'));
+  assert.ok(ifs1.includes('Ruland, Palomero-Gallagher, Amunts · EBRAINS'));
   assert.ok(seriesCsv(data, find('A1')).includes(',fmol/mg,,,unmeasured,'));
   assert.ok(lines.every((line, i) => !i || line.endsWith(',' + RECEPTOR_LICENCE)));
   for (const id of ['mni152', 'cdmd']) {

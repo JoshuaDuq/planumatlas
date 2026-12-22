@@ -13202,13 +13202,13 @@
     {
       "atlas": "julich",
       "file": "cortex-julich.glb",
-      "sha256": "ae40626927b590c3bdd692806b41490101a3e8f8fd1e457508edb8b99d5a18ce",
+      "sha256": "75c63f7828025b9e46381226b1b80c27bf9ce06d3401ee7fd7110c442eea9fed",
       "citation": "https://doi.org/10.1126/science.abb4588"
     },
     {
       "atlas": "schaefer",
       "file": "cortex-schaefer.glb",
-      "sha256": "74b746850f9a77e10d936e454904458a69dd21e92b4791d16a60ee6f971c5d06",
+      "sha256": "777c89ea55fb1212f4334f916511096ff22a47d14b1801136c7ad547ec43a58e",
       "citation": "https://doi.org/10.1093/cercor/bhx179"
     }
   ],

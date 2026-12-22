@@ -50,7 +50,7 @@ export const en = {
   tractShown: (bundle: string) => `Drawing ${bundle} through the lesion.`,
   tractShowFailed: 'The streamlines could not be drawn.',
   tractsCaveat:
-    'Reconstructed streamlines from this brain’s diffusion scan, not axons; a crossing is not a measure of disconnection.',
+    'Reconstructed streamlines from this brain’s diffusion scan, not axons; a crossing is not a measure of disconnection, and overlapping bundles can count one streamline twice. The corticospinal bundle mostly reaches the leg area, so few of its streamlines cross a hand or face lesion.',
   noTracts: 'This anatomy publishes no tracts of its own.',
   findings: 'Findings citing these regions',
   findingsNote:
@@ -75,15 +75,15 @@ export const en = {
   anatomy: 'Anatomy measured',
   cited: (reached: string, cited: number) => `${reached} of ${cited} cited`,
   oneSide: {
-    left: 'Only the left hemisphere shows overlap with the regions cited for this bilateral finding.',
+    left: 'The lesion overlaps this finding’s cited regions in the left hemisphere, not in the right.',
     right:
-      'Only the right hemisphere shows overlap with the regions cited for this bilateral finding.',
+      'The lesion overlaps this finding’s cited regions in the right hemisphere, not in the left.',
   },
   openFinding: 'Open the finding',
   slightFindings: (count: string) =>
     `${count} ${count === '1' ? 'finding' : 'findings'} with overlaps under 1%`,
-  unmeasured:
-    'Only findings linked to regions on a label grid can appear here. The findings on fornix injury and mammillary body atrophy have no mapped regions.',
+  unmapped: (count: string, total: string) =>
+    `${count} of ${total} findings have no mapped region and cannot appear here.`,
   keyFunctionsTitle: 'Functions the lesion reaches',
   keyFunctionsNote:
     'Each function’s whole territory, one colour per function in rank order; an area several functions share takes the first one’s colour.',
@@ -148,7 +148,7 @@ export const fr: typeof en = {
   tractShown: (bundle: string) => `${bundle} : trajectoires traversant la lésion affichées.`,
   tractShowFailed: 'Les trajectoires n’ont pas pu être affichées.',
   tractsCaveat:
-    'Trajectoires reconstruites à partir de l’IRM de diffusion de ce cerveau, pas des axones ; une traversée n’est pas une mesure de déconnexion.',
+    'Trajectoires reconstruites à partir de l’IRM de diffusion de ce cerveau, pas des axones ; une traversée n’est pas une mesure de déconnexion, et des faisceaux qui se chevauchent peuvent compter deux fois une trajectoire. Le faisceau corticospinal atteint surtout l’aire de la jambe\u202f: peu de ses trajectoires traversent une lésion de l’aire de la main ou du visage.',
   noTracts: 'Cette anatomie ne publie pas de faisceaux qui lui sont propres.',
   findings: 'Constats citant ces régions',
   findingsNote:
@@ -174,15 +174,15 @@ export const fr: typeof en = {
   cited: (reached: string, cited: number) =>
     `${reached} sur ${cited} ${cited === 1 ? 'citée' : 'citées'}`,
   oneSide: {
-    left: 'Pour ce constat bilatéral, seul l’hémisphère gauche présente un chevauchement avec les régions citées.',
+    left: 'La lésion chevauche des régions citées par ce constat dans l’hémisphère gauche, pas dans le droit.',
     right:
-      'Pour ce constat bilatéral, seul l’hémisphère droit présente un chevauchement avec les régions citées.',
+      'La lésion chevauche des régions citées par ce constat dans l’hémisphère droit, pas dans le gauche.',
   },
   openFinding: 'Ouvrir le constat',
   slightFindings: (count: string) =>
     `${count} ${count === '1' ? 'constat' : 'constats'} avec un chevauchement inférieur à 1 %`,
-  unmeasured:
-    'Seuls les constats associés à des régions sur une grille d’étiquettes peuvent apparaître ici. Aucune région n’est associée aux constats sur les lésions du fornix et l’atrophie des corps mamillaires.',
+  unmapped: (count: string, total: string) =>
+    `${count} constats sur ${total} ne sont rattachés à aucune région et ne peuvent pas apparaître ici.`,
   keyFunctionsTitle: 'Fonctions atteintes par la lésion',
   keyFunctionsNote:
     'Le territoire entier de chaque fonction, une couleur par fonction dans l’ordre du classement\u202f; une aire partagée par plusieurs fonctions prend la couleur de la première.',

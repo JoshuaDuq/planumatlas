@@ -161,8 +161,11 @@ def test_a_template_publishes_its_own_space_and_registers_only_the_others(tmp_pa
     own, spm12 = manifest["coordinate_spaces"]["spaces"]
     assert own == json.loads(json.dumps(spaces.native_space(config, definition)))
     assert spm12["id"] == "spm12" and "native" not in spm12
-    # An unstated "MNI" is the template's own space, so no other template is measured against it.
-    assert manifest["coordinate_spaces"]["unstated"] == {"reads_as": own["id"], "alternatives": []}
+    # An unstated "MNI" is the template's own space, and SPM12's reading of the numbers is measured against it.
+    unstated = manifest["coordinate_spaces"]["unstated"]
+    assert unstated["reads_as"] == own["id"]
+    assert [alternative["id"] for alternative in unstated["alternatives"]] == ["spm12"]
+    assert unstated["alternatives"][0]["against"][own["id"]]["cortex_offset_mm"]["median"] > 2
     assert set(spaces.validate(config, manifest)) == {"spm12"}
     altered = json.loads(json.dumps(manifest))
     altered["coordinate_spaces"]["spaces"][0]["native"]["scale"] = 1.0
@@ -180,3 +183,28 @@ def test_a_template_publishes_its_own_space_and_registers_only_the_others(tmp_pa
         spaces.report_path(config),
         spaces.field_path(config, definition["spaces"][1]),
     ]
+
+
+def test_an_unstated_coordinate_lists_every_other_published_space_before_the_alternatives():
+    definition = spaces.read_definition()
+    report = json.loads((ROOT / "data/cdmd/coordinate-registration.json").read_text(encoding="utf-8"))
+    listed = spaces.metadata(definition, report, [])["unstated"]["alternatives"]
+    assert [entry["id"] for entry in listed] == ["spm12", "mni152nlin6asym", "mni152lin"]
+    offsets = [entry["against"]["mni152nlin2009casym"]["cortex_offset_mm"]["median"] for entry in listed]
+    assert offsets[0] == max(offsets)
+    del report["published_offsets"]["spm12"]
+    with pytest.raises(KeyError):
+        spaces.metadata(definition, report, [])
+
+
+def test_the_published_offsets_are_the_distance_between_the_two_readings():
+    from brain_model.sources import read_config
+    from scripts import register_coordinate_spaces as register
+
+    config, definition = read_config("mni152"), spaces.read_definition()
+    aseg = nib.load(config["source_directory"] / "mri/aseg.mgz")
+    parcels = np.where(np.isin(np.asarray(aseg.dataobj), spaces.CORTEX), 1, 0)
+    measured = register.published_offsets(config, definition, aseg, parcels)["spm12"]["against"]["mni152nlin2009casym"]
+    recorded = json.loads(spaces.report_path(config).read_text(encoding="utf-8"))["published_offsets"]["spm12"]
+    for group in ("cortex_offset_mm", "subcortical_offset_mm"):
+        assert measured[group] == recorded["against"]["mni152nlin2009casym"][group]

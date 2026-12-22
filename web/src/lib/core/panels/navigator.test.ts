@@ -502,12 +502,12 @@ test('ANAT-60 a family is set apart under its name only where its group lists st
     parts([
       row('nextbrain:left:521'),
       row('aseg:midline:16'),
-      row('aan:midline:dorsal-raphe', 'Arousal nuclei (Harvard atlas)'),
-      row('aan:left:locus-coeruleus', 'Arousal nuclei (Harvard atlas)'),
+      row('aan:midline:dorsal-raphe', 'Arousal nuclei (SegmentAAN)'),
+      row('aan:left:locus-coeruleus', 'Arousal nuclei (SegmentAAN)'),
     ]),
     [
       [null, ['nextbrain:left:521', 'aseg:midline:16']],
-      ['Arousal nuclei (Harvard atlas)', ['aan:midline:dorsal-raphe', 'aan:left:locus-coeruleus']],
+      ['Arousal nuclei (SegmentAAN)', ['aan:midline:dorsal-raphe', 'aan:left:locus-coeruleus']],
     ],
   );
   // The cord's families make up its whole group, which stays one list.

@@ -5,7 +5,7 @@
   "atlases": [
     {
       "file": "cortex-destrieux.glb",
-      "sha256": "24cb38833be575b6918ad277a1ea8531f38cf29f0bf2517f2b678843a0e828e6",
+      "sha256": "2894d6a0672e84b53f3c6fc437e14cd24aefe11b85e2a1dc13f19825681705b8",
       "mesh_count": 150,
       "hemispheres": {
         "left": {
@@ -69,7 +69,7 @@
     },
     {
       "file": "cortex-hcp-mmp.glb",
-      "sha256": "ea26710c172a046040b510ca8cd49c8c0b1e35a46863e9dbe31f527c2295a67a",
+      "sha256": "9550915d3a402f4a0ef0a58cda8c7cfa58fffe1318b87764c6601397204c2b21",
       "mesh_count": 362,
       "hemispheres": {
         "left": {
@@ -133,7 +133,7 @@
     },
     {
       "file": "cortex-julich.glb",
-      "sha256": "ae40626927b590c3bdd692806b41490101a3e8f8fd1e457508edb8b99d5a18ce",
+      "sha256": "75c63f7828025b9e46381226b1b80c27bf9ce06d3401ee7fd7110c442eea9fed",
       "mesh_count": 296,
       "hemispheres": {
         "left": {
@@ -197,7 +197,7 @@
     },
     {
       "file": "cortex-schaefer.glb",
-      "sha256": "74b746850f9a77e10d936e454904458a69dd21e92b4791d16a60ee6f971c5d06",
+      "sha256": "777c89ea55fb1212f4334f916511096ff22a47d14b1801136c7ad547ec43a58e",
       "mesh_count": 402,
       "hemispheres": {
         "left": {
@@ -261,7 +261,7 @@
     },
     {
       "file": "cortex-desikan.glb",
-      "sha256": "591d2f98b138322563e27ceb5d1fa5f67cebbfa8e9f54ecae0708ba144915e13",
+      "sha256": "737ce943aeb23b8dd46bff87577230df5fb8aa659f5b69e10bec9b6dcb86ba96",
       "mesh_count": 70,
       "hemispheres": {
         "left": {
@@ -1218,7 +1218,7 @@
       "fear": 35,
       "reward": 47,
       "conflict-monitoring": 48,
-      "error-monitoring": 44,
+      "error-monitoring": 34,
       "reasoning": 17,
       "categorization": 28,
       "recall": 23,
@@ -1290,7 +1290,7 @@
       "fear": 4,
       "reward": 14,
       "conflict-monitoring": 0,
-      "error-monitoring": 3,
+      "error-monitoring": 0,
       "reasoning": 0,
       "categorization": 0,
       "recall": 4,
@@ -1336,7 +1336,7 @@
     "datasets_reaching_no_region": []
   },
   "stimulation_responses": {
-    "pairs": 1243,
+    "pairs": 1242,
     "regions_with_a_label": 369,
     "labels_reaching_no_region": [
       "FP",
@@ -1385,8 +1385,8 @@
   "disorder_effects": {
     "schizophrenia": {
       "regions": 78,
-      "smaller": 73,
-      "larger": 5
+      "smaller": 74,
+      "larger": 4
     },
     "bipolar": {
       "regions": 64,
@@ -1409,9 +1409,9 @@
       "larger": 0
     },
     "autism": {
-      "regions": 30,
-      "smaller": 24,
-      "larger": 6
+      "regions": 24,
+      "smaller": 20,
+      "larger": 4
     },
     "22q11": {
       "regions": 69,
@@ -1441,11 +1441,11 @@
   },
   "neurosynth_terms": {
     "function": 254,
-    "population": 45
+    "population": 44
   },
   "nextbrain_structures": {
     "file": "nextbrain.glb",
-    "sha256": "1ceedf91dec97b23b97b39e6731318eeb4272b90fcd357bf5eed4752c987b1b0",
+    "sha256": "c71f5f7a5aee15641c5aead60e88e95e63bc560784a1aec1fca9a10e59ddda50",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
       {
@@ -3770,6 +3770,14 @@
       }
     ]
   },
+  "nextbrain_volumes": {
+    "median_ratio_to_drawn": {
+      "left": 1.0331194648325346,
+      "right": 1.0107485261174802
+    },
+    "labels": 512,
+    "labels_drawn_under_half": 63
+  },
   "nextbrain_cut_labels": {
     "file": "tissues-nextbrain.volume",
     "sha256": "36c378299555b4a559d26d9b8ae2068f958c05c37211398d37d81bc13bf28b71",
@@ -3818,7 +3826,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "04cd15ca39c04a2f2a8ed56b03ad8d6ed57407d65e551768d4ee64f9a5f615c5",
+    "sha256": "485cc3382a11b8c2c7a1dc496ea9825114a1760094d858caff22582d6f1a33e1",
     "regions": [
       {
         "id": "learning:left:caudate",
@@ -5146,7 +5154,7 @@
     },
     "meshes": {
       "file": "arousal-nuclei.glb",
-      "sha256": "710c707e255400ef2f15d564e1cb580dab09321598507800875619e63a7dff03",
+      "sha256": "8daf4aa5f94449bf2760dd3a2f313e331e72bbbb50733c226baf21627517dccb",
       "maximum_allowed_displacement_mm": 0.6,
       "regions": [
         {
@@ -5317,7 +5325,7 @@
     ],
     "under_mm3": 100,
     "radius_mm": 3.0,
-    "method": "Every labelled voxel of the template's own NextBrain segmentation carried through the published field and painted on this brain's NextBrain grid; each structure scored against this brain's structure of the same label by Dice and by the distance between centres. An upper bound on registration error: it includes the disagreement between two segmentations"
+    "method": "Every labelled voxel of the template's own NextBrain segmentation carried through the published field and painted on this brain's NextBrain grid; each structure scored against this brain's structure of the same label by Dice and by the distance between centres. The score holds registration error together with the disagreement between two segmentations"
   },
   "julich_probabilities": {
     "side_share": 1.0,
@@ -5623,6 +5631,48 @@
           "target_vertices": 108379,
           "sha256": "a099dbed4242930a1f378a98756e62b9649c83fcb2fb667d198a047253718a9f",
           "byte_identical_to_rederivation": true
+        }
+      }
+    },
+    "projection_agreement": {
+      "aparc": {
+        "left": {
+          "parcels": 34,
+          "area_agreeing": 0.94,
+          "dice_median": 0.942,
+          "dice_lowest": {
+            "parcel": "entorhinal",
+            "dice": 0.782
+          }
+        },
+        "right": {
+          "parcels": 34,
+          "area_agreeing": 0.943,
+          "dice_median": 0.944,
+          "dice_lowest": {
+            "parcel": "entorhinal",
+            "dice": 0.768
+          }
+        }
+      },
+      "aparc.a2009s": {
+        "left": {
+          "parcels": 74,
+          "area_agreeing": 0.84,
+          "dice_median": 0.837,
+          "dice_lowest": {
+            "parcel": "G_subcallosal",
+            "dice": 0.169
+          }
+        },
+        "right": {
+          "parcels": 74,
+          "area_agreeing": 0.829,
+          "dice_median": 0.82,
+          "dice_lowest": {
+            "parcel": "S_interm_prim-Jensen",
+            "dice": 0.318
+          }
         }
       }
     },

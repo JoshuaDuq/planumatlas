@@ -321,12 +321,19 @@
     }),
   );
 
-  let drawnTracts = $state.raw<TractCatalog | null>(null);
+  /** The drawn tracts' catalog, and the bundles the Tracts tab shows. */
+  let drawnTracts = $state.raw<{ catalog: TractCatalog; shown: string[] } | null>(null);
+  let arousalNuclei = $state(false);
   $effect(() => {
     if (!provenanceOpen || !world) return;
     const { engine } = world;
+    arousalNuclei = engine.model.hasLayer('aan');
     const read = () => {
-      drawnTracts = engine.tracts.streamlinesVisible ? tractCatalog(engine.tracts.anatomy) : null;
+      const { tracts } = engine;
+      const shown = tracts.snapshot().filter(({ visible }) => visible);
+      drawnTracts = tracts.streamlinesVisible
+        ? { catalog: tractCatalog(tracts.anatomy), shown: shown.map(({ id }) => id) }
+        : null;
     };
     read();
     const off = [
@@ -339,7 +346,7 @@
 
   /** What on screen the provenance sheet's reference list cites. */
   function onScreen(current: View): OnScreen {
-    const { clinical, strokeCases, corticalLayers } = world!;
+    const { circuits, clinical, engine, engineState, lesion, strokeCases, corticalLayers } = world!;
     const deficit =
       current.explorer === 'deficits' && current.selectedDeficit
         ? clinical
@@ -347,18 +354,33 @@
             .flatMap((finding) => finding.evidence)
             .map(({ reference: id }) => `https://doi.org/${clinical.reference(id).doi}`)
         : null;
+    const { circuit, step, route } = current.lesson;
+    const tour = current.explorer === 'circuits' && circuit ? circuits.get(circuit) : null;
+    // A tour landmark's bundle, or a lesion's, is drawn alone.
+    const alone =
+      (tour && !route && tour.steps[step]!.tract) ||
+      (lesion.tractView.status === 'ready' && lesion.selectedTract);
+    // Each paint is cited only while drawn: not while a masthead choice lifts it, a disorder only
+    // on its atlas, the layers only once their file arrives.
+    const disorder =
+      !current.paintLifted && current.atlas === DISORDER_ATLAS
+        ? engine.model.disorders?.disorders.find(({ id }) => id === current.disorderShown)
+        : null;
     return {
       ...current,
       atlasBorders: isIndependentTractReference(current) ? null : current.atlasBorders,
+      arousalNuclei,
       deficit,
-      // Each paint is cited only while drawn: not while a masthead choice lifts it, a disorder only
-      // on its atlas, the layers only once their file arrives.
+      tour: tour ? tour.references.map(circuits.reference) : null,
+      cut: engineState.sections.mode,
       connectivitySeed: current.paintLifted ? null : current.connectivitySeed,
-      disorderShown:
-        current.paintLifted || current.atlas !== DISORDER_ATLAS ? null : current.disorderShown,
+      disorder: disorder ?? null,
       layers: paintedLayerSources(current, corticalLayers.data),
-      tracts: drawnTracts?.source ?? null,
-      hcpTracts: drawnTracts?.id === 'mni152-hcp1065',
+      tracts: drawnTracts && {
+        id: drawnTracts.catalog.id,
+        source: drawnTracts.catalog.source,
+        bundles: alone ? [alone] : drawnTracts.shown,
+      },
       strokeCases: strokeCases.chosen.length > 0,
       visualFieldMap: visualFieldMapOpen(current),
       bodyMap: bodyMapOpen(current),

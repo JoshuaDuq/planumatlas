@@ -14,7 +14,7 @@ export const en = {
   arterial: 'Arterial territory atlas (Liu et al. 2023)',
   nettekoven: 'Functional cerebellar atlas (Nettekoven et al. 2024)',
   choi: 'Striatal network atlas (Choi et al. 2012)',
-  aan: 'Harvard Ascending Arousal Network Atlas 2.0',
+  aan: 'SegmentAAN arousal nuclei (Olchanyi et al. 2025)',
 };
 
 export const fr: typeof en = {
@@ -33,5 +33,5 @@ export const fr: typeof en = {
   arterial: 'Atlas des territoires artériels (Liu et al. 2023)',
   nettekoven: 'Atlas fonctionnel du cervelet (Nettekoven et al. 2024)',
   choi: 'Atlas des réseaux striataux (Choi et al. 2012)',
-  aan: 'Atlas du réseau ascendant de l’éveil de Harvard 2.0',
+  aan: 'Noyaux de l’éveil SegmentAAN (Olchanyi et al. 2025)',
 };

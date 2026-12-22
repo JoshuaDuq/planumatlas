@@ -280,7 +280,7 @@ def native_export(config, definition, report, registered):
         "label": definition["label"],
         "radius_mm": definition["radius_mm"],
         "spaces": [space, *registered],
-        "unstated": {"reads_as": space["id"], "alternatives": []},
+        "unstated": {"reads_as": space["id"], "alternatives": published_alternatives(definition, report)},
         "method": f"This brain is {space['label']} itself, reconstructed with its header scaled by "
                   f"{scale:g}: a coordinate's millimetres times {scale:g}, in FreeSurfer's surface RAS, with "
                   f"nothing registered. Any other space: {report['method']}",
@@ -306,6 +306,15 @@ def export(config, definition):
     return metadata(definition, report, spaces)
 
 
+def published_alternatives(definition, report):
+    """The other published spaces an unstated coordinate may be in, with where they read its numbers."""
+    return [
+        {**{key: space[key] for key in ("id", "label", "description")},
+         "against": report["published_offsets"][space["id"]]["against"]}
+        for space in definition["spaces"][1:]
+    ]
+
+
 def metadata(definition, report, spaces):
     return {
         "label": definition["label"],
@@ -313,7 +322,7 @@ def metadata(definition, report, spaces):
         "spaces": spaces,
         "unstated": {
             "reads_as": definition["spaces"][0]["id"],
-            "alternatives": [
+            "alternatives": published_alternatives(definition, report) + [
                 {"id": alternative["id"], "label": alternative["label"], "description": alternative["description"],
                  "against": report["alternatives"][alternative["id"]]["against"]}
                 for alternative in definition["alternatives"]
@@ -335,12 +344,13 @@ def limitations(config, definition):
              "coordinates and maps in any other template are not placed on it."),
             (f"Cortical coordinates are reported as the regions within {definition['radius_mm']:g} mm, as on "
              "an individual brain."),
-            f"An MNI coordinate whose template is not stated is read as {label}.",
+            (f"An MNI coordinate whose template is not stated is read as {label}; the report gives the measured "
+             "offset of its reading in SPM12's space."),
         ]
     return [
         "A published coordinate is placed by registering its template to this brain (SynthMorph, joint affine and deformable); it marks where that template location falls on this one brain, not where this person's own peak would be, and not what this brain does there.",
-        f"Cortical coordinates are reported as the regions within {definition['radius_mm']:g} mm, not as one parcel: at template cortex, a single Schaefer parcel agreed between an MNI-space lookup and this brain's own projection only about 60% of the time.",
-        "An MNI coordinate whose template is not stated is read as the first published template; the other MNI152 templates measured land a few millimetres away on this brain, and the report gives those measured offsets.",
+        f"Cortical coordinates are reported as the regions within {definition['radius_mm']:g} mm, not as one parcel: over all template cortex, a single Schaefer parcel agreed between an MNI-space lookup and this brain's own projection for 47% of points; 27% landed outside this brain's cortex, and where a point landed in a parcel, 65% agreed.",
+        "An MNI coordinate whose template is not stated is read as the first published template; the same numbers in SPM12's space or another MNI152 template land a few millimetres away on this brain, and the report gives those measured offsets.",
     ]
 
 

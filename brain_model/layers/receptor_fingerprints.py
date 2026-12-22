@@ -207,7 +207,7 @@ def validate(config, manifest):
 
 def limitations():
     return [
-        "Receptor fingerprints are densities measured by in vitro autoradiography in two to six post-mortem brains (Zilles and Palomero-Gallagher, via EBRAINS), pooled over the hemispheres sampled. They reach this brain only by the name of the area or structure measured and are not measured in it; both hemispheres show the same values.",
+        "Receptor fingerprints are densities measured by in vitro autoradiography in two to six post-mortem brains (Zilles, Palomero-Gallagher, Ruland, Amunts and colleagues, via EBRAINS), pooled over the hemispheres sampled. They reach this brain only by the name of the area or structure measured and are not measured in it; both hemispheres show the same values, though the inferior frontal areas ifs1–4 and ifj1–2 are reported to differ between the hemispheres (Ruland et al. 2022).",
         "Only the Julich-Brain areas and the deep structures a dataset names carry a fingerprint. Areas 9, 46 and 47 are published but name no Julich-Brain area and are left out. A structure the dataset names as a whole, such as the globus pallidus or the anterior thalamic nucleus, gives the same values to each of its subdivisions.",
         "A published value known to be wrong is withheld and the reason is published with it: Area ifs1's D1 SD equals the same file's A1 mean.",
     ]

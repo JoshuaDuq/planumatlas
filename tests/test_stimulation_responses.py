@@ -94,7 +94,7 @@ def test_counts_that_cannot_be_are_refused(tmp_path):
 
 def write_table(path, rows):
     fields = ["aSubID", "stim_chan", "record_chan", "JP_label_out", "JP_label_in",
-              "MNIout_coord_1", "MNIin_coord_1", "umapAct"]
+              "MNIout_coord_1", "MNIin_coord_1", "umapAct", "eudDist"]
     with open(path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fields)
         writer.writeheader()
@@ -104,31 +104,36 @@ def write_table(path, rows):
 
 def test_the_table_counts_responses_by_side_and_keeps_excluded_pairs_out(tmp_path):
     table = write_table(tmp_path / "t.csv", [
-        ("S1", "A1-A2", "B1-B2", "LFC", "INS", "-30", "-35", "1"),
-        ("S1", "A1-A2", "C1-C2", "LFC", "INS", "-30", "-36", "0"),
-        ("S2", "D1-D2", "E1-E2", "LFC", "INS", "-28", "40", "1"),
-        ("S2", "D1-D2", "F1-F2", "LFC", "INS", "-28", "41", "NaN"),
+        ("S1", "A1-A2", "B1-B2", "LFC", "INS", "-30", "-35", "1", "20"),
+        ("S1", "A1-A2", "C1-C2", "LFC", "INS", "-30", "-36", "0", "5.1"),
+        # The authors exclude a site 5 mm or nearer, though the table classes it.
+        ("S1", "A1-A2", "A2-A3", "LFC", "LFC", "-30", "-31", "1", "5"),
+        ("S2", "D1-D2", "E1-E2", "LFC", "INS", "-28", "40", "1", "70"),
+        ("S2", "D1-D2", "F1-F2", "LFC", "INS", "-28", "41", "NaN", "71"),
+        # No pair of this person's is classed: they are not in the cohort, nor are their channels.
+        ("S3", "G1-G2", "H1-H2", "LFC", "INS", "-28", "-41", "NaN", "15"),
     ])
-    channels, pairs, excluded, subjects = fetch.read_table(table, {"LFC", "INS"})
-    assert excluded == 1 and subjects == ["S1", "S2"]
+    channels, pairs, excluded, subjects = fetch.read_table(table, {"LFC", "INS"}, 5)
+    assert excluded == 3 and subjects == ["S1", "S2"]
     assert pairs == [
         {"from": "LFC", "to": "INS", "side": "opposite", "tested": 1, "responded": 1, "subjects": 1},
         {"from": "LFC", "to": "INS", "side": "same", "tested": 2, "responded": 1, "subjects": 1},
     ]
     assert channels[("S2", "E1-E2")] == ("INS", "rh")
+    assert {person for person, _ in channels} == {"S1", "S2"}
 
 
 @pytest.mark.parametrize(
     ("row", "message"),
     [
-        (("S1", "A1-A2", "B1-B2", "OFC", "INS", "-30", "-35", "1"), "labelled or placed two ways"),
-        (("S1", "G1-G2", "B1-B2", "LFC", "INS", "-30", "-35", "2"), "Unknown response class"),
+        (("S1", "A1-A2", "B1-B2", "OFC", "INS", "-30", "-35", "1", "20"), "labelled or placed two ways"),
+        (("S1", "G1-G2", "B1-B2", "LFC", "INS", "-30", "-35", "2", "20"), "Unknown response class"),
     ],
 )
 def test_a_table_that_contradicts_itself_stops_the_fetch(tmp_path, row, message):
-    table = write_table(tmp_path / "t.csv", [("S1", "A1-A2", "B1-B2", "LFC", "INS", "-30", "-35", "1"), row])
+    table = write_table(tmp_path / "t.csv", [("S1", "A1-A2", "B1-B2", "LFC", "INS", "-30", "-35", "1", "20"), row])
     with pytest.raises(SystemExit, match=message):
-        fetch.read_table(table, {"LFC", "INS", "OFC"})
+        fetch.read_table(table, {"LFC", "INS", "OFC"}, 5)
 
 
 def test_a_channel_on_the_unlabelled_medial_wall_lands_in_no_parcel(tmp_path, monkeypatch):

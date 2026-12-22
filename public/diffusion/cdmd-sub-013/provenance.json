@@ -3,6 +3,7 @@
   "subject": "sub_013",
   "source": "https://doi.org/10.6084/m9.figshare.c.5315474.v1",
   "license": "CC0-1.0",
+  "attribution": "The 18 files whose method is TractSeg were segmented with TractSeg's pretrained weights (Wasserthal et al. 2018, https://doi.org/10.1016/j.neuroimage.2018.07.070), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
   "tracking": {
     "procedure": "scripts/cdmd_pilot.py: MSMT-CSD (DIPY), particle filtering tractography, RecoBundles against DIPY's HCP842 80-bundle atlas; every file whose method is RecoBundles",
     "tractogram": {
@@ -202,7 +203,7 @@
       24
     ]
   },
-  "processing": "Every streamline kept, the runs of points at its ends outside the brain volume (ribbon.mgz, or aseg tissue other than [3, 42, 24]; nearest voxel) dropped, and resampled to 0.5 mm arc-length steps by linear interpolation; the T1 is the reconstruction's pinned input as int16 with scl_slope/scl_inter (header, grid and affine unchanged), and FA is the tensor FA of the subject's own diffusion scan resampled onto it.",
+  "processing": "The runs of points at each streamline's ends outside the brain volume (ribbon.mgz, or aseg tissue other than [3, 42, 24]; nearest voxel) dropped, and the rest resampled to 0.5 mm arc-length steps by linear interpolation; streamlines of a left or right bundle that run at least 10 mm in the other cerebral hemisphere of ribbon.mgz removed; the T1 is the reconstruction's pinned input as int16 with scl_slope/scl_inter (header, grid and affine unchanged), and FA is the tensor FA of the subject's own diffusion scan resampled onto it.",
   "spatial_validation": "Map shape and affine agree with every TRK header at absolute tolerance 1e-5.",
   "geometry_validation": "NiBabel RAS+ millimetre samples and float64 polyline lengths provide independent checks of the browser's TRK decoder.",
   "files": [
@@ -293,6 +294,7 @@
       "source_bytes": 25467904,
       "published_bytes": 8844272,
       "source_points": 2121029,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 14155,
         "streamlines_trimmed": 947,
@@ -375,6 +377,7 @@
       "source_bytes": 15492332,
       "published_bytes": 5408724,
       "source_points": 1290214,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 8357,
         "streamlines_trimmed": 612,
@@ -457,6 +460,7 @@
       "source_bytes": 5902908,
       "published_bytes": 2023194,
       "source_points": 491582,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 4530,
         "streamlines_trimmed": 305,
@@ -534,11 +538,12 @@
       "file": "cst.right.trk.gz",
       "method": "RecoBundles",
       "source_sha256": "222418877884268286a445502fab71716bdda201539e619a27cf8d85bf7aa089",
-      "resampled_sha256": "36273198ff603fc59f1e8a582d244104458c2ee0ee5a9e542c90d95c8da3a33a",
-      "published_sha256": "2e0447c48e93e6168f5bd22fc6c7d0fea83bb95d2db4e813b3d998cd8f747730",
+      "resampled_sha256": "82dbf58e0b55a298a6cbe67ec87553a1c7fbd995cbc86eb65ac120ffa1e08f13",
+      "published_sha256": "33a8bac39ee7f2614e5d838582880701a04b3ba782b878fb7b8016e45a78c2cb",
       "source_bytes": 7752860,
-      "published_bytes": 2670195,
+      "published_bytes": 2666907,
       "source_points": 645667,
+      "other_hemisphere_streamlines_removed": 1,
       "end_trimming": {
         "points_removed": 5834,
         "streamlines_trimmed": 398,
@@ -546,7 +551,7 @@
       },
       "resampling": {
         "step_mm": {
-          "median": 0.49543964862823486,
+          "median": 0.49544045329093933,
           "max": 0.5009744167327881
         },
         "deviation_mm": {
@@ -556,12 +561,12 @@
         },
         "length_change_mm_max": 1.5967159848752885,
         "relative_length_change": {
-          "median": 0.009537824700422512,
+          "median": 0.009537925659275507,
           "max": 0.010601565639464499
         }
       },
-      "streamlines": 964,
-      "points": 256525,
+      "streamlines": 963,
+      "points": 256208,
       "rasmm_samples": [
         {
           "index": 0,
@@ -572,34 +577,34 @@
           ]
         },
         {
-          "index": 128262,
+          "index": 128104,
           "position": [
-            27.40728759765625,
-            -9.237495422363281,
-            34.11267852783203
+            2.629669189453125,
+            -9.214012145996094,
+            -32.746192932128906
           ]
         },
         {
-          "index": 256524,
+          "index": 256207,
           "position": [
-            13.471420288085938,
-            1.0036163330078125,
-            61.09784698486328
+            25.230575561523438,
+            -21.281898498535156,
+            58.393531799316406
           ]
         }
       ],
       "length_summaries": [
         {
           "minimum_mm": 1,
-          "shown": 964,
-          "mean_mm": 131.2810547451967,
+          "shown": 963,
+          "mean_mm": 131.2550412834644,
           "min_mm": 98.60388524187886,
           "max_mm": 159.52692735279547
         },
         {
           "minimum_mm": 100,
-          "shown": 963,
-          "mean_mm": 131.31498742380865,
+          "shown": 962,
+          "mean_mm": 131.28898219411053,
           "min_mm": 100.82149412226576,
           "max_mm": 159.52692735279547
         },
@@ -616,53 +621,54 @@
       "file": "cg.left.trk.gz",
       "method": "RecoBundles",
       "source_sha256": "d2fe32df48377601715cfebf216baeb3284d4b87dea56edd39efe378980166e0",
-      "resampled_sha256": "94c9f897599240f1808e98203dff86874b5da7e54a3ee18eebceedb9470bb6c2",
-      "published_sha256": "f199f04834e82731c64e2332e3c0f9cec7be68e2633bcf8fcde34d339df8c2e2",
+      "resampled_sha256": "4a12565474cc63da3255948fd030b54ed90aabb14b2c110e31758adadab15ad4",
+      "published_sha256": "9b92bf398f1d840b4c0a1429ebd3f62226a19a64f8de469b4a427995b7d42764",
       "source_bytes": 12125024,
-      "published_bytes": 4175459,
+      "published_bytes": 3997895,
       "source_points": 1009613,
+      "other_hemisphere_streamlines_removed": 79,
       "end_trimming": {
-        "points_removed": 10243,
-        "streamlines_trimmed": 603,
+        "points_removed": 9651,
+        "streamlines_trimmed": 576,
         "length_removed_mm_max": 31.5999904431522
       },
       "resampling": {
         "step_mm": {
-          "median": 0.495401531457901,
+          "median": 0.4954017400741577,
           "max": 0.5020785927772522
         },
         "deviation_mm": {
-          "sampled_streamlines": 87,
-          "median": 0.047169197982020704,
-          "max": 0.05379160466771172
+          "sampled_streamlines": 84,
+          "median": 0.046383761874874335,
+          "max": 0.0521708791931325
         },
         "length_change_mm_max": 1.9269182397047189,
         "relative_length_change": {
-          "median": 0.009686490936001478,
+          "median": 0.00968068312248125,
           "max": 0.011272849204496244
         }
       },
-      "streamlines": 2167,
-      "points": 401047,
+      "streamlines": 2088,
+      "points": 383979,
       "rasmm_samples": [
         {
           "index": 0,
           "position": [
-            -3.9158248901367188,
-            -31.917320251464844,
-            35.478721618652344
+            15.649787902832031,
+            42.55237579345703,
+            26.457542419433594
           ]
         },
         {
-          "index": 200523,
+          "index": 191989,
           "position": [
-            0.9016876220703125,
-            14.80133056640625,
-            39.505104064941406
+            -6.7471771240234375,
+            -31.096160888671875,
+            28.117637634277344
           ]
         },
         {
-          "index": 401046,
+          "index": 383978,
           "position": [
             -34.678306579589844,
             4.501701354980469,
@@ -673,15 +679,15 @@
       "length_summaries": [
         {
           "minimum_mm": 1,
-          "shown": 2167,
-          "mean_mm": 91.14591748692979,
+          "shown": 2088,
+          "mean_mm": 90.56553455749763,
           "min_mm": 16.627660752808396,
           "max_mm": 195.56234800810867
         },
         {
           "minimum_mm": 100,
-          "shown": 811,
-          "mean_mm": 121.44554107009064,
+          "shown": 763,
+          "mean_mm": 120.93961404692179,
           "min_mm": 100.00405488420672,
           "max_mm": 195.56234800810867
         },
@@ -698,34 +704,35 @@
       "file": "cg.right.trk.gz",
       "method": "RecoBundles",
       "source_sha256": "90ee7ec5c6a6104b51b649158cab2ee40bd79bfd3c1031915d6acd9e19ae72fc",
-      "resampled_sha256": "f293ad11ab4519e4e5e015a58b0a78beebfb133f31e8239c60901e4798f8761f",
-      "published_sha256": "d04a6ccdce7f489886073e7aaf8d1fa0ed0fa48ee26d4ca28d1939d9a37f0987",
+      "resampled_sha256": "5090feb095e05d5485197af4ad254d32812e7cdaa751a30a11c24b41e8684a2b",
+      "published_sha256": "5f38da307eef44c4640b84ad9026d4aa7bf7ed26322a94afe24b1f12542dc351",
       "source_bytes": 10344704,
-      "published_bytes": 3574269,
+      "published_bytes": 3000944,
       "source_points": 861394,
+      "other_hemisphere_streamlines_removed": 268,
       "end_trimming": {
-        "points_removed": 5796,
-        "streamlines_trimmed": 451,
-        "length_removed_mm_max": 19.199990432867068
+        "points_removed": 5108,
+        "streamlines_trimmed": 402,
+        "length_removed_mm_max": 18.40000045941835
       },
       "resampling": {
         "step_mm": {
-          "median": 0.49544763565063477,
+          "median": 0.49545037746429443,
           "max": 0.5020880699157715
         },
         "deviation_mm": {
-          "sampled_streamlines": 70,
-          "median": 0.04641968652668958,
-          "max": 0.05453039327098161
+          "sampled_streamlines": 60,
+          "median": 0.04635482425165571,
+          "max": 0.05567913889110181
         },
-        "length_change_mm_max": 1.926983254136701,
+        "length_change_mm_max": 1.7714645801557936,
         "relative_length_change": {
-          "median": 0.009585166608662203,
+          "median": 0.009573955704969871,
           "max": 0.010909111883337892
         }
       },
-      "streamlines": 1744,
-      "points": 343275,
+      "streamlines": 1476,
+      "points": 288227,
       "rasmm_samples": [
         {
           "index": 0,
@@ -736,36 +743,36 @@
           ]
         },
         {
-          "index": 171637,
+          "index": 144113,
           "position": [
-            3.3614959716796875,
-            -7.257606506347656,
-            29.941261291503906
+            15.145751953125,
+            26.243995666503906,
+            35.769569396972656
           ]
         },
         {
-          "index": 343274,
+          "index": 288226,
           "position": [
-            18.20953369140625,
-            47.92267608642578,
-            26.915748596191406
+            17.381118774414062,
+            27.316673278808594,
+            37.70708465576172
           ]
         }
       ],
       "length_summaries": [
         {
           "minimum_mm": 1,
-          "shown": 1744,
-          "mean_mm": 96.98035831909321,
+          "shown": 1476,
+          "mean_mm": 96.21036805029709,
           "min_mm": 42.763088298792276,
-          "max_mm": 190.67303287664885
+          "max_mm": 179.8284808581895
         },
         {
           "minimum_mm": 100,
-          "shown": 818,
-          "mean_mm": 119.20646859901836,
+          "shown": 706,
+          "mean_mm": 116.53350415310892,
           "min_mm": 100.02857863910643,
-          "max_mm": 190.67303287664885
+          "max_mm": 179.8284808581895
         },
         {
           "minimum_mm": 200,
@@ -780,34 +787,35 @@
       "file": "uf.left.trk.gz",
       "method": "RecoBundles",
       "source_sha256": "519a086387f43b9b4cb44b39677e8b44b5b88e564871b52a3a3bcd7615ea011f",
-      "resampled_sha256": "db1312706731fecbec0e3bb96b94ce251d54280423e7747550879977821b9818",
-      "published_sha256": "54a2ac01346bf1a9787b407dd38dcdf5ce5f7120dcbec44bfd9d148f11658e59",
+      "resampled_sha256": "ce15475547a7605b8da9cfd2b207e44f2e6cd5884d04335873ab2798d0f630f2",
+      "published_sha256": "9d2b5a4ff85728c5fd2f3263bb6afaabe411a8e8b7b0b3fd4653e9299e4b0559",
       "source_bytes": 3943932,
-      "published_bytes": 1317997,
+      "published_bytes": 1298374,
       "source_points": 328274,
+      "other_hemisphere_streamlines_removed": 10,
       "end_trimming": {
-        "points_removed": 9993,
-        "streamlines_trimmed": 486,
+        "points_removed": 9853,
+        "streamlines_trimmed": 478,
         "length_removed_mm_max": 20.7999909785936
       },
       "resampling": {
         "step_mm": {
-          "median": 0.49524110555648804,
+          "median": 0.49523329734802246,
           "max": 0.5020880699157715
         },
         "deviation_mm": {
           "sampled_streamlines": 37,
-          "median": 0.04575181351050602,
-          "max": 0.052436338548615555
+          "median": 0.04594981160134733,
+          "max": 0.053896620276234555
         },
         "length_change_mm_max": 1.4040208096372737,
         "relative_length_change": {
-          "median": 0.009864455642080298,
+          "median": 0.009864517653196285,
           "max": 0.011551144773326827
         }
       },
-      "streamlines": 911,
-      "points": 127873,
+      "streamlines": 901,
+      "points": 125968,
       "rasmm_samples": [
         {
           "index": 0,
@@ -818,15 +826,15 @@
           ]
         },
         {
-          "index": 63936,
+          "index": 62984,
           "position": [
-            -35.570091247558594,
-            11.061439514160156,
-            -6.419075012207031
+            -20.246421813964844,
+            20.275001525878906,
+            4.420127868652344
           ]
         },
         {
-          "index": 127872,
+          "index": 125967,
           "position": [
             -51.90107727050781,
             13.289482116699219,
@@ -837,15 +845,15 @@
       "length_summaries": [
         {
           "minimum_mm": 1,
-          "shown": 911,
-          "mean_mm": 68.98677073732597,
+          "shown": 901,
+          "mean_mm": 68.71034479862594,
           "min_mm": 33.87210447864739,
           "max_mm": 132.3959280236324
         },
         {
           "minimum_mm": 100,
-          "shown": 41,
-          "mean_mm": 108.2211495180982,
+          "shown": 39,
+          "mean_mm": 108.17880735260923,
           "min_mm": 100.39270596608162,
           "max_mm": 132.3959280236324
         },
@@ -862,34 +870,35 @@
       "file": "uf.right.trk.gz",
       "method": "RecoBundles",
       "source_sha256": "690115c4d5c13ebbae163d2b2e7e4b01746672cae164234a129d033471078227",
-      "resampled_sha256": "3ba1b9609f3bbf3f58582cfd0b0d6e5241d4d230e3863c8eb7ea49a47cf93b4f",
-      "published_sha256": "b40cfe827aa5f3955fd045042b35b56ff83475c32c9b8eb859603fc3f9c9bdc2",
+      "resampled_sha256": "03c7ad00d245aa5d1ce6afc65b5f6d035c206f250814921869ecf40f47783317",
+      "published_sha256": "d756947bac35cc5f2ec04a35274b223554a41d426a3c3a41fedaf1a3227f87a6",
       "source_bytes": 4217576,
-      "published_bytes": 1445989,
+      "published_bytes": 1437375,
       "source_points": 351083,
+      "other_hemisphere_streamlines_removed": 4,
       "end_trimming": {
-        "points_removed": 7021,
-        "streamlines_trimmed": 377,
+        "points_removed": 7006,
+        "streamlines_trimmed": 376,
         "length_removed_mm_max": 13.200012466350131
       },
       "resampling": {
         "step_mm": {
-          "median": 0.4953114688396454,
+          "median": 0.4953107535839081,
           "max": 0.501932680606842
         },
         "deviation_mm": {
           "sampled_streamlines": 36,
-          "median": 0.04603642790400016,
+          "median": 0.04560989806105155,
           "max": 0.05178305408242734
         },
         "length_change_mm_max": 1.3449828473342222,
         "relative_length_change": {
-          "median": 0.009758581642850497,
+          "median": 0.009764097492524378,
           "max": 0.011069502839827106
         }
       },
-      "streamlines": 895,
-      "points": 138171,
+      "streamlines": 891,
+      "points": 137351,
       "rasmm_samples": [
         {
           "index": 0,
@@ -900,34 +909,34 @@
           ]
         },
         {
-          "index": 69085,
+          "index": 68675,
           "position": [
-            34.07767868041992,
-            16.01128387451172,
-            -13.611152648925781
+            33.7838249206543,
+            12.6121826171875,
+            -10.195793151855469
           ]
         },
         {
-          "index": 138170,
+          "index": 137350,
           "position": [
-            -7.8579864501953125,
-            25.99970245361328,
-            13.796897888183594
+            6.148353576660156,
+            20.37151336669922,
+            11.862129211425781
           ]
         }
       ],
       "length_summaries": [
         {
           "minimum_mm": 1,
-          "shown": 895,
-          "mean_mm": 75.9376158564252,
+          "shown": 891,
+          "mean_mm": 75.82501738557511,
           "min_mm": 40.62585329084251,
           "max_mm": 134.85934215491056
         },
         {
           "minimum_mm": 100,
-          "shown": 62,
-          "mean_mm": 109.64379854095971,
+          "shown": 60,
+          "mean_mm": 109.44936863764545,
           "min_mm": 100.04244052444093,
           "max_mm": 134.85934215491056
         },
@@ -949,6 +958,7 @@
       "source_bytes": 3851928,
       "published_bytes": 1338281,
       "source_points": 320764,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 514,
         "streamlines_trimmed": 28,
@@ -1031,6 +1041,7 @@
       "source_bytes": 1939340,
       "published_bytes": 676526,
       "source_points": 161455,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 244,
         "streamlines_trimmed": 17,
@@ -1108,53 +1119,54 @@
       "file": "ilf.left.trk.gz",
       "method": "RecoBundles",
       "source_sha256": "189ea4009aa788ac0d3591bdb9b44852f30ae21e818884b4ffea723d5f8a7d60",
-      "resampled_sha256": "22098ca974c7e9db8a0b74b144abb564b9dc8f973ce8ec4f84f2fada3b420bc4",
-      "published_sha256": "6d82586fc90be3e33b17366b4926284f740df26e0bde753d4e7db1f63d33cba1",
+      "resampled_sha256": "fa2a252f36e3575c8861954dd75d2a0b8036877bb365454e204c10a03a43d87e",
+      "published_sha256": "2ff3c3677068c62032bf1181beb4869b96446c542b1b125b875797293cacf8ff",
       "source_bytes": 21602768,
-      "published_bytes": 7391184,
+      "published_bytes": 7369636,
       "source_points": 1798899,
+      "other_hemisphere_streamlines_removed": 9,
       "end_trimming": {
-        "points_removed": 18875,
-        "streamlines_trimmed": 1299,
+        "points_removed": 18861,
+        "streamlines_trimmed": 1297,
         "length_removed_mm_max": 24.799994765436082
       },
       "resampling": {
         "step_mm": {
-          "median": 0.4953974485397339,
+          "median": 0.4953959882259369,
           "max": 0.5017578601837158
         },
         "deviation_mm": {
           "sampled_streamlines": 150,
-          "median": 0.04641390577139304,
-          "max": 0.05598426101368117
+          "median": 0.04620211953855785,
+          "max": 0.05421597868712496
         },
         "length_change_mm_max": 1.5372080525542344,
         "relative_length_change": {
-          "median": 0.009699801351020155,
+          "median": 0.009699841433351853,
           "max": 0.011036129140150506
         }
       },
-      "streamlines": 3745,
-      "points": 714248,
+      "streamlines": 3736,
+      "points": 712098,
       "rasmm_samples": [
         {
           "index": 0,
           "position": [
-            6.317115783691406,
-            -62.534393310546875,
-            -0.47438812255859375
+            -39.57005310058594,
+            18.877853393554688,
+            -13.11004638671875
           ]
         },
         {
-          "index": 357124,
+          "index": 356049,
           "position": [
-            -14.914710998535156,
-            -50.349979400634766,
-            -5.268775939941406
+            -30.07861328125,
+            -32.81172180175781,
+            -1.2622146606445312
           ]
         },
         {
-          "index": 714247,
+          "index": 712097,
           "position": [
             -19.68682098388672,
             -69.09194946289062,
@@ -1165,15 +1177,15 @@
       "length_summaries": [
         {
           "minimum_mm": 1,
-          "shown": 3745,
-          "mean_mm": 93.94110416910395,
+          "shown": 3736,
+          "mean_mm": 93.88340369251391,
           "min_mm": 47.693988996730084,
           "max_mm": 148.06276812871891
         },
         {
           "minimum_mm": 100,
-          "shown": 1287,
-          "mean_mm": 110.25376138077438,
+          "shown": 1278,
+          "mean_mm": 110.19996242487811,
           "min_mm": 100.01073433609537,
           "max_mm": 148.06276812871891
         },
@@ -1195,6 +1207,7 @@
       "source_bytes": 9891436,
       "published_bytes": 3396948,
       "source_points": 823635,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 8363,
         "streamlines_trimmed": 520,
@@ -1277,6 +1290,7 @@
       "source_bytes": 17104568,
       "published_bytes": 5898776,
       "source_points": 1424238,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 22055,
         "streamlines_trimmed": 1522,
@@ -1359,6 +1373,7 @@
       "source_bytes": 11690696,
       "published_bytes": 4035447,
       "source_points": 973404,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 16662,
         "streamlines_trimmed": 1154,
@@ -1441,6 +1456,7 @@
       "source_bytes": 19461716,
       "published_bytes": 6664319,
       "source_points": 1620298,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 35914,
         "streamlines_trimmed": 2148,
@@ -1523,6 +1539,7 @@
       "source_bytes": 17770184,
       "published_bytes": 6138697,
       "source_points": 1479606,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 22168,
         "streamlines_trimmed": 1472,
@@ -1605,6 +1622,7 @@
       "source_bytes": 190565788,
       "published_bytes": 65950545,
       "source_points": 15869864,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 111500,
         "streamlines_trimmed": 8525,
@@ -1687,6 +1705,7 @@
       "source_bytes": 471840,
       "published_bytes": 2749001,
       "source_points": 38570,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 7,
         "streamlines_trimmed": 7,
@@ -1769,6 +1788,7 @@
       "source_bytes": 500388,
       "published_bytes": 2875937,
       "source_points": 40949,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 11,
         "streamlines_trimmed": 8,
@@ -1851,6 +1871,7 @@
       "source_bytes": 639624,
       "published_bytes": 3741261,
       "source_points": 52552,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 0,
         "streamlines_trimmed": 0,
@@ -1933,6 +1954,7 @@
       "source_bytes": 570192,
       "published_bytes": 3400284,
       "source_points": 46766,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 0,
         "streamlines_trimmed": 0,
@@ -2015,6 +2037,7 @@
       "source_bytes": 474624,
       "published_bytes": 2781385,
       "source_points": 38802,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 0,
         "streamlines_trimmed": 0,
@@ -2097,6 +2120,7 @@
       "source_bytes": 494472,
       "published_bytes": 2993215,
       "source_points": 40456,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 0,
         "streamlines_trimmed": 0,
@@ -2179,6 +2203,7 @@
       "source_bytes": 544920,
       "published_bytes": 2915086,
       "source_points": 44660,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 0,
         "streamlines_trimmed": 0,
@@ -2261,6 +2286,7 @@
       "source_bytes": 601944,
       "published_bytes": 3405996,
       "source_points": 49412,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 14,
         "streamlines_trimmed": 12,
@@ -2343,6 +2369,7 @@
       "source_bytes": 490260,
       "published_bytes": 3227545,
       "source_points": 40105,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 0,
         "streamlines_trimmed": 0,
@@ -2425,6 +2452,7 @@
       "source_bytes": 618756,
       "published_bytes": 3879330,
       "source_points": 50813,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 137,
         "streamlines_trimmed": 126,
@@ -2507,6 +2535,7 @@
       "source_bytes": 583788,
       "published_bytes": 3391370,
       "source_points": 47899,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 82,
         "streamlines_trimmed": 77,
@@ -2589,6 +2618,7 @@
       "source_bytes": 772020,
       "published_bytes": 4353316,
       "source_points": 63585,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 43,
         "streamlines_trimmed": 34,
@@ -2671,6 +2701,7 @@
       "source_bytes": 866148,
       "published_bytes": 4706676,
       "source_points": 71429,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 33,
         "streamlines_trimmed": 29,
@@ -2753,6 +2784,7 @@
       "source_bytes": 795552,
       "published_bytes": 4354170,
       "source_points": 65546,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 76,
         "streamlines_trimmed": 35,
@@ -2835,6 +2867,7 @@
       "source_bytes": 434940,
       "published_bytes": 2084137,
       "source_points": 35495,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 3709,
         "streamlines_trimmed": 1848,
@@ -2917,6 +2950,7 @@
       "source_bytes": 432720,
       "published_bytes": 2116996,
       "source_points": 35310,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 3204,
         "streamlines_trimmed": 1686,
@@ -2999,6 +3033,7 @@
       "source_bytes": 475044,
       "published_bytes": 2815050,
       "source_points": 38837,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 12,
         "streamlines_trimmed": 11,
@@ -3081,6 +3116,7 @@
       "source_bytes": 459804,
       "published_bytes": 2747298,
       "source_points": 37567,
+      "other_hemisphere_streamlines_removed": 0,
       "end_trimming": {
         "points_removed": 14,
         "streamlines_trimmed": 10,

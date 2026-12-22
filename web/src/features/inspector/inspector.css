@@ -241,6 +241,7 @@
   .region-detail .facts .fact-metric {
     font-weight: 600;
   }
+  .region-detail .facts .fact-drawn,
   .region-detail .facts .fact-source {
     color: var(--text-secondary);
     font-size: var(--text-caption);

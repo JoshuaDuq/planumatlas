@@ -16,6 +16,7 @@
     sphereShares,
   } from '../../lib/core/coordinates/report.ts';
   import type { ShareRow, SphereShares } from '../../lib/core/coordinates/report.ts';
+  import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { loadJulichField } from '../../lib/core/coordinates/julich-probabilities.ts';
   import {
     UNSTATED,
@@ -149,7 +150,9 @@
 
   const share = (fraction: number) => sharePercent(fraction, lang);
   const mm3 = (value: number) => withUnit(grouped(Math.round(value)), 'mm³', lang);
-  const millimetres = (value: number) => withUnit(decimal(value, 1, lang), 'mm', lang);
+  // An offset on the template is in its own millimetres, unlike the sphere's radius.
+  const millimetres = (value: number) =>
+    withUnit(decimal(value, 1, lang), readout.mni ? templateCopy(lang).cuts.unit : 'mm', lang);
   /** Rounding the entry can put it in a different Julich-Brain voxel. Keep full precision. */
   const entered = $derived(
     withUnit(
@@ -162,11 +165,15 @@
       lang,
     ),
   );
-  const landed = $derived(aroundValue(copy.landed));
+  const readout = $derived(readoutOf(spaces));
+  const landed = $derived(aroundValue((readout.mni ? templateCopy(lang) : copy).landed));
   const reached = (spread: SphereShares) => spread.shown.length + spread.slight.length > 0;
   // What no row covers, kept while it is a whole mm³ of the sphere.
   const rest = (spread: SphereShares) =>
     measurement && Math.round(spread.rest * measurement.volume) > 0 ? spread.rest : null;
+
+  const tenths = (point: readonly number[]) =>
+    point.map((value) => Number(value.toFixed(1))).join(', ');
 
   function download() {
     const { volume, centre } = measurement!;
@@ -187,10 +194,10 @@
         ['space', own ? space.id : coordinate.space],
         ['space_label', spaceLabel],
         ...(unstated ? [['read_as', space.id] as const] : []),
-        [
-          'landing_surface_ras_mm',
-          sphere.centre.map((value) => Number(value.toFixed(1))).join(', '),
-        ],
+        ...(readout.mni
+          ? [['landing_mni152nlin2009casym_mm', tenths(readout.point([...sphere.centre]))] as const]
+          : []),
+        ['landing_surface_ras_mm', tenths(sphere.centre)],
         ['landing_tissue', centre.tissue],
         ['landing_structure', landing!.structure ?? ''],
         ['radius_mm', sphere.radius],
@@ -282,7 +289,7 @@
   <p class="selection-context">{copy.entered(entered, spaceLabel)}</p>
   <p class="coordinate-fact">
     {landed[0]}<CopyValue
-      value={formatRas(sphere.centre, lang)}
+      value={formatRas(readout.point([...sphere.centre]), lang)}
       words={t(lang, 'inspector').copyValue}
     />{landed[1]}
   </p>

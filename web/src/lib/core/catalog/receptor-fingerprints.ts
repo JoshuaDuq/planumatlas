@@ -50,10 +50,21 @@ export interface Fingerprint {
   hemispheres: { left: number; right: number };
 }
 
+export interface ReceptorSource {
+  short: string;
+  citation: string;
+  doi: string;
+  pmid: number;
+  /** The creators of the datasets it documents, where they are not the collection's. */
+  creators?: string;
+  /** It reports that the areas it documents differ between the hemispheres. */
+  sides_differ?: boolean;
+}
+
 export interface ReceptorFingerprints {
   id: 'receptor-fingerprints';
   unit: string;
-  sources: Record<string, { short: string; citation: string; doi: string; pmid: number }>;
+  sources: Record<string, ReceptorSource>;
   transmitters: Transmitter[];
   withheld: Withheld[];
   datasets: Fingerprint[];

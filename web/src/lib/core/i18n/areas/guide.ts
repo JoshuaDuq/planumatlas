@@ -51,11 +51,11 @@ export const en = {
     welcome:
       'An average of MRI scans from 152 young adults, for learning and research. Drag to turn it. Scroll or pinch to zoom.',
     tracts:
-      'Tracts shows white-matter bundles from the HCP1065 population atlas on this template. Colour shows the direction of each streamline.',
+      'Tracts shows white-matter bundles from the HCP1065 population atlas on this template. Colour shows the orientation of each streamline.',
   },
   // The Functions stop, titled with the function listed first for the region the tour follows.
   leadingFunction:
-    'Functions maps where studies report activation. This one is listed first for the region. Darker areas are reported more consistently.',
+    'Functions maps where studies report activation more often than on average over the brain. This one is listed first for the region. Darker areas have a higher z.',
   // The list of topics: opened from the settings menu, and at the end of the basics or of a topic.
   topicsTitle: 'How to use Planum',
   allTopics: 'All topics',
@@ -102,7 +102,7 @@ export const en = {
       id: 'functions',
       title: 'Map a function',
       label: 'map a function',
-      body: 'Functions maps where studies report activation, here for language. Darker areas are reported more consistently.',
+      body: 'Functions maps where studies report activation more often than on average over the brain, here for language. Darker areas have a higher z.',
     },
     {
       id: 'atlas',
@@ -120,7 +120,7 @@ export const en = {
       id: 'subject',
       title: 'One person or an average',
       label: 'subject',
-      body: 'Subject sets the brain. CDMD sub_013 is one person’s, reconstructed from their MRI. The MNI template averages 152 adults, in the space most published coordinates use. Choosing one reloads the page, so the list waits for the tour to end.',
+      body: 'Subject sets the brain. CDMD sub_013 is one person’s, reconstructed from their MRI. The MNI template averages 152 adults and is the one fMRIPrep uses by default. Choosing one reloads the page, so the list waits for the tour to end.',
     },
     {
       id: 'internalAnatomy',
@@ -168,7 +168,7 @@ export const en = {
       id: 'tracts',
       title: 'White matter',
       label: 'white matter',
-      body: 'Tracts draws white-matter bundles reconstructed from this brain’s own diffusion scan, coloured by direction.',
+      body: 'Tracts draws white-matter bundles reconstructed from this brain’s own diffusion scan, coloured by orientation.',
     },
     {
       id: 'lesion',
@@ -210,10 +210,10 @@ export const fr: typeof en = {
     welcome:
       'Une moyenne des IRM de 152 jeunes adultes, pour l’apprentissage et la recherche. Glissez pour tourner le cerveau. Molette ou pincement pour zoomer.',
     tracts:
-      'L’onglet Faisceaux montre sur ce modèle les faisceaux de substance blanche de l’atlas de population HCP1065. La couleur indique la direction de chaque trajectoire.',
+      'L’onglet Faisceaux montre sur ce modèle les faisceaux de substance blanche de l’atlas de population HCP1065. La couleur indique l’orientation de chaque trajectoire.',
   },
   leadingFunction:
-    'Fonctions cartographie où des études rapportent une activation. Celle-ci vient en tête pour la région. Les aires foncées sont rapportées avec plus de constance.',
+    'Fonctions cartographie où des études rapportent une activation plus souvent qu’en moyenne dans le cerveau. Celle-ci vient en tête pour la région. Les aires foncées ont un z plus élevé.',
   topicsTitle: 'Utiliser Planum',
   allTopics: 'Tous les thèmes',
   topicSeen: 'Vu',
@@ -259,7 +259,7 @@ export const fr: typeof en = {
       id: 'functions',
       title: 'Cartographier une fonction',
       label: 'cartographier une fonction',
-      body: 'Fonctions cartographie où des études rapportent une activation, ici pour le langage. Les aires foncées sont rapportées avec plus de constance.',
+      body: 'Fonctions cartographie où des études rapportent une activation plus souvent qu’en moyenne dans le cerveau, ici pour le langage. Les aires foncées ont un z plus élevé.',
     },
     {
       id: 'atlas',
@@ -277,7 +277,7 @@ export const fr: typeof en = {
       id: 'subject',
       title: 'Une personne ou une moyenne',
       label: 'sujet',
-      body: 'Sujet fixe le cerveau. CDMD sub_013 est celui d’une personne, reconstruit à partir de son IRM. Le modèle MNI est la moyenne de 152 adultes, dans l’espace de la plupart des coordonnées publiées. Choisir l’un recharge la page, donc la liste attend la fin de la visite.',
+      body: 'Sujet fixe le cerveau. CDMD sub_013 est celui d’une personne, reconstruit à partir de son IRM. Le modèle MNI est la moyenne de 152 adultes, et celui que fMRIPrep utilise par défaut. Choisir l’un recharge la page, donc la liste attend la fin de la visite.',
     },
     {
       id: 'internalAnatomy',
@@ -325,7 +325,7 @@ export const fr: typeof en = {
       id: 'tracts',
       title: 'La substance blanche',
       label: 'substance blanche',
-      body: 'Faisceaux trace les faisceaux de substance blanche reconstruits à partir de l’IRM de diffusion de ce cerveau, colorés selon leur direction.',
+      body: 'Faisceaux trace les faisceaux de substance blanche reconstruits à partir de l’IRM de diffusion de ce cerveau, colorés selon leur orientation.',
     },
     {
       id: 'lesion',

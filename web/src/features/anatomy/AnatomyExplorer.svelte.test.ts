@@ -264,7 +264,7 @@ describe('what the brain is', () => {
     expect(await source()).toMatch(/^The file you opened\./);
     expect(await part('Shows')).toMatch(/^Your T1, labelled by Brainchop’s MindSnap/);
     expect(await part('Caution')).toMatch(
-      /^The labels and surfaces are model estimates, .* Not for diagnosis\.$/,
+      /^The labels and surfaces are model estimates, .* Not for diagnosis\. The T1 method was tested on .* Do not read asymmetry from them\.$/,
     );
     expect(methods()).toMatch(/your-scan/);
   });

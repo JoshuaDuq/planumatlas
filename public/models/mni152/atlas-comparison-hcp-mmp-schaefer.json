@@ -14940,13 +14940,13 @@
     {
       "atlas": "hcp-mmp",
       "file": "cortex-hcp-mmp.glb",
-      "sha256": "3b98d5c3d4477a5ccce7152b6cf107ae9acacb78113bf43a0e25c876c67818a3",
+      "sha256": "bb3cccd0aa272b397aa86d121b5d1e32ba9571ae31735ee7250c9379c1c6dab0",
       "citation": "https://doi.org/10.1038/nature18933"
     },
     {
       "atlas": "schaefer",
       "file": "cortex-schaefer.glb",
-      "sha256": "4bc309bc9fdef41c027302226977a1b5e5c176f16099d420c418f7a009644c7a",
+      "sha256": "9ca98765234ac37838ad9288cab0ca91f7ff18de1f8e8e34cc6601ca096a937c",
       "citation": "https://doi.org/10.1093/cercor/bhx179"
     }
   ],

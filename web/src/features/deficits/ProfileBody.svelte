@@ -79,6 +79,7 @@
   });
 </script>
 
+<p class="note caveat">{text.referenceOnly}</p>
 <div class="actions">
   <LinkedMriButton {lang} onopen={explorer.openMri} />
   <button
@@ -138,7 +139,6 @@
   {/if}
 </div>
 <div class="profile-notes">
-  <p class="note caveat">{text.referenceOnly}</p>
   <p class="note sources">
     {text.sources} · {text.revised}{lang === 'fr' ? '\u202f:' : ':'}
     {clinical.revised}
@@ -231,6 +231,10 @@
       color: var(--text-secondary);
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
+    }
+    .caveat {
+      margin-top: var(--space-2);
+      text-wrap: pretty;
     }
     .profile-notes {
       margin-top: var(--space-5);

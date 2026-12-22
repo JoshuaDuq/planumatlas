@@ -1,4 +1,8 @@
-import type { Explorer, Manifest, SurfaceColor } from '../../types/index.ts';
+import type { CutMode, Explorer, Manifest, Paint, SurfaceColor } from '../../types/index.ts';
+import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
+import type { Disorder } from '../catalog/disorder-effects.ts';
+import type { TractCatalog } from '../diffusion/catalogs.ts';
+import type { CircuitReference } from '../learning/catalog.ts';
 
 /** One cited work, as the build writes it to `references.json` (build/references.ts). */
 export interface Work {
@@ -6,6 +10,8 @@ export interface Work {
   title: string;
   /** PubMed's form, "Van Essen DC"; a name that is not in it (a group's) is kept whole. */
   authors: readonly string[];
+  /** A book chapter's, where Bookshelf gives them; "et al." ends a list it shortens. */
+  editors?: readonly string[];
   year: number | null;
   journal: string | null;
   book: string | null;
@@ -16,12 +22,15 @@ export interface Work {
   doi: string | null;
   pmid: string | null;
   url: string | null;
+  /** Of Planum alone: the release and commit the site is built from, and the day it was read. */
+  version?: string;
+  accessed?: string;
 }
 
 export interface ReferenceLibrary {
-  /** Keyed as `data/reference-records.json` keys them: `pmid:…` or `doi:…`. */
+  /** Keyed as `data/reference-records.json` keys them: `pmid:…`, `doi:…` or `nbk:…`. */
   works: Readonly<Record<string, Work>>;
-  /** Planum itself, from `CITATION.cff`. */
+  /** Planum itself, from `CITATION.cff` and the page's own metadata. */
   planum: Work;
   /** The wording the HCP data use terms require (`docs/reference/references.md`, Acknowledgements). */
   hcpAcknowledgement: string;
@@ -47,6 +56,7 @@ export const BEHIND = [
   'spinalCord',
   'function',
   'deficit',
+  'tour',
   'tracts',
   'strokeCases',
   'visualField',
@@ -67,22 +77,28 @@ export interface OnScreen {
   /** The additional atlas whose borders are drawn over the base atlas. */
   atlasBorders?: string | null;
   surfaceColor: SurfaceColor;
+  /** The paint over the colouring, on the surface and the cut faces; null without one. */
+  paint: Paint | null;
+  cut: CutMode;
   detail: string;
   internalVisible: boolean;
+  /** SegmentAAN's nuclei are downloaded, so the internal anatomy draws them. */
+  arousalNuclei: boolean;
   spinalCordVisible: boolean;
   explorer: Explorer;
   selectedFunction: string | null;
-  /** The connectivity seed and the disorder while their paint is drawn; null when lifted or not shown. */
+  /** The connectivity seed while its paint is drawn; null when lifted or not shown. */
   connectivitySeed: string | null;
-  disorderShown: string | null;
+  /** The drawn disorder, for its studies; null when its paint is lifted or not shown. */
+  disorder: Pick<Disorder, 'measures'> | null;
   /** The layer IV paint's sources (`cortical_layers` file `source`) while it is shown; else null. */
   layers: readonly string[] | null;
   /** The open deficit's references as DOI links; null when no deficit is open in front. */
   deficit: readonly string[] | null;
-  /** The drawn tracts' source, or null when none are drawn. */
-  tracts: string | null;
-  /** The drawn streamlines come from the published HCP1065 tract atlas. */
-  hcpTracts?: boolean;
+  /** The open circuit tour's references; null when no tour is open in front. */
+  tour: readonly Pick<CircuitReference, 'pmid' | 'nbk'>[] | null;
+  /** The drawn tracts' catalog and which of its bundles, or null when none are drawn. */
+  tracts: (Pick<TractCatalog, 'id' | 'source'> & { bundles: readonly string[] }) | null;
   strokeCases: boolean;
   visualFieldMap: boolean;
   bodyMap: boolean;
@@ -97,6 +113,61 @@ export interface ViewCitations {
 
 const DOI_URL = 'https://doi.org/';
 const PUBMED_URL = /^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)\/?$/;
+const BOOKSHELF_URL = /^https:\/\/www\.ncbi\.nlm\.nih\.gov\/books\/(NBK\d+)\/$/;
+export const pubmedLink = (pmid: string | number) => `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`;
+export const bookshelfLink = (nbk: string) => `https://www.ncbi.nlm.nih.gov/books/${nbk}/`;
+/** A tour reference's PubMed record, else its Bookshelf chapter. */
+export const tourLink = ({ pmid, nbk }: Pick<CircuitReference, 'pmid' | 'nbk'>) =>
+  pmid ? pubmedLink(pmid) : bookshelfLink(nbk!);
+/** The studies a disorder's measures come from. */
+export const disorderLinks = ({ measures }: Pick<Disorder, 'measures'>) =>
+  Object.values(measures).map((study) => pubmedLink(study.pmid));
+
+// Works behind a view that no manifest or catalog cites.
+/** The release of an atlas, beside its paper: Julich-Brain 3.1, and HCP-MMP's projection to fsaverage. */
+const ATLAS_DATA: Partial<Record<string, string>> = {
+  julich: 'https://doi.org/10.25493/KNSN-XB4',
+  'hcp-mmp': 'https://doi.org/10.6084/m9.figshare.3498446.v2',
+};
+/** The published brains' segmentations no cut atlas names: FreeSurfer's aseg and CerebNet's lobules. */
+const SEGMENTATIONS: Partial<Record<string, string>> = {
+  aseg: 'https://doi.org/10.1016/S0896-6273(02)00569-X',
+  cerebnet: 'https://doi.org/10.1016/j.neuroimage.2022.119703',
+};
+/** Cortical thickness as FreeSurfer measures it (Fischl and Dale 2000). */
+const THICKNESS = 'https://doi.org/10.1073/pnas.200033797';
+/** RecoBundles, and the HCP842 atlas it recognised CDMD's bundles with. */
+const RECOBUNDLES = [
+  'https://doi.org/10.1016/j.neuroimage.2017.07.015',
+  'https://doi.org/10.1016/j.neuroimage.2018.05.027',
+];
+const TRACTSEG = 'https://doi.org/10.1016/j.neuroimage.2018.07.070';
+/** CDMD's bundles that TractSeg segmented (`provenance.json`); RecoBundles recognised the others. */
+const TRACTSEG_BUNDLES = /^(?:slf[123]|callosum|mcp|icp|atr)\b/;
+/** What named the drawn bundles; the template's are named by the atlas it cites. */
+function tractMethods({ id, bundles }: NonNullable<OnScreen['tracts']>): readonly string[] {
+  if (id === SCAN_ANATOMY) return [TRACTSEG];
+  if (id !== 'cdmd-sub-013') return [];
+  const segmented = bundles.filter((bundle) => TRACTSEG_BUNDLES.test(bundle));
+  return [
+    ...(segmented.length < bundles.length ? RECOBUNDLES : []),
+    ...(segmented.length ? [TRACTSEG] : []),
+  ];
+}
+const HCP_TRACTS = 'mni152-hcp1065';
+/** What segments a reader's T1, and what fits its surfaces. */
+const BRAINCHOP = 'https://doi.org/10.52294/001c.123059';
+const TOPOFIT = pubmedLink(37220495);
+/** Each of them, for the library the build writes. */
+export const METHOD_CITATIONS: readonly string[] = [
+  ...Object.values(ATLAS_DATA),
+  ...Object.values(SEGMENTATIONS),
+  THICKNESS,
+  ...RECOBUNDLES,
+  TRACTSEG,
+  BRAINCHOP,
+  TOPOFIT,
+].map((citation) => citation!);
 
 /**
  * The works one citation field names: its DOI and PubMed links, where a field may list several
@@ -123,6 +194,8 @@ export function createCitationLookup(
     ),
   );
   return (citation) => {
+    const chapter = BOOKSHELF_URL.exec(citation)?.[1];
+    if (chapter) return [`nbk:${chapter}`];
     const { dois, pmids } = identifiersOf(citation);
     return [
       ...dois.map((doi) => byDoi.get(doi) ?? `doi:${doi}`),
@@ -154,48 +227,68 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
   const add = (behind: Behind, citations: readonly (string | undefined)[]) => {
     for (const citation of citations) if (citation) cited.push({ behind, citation });
   };
-  const cut = (id: string) => manifest.cut_atlases?.find((atlas) => atlas.id === id)?.citation;
+  // A reader's T1 is segmented and fitted in the browser; a subject folder's labels are its own.
+  const cortex = manifest.scan_statistics?.cortex;
+  const segmentation = (id: string) =>
+    manifest.cut_atlases?.find((atlas) => atlas.id === id)?.citation ??
+    (cortex === undefined ? SEGMENTATIONS[id] : undefined);
+  const supplemental = (id: string) =>
+    manifest.supplemental_layers?.find((layer) => layer.id === id)?.citations ?? [];
 
   add('subject', [
     manifest.anatomy?.source_url,
     manifest.coordinate_spaces?.spaces.find((space) => space.native)?.doi,
+    cortex !== undefined && cortex !== 'subject' ? BRAINCHOP : undefined,
+    cortex === 'fitted' ? TOPOFIT : undefined,
   ]);
   // A cut samples the atlas, the colouring's map or the internal anatomy's labels, each cited there.
   add(
     'atlas',
-    [view.atlas, view.atlasBorders].map(
-      (id) => manifest.atlases?.find((atlas) => atlas.id === id)?.citation,
-    ),
+    [view.atlas, view.atlasBorders].flatMap((id) => [
+      manifest.atlases?.find((atlas) => atlas.id === id)?.citation,
+      id ? ATLAS_DATA[id] : undefined,
+    ]),
   );
   const networks = manifest.networks as
     { citation?: string; parcellation?: { citation?: string } } | undefined;
   const colouring = {
-    network: [networks?.citation, networks?.parcellation?.citation],
+    // A cut face takes the striatum's colours from its own voxels' networks.
+    network: [
+      networks?.citation,
+      networks?.parcellation?.citation,
+      view.cut !== 'off' && !view.paint ? manifest.striatal_networks?.citation : undefined,
+    ],
     'network-17': [manifest.networks_17?.citation, manifest.networks_17?.parcellation.citation],
     'cab-np': citationsOf(manifest.cab_np as Section),
     territory: [manifest.arterial_territories?.citation],
     striatal: [manifest.striatal_networks?.citation],
     cerebellar: [manifest.cerebellar_functions?.citation],
+    thickness: [THICKNESS],
   } as Partial<Record<SurfaceColor, (string | undefined)[]>>;
   add('colouring', colouring[view.surfaceColor] ?? []);
   if (view.explorer === 'anatomy' && view.connectivitySeed) {
     add('colouring', citationsOf(manifest.functional_connectivity as Section));
   }
-  if (view.explorer === 'anatomy' && view.disorderShown) {
-    add('colouring', citationsOf(manifest.disorder_effects as Section));
+  if (view.explorer === 'anatomy' && view.disorder) {
+    add('colouring', [
+      ...disorderLinks(view.disorder),
+      ...citationsOf(manifest.disorder_effects as Section),
+    ]);
   }
   if (view.explorer === 'anatomy') add('colouring', view.layers ?? []);
   if (view.internalVisible) {
-    // A level built from several segmentations (the learning set) cites each one the manifest names.
+    // A level built from several segmentations (the learning set) cites each one, and a level that
+    // also draws another's structures (NextBrain, the lobules, ventricles and callosum) cites theirs.
     const level = manifest.detail_levels?.find(({ id }) => id === view.detail);
-    add('internal', Object.keys(level?.source_grids ?? { [view.detail]: null }).map(cut));
+    const also = manifest.regions?.filter((region) => region.also_drawn_in?.includes(view.detail));
+    const sources = new Set([
+      ...Object.keys(level?.source_grids ?? { [view.detail]: null }),
+      ...(also ?? []).map((region) => region.source_atlas ?? region.atlas!),
+    ]);
+    add('internal', [...sources].map(segmentation));
+    if (view.arousalNuclei) add('internal', supplemental('aan'));
   }
-  if (view.spinalCordVisible) {
-    add(
-      'spinalCord',
-      (manifest.supplemental_layers ?? []).flatMap((layer) => layer.citations),
-    );
-  }
+  if (view.spinalCordVisible) add('spinalCord', supplemental('pam50'));
   if (view.explorer === 'functions' && view.selectedFunction) {
     add('function', citationsOf(manifest.neuropsych_domains as Section));
     if (view.selectedFunction.startsWith('term:')) {
@@ -203,20 +296,24 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
     }
   }
   add('deficit', view.deficit ?? []);
-  add('tracts', [view.tracts ?? undefined]);
+  add('tour', (view.tour ?? []).map(tourLink));
+  if (view.tracts) {
+    add('tracts', [view.tracts.source, ...tractMethods(view.tracts)]);
+  }
   if (view.strokeCases) add('strokeCases', manifest.stroke_cases?.citations ?? []);
   if (view.visualFieldMap) {
     // The map names the cortex it reads by Wang et al.'s areas.
     add('visualField', [
       manifest.retinotopy?.citation,
       manifest.retinotopy?.method_citation,
+      manifest.retinotopy?.template_citation,
       manifest.retinotopy?.visual_areas.citation,
     ]);
   }
   if (view.bodyMap) add('bodyMap', manifest.body_map?.citations ?? []);
   if (view.languageNetwork) add('languageNetwork', manifest.language_network?.citations ?? []);
   const hcp =
-    view.hcpTracts === true ||
+    view.tracts?.id === HCP_TRACTS ||
     view.atlas === 'hcp-mmp' ||
     view.atlasBorders === 'hcp-mmp' ||
     view.surfaceColor === 'cab-np' ||
@@ -234,16 +331,19 @@ export interface ListedWork {
 }
 
 /**
- * Planum, then each work the citations name, once, with every part of the view it is behind.
- * A citation the library lacks fails: the build refuses a manifest whose citations have no record.
+ * Planum as read on `accessed` (an ISO 8601 day), then each work the citations name, once, with
+ * every part of the view it is behind. A citation the library lacks fails: the build refuses a
+ * manifest whose citations have no record.
  */
 export function viewReferences(
   { cited }: Pick<ViewCitations, 'cited'>,
   library: ReferenceLibrary,
+  accessed: string,
 ): ListedWork[] {
   const keysFor = createCitationLookup(library.works);
+  const planum = { ...library.planum, accessed };
   const listed = new Map<string, ListedWork>([
-    ['planum', { key: 'planum', work: library.planum, behind: ['planum'] }],
+    ['planum', { key: 'planum', work: planum, behind: ['planum'] }],
   ]);
   for (const { behind, citation } of cited) {
     for (const key of keysFor(citation)) {
@@ -271,7 +371,7 @@ const pageRange = (pages: string) => pages.split(/\s*[-–]\s*/);
 const doiLink = (work: Work) => (work.doi ? `${DOI_URL}${work.doi}` : null);
 /** Where a reader finds the work: its DOI, else its PubMed page, else its own address. */
 export const linkOf = (work: Work) =>
-  doiLink(work) ?? (work.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${work.pmid}/` : null) ?? work.url;
+  doiLink(work) ?? (work.pmid ? pubmedLink(work.pmid) : null) ?? work.url;
 
 /** Vancouver's six authors before "et al.", in PubMed's form. */
 const authorLine = (authors: readonly string[]) =>
@@ -282,18 +382,24 @@ const KINDS: Partial<Record<Work['type'], string>> = { dataset: 'Dataset', softw
 
 /** One work as a reference list cites it, in the style the manifest's own citations use, without its link. */
 export function citationOf(work: Work): string {
-  const authors = authorLine(work.authors);
-  const parts = [work.year === null ? sentence(authors) : `${authors} (${work.year})`.trim()];
   const kind = KINDS[work.type];
-  parts.push(sentence(`${work.title}${kind ? ` [${kind.toLowerCase()}]` : ''}`));
+  const title = `${work.title}${kind ? ` [${kind.toLowerCase()}]` : ''}`;
+  const year = work.year === null ? '' : ` (${work.year})`;
+  // A work without authors is dated after its title.
+  const parts = work.authors.length
+    ? [year ? authorLine(work.authors) + year : sentence(authorLine(work.authors)), sentence(title)]
+    : [sentence(title + year)];
   if (work.type === 'article' && work.journal) {
     const issue = work.issue ? `(${work.issue})` : '';
     const pages = work.pages ? `:${pageRange(work.pages).join('–')}` : '';
     parts.push(sentence(`${work.journal}${work.volume ? ` ${work.volume}${issue}` : ''}${pages}`));
   } else if (work.type === 'chapter' && work.book) {
-    parts.push(sentence(`In: ${work.book}`));
+    const editors = work.editors ? `${authorLine(work.editors)} (eds) ` : '';
+    parts.push(sentence(`In: ${editors}${work.book}`));
   }
   if (work.type !== 'article' && work.publisher) parts.push(sentence(work.publisher));
+  if (work.version) parts.push(sentence(`Version ${work.version}`));
+  if (work.accessed) parts.push(sentence(`${work.url}, accessed ${work.accessed}`));
   return parts.filter(Boolean).join(' ');
 }
 
@@ -323,6 +429,7 @@ const verbatim = (text: string) => {
 };
 
 function bibName(author: string) {
+  if (author === 'et al.') return 'others';
   const parts = nameParts(author);
   if (!parts) return `{${latex(author)}}`;
   const given = parts.initials.map((initial) => `${initial}.`).join(' ');
@@ -334,7 +441,7 @@ function bibKeys(listed: readonly ListedWork[]): string[] {
   const seen = new Map<string, number>();
   return listed.map(({ key, work }) => {
     if (key === 'planum') return 'planum';
-    const first = work.authors[0] ?? work.title;
+    const first = work.authors[0] ?? work.editors?.[0] ?? work.title;
     const surname = (nameParts(first)?.family ?? first)
       .normalize('NFD')
       .replace(/[^A-Za-z]/g, '')
@@ -360,6 +467,7 @@ export function bibtex(listed: readonly ListedWork[]): string {
     .map(({ work }, index) => {
       const fields: [string, string | null][] = [
         ['author', work.authors.length ? work.authors.map(bibName).join(' and ') : null],
+        ['editor', work.editors ? work.editors.map(bibName).join(' and ') : null],
         ['title', `{${latex(work.title)}}`],
         ['journal', work.type === 'article' && work.journal ? latex(work.journal) : null],
         ['booktitle', work.book ? latex(work.book) : null],
@@ -370,8 +478,20 @@ export function bibtex(listed: readonly ListedWork[]): string {
         ['pages', work.pages ? latex(pageRange(work.pages).join('--')) : null],
         ['doi', work.doi ? verbatim(work.doi) : null],
         ['pmid', work.pmid],
-        ['url', !work.doi && work.url ? verbatim(work.url) : null],
-        ['note', KINDS[work.type] ?? null],
+        ['version', work.version ? latex(work.version) : null],
+        ['url', (!work.doi || work.accessed) && work.url ? verbatim(work.url) : null],
+        ['urldate', work.accessed ?? null],
+        // Plain BibTeX prints neither `version` nor `urldate`.
+        [
+          'note',
+          [
+            KINDS[work.type],
+            work.version && `version ${latex(work.version)}`,
+            work.accessed && `accessed ${work.accessed}`,
+          ]
+            .filter(Boolean)
+            .join(', ') || null,
+        ],
       ];
       const body = fields
         .filter((field): field is [string, string] => field[1] !== null)
@@ -388,6 +508,13 @@ const RIS_TYPES: Record<Work['type'], string> = {
   software: 'COMP',
 };
 
+function risName(author: string) {
+  const parts = nameParts(author);
+  if (!parts) return author;
+  const given = parts.initials.map((initial) => `${initial}.`).join('');
+  return [parts.family, given, parts.suffix].filter(Boolean).join(', ');
+}
+
 /** The list as RIS, with the format's CRLF line ends. */
 export function ris(listed: readonly ListedWork[]): string {
   return listed
@@ -395,21 +522,10 @@ export function ris(listed: readonly ListedWork[]): string {
       const [first, last] = work.pages ? pageRange(work.pages) : [];
       const tags: [string, string | null | undefined][] = [
         ['TY', RIS_TYPES[work.type]],
-        ...work.authors.map((author): [string, string] => {
-          const parts = nameParts(author);
-          return [
-            'AU',
-            parts
-              ? [
-                  parts.family,
-                  parts.initials.map((initial) => `${initial}.`).join(''),
-                  parts.suffix,
-                ]
-                  .filter(Boolean)
-                  .join(', ')
-              : author,
-          ];
-        }),
+        ...work.authors.map((author): [string, string] => ['AU', risName(author)]),
+        ...(work.editors ?? [])
+          .filter((editor) => editor !== 'et al.')
+          .map((editor): [string, string] => ['A2', risName(editor)]),
         ['TI', work.title],
         ['T2', work.journal ?? work.book],
         ['PY', work.year === null ? null : String(work.year)],
@@ -418,8 +534,10 @@ export function ris(listed: readonly ListedWork[]): string {
         ['SP', first],
         ['EP', last],
         ['PB', work.type === 'article' ? null : work.publisher],
+        ['ET', work.version],
         ['DO', work.doi],
-        ['UR', linkOf(work)],
+        ['UR', work.accessed ? work.url : linkOf(work)],
+        ['Y2', work.accessed?.replaceAll('-', '/')],
         ['ER', ''],
       ];
       return tags

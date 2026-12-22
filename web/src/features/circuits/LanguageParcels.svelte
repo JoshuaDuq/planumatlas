@@ -28,13 +28,14 @@
     type Profile,
     type Range,
   } from '../../lib/core/learning/language-parcels.ts';
+  import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { grouped, formatRas, withUnit } from '../../lib/core/format.ts';
   import { matchFigure } from '../../lib/core/comparison/match.ts';
   import { fetchReferenceLibrary } from '../../lib/core/panels/citations.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import * as words from '../../lib/core/i18n/areas/language-parcels.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { cutCopy, t } from '../../lib/core/i18n/index.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import Select from '../../lib/ui/Select.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
@@ -52,6 +53,7 @@
   const uid = $props.id();
   const copy = $derived(lang === 'fr' ? words.fr : words.en);
   const manifest = $derived(tools.manifest);
+  const readout = $derived(readoutOf(manifest.coordinate_spaces));
   const anatomy = $derived(manifest.anatomy.id);
   const base = $derived(ASSET_BASE + 'models/' + anatomy + '/');
   const names: Record<string, string> = $derived(t(lang, 'header').atlasShort);
@@ -306,7 +308,11 @@
                       {copy.atPeak} · ≈ {grouped(Math.round((p.max * 804) / 255))} / 804
                     </p>
                     <p class="note">{copy.ties} · {grouped(p.bins[p.max]!)}</p>
-                    <p>{copy.location} · {formatRas(p.position, lang)}</p>
+                    <p>
+                      {copy.location} · {cutCopy(lang, readout.mni).at(
+                        formatRas(readout.point(p.position), lang),
+                      )}
+                    </p>
                     {#if p.max / 255 >= 0.1}
                       <button type="button" disabled={opening} onclick={inspect}>
                         {copy.show}

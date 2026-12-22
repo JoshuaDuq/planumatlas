@@ -201,7 +201,7 @@ export interface SmallStructureRule {
 
 /**
  * `manifest.landing`: how the template's own fine structures, carried by the published registration,
- * meet this brain's. An upper bound on registration error, since two segmentations also disagree.
+ * meet this brain's.
  */
 export interface Landing extends SmallStructureRule {
   space: string;
@@ -384,6 +384,7 @@ export interface Retinotopy extends ManifestFile {
   label: string;
   citation: string;
   method_citation: string;
+  template_citation: string;
   license: string;
   attributes: { x: '_FIELD_X'; y: '_FIELD_Y'; sigma: '_PRF_SIGMA'; area: '_VISUAL_AREA' };
   areas: { code: number; name: string }[];

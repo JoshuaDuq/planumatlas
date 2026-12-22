@@ -1,5 +1,6 @@
 import type { Language, Manifest, Region, RegionHemisphere, Rgb, Vec3 } from '../../types/index.ts';
 import { labelOf } from '../catalog/labels.ts';
+import { readoutOf } from '../coordinates/readout.ts';
 import { encodeCsv } from '../csv.ts';
 
 interface GridLabel {
@@ -263,9 +264,11 @@ export function csv(
   if (data.atlas === 'hcp-mmp' && !credit.trim()) throw new Error('Missing HCP acknowledgement.');
   const refs = sources(m, data.atlas).join(' ');
   const { rows } = overview(data, side, percent, 'en');
+  const readout = readoutOf(m.coordinate_spaces);
   return encodeCsv(
     rows.map(({ p, count, share }) => {
       const peak = p.max ? peopleAt(p.max) : null;
+      const mni = p.position && readout.point(p.position);
       return {
         anatomy: m.anatomy.id,
         atlas: data.atlas,
@@ -284,6 +287,11 @@ export function csv(
         peak_people_min: peak?.low ?? '',
         peak_people_max: peak?.high ?? '',
         voxels_at_max: p.max ? p.bins[p.max] : '',
+        ...(readout.mni && {
+          first_max_mni152nlin2009casym_x_mm: mni?.[0] ?? '',
+          first_max_mni152nlin2009casym_y_mm: mni?.[1] ?? '',
+          first_max_mni152nlin2009casym_z_mm: mni?.[2] ?? '',
+        }),
         first_max_surface_r_mm: p.position?.[0] ?? '',
         first_max_surface_a_mm: p.position?.[1] ?? '',
         first_max_surface_s_mm: p.position?.[2] ?? '',

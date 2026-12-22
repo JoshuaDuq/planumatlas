@@ -220,13 +220,18 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     },
     /**
      * The landmark's streamlines and their dataset, named as the Tracts tab names them; on a brain
-     * without them, or whose bundle misses the landmarks, the dataset that draws them.
+     * without them, or whose bundle misses the landmarks, the dataset that draws them; or the bundle
+     * that misses the landmarks on every brain.
      */
     get streamlines(): string | null {
       const { lang, anatomy } = view.current;
       if (step?.tract) {
         const { catalog, bundle } = bundleIn(step.tract, [tractCatalog(anatomy)]);
         return t(lang, 'circuits').streamlines(bundle.name[lang], catalog.text[lang].dataset);
+      }
+      if (step?.tract_misses) {
+        const { bundle } = bundleIn(step.tract_misses, TRACT_CATALOGS);
+        return t(lang, 'circuits').tractMisses(bundle.name[lang]);
       }
       if (!step?.tractElsewhere) return null;
       const { catalog, bundle } = bundleIn(step.tractElsewhere, TRACT_CATALOGS);

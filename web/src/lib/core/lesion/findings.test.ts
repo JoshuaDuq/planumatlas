@@ -3,7 +3,7 @@ import { test } from 'vitest';
 import { FINDING_COLORS } from '../clinical/catalog.ts';
 import { SLIGHT_SHARE, findingsPaint, rankFindings } from './findings.ts';
 
-type Laterality = 'left' | 'right' | 'bilateral';
+type Laterality = 'left' | 'right' | 'bilateral' | 'either';
 const finding = (id: string, regions: string[], laterality: Laterality = 'left') => ({
   id,
   laterality,
@@ -79,6 +79,14 @@ test('marks a bilateral finding the lesion reaches on one side only', () => {
   );
   const sides = Object.fromEntries(ranked.shown.map((row) => [row.association.id, row.oneSide]));
   assert.deepEqual(sides, { both: 'left', 'reached-both': null, left: null });
+});
+
+test('a finding on injuries to either side is not marked as reached on one side only', () => {
+  const { shown } = rankFindings(
+    [finding('either', ['r:left:1', 'r:right:1'], 'either')],
+    inside([['r:left:1', 50, 100]]),
+  );
+  assert.equal(shown[0]!.oneSide, null);
 });
 
 test('a midline region, as the callosum, puts a bilateral finding on neither side', () => {

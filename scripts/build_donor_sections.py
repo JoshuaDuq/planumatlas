@@ -11,7 +11,8 @@ the sections registered to each donor's MRI with their label maps in the same fr
    that name the same region in both.
 2. Index. For every section (0.1 mm) and label: its area, its area on stained tissue, and how much
    of its border meets bare slide.
-3. Selection. The widest qualifying cut over all donors (config `selection`).
+3. Selection. The widest qualifying cut over all donors that a neighbouring section agrees with
+   (config `selection`).
 4. Plate. The high-resolution section (about 7.9 µm) is cropped around the label, turned so that
    superior (or anterior, on axial blocks) is up, and written as WebP with the outline as a path.
 
@@ -83,7 +84,9 @@ def read_definition(path=DEFINITION):
         raise ValueError("Every donor needs a pinned commit and a side")
     selection = definition["selection"]
     if not (0 < selection["min_on_tissue"] <= 1 and 0 < selection["min_section_on_tissue"] <= 1
-            and 0 <= selection["bare_border_floor"] < 1 and selection["min_area_mm2"] > 0):
+            and 0 <= selection["bare_border_floor"] < 1 and selection["min_area_mm2"] > 0
+            and 0 < selection["min_piece_share"] <= 1 and 0 < selection["min_neighbour_agreement"] <= 1
+            and selection["neighbour_margin_mm"] >= 0):
         raise ValueError("Selection thresholds are out of range")
     if not 0 < definition["correspondence"]["min_same_code_dice"] <= 1:
         raise ValueError("The correspondence floor is a Dice")
@@ -313,6 +316,34 @@ def qualifying(rows, selection):
             and r["bare"] / r["border"] <= usual and r["integrity"] >= selection["min_section_on_tissue"]]
 
 
+def neighbour_agreement(labels, neighbours, parts, selection):
+    """How far the sections beside this one confirm a label (`parts`).
+
+    Each large piece of the label scores its share under the same label on the better neighbour,
+    within the margin; the lowest piece counts, so one piece under a wrong label is enough to fail.
+    """
+    mask = np.isin(labels, parts)
+    pieces, _ = ndimage.label(mask, np.ones((3, 3)))
+    areas = np.bincount(pieces.ravel())[1:]
+    grown = []
+    for neighbour in neighbours:
+        same = np.zeros_like(mask)
+        rows, cols = np.minimum(mask.shape, neighbour.shape)
+        same[:rows, :cols] = np.isin(neighbour[:rows, :cols], parts)
+        steps = round(selection["neighbour_margin_mm"] / LOW_RES_MM)
+        grown.append(ndimage.binary_dilation(same, iterations=steps) if steps else same)
+    large = np.flatnonzero(areas >= selection["min_piece_share"] * areas.sum()) + 1
+    return min(max((float(same[pieces == piece].mean()) for same in grown), default=0.0) for piece in large)
+
+
+def section_agreement(base, row, parts, selection):
+    """`neighbour_agreement` of one indexed section, read from its block's 0.1 mm label maps."""
+    maps = base / f"histology/{row['block']:02d}/slices_labels_npz"
+    beside = [maps / f"slice_{row['section'] + step:02d}.npz" for step in (-1, 1)]
+    return neighbour_agreement(np.load(maps / f"slice_{row['section']:02d}.npz")["data"],
+                               [np.load(path)["data"] for path in beside if path.exists()], parts, selection)
+
+
 # Plate -------------------------------------------------------------------------------------------
 
 def display_frame(matrix, affine, orientation):
@@ -449,10 +480,15 @@ def plate(image, labels, code, mm, D, plate_config):
     return picture, path, field, float(overlap)
 
 
-def render_label(code, parts, candidates, donors, plate_config):
-    """The plate of the first candidate section whose high-resolution image and labels agree in size."""
+def render_label(code, parts, candidates, donors, bases, selection, plate_config):
+    """The plate of the first candidate section that its neighbours, and its own files, agree with."""
     found = {"plate": None, "skipped": []}
     for row in candidates:
+        agreement = section_agreement(bases[row["case"]], row, parts, selection)
+        if agreement < selection["min_neighbour_agreement"]:
+            found["skipped"].append(f"{row['case']} block {row['block']} section {row['section']}: "
+                                    f"neighbour agreement {agreement:.2f}")
+            continue
         case, commit = row["case"], donors[row["case"]]["commit"]
         stem = f"histology_hr/{row['block']:02d}"
         labels = relabel(np.load(raw(case, commit, f"{stem}/slices_labels_npz/slice_{row['section']:02d}.npz"))["data"],
@@ -483,7 +519,7 @@ def render_label(code, parts, candidates, donors, plate_config):
         write_json(OUTPUT / f"{code}.json", record)
         found["plate"] = {"case": case, "block": row["block"], "block_name": row["block_name"],
                           "section": row["section"], "area_mm2": round(row["on"] * LOW_RES_MM ** 2, 2),
-                          "outline_iou": round(overlap, 3)}
+                          "outline_iou": round(overlap, 3), "neighbour_agreement": round(agreement, 2)}
         return record, found
     return None, found
 
@@ -511,6 +547,7 @@ def build(definition, args):
     floor = definition["correspondence"]["min_same_code_dice"]
 
     print("index", flush=True)
+    bases = {case: repository(case, donor["commit"]) for case, donor in donors.items()}
     indexed = CACHE / "section-index.json"
     commits = {case: donor["commit"] for case, donor in donors.items()}
     merged = {str(label): list(parts) for label, parts in groups.items() if len(parts) > 1}
@@ -519,8 +556,8 @@ def build(definition, args):
         rows, skipped = cached["rows"], cached["skipped"]
     else:
         rows, skipped = [], []
-        for case, donor in donors.items():
-            found, missed = index_sections(repository(case, donor["commit"]), case, groups)
+        for case in donors:
+            found, missed = index_sections(bases[case], case, groups)
             rows += found
             skipped += missed
         indexed.write_text(json.dumps({"commits": commits, "merged": merged, "rows": rows, "skipped": skipped}), encoding="utf-8", newline="\n")
@@ -544,11 +581,14 @@ def build(definition, args):
             record["plate"] = None
             record["reason"] = "no section qualifies"
         else:
-            jobs[code] = pool.submit(render_label, code, groups[code], candidates, donors, definition["plate"])
+            jobs[code] = pool.submit(render_label, code, groups[code], candidates, donors, bases,
+                                     definition["selection"], definition["plate"])
         facts[code] = record
     for code, job in jobs.items():
         plate_record, found = job.result()
         facts[code].update(found)
+        if not found["plate"]:
+            facts[code]["reason"] = "every qualifying section was refused"
         if plate_record:
             plates[code] = plate_record
         print(code, found["plate"] and found["plate"]["case"], flush=True)

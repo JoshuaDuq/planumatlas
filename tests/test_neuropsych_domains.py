@@ -16,28 +16,79 @@ def test_every_area_is_scored_for_every_domain():
         assert set(scores["scores"][domain["id"]]) == {name for _, name in areas}
 
 
-def test_an_area_takes_the_domains_it_reaches_strongest_share_of_peak_first():
+def test_an_area_takes_the_domains_it_reaches_highest_z_first():
     definition = neuropsych_domains.read_definition()
     scores = neuropsych_domains.read_scores(definition)
     regions = hcp_regions()
     assigned = neuropsych_domains.assign(regions, definition, scores)
     threshold = definition["threshold_z"]
-    peak = {domain: max(areas.values()) for domain, areas in scores["scores"].items()}
     for region in regions:
         found = assigned.get(region["id"], [])
         z = {domain: areas[region["source_name"]] for domain, areas in scores["scores"].items()}
         assert {member["domain"] for member in found} == {d for d, value in z.items() if value >= threshold}
-        shares = [z[member["domain"]] / peak[member["domain"]] for member in found]
-        assert shares == sorted(shares, reverse=True)
+        assert [member["z"] for member in found] == sorted((member["z"] for member in found), reverse=True)
     for domain in definition["domains"]:
         assert any(member["domain"] == domain["id"] for found in assigned.values() for member in found)
 
 
-def test_a_structure_takes_the_domains_it_reaches_measured_against_their_cortical_peak():
+def test_the_overview_draws_an_area_as_its_highest_association_z_or_nothing():
+    """In the right anterior insula visual perception has the highest z, and an association z of 0.3."""
+    definition = neuropsych_domains.read_definition()
+    scores = neuropsych_domains.read_scores(definition)
+    regions = [hcp_region(side, 111, f"{side[0].upper()}_AVI_ROI") for side in ("left", "right")]
+    regions.append(hcp_region("left", 179, "L_a32pr_ROI"))
+    assigned = neuropsych_domains.assign(regions, definition, scores)
+    drawn = {region["source_name"]: [(member["domain"], member["association"]) for member in assigned[region["id"]]
+                                     if "association" in member] for region in regions}
+    # Left a32pr reaches emotion, at an association z of 1.4.
+    assert drawn == {"L_AVI_ROI": [("working-memory", 3.76)], "R_AVI_ROI": [("working-memory", 4.29)],
+                     "L_a32pr_ROI": []}
+
+
+@pytest.mark.parametrize("change", [
+    lambda overview: overview["scores"].pop("L_V1_ROI"),
+    lambda overview: overview["scores"].update(L_V1_ROI={"domain": "motor", "z": 9.0}),
+    lambda overview: overview["atlas_scores"]["julich"].pop("left:2"),
+    lambda overview: overview["scores"]["L_AVI_ROI"].pop("next_z"),
+    lambda overview: overview["scores"]["L_AVI_ROI"].update(z=0.0),
+    lambda overview: overview["domains"].pop(),
+])
+def test_an_overview_that_does_not_fit_the_scores_is_rejected(tmp_path, change):
+    scores = json.loads(neuropsych_domains.SCORES.read_text(encoding="utf-8"))
+    change(scores["overview"])
+    path = tmp_path / "scores.json"
+    path.write_text(json.dumps(scores))
+    with pytest.raises(ValueError, match="overview|is (not )?drawn as"):
+        neuropsych_domains.read_scores(neuropsych_domains.read_definition(), path)
+
+
+def test_error_monitoring_leaves_out_prediction_error_and_so_the_accumbens():
+    definition = neuropsych_domains.read_definition()
+    scores = neuropsych_domains.read_scores(definition)
+    for name in ("Left-Accumbens-area", "Right-Accumbens-area"):
+        reached = neuropsych_domains.members(scores, definition, name, table="structure_scores")
+        assert "error-monitoring" not in {member["domain"] for member in reached}
+
+
+def test_scores_derived_without_another_term_are_rejected(tmp_path):
+    def keep_all(definition):
+        next(domain for domain in definition["domains"] if domain["id"] == "error-monitoring").pop("without")
+    definition = read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", keep_all)
+    with pytest.raises(ValueError, match="Scores were derived without"):
+        neuropsych_domains.read_scores(definition)
+
+
+def test_a_note_on_a_terms_studies_is_in_both_languages(tmp_path):
+    def drop_french(definition):
+        next(domain for domain in definition["domains"] if domain["id"] == "planning").pop("studies_note_fr")
+    with pytest.raises(ValueError, match="planning: a note on its studies needs both languages"):
+        read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", drop_french)
+
+
+def test_a_structure_takes_the_domains_it_reaches_highest_z_first():
     definition = neuropsych_domains.read_definition()
     scores = neuropsych_domains.read_scores(definition)
     threshold = definition["threshold_z"]
-    peak = {domain: max(areas.values()) for domain, areas in scores["scores"].items()}
     regions = [{"id": f"aseg:x:{code}", "atlas": "aseg", "kind": "structure", "source_name": name}
                for code, name in neuropsych_domains.STRUCTURES.items()]
     assigned = neuropsych_domains.assign(regions, definition, scores)
@@ -45,8 +96,7 @@ def test_a_structure_takes_the_domains_it_reaches_measured_against_their_cortica
         found = assigned.get(region["id"], [])
         z = {domain: values[region["source_name"]] for domain, values in scores["structure_scores"].items()}
         assert {member["domain"] for member in found} == {d for d, value in z.items() if value >= threshold}
-        shares = [z[member["domain"]] / peak[member["domain"]] for member in found]
-        assert shares == sorted(shares, reverse=True)
+        assert [member["z"] for member in found] == sorted((member["z"] for member in found), reverse=True)
 
 
 def test_structure_scores_must_name_every_sampled_structure(tmp_path):
@@ -195,7 +245,8 @@ def test_listed_atlases_take_their_own_parcel_means_and_destrieux_takes_none():
     found = assigned["julich"]["julich:left:2"]
     language = scores["atlas_scores"]["julich"]["language"]["left:2"]
     assert language >= definition["threshold_z"]
-    assert {"domain": "language", "z": round(language, 2)} in found
+    association = scores["overview"]["atlas_scores"]["julich"]["left:2"]["z"]
+    assert {"domain": "language", "z": round(language, 2), "association": round(association, 2)} in found
     assert all(member["z"] >= definition["threshold_z"] for member in found)
     assert "julich:left:9" not in assigned["julich"]
 

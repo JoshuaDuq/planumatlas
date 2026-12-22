@@ -17,6 +17,7 @@
   import type { Language, Manifest } from '../../lib/types/index.ts';
   import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { isoDay } from '../../lib/core/iso-day.ts';
   import {
     bibtex,
     referenceText,
@@ -121,7 +122,7 @@
     if (open && !library && untrack(() => loading) === 'idle') load();
   });
 
-  const listed = $derived(library && viewReferences(citations, library));
+  const listed = $derived(library && viewReferences(citations, library, isoDay(new Date())));
   const acknowledgement = $derived(library && citations.hcp ? library.hcpAcknowledgement : null);
   const referencesIn = (language: Language) =>
     listed ? referenceListRows(listed, acknowledgement, language) : [];

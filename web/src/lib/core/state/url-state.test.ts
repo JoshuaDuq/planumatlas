@@ -237,13 +237,13 @@ test('a cut plane survives a shared link, and an uncut brain does not mention on
 });
 
 test('a written cut position is rounded toward zero, so it stays inside the range it came from', () => {
-  assert.equal(towardZero(127.96), 127.9);
-  assert.equal(towardZero(-127.96), -127.9);
+  assert.equal(towardZero(127.996), 127.99);
+  assert.equal(towardZero(-127.996), -127.99);
   assert.equal(towardZero(12.3), 12.3);
   // 12.3 computed as a dot product can land a float error short of it.
   assert.equal(towardZero(12.299999999999), 12.3);
-  assert.equal(encodeState({ cut: 'axial', cutOffset: 127.96 }), 'cut=axial&pos=127.9');
-  assert.equal(encodeState({ cut: 'axial', cutOffset: -0.04 }), 'cut=axial&pos=0');
+  assert.equal(encodeState({ cut: 'axial', cutOffset: 127.996 }), 'cut=axial&pos=127.99');
+  assert.equal(encodeState({ cut: 'axial', cutOffset: -0.004 }), 'cut=axial&pos=0');
 });
 
 test('a system study survives sharing a link', () => {

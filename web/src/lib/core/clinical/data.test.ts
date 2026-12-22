@@ -305,6 +305,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'agrammatism-inferior-frontal',
       'agraphia-orthographic-long-term',
       'anterior-opercular-syndrome-bilateral-opercula',
+      'aphasia-production',
       'apraxia-pantomime-frontal',
       'dysphagia-insula',
       'fluency-letter',
@@ -395,12 +396,12 @@ describe('published clinical content: fixed values', () => {
   const [, manifest] = manifests[0];
   const catalog = createClinicalCatalog(data, manifest, {});
 
-  test('CAT-50 · the published records are the revision of 2026-11-28: 6 groups, 177 deficits, 1286 references, 477 associations', () => {
-    assert.equal(catalog.revised, '2026-11-28');
+  test('CAT-50 · the published records are the revision of 2026-12-21: 6 groups, 177 deficits, 1286 references, 478 associations', () => {
+    assert.equal(catalog.revised, '2026-12-21');
     assert.equal(data.groups.length, 6);
     assert.equal(data.deficits.length, 177);
     assert.equal(data.references.length, 1286);
-    assert.equal(data.associations.length, 477);
+    assert.equal(data.associations.length, 478);
   });
 
   test('reviewed motor-neglect and aprosodia findings preserve their mapping limits', () => {
@@ -423,11 +424,73 @@ describe('published clinical content: fixed values', () => {
     }
   });
 
-  test('the focal coma finding colours its brainstem landmark without colouring connected cortical nodes', () => {
+  test('the 2 mm³ dorsolateral pontine focus colours no region', () => {
+    assert.equal(catalog.paint('coma', 'coma-dorsolateral-pons').paint.colors.size, 0);
+  });
+
+  test('a profile colours the main site its source names, or says it is not drawn', () => {
+    const [junction] = catalog.forDeficit('optic-ataxia');
+    assert.equal(junction.laterality, 'either');
     assert.deepEqual(
-      [...catalog.paint('coma', 'coma-dorsolateral-pons').paint.colors.keys()],
-      ['learning:left:pons'],
+      junction.mappings.map(({ region }) => region),
+      [25, 20, 30].flatMap((parcel) => [`destrieux:left:${parcel}`, `destrieux:right:${parcel}`]),
     );
+    assert.equal(catalog.forDeficit('hemiparesis')[0].undrawn?.en, 'corticospinal tract');
+    const broca = data.associations.find(({ id }) => id === 'aphasia-production')!;
+    assert.ok(broca.mappings.some(({ region }) => region === 'destrieux:left:12'));
+  });
+
+  test('affective theory of mind is coloured on the left alone, the side its source concludes on', () => {
+    const [ventromedial] = catalog.forDeficit('theory-of-mind');
+    assert.equal(ventromedial.laterality, 'left');
+    assert.deepEqual(
+      ventromedial.mappings.map(({ region }) => region),
+      ['destrieux:left:31'],
+    );
+  });
+
+  test('every group study behind a finding gives its patients, but for those whose source gives no count', () => {
+    const uncounted = data.associations
+      .flatMap(({ evidence }) => evidence)
+      .filter(({ role, reference, patients }) => {
+        const study = catalog.reference(reference);
+        return (
+          role === 'supporting' &&
+          study.method !== 'case-report' &&
+          (patients ?? study.patients) === undefined
+        );
+      });
+    assert.deepEqual([...new Set(uncounted.map(({ reference }) => reference))].sort(), [
+      'chechlacz-2012',
+      'de-renzi-1986-eyelid',
+      'henry-2004-fluency',
+      'janowsky-1989',
+      'karnath-2002',
+      'karnath-2005',
+      'kertesz-1985',
+      'lim-2021-tga-diffusion',
+      'metaireau-2024',
+      'na-2022',
+      'rueckert-1996',
+      'sherman-2011',
+    ]);
+  });
+
+  test('a finding gives its own patients only where they differ from those of its study', () => {
+    const repeated = data.associations.flatMap(({ id, evidence }) =>
+      evidence
+        .filter(
+          ({ reference, patients }) =>
+            patients !== undefined && patients === catalog.reference(reference).patients,
+        )
+        .map(({ reference }) => `${id}: ${reference}`),
+    );
+    assert.deepEqual(repeated, []);
+    // One study, two lesion analyses: 35 patients for the left arm, 41 for the right.
+    const touch = ['affective-touch-contralesional', 'affective-touch-ipsilesional'].map(
+      (id) => data.associations.find((finding) => finding.id === id)!.evidence[0]!.patients,
+    );
+    assert.deepEqual(touch, [35, 41]);
   });
 
   test('the amusia connectivity finding stays uncoloured while its direct lesion landmarks remain available', () => {
@@ -626,8 +689,15 @@ describe('published clinical content: fixed values', () => {
       'destrieux:left:38',
       'destrieux:left:44',
     ]);
-    assert.deepEqual(catalog.mappedRegions('personal-neglect'), ['destrieux:right:28']);
-    assert.equal(catalog.paint('personal-neglect', 'personal-neglect-medial').paint.colors.size, 0);
+    // The postcentral result did not survive lesion-volume adjustment.
+    assert.equal(
+      catalog.paint('personal-neglect', 'personal-neglect-parietal').paint.colors.size,
+      0,
+    );
+    assert.deepEqual(catalog.mappedRegions('personal-neglect'), [
+      'destrieux:right:33',
+      'aseg:right:49',
+    ]);
     assert.deepEqual(catalog.mappedRegions('auditory-motion'), ['destrieux:right:34']);
   });
 
@@ -1274,11 +1344,11 @@ describe('published clinical content: fixed values', () => {
     }
   });
 
-  test('CAT-49 · no deficit has more than six findings, aphasia has six, and its paint colours 6 regions', () => {
+  test('CAT-49 · no deficit has more than six findings, aphasia has six, and its paint colours 7 regions', () => {
     const counts = data.deficits.map((d) => catalog.forDeficit(d.id).length);
     assert.equal(Math.max(...counts), 6);
     assert.equal(catalog.forDeficit('aphasia').length, 6);
-    assert.equal(catalog.paint('aphasia').paint.colors.size, 6);
+    assert.equal(catalog.paint('aphasia').paint.colors.size, 7);
     assert.equal(catalog.paint('aphasia').paint.id, 'deficit:aphasia');
   });
 });

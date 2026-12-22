@@ -16,7 +16,7 @@ atlas:
   archive: data/cache/hcp1065/hcp1065_avg_tracts_trk.zip
   url: https://github.com/data-others/atlas/releases/download/hcp1065/hcp1065_avg_tracts_trk.zip
   sha256: 344aad4394f18b8926ed5e1bda911ad56e328c6cf75faa45e1302512ad779c67
-  # The atlas draws 253,421 streamlines over these bundles, four times the 64,109 of CDMD's
+  # The atlas draws 253,421 streamlines over these bundles, four times the 63,738 of CDMD's
   # RecoBundles bundles. Every fourth streamline of each source file is kept, which leaves each
   # bundle's share of the whole.
   keep_every: 4
@@ -54,7 +54,9 @@ brain_outline:
 # No T1 or FA of its own: the template's MRI is the anatomy's, and an average has no diffusion scan here.
 maps: []
 # Ids, names and classes are CDMD's (data/diffusion-cdmd.yaml), so a link or a circuit that names a
-# bundle means the same pathway on either brain. `sources` are the atlas files a bundle is made of.
+# bundle opens the tract of that name on either brain. The two can cover different parts of it: the
+# atlas's cingulum includes the parahippocampal parts, which CDMD's nearly lacks. `sources` are the
+# atlas files a bundle is made of.
 bundles:
   - id: af-left
     file: mni152-hcp1065/af.left.trk.gz

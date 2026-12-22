@@ -3,8 +3,8 @@
 The MNI152NLin2009cAsym template is reconstructed and segmented like this brain (the anatomy that
 declares `template_space`). scripts/measure_landing.py carries each of the template's own
 NextBrain structures through the published coordinate field and scores it against this brain's
-structure of the same label. The score bounds registration error from above: it also holds the
-disagreement between two segmentation runs.
+structure of the same label. The score holds registration error together with the disagreement
+between two segmentation runs, which can add or cancel.
 
 The rule: a structure under SMALL_MM3 takes no voxel shares from a registered map. It takes the
 map's values found within the measured landing error of it: one when the map agrees all round it,

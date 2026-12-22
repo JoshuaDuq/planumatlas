@@ -7,8 +7,8 @@
     "pmid": 40664975,
     "dataset": "https://doi.org/10.5281/zenodo.16939708"
   },
-  "subjects": 27,
-  "excluded": 35017,
+  "subjects": 26,
+  "excluded": 36759,
   "min_subjects": 3,
   "labels": [
     {
@@ -161,9 +161,9 @@
       "from": "ACC",
       "to": "ACC",
       "side": "same",
-      "tested": 346,
-      "responded": 337,
-      "subjects": 11
+      "tested": 279,
+      "responded": 270,
+      "subjects": 10
     },
     {
       "from": "ACC",
@@ -313,8 +313,8 @@
       "from": "ACC",
       "to": "LFC",
       "side": "same",
-      "tested": 774,
-      "responded": 309,
+      "tested": 773,
+      "responded": 308,
       "subjects": 12
     },
     {
@@ -345,8 +345,8 @@
       "from": "ACC",
       "to": "MFC",
       "side": "same",
-      "tested": 110,
-      "responded": 66,
+      "tested": 107,
+      "responded": 63,
       "subjects": 8
     },
     {
@@ -393,8 +393,8 @@
       "from": "ACC",
       "to": "OFC",
       "side": "same",
-      "tested": 401,
-      "responded": 264,
+      "tested": 400,
+      "responded": 263,
       "subjects": 12
     },
     {
@@ -569,9 +569,9 @@
       "from": "AMY",
       "to": "AMY",
       "side": "same",
-      "tested": 37,
-      "responded": 37,
-      "subjects": 11
+      "tested": 25,
+      "responded": 25,
+      "subjects": 8
     },
     {
       "from": "AMY",
@@ -649,8 +649,8 @@
       "from": "AMY",
       "to": "HPC",
       "side": "same",
-      "tested": 79,
-      "responded": 78,
+      "tested": 76,
+      "responded": 75,
       "subjects": 16
     },
     {
@@ -1001,8 +1001,8 @@
       "from": "BG",
       "to": "BG",
       "side": "same",
-      "tested": 186,
-      "responded": 181,
+      "tested": 135,
+      "responded": 130,
       "subjects": 18
     },
     {
@@ -1017,8 +1017,8 @@
       "from": "BG",
       "to": "CLT",
       "side": "same",
-      "tested": 37,
-      "responded": 22,
+      "tested": 34,
+      "responded": 20,
       "subjects": 9
     },
     {
@@ -1081,8 +1081,8 @@
       "from": "BG",
       "to": "INS",
       "side": "same",
-      "tested": 625,
-      "responded": 439,
+      "tested": 613,
+      "responded": 427,
       "subjects": 19
     },
     {
@@ -1145,8 +1145,8 @@
       "from": "BG",
       "to": "LFC",
       "side": "same",
-      "tested": 802,
-      "responded": 495,
+      "tested": 799,
+      "responded": 492,
       "subjects": 17
     },
     {
@@ -1337,8 +1337,8 @@
       "from": "BG",
       "to": "antTH",
       "side": "same",
-      "tested": 85,
-      "responded": 80,
+      "tested": 82,
+      "responded": 78,
       "subjects": 18
     },
     {
@@ -1353,8 +1353,8 @@
       "from": "BG",
       "to": "midTH",
       "side": "same",
-      "tested": 48,
-      "responded": 40,
+      "tested": 47,
+      "responded": 39,
       "subjects": 8
     },
     {
@@ -1417,8 +1417,8 @@
       "from": "CLT",
       "to": "BG",
       "side": "same",
-      "tested": 38,
-      "responded": 38,
+      "tested": 33,
+      "responded": 33,
       "subjects": 7
     },
     {
@@ -1428,14 +1428,6 @@
       "tested": 5,
       "responded": 2,
       "subjects": 4
-    },
-    {
-      "from": "CLT",
-      "to": "CLT",
-      "side": "same",
-      "tested": 4,
-      "responded": 4,
-      "subjects": 3
     },
     {
       "from": "CLT",
@@ -1481,9 +1473,9 @@
       "from": "CLT",
       "to": "INS",
       "side": "same",
-      "tested": 84,
-      "responded": 74,
-      "subjects": 8
+      "tested": 77,
+      "responded": 68,
+      "subjects": 7
     },
     {
       "from": "CLT",
@@ -1609,8 +1601,8 @@
       "from": "CLT",
       "to": "OFC",
       "side": "same",
-      "tested": 49,
-      "responded": 22,
+      "tested": 48,
+      "responded": 21,
       "subjects": 6
     },
     {
@@ -1833,9 +1825,9 @@
       "from": "FG",
       "to": "FG",
       "side": "same",
-      "tested": 275,
-      "responded": 168,
-      "subjects": 10
+      "tested": 240,
+      "responded": 137,
+      "subjects": 7
     },
     {
       "from": "FG",
@@ -1857,8 +1849,8 @@
       "from": "FG",
       "to": "HPC",
       "side": "same",
-      "tested": 120,
-      "responded": 66,
+      "tested": 117,
+      "responded": 64,
       "subjects": 9
     },
     {
@@ -1921,8 +1913,8 @@
       "from": "FG",
       "to": "ITG",
       "side": "same",
-      "tested": 205,
-      "responded": 131,
+      "tested": 202,
+      "responded": 128,
       "subjects": 10
     },
     {
@@ -1985,8 +1977,8 @@
       "from": "FG",
       "to": "MTG",
       "side": "same",
-      "tested": 214,
-      "responded": 127,
+      "tested": 213,
+      "responded": 126,
       "subjects": 7
     },
     {
@@ -2001,8 +1993,8 @@
       "from": "FG",
       "to": "OCC",
       "side": "same",
-      "tested": 139,
-      "responded": 79,
+      "tested": 136,
+      "responded": 77,
       "subjects": 4
     },
     {
@@ -2113,8 +2105,8 @@
       "from": "FG",
       "to": "TP",
       "side": "same",
-      "tested": 95,
-      "responded": 52,
+      "tested": 93,
+      "responded": 50,
       "subjects": 5
     },
     {
@@ -2193,8 +2185,8 @@
       "from": "FP",
       "to": "FP",
       "side": "same",
-      "tested": 13,
-      "responded": 12,
+      "tested": 12,
+      "responded": 11,
       "subjects": 1
     },
     {
@@ -2361,8 +2353,8 @@
       "from": "HPC",
       "to": "AMY",
       "side": "same",
-      "tested": 109,
-      "responded": 78,
+      "tested": 107,
+      "responded": 76,
       "subjects": 13
     },
     {
@@ -2409,8 +2401,8 @@
       "from": "HPC",
       "to": "FG",
       "side": "same",
-      "tested": 154,
-      "responded": 105,
+      "tested": 151,
+      "responded": 103,
       "subjects": 9
     },
     {
@@ -2441,9 +2433,9 @@
       "from": "HPC",
       "to": "HPC",
       "side": "same",
-      "tested": 217,
-      "responded": 178,
-      "subjects": 21
+      "tested": 172,
+      "responded": 138,
+      "subjects": 18
     },
     {
       "from": "HPC",
@@ -2569,8 +2561,8 @@
       "from": "HPC",
       "to": "MTG",
       "side": "same",
-      "tested": 725,
-      "responded": 447,
+      "tested": 722,
+      "responded": 444,
       "subjects": 21
     },
     {
@@ -2697,8 +2689,8 @@
       "from": "HPC",
       "to": "TP",
       "side": "same",
-      "tested": 152,
-      "responded": 110,
+      "tested": 151,
+      "responded": 109,
       "subjects": 11
     },
     {
@@ -2745,8 +2737,8 @@
       "from": "HPC",
       "to": "pstTH",
       "side": "same",
-      "tested": 147,
-      "responded": 126,
+      "tested": 146,
+      "responded": 125,
       "subjects": 16
     },
     {
@@ -2777,8 +2769,8 @@
       "from": "INS",
       "to": "AMY",
       "side": "same",
-      "tested": 339,
-      "responded": 146,
+      "tested": 338,
+      "responded": 145,
       "subjects": 16
     },
     {
@@ -2793,8 +2785,8 @@
       "from": "INS",
       "to": "BG",
       "side": "same",
-      "tested": 577,
-      "responded": 527,
+      "tested": 573,
+      "responded": 523,
       "subjects": 20
     },
     {
@@ -2809,8 +2801,8 @@
       "from": "INS",
       "to": "CLT",
       "side": "same",
-      "tested": 68,
-      "responded": 60,
+      "tested": 65,
+      "responded": 57,
       "subjects": 10
     },
     {
@@ -2873,9 +2865,9 @@
       "from": "INS",
       "to": "INS",
       "side": "same",
-      "tested": 2546,
-      "responded": 2105,
-      "subjects": 23
+      "tested": 2328,
+      "responded": 1893,
+      "subjects": 22
     },
     {
       "from": "INS",
@@ -2937,8 +2929,8 @@
       "from": "INS",
       "to": "LFC",
       "side": "same",
-      "tested": 2310,
-      "responded": 1187,
+      "tested": 2297,
+      "responded": 1174,
       "subjects": 23
     },
     {
@@ -3017,8 +3009,8 @@
       "from": "INS",
       "to": "OFC",
       "side": "same",
-      "tested": 1101,
-      "responded": 588,
+      "tested": 1099,
+      "responded": 586,
       "subjects": 20
     },
     {
@@ -3065,8 +3057,8 @@
       "from": "INS",
       "to": "SM",
       "side": "same",
-      "tested": 809,
-      "responded": 396,
+      "tested": 804,
+      "responded": 392,
       "subjects": 14
     },
     {
@@ -3097,8 +3089,8 @@
       "from": "INS",
       "to": "STG",
       "side": "same",
-      "tested": 780,
-      "responded": 428,
+      "tested": 776,
+      "responded": 424,
       "subjects": 18
     },
     {
@@ -3161,8 +3153,8 @@
       "from": "INS",
       "to": "pstTH",
       "side": "same",
-      "tested": 433,
-      "responded": 283,
+      "tested": 430,
+      "responded": 280,
       "subjects": 19
     },
     {
@@ -3257,8 +3249,8 @@
       "from": "INSULA/LFC",
       "to": "INS",
       "side": "same",
-      "tested": 21,
-      "responded": 15,
+      "tested": 20,
+      "responded": 14,
       "subjects": 2
     },
     {
@@ -3521,8 +3513,8 @@
       "from": "IPL",
       "to": "IPL",
       "side": "same",
-      "tested": 393,
-      "responded": 266,
+      "tested": 333,
+      "responded": 208,
       "subjects": 13
     },
     {
@@ -3553,8 +3545,8 @@
       "from": "IPL",
       "to": "LFC",
       "side": "same",
-      "tested": 477,
-      "responded": 203,
+      "tested": 475,
+      "responded": 201,
       "subjects": 11
     },
     {
@@ -3617,8 +3609,8 @@
       "from": "IPL",
       "to": "OCC",
       "side": "same",
-      "tested": 386,
-      "responded": 69,
+      "tested": 385,
+      "responded": 68,
       "subjects": 5
     },
     {
@@ -3857,8 +3849,8 @@
       "from": "ITG",
       "to": "FG",
       "side": "same",
-      "tested": 259,
-      "responded": 101,
+      "tested": 257,
+      "responded": 99,
       "subjects": 9
     },
     {
@@ -3881,8 +3873,8 @@
       "from": "ITG",
       "to": "HPC",
       "side": "same",
-      "tested": 323,
-      "responded": 121,
+      "tested": 322,
+      "responded": 120,
       "subjects": 16
     },
     {
@@ -3945,9 +3937,9 @@
       "from": "ITG",
       "to": "ITG",
       "side": "same",
-      "tested": 516,
-      "responded": 390,
-      "subjects": 16
+      "tested": 436,
+      "responded": 313,
+      "subjects": 15
     },
     {
       "from": "ITG",
@@ -4009,8 +4001,8 @@
       "from": "ITG",
       "to": "MTG",
       "side": "same",
-      "tested": 448,
-      "responded": 164,
+      "tested": 447,
+      "responded": 163,
       "subjects": 14
     },
     {
@@ -4137,8 +4129,8 @@
       "from": "ITG",
       "to": "TP",
       "side": "same",
-      "tested": 268,
-      "responded": 95,
+      "tested": 263,
+      "responded": 90,
       "subjects": 10
     },
     {
@@ -4201,8 +4193,8 @@
       "from": "LFC",
       "to": "ACC",
       "side": "same",
-      "tested": 838,
-      "responded": 425,
+      "tested": 837,
+      "responded": 424,
       "subjects": 12
     },
     {
@@ -4233,8 +4225,8 @@
       "from": "LFC",
       "to": "BG",
       "side": "same",
-      "tested": 683,
-      "responded": 468,
+      "tested": 681,
+      "responded": 466,
       "subjects": 18
     },
     {
@@ -4313,8 +4305,8 @@
       "from": "LFC",
       "to": "INS",
       "side": "same",
-      "tested": 2376,
-      "responded": 1121,
+      "tested": 2361,
+      "responded": 1107,
       "subjects": 23
     },
     {
@@ -4377,8 +4369,8 @@
       "from": "LFC",
       "to": "LFC",
       "side": "same",
-      "tested": 3719,
-      "responded": 2472,
+      "tested": 3493,
+      "responded": 2247,
       "subjects": 23
     },
     {
@@ -4393,8 +4385,8 @@
       "from": "LFC",
       "to": "MCC",
       "side": "same",
-      "tested": 438,
-      "responded": 256,
+      "tested": 436,
+      "responded": 254,
       "subjects": 7
     },
     {
@@ -4409,8 +4401,8 @@
       "from": "LFC",
       "to": "MFC",
       "side": "same",
-      "tested": 381,
-      "responded": 196,
+      "tested": 378,
+      "responded": 193,
       "subjects": 9
     },
     {
@@ -4457,8 +4449,8 @@
       "from": "LFC",
       "to": "OFC",
       "side": "same",
-      "tested": 1542,
-      "responded": 779,
+      "tested": 1539,
+      "responded": 776,
       "subjects": 19
     },
     {
@@ -4601,8 +4593,8 @@
       "from": "LFC",
       "to": "pstTH",
       "side": "same",
-      "tested": 485,
-      "responded": 232,
+      "tested": 484,
+      "responded": 231,
       "subjects": 19
     },
     {
@@ -4769,8 +4761,8 @@
       "from": "MCC",
       "to": "LFC",
       "side": "same",
-      "tested": 438,
-      "responded": 266,
+      "tested": 437,
+      "responded": 265,
       "subjects": 7
     },
     {
@@ -4785,8 +4777,8 @@
       "from": "MCC",
       "to": "MCC",
       "side": "same",
-      "tested": 105,
-      "responded": 102,
+      "tested": 92,
+      "responded": 89,
       "subjects": 7
     },
     {
@@ -4993,8 +4985,8 @@
       "from": "MFC",
       "to": "ACC",
       "side": "same",
-      "tested": 107,
-      "responded": 65,
+      "tested": 102,
+      "responded": 60,
       "subjects": 7
     },
     {
@@ -5161,8 +5153,8 @@
       "from": "MFC",
       "to": "MCC",
       "side": "same",
-      "tested": 48,
-      "responded": 35,
+      "tested": 47,
+      "responded": 34,
       "subjects": 5
     },
     {
@@ -5177,9 +5169,9 @@
       "from": "MFC",
       "to": "MFC",
       "side": "same",
-      "tested": 95,
-      "responded": 75,
-      "subjects": 8
+      "tested": 78,
+      "responded": 58,
+      "subjects": 5
     },
     {
       "from": "MFC",
@@ -5465,8 +5457,8 @@
       "from": "MTG",
       "to": "HPC",
       "side": "same",
-      "tested": 611,
-      "responded": 248,
+      "tested": 609,
+      "responded": 246,
       "subjects": 20
     },
     {
@@ -5481,8 +5473,8 @@
       "from": "MTG",
       "to": "INS",
       "side": "same",
-      "tested": 1183,
-      "responded": 295,
+      "tested": 1181,
+      "responded": 293,
       "subjects": 20
     },
     {
@@ -5529,8 +5521,8 @@
       "from": "MTG",
       "to": "ITG",
       "side": "same",
-      "tested": 313,
-      "responded": 160,
+      "tested": 309,
+      "responded": 156,
       "subjects": 14
     },
     {
@@ -5593,8 +5585,8 @@
       "from": "MTG",
       "to": "MTG",
       "side": "same",
-      "tested": 1144,
-      "responded": 878,
+      "tested": 1037,
+      "responded": 777,
       "subjects": 20
     },
     {
@@ -5849,8 +5841,8 @@
       "from": "OCC",
       "to": "FG",
       "side": "same",
-      "tested": 150,
-      "responded": 37,
+      "tested": 149,
+      "responded": 36,
       "subjects": 5
     },
     {
@@ -5897,8 +5889,8 @@
       "from": "OCC",
       "to": "IPL",
       "side": "same",
-      "tested": 304,
-      "responded": 82,
+      "tested": 303,
+      "responded": 81,
       "subjects": 4
     },
     {
@@ -5977,8 +5969,8 @@
       "from": "OCC",
       "to": "OCC",
       "side": "same",
-      "tested": 649,
-      "responded": 357,
+      "tested": 614,
+      "responded": 324,
       "subjects": 6
     },
     {
@@ -6025,8 +6017,8 @@
       "from": "OCC",
       "to": "PMC",
       "side": "same",
-      "tested": 496,
-      "responded": 101,
+      "tested": 495,
+      "responded": 100,
       "subjects": 6
     },
     {
@@ -6153,8 +6145,8 @@
       "from": "OFC",
       "to": "ACC",
       "side": "same",
-      "tested": 434,
-      "responded": 289,
+      "tested": 432,
+      "responded": 287,
       "subjects": 12
     },
     {
@@ -6257,8 +6249,8 @@
       "from": "OFC",
       "to": "INS",
       "side": "same",
-      "tested": 1188,
-      "responded": 646,
+      "tested": 1186,
+      "responded": 644,
       "subjects": 20
     },
     {
@@ -6321,8 +6313,8 @@
       "from": "OFC",
       "to": "LFC",
       "side": "same",
-      "tested": 1705,
-      "responded": 790,
+      "tested": 1700,
+      "responded": 785,
       "subjects": 19
     },
     {
@@ -6401,9 +6393,9 @@
       "from": "OFC",
       "to": "OFC",
       "side": "same",
-      "tested": 958,
-      "responded": 846,
-      "subjects": 20
+      "tested": 858,
+      "responded": 753,
+      "subjects": 19
     },
     {
       "from": "OFC",
@@ -6625,8 +6617,8 @@
       "from": "PHG",
       "to": "FG",
       "side": "same",
-      "tested": 73,
-      "responded": 59,
+      "tested": 70,
+      "responded": 56,
       "subjects": 5
     },
     {
@@ -6641,8 +6633,8 @@
       "from": "PHG",
       "to": "HPC",
       "side": "same",
-      "tested": 102,
-      "responded": 62,
+      "tested": 99,
+      "responded": 59,
       "subjects": 8
     },
     {
@@ -6705,8 +6697,8 @@
       "from": "PHG",
       "to": "ITG",
       "side": "same",
-      "tested": 150,
-      "responded": 88,
+      "tested": 149,
+      "responded": 87,
       "subjects": 7
     },
     {
@@ -6801,9 +6793,9 @@
       "from": "PHG",
       "to": "PHG",
       "side": "same",
-      "tested": 52,
-      "responded": 51,
-      "subjects": 7
+      "tested": 41,
+      "responded": 40,
+      "subjects": 6
     },
     {
       "from": "PHG",
@@ -7161,8 +7153,8 @@
       "from": "PMC",
       "to": "OCC",
       "side": "same",
-      "tested": 717,
-      "responded": 175,
+      "tested": 716,
+      "responded": 174,
       "subjects": 7
     },
     {
@@ -7209,8 +7201,8 @@
       "from": "PMC",
       "to": "PMC",
       "side": "same",
-      "tested": 1362,
-      "responded": 1020,
+      "tested": 1248,
+      "responded": 911,
       "subjects": 19
     },
     {
@@ -7241,8 +7233,8 @@
       "from": "PMC",
       "to": "SPL",
       "side": "same",
-      "tested": 169,
-      "responded": 119,
+      "tested": 166,
+      "responded": 116,
       "subjects": 11
     },
     {
@@ -7441,8 +7433,8 @@
       "from": "SM",
       "to": "INS",
       "side": "same",
-      "tested": 792,
-      "responded": 357,
+      "tested": 787,
+      "responded": 353,
       "subjects": 14
     },
     {
@@ -7465,8 +7457,8 @@
       "from": "SM",
       "to": "IPL",
       "side": "same",
-      "tested": 192,
-      "responded": 60,
+      "tested": 191,
+      "responded": 59,
       "subjects": 8
     },
     {
@@ -7609,8 +7601,8 @@
       "from": "SM",
       "to": "PMC",
       "side": "same",
-      "tested": 448,
-      "responded": 155,
+      "tested": 445,
+      "responded": 152,
       "subjects": 10
     },
     {
@@ -7625,8 +7617,8 @@
       "from": "SM",
       "to": "SM",
       "side": "same",
-      "tested": 1195,
-      "responded": 802,
+      "tested": 1118,
+      "responded": 727,
       "subjects": 14
     },
     {
@@ -7641,8 +7633,8 @@
       "from": "SM",
       "to": "SPL",
       "side": "same",
-      "tested": 124,
-      "responded": 56,
+      "tested": 123,
+      "responded": 55,
       "subjects": 6
     },
     {
@@ -8001,8 +7993,8 @@
       "from": "SPL",
       "to": "PMC",
       "side": "same",
-      "tested": 148,
-      "responded": 83,
+      "tested": 144,
+      "responded": 79,
       "subjects": 10
     },
     {
@@ -8017,8 +8009,8 @@
       "from": "SPL",
       "to": "SM",
       "side": "same",
-      "tested": 122,
-      "responded": 56,
+      "tested": 121,
+      "responded": 55,
       "subjects": 6
     },
     {
@@ -8033,9 +8025,9 @@
       "from": "SPL",
       "to": "SPL",
       "side": "same",
-      "tested": 85,
-      "responded": 69,
-      "subjects": 10
+      "tested": 57,
+      "responded": 44,
+      "subjects": 8
     },
     {
       "from": "SPL",
@@ -8233,8 +8225,8 @@
       "from": "STG",
       "to": "INS",
       "side": "same",
-      "tested": 773,
-      "responded": 340,
+      "tested": 767,
+      "responded": 334,
       "subjects": 18
     },
     {
@@ -8249,8 +8241,8 @@
       "from": "STG",
       "to": "IPL",
       "side": "same",
-      "tested": 217,
-      "responded": 80,
+      "tested": 216,
+      "responded": 79,
       "subjects": 9
     },
     {
@@ -8441,8 +8433,8 @@
       "from": "STG",
       "to": "STG",
       "side": "same",
-      "tested": 552,
-      "responded": 454,
+      "tested": 480,
+      "responded": 382,
       "subjects": 16
     },
     {
@@ -8537,8 +8529,8 @@
       "from": "TP",
       "to": "AMY",
       "side": "same",
-      "tested": 88,
-      "responded": 59,
+      "tested": 87,
+      "responded": 58,
       "subjects": 8
     },
     {
@@ -8585,8 +8577,8 @@
       "from": "TP",
       "to": "FG",
       "side": "same",
-      "tested": 102,
-      "responded": 42,
+      "tested": 101,
+      "responded": 41,
       "subjects": 5
     },
     {
@@ -8601,8 +8593,8 @@
       "from": "TP",
       "to": "HPC",
       "side": "same",
-      "tested": 129,
-      "responded": 79,
+      "tested": 128,
+      "responded": 78,
       "subjects": 11
     },
     {
@@ -8657,8 +8649,8 @@
       "from": "TP",
       "to": "ITG",
       "side": "same",
-      "tested": 205,
-      "responded": 111,
+      "tested": 203,
+      "responded": 109,
       "subjects": 10
     },
     {
@@ -8713,8 +8705,8 @@
       "from": "TP",
       "to": "MTG",
       "side": "same",
-      "tested": 250,
-      "responded": 153,
+      "tested": 249,
+      "responded": 152,
       "subjects": 9
     },
     {
@@ -8841,9 +8833,9 @@
       "from": "TP",
       "to": "TP",
       "side": "same",
-      "tested": 350,
-      "responded": 271,
-      "subjects": 11
+      "tested": 299,
+      "responded": 220,
+      "subjects": 9
     },
     {
       "from": "TP",
@@ -8937,8 +8929,8 @@
       "from": "antTH",
       "to": "BG",
       "side": "same",
-      "tested": 174,
-      "responded": 154,
+      "tested": 172,
+      "responded": 152,
       "subjects": 19
     },
     {
@@ -9265,9 +9257,9 @@
       "from": "antTH",
       "to": "antTH",
       "side": "same",
-      "tested": 28,
-      "responded": 28,
-      "subjects": 16
+      "tested": 2,
+      "responded": 2,
+      "subjects": 1
     },
     {
       "from": "antTH",
@@ -9281,8 +9273,8 @@
       "from": "antTH",
       "to": "midTH",
       "side": "same",
-      "tested": 21,
-      "responded": 21,
+      "tested": 19,
+      "responded": 19,
       "subjects": 8
     },
     {
@@ -9345,8 +9337,8 @@
       "from": "midTH",
       "to": "BG",
       "side": "same",
-      "tested": 128,
-      "responded": 114,
+      "tested": 127,
+      "responded": 113,
       "subjects": 10
     },
     {
@@ -9665,17 +9657,17 @@
       "from": "midTH",
       "to": "midTH",
       "side": "opposite",
-      "tested": 20,
-      "responded": 15,
-      "subjects": 7
+      "tested": 17,
+      "responded": 12,
+      "subjects": 6
     },
     {
       "from": "midTH",
       "to": "midTH",
       "side": "same",
-      "tested": 26,
-      "responded": 26,
-      "subjects": 10
+      "tested": 9,
+      "responded": 9,
+      "subjects": 5
     },
     {
       "from": "midTH",
@@ -9737,8 +9729,8 @@
       "from": "pstTH",
       "to": "BG",
       "side": "same",
-      "tested": 248,
-      "responded": 182,
+      "tested": 247,
+      "responded": 181,
       "subjects": 16
     },
     {
@@ -9817,8 +9809,8 @@
       "from": "pstTH",
       "to": "INS",
       "side": "same",
-      "tested": 668,
-      "responded": 350,
+      "tested": 666,
+      "responded": 349,
       "subjects": 20
     },
     {
@@ -10073,8 +10065,8 @@
       "from": "pstTH",
       "to": "midTH",
       "side": "same",
-      "tested": 49,
-      "responded": 40,
+      "tested": 48,
+      "responded": 39,
       "subjects": 12
     },
     {
@@ -10089,9 +10081,9 @@
       "from": "pstTH",
       "to": "pstTH",
       "side": "same",
-      "tested": 76,
-      "responded": 67,
-      "subjects": 18
+      "tested": 19,
+      "responded": 14,
+      "subjects": 10
     }
   ],
   "regions": {
@@ -10180,41 +10172,50 @@
       "subjects": 18,
       "share": 0.8082191780821918
     },
+    "destrieux:left:13": {
+      "labels": [
+        "OFC"
+      ],
+      "basis": "contacts",
+      "channels": 10,
+      "subjects": 8,
+      "share": 0.7
+    },
     "destrieux:left:14": {
       "labels": [
         "LFC"
       ],
       "basis": "contacts",
-      "channels": 92,
-      "subjects": 21,
-      "share": 0.9239130434782609
+      "channels": 91,
+      "subjects": 20,
+      "share": 0.9230769230769231
     },
     "destrieux:left:15": {
       "labels": [
         "LFC"
       ],
       "basis": "contacts",
-      "channels": 44,
-      "subjects": 10,
-      "share": 0.9318181818181818
+      "channels": 42,
+      "subjects": 9,
+      "share": 0.9523809523809523
     },
     "destrieux:left:16": {
       "labels": [
         "LFC"
       ],
       "basis": "contacts",
-      "channels": 101,
-      "subjects": 13,
-      "share": 0.6237623762376238
+      "channels": 93,
+      "subjects": 12,
+      "share": 0.6344086021505376
     },
     "destrieux:left:17": {
       "labels": [
         "INS"
       ],
       "basis": "contacts",
-      "channels": 114,
-      "subjects": 21,
-      "share": 0.9824561403508771
+      "channels": 110,
+      "subjects": 20,
+      "share": 0.9818181818181818
     },
     "destrieux:left:18": {
       "labels": [
@@ -10257,18 +10258,18 @@
         "PHG"
       ],
       "basis": "contacts",
-      "channels": 11,
-      "subjects": 5,
-      "share": 0.9090909090909091
+      "channels": 10,
+      "subjects": 4,
+      "share": 1.0
     },
     "destrieux:left:24": {
       "labels": [
         "OFC"
       ],
       "basis": "contacts",
-      "channels": 56,
-      "subjects": 17,
-      "share": 0.9821428571428571
+      "channels": 51,
+      "subjects": 16,
+      "share": 0.9803921568627451
     },
     "destrieux:left:25": {
       "labels": [
@@ -10284,9 +10285,9 @@
         "IPL"
       ],
       "basis": "contacts",
-      "channels": 67,
-      "subjects": 16,
-      "share": 0.7910447761194029
+      "channels": 62,
+      "subjects": 15,
+      "share": 0.7741935483870968
     },
     "destrieux:left:28": {
       "labels": [
@@ -10320,45 +10321,45 @@
         "STG"
       ],
       "basis": "contacts",
-      "channels": 18,
-      "subjects": 11,
-      "share": 0.8333333333333334
+      "channels": 17,
+      "subjects": 10,
+      "share": 0.8235294117647058
     },
     "destrieux:left:34": {
       "labels": [
         "STG"
       ],
       "basis": "contacts",
-      "channels": 80,
-      "subjects": 18,
-      "share": 0.85
+      "channels": 71,
+      "subjects": 17,
+      "share": 0.8732394366197183
     },
     "destrieux:left:36": {
       "labels": [
         "STG"
       ],
       "basis": "contacts",
-      "channels": 27,
-      "subjects": 9,
-      "share": 0.7037037037037037
+      "channels": 26,
+      "subjects": 8,
+      "share": 0.6923076923076923
     },
     "destrieux:left:37": {
       "labels": [
         "ITG"
       ],
       "basis": "contacts",
-      "channels": 76,
-      "subjects": 18,
-      "share": 0.631578947368421
+      "channels": 74,
+      "subjects": 17,
+      "share": 0.6216216216216216
     },
     "destrieux:left:38": {
       "labels": [
         "MTG"
       ],
       "basis": "contacts",
-      "channels": 186,
-      "subjects": 23,
-      "share": 0.7150537634408602
+      "channels": 181,
+      "subjects": 22,
+      "share": 0.7071823204419889
     },
     "destrieux:left:40": {
       "labels": [
@@ -10374,9 +10375,9 @@
         "TP"
       ],
       "basis": "contacts",
-      "channels": 21,
-      "subjects": 6,
-      "share": 0.8095238095238095
+      "channels": 12,
+      "subjects": 5,
+      "share": 0.9166666666666666
     },
     "destrieux:left:45": {
       "labels": [
@@ -10464,9 +10465,9 @@
         "ACC"
       ],
       "basis": "contacts",
-      "channels": 104,
-      "subjects": 11,
-      "share": 0.7019230769230769
+      "channels": 92,
+      "subjects": 10,
+      "share": 0.717391304347826
     },
     "destrieux:left:60": {
       "labels": [
@@ -10476,15 +10477,6 @@
       "channels": 11,
       "subjects": 5,
       "share": 0.6363636363636364
-    },
-    "destrieux:left:63": {
-      "labels": [
-        "LFC"
-      ],
-      "basis": "contacts",
-      "channels": 19,
-      "subjects": 10,
-      "share": 0.631578947368421
     },
     "destrieux:left:64": {
       "labels": [
@@ -10500,9 +10492,9 @@
         "OFC"
       ],
       "basis": "contacts",
-      "channels": 98,
-      "subjects": 19,
-      "share": 0.9693877551020408
+      "channels": 93,
+      "subjects": 18,
+      "share": 0.967741935483871
     },
     "destrieux:left:66": {
       "labels": [
@@ -10527,26 +10519,26 @@
         "ITG"
       ],
       "basis": "contacts",
-      "channels": 78,
-      "subjects": 23,
-      "share": 0.6538461538461539
+      "channels": 77,
+      "subjects": 22,
+      "share": 0.6493506493506493
     },
     "destrieux:left:74": {
       "labels": [
         "MTG"
       ],
       "basis": "contacts",
-      "channels": 161,
-      "subjects": 22,
-      "share": 0.6273291925465838
+      "channels": 153,
+      "subjects": 21,
+      "share": 0.6601307189542484
     },
     "destrieux:left:75": {
       "labels": [
         "STG"
       ],
       "basis": "contacts",
-      "channels": 13,
-      "subjects": 6,
+      "channels": 12,
+      "subjects": 5,
       "share": 1.0
     },
     "destrieux:left:9": {
@@ -10567,41 +10559,50 @@
       "subjects": 18,
       "share": 0.8082191780821918
     },
+    "destrieux:right:13": {
+      "labels": [
+        "OFC"
+      ],
+      "basis": "contacts",
+      "channels": 10,
+      "subjects": 8,
+      "share": 0.7
+    },
     "destrieux:right:14": {
       "labels": [
         "LFC"
       ],
       "basis": "contacts",
-      "channels": 92,
-      "subjects": 21,
-      "share": 0.9239130434782609
+      "channels": 91,
+      "subjects": 20,
+      "share": 0.9230769230769231
     },
     "destrieux:right:15": {
       "labels": [
         "LFC"
       ],
       "basis": "contacts",
-      "channels": 44,
-      "subjects": 10,
-      "share": 0.9318181818181818
+      "channels": 42,
+      "subjects": 9,
+      "share": 0.9523809523809523
     },
     "destrieux:right:16": {
       "labels": [
         "LFC"
       ],
       "basis": "contacts",
-      "channels": 101,
-      "subjects": 13,
-      "share": 0.6237623762376238
+      "channels": 93,
+      "subjects": 12,
+      "share": 0.6344086021505376
     },
     "destrieux:right:17": {
       "labels": [
         "INS"
       ],
       "basis": "contacts",
-      "channels": 114,
-      "subjects": 21,
-      "share": 0.9824561403508771
+      "channels": 110,
+      "subjects": 20,
+      "share": 0.9818181818181818
     },
     "destrieux:right:18": {
       "labels": [
@@ -10644,18 +10645,18 @@
         "PHG"
       ],
       "basis": "contacts",
-      "channels": 11,
-      "subjects": 5,
-      "share": 0.9090909090909091
+      "channels": 10,
+      "subjects": 4,
+      "share": 1.0
     },
     "destrieux:right:24": {
       "labels": [
         "OFC"
       ],
       "basis": "contacts",
-      "channels": 56,
-      "subjects": 17,
-      "share": 0.9821428571428571
+      "channels": 51,
+      "subjects": 16,
+      "share": 0.9803921568627451
     },
     "destrieux:right:25": {
       "labels": [
@@ -10671,9 +10672,9 @@
         "IPL"
       ],
       "basis": "contacts",
-      "channels": 67,
-      "subjects": 16,
-      "share": 0.7910447761194029
+      "channels": 62,
+      "subjects": 15,
+      "share": 0.7741935483870968
     },
     "destrieux:right:28": {
       "labels": [
@@ -10707,45 +10708,45 @@
         "STG"
       ],
       "basis": "contacts",
-      "channels": 18,
-      "subjects": 11,
-      "share": 0.8333333333333334
+      "channels": 17,
+      "subjects": 10,
+      "share": 0.8235294117647058
     },
     "destrieux:right:34": {
       "labels": [
         "STG"
       ],
       "basis": "contacts",
-      "channels": 80,
-      "subjects": 18,
-      "share": 0.85
+      "channels": 71,
+      "subjects": 17,
+      "share": 0.8732394366197183
     },
     "destrieux:right:36": {
       "labels": [
         "STG"
       ],
       "basis": "contacts",
-      "channels": 27,
-      "subjects": 9,
-      "share": 0.7037037037037037
+      "channels": 26,
+      "subjects": 8,
+      "share": 0.6923076923076923
     },
     "destrieux:right:37": {
       "labels": [
         "ITG"
       ],
       "basis": "contacts",
-      "channels": 76,
-      "subjects": 18,
-      "share": 0.631578947368421
+      "channels": 74,
+      "subjects": 17,
+      "share": 0.6216216216216216
     },
     "destrieux:right:38": {
       "labels": [
         "MTG"
       ],
       "basis": "contacts",
-      "channels": 186,
-      "subjects": 23,
-      "share": 0.7150537634408602
+      "channels": 181,
+      "subjects": 22,
+      "share": 0.7071823204419889
     },
     "destrieux:right:40": {
       "labels": [
@@ -10761,9 +10762,9 @@
         "TP"
       ],
       "basis": "contacts",
-      "channels": 21,
-      "subjects": 6,
-      "share": 0.8095238095238095
+      "channels": 12,
+      "subjects": 5,
+      "share": 0.9166666666666666
     },
     "destrieux:right:45": {
       "labels": [
@@ -10851,9 +10852,9 @@
         "ACC"
       ],
       "basis": "contacts",
-      "channels": 104,
-      "subjects": 11,
-      "share": 0.7019230769230769
+      "channels": 92,
+      "subjects": 10,
+      "share": 0.717391304347826
     },
     "destrieux:right:60": {
       "labels": [
@@ -10863,15 +10864,6 @@
       "channels": 11,
       "subjects": 5,
       "share": 0.6363636363636364
-    },
-    "destrieux:right:63": {
-      "labels": [
-        "LFC"
-      ],
-      "basis": "contacts",
-      "channels": 19,
-      "subjects": 10,
-      "share": 0.631578947368421
     },
     "destrieux:right:64": {
       "labels": [
@@ -10887,9 +10879,9 @@
         "OFC"
       ],
       "basis": "contacts",
-      "channels": 98,
-      "subjects": 19,
-      "share": 0.9693877551020408
+      "channels": 93,
+      "subjects": 18,
+      "share": 0.967741935483871
     },
     "destrieux:right:66": {
       "labels": [
@@ -10914,26 +10906,26 @@
         "ITG"
       ],
       "basis": "contacts",
-      "channels": 78,
-      "subjects": 23,
-      "share": 0.6538461538461539
+      "channels": 77,
+      "subjects": 22,
+      "share": 0.6493506493506493
     },
     "destrieux:right:74": {
       "labels": [
         "MTG"
       ],
       "basis": "contacts",
-      "channels": 161,
-      "subjects": 22,
-      "share": 0.6273291925465838
+      "channels": 153,
+      "subjects": 21,
+      "share": 0.6601307189542484
     },
     "destrieux:right:75": {
       "labels": [
         "STG"
       ],
       "basis": "contacts",
-      "channels": 13,
-      "subjects": 6,
+      "channels": 12,
+      "subjects": 5,
       "share": 1.0
     },
     "destrieux:right:9": {

@@ -2,6 +2,7 @@
 // over the fake engine.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import manifest from '../../../../public/models/cdmd/manifest.json' with { type: 'json' };
+import template from '../../../../public/models/mni152/manifest.json' with { type: 'json' };
 import { createFakeEngine } from '../../lib/engine/fake.ts';
 import type { FakeEngine } from '../../lib/engine/fake.ts';
 import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
@@ -230,6 +231,24 @@ test('the exact field moves the cut directly', async () => {
   await controls.choose('axial');
   for (const value of [-12.5, 0, 18.75]) controls.setOffset(value);
   expect(calls('setOffset').map((call) => call.args[0])).toEqual([-12.5, 0, 18.75]);
+});
+
+test('on the MNI template a position is its own millimetre, and the cut stays in surface RAS', async () => {
+  engine = createFakeEngine({ manifest: template as unknown as Manifest });
+  const controls = build();
+  await controls.choose('coronal');
+  // Surface RAS 0 is y −17.5 there: 0.9 of the template's millimetres, shifted by 15.75.
+  expect(controls.offset).toBeCloseTo(-17.5, 6);
+  for (const typed of [-18.6, 0, 37.25]) {
+    controls.setOffset(typed);
+    expect(engine.sections.offset).toBeCloseTo(0.9 * typed + 15.75, 5);
+    expect(controls.offset).toBe(typed);
+    expect(controls.current).toMatchObject({ offset: typed, exactOffset: typed, mni: true });
+  }
+  controls.slideOffset(12);
+  await vi.waitFor(() => expect(controls.offset).toBe(12));
+  // The drawn range is −128 to 128.
+  expect(controls.offsetRange).toEqual([-159, 124]);
 });
 
 describe('Linked MRI', () => {

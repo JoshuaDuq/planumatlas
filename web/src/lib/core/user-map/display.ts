@@ -88,6 +88,8 @@ export interface MapSummary {
   range: [number, number];
   /** Every finite value is 0 or 1: a mask, read at 0.5 as its edge. */
   binary: boolean;
+  /** The code of the transform that places the file (NIFTI_XFORM_*). */
+  xform?: number;
   /** What the header says the values are, when it says. */
   intent: number;
   description: string;

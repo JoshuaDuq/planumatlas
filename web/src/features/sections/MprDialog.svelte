@@ -25,6 +25,7 @@
     AGREEMENT_CATEGORIES,
     AGREEMENT_COLORS,
   } from '../../lib/core/catalog/segmentation-agreement.ts';
+  import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { decimal, formatRas, millimetres, percent } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as serialCopy from '../../lib/core/i18n/areas/serial.ts';
@@ -59,6 +60,7 @@
     COORDINATE_LIMIT,
     CROSSHAIR_INK,
     CROSSHAIR_RING,
+    NORMALS,
     PLANES,
     annotatedCopy,
     drawOutlines,
@@ -140,7 +142,9 @@
   const EDGES = ['top', 'right', 'bottom', 'left'] as const;
 
   const uid = $props.id();
-  const copy = $derived(mprCopy(lang));
+  // Every position shown is in the reader's millimetres; the crosshair is in surface RAS.
+  const shown = $derived(readoutOf(engine.model.manifest.coordinate_spaces));
+  const copy = $derived(mprCopy(lang, shown.mni));
   const serial = $derived(lang === 'fr' ? serialCopy.fr : serialCopy.en);
   const agreementCopy = $derived(t(lang, 'agreement'));
   const phone = new MediaQuery(PHONE_QUERY);
@@ -229,6 +233,7 @@
   let canvases = $state<Partial<Record<MprPlane, HTMLCanvasElement>>>({});
 
   const crosshair = $derived(engineState.sections.crosshair);
+  const position = $derived(shown.point([...crosshair]));
   // The engine's getters are not reactive: they are read again with every new snapshot.
   const reading = $derived.by(() => {
     void engineState.sections;
@@ -266,10 +271,11 @@
   const readout = $derived.by(() => {
     if (!reading) return null;
     const { name, details } = readoutText(
-      formatRas(crosshair, lang, exactPlane ? AXES[exactPlane] : undefined),
+      formatRas(position, lang, exactPlane ? AXES[exactPlane] : undefined),
       reading.sample,
       lang,
       reading.sample.cutRegion && regionName(reading.sample.cutRegion.id),
+      shown.mni,
     );
     const values = new Map(
       (reading.sample.mapValues ?? []).map(({ slot, value }) => [slot, value]),
@@ -506,7 +512,7 @@
   }
   function positionKey(plane: MprPlane, event: KeyboardEvent) {
     // A range input snaps a fractional point to a tick before applying the arrow's 1 mm step.
-    if (Number.isInteger(crosshair[AXES[plane]])) return;
+    if (Number.isInteger(position[AXES[plane]])) return;
     const delta = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[event.key];
     if (delta === undefined) return;
     event.preventDefault();
@@ -561,11 +567,13 @@
     const crop = crops![plane];
     if (canvases[plane]!.width !== crop.width) drawPlanes(null);
     const link = document.createElement('a');
+    const offset = position[AXES[plane]];
     const exact = plane === exactPlane;
-    link.download = pngFileName(anatomy.subject, plane, crosshair[AXES[plane]], exact);
+    link.download = pngFileName(anatomy.subject, plane, offset, exact);
     link.href = annotatedCopy(canvases[plane]!, {
       plane,
-      exact,
+      position: millimetres(offset, lang, exact),
+      space: copy.space,
       frame: frames[plane],
       fieldOfView,
       size,
@@ -632,6 +640,7 @@
           display={reading.display}
           sections={engineState.sections}
           {crosshair}
+          readout={shown}
           crosshairShown={mpr.crosshairShown}
           mapKey={maps?.key}
           tractsKey={tracts && tracts.key}
@@ -646,7 +655,13 @@
       {#each LAID_OUT as plane (plane)}
         {@const crop = crops?.[plane]}
         {@const frame = frames[plane]}
-        {@const position = millimetres(crosshair[AXES[plane]], lang, plane === exactPlane)}
+        {@const at = position[AXES[plane]]}
+        {@const place = millimetres(at, lang, plane === exactPlane)}
+        {@const [low, high] = shown.range([-COORDINATE_LIMIT, COORDINATE_LIMIT], NORMALS[plane])}
+        {@const move = (value: number, preview = false) =>
+          mpr.moveTo(plane, shown.toRas(value, NORMALS[plane]), preview)}
+        {@const finish = (value: number) =>
+          mpr.finishDrag(plane, shown.toRas(value, NORMALS[plane]))}
         {@const convention = sideConvention(frame.edges)}
         <section
           class="plane"
@@ -716,19 +731,19 @@
               id="{uid}-position-{plane}"
               class="slider"
               type="range"
-              min={-COORDINATE_LIMIT}
-              max={COORDINATE_LIMIT}
+              min={low}
+              max={high}
               step="1"
-              value={crosshair[AXES[plane]]}
-              aria-valuetext={position}
+              value={at}
+              aria-valuetext={place}
               onkeydown={(event) => positionKey(plane, event)}
-              oninput={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber, true)}
-              onchange={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber)}
-              onpointerup={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}
-              onpointercancel={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}
+              oninput={(event) => move(event.currentTarget.valueAsNumber, true)}
+              onchange={(event) => move(event.currentTarget.valueAsNumber)}
+              onpointerup={(event) => finish(event.currentTarget.valueAsNumber)}
+              onpointercancel={(event) => finish(event.currentTarget.valueAsNumber)}
             />
             <output class="value" for="{uid}-position-{plane}" aria-hidden="true">
-              {position}
+              {place}
             </output>
           </div>
           <IconButton

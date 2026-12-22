@@ -31,7 +31,7 @@ export const en = {
   csv: 'Download profiles (CSV)',
   seriesCsv: 'Download receptor (CSV)',
   source: 'Source',
-  author: 'Zilles, Palomero-Gallagher et al. · EBRAINS',
+  author: 'Zilles, Palomero-Gallagher, Ruland, Amunts et al. · EBRAINS',
 };
 
 export const fr: typeof en = {
@@ -66,5 +66,5 @@ export const fr: typeof en = {
   csv: 'Télécharger les profils (CSV)',
   seriesCsv: 'Télécharger le récepteur (CSV)',
   source: 'Source',
-  author: 'Zilles, Palomero-Gallagher et coll. · EBRAINS',
+  author: 'Zilles, Palomero-Gallagher, Ruland, Amunts et coll. · EBRAINS',
 };

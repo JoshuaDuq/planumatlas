@@ -82,7 +82,7 @@ export const en = {
     lobe: 'One colour per lobe, as the Anatomy list groups this atlas’s regions; a lobe’s border is a convention',
     'lobe-regions':
       'Destrieux regions with one hue per lobe, in Planum’s display colours; Regions shows the published ones',
-    network: 'Seven resting-state networks (Yeo et al. 2011)',
+    network: 'Seven resting-state networks (Yeo et al. 2011), on Schaefer’s parcels',
     'network-17':
       'Functional networks (Yeo 17), on Schaefer’s parcels; a second clustering, not the seven subdivided',
     'cab-np': 'Functional networks (CAB-NP, 12) on HCP-MMP areas',
@@ -218,7 +218,7 @@ export const fr: typeof en = {
     lobe: 'Une couleur par lobe, tel que la liste Anatomie regroupe les régions de cet atlas\u202f; la limite d’un lobe est une convention',
     'lobe-regions':
       'Régions Destrieux, une teinte par lobe, dans les couleurs d’affichage de Planum\u202f; Régions montre les couleurs publiées',
-    network: 'Sept réseaux de l’état de repos (Yeo et al. 2011)',
+    network: 'Sept réseaux de l’état de repos (Yeo et al. 2011), sur les parcelles de Schaefer',
     'network-17':
       'Réseaux fonctionnels (Yeo 17), sur les parcelles de Schaefer ; un second regroupement, et non une subdivision des sept',
     'cab-np': 'Réseaux fonctionnels (CAB-NP, 12) sur les aires HCP-MMP',

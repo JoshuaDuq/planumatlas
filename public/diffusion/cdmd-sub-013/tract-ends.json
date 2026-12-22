@@ -5,7 +5,7 @@
     "file": "data/cdmd/mri/aparc.a2009s+aseg.mgz",
     "sha256": "c859c5b38010b319862f8c3d5deb0828bd73524be27ed1cd483eefc234781d0e"
   },
-  "method": "Share of the bundle's streamline ends (first and last points) within 3 mm of each Destrieux region of this subject's FreeSurfer aparc.a2009s+aseg cortical ribbon, regions under 5% left out. Ends are this tracking run's: a streamline count is not a measure of connection strength.",
+  "method": "Share of the bundle's streamline ends (first and last points) within 3 mm of each Destrieux region of this subject's FreeSurfer aparc.a2009s+aseg cortical ribbon, regions under 5% left out. Ends are this tracking run's: a streamline count is not a measure of connection strength. Shared: the bundle's streamlines that another bundle also holds, point for point, from 5% of the bundle.",
   "bundles": {
     "af-left": {
       "ends": 7278,
@@ -41,6 +41,12 @@
         [
           "destrieux:left:14",
           0.06
+        ]
+      ],
+      "shared": [
+        [
+          "slf-left",
+          677
         ]
       ]
     },
@@ -91,6 +97,12 @@
           "destrieux:right:53",
           0.058
         ]
+      ],
+      "shared": [
+        [
+          "slf-right",
+          364
+        ]
       ]
     },
     "cst-left": {
@@ -112,10 +124,11 @@
           "destrieux:left:46",
           0.097
         ]
-      ]
+      ],
+      "shared": []
     },
     "cst-right": {
-      "ends": 1928,
+      "ends": 1926,
       "regions": [
         [
           "destrieux:right:3",
@@ -123,7 +136,7 @@
         ],
         [
           "destrieux:right:16",
-          0.117
+          0.116
         ],
         [
           "destrieux:right:29",
@@ -137,18 +150,19 @@
           "destrieux:right:70",
           0.062
         ]
-      ]
+      ],
+      "shared": []
     },
     "cg-left": {
-      "ends": 4334,
+      "ends": 4176,
       "regions": [
         [
           "destrieux:left:30",
-          0.193
+          0.196
         ],
         [
           "destrieux:left:16",
-          0.18
+          0.184
         ],
         [
           "destrieux:left:72",
@@ -156,15 +170,15 @@
         ],
         [
           "destrieux:left:6",
-          0.136
+          0.139
         ],
         [
           "destrieux:left:47",
-          0.078
+          0.079
         ],
         [
           "destrieux:left:7",
-          0.077
+          0.079
         ],
         [
           "destrieux:left:8",
@@ -172,7 +186,7 @@
         ],
         [
           "destrieux:left:67",
-          0.067
+          0.068
         ],
         [
           "destrieux:left:9",
@@ -180,65 +194,59 @@
         ],
         [
           "destrieux:left:71",
-          0.054
+          0.055
         ]
-      ]
+      ],
+      "shared": []
     },
     "cg-right": {
-      "ends": 3488,
+      "ends": 2952,
       "regions": [
         [
-          "destrieux:right:6",
-          0.158
+          "destrieux:right:16",
+          0.177
         ],
         [
-          "destrieux:right:16",
-          0.154
+          "destrieux:right:6",
+          0.17
         ],
         [
           "destrieux:right:47",
-          0.145
+          0.161
         ],
         [
           "destrieux:right:30",
-          0.143
+          0.15
         ],
         [
           "destrieux:right:72",
-          0.133
+          0.145
         ],
         [
           "destrieux:right:67",
-          0.081
+          0.087
         ],
         [
           "destrieux:right:5",
-          0.065
-        ],
-        [
-          "destrieux:left:6",
-          0.054
-        ],
-        [
-          "destrieux:left:30",
-          0.051
+          0.075
         ]
-      ]
+      ],
+      "shared": []
     },
     "uf-left": {
-      "ends": 1822,
+      "ends": 1802,
       "regions": [
         [
           "destrieux:left:44",
-          0.34
+          0.339
         ],
         [
           "destrieux:left:34",
-          0.233
+          0.232
         ],
         [
           "destrieux:left:24",
-          0.186
+          0.188
         ],
         [
           "destrieux:left:35",
@@ -246,11 +254,11 @@
         ],
         [
           "destrieux:left:64",
-          0.117
+          0.118
         ],
         [
           "destrieux:left:31",
-          0.108
+          0.109
         ],
         [
           "destrieux:left:32",
@@ -258,16 +266,17 @@
         ],
         [
           "destrieux:left:71",
-          0.075
+          0.076
         ],
         [
           "destrieux:left:65",
           0.063
         ]
-      ]
+      ],
+      "shared": []
     },
     "uf-right": {
-      "ends": 1790,
+      "ends": 1782,
       "regions": [
         [
           "destrieux:right:44",
@@ -275,27 +284,27 @@
         ],
         [
           "destrieux:right:24",
-          0.251
+          0.253
         ],
         [
           "destrieux:right:35",
-          0.199
+          0.2
         ],
         [
           "destrieux:right:34",
-          0.16
+          0.161
         ],
         [
           "destrieux:right:31",
-          0.115
+          0.116
         ],
         [
           "destrieux:right:64",
-          0.115
+          0.116
         ],
         [
           "destrieux:right:65",
-          0.111
+          0.112
         ],
         [
           "destrieux:right:1",
@@ -305,7 +314,8 @@
           "destrieux:right:32",
           0.052
         ]
-      ]
+      ],
+      "shared": []
     },
     "ifof-left": {
       "ends": 880,
@@ -378,7 +388,8 @@
           "destrieux:left:14",
           0.051
         ]
-      ]
+      ],
+      "shared": []
     },
     "ifof-right": {
       "ends": 440,
@@ -415,21 +426,22 @@
           "destrieux:right:5",
           0.055
         ]
-      ]
+      ],
+      "shared": []
     },
     "ilf-left": {
-      "ends": 7490,
+      "ends": 7472,
       "regions": [
         [
           "destrieux:left:34",
           0.183
         ],
         [
-          "destrieux:left:44",
-          0.125
+          "destrieux:left:22",
+          0.124
         ],
         [
-          "destrieux:left:22",
+          "destrieux:left:44",
           0.124
         ],
         [
@@ -446,7 +458,7 @@
         ],
         [
           "destrieux:left:59",
-          0.081
+          0.082
         ],
         [
           "destrieux:left:45",
@@ -463,6 +475,12 @@
         [
           "destrieux:left:49",
           0.069
+        ]
+      ],
+      "shared": [
+        [
+          "mdlf-left",
+          1154
         ]
       ]
     },
@@ -521,6 +539,12 @@
           "destrieux:right:73",
           0.057
         ]
+      ],
+      "shared": [
+        [
+          "mdlf-right",
+          195
+        ]
       ]
     },
     "mdlf-left": {
@@ -574,6 +598,12 @@
           "destrieux:left:75",
           0.053
         ]
+      ],
+      "shared": [
+        [
+          "ilf-left",
+          1154
+        ]
       ]
     },
     "mdlf-right": {
@@ -623,6 +653,12 @@
           "destrieux:right:57",
           0.052
         ]
+      ],
+      "shared": [
+        [
+          "ilf-right",
+          195
+        ]
       ]
     },
     "slf-left": {
@@ -659,6 +695,12 @@
         [
           "destrieux:left:27",
           0.063
+        ]
+      ],
+      "shared": [
+        [
+          "af-left",
+          677
         ]
       ]
     },
@@ -713,6 +755,12 @@
           "destrieux:right:69",
           0.051
         ]
+      ],
+      "shared": [
+        [
+          "af-right",
+          364
+        ]
       ]
     },
     "cc-1": {
@@ -738,7 +786,8 @@
           "destrieux:left:29",
           0.052
         ]
-      ]
+      ],
+      "shared": []
     },
     "slf1-left": {
       "ends": 4000,
@@ -771,7 +820,8 @@
           "destrieux:left:70",
           0.052
         ]
-      ]
+      ],
+      "shared": []
     },
     "slf1-right": {
       "ends": 4000,
@@ -804,7 +854,8 @@
           "destrieux:right:30",
           0.085
         ]
-      ]
+      ],
+      "shared": []
     },
     "slf2-left": {
       "ends": 4000,
@@ -833,7 +884,8 @@
           "destrieux:left:55",
           0.067
         ]
-      ]
+      ],
+      "shared": []
     },
     "slf2-right": {
       "ends": 4000,
@@ -890,7 +942,8 @@
           "destrieux:right:70",
           0.059
         ]
-      ]
+      ],
+      "shared": []
     },
     "slf3-left": {
       "ends": 4000,
@@ -931,7 +984,8 @@
           "destrieux:left:57",
           0.064
         ]
-      ]
+      ],
+      "shared": []
     },
     "slf3-right": {
       "ends": 4000,
@@ -988,7 +1042,8 @@
           "destrieux:right:57",
           0.067
         ]
-      ]
+      ],
+      "shared": []
     },
     "callosum-1": {
       "ends": 4000,
@@ -1045,7 +1100,8 @@
           "destrieux:left:16",
           0.056
         ]
-      ]
+      ],
+      "shared": []
     },
     "callosum-2": {
       "ends": 4000,
@@ -1098,7 +1154,8 @@
           "destrieux:right:53",
           0.05
         ]
-      ]
+      ],
+      "shared": []
     },
     "callosum-3": {
       "ends": 4000,
@@ -1127,7 +1184,8 @@
           "destrieux:right:55",
           0.097
         ]
-      ]
+      ],
+      "shared": []
     },
     "callosum-4": {
       "ends": 4000,
@@ -1168,7 +1226,8 @@
           "destrieux:right:16",
           0.051
         ]
-      ]
+      ],
+      "shared": []
     },
     "callosum-5": {
       "ends": 4000,
@@ -1213,7 +1272,8 @@
           "destrieux:right:47",
           0.064
         ]
-      ]
+      ],
+      "shared": []
     },
     "callosum-6": {
       "ends": 4000,
@@ -1250,7 +1310,8 @@
           "destrieux:right:57",
           0.059
         ]
-      ]
+      ],
+      "shared": []
     },
     "callosum-7": {
       "ends": 4000,
@@ -1299,19 +1360,23 @@
           "destrieux:right:19",
           0.051
         ]
-      ]
+      ],
+      "shared": []
     },
     "mcp": {
       "ends": 4000,
-      "regions": []
+      "regions": [],
+      "shared": []
     },
     "icp-left": {
       "ends": 4000,
-      "regions": []
+      "regions": [],
+      "shared": []
     },
     "icp-right": {
       "ends": 4000,
-      "regions": []
+      "regions": [],
+      "shared": []
     },
     "atr-left": {
       "ends": 4000,
@@ -1340,7 +1405,8 @@
           "destrieux:left:13",
           0.061
         ]
-      ]
+      ],
+      "shared": []
     },
     "atr-right": {
       "ends": 4000,
@@ -1381,7 +1447,8 @@
           "destrieux:right:13",
           0.058
         ]
-      ]
+      ],
+      "shared": []
     }
   }
 }

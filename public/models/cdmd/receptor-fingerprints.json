@@ -13,6 +13,14 @@
       "citation": "Palomero-Gallagher N, Zilles K (2018) Cyto- and receptor architectonic mapping of the human brain. Handb Clin Neurol 150:355\u2013387",
       "doi": "https://doi.org/10.1016/B978-0-444-63639-3.00024-4",
       "pmid": 29496153
+    },
+    "ruland-2022": {
+      "short": "Ruland et al. (2022)",
+      "citation": "Ruland SH, Palomero-Gallagher N, Hoffstaedter F, Eickhoff SB, Mohlberg H, Amunts K (2022) The inferior frontal sulcus: Cortical segregation, molecular architecture and function. Cortex 153:235\u2013256",
+      "doi": "https://doi.org/10.1016/j.cortex.2022.03.019",
+      "pmid": 35568575,
+      "creators": "Ruland, Palomero-Gallagher, Amunts",
+      "sides_differ": true
     }
   },
   "transmitters": [
@@ -2433,6 +2441,7 @@
       "part": null,
       "doi": "https://doi.org/10.25493/shg2-7rs",
       "documented_by": [
+        "ruland-2022",
         "palomero-gallagher-2018"
       ],
       "receptors": {
@@ -2538,6 +2547,7 @@
       "part": null,
       "doi": "https://doi.org/10.25493/14m7-qjr",
       "documented_by": [
+        "ruland-2022",
         "palomero-gallagher-2018"
       ],
       "receptors": {
@@ -2643,6 +2653,7 @@
       "part": null,
       "doi": "https://doi.org/10.25493/z5jn-j28",
       "documented_by": [
+        "ruland-2022",
         "palomero-gallagher-2018"
       ],
       "receptors": {
@@ -2748,6 +2759,7 @@
       "part": null,
       "doi": "https://doi.org/10.25493/yf9r-j87",
       "documented_by": [
+        "ruland-2022",
         "palomero-gallagher-2018"
       ],
       "receptors": {
@@ -2853,6 +2865,7 @@
       "part": null,
       "doi": "https://doi.org/10.25493/js85-vqd",
       "documented_by": [
+        "ruland-2022",
         "palomero-gallagher-2018"
       ],
       "receptors": {
@@ -2958,6 +2971,7 @@
       "part": null,
       "doi": "https://doi.org/10.25493/vn1a-q2r",
       "documented_by": [
+        "ruland-2022",
         "palomero-gallagher-2018"
       ],
       "receptors": {

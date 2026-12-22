@@ -39,6 +39,8 @@ def read_definition(path=DEFINITION):
     assignment = definition["assignment"]
     if not (assignment["min_channels"] >= 1 and assignment["min_subjects"] >= 1 and 0.5 < assignment["min_share"] <= 1):
         raise ValueError("Assignment thresholds must leave one label per parcel")
+    if not definition["pairs"]["farther_than_mm"] > 0:
+        raise ValueError("Pairs need a positive distance between their sites")
     if not definition["rates"]["min_subjects"] >= 1:
         raise ValueError("A rate needs at least one person")
     named = [region for target in definition["targets"] for region in target["regions"]]
@@ -150,9 +152,10 @@ def metadata():
         "license": definition["license"],
         "citations": [definition["source"]["doi"], definition["source"]["dataset"]],
         "method": (
-            "Lyu et al. (2025)'s responding and non-responding stimulation–recording channel pairs, counted by "
-            "the authors' anatomical labels and by side; a Destrieux parcel takes the label most cortical channels "
-            "landing in it carry (fs_LR 32k → fsaverage sphere), and deep structures take labels by name"
+            "Lyu et al. (2025)'s responding and non-responding stimulation–recording channel pairs, their sites more "
+            f"than {definition['pairs']['farther_than_mm']} mm apart, counted by the authors' anatomical labels and "
+            "by side; a Destrieux parcel takes the label most cortical channels landing in it carry (fs_LR 32k → "
+            "fsaverage sphere), and deep structures take labels by name"
         ),
     }
 
@@ -180,6 +183,6 @@ def limitations():
     definition = read_definition()
     thresholds = definition["assignment"]
     return [
-        "Stimulation responses are counts of stereo-EEG channel pairs from 27 people with focal epilepsy (Lyu et al. 2025), pooled by the authors' anatomical labels and by side. They are not measured in this brain, both hemispheres show the same values, and a person with many channels weighs more than one with few.",
+        "Stimulation responses are counts of stereo-EEG channel pairs from 26 people with focal epilepsy (Lyu et al. 2025), pooled by the authors' anatomical labels and by side. They are not measured in this brain, both hemispheres show the same values, and a person with many channels weighs more than one with few.",
         f"A Destrieux parcel takes an author label only when at least {thresholds['min_channels']} cortical channels from {thresholds['min_subjects']} people land in it through fs_LR 32k → fsaverage surface registration and {thresholds['min_share']:.0%} of them carry that label; other parcels, and the HCP-MMP, Julich-Brain and Schaefer atlases, take none (Julich-Brain areas show F-TRACT's rates instead). Deep structures take labels by name, and the thalamus takes the authors' three positional sites, not nuclei.",
     ]

@@ -1,28 +1,37 @@
-# Harvard Ascending Arousal Network Atlas, version 2.0 (Edlow and Kinney 2023):
-# ten brainstem nuclei traced by hand in FSL's MNI152 at 1 mm from histology and
-# ex-vivo MRI of other brains. scripts/register_arousal_nuclei.py places them on
-# this brain, by template registration or by FreeSurfer's SegmentAAN, whichever
-# passes the checks below; the build meshes each as a supplemental structure.
-label: Harvard Ascending Arousal Network Atlas 2.0
-citations:
-  - https://doi.org/10.5061/dryad.zw3r228d2
-  - https://doi.org/10.1097/NEN.0b013e3182588293
-  - https://doi.org/10.1126/scitranslmed.adj4303
-# Edlow et al. 2012 (version 1.0) and 2024 (version 2.0), checked through E-utilities.
-pmids: [22592840, 38691619]
-# What the published nuclei are distributed under and credited to, by the method that placed them.
+# Ten brainstem arousal nuclei, by one of two methods. scripts/register_arousal_nuclei.py
+# runs both and keeps the one that passes the checks below; the build meshes each
+# nucleus as a supplemental structure.
+# - synthmorph: the Harvard Ascending Arousal Network Atlas 2.0 (Edlow and Kinney 2023),
+#   traced by hand in FSL's MNI152 at 1 mm from histology and ex-vivo MRI of other
+#   brains, registered to this brain.
+# - segment-aan: FreeSurfer's SegmentAAN (Olchanyi et al. 2025), run on this brain's MRI.
+#   Its prior is its own probabilistic atlas, traced on diffusion MRI of five ex-vivo
+#   brains, not the 2.0 masks.
+# Edlow et al. 2012 (Harvard atlas 1.0) and 2024 (2.0), and Olchanyi et al. 2025,
+# checked through E-utilities.
+pmids: [22592840, 38691619, 41074651]
+# What the published nuclei are named, distributed under and credited to, by method.
 methods:
   synthmorph:
+    label: Harvard Ascending Arousal Network Atlas 2.0
     license: CC0 1.0
     license_file: Harvard-AAN-Atlas-CC0-1.0.txt
     attribution: Harvard Ascending Arousal Network Atlas 2.0 (Edlow and Kinney 2023, Dryad), registered to this brain with SynthMorph
-    citations: [https://doi.org/10.1162/imag_a_00197]
+    citations:
+      - https://doi.org/10.5061/dryad.zw3r228d2
+      - https://doi.org/10.1097/NEN.0b013e3182588293
+      - https://doi.org/10.1126/scitranslmed.adj4303
+      - https://doi.org/10.1162/imag_a_00197
   segment-aan:
-    # Olchanyi et al. 2025, PMID 41074651, checked through E-utilities.
+    label: SegmentAAN arousal nuclei (Olchanyi et al. 2025)
     license: FreeSurfer Software License
     license_file: FreeSurfer.html
     attribution: Arousal nuclei segmented on this brain with FreeSurfer 8.2's SegmentAAN (Olchanyi et al. 2025)
-    citations: [https://doi.org/10.1002/hbm.70357]
+    # Two of the prior's five brains were traced for Edlow et al. 2024.
+    citations: [https://doi.org/10.1002/hbm.70357, https://doi.org/10.1126/scitranslmed.adj4303]
+# SegmentAAN's Dice against manual labels in ten controls (Olchanyi et al. 2025), for
+# the three nuclei its authors report as the weakest; the other seven average over 0.5.
+segment_aan_dice: {locus-coeruleus: 0.38, laterodorsal-tegmental-nucleus: 0.18, parabrachial-complex: 0.19}
 source:
   doi: https://doi.org/10.5061/dryad.zw3r228d2
   # Dryad's API serves files only with a bearer token, and its download links only
@@ -86,7 +95,7 @@ acceptance:
 selection:
   tie_margin_mm: 0.25
 # Catalog subgroup under Brainstem.
-family: {en: Arousal nuclei (Harvard atlas), fr: Noyaux de l’éveil (atlas de Harvard)}
+family: {en: Arousal nuclei (SegmentAAN), fr: Noyaux de l’éveil (SegmentAAN)}
 # The ten nuclei: the release's file stems, its combined-volume codes and
 # FreeSurfer SegmentAAN's labels, [left, right] for the paired ones. Colours are the
 # release's own colour table.

@@ -121,6 +121,21 @@ const rejections: [string, (f: Fixture) => void, string][] = [
     'Duplicate reference: memory-study',
   ],
   [
+    'one paper under two ids',
+    (f) => f.data.references.push({ ...reference(f), id: 'memory-study-again' }),
+    'memory-study-again: PMID entered twice',
+  ],
+  [
+    'no patients in a study',
+    (f) => (reference(f).patients = 0),
+    'memory-study: patients must be a count',
+  ],
+  [
+    'patients written as text',
+    (f) => (reference(f).patients = '64'),
+    'memory-study: patients must be a count',
+  ],
+  [
     'a repeated association',
     (f) => f.data.associations.push(association(f)),
     'Duplicate association: hippocampal-amnesia',
@@ -190,6 +205,19 @@ const rejections: [string, (f: Fixture) => void, string][] = [
     'hippocampal-amnesia: invalid laterality',
   ],
   [
+    'an undrawn site in one language',
+    (f) => (association(f).undrawn = { en: 'fornix' }),
+    'hippocampal-amnesia: undrawn.fr is required',
+  ],
+  [
+    'an undrawn site on an unmapped finding',
+    (f) => {
+      association(f).undrawn = text();
+      association(f).mappings = [];
+    },
+    'hippocampal-amnesia: undrawn needs a mapped region',
+  ],
+  [
     'no evidence',
     (f) => (association(f).evidence = []),
     'hippocampal-amnesia: supporting evidence is required',
@@ -208,6 +236,16 @@ const rejections: [string, (f: Fixture) => void, string][] = [
     'an evidence role that is neither supporting nor qualifying',
     (f) => association(f).evidence.push({ reference: 'memory-study', role: 'contrary' }),
     'hippocampal-amnesia: invalid evidence role',
+  ],
+  [
+    'no patients behind a finding',
+    (f) => (association(f).evidence[0].patients = 0),
+    'hippocampal-amnesia: memory-study: patients must be a count',
+  ],
+  [
+    'patients behind a finding written as text',
+    (f) => (association(f).evidence[0].patients = '64'),
+    'hippocampal-amnesia: memory-study: patients must be a count',
   ],
   [
     'a deficit whose findings map no region',
@@ -339,9 +377,11 @@ describe('CAT-44 · the clinical records are checked before use', () => {
   test('CAT-44 · accepts the boundary values, a valid correction and either spelling of a source name', () => {
     const f = fixture();
     reference(f).year = 1800;
+    reference(f).patients = 1;
+    association(f).evidence[0].patients = 1;
     reference(f).corrections = [{ doi: '10.1523/erratum', summary: text() }];
     assert.doesNotThrow(() => create(f));
-    for (const laterality of ['left', 'bilateral']) {
+    for (const laterality of ['left', 'bilateral', 'either']) {
       const g = fixture();
       association(g).laterality = laterality;
       assert.doesNotThrow(() => create(g));

@@ -76,7 +76,8 @@ def require_layer_inputs(config):
     inputs = {
         "nextbrain": lambda config: [
             *nextbrain.paths(config),
-            *([boundary_certainty.path(config)] if boundary_certainty.is_published(config) else []),
+            *([boundary_certainty.path(config), nextbrain.volumes_path(config)]
+              if nextbrain.has_posteriors(config) else []),
         ],
         "cerebellar_lobules": lambda config: [cerebellum.path(config)],
         "spinal_cord": lambda config: list(spinal_cord.paths(config).values()),
@@ -133,7 +134,7 @@ def build_cortex(config, atlas, field_ranges=None, retinotopic=None):
         arterial_territories.read_definition() if arterial_territories.is_declared(config) else None
     )
     if territories:
-        territory_grid = arterial_territories.territory_index(config, territories)
+        territory_grid = arterial_territories.cortical_index(config, territories)
     for prefix, hemisphere in HEMISPHERES.items():
         vertices, faces = read_native_surface(source, prefix)
         white, white_faces = read_geometry(source / "surf" / f"{prefix}.white")
@@ -349,7 +350,7 @@ def build_nextbrain_structures(config, bridges, field_ranges=None):
             "source_label_id": index,
             "kind": "structure",
         }
-        notes = nextbrain.merge_notes(config, index)
+        notes = nextbrain.region_notes(config, [index], nextbrain.merge_notes(config, index))
         if notes:
             region["notes"] = notes
         return region, color
@@ -508,7 +509,7 @@ def base_limitations(config, supplemental, fine):
         "Destrieux labels identify gyri and sulci; HCP labels identify multimodal areas.",
         "Subvertex label boundaries are visualization conventions, not measured boundaries.",
         *resolution_limitations(config, fine),
-        f"Learning anatomy is a derived overview of explicit label unions, with display smoothing bounded to {learning.read_definition(config)['smoothing']['maximum_displacement_mm']:g} mm. Measurements remain source-voxel counts; smoothness does not add anatomical resolution.",
+        f"Learning anatomy is a derived overview of explicit label unions, with display smoothing bounded to {learning.read_definition(config)['smoothing']['maximum_displacement_mm']:g} mm. Measurements come from the source labels; smoothness does not add anatomical resolution.",
         "Learning brainstem territories omit separately displayed nuclei and pathways; they are not complete brainstem subdivisions.",
         *cerebellum_limitations(config),
         "NextBrain nuclei below the geometry threshold, its white matter, its cerebellar cortical layers and its cortical parcels have no mesh and remain cut labels only.",
@@ -517,6 +518,8 @@ def base_limitations(config, supplemental, fine):
         f"Internal solids are marching-cubes surfaces smoothed for display by at most {config['structures']['smoothing']['maximum_displacement_mm']:g} mm and never across a voxel centre; between voxel centres their boundaries are a display convention, not a measurement.",
         "Where a segmented structure meets itself at a corner its surface pinches there and is not a two-manifold; validation counts those edges, and the volume each surface encloses stays definite.",
         "NextBrain cortical parcels are published as ctx-rh- names for both hemispheres, an artefact of the reused label block; the hemisphere field is authoritative.",
+        *(["A NextBrain volume is NextBrain's own, the sum of its posterior probabilities; its label map gives each voxel to the most probable label, so a thin structure can be drawn at under half of its volume."]
+          if nextbrain.is_declared(config) and nextbrain.has_posteriors(config) else []),
         *boundary_certainty_limitations(config),
         *(segmentation_agreement.limitations() if nextbrain.is_declared(config) else []),
         "Cortical regions are surface patches; the solids that cap them at a cut are closed by extruding each patch to its corresponding white-surface vertices.",
@@ -686,6 +689,7 @@ def main():
                 config, skip=[region["source_label_id"] for region in nuclei]
             )
         )
+        nextbrain.add_posterior_volumes(config, regions)
     if white_matter.is_declared(config):
         regions.extend(white_matter.build_regions(config))
     export_volumes(config)

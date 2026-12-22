@@ -1,6 +1,8 @@
-import type { Region } from '../../types/index.ts';
+import type { CoordinateSpaces, Region } from '../../types/index.ts';
+import { readoutOf, type Readout } from '../coordinates/readout.ts';
 import { encodeCsv } from '../csv.ts';
 import { labelOf } from './labels.ts';
+import { regionVolume } from './region-volume.ts';
 import { belongsToDetail } from './visibility.ts';
 
 /** What the table covers: one surface atlas and one internal-anatomy level of one brain. */
@@ -9,6 +11,8 @@ export interface RegionTableScope {
   atlas: string;
   detail: string;
   regions: readonly Region[];
+  /** The manifest's `coordinate_spaces`: on the MNI template a position is given in its millimetres too. */
+  spaces?: CoordinateSpaces | undefined;
 }
 
 const required = <T>(value: T | undefined, field: string, region: Region): T => {
@@ -24,12 +28,18 @@ const tabled = ({ atlas, detail, regions }: RegionTableScope) =>
       (region.kind === 'structure' && belongsToDetail(region, detail)),
   );
 
-function row(region: Region) {
+const position = (name: string, [x, y, z]: readonly number[]) => ({
+  [`${name}_x_mm`]: x,
+  [`${name}_y_mm`]: y,
+  [`${name}_z_mm`]: z,
+});
+
+function row(region: Region, { mni, scale, point }: Readout) {
   const en = labelOf(region, 'en')!;
   const fr = labelOf(region, 'fr')!;
   const cortex = region.kind === 'cortex';
-  const [cx, cy, cz] = required(region.centroid_ras_mm, 'centroid', region);
-  const [ax, ay, az] = required(region.anchor_ras_mm, 'anchor', region);
+  const centroid = required(region.centroid_ras_mm, 'centroid', region);
+  const anchor = required(region.anchor_ras_mm, 'anchor', region);
   // Cortical and striatal network shares are published separately, each largest first.
   const network = region.networks?.[0] ?? region.striatal_networks?.[0];
   const territory = region.territories?.[0];
@@ -43,13 +53,17 @@ function row(region: Region) {
     group_fr: fr.group,
     source_label: required(region.source_name, 'source label', region),
     surface_area_mm2: cortex ? required(region.surface_area_mm2, 'surface area', region) : '',
-    volume_mm3: cortex ? '' : required(region.segmentation_volume_mm3, 'volume', region),
-    centroid_surface_ras_x_mm: cx,
-    centroid_surface_ras_y_mm: cy,
-    centroid_surface_ras_z_mm: cz,
-    anchor_surface_ras_x_mm: ax,
-    anchor_surface_ras_y_mm: ay,
-    anchor_surface_ras_z_mm: az,
+    volume_mm3: cortex ? '' : required(regionVolume(region), 'volume', region),
+    drawn_volume_mm3: cortex
+      ? ''
+      : required(region.segmentation_volume_mm3, 'drawn volume', region),
+    ...(mni && {
+      size_note: `Area and volume at the drawn size: ${(scale ** 2).toFixed(2)} and ${(scale ** 3).toFixed(2)} of the template's own`,
+      ...position('centroid_mni152nlin2009casym', point(centroid)),
+      ...position('anchor_mni152nlin2009casym', point(anchor)),
+    }),
+    ...position('centroid_surface_ras', centroid),
+    ...position('anchor_surface_ras', anchor),
     largest_network: network?.network ?? '',
     largest_network_share: network?.fraction ?? '',
     largest_territory: territory?.territory ?? '',
@@ -59,7 +73,8 @@ function row(region: Region) {
 
 /** One row per region of the shown atlas and internal-anatomy level, at the manifest's full precision. */
 export function regionTableCsv(scope: RegionTableScope): string {
-  const rows = tabled(scope).map(row);
+  const readout = readoutOf(scope.spaces);
+  const rows = tabled(scope).map((region) => row(region, readout));
   if (!rows.length) throw new Error(`No regions in ${scope.atlas} or ${scope.detail}.`);
   return encodeCsv(rows);
 }

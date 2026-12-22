@@ -324,3 +324,83 @@ def test_an_undeclared_atlas_is_left_out_even_when_its_volume_is_present(config)
     config["anatomy"] = {**config["anatomy"], "layers": []}
     assert nextbrain.ATLAS_ID not in [level["id"] for level in detail_levels(config)]
     assert nextbrain.ATLAS_ID not in [atlas["id"] for atlas in cut_atlases(config)]
+
+
+def region(index, atlas="nextbrain", **fields):
+    return {"id": f"{atlas}:{index}", "atlas": atlas, "source_label_id": index,
+            "hemisphere": nextbrain.hemisphere_of(index), **fields}
+
+
+def volume_regions(config):
+    """Published regions as the build leaves them: every label drawn at NextBrain's own volume."""
+    regions = [region(index, segmentation_volume_mm3=volume)
+               for index, volume in nextbrain.posterior_volumes(config).items() if volume > 0]
+    unit = {"id": "learning:left:medulla", "atlas": "learning", "source_atlas": "nextbrain",
+            "source_label_id": None, "source_label_ids": [662, 654], "hemisphere": "left"}
+    regions += [unit, region(17, "aseg"), {"id": "learning:left:lobule", "atlas": "learning",
+                                           "source_atlas": "cerebnet", "source_label_ids": [5]}]
+    nextbrain.add_posterior_volumes(config, regions)
+    return regions
+
+
+def test_a_regions_volume_is_nextbrains_own_with_a_merge_and_a_unit_summed():
+    config = read_config("cdmd")
+    regions = {region["id"]: region for region in volume_regions(config)}
+    volume = {row.split(",")[0]: float(row.split(",")[2]) for row in
+              nextbrain.volumes_path(config).read_text(encoding="utf-8").splitlines()[1:]}
+    assert regions["nextbrain:654"]["posterior_volume_mm3"] == pytest.approx(42.116)
+    assert regions["nextbrain:19001"]["posterior_volume_mm3"] == pytest.approx(
+        volume["10352"] + volume["10310"], abs=1e-3)
+    assert regions["learning:left:medulla"]["posterior_volume_mm3"] == pytest.approx(
+        volume["662"] + volume["654"], abs=1e-3)
+    assert not [key for key in ("aseg:17", "learning:left:lobule") if "posterior_volume_mm3" in regions[key]]
+
+
+def test_a_published_volume_that_is_not_nextbrains_fails_validation():
+    config = read_config("cdmd")
+    regions = volume_regions(config)
+    report = nextbrain.validate_posterior_volumes(config, regions)
+    assert report["median_ratio_to_drawn"] == {"left": pytest.approx(1, abs=1e-3), "right": pytest.approx(1, abs=1e-3)}
+    assert report["labels_drawn_under_half"] == 0
+
+    altered = [dict(region) for region in regions]
+    altered[3]["posterior_volume_mm3"] += 0.01
+    with pytest.raises(ValueError, match="disagrees with NextBrain's"):
+        nextbrain.validate_posterior_volumes(config, altered)
+    del altered[3]["posterior_volume_mm3"]
+    with pytest.raises(ValueError, match="missing or out of place"):
+        nextbrain.validate_posterior_volumes(config, altered)
+    # Volumes of a segmentation on another grid: each region drawn at twice them.
+    doubled = [region | {"segmentation_volume_mm3": 2 * region["segmentation_volume_mm3"]}
+               if "segmentation_volume_mm3" in region else region for region in regions]
+    with pytest.raises(ValueError, match="not this label volume's"):
+        nextbrain.validate_posterior_volumes(config, doubled)
+
+
+def test_the_midbrain_sizes_are_noted_where_they_are_reversed_and_only_there():
+    for anatomy, reversed_sizes in (("cdmd", True), ("mni152", False)):
+        config = read_config(anatomy)
+        volumes = nextbrain.posterior_volumes(config)
+        for offset in (0, nextbrain.HEMISPHERE_OFFSET):
+            subthalamic = sum(volumes[label + offset] for label in (315, 316, 321))
+            assert (subthalamic > volumes[385 + offset]) is reversed_sizes
+            for labels in ([385], [316], [315, 316, 321]):
+                notes = nextbrain.region_notes(config, [label + offset for label in labels])
+                assert ("Keuken" in notes["en"] if notes else False) is reversed_sizes
+                assert ("Keuken" in notes["fr"] if notes else False) is reversed_sizes
+
+
+def test_a_label_the_published_atlas_draws_elsewhere_says_so_with_its_dice():
+    config = read_config("mni152")
+    own = {"en": "Own.", "fr": "Propre."}
+    grey = nextbrain.region_notes(config, [10465], own)
+    assert grey["en"].startswith("Own. ") and grey["en"].endswith("(Dice 0.40).")
+    assert grey["fr"].startswith("Propre. ") and grey["fr"].endswith("(Dice 0,40).")
+    tegmental = nextbrain.region_notes(config, [435])
+    assert "4.5 mm" in tegmental["en"] and "4,5 mm" in tegmental["fr"] and "Dice 0.02" in tegmental["en"]
+    # A label in place, and a union of labels, take no Dice of one label.
+    assert nextbrain.region_notes(config, [48]) is None
+    assert nextbrain.region_notes(config, [48, 465], own) == own
+    # The warp of the older MNI volume is not the simplified atlas.
+    config["nextbrain"] = {**config["nextbrain"], "procedure": nextbrain.MNI152_WARP}
+    assert nextbrain.region_notes(config, [435], own) == own
