@@ -27,10 +27,14 @@ import AppShell from '../App.svelte';
 import { shellOptions, startApp } from '../boot.ts';
 import { expectAxeCleanFitted } from './shell-test-support.ts';
 
+const quality = vi.hoisted(() => ({ reads: 0 }));
 // The index of published brains is a file of the site, which the test page does not serve.
 vi.mock('../../lib/engine/render/quality.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/engine/render/quality.ts')>()),
-  qualityProfile: () => ({ prefetchLayers: true, prefetchCut: false }),
+  qualityProfile: () => {
+    quality.reads += 1;
+    return { prefetchLayers: true, prefetchCut: false };
+  },
 }));
 vi.mock('../../lib/core/assets/published-anatomy.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/assets/published-anatomy.ts')>()),
@@ -115,6 +119,18 @@ test('opening the Functions tab fetches ahead the atlas its maps are drawn on', 
   app.session.setExplorer('functions');
   flushSync();
   expect(layers()).toEqual([['hcp-mmp']]);
+});
+
+test('a selection in the Functions tab does not read the GPU’s name again, which opens a WebGL context', async () => {
+  const world = await boot();
+  app.session.setExplorer('functions');
+  flushSync();
+  const opened = quality.reads;
+  world.anatomy.selectRegion(REGION);
+  flushSync();
+  world.anatomy.selectRegion(null);
+  flushSync();
+  expect(quality.reads).toBe(opened);
 });
 
 describe('before the engine', () => {

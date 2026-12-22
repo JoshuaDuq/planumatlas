@@ -33,6 +33,7 @@ vi.mock('../lib/core/assets/published-anatomy.ts', async (importOriginal) => ({
   loadAnatomies: async () => ({ default: 'cdmd', anatomies: [{ id: 'cdmd' }] }),
 }));
 
+const quality = vi.hoisted(() => ({ reads: 0 }));
 // The prefetch only runs on a device the quality profile allows; this one decides it.
 vi.mock('../lib/core/assets/asset-cache.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/core/assets/asset-cache.ts')>()),
@@ -40,7 +41,10 @@ vi.mock('../lib/core/assets/asset-cache.ts', async (importOriginal) => ({
 }));
 vi.mock('../lib/engine/render/quality.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/engine/render/quality.ts')>()),
-  qualityProfile: () => ({ prefetchLayers: true, prefetchCut: true }),
+  qualityProfile: () => {
+    quality.reads += 1;
+    return { prefetchLayers: true, prefetchCut: true };
+  },
 }));
 
 const manifest = manifestFile as unknown as Manifest;
@@ -416,8 +420,11 @@ describe('the start', () => {
     prefetchFunctionAtlas(model);
     expect(layers()).toEqual([['hcp-mmp']]);
     await model.setAtlas('hcp-mmp');
+    // Reading the GPU's name opens a WebGL context.
+    const { reads } = quality;
     prefetchFunctionAtlas(model);
     expect(layers()).toHaveLength(1);
+    expect(quality.reads).toBe(reads);
   });
 
   test('stays on the link’s address bar until a settled camera writes the scene', async () => {

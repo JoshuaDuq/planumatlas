@@ -66,6 +66,8 @@ export function prefetchFunctionAtlas(model: EngineModel): void {
 
 /** Fetches the first of `atlases` that is not shown, where the GPU and connection allow it. */
 function prefetchFrom(model: EngineModel, atlases: readonly { id: string }[]): void {
+  // Reading the GPU's name opens a WebGL context, so not when there is nothing to fetch.
+  if (atlases.every(({ id }) => id === model.settings.atlas)) return;
   const atlas = prefetchAtlas(atlases, model.settings.atlas, {
     prefetchLayers: qualityProfile().prefetchLayers,
     connection: (globalThis.navigator as { connection?: ConnectionHints } | undefined)?.connection,

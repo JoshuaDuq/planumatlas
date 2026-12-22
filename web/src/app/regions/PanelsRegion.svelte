@@ -173,8 +173,14 @@
     document.title = documentTitle(selection);
   });
 
+  // The view is a new object on every selection; only the tab and the atlas matter here.
+  const functionsAtlas = $derived.by(() => {
+    if (!world) return null;
+    const { explorer, atlas } = world.view.current;
+    return explorer === 'functions' ? atlas : null;
+  });
   $effect(() => {
-    if (world?.view.current.explorer !== 'functions') return;
+    if (!world || !functionsAtlas) return;
     const { model } = world.engine;
     untrack(() => prefetchFunctionAtlas(model));
   });
