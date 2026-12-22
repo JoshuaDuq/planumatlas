@@ -141,7 +141,7 @@ export const FIGURES = [
       hcp({ cut: 'sagittal', pos: '18', view: 'right' }),
       hcp({ cut: 'coronal', pos: '-22', view: 'anterior' }),
       hcp({ cut: 'coronal', pos: '-22', view: 'anterior' }, { mri: 'coronal', steps: [...openMap('hcp-motor', 'unstated', '10', '25'), ['press', 'Escape'], ['click', 'button', 'Linked MRI']] }),
-      hcp({ view: 'left' }, { shot: '.overlay .stage-field:has(.peaks)', pad: 10 }, [['match', '^Clusters and peaks'], ['shown', '.overlay .peaks'], HIDE_TOOLBAR]),
+      hcp({ view: 'left' }, { shot: '.overlay .stage-field:has(.peaks)', pad: 10 }, [['css', '.overlay button:has-text("Show all")'], HIDE_TOOLBAR]),
     ],
   },
   {
@@ -495,7 +495,7 @@ export const FIGURES = [
       cut('coronal', '23.4', 'anterior', {}, { map: 'synthetic', steps: [...synthetic, ['press', 'Escape']] }),
       surface({}, {
         map: 'synthetic', link: false, shot: '.overlay', pad: 10,
-        steps: [...synthetic, ['css', '.overlay summary:has-text("Clusters and peaks")'], ['shown', '.overlay .peaks'], HIDE_TOOLBAR],
+        steps: [...synthetic, ['shown', '.overlay .peaks'], HIDE_TOOLBAR],
       }),
     ],
   },
