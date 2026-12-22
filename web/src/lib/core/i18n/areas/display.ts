@@ -40,6 +40,7 @@ export const en = {
     mri: 'T1 MRI',
     lobe: 'Lobes',
     atlas: 'Regions',
+    'lobe-regions': 'Regions by lobe',
     network: 'Yeo 7 networks',
     'network-17': 'Yeo 17 networks',
     'cab-np': 'CAB-NP networks',
@@ -80,6 +81,8 @@ export const en = {
     mri: 'Registered T1 MRI intensity in greyscale · selected region tinted',
     lobe: 'One colour per lobe, as the Anatomy list groups this atlas’s regions; a lobe’s border is a convention',
     atlas: 'Atlas region colours',
+    'lobe-regions':
+      'Destrieux regions with one hue per lobe, in Planum’s display colours; Regions shows the published ones',
     network: 'Functional networks (Yeo 7)',
     'network-17':
       'Functional networks (Yeo 17), on Schaefer’s parcels; a second clustering, not the seven subdivided',
@@ -175,6 +178,7 @@ export const fr: typeof en = {
     mri: 'IRM T1',
     lobe: 'Lobes',
     atlas: 'Régions',
+    'lobe-regions': 'Régions par lobe',
     network: 'Réseaux Yeo 7',
     'network-17': 'Réseaux Yeo 17',
     'cab-np': 'Réseaux CAB-NP',
@@ -214,6 +218,8 @@ export const fr: typeof en = {
     mri: 'Intensité IRM T1 recalée en niveaux de gris · région sélectionnée teintée',
     lobe: 'Une couleur par lobe, tel que la liste Anatomie regroupe les régions de cet atlas\u202f; la limite d’un lobe est une convention',
     atlas: 'Couleurs des régions de l’atlas',
+    'lobe-regions':
+      'Régions Destrieux, une teinte par lobe, dans les couleurs d’affichage de Planum\u202f; Régions montre les couleurs publiées',
     network: 'Réseaux fonctionnels (Yeo 7)',
     'network-17':
       'Réseaux fonctionnels (Yeo 17), sur les parcelles de Schaefer ; un second regroupement, et non une subdivision des sept',

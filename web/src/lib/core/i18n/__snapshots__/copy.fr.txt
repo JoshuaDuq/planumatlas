@@ -46,6 +46,10 @@
   "lobesAtlasOnly": [
    "[\"Alpha\"] → \"Alpha regroupe ses aires par réseau, non par lobe<NNBSP>: il affiche donc les couleurs de ses régions.\"",
    "[\"\"] → \" regroupe ses aires par réseau, non par lobe<NNBSP>: il affiche donc les couleurs de ses régions.\""
+  ],
+  "familiesAtlasOnly": [
+   "[\"Alpha\"] → \"Régions par lobe ne colore que les régions Destrieux<NNBSP>: Alpha affiche donc les couleurs de ses régions.\"",
+   "[\"\"] → \"Régions par lobe ne colore que les régions Destrieux<NNBSP>:  affiche donc les couleurs de ses régions.\""
   ]
  },
  "atlases": {
@@ -655,6 +659,7 @@
    "mri": "IRM T1",
    "lobe": "Lobes",
    "atlas": "Régions",
+   "lobe-regions": "Régions par lobe",
    "network": "Réseaux Yeo 7",
    "network-17": "Réseaux Yeo 17",
    "cab-np": "Réseaux CAB-NP",
@@ -687,6 +692,7 @@
    "mri": "Intensité IRM T1 recalée en niveaux de gris · région sélectionnée teintée",
    "lobe": "Une couleur par lobe, tel que la liste Anatomie regroupe les régions de cet atlas<NNBSP>; la limite d’un lobe est une convention",
    "atlas": "Couleurs des régions de l’atlas",
+   "lobe-regions": "Régions Destrieux, une teinte par lobe, dans les couleurs d’affichage de Planum<NNBSP>; Régions montre les couleurs publiées",
    "network": "Réseaux fonctionnels (Yeo 7)",
    "network-17": "Réseaux fonctionnels (Yeo 17), sur les parcelles de Schaefer<NNBSP>; un second regroupement, et non une subdivision des sept",
    "cab-np": "Réseaux fonctionnels (CAB-NP, 12) sur les aires HCP-MMP",
@@ -1383,6 +1389,7 @@
    "schaefer": "Parcelles de connectivité au repos, 200 par hémisphère",
    "desikan": "Régions gyrales, 34 par hémisphère",
    "lobe": "Une couleur par lobe",
+   "lobe-regions": "Couleurs sourdes, une teinte par lobe",
    "learning": "Grandes structures pour l’enseignement",
    "aseg": "Segmentation sous-corticale standard de FreeSurfer",
    "nextbrain": "Atlas d’origine histologique à 0,4<NNBSP>mm",

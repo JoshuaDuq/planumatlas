@@ -21,6 +21,7 @@ export const SURFACE_COLORS = [
   'mri',
   'lobe',
   'atlas',
+  'lobe-regions',
   'network',
   'network-17',
   'cab-np',

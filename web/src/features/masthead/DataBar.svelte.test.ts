@@ -240,6 +240,7 @@ describe('DataBar lists', () => {
     expect(notes('Colour').filter(Boolean)).toEqual([
       'Tissue colours, shaded by T1 brightness',
       'One colour per lobe',
+      'Muted colours, one hue per lobe',
     ]);
     expect(notes('Subject')).toEqual(['One individual’s MRI reconstruction', null]);
     // Named by all it shows, the note too, so the visible text is the name (WCAG 2.5.3).
@@ -293,10 +294,11 @@ describe('DataBar lists', () => {
       'T1 MRI',
       'Lobes',
       'Regions (Default)',
+      'Regions by lobe',
       'Yeo 7 networks',
       'CAB-NP networks',
     ]);
-    expect(asides('Colour')).toEqual([null, null, null, null, null, 'Atlas becomes HCP-MMP']);
+    expect(asides('Colour')).toEqual([null, null, null, null, null, null, 'Atlas becomes HCP-MMP']);
     expect(option('Colour', 'Lobes').textContent).toContain('One colour per lobe');
     expect(
       [...el(list('Colour')).querySelectorAll('[role=group]')].map(

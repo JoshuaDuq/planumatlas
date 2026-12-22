@@ -9,6 +9,7 @@ import { revealNotice, revealSettings } from '../core/panels/clinical.ts';
 import {
   captureBeforeInternal,
   insideInternal,
+  internalColour,
   leaveInternal,
 } from '../core/state/internal-mode.ts';
 import type { InternalEntry } from '../core/state/internal-mode.ts';
@@ -17,7 +18,7 @@ import type { ReaderState } from '../core/state/reader-state.ts';
 import { publishesSpinalCord, requiredAtlas } from '../core/state/scene-commands.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import type { CameraSnapshot, MoveOptions } from '../engine/api.ts';
-import type { Explorer, ViewName } from '../types/index.ts';
+import type { Explorer, SurfaceColor, ViewName } from '../types/index.ts';
 import { FOCUS_TARGETS, requestFocus, rescueFocus } from '../ui/focus.ts';
 import type { AppContext } from './context.ts';
 import type { PreparedDisplay } from '../state/display-state.ts';
@@ -50,6 +51,15 @@ export interface SelectionInterface {
 export interface ReadingPlace {
   scrollTop: number;
 }
+
+/** The notice for each colouring that could not come back on leaving internal anatomy. */
+const COLOUR_LOST: Partial<
+  Record<SurfaceColor, 'cabNpAtlasOnly' | 'lobesAtlasOnly' | 'familiesAtlasOnly'>
+> = {
+  'cab-np': 'cabNpAtlasOnly',
+  lobe: 'lobesAtlasOnly',
+  'lobe-regions': 'familiesAtlasOnly',
+};
 
 type SelectOptions = { frame?: boolean; picked?: boolean; fromQuery?: string };
 
@@ -500,7 +510,7 @@ export function createAnatomyCommands(
     model.setInternalSystem(null);
     beforeInternal = before;
     model.setCortexVisible(false);
-    model.setSurfaceColor('atlas');
+    model.setSurfaceColor(internalColour(model.settings));
     commands.succeeded('internal');
     camera.frameInternal();
   }
@@ -510,6 +520,7 @@ export function createAnatomyCommands(
     const changes = leaveInternal(beforeInternal, model.settings, {
       'cab-np': model.cabNp?.atlas,
       lobe: requiredAtlas(model, 'lobe', model.settings.atlas),
+      'lobe-regions': requiredAtlas(model, 'lobe-regions', model.settings.atlas),
     });
     beforeInternal = null;
     session.setQuery('');
@@ -528,7 +539,7 @@ export function createAnatomyCommands(
       const { lang } = session.state;
       session.notify({
         kind: 'info',
-        text: t(lang, 'app')[changes.colourLost === 'lobe' ? 'lobesAtlasOnly' : 'cabNpAtlasOnly'](
+        text: t(lang, 'app')[COLOUR_LOST[changes.colourLost]!](
           atlasSwitchLabel(model.settings.atlas, lang),
         ),
       });
@@ -547,7 +558,7 @@ export function createAnatomyCommands(
       // The other door in must clear the cortex's network legend as well.
       if (!insideInternal(model.settings)) {
         beforeInternal = captureBeforeInternal(model.settings, model.settings.detail);
-        model.setSurfaceColor('atlas');
+        model.setSurfaceColor(internalColour(model.settings));
         model.setCortexVisible(false);
       }
       model.setInternalSystem(system);
@@ -576,7 +587,7 @@ export function createAnatomyCommands(
       if (!current()) return;
       if (!insideInternal(model.settings)) {
         beforeInternal = before;
-        model.setSurfaceColor('atlas');
+        model.setSurfaceColor(internalColour(model.settings));
         model.setCortexVisible(false);
       } else if (beforeInternal) {
         beforeInternal = { ...beforeInternal, appliedDetail: detail };

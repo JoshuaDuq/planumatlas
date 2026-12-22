@@ -110,7 +110,7 @@ The region detail of an HCP-MMP area has a **Functional division** disclosure (`
 
 The divisions are named in three other places. The **Functions** tab names each listed area's named region, else its section (`functions-view.ts`). In the region detail's atlas comparison, each HCP-MMP row carries the name of its section (`AtlasComparison.svelte`). **Provenance** lists the layer and its DOIs under **Functional divisions**.
 
-No surface colour mode or cut label draws the divisions. The surface colour modes are `tissue`, `mri`, `lobe`, `atlas`, `network`, `network-17`, `cab-np`, `territory`, `striatal`, `cerebellar`, `thickness` and `sulc` (`SURFACE_COLORS` in `web/src/lib/types/constants.ts`). A link carrying `colors=functional` keeps its other fields and has its `colors` field rejected (`web/src/lib/core/state/url-state.test.ts`).
+No surface colour mode or cut label draws the divisions. The surface colour modes are `tissue`, `mri`, `lobe`, `atlas`, `lobe-regions`, `network`, `network-17`, `cab-np`, `territory`, `striatal`, `cerebellar`, `thickness` and `sulc` (`SURFACE_COLORS` in `web/src/lib/types/constants.ts`). A link carrying `colors=functional` keeps its other fields and has its `colors` field rejected (`web/src/lib/core/state/url-state.test.ts`).
 
 At load, `validateFunctionalRegions` (`functional-regions.ts`) rejects a file that assigns a division to a region of another atlas, or a region to a division the file does not define. It also rejects a division without an id, names, a colour, a listed source or areas.
 

@@ -2,6 +2,7 @@ import { SRGBColorSpace } from 'three';
 import type { Plane } from 'three';
 import { SURFACE_COLORS } from '../../types/index.ts';
 import type { DisplaySettings, Region, SurfaceColor } from '../../types/index.ts';
+import { FAMILY_ATLAS } from '../../core/catalog/lobe-families.ts';
 import { groupsByLobe, lobeColor } from '../../core/catalog/lobes.ts';
 import type { CabNpPartition } from '../../core/catalog/networks.ts';
 import { sulcExtent } from '../../core/catalog/sulcal-depth.ts';
@@ -91,6 +92,9 @@ export function assertSurfaceColor(
       throw new Error(`CAB-NP colours ${cabNp.atlas} areas; show that atlas first.`);
     }
   }
+  if (mode === 'lobe-regions' && atlas !== FAMILY_ATLAS) {
+    throw new Error(`Lobe families colour ${FAMILY_ATLAS} regions; show that atlas first.`);
+  }
 }
 
 /** The surface colour kept when `atlas` is shown: atlas colour where `mode` has nothing to colour. */
@@ -103,6 +107,7 @@ export function surfaceColorOn(
   if (mode === 'cab-np' && atlas !== cabNp!.atlas) return 'atlas';
   // An atlas grouped by network has no lobes to colour.
   if (mode === 'lobe' && !groupsByLobe(atlas)) return 'atlas';
+  if (mode === 'lobe-regions' && atlas !== FAMILY_ATLAS) return 'atlas';
   return mode;
 }
 
@@ -131,7 +136,7 @@ export interface SurfaceView {
   clippingPlanes: Plane[];
   layers: ReadonlyMap<string, Layer>;
   whiteMatter: WhiteMatterSurfaces | null;
-  materials: Pick<SurfaceMaterials, 'sourceColors' | 'mri' | 'cerebellarMap'>;
+  materials: Pick<SurfaceMaterials, 'sourceColors' | 'familyColors' | 'mri' | 'cerebellarMap'>;
 }
 
 /** The exposed white matter as the settings show it, and whether the scan colours the surface. */
@@ -255,6 +260,9 @@ export function drawLayers({
         );
       } else if (lobe) {
         material.color.setRGB(lobe[0] / 255, lobe[1] / 255, lobe[2] / 255, SRGBColorSpace);
+      } else if (surfaceColor === 'lobe-regions' && region.kind !== 'non-region') {
+        const family = materials.familyColors.get(mesh);
+        if (family) material.color.copy(family);
       } else if (surfaceColor !== 'atlas' || region.kind === 'non-region') {
         material.color.set(tissueColor(region, appearance.tissue));
       }

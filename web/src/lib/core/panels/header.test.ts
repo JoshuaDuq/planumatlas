@@ -94,7 +94,7 @@ test('Colour groups appearance, the lobes and atlas regions, networks, blood sup
   const all = { networks: {}, cabNp: {}, territories: {}, thickness: {}, sulc: [-14, 17] };
   assert.deepEqual(colourGroups(all), [
     ['appearance', ['tissue', 'mri']],
-    ['parcellation', ['lobe', 'atlas']],
+    ['parcellation', ['lobe', 'atlas', 'lobe-regions']],
     ['networks', ['network', 'cab-np']],
     ['vascular', ['territory']],
     ['morphometry', ['thickness', 'sulc']],
@@ -105,7 +105,7 @@ test('Colour groups appearance, the lobes and atlas regions, networks, blood sup
     colourGroups({ networks: {} }),
     [
       ['appearance', ['tissue', 'mri']],
-      ['parcellation', ['lobe', 'atlas']],
+      ['parcellation', ['lobe', 'atlas', 'lobe-regions']],
       ['networks', ['network']],
     ],
     'a colouring the build does not publish is not offered',
@@ -162,7 +162,7 @@ test('MAST-28 a name loses its quotation marks and doubled spaces, and may end u
 test('MAST-29 Colour offers only the published colourings, in fixed groups', () => {
   assert.deepEqual(colourGroups({}), [
     ['appearance', ['tissue', 'mri']],
-    ['parcellation', ['lobe', 'atlas']],
+    ['parcellation', ['lobe', 'atlas', 'lobe-regions']],
   ]);
   assert.deepEqual(colourGroups({ cabNp: {} }).slice(2), [['networks', ['cab-np']]]);
 });

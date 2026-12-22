@@ -38,6 +38,7 @@ describe('the fixed lists', () => {
         'mri',
         'lobe',
         'atlas',
+        'lobe-regions',
         'network',
         'network-17',
         'cab-np',

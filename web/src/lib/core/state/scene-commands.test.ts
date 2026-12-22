@@ -307,6 +307,8 @@ test('the atlas a colouring needs is judged for the atlas it would be shown on',
   assert.equal(requiredAtlas(model, 'lobe', 'schaefer'), 'destrieux');
   assert.equal(requiredAtlas(model, 'cab-np', 'destrieux'), 'hcp-mmp');
   assert.equal(requiredAtlas(model, 'atlas', 'schaefer'), null);
+  // Any atlas grouped by lobe satisfies Lobes; the lobe families are Destrieux's alone.
+  assert.equal(requiredAtlas(model, 'lobe-regions', 'julich'), 'destrieux');
 });
 
 test('the first showing of the cord is a download with progress; an anatomy without one refuses', async () => {

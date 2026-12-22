@@ -21,6 +21,7 @@ import type {
 } from '../api.ts';
 import { belongsToDetail, defaultDetailOf, visibilityOf } from '../../core/catalog/visibility.ts';
 import { labelOf } from '../../core/catalog/labels.ts';
+import { FAMILY_ATLAS, familyColor } from '../../core/catalog/lobe-families.ts';
 import { groupsByLobe, lobeColor } from '../../core/catalog/lobes.ts';
 import { networkCss } from '../../core/catalog/networks.ts';
 import { sulcExtent } from '../../core/catalog/sulcal-depth.ts';
@@ -280,7 +281,9 @@ export function createFakeModel({
           ? region.display_color
           : surfaceColor === 'lobe'
             ? lobeColor(region)
-            : null;
+            : surfaceColor === 'lobe-regions'
+              ? familyColor(region)
+              : null;
       return rgb ? networkCss(rgb) : null;
     },
     centroidOf: centroid,
@@ -561,6 +564,8 @@ export function createFakeModel({
       release(manifest.atlases, [id, previous.atlas]);
       if (values.surfaceColor === 'cab-np' && id !== cabNp?.atlas) values.surfaceColor = 'atlas';
       if (values.surfaceColor === 'lobe' && !groupsByLobe(id)) values.surfaceColor = 'atlas';
+      if (values.surfaceColor === 'lobe-regions' && id !== FAMILY_ATLAS)
+        values.surfaceColor = 'atlas';
       // As the real model: shown, the thickness comes with the atlas.
       if (values.surfaceColor === 'thickness') thickened.add(id);
       if (values.surfaceColor === 'network-17') networked17.add(id);
@@ -639,6 +644,9 @@ export function createFakeModel({
         if (values.atlas !== cabNp.atlas) {
           throw new Error(`CAB-NP colours ${cabNp.atlas} areas; show that atlas first.`);
         }
+      }
+      if (mode === 'lobe-regions' && values.atlas !== FAMILY_ATLAS) {
+        throw new Error(`Lobe families colour ${FAMILY_ATLAS} regions; show that atlas first.`);
       }
       values.surfaceColor = mode;
       update();

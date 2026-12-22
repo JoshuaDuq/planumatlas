@@ -42,7 +42,7 @@ A written link always names its subject (`anatomy`), its cortical atlas, its int
 | `hemi` | Hemisphere | `both`, `left`, `right` |
 | `cortex`, `internal`, `cord`, `explode`, `names` | Cortex, internal anatomy, spinal cord shown; [exploded view](dissection-and-display.md#exploded-view); [names on the brain](dissection-and-display.md#names-on-the-brain) | `1`/`0` |
 | `opacity` | Cortex opacity | 0–1, written to 0.01 |
-| `colors` | Surface colour | `tissue`, `mri`, `lobe`, `atlas` (the default), `network`, `network-17`, `cab-np`, `territory`, `striatal`, `cerebellar`, `thickness`, `sulc`; the former flag `1`/`0` reads as `atlas`/`tissue` |
+| `colors` | Surface colour | `tissue`, `mri`, `lobe`, `atlas` (the default), `lobe-regions`, `network`, `network-17`, `cab-np`, `territory`, `striatal`, `cerebellar`, `thickness`, `sulc`; the former flag `1`/`0` reads as `atlas`/`tissue` |
 | `mark` | The reader's [highlights](dissection-and-display.md#highlights) | `region:colour,…` in the order added, colour `blue`, `raspberry`, `green`, `amber`, `violet` or `pink`; at most 12, each region once |
 | `mri` | Magnetic resonance imaging (MRI) window | `centre,width`, centre 0–255, width 1–256, written to 0.1; only when it differs from the published window |
 | `tab` | Panel tab | `anatomy`, `functions`, `deficits`, `circuits`, `diffusion` (Tracts) |

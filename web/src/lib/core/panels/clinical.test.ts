@@ -109,6 +109,11 @@ test('lobes giving way to an atlas that has none are not named beside that atlas
     revealNotice('en', before, { ...settings, atlas: 'julich' }),
     'Atlas set to Julich-Brain and colour set to Regions.',
   );
+  // The lobe families are one atlas's, so any other atlas ends them.
+  assert.equal(
+    revealNotice('en', { ...settings, colour: 'lobe-regions' }, { ...settings, atlas: 'julich' }),
+    'Atlas set to Julich-Brain.',
+  );
 });
 
 test('an atlas, colouring, side or cortex the reveal changed is named; a cut or isolation is only ever cleared', () => {

@@ -88,7 +88,11 @@ export function createEngineModel(
       const region = atlas.regions.get(id);
       const { surfaceColor, paint } = atlas.settings;
       if (region?.kind !== 'cortex' || paint) return null;
-      if (surfaceColor !== 'atlas' && !(surfaceColor === 'lobe' && lobeColor(region))) return null;
+      const coloured =
+        surfaceColor === 'atlas' ||
+        surfaceColor === 'lobe-regions' ||
+        (surfaceColor === 'lobe' && lobeColor(region));
+      if (!coloured) return null;
       const mesh = atlas.visibleMeshes.find((mesh) => mesh.userData['region_id'] === id);
       return mesh?.material.color.getStyle() ?? null;
     },
