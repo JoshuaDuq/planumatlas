@@ -4,6 +4,7 @@ import type { Region, ScreenPoint, SeenPoint, Size, Vec3 } from '../../types/ind
 import { rasToWorld, worldToRas } from '../slices/coordinates.ts';
 import type { Bvh } from './geometry-jobs.ts';
 import type { AtlasMesh } from './layers.ts';
+import { castTogether, worldBox } from './ray-batch.ts';
 
 // Reused by nearestHit. A hover tests every visible mesh, and a fresh list per
 // pointer frame would collect as the pointer moves.
@@ -20,11 +21,9 @@ const rayHits: Intersection[] = [];
  * the mesh behind a farther hit.
  */
 function boxEntry(mesh: Mesh, ray: Ray): number {
-  const { geometry } = mesh;
-  if (!geometry.boundingBox) geometry.computeBoundingBox();
-  rayBox.copy(geometry.boundingBox!).applyMatrix4(mesh.matrixWorld);
-  if (rayBox.containsPoint(ray.origin)) return 0;
-  return ray.intersectBox(rayBox, rayBoxHit) ? ray.origin.distanceTo(rayBoxHit) : Infinity;
+  const box = worldBox(mesh, rayBox);
+  if (box.containsPoint(ray.origin)) return 0;
+  return ray.intersectBox(box, rayBoxHit) ? ray.origin.distanceTo(rayBoxHit) : Infinity;
 }
 
 /**
@@ -149,22 +148,24 @@ export function inSight(
   const { regions, meshes, camera, intersect } = scene;
   camera.updateMatrixWorld();
   camera.getWorldPosition(eye);
-  return targets.map(({ id, point }) => {
-    if (!regions.has(id)) throw new Error(`Unknown region: ${id}`);
-    const world = rasToWorld(point);
-    onScreen.copy(world).project(camera);
-    if (onScreen.z > 1) return false;
-    const reach = world.distanceTo(eye);
-    facingRay.set(eye, world.sub(eye).normalize());
-    const hit = intersect(facingRay);
-    if (!hit || hit.distance > reach + FACING_SLACK_M) return false;
-    if (hitRegion(hit, regions)?.id === id) return true;
-    return (
-      hit.region === undefined &&
-      hit.distance >= reach - FACING_SLACK_M &&
-      meshes.some((mesh) => mesh.userData['region_id'] === id)
-    );
-  });
+  return castTogether(() =>
+    targets.map(({ id, point }) => {
+      if (!regions.has(id)) throw new Error(`Unknown region: ${id}`);
+      const world = rasToWorld(point);
+      onScreen.copy(world).project(camera);
+      if (onScreen.z > 1) return false;
+      const reach = world.distanceTo(eye);
+      facingRay.set(eye, world.sub(eye).normalize());
+      const hit = intersect(facingRay);
+      if (!hit || hit.distance > reach + FACING_SLACK_M) return false;
+      if (hitRegion(hit, regions)?.id === id) return true;
+      return (
+        hit.region === undefined &&
+        hit.distance >= reach - FACING_SLACK_M &&
+        meshes.some((mesh) => mesh.userData['region_id'] === id)
+      );
+    }),
+  );
 }
 
 const through = new Vector2();
@@ -178,17 +179,19 @@ export function seenAt(
   { regions, camera, size, intersect }: Omit<FacingScene, 'meshes'>,
 ): (SeenPoint | null)[] {
   camera.updateMatrixWorld();
-  return points.map(({ x, y }) => {
-    facingRay.setFromCamera(
-      through.set((x / size.width) * 2 - 1, 1 - (y / size.height) * 2),
-      camera,
-    );
-    const hit = intersect(facingRay);
-    const region = hit && hitRegion(hit, regions);
-    return region
-      ? { id: region.id, face: hit.region !== undefined, drawn: worldToRas(hit.point) }
-      : null;
-  });
+  return castTogether(() =>
+    points.map(({ x, y }) => {
+      facingRay.setFromCamera(
+        through.set((x / size.width) * 2 - 1, 1 - (y / size.height) * 2),
+        camera,
+      );
+      const hit = intersect(facingRay);
+      const region = hit && hitRegion(hit, regions);
+      return region
+        ? { id: region.id, face: hit.region !== undefined, drawn: worldToRas(hit.point) }
+        : null;
+    }),
+  );
 }
 
 /** A raycast that builds the mesh's BVH first if neither the worker nor an earlier ray has. */

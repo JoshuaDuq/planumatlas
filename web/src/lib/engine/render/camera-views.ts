@@ -167,9 +167,19 @@ export function fitDistance(
     // The anatomy's own silhouette. A box's far corner sticks out past a brain
     // that never reaches it, and on an oblique view — the one this opens on —
     // that corner is what the camera was backing away from.
+    // Plain numbers: a framing tries several views over tens of thousands of points.
     for (let i = 0; i < points.length; i += 3) {
-      offset.set(points[i]!, points[i + 1]!, points[i + 2]!).sub(center);
-      reach();
+      const x = points[i]! - center.x;
+      const y = points[i + 1]! - center.y;
+      const z = points[i + 2]! - center.z;
+      const depth = x * direction.x + y * direction.y + z * direction.z;
+      const across = Math.abs(x * right.x + y * right.y + z * right.z);
+      const along = Math.abs(x * up.x + y * up.y + z * up.z);
+      distance = Math.max(
+        distance,
+        depth + across / horizontalSlope,
+        depth + along / verticalSlope,
+      );
     }
     return distance;
   }

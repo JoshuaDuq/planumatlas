@@ -68,6 +68,7 @@ import { CircuitMaps } from './circuit-maps.ts';
 import { Placement } from './placement.ts';
 import { combineProgress } from './progress.ts';
 import type { ProgressCallback } from './progress.ts';
+import { freshMatrices } from './ray-batch.ts';
 import { SurfaceMaterials } from './surface-materials.ts';
 import {
   assertSurfaceColor,
@@ -615,7 +616,7 @@ export class BrainAtlas extends EventTarget {
     raycaster: Raycaster,
     meshes: readonly AtlasMesh[] = this.visibleMeshes,
   ): (Intersection<AtlasMesh> & Pick<StageHit, 'mapRegion'>) | null {
-    this.group.updateMatrixWorld(true);
+    freshMatrices(this.group);
     const hit = this.nearestHit(raycaster, meshes);
     const map = this.materials.cerebellarMap;
     if (!hit || !map || !drawsSurfaceMap(hit.object.material)?.value) return hit;

@@ -10,6 +10,7 @@ import {
   Group,
   Mesh,
   MeshStandardMaterial,
+  PerspectiveCamera,
   Plane,
   Raycaster,
   SRGBColorSpace,
@@ -602,6 +603,22 @@ test('MRI colour attached before the envelopes reaches them when they arrive', a
     assert.equal(shader.uniforms.scanVolume.value, sections.anatomy.texture);
   }
   sections.dispose();
+  atlas.dispose();
+});
+
+test('asking for several names at once brings the model’s matrices up to date once', async () => {
+  const { atlas } = fixture();
+  await atlas.initialize('a');
+  const walks = vi.spyOn(atlas.group, 'updateMatrixWorld');
+  const camera = new PerspectiveCamera();
+  camera.position.set(0, 0, 0.5);
+  const target = { id: 'a-left', point: [0, 0, 0] as [number, number, number] };
+  atlas.inSight([target, target, target], {
+    camera,
+    size: { width: 100, height: 100 },
+    intersect: (ray) => atlas.intersect(ray),
+  });
+  assert.equal(walks.mock.calls.length, 1);
   atlas.dispose();
 });
 

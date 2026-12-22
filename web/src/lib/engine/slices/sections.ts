@@ -18,6 +18,7 @@ import type {
 } from '../../core/catalog/segmentation-agreement.ts';
 import { openingPoint } from '../../core/coordinates/opening.ts';
 import { hitRegion } from '../model/picking.ts';
+import { freshMatrices } from '../model/ray-batch.ts';
 import type { CircuitMapKind } from '../render/materials.ts';
 import { RestingGroup } from '../render/resting-group.ts';
 import { loadOtherAnatomyFiles } from '../../core/assets/published-assets.ts';
@@ -991,7 +992,7 @@ export class BrainSections extends EventTarget {
   intersect(raycaster: Raycaster): CutHit | null {
     const surfaceHit = this.model.intersect(raycaster);
     if (this.group.visible) {
-      this.group.updateMatrixWorld(true);
+      freshMatrices(this.group);
       const cap = this.tissues.intersect(raycaster);
       if (cap && (!surfaceHit || cap.distance < surfaceHit.distance + 1e-9)) {
         return cap;

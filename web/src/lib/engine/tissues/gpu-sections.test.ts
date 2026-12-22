@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import {
   BoxGeometry,
   DoubleSide,
@@ -10,6 +10,7 @@ import {
   Vector3,
 } from 'three';
 import { readRepoYaml } from '../../../../test/repo.ts';
+import { castTogether } from '../model/ray-batch.ts';
 import { centeredFrame, rasToWorld } from '../slices/coordinates.ts';
 import { Volume } from '../slices/volume.ts';
 import { HIGHLIGHT_LIFT } from './highlight.ts';
@@ -70,6 +71,18 @@ test('MRI uses smooth solids for every atlas and keeps cap picking and highlight
   assert.equal(sections.solids.group.visible, true);
   const ray = new Raycaster(new Vector3(0, 0, -0.1), new Vector3(0, 0, 1));
   assert.equal(sections.intersect(ray)?.region.id, region.id);
+  // Rays cast together bring the cut's matrices up to date once.
+  const walks = [sections.group, sections.solids.group].map((group) =>
+    vi.spyOn(group, 'updateMatrixWorld'),
+  );
+  castTogether(() => {
+    for (let i = 0; i < 3; i++) assert.equal(sections.intersect(ray)?.region.id, region.id);
+  });
+  // The solids are in the cut's group, whose walk reaches them too.
+  assert.deepEqual(
+    walks.map((walk) => walk.mock.calls.length),
+    [1, 2],
+  );
   sections.setHighlight({ hovered: region.id });
   assert.equal(
     sections.solids.solids[0].cap.material.userData.highlightLift.value,

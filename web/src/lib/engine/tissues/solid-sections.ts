@@ -26,6 +26,7 @@ import {
 import type { Intersection, Material, MeshPhysicalMaterial, StencilOp, WebGLRenderer } from 'three';
 import { MeshBVH, acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { RestingGroup } from '../render/resting-group.ts';
+import { freshMatrices } from '../model/ray-batch.ts';
 import { liftFor } from './highlight.ts';
 import { boundVertices } from './vertex-box.ts';
 import { sectionTriangles } from './plane-section.ts';
@@ -617,7 +618,7 @@ export class SolidSections {
     raycaster: Raycaster,
     acceptsHit: (hit: SolidHit) => boolean = () => true,
   ): SolidHit | null {
-    this.group.updateMatrixWorld(true);
+    freshMatrices(this.group);
     let result: SolidHit | null = null;
     let bestDistance = Infinity;
     for (const solid of this.solids) {

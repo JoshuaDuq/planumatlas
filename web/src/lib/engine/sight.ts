@@ -3,6 +3,7 @@ import type { Mesh } from 'three';
 import type { Region, RegionSight, ViewName } from '../types/index.ts';
 import type { FramingModel } from './framing.ts';
 import type { AtlasMesh } from './model/brain-atlas.ts';
+import { castTogether } from './model/ray-batch.ts';
 
 /** Surface points tried per mesh of a coloured cortical region when judging whether a framing shows it. */
 const SIGHT_SAMPLES = 24;
@@ -41,6 +42,8 @@ export function chooseSight(
   shareFrom: (view: ViewName) => number,
   alone: { view: ViewName; share: () => number } | null,
 ): RegionSight | null {
+  // No view can show enough more than this to be worth turning to.
+  if (here * MEDIAL_GAIN > 1) return { view: null, medial: false };
   let best: RegionSight & { share: number } = { view: null, medial: false, share: here };
   for (const view of views) {
     const share = shareFrom(view);
@@ -91,23 +94,25 @@ export function createSight(model: Pick<FramingModel, 'intersect'>) {
     cortical: ReadonlyMap<string, readonly Mesh[]>,
     among?: readonly AtlasMesh[],
   ): Map<string, number> {
-    const point = new Vector3();
-    const shares = new Map<string, number>();
-    for (const [id, meshes] of cortical) {
-      let sampled = 0;
-      let seen = 0;
-      for (const mesh of meshes) {
-        const position = mesh.geometry.attributes['position']!;
-        const stride = Math.max(1, Math.floor(position.count / SIGHT_SAMPLES));
-        mesh.updateWorldMatrix(true, false);
-        for (let i = 0; i < position.count; i += stride) {
-          point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
-          sampled += 1;
-          if (inSight(eye, point, id, among)) seen += 1;
+    return castTogether(() => {
+      const point = new Vector3();
+      const shares = new Map<string, number>();
+      for (const [id, meshes] of cortical) {
+        let sampled = 0;
+        let seen = 0;
+        for (const mesh of meshes) {
+          const position = mesh.geometry.attributes['position']!;
+          const stride = Math.max(1, Math.floor(position.count / SIGHT_SAMPLES));
+          mesh.updateWorldMatrix(true, false);
+          for (let i = 0; i < position.count; i += stride) {
+            point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+            sampled += 1;
+            if (inSight(eye, point, id, among)) seen += 1;
+          }
         }
+        shares.set(id, seen / sampled);
       }
-      shares.set(id, seen / sampled);
-    }
-    return shares;
+      return shares;
+    });
   };
 }

@@ -22,6 +22,7 @@ import { CORTICAL_MAPS } from '../../core/catalog/cut-labels.ts';
 import { clippingPlane, worldToRas, worldToVoxelMatrix } from '../slices/coordinates.ts';
 import { fetchAsset, withoutGivingWay } from '../../core/assets/asset-cache.ts';
 import type { ProgressCallback } from '../model/progress.ts';
+import { freshMatrices } from '../model/ray-batch.ts';
 import { loadVolume } from '../slices/volume.ts';
 import type { Volume, VolumeFile } from '../slices/volume.ts';
 import { codeIndex, liftFor } from './highlight.ts';
@@ -764,7 +765,7 @@ export class TissueSections {
     if (!this.current) return null;
     // A cut face is only seen from the cut-away side of its clipping plane, never from the kept side.
     if (this.solids.plane.distanceToPoint(raycaster.ray.origin) >= 0) return null;
-    this.group.updateMatrixWorld(true);
+    freshMatrices(this.group);
     const hit = this.solids.intersect(raycaster, (candidate) => this.capVisibleAt(candidate));
     return hit && this.named(hit);
   }

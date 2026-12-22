@@ -16,6 +16,7 @@ import {
   Vector3,
 } from 'three';
 import { readRepoJson, repoRoot } from '../../../../test/repo.ts';
+import { castTogether } from '../model/ray-batch.ts';
 import { Volume } from './volume.ts';
 import { createFrame } from './coordinates.ts';
 import { BrainSections } from './sections.ts';
@@ -363,6 +364,11 @@ test('cut picking uses categorical source region IDs without opening the MRI ref
     sections.pick(new Raycaster(new Vector3(0, 0, 0.1), new Vector3(0, 0, -1)))?.id,
     region.id,
   );
+  const walks = vi.spyOn(sections.group, 'updateMatrixWorld');
+  castTogether(() => {
+    for (let i = 0; i < 3; i++) sections.pick(new Raycaster());
+  });
+  assert.equal(walks.mock.calls.length, 1);
   sections.dispose();
   mesh.geometry.dispose();
   mesh.material.dispose();

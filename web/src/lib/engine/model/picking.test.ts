@@ -1,9 +1,10 @@
-import { describe, expect, test } from 'vitest';
-import { BoxGeometry, Mesh, PerspectiveCamera, Raycaster, Vector3 } from 'three';
+import { describe, expect, test, vi } from 'vitest';
+import { BoxGeometry, Group, Mesh, PerspectiveCamera, Raycaster, Vector3 } from 'three';
 import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';
 import type { Region } from '../../types/index.ts';
 import { rasToWorld } from '../slices/coordinates.ts';
-import { inSight, nearestHit, raycastWithBvh } from './picking.ts';
+import { inSight, nearestHit, raycastWithBvh, seenAt } from './picking.ts';
+import { freshMatrices } from './ray-batch.ts';
 import type { AtlasMesh } from './layers.ts';
 import type { StageHit } from './picking.ts';
 
@@ -100,5 +101,59 @@ describe('nearestHit', () => {
     raycaster.far = 0.1;
     expect(nearestHit(raycaster, meshes, [])).toBeNull();
     expect(indexed()).toEqual([true, false]);
+  });
+});
+
+describe('a batch of rays', () => {
+  // A cube 0.2 m wide, seen from 0.5 m along +z on a stage of 100 × 100.
+  const staged = () => {
+    const mesh = new Mesh(new BoxGeometry(0.2, 0.2, 0.2)) as unknown as AtlasMesh;
+    mesh.userData = { region_id: 'a' };
+    const group = new Group().add(mesh);
+    const camera = new PerspectiveCamera();
+    camera.position.set(0, 0, 0.5);
+    const walks = vi.spyOn(group, 'updateMatrixWorld');
+    const look = (points: { x: number; y: number }[]) =>
+      seenAt(points, {
+        regions,
+        camera,
+        size: { width: 100, height: 100 },
+        intersect: (raycaster) => {
+          freshMatrices(group);
+          return nearestHit(raycaster, [mesh], []);
+        },
+      }).map((seen) => seen?.id ?? null);
+    return { mesh, group, look, walks };
+  };
+  const centre = { x: 50, y: 50 };
+  const corner = { x: 2, y: 2 };
+
+  test('works out the matrices once, and each ray still answers for itself', () => {
+    const { look, walks } = staged();
+    expect(look([centre, corner, centre])).toEqual(['a', null, 'a']);
+    expect(walks).toHaveBeenCalledTimes(1);
+  });
+
+  test('finds what moved since the batch before', () => {
+    const { mesh, look } = staged();
+    expect(look([centre, corner])).toEqual(['a', null]);
+    mesh.position.set(1, 0, 0);
+    expect(look([centre, corner])).toEqual([null, null]);
+  });
+
+  test('ends with its last ray, though one failed: a ray cast alone finds what moved', () => {
+    const { group, walks } = staged();
+    expect(() =>
+      inSight([{ id: 'unknown', point: [0, 0, 0] }], {
+        regions,
+        meshes: [],
+        camera: new PerspectiveCamera(),
+        size: { width: 100, height: 100 },
+        intersect: () => null,
+      }),
+    ).toThrow('Unknown region');
+    freshMatrices(group);
+    freshMatrices(group);
+    expect(walks).toHaveBeenCalledTimes(2);
   });
 });
