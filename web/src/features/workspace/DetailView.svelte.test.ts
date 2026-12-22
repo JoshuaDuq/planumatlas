@@ -147,6 +147,14 @@ describe('other tabs', () => {
       .toBe('Language');
   });
 
+  test('BUILD-15 · a link that opens on a deficit shows its evidence under its name once the chunk arrives', async () => {
+    await shell.open({ hash: '#tab=deficits&deficit=hemiparesis&lang=en' });
+    await expect
+      .poll(() => detail().querySelector('[data-deficit]')?.textContent?.trim())
+      .toBe('Post-stroke hemiparesis');
+    await expect.poll(() => detail().querySelectorAll('.clinical-content summary').length).toBe(4);
+  });
+
   test('the Circuits search icon shows the list and puts focus in its search field', async () => {
     await shell.open();
     const world = shell.app.world!;
