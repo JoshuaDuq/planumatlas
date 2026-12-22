@@ -1,5 +1,6 @@
 // The NextBrain level of a scan from the folder FreeSurfer wrote, by the published level's rules
-// (brain_model/labels/nextbrain.py, scripts/segment_nextbrain.py, config/model.yaml).
+// (brain_model/labels/nextbrain.py, scripts/segment_nextbrain.py, config/model.yaml), except that a
+// structure in pieces stays so: the atlas's surface needs a registration the folder does not hold.
 import type { Region } from '../../../types/index.ts';
 import { NEXTBRAIN_LEVEL } from '../../assets/local-anatomy.ts';
 import { isNextbrainLabel } from '../../catalog/nextbrain-systems.ts';
@@ -12,11 +13,13 @@ import { DISPLAY_GEOMETRY, labelBoxes, meshLabels, SMOOTHING, type Dims } from '
 import { mghToNifti } from '../mgh.ts';
 import { ScanError } from '../scan-error.ts';
 import { volumeFile } from '../volume-file.ts';
+import { apply, multiply, scaled, type Matrix } from './affine.ts';
 import { CUT_FILE, type NextbrainLevel } from './level.ts';
-import { MERGED, regionNotes } from './notes.ts';
+import { regionNotes } from './notes.ts';
+import { SETTINGS } from './settings.ts';
+import { mainPiece, tissueShapes } from './shapes.ts';
 
 type Rgb = readonly [number, number, number];
-type Matrix = readonly (readonly number[])[];
 
 const LABEL = 'NextBrain labels from the FreeSurfer folder';
 const CITATION = 'https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244';
@@ -26,6 +29,8 @@ const SPACING_MM = 0.4;
 /** Cut faces sample blocks of this many voxels an edge. */
 const BLOCK = 2;
 const MINIMUM_MESH_MM3 = 10;
+const [MERGED] = SETTINGS.merged_labels;
+const FIELDS = SETTINGS.fields.groups;
 const isMerged = (code: number) => MERGED.labels.includes(code);
 /** The most voxels a hemisphere's file may hold: 512 MB as FreeSurfer's float32 and its copy. */
 const MOST_VOXELS = 64 * 2 ** 20;
@@ -58,25 +63,6 @@ interface ScanVolumes {
     crop_corner_voxel: [number, number, number];
   };
 }
-
-const multiply = (a: Matrix, b: Matrix): number[][] =>
-  [0, 1, 2].map((r) =>
-    [0, 1, 2, 3].map(
-      (c) =>
-        a[r]![0]! * b[0]![c]! +
-        a[r]![1]! * b[1]![c]! +
-        a[r]![2]! * b[2]![c]! +
-        (c === 3 ? a[r]![3]! : 0),
-    ),
-  );
-const apply = (m: Matrix, x: number, y: number, z: number) =>
-  m.map(([a, b, c, d]) => a! * x + b! * y + c! * z + d!) as [number, number, number];
-/** A grid's voxels scaled by `scale` from `origin`. */
-const scaled = (scale: number, [x, y, z]: readonly number[]): number[][] => [
-  [scale, 0, 0, x!],
-  [0, scale, 0, y!],
-  [0, 0, scale, z!],
-];
 
 async function volumeOf(name: string, reading: Promise<NiftiImage>): Promise<NiftiImage> {
   let image;
@@ -312,29 +298,44 @@ export async function buildNextbrain(
   const describe = (label: number) => {
     const right = label > RIGHT;
     const code = right ? label - RIGHT : label;
-    const { name, color } =
-      code === MERGED.label
-        ? { name: MERGED.name, color: table.get(MERGED.labels[0]!)!.color }
-        : table.get(code)!;
+    const group = [MERGED, ...FIELDS].find((entry) => entry.label === code);
+    const { name } = group ?? table.get(code)!;
+    const { color } = table.get(group?.labels[0] ?? code)!;
     const hemisphere = right ? ('right' as const) : ('left' as const);
     return { code, name, color, hemisphere, id: `${NEXTBRAIN_LEVEL}:${hemisphere}:${label}` };
   };
-  const toGrid = (x: number, y: number, z: number) =>
-    [x, y, z].map((value, axis) => origin[axis]! + SPACING_MM * value) as [number, number, number];
-  const placed = placements(labels, shape, (x, y, z) => surfaceRas(...toGrid(x, y, z)));
+  const gridVoxels = scaled(SPACING_MM, origin);
+  const toGrid = (x: number, y: number, z: number) => apply(gridVoxels, x, y, z);
+  const place = (of: Uint16Array) =>
+    placements(of, shape, (x, y, z) => surfaceRas(...toGrid(x, y, z)));
+  // A field's layers keep their own labels, for the cuts, and are drawn as the field alone.
+  const fieldOf = new Uint16Array(0x10000);
+  for (const field of FIELDS)
+    for (const code of field.labels)
+      for (const offset of [0, RIGHT]) fieldOf[code + offset] = field.label + offset;
+  const fields = new Uint16Array(labels.length);
+  for (let voxel = 0; voxel < labels.length; voxel++) fields[voxel] = fieldOf[labels[voxel]!]!;
+  const placedLabels = place(labels);
+  const placedFields = place(fields);
+  const placed = new Map([...placedLabels, ...placedFields]);
   onProgress(0.7);
-  const present = [...placed.keys()].sort((a, b) => a - b);
+  const present = [...placedLabels.keys()].sort((a, b) => a - b);
   const volume = (label: number) => placed.get(label)!.voxel_count * SPACING_MM ** 3;
-  const drawn = present.filter(
-    (label) => volume(label) >= MINIMUM_MESH_MM3 && !isBulk(describe(label).name),
+  const drawnFields = [...placedFields.keys()]
+    .filter((label) => volume(label) >= MINIMUM_MESH_MM3)
+    .sort((a, b) => a - b);
+  const drawnLabels = present.filter(
+    (label) =>
+      !fieldOf[label] && volume(label) >= MINIMUM_MESH_MM3 && !isBulk(describe(label).name),
   );
-  const solid = new Set(drawn);
+  const solid = new Set([...drawnLabels, ...drawnFields]);
   // No volume or area is stated: the borders inside a nucleus group come from the atlas.
   const regions = new Map(
-    present.map((label): [number, Region] => {
+    [...present, ...drawnFields].map((label): [number, Region] => {
       const { code, name, hemisphere, id } = describe(label);
       const source_name = name.replace(/^ctx-[lr]h-/, '');
       const { centroid_ras_mm, anchor_ras_mm } = placed.get(label)!;
+      const layers = placedFields.has(label) && present.filter((own) => fieldOf[own] === label);
       return [
         label,
         {
@@ -344,7 +345,11 @@ export async function buildNextbrain(
           source_published_name: `${hemisphere === 'left' ? 'Left' : 'Right'}-${name}`,
           atlas: NEXTBRAIN_LEVEL,
           hemisphere,
-          source_label_id: label,
+          source_label_id: layers ? null : label,
+          ...(layers && {
+            source_label_ids: layers,
+            constituent_regions: layers.map((own) => describe(own).id),
+          }),
           kind: solid.has(label) ? 'structure' : 'tissue-region',
           centroid_ras_mm,
           anchor_ras_mm,
@@ -354,27 +359,55 @@ export async function buildNextbrain(
       ];
     }),
   );
-  const glb = writeGlb(
-    meshLabels(labels, shape, drawn, SMOOTHING.maximumDisplacement / SPACING_MM).map(
-      ({ label, positions: voxels, index: wound }) => {
-        const region = regions.get(label)!;
-        const { positions, index } = toWorld(
-          voxels.map((value, q) => origin[q % 3]! + SPACING_MM * value),
-          wound,
-        );
-        region.vertex_count = positions.length / 3;
-        region.triangle_count = index.length / 3;
-        return {
-          name: region.id,
-          // Cuts and the linked MRI rank overlapping structures by it; no sheet reads it.
-          extras: { ...glbRegion(region), segmentation_volume_mm3: volume(label) },
-          color: describe(label).color,
-          positions,
-          normals: vertexNormals(positions, index),
-          index,
-        };
-      },
+  const tissue = tissueShapes(
+    { labels, shape, toGrid: gridVoxels },
+    {
+      labels: outlines.volumes[0]!,
+      shape: outlines.shape,
+      toGrid: multiply(invert(gridToScanner), outlines.voxelToWorld),
+    },
+    new Map(drawnLabels.map((label) => [label, placed.get(label)!.centroid_ras_mm])),
+    RIGHT,
+  );
+  const displacement = SMOOTHING.maximumDisplacement / SPACING_MM;
+  const surfaces = [
+    ...meshLabels(
+      labels,
+      shape,
+      drawnLabels.filter((label) => !tissue.has(label)),
+      displacement,
     ),
+    ...meshLabels(fields, shape, drawnFields, displacement),
+  ].map(({ label, positions, index }) => ({
+    label,
+    index,
+    positions: positions.map((value, q) => origin[q % 3]! + SPACING_MM * value),
+  }));
+  for (const [label, { positions, index, anchor }] of tissue) {
+    surfaces.push({ label, positions, index });
+    regions.get(label)!.anchor_ras_mm = anchor;
+  }
+  const glb = writeGlb(
+    surfaces.map(({ label, positions: voxels, index: wound }) => {
+      const region = regions.get(label)!;
+      const { positions, index } = toWorld(voxels, wound);
+      region.vertex_count = positions.length / 3;
+      region.triangle_count = index.length / 3;
+      const { code, color } = describe(label);
+      region.notes = regionNotes(code, {
+        tissue: tissue.has(label),
+        broken: mainPiece(positions, index) < SETTINGS.whole_shapes.minimum_main_piece,
+      });
+      return {
+        name: region.id,
+        // Cuts and the linked MRI rank overlapping structures by it; no sheet reads it.
+        extras: { ...glbRegion(region), segmentation_volume_mm3: volume(label) },
+        color,
+        positions,
+        normals: vertexNormals(positions, index),
+        index,
+      };
+    }),
   );
   onProgress(0.9);
 

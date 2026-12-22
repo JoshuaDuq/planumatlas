@@ -12,6 +12,7 @@ import {
 } from './build.ts';
 
 type Triple = [number, number, number];
+type Box = [from: Triple, size: Triple, label: number];
 const json = (value: unknown) =>
   new TextEncoder().encode(JSON.stringify(value)).buffer as ArrayBuffer;
 const through = (bytes: BufferSource, stream: CompressionStream | DecompressionStream) =>
@@ -34,10 +35,7 @@ function box(
 /** A hemisphere's file as FreeSurfer writes one: float32 at 0.4 mm along L, I and A. */
 const SIDE: Triple = [40, 30, 30];
 const AT = [100, 104, 104];
-function side(
-  boxes: [from: Triple, size: Triple, label: number][],
-  i0: number,
-): Promise<ArrayBuffer> {
+function side(boxes: Box[], i0: number): Promise<ArrayBuffer> {
   const bytes = new Uint8Array(352 + 4 * SIDE[0] * SIDE[1] * SIDE[2]);
   const view = new DataView(bytes.buffer);
   view.setInt32(0, 348, true);
@@ -63,9 +61,12 @@ const CORNER: Triple = [90, 95, 98];
 const LUT = [
   '# code name r g b a',
   '7 white_matter_of_forebrain 245 245 245 0',
+  '199 fornix 200 200 200 0',
   '215 lateral_nucleus 10 20 30 0',
   '216 tiny_nucleus 1 2 3 0',
   '310 substantia_nigra_reticulata 9 9 9 0',
+  '339 stratum_oriens_of_ca1 5 5 5 0',
+  '341 stratum_pyramidale_of_ca1 60 70 80 0',
   '352 substantia_nigra_compacta 40 50 60 0',
   '2035 ctx-rh-insula 70 80 90 0',
 ].join('\n');
@@ -80,8 +81,9 @@ function structures(by = 0): Int32Array {
 }
 
 /** SuperSynth's segmentation as FreeSurfer writes it: int32, big-endian, on the scan's own voxels. */
-function outlines(by = 0): Promise<ArrayBuffer> {
+function outlines(by = 0, boxes: Box[] = []): Promise<ArrayBuffer> {
   const data = structures(by);
+  for (const [from, size, label] of boxes) box(data, CROP, from, size, label);
   const bytes = new Uint8Array(284 + 4 * data.length);
   const view = new DataView(bytes.buffer);
   [1, ...CROP, 1, 1, 0].forEach((value, n) => view.setInt32(n * 4, value));
@@ -239,6 +241,126 @@ test('a folder’s labels become the scan’s NextBrain level, by the published 
   });
   expect(count).toBe(64);
   sum.forEach((value, axis) => expect(value / count).toBeCloseTo(centre[axis]!, 5));
+});
+
+test('the layers of a hippocampal field are drawn as the field, and cut apart', async () => {
+  const left = await side(
+    [
+      [[4, 6, 8], [8, 8, 4], 341],
+      [[4, 6, 12], [8, 8, 4], 339],
+    ],
+    AT[0]!,
+  );
+  const level = await buildNextbrain(await input({ left }));
+  const layers = ['nextbrain:left:339', 'nextbrain:left:341'];
+  // Each layer is over 10 mm³, and would be drawn alone.
+  expect(
+    level.regions
+      .filter(({ hemisphere }) => hemisphere === 'left')
+      .map(({ id, kind }) => [id, kind]),
+  ).toEqual([...layers.map((id) => [id, 'tissue-region']), ['nextbrain:left:9002', 'structure']]);
+  const field = level.regions.find(({ id }) => id === 'nextbrain:left:9002')!;
+  expect(field).toMatchObject({
+    label: 'ca1 · left',
+    source_name: 'ca1',
+    source_published_name: 'Left-ca1',
+    source_label_id: null,
+    source_label_ids: [339, 341],
+    constituent_regions: layers,
+    small: true,
+  });
+  expect(field.notes!.en).toMatch(/targeting\. Draws several NextBrain labels as one structure\./);
+  // Between the two layers.
+  expect(field.centroid_ras_mm![1]).toBeCloseTo(104 + 0.4 * 11.5 - 128, 5);
+  const meshes = readGlb(level.glb);
+  expect(meshes.map(({ name }) => name)).toEqual(['nextbrain:right:10215', 'nextbrain:left:9002']);
+  const [, mesh] = meshes;
+  expect(mesh!.color).toEqual([60, 70, 80]);
+  const depth = mesh!.positions.filter((_, n) => n % 3 === 2).map((v) => v * 1000);
+  expect(Math.max(...depth) - Math.min(...depth)).toBeGreaterThan(7 * 0.4);
+  expect(level.tissues.labels.map(({ region_id }) => region_id)).toEqual(
+    expect.arrayContaining(layers),
+  );
+  expect(JSON.stringify(level.tissues)).not.toContain('9002');
+});
+
+const FORNIX = {
+  left: [[5, 5, 5], [20, 10, 5], 199] as Box,
+  right: [[2, 5, 5], [20, 10, 5], 199] as Box,
+  /** SuperSynth's, over them. */
+  821: [[12, 11, 8], [8, 4, 2], 821] as Box,
+  822: [[51, 11, 8], [8, 4, 2], 822] as Box,
+};
+const fornix = async (tissue: Box[], left: Box[] = [FORNIX.left]) =>
+  buildNextbrain(
+    await input({
+      left: await side(left, AT[0]!),
+      right: await side([FORNIX.right], 140),
+      outlines: await outlines(0, tissue),
+    }),
+  );
+const FROM_SUPERSYNTH =
+  /^Not for diagnosis or targeting\. Shape from SuperSynth’s automatic segmentation/;
+const FROM_NEXTBRAIN = /Drawn from NextBrain’s own label/;
+
+test('the fornix takes SuperSynth’s shape, anchored inside both it and its label', async () => {
+  // The label's thicker part lies outside the shape, whose surface starts half a voxel before 108.
+  const level = await fornix(
+    [[[12, 11, 10], [8, 4, 1], 821], FORNIX[822]],
+    [
+      [[5, 5, 8], [20, 10, 1], 199],
+      [[5, 5, 9], [10, 10, 1], 199],
+    ],
+  );
+  const [left, right] = level.regions;
+  expect([left!.id, right!.id]).toEqual(['nextbrain:left:199', 'nextbrain:right:10199']);
+  // The atlas did not place this shape.
+  for (const { notes } of [left!, right!]) {
+    expect(notes!.en).toMatch(FROM_SUPERSYNTH);
+    expect(notes!.en).not.toMatch(/^Estimated by fitting/);
+  }
+  const { positions } = readGlb(level.glb).find(({ name }) => name === left!.id)!;
+  const x = positions.filter((_, n) => n % 3 === 0).map((v) => v * 1000);
+  // SuperSynth's voxels 102 to 109 along the scan's i, to within the smoothing.
+  expect(Math.min(...x)).toBeCloseTo(128 - 109.5, 0);
+  expect(Math.max(...x)).toBeCloseTo(128 - 101.5, 0);
+  expect(left!.vertex_count).toBeLessThan(120);
+  expect(left!.anchor_ras_mm![1]).toBeCloseTo(104 + 0.4 * 9 - 128, 5);
+  // The label, not the shape, says where the structure is and what a cut shows.
+  expect(left!.centroid_ras_mm![1]).toBeCloseTo(104 + (0.4 * (2 * 8 + 9)) / 3 - 128, 5);
+  expect(level.tissues.labels.map(({ region_id }) => region_id)).toContain('nextbrain:left:199');
+});
+
+test.each<[string, Box[]]>([
+  ['has none on one side', [FORNIX[821]]],
+  ['covers half of the label', [FORNIX[821], [[51, 11, 8], [3, 4, 2], 822]]],
+  ['reaches far past the label', [FORNIX[821], [[51, 11, 8], [8, 4, 12], 822]]],
+  ['is in pieces', [FORNIX[821], [[51, 11, 8], [3, 4, 2], 822], [[56, 11, 8], [3, 4, 2], 822]]],
+])('where SuperSynth’s fornix %s, both sides keep NextBrain’s, and say so', async (_, tissue) => {
+  const level = await fornix(tissue);
+  for (const { notes, vertex_count } of level.regions) {
+    expect(notes!.en).toMatch(FROM_NEXTBRAIN);
+    expect(notes!.en).toMatch(/^Estimated by fitting/);
+    expect(notes!.en).not.toMatch(FROM_SUPERSYNTH);
+    // About one vertex for each outer voxel face: 700 at the label's 0.4 mm, 112 at SuperSynth's 1 mm.
+    expect(vertex_count).toBeGreaterThan(500);
+  }
+});
+
+test('a structure whose main piece holds under 80% of its surface says it is in pieces', async () => {
+  const noted = async (second: Triple) => {
+    const left = await side(
+      [
+        [[4, 6, 8], [8, 8, 8], 215],
+        [[20, 6, 8], second, 215],
+      ],
+      AT[0]!,
+    );
+    const { regions } = await buildNextbrain(await input({ left }));
+    return /in separate pieces/.test(regions[0]!.notes!.en);
+  };
+  expect(await noted([8, 8, 8])).toBe(true);
+  expect(await noted([2, 2, 2])).toBe(false);
 });
 
 test('a folder of another scan is refused, by where its deep structures lie', async () => {

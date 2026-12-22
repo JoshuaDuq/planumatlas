@@ -58,9 +58,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   another scan. A folder that holds more than one TractSeg output is refused.
 - **Open another scan…** also adds a NextBrain folder, made by FreeSurfer 8.2's
   `mri_histo_atlas_segment_fireants` from the same T1. **Internal anatomy** then lists **NextBrain**, with
-  its nuclei in 3D and all its labels on cuts. Positions are estimated from the atlas, so no volume is
-  given, and the regions CSV marks them in a `position_basis` column. A folder whose deep structures
-  overlap the scan's too little is refused. The ZIP archive leaves NextBrain out.
+  its nuclei in 3D and most of its labels on cuts. Borders between nuclei come mostly from the atlas,
+  so no volume is given, and the regions CSV marks the positions in a `position_basis` column. The
+  fornix takes its shape from the folder's SuperSynth labels where they match NextBrain's, and a note
+  marks the thin structures drawn in pieces. A folder whose deep structures overlap the scan's too
+  little is refused. The ZIP archive leaves NextBrain out.
 - **Subject** › **Open your scan…** opens a reader's T1-weighted scan as the subject: a NIfTI volume,
   a FreeSurfer `.mgz` or `.mgh`, or a DICOM series, which dcm2niix, compiled to WebAssembly, converts
   in the browser. Only a single series identified as T1-weighted opens automatically. The dialog
