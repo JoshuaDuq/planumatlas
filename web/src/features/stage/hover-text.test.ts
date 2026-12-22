@@ -30,14 +30,19 @@ const cabNp = { regions: { a: 'Visual1' } } as unknown as CabNpPartition;
 const domains = {
   domains: [
     { id: 'attention', name: 'Attention', name_fr: 'Attention fr', overview: true },
+    { id: 'language', name: 'Language', name_fr: 'Langage', overview: true },
     { id: 'memory', name: 'Memory', name_fr: 'Mémoire', overview: false },
   ],
   regions: {
     a: [
-      { domain: 'attention', z: 4 },
+      { domain: 'language', z: 5 },
+      { domain: 'attention', z: 4, association: 4 },
       { domain: 'memory', z: 3 },
     ],
-    b: [{ domain: 'memory', z: 3 }],
+    b: [
+      { domain: 'language', z: 4 },
+      { domain: 'memory', z: 3 },
+    ],
   },
   // A teaching unit carrying area a's score.
   units: { u: 'a' },
@@ -159,7 +164,7 @@ describe('hoverText', () => {
     ).toBe('Area A · Visual · Left');
   });
 
-  test('while the functions are painted: the overview functions the area reaches, strongest first', () => {
+  test('while the functions are painted: the one function the overview draws the area as, where it draws one', () => {
     const painted = view({ paint: functionPaint, selectedFunction: 'all' });
     expect(hoverText(region('a'), painted, sources())).toBe('Area A · Attention · Left');
     expect(hoverText(region('b'), painted, sources())).toBe('raw b · Left');

@@ -1,11 +1,14 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
+import mni152 from '../../../../public/models/mni152/manifest.json' with { type: 'json' };
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { sharePercent } from '../../lib/core/lesion/report.ts';
 import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
+import type { CoordinateSpaces } from '../../lib/types/index.ts';
 import LesionReport from './LesionReport.svelte';
 
 // MNI152, a 3 mm sphere at surface RAS (−20, −41, −48).
-function report(lang: 'en' | 'fr') {
+function report(lang: 'en' | 'fr', spaces?: CoordinateSpaces) {
   const lesion = {
     sphere: { centre: [-20, -41, -48], radius: 3 },
     measured: {
@@ -24,10 +27,12 @@ function report(lang: 'en' | 'fr') {
     counted: { status: 'idle' },
     profile: [],
     findings: { shown: [], slight: [] },
+    unmapped: { count: 154, total: 478 },
   } as unknown as LesionStore;
   return render(LesionReport, {
     props: {
       lesion,
+      spaces,
       lang,
       deficitsFirst: false,
       atlases: [{ id: 'destrieux', name: 'Destrieux' }],
@@ -51,6 +56,19 @@ function report(lang: 'en' | 'fr') {
     .replaceAll('&lt;', '<');
 }
 
+test('the centre is in MNI millimetres on the template, in surface RAS on a person', async () => {
+  await loadTemplateCopy('mni152');
+  const spaces = mni152.coordinate_spaces as unknown as CoordinateSpaces;
+  expect(report('en')).toMatch(/Centre −20\.0, −41\.0, −48\.0.mm.* surface RAS/s);
+  expect(report('en', spaces)).toMatch(/Centre −21\.7, −63\.1, −34\.8.mm.* MNI/s);
+  // The radius and the volume above it stay at the drawn size, and a person's need no such line.
+  expect(report('en', spaces)).toContain(
+    'Radius and volume are at the drawn size, 0.9 and 0.73 of the template’s own.',
+  );
+  expect(report('fr', spaces)).toContain('soit 0,9 et 0,73 de ceux du gabarit.');
+  expect(report('en')).not.toContain('drawn size');
+});
+
 test('a lesion row names the side of the measured structure', () => {
   expect(report('en')).toContain('Cerebellar cortex · left 18\u202fmm³');
   expect(report('fr')).toContain('Cortex cérébelleux · gauche 18\u202fmm³');
@@ -59,6 +77,11 @@ test('a lesion row names the side of the measured structure', () => {
 test('a positive tissue volume below one tenth of a cm³ is not displayed as zero', () => {
   expect(report('en')).toContain('Cerebellar cortex <0.1');
   expect(report('fr')).toContain('Cortex cérébelleux <0,1');
+});
+
+test('the findings no placement can reach are counted', () => {
+  expect(report('en')).toContain('154 of 478 findings have no mapped region');
+  expect(report('fr')).toContain('154 constats sur 478 ne sont rattachés à aucune région');
 });
 
 test('a small positive regional share remains distinct from zero', () => {

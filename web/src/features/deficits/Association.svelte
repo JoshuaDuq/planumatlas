@@ -56,7 +56,7 @@
       entries.map(({ entry }) => entry.region.hemisphere),
     ),
   );
-  /** Each region once. A bilateral finding gives the side of a region it maps on one side only. */
+  /** Each region once. A finding on neither side alone gives the side of a region it maps on one side only. */
   const places = $derived.by(() => {
     const names = new Map<string, string[]>();
     for (const { entry } of entries) {
@@ -65,7 +65,10 @@
     }
     return [...names]
       .map(([name, on]) =>
-        association.laterality === 'bilateral' && on.length === 1 ? `${name} (${on[0]})` : name,
+        (association.laterality === 'bilateral' || association.laterality === 'either') &&
+        on.length === 1
+          ? `${name} (${on[0]})`
+          : name,
       )
       .join(', ');
   });
@@ -84,13 +87,14 @@
         <Swatch colour={networkCss(color)} />
       </span>
       <h4>{association.title[lang]}</h4>
-      <!-- Once open, the regions follow as links; the finding's side stays. -->
-      {#if !open || sideOnRow}
+      <!-- Once open, the regions follow as links; the finding's side and undrawn site stay. -->
+      {#if !open || sideOnRow || association.undrawn}
         <span class="line" data-places>
           <span class="visually-hidden">, </span>
           {[
             sideOnRow && text.lateralityShort[association.laterality],
             !open && (places || text.mappingEmpty),
+            association.undrawn && text.undrawn(association.undrawn[lang]),
           ]
             .filter(Boolean)
             .join(' · ')}

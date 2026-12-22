@@ -31,6 +31,11 @@ export interface ClinicalReference {
   pmid: string;
   method: 'lesion-mapping' | 'meta-analysis' | 'case-report' | 'case-series';
   scope: 'abstract' | 'full-text';
+  /**
+   * Patients in a group study's analysis behind the findings, its lesion comparison group included,
+   * or the cases of a series that they describe.
+   */
+  patients?: number;
   population: Translated;
   corrections?: readonly ClinicalCorrection[];
 }
@@ -43,6 +48,8 @@ export interface ClinicalMapping {
 export interface ClinicalEvidence {
   reference: string;
   role: 'supporting' | 'qualifying';
+  /** The study's patients behind this finding, where its findings rest on different samples. */
+  patients?: number;
 }
 
 export interface ClinicalAssociation {
@@ -53,7 +60,10 @@ export interface ClinicalAssociation {
   limitation: Translated;
   network: Translated;
   mapping_note: Translated;
-  laterality: 'left' | 'right' | 'bilateral';
+  /** The finding's main site, when no region draws it and others are coloured. */
+  undrawn?: Translated;
+  /** `either`: each patient's injury is on one side, left in some and right in others. */
+  laterality: 'left' | 'right' | 'bilateral' | 'either';
   evidence: readonly ClinicalEvidence[];
   mappings: readonly ClinicalMapping[];
 }
