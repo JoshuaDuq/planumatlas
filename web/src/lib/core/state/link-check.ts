@@ -1,4 +1,4 @@
-import type { HighlightedRegion, LinkState, Region } from '../../types/index.ts';
+import type { HighlightedRegion, LinkState, LinkedMap, Region } from '../../types/index.ts';
 import { PARAMS } from './url-state.ts';
 
 /** What this anatomy publishes: the ids a link may name. */
@@ -21,6 +21,8 @@ export interface KnownLinkIds {
   spinalCord: boolean;
   /** The coordinate spaces published, `unstated` among them; none on an anatomy without them. */
   coordinateSpaces: Pick<ReadonlySet<string>, 'has'>;
+  /** NeuroVault's maps can be drawn: a published brain its templates are registered to, not a reader's scan. */
+  neurovault: boolean;
   /** The anatomy's own tract bundles a lesion reaches; none on an anatomy without tracts of its own. */
   /** The bundles the Tracts tab lists. */
   tracts: ReadonlySet<string>;
@@ -62,6 +64,12 @@ export function checkLink(
     ['tracts', (ids: string[]) => ids.every((id) => known.tracts.has(id))],
     // The reader highlights regions they can select; one unknown region and the set is not applied.
     ['highlights', (marks: HighlightedRegion[]) => marks.every(({ region: id }) => region(id))],
+    [
+      'neurovault',
+      (maps: LinkedMap[]) =>
+        known.neurovault &&
+        maps.every(({ space }) => space === null || known.coordinateSpaces.has(space)),
+    ],
   ];
   for (const [key, valid] of checks) {
     if (key in state && !(valid as (value: unknown) => boolean)(state[key])) reject(key);

@@ -81,7 +81,7 @@ describe('the page policy the build writes', () => {
     ).toEqual(['a()', 'c()']);
   });
 
-  it("BUILD-16 allows the site itself, the feedback relay, the analytics beacon and GitHub's API, and nothing by wildcard", () => {
+  it("BUILD-16 allows the site itself, the feedback relay, the analytics beacon, GitHub's API and NeuroVault, and nothing by wildcard", () => {
     const policy = directives(transform(page('')));
     expect([...policy.keys()]).toEqual([
       'default-src',
@@ -98,6 +98,7 @@ describe('the page policy the build writes', () => {
       new URL(RELAY).origin,
       ANALYTICS_REPORT,
       'https://api.github.com',
+      'https://neurovault.org',
     ]);
     expect(policy.get('object-src')).toEqual(["'none'"]);
     expect(policy.get('base-uri')).toEqual(["'none'"]);

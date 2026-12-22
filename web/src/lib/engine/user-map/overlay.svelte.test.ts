@@ -18,9 +18,8 @@ import {
   WebGLRenderer,
 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
-import type { ColourScale } from '../../core/user-map/display.ts';
 import type { Grid } from '../../core/user-map/sampling.ts';
-import type { Region } from '../../types/index.ts';
+import type { ColourScale, Region } from '../../types/index.ts';
 import { createAnatomicalMaterial } from '../render/materials.ts';
 import { setPainted } from '../render/mri-material.ts';
 import { appearance } from '../render/test-support.ts';

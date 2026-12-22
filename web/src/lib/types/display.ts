@@ -15,6 +15,8 @@ export type SurfaceColor = (typeof SURFACE_COLORS)[number];
 export type KeyGround = 'tissue' | 'scan' | 'grey';
 export type FunctionalLevel = (typeof FUNCTIONAL_LEVELS)[number];
 export type Hemisphere = (typeof HEMISPHERES)[number];
+/** A colour scale of an Overlay map; its colours are in core/user-map/display.ts. */
+export type ColourScale = 'red-yellow' | 'green-magenta';
 
 /** The display settings (`BrainAtlas.settings`, model/brain-atlas.js:480). */
 export interface DisplaySettings {

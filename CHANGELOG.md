@@ -8,6 +8,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- **Add** › **Overlay** has **Open from NeuroVault**: a public image's number or page address opens its
+  map, with its title, statistic and template. The link carries the map, with its threshold, colours and
+  opacity, so a published map can be shared on the brain (`#neurovault=3155:10`). Files opened from the
+  computer are still not written into links.
 - A region's sheet compares where it used to list. **Overlap with** another atlas has **Match whole
   parcels**: the set of that atlas's parcels that best reproduces the region, by Dice.
   **Measurements** has **Compare left and right**, with the selected pair first and the rest of the label

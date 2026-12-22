@@ -8,6 +8,7 @@ import * as julichProbabilities from './areas/julichProbabilities.ts';
 import * as languageNetworkPanel from './areas/languageNetworkPanel.ts';
 import * as networkMatrix from './areas/networkMatrix.ts';
 import * as mpr from './areas/mpr.ts';
+import * as neurovault from './areas/neurovault.ts';
 import * as overlayTable from './areas/overlayTable.ts';
 import * as scan from './areas/scan.ts';
 import * as scanBatch from './areas/scanBatch.ts';
@@ -56,6 +57,7 @@ const TABLES = {
     statistics: statistics.en,
     scan: scan.en,
     scanBatch: scanBatch.en,
+    neurovault: neurovault.en,
     overlayTable: overlayTable.en,
     'bilateral-effects': bilateralEffects.en,
     'cerebellar-lobules': cerebellarLobules.en,
@@ -92,6 +94,7 @@ const TABLES = {
     statistics: statistics.fr,
     scan: scan.fr,
     scanBatch: scanBatch.fr,
+    neurovault: neurovault.fr,
     overlayTable: overlayTable.fr,
     'bilateral-effects': bilateralEffects.fr,
     'cerebellar-lobules': cerebellarLobules.fr,

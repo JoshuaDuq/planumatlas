@@ -35,6 +35,9 @@ export const SOURCE_HREF = 'https://github.com/JoshuaDuq/planumatlas';
 /** GitHub's REST record of the repository, read for the masthead's star count. */
 export const REPOSITORY_API = 'https://api.github.com/repos/JoshuaDuq/planumatlas';
 
+/** The repository of published maps the Overlay tool and links open images from. */
+export const NEUROVAULT = 'https://neurovault.org';
+
 /** NOTICE's copyright line and the licence text, shown at the foot of the ⋯ panel (AGPL §5(d)). */
 export const COPYRIGHT = '© 2026 Joshua Duquette';
 export const LICENCE_HREF = `${SOURCE_HREF}/blob/main/LICENSE`;

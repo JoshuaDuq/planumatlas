@@ -25,6 +25,7 @@ import {
 } from './engine-sync.svelte.ts';
 import { createLink } from './link.svelte.ts';
 import { createLessonStore, createSessionStore } from './session.svelte.ts';
+import { createUserMapStore } from './user-map.svelte.ts';
 import { announceView, createView } from './view.svelte.ts';
 
 const published = manifest as unknown as Manifest;
@@ -53,6 +54,7 @@ function build() {
     view: ReturnType<typeof createView>;
     catalogStore: ReturnType<typeof createCatalogStore>;
     link: ReturnType<typeof createLink>;
+    userMap: ReturnType<typeof createUserMapStore>;
     speech: ReturnType<typeof announceView>;
     written: number;
   };
@@ -75,9 +77,14 @@ function build() {
       parts.view,
       (selected, view) => catalog.label(selected.id, view).name,
     );
+    parts.userMap = createUserMapStore({
+      engine: engine.userMap,
+      display: { color: 'tissue', setColor() {} },
+    });
     parts.link = createLink({
       engine,
       view: parts.view,
+      userMap: parts.userMap,
       lesion: { sphere: null, mode: 'lesion', selectedTract: null, coordinate: null },
       strokeCases: { chosen: [] },
       write: () => {
@@ -661,6 +668,33 @@ describe('the link', () => {
     parts.link.schedule();
     vi.advanceTimersByTime(250);
     expect(parts.written).toBe(2);
+  });
+
+  test('NVLT-23 follows a NeuroVault image as it is opened, set and removed, and not a file', () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    const parts = build();
+    const written = () => {
+      flushSync();
+      vi.advanceTimersByTime(250);
+      return parts.written;
+    };
+    expect(written()).toBe(1);
+    const [map] = parts.userMap.maps;
+    void map!.open({
+      image: 3155,
+      threshold: 3,
+      max: null,
+      space: null,
+      colours: null,
+      opacity: 1,
+      minVoxels: 0,
+    });
+    expect(written()).toBe(2);
+    map!.setShown(false);
+    expect(written()).toBe(3);
+    map!.remove();
+    expect(written()).toBe(4);
+    vi.unstubAllGlobals();
   });
 
   test('writes nothing once its component is gone', () => {

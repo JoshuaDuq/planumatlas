@@ -20,8 +20,10 @@ import type {
   LinkInput,
   LinkLesion,
   LinkState,
+  LinkedMap,
   Orbit,
 } from '../../types/index.ts';
+import { COLOUR_SCALE_IDS, MAP_SLOTS, validDisplay } from '../user-map/display.ts';
 
 type Defaults = Pick<
   LinkState,
@@ -243,6 +245,52 @@ const highlights: Reader<HighlightedRegion[]> = (value) => {
   return new Set(list.map(({ region }) => region)).size === list.length ? list : undefined;
 };
 
+/**
+ * NeuroVault images as `image:threshold:max:space:colours:opacity:voxels`, the one on top last. A part
+ * left empty, or off the end, is what the map opens with.
+ */
+const linkedMaps: Reader<LinkedMap[]> = (value) => {
+  const maps = value.split(',').map(linkedMap);
+  return maps.length <= MAP_SLOTS && maps.every((map) => map !== null) ? maps : undefined;
+};
+
+function linkedMap(text: string): LinkedMap | null {
+  const [image = '', ...parts] = text.split(':');
+  if (!/^[1-9]\d{0,8}$/.test(image) || parts.length > 6) return null;
+  const [threshold, max, space, colours, opacity, minVoxels] = parts;
+  const map = {
+    image: Number(image),
+    threshold: threshold ? numberOf(threshold) : null,
+    max: max ? numberOf(max) : null,
+    space: space || null,
+    colours: (colours || null) as LinkedMap['colours'],
+    opacity: opacity ? numberOf(opacity) : 1,
+    minVoxels: minVoxels ? numberOf(minVoxels) : 0,
+  };
+  const from = map.threshold ?? 0;
+  const drawable = validDisplay({
+    threshold: from,
+    max: map.max ?? from + 1,
+    opacity: map.opacity,
+    colours: map.colours ?? COLOUR_SCALE_IDS[0]!,
+  });
+  return drawable && Number.isInteger(map.minVoxels) && map.minVoxels >= 0 ? map : null;
+}
+
+const writeLinkedMap = (map: LinkedMap) =>
+  [
+    map.image,
+    map.threshold,
+    map.max,
+    map.space,
+    map.colours,
+    map.opacity === 1 ? null : map.opacity,
+    map.minVoxels || null,
+  ]
+    .map((part) => part ?? '')
+    .join(':')
+    .replace(/:+$/, '');
+
 /** Tract bundle ids, each once; empty when none is ticked. */
 const bundleIds: Reader<string[]> = (value) => {
   const ids = value === '' ? [] : value.split(',');
@@ -384,6 +432,7 @@ const FIELDS: Field[] = [
   field('highlights', 'mark', highlights, (list) =>
     list.map(({ region, color }) => `${region}:${color}`).join(','),
   ),
+  field('neurovault', 'neurovault', linkedMaps, (maps) => maps.map(writeLinkedMap).join(',')),
   // Last, so a course page's address ends in what makes it a frame.
   field('embed', 'embed', flag, writeFlag),
 ];

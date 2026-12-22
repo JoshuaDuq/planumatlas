@@ -50,7 +50,7 @@ export const en = {
     source:
       'Your file, read in the browser; it never leaves your computer. A map in MNI152NLin2009cAsym is drawn on this template directly, scaled by 0.9, with no registration; a map in SPM12’s space is carried through a registration.',
     caution:
-      'MNI152NLin2009cAsym or SPM12 only: a map in another template, native space or Talairach lands in the wrong place, and no NIfTI header states which MNI template a map is in. The map is not carried in a link.',
+      'MNI152NLin2009cAsym or SPM12 only: a map in another template, native space or Talairach lands in the wrong place, and no NIfTI header states which MNI template a map is in. A link carries a NeuroVault image, not your own file.',
   },
 };
 
@@ -103,6 +103,6 @@ export const fr: typeof en = {
     source:
       'Votre fichier, lu dans le navigateur ; il ne quitte jamais votre ordinateur. Une carte en MNI152NLin2009cAsym est tracée directement sur ce gabarit, multipliée par 0,9, sans recalage ; une carte dans l’espace de SPM12 y est reportée par un recalage.',
     caution:
-      'MNI152NLin2009cAsym ou SPM12 seulement : une carte dans un autre gabarit, en espace natif ou Talairach tombe au mauvais endroit, et aucun en-tête NIfTI n’indique dans quel gabarit MNI se trouve une carte. La carte n’est pas conservée dans un lien.',
+      'MNI152NLin2009cAsym ou SPM12 seulement : une carte dans un autre gabarit, en espace natif ou Talairach tombe au mauvais endroit, et aucun en-tête NIfTI n’indique dans quel gabarit MNI se trouve une carte. Un lien conserve une image de NeuroVault, pas votre fichier.',
   },
 };

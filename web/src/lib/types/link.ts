@@ -1,5 +1,5 @@
 import type { LESION_MODES } from './constants.ts';
-import type { CutMode, Hemisphere, SurfaceColor } from './display.ts';
+import type { ColourScale, CutMode, Hemisphere, SurfaceColor } from './display.ts';
 import type { HighlightedRegion } from './paint.ts';
 import type { Region } from './region.ts';
 import type { Explorer, Language } from './session.ts';
@@ -21,6 +21,20 @@ export interface LinkLesion {
 export interface MriWindow {
   center: number;
   width: number;
+}
+
+/**
+ * A NeuroVault image drawn as an overlay, and how. Null is what the map opens with: no threshold
+ * unless it is a mask, its largest value, the template NeuroVault states and the first free colours.
+ */
+export interface LinkedMap {
+  image: number;
+  threshold: number | null;
+  max: number | null;
+  space: string | null;
+  colours: ColourScale | null;
+  opacity: number;
+  minVoxels: number;
 }
 
 /**
@@ -87,6 +101,8 @@ export interface LinkState {
   embed: boolean;
   /** The reader's highlighted regions, in the order they were added; null for none. */
   highlights: HighlightedRegion[] | null;
+  /** The NeuroVault images drawn as overlays, the one on top last; null for none. */
+  neurovault: LinkedMap[] | null;
 }
 
 /**

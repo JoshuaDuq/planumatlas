@@ -1,11 +1,11 @@
-import { expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { Cluster } from '../core/user-map/clusters.ts';
 import { VOLUMES_PER_SECOND } from '../core/user-map/display.ts';
 import type { MapSummary } from '../core/user-map/display.ts';
 import { MapFileError } from '../core/user-map/map-file-error.ts';
 import { MAX_FILE_BYTES } from '../core/user-map/nifti.ts';
 import { createFakeUserMap } from '../engine/fake/user-map.ts';
-import type { SurfaceColor } from '../types/index.ts';
+import type { LinkedMap, SurfaceColor } from '../types/index.ts';
 import { createUserMapStore } from './user-map.svelte.ts';
 
 const summary: MapSummary = {
@@ -446,4 +446,187 @@ test('a file read that ends after a newer map is loaded never reaches the engine
     'spm12',
     'spm12',
   ]);
+});
+
+describe('NeuroVault images', () => {
+  const image = (number: number, drawn: Partial<LinkedMap> = {}): LinkedMap => ({
+    image: number,
+    threshold: null,
+    max: null,
+    space: null,
+    colours: null,
+    opacity: 1,
+    minVoxels: 0,
+    ...drawn,
+  });
+  /** neurovault.org, answering each image's record and file; `refuse` makes the next request fail. */
+  function neurovault(change: object = {}) {
+    const site = { refuse: false };
+    vi.stubGlobal('fetch', async (url: string, { signal }: RequestInit) => {
+      signal!.throwIfAborted();
+      if (site.refuse) return new Response('', { status: 503 });
+      const id = /images\/(\d+)\//.exec(url)![1];
+      if (!url.includes('/api/')) return new Response(new Uint8Array(4));
+      return Response.json({
+        name: `Faces ${id}`,
+        file: `http://neurovault.org/media/images/${id}/tstat1.nii.gz`,
+        file_size: 4,
+        map_type: 'T map',
+        target_template_image: 'MNI152NLin2009cAsym',
+        not_mni: false,
+        ...change,
+      });
+    });
+    return site;
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('NVLT-7 · an image is read as NeuroVault describes it, and drawn as its link says', async () => {
+    neurovault();
+    const { engine, display, store, maps } = setup();
+    const opened = store.open(image(3155, { threshold: 3.1, opacity: 0.6, minVoxels: 20 }));
+    expect(store.state).toEqual({ status: 'loading', name: 'NeuroVault 3155' });
+    await loading(engine);
+    engine.settle(summary);
+    await opened;
+    expect(store.state).toEqual({ status: 'ready', name: 'NeuroVault 3155', summary });
+    // The record's own words, over the header's z.
+    expect([store.title, store.statistic, store.space]).toEqual([
+      'Faces 3155',
+      't',
+      'mni152nlin2009casym',
+    ]);
+    expect(engine.loaded).toBe('mni152nlin2009casym');
+    expect(engine.shown).toEqual({
+      threshold: 3.1,
+      max: 7.81,
+      opacity: 0.6,
+      colours: 'red-yellow',
+    });
+    expect(store.minVoxels).toBe(20);
+    expect([display.color, maps.heldColor]).toEqual(['tissue', 'atlas']);
+    store.setTitle('Mine');
+    store.setTitle('');
+    expect(store.title).toBe('Faces 3155');
+    // A colour chosen over the map is the reader's; none is held for it any more.
+    display.color = 'network';
+    expect(maps.heldColor).toBeNull();
+  });
+
+  test('NVLT-8 · the link names what differs from how the image opens, and follows each change', async () => {
+    neurovault();
+    const { engine, store, maps } = setup();
+    expect(maps.linked).toEqual([]);
+    const opened = store.open(image(3155, { threshold: 3.1 }));
+    expect(maps.linked).toEqual([image(3155, { threshold: 3.1 })]);
+    await loading(engine);
+    engine.settle(summary);
+    await opened;
+    expect(maps.linked).toEqual([image(3155, { threshold: 3.1 })]);
+    store.setSettings({ threshold: 2, max: 9, opacity: 0.5, colours: 'green-magenta' });
+    store.setMinVoxels(5);
+    const changed = image(3155, {
+      threshold: 2,
+      max: 9,
+      opacity: 0.5,
+      colours: 'green-magenta',
+      minVoxels: 5,
+    });
+    expect(maps.linked).toEqual([changed]);
+    // Read again in another template, it is the same image.
+    const again = store.setSpace('unstated');
+    await loading(engine);
+    engine.settle(summary);
+    await again;
+    expect(maps.linked).toEqual([{ ...changed, space: 'unstated' }]);
+    // A scale that cannot be drawn is not written: the link would not be read back.
+    store.setSettings({ ...store.settings, threshold: 12 });
+    expect(maps.linked).toEqual([{ ...changed, space: 'unstated', threshold: null, max: null }]);
+    store.setShown(false);
+    expect(maps.linked).toEqual([]);
+    store.setShown(true);
+    store.remove();
+    expect(maps.linked).toEqual([]);
+  });
+
+  test('NVLT-9 · a file read over an image, or beside it, is never in the link', async () => {
+    neurovault();
+    const { engines, maps } = setup();
+    const first = maps.maps[0]!.open(image(3155, { threshold: 3 }));
+    await loading(engines.maps[0]!);
+    engines.maps[0]!.settle(summary);
+    await first;
+    const second = maps.add(file('mine.nii'));
+    await loading(engines.maps[1]!);
+    engines.maps[1]!.settle(summary);
+    await second;
+    expect(maps.linked).toEqual([image(3155, { threshold: 3 })]);
+    const over = maps.maps[0]!.open(file('other.nii'));
+    expect(maps.linked).toEqual([]);
+    await loading(engines.maps[0]!);
+    engines.maps[0]!.settle(summary);
+    await over;
+    expect(maps.linked).toEqual([]);
+    expect(maps.maps[0]!.title).toBe('other');
+  });
+
+  test('NVLT-10 · a failed image stays in the link, and opens when it is asked for again', async () => {
+    const site = neurovault();
+    site.refuse = true;
+    const { engine, store, maps } = setup();
+    const asked = image(3155, { threshold: 3 });
+    await store.open(asked);
+    expect(store.state).toMatchObject({ status: 'error', name: 'NeuroVault 3155' });
+    expect(maps.linked).toEqual([asked]);
+    site.refuse = false;
+    const opened = store.open(asked);
+    await loading(engine);
+    engine.settle(summary);
+    await opened;
+    expect(store.drawn).toBe(true);
+  });
+
+  test('NVLT-11 · a download given up neither draws nor reports a failure', async () => {
+    neurovault();
+    const { engine, store } = setup();
+    const given = store.open(image(3155));
+    store.remove();
+    await given;
+    expect(store.state).toEqual({ status: 'empty' });
+    expect(engine.loading).toBe(false);
+  });
+
+  test('NVLT-12 · a link’s images take the empty slots, the last on top, each in colours of its own', async () => {
+    neurovault();
+    const { engines, maps } = setup();
+    const placed = maps.place([image(1, { threshold: 3 }), image(2, { colours: 'red-yellow' })])!;
+    expect(placed.map(([map, { image, colours }]) => [map.slot, image, colours])).toEqual([
+      [0, 1, 'green-magenta'],
+      [1, 2, 'red-yellow'],
+    ]);
+    expect(maps.top).toBe(1);
+    const opening = placed.map(([map, asked]) => map.open(asked));
+    for (const engine of engines.maps) {
+      await loading(engine);
+      engine.settle(summary);
+    }
+    await Promise.all(opening);
+    maps.setTop(0);
+    // The one on top last.
+    expect(maps.linked.map(({ image }) => image)).toEqual([2, 1]);
+
+    maps.removeLinked();
+    expect(maps.listed).toEqual([]);
+    const mine = maps.add(file('mine.nii'));
+    await loading(engines.maps[0]!);
+    engines.maps[0]!.settle(summary);
+    await mine;
+    // The reader's file keeps its slot and its colours.
+    expect(maps.place([image(1), image(2)])).toBeNull();
+    expect(maps.place([image(1)])!.map(([map, { colours }]) => [map.slot, colours])).toEqual([
+      [1, 'green-magenta'],
+    ]);
+    maps.removeLinked();
+    expect(maps.listed.map(({ title }) => title)).toEqual(['mine']);
+  });
 });

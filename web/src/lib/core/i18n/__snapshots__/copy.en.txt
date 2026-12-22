@@ -1750,6 +1750,7 @@
    "tracts": "tracts",
    "keeptracts": "tracts kept on other tabs",
    "mark": "your highlights",
+   "neurovault": "NeuroVault maps",
    "names": "names on the brain",
    "embed": "embedded view"
   }
@@ -1927,6 +1928,10 @@
   "failed": [
    "[\"Alpha\"] → \"Alpha could not be shown:\"",
    "[\"\"] → \" could not be shown:\""
+  ],
+  "waiting": [
+   "[\"Alpha\"] → \"Alpha is loaded but not drawn. Give it a threshold in Overlay.\"",
+   "[\"\"] → \" is loaded but not drawn. Give it a threshold in Overlay.\""
   ],
   "shape": [
    "[\"Alpha\",\"\"] → \"Alpha voxels of \"",
@@ -2203,7 +2208,16 @@
    ],
    "zeros": "This map holds only zeros.",
    "outside": "This map does not reach the brain; check the template it is in.",
-   "secondSeries": "The other map is already a series of volumes, and only one map can be; remove it to step through this one."
+   "secondSeries": "The other map is already a series of volumes, and only one map can be; remove it to step through this one.",
+   "noImage": "NeuroVault gave no image for this number. Check that it exists and is public, and check the connection.",
+   "otherTemplate": [
+    "[\"Alpha\"] → \"NeuroVault gives its template as Alpha, not a human MNI one.\"",
+    "[\"\"] → \"NeuroVault gives its template as , not a human MNI one.\""
+   ],
+   "notMni": "NeuroVault finds that this image does not line up with its MNI template.",
+   "labels": "This image is a parcellation: its values are label numbers, not measurements.",
+   "pValues": "This is a map of p values, where the smallest are the strongest; a threshold here would draw the weakest.",
+   "noVolume": "NeuroVault holds no volume for this image."
   }
  },
  "reasons": {
@@ -3073,7 +3087,7 @@
   },
   "overlay": {
    "source": "Your file, read in the browser; it never leaves your computer. A map in MNI152NLin2009cAsym is drawn on this template directly, scaled by 0.9, with no registration; a map in SPM12’s space is carried through a registration.",
-   "caution": "MNI152NLin2009cAsym or SPM12 only: a map in another template, native space or Talairach lands in the wrong place, and no NIfTI header states which MNI template a map is in. The map is not carried in a link."
+   "caution": "MNI152NLin2009cAsym or SPM12 only: a map in another template, native space or Talairach lands in the wrong place, and no NIfTI header states which MNI template a map is in. A link carries a NeuroVault image, not your own file."
   }
  },
  "mpr": {
@@ -3264,7 +3278,7 @@
   "overlay": {
    "shows": "Your own NIfTI map in an MNI template, one volume or a series, drawn on the cortex, the deep surfaces and every cut face with a two-sided colour scale. A cluster table is computed as nilearn’s get_clusters_table computes it.",
    "source": "Your file, read in the browser; it never leaves your computer. It is carried onto CDMD sub_013 through the inverse of the template’s published registration, the one the Coordinate tool uses.",
-   "caution": "The result is a template map on one person’s folds, not that person’s data. Template space only: a native-space or Talairach map lands in the wrong place, and no NIfTI header states which MNI template a map is in. The map is not carried in a link."
+   "caution": "The result is a template map on one person’s folds, not that person’s data. Template space only: a native-space or Talairach map lands in the wrong place, and no NIfTI header states which MNI template a map is in. A link carries a NeuroVault image, not your own file."
   },
   "display": {
    "shows": "The colour mode, hemisphere, cortex, internal anatomy, spinal cord and exploded view, and the dissection tools: hide, isolate and Focus. Hiding cortical parcels exposes the subject’s own white surface.",
@@ -4269,6 +4283,15 @@
    "[183,12345] → \"183 of 12345 scans measured.\"",
    "[12345,0] → \"12345 of 0 scans measured.\""
   ]
+ },
+ "neurovault": {
+  "open": "Open from NeuroVault",
+  "field": "Image number or address",
+  "hint": "Downloaded from neurovault.org, and kept in this page’s link.",
+  "unreadable": "Give an image’s number, such as 3155, or the address of its NeuroVault page.",
+  "submit": "Open",
+  "add": "Add",
+  "replace": "Replace this map"
  },
  "overlayTable": {
   "download": "Download region table",
