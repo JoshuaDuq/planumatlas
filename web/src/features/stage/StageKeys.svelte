@@ -36,7 +36,7 @@
     singleColumn,
     swatchColor,
   } from './stage-keys.ts';
-  import type { ColoredNetworks, KeyName, KeyPlate, KeyRow, KeySources } from './stage-keys.ts';
+  import type { ColoredNetworks, KeyPlate, KeyRow, KeySources } from './stage-keys.ts';
   import './stage-vars.css';
 
   interface Props {

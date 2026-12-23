@@ -27,7 +27,7 @@
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
   import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { cutPosition, parseDecimal, withUnit } from '../../lib/core/format.ts';
-  import { cutCopy, t } from '../../lib/core/i18n/index.ts';
+  import { cutCopy } from '../../lib/core/i18n/index.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
   import { PHONE_QUERY, type Language } from '../../lib/types/index.ts';

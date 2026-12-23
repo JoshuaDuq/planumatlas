@@ -1,8 +1,6 @@
 import { ScanError } from '../scan-error.ts';
 import { pathOf } from '../path-of.ts';
 
-export { TRACTSEG_BUNDLES } from './bundles.ts';
-
 const TRACK = /(?:^|\/)TOM_trackings\/([^/.][^/]*)\.(tck|trk)$/;
 const MASK = /(?:^|\/)bundle_segmentations\/[^/.][^/]*\.nii(?:\.gz)?$/;
 

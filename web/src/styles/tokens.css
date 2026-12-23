@@ -115,7 +115,6 @@
     --ui-transition: 140ms;
     --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
     /* The iOS sheet curve: leaves at the speed the finger let go and settles softly. */
-    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
     /* Press feedback, then anchored popovers (exit faster than entry), centred dialogs and tooltips. */
     --press-transition: 160ms;
     --press-scale: 0.97;

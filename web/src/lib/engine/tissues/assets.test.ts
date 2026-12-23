@@ -74,7 +74,7 @@ test('cut-only palettes carry their published table colour, as the stage draws i
   const manifest = readModel<Manifest>(`${anatomies.default}/manifest.json`);
   const metadata = readModel<TissueLabels>(`${anatomies.default}/tissue-labels.json`);
   const record = metadata.atlases.nextbrain;
-  if (!record) return; // The warped volume is an optional source.
+  assert.ok(record, 'the published labels carry NextBrain');
   const palette = createPalette(record.labels, state, manifest.appearance.tissue);
   for (const [code, label] of record.labels.entries()) {
     const [red, green, blue] = label.color;

@@ -941,7 +941,6 @@ export function createFraming({
       if (orbiting) fitPending = before;
       else refit(before);
     },
-    focusPoint: (point: Vec3) => focusWorldPoint(rasToWorld(point)),
     anatomyRect() {
       const points = framingPoints();
       if (!points) return null;

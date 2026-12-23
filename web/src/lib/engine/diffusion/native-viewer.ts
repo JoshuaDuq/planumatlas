@@ -519,12 +519,6 @@ export function createNativeTractViewer(
   return {
     group,
     centre,
-    scannerToSurface(point: Ras) {
-      return worldToRas(rasToWorld(point).applyMatrix4(group.matrix));
-    },
-    surfaceToScanner(point: Ras) {
-      return worldToRas(rasToWorld(point).applyMatrix4(group.matrix.clone().invert()));
-    },
     /** What `still` draws of each shown bundle, clipped to the slab about a surface-RAS plane. */
     onPlane: (frame: PlaneAxes): PlaneTracts => onPlanes([frame])[0]!,
     onPlanes,

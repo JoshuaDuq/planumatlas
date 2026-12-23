@@ -317,8 +317,6 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
     loadFa,
     setClippingPlanes: engine.setClippingPlanes,
     setMotion: engine.setMotion,
-    scannerToSurface: (point) => engine.scannerToSurface(point) as Vec3,
-    surfaceToScanner: (point) => engine.surfaceToScanner(point) as Vec3,
     dispose: engine.dispose,
   };
 }

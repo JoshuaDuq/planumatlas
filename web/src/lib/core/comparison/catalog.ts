@@ -42,11 +42,7 @@ import { comparisonDeclaration } from './declarations.ts';
 import type { ComparisonManifest } from './declarations.ts';
 
 // The declarations are read before a comparison file is: they stay a module of their own (BUILD-15).
-export {
-  comparisonDeclaration,
-  comparisonDeclarations,
-  comparisonPartners,
-} from './declarations.ts';
+export { comparisonDeclaration, comparisonPartners } from './declarations.ts';
 export type { ComparisonManifest } from './declarations.ts';
 
 export interface ComparisonRow {

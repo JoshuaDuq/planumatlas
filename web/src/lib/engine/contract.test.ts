@@ -3,6 +3,8 @@ import { describe, it, vi } from 'vitest';
 import manifest from '../../../../public/models/cdmd/manifest.json' with { type: 'json' };
 import agreement from '../../../../public/models/cdmd/segmentation-agreement.json' with { type: 'json' };
 import retinotopy from '../../../../public/models/cdmd/retinotopy.json' with { type: 'json' };
+import strokeCases from '../../../../public/models/cdmd/stroke-cases.json' with { type: 'json' };
+import type { StrokeCases } from '../core/catalog/stroke-cases.ts';
 import { parseVisualAreaAnchors } from '../core/learning/visual-field.ts';
 import type { Manifest } from '../types/index.ts';
 import type { SegmentationAgreementData } from './api.ts';
@@ -26,6 +28,7 @@ const create = () =>
     functionalRegions,
     segmentationAgreement,
     visualAreaAnchors,
+    strokeCases: strokeCases as unknown as StrokeCases,
   });
 
 defineEngineContract('fake', create, {});

@@ -7,9 +7,9 @@ Status: accepted (user, #4; delegation comment of 2026-10-25). Chunk U0.
 - `bits-ui` 2.20.2 is pinned exactly in `web/package.json` (the only edit after F0; the lock file follows).
 - Every kit component is wrapped once, as a Planum primitive in `src/lib/ui/`. Features never import `bits-ui`; no kit type appears in a wrapper's public props.
 - Wrappers style only through the kit's `data-*` attributes (`data-state`, `data-orientation`, `data-disabled`, `data-value`) and scoped CSS in `@layer components`. No kit class names, no inline style props.
-- Native elements wherever HTML has the widget: `<dialog>`, `<details>`, `<input type=range>` + `<input type=number>`, `<select>`, `<progress>`, `<fieldset>` + checkboxes.
+- Native elements wherever HTML has the widget: `<dialog>`, `<details>`, `<input type=range>` + `<input type=number>`, `<select>`, `<progress>`.
 - Hand-rolled: treegrid (U7), bottom sheet (H6), announcer, stepper markup.
-- Bits-backed: RadioGroup, Toolbar, Tabs, Popover, Tooltip (one Provider), Combobox, Switch, Collapsible.
+- Bits-backed: RadioGroup, Toolbar, Tabs, Popover, Tooltip (one Provider), Combobox, Switch.
 
 ## Exit path
 

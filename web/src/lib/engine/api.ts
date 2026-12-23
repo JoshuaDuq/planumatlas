@@ -507,8 +507,6 @@ export interface EngineCamera {
   fittedDistance(): number;
   /** Scale the camera's distance from a fit of `before` to the room it has now (app.js:1543). */
   keepFraming(before: number): void;
-  /** Move the camera onto a surface point in RAS millimetres, released from any view (app.js:1783). */
-  focusPoint(point: Vec3): void;
   /** Where points in RAS millimetres fall on the canvas as the camera stands; null for one behind it. */
   project(points: readonly Vec3[]): (ScreenPoint | null)[];
 
@@ -602,10 +600,6 @@ export interface EngineTracts {
   showLandmarkTract(id: string): Promise<void>;
   /** Take a landmark's bundle away; the lesion's streamlines are left alone. */
   clearLandmarkTract(): void;
-  /** A point of the scan, in scanner RAS mm, where the sections' crosshair puts it (native-ui.js:109). */
-  scannerToSurface(point: Vec3): Vec3;
-  /** The sections' crosshair as a point of the scan, in scanner RAS mm (native-ui.js:107). */
-  surfaceToScanner(point: Vec3): Vec3;
   /**
    * The point of a drawn bundle nearest its mean, in surface RAS mm: `id`'s, else the one loaded last.
    * Null while none is drawn, or over another subject's anatomy.

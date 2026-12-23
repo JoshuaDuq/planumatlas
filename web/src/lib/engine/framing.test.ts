@@ -981,7 +981,7 @@ describe('framing parts of the anatomy', () => {
     const stage = fixture({ meshes: wholeBrain(), scale: FULL });
     stage.camera.applyView('left', { immediate: true });
     const before = stage.scene.destination;
-    stage.camera.focusPoint([21, 37, 49]);
+    stage.framing.focusWorldPoint(rasToWorld([21, 37, 49]));
     const after = stage.scene.destination;
     assert.ok(after.target.distanceTo(new Vector3(0.021, 0.049, -0.037)) < 1e-12);
     const delta = after.target.clone().sub(before.target);
@@ -995,7 +995,7 @@ describe('framing parts of the anatomy', () => {
     stage.camera.applyView('left', { immediate: true });
     const { minDistance } = stage.scene.destination;
     assert.ok(minDistance > 0.015);
-    stage.camera.focusPoint([0, 0, -200]);
+    stage.framing.focusWorldPoint(rasToWorld([0, 0, -200]));
     assert.equal(stage.scene.destination.minDistance, 0.015);
   });
 });

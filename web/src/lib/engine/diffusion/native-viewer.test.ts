@@ -5,6 +5,8 @@ import { afterAll, test, vi } from 'vitest';
 import { tractCatalog } from '../../core/diffusion/catalogs.ts';
 import type { TractBundle } from '../../core/diffusion/catalogs.ts';
 import { TractLoadError } from '../../core/diffusion/validation.ts';
+import { rasToWorld, worldToRas } from '../slices/coordinates.ts';
+import type { Vec3 } from '../api.ts';
 import { createNativeTractViewer } from './native-viewer.ts';
 import { readRepoJson } from '../../../../test/repo.ts';
 import { createReferenceTransform } from './reference-space.ts';
@@ -36,6 +38,10 @@ const pts = new Float32Array([0, 0, 0, 3, 4, 0, 3, 4, 12, 10, 10, 10, 10, 10, 40
 const offsetPt0 = new Uint32Array([0, 3, 5]);
 const decoded = (): LoadedTract =>
   ({ pts: pts.slice(), offsetPt0, lengths: streamlineLengths(pts, offsetPt0) }) as LoadedTract;
+
+/** A scanner RAS point (mm) where the viewer's transform puts it, in surface RAS mm. */
+const onSurface = ({ group }: ReturnType<typeof createNativeTractViewer>, point: Vec3) =>
+  worldToRas(rasToWorld(point).applyMatrix4(group.matrix));
 
 type LoadTract = (bundle: Pick<TractBundle, 'file'>) => Promise<LoadedTract>;
 
@@ -80,7 +86,7 @@ test('a drawn bundle’s centre is its point nearest its mean, in surface RAS; t
   viewer.group.visible = true;
   for (const { id } of viewer.snapshot()) viewer.setVisible(id, false);
   await viewer.loadBundle(first);
-  const expected = viewer.scannerToSurface([1, 7, 0]);
+  const expected = onSurface(viewer, [1, 7, 0]);
   for (const id of [first.id, null, 'not-drawn'])
     viewer.centre(id)!.forEach((value, axis) => {
       assert.ok(Math.abs(value - expected[axis]!) < 1e-6, `${id} ${axis}`);
@@ -127,19 +133,6 @@ test('the brain opacity can be set before the outline loads', () => {
   assert.throws(() => viewer.setOpacity(2), RangeError);
 });
 
-test('scanner and surface coordinates are inverse of each other', () => {
-  const viewer = createNativeTractViewer(
-    catalog,
-    () => {},
-    loader(async () => decoded()),
-  );
-  viewer.group.matrixAutoUpdate = false;
-  viewer.group.matrix.makeRotationZ(0.3).setPosition(0.01, -0.02, 0.03);
-  const surface = viewer.scannerToSurface([10, -20, 30]);
-  const scanner = viewer.surfaceToScanner(surface);
-  [10, -20, 30].forEach((value, axis) => assert.ok(Math.abs(scanner[axis]! - value) < 1e-9));
-});
-
 const outlineOf = (viewer: ReturnType<typeof createNativeTractViewer>) => {
   const found: Mesh[] = [];
   viewer.group.children[0]!.traverse((object) => {
@@ -182,13 +175,11 @@ test('DIFF-17 loading the published tracts places the outline and the initial bu
   [0.0659, 0.091946, 0.085333].forEach((value, axis) =>
     assert.ok(Math.abs(max.toArray()[axis]! - value) < 1e-6, `max ${axis}: ${max.toArray()[axis]}`),
   );
-  // DIFF-18: the published frame carries a scanner point to its surface point and back.
-  const surface = viewer.scannerToSurface([10, -20, 30]);
+  // DIFF-18: the published frame carries a scanner point to its surface point.
+  const surface = onSurface(viewer, [10, -20, 30]);
   [7.4626923, -22.6237411, 44.0663681].forEach((value, axis) =>
     assert.ok(Math.abs(surface[axis]! - value) < 1e-6, `surface ${axis}: ${surface[axis]}`),
   );
-  const scanner = viewer.surfaceToScanner(surface);
-  [10, -20, 30].forEach((value, axis) => assert.ok(Math.abs(scanner[axis]! - value) < 1e-9));
   viewer.dispose();
 }, 60_000);
 
@@ -570,33 +561,6 @@ test('DIFF-25 disposal frees what is drawn and refuses a bundle or outline that 
   await assert.rejects(late, { message: 'Tract viewer disposed during bundle loading.' });
   await assert.rejects(viewer.load(), { message: 'Tract viewer disposed during outline loading.' });
 }, 60_000);
-
-test('DIFF-18 a scanner point and its surface point are inverse for 100 seeded rigid frames', () => {
-  const viewer = createNativeTractViewer(
-    catalog,
-    () => {},
-    loader(async () => decoded()),
-  );
-  let state = 0xe6;
-  const random = () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  viewer.group.matrixAutoUpdate = false;
-  for (let trial = 0; trial < 100; trial++) {
-    viewer.group.matrix.makeRotationAxis(
-      new Vector3(random(), random(), random()).normalize(),
-      random() * 6,
-    );
-    viewer.group.matrix.setPosition(random() - 0.5, random() - 0.5, random() - 0.5);
-    const point = [random() * 240 - 120, random() * 240 - 120, random() * 240 - 120] as const;
-    const back = viewer.surfaceToScanner(viewer.scannerToSurface(point));
-    point.forEach((value, axis) => assert.ok(Math.abs(back[axis]! - value) < 1e-9));
-  }
-});
 
 test('a moving camera draws every third point, the length filter included, and rest draws every point', async () => {
   const viewer = createNativeTractViewer(

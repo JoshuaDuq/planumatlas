@@ -49,7 +49,6 @@ export const ICONS = {
     filled: true,
   },
   close: { shapes: [path('m7 7 10 10M7 17 17 7')] },
-  'close-small': { shapes: [path('m6 6 12 12M6 18 18 6')], size: 14, strokeWidth: 1.6 },
   plus: { shapes: [path('M12 5v14M5 12h14')] },
   minus: { shapes: [path('M5 12h14')] },
   'chevron-right': { shapes: [path('m9 6 6 6-6 6')], size: 14 },
@@ -77,10 +76,6 @@ export const ICONS = {
   },
 
   // Orbit steps (G2).
-  'arrow-left': { shapes: [path('M19 12H5m6-6-6 6 6 6')] },
-  'arrow-right': { shapes: [path('M5 12h14m-6-6 6 6-6 6')] },
-  'arrow-up': { shapes: [path('M12 19V5m-6 6 6-6 6 6')] },
-  'arrow-down': { shapes: [path('M12 5v14m-6-6 6 6 6-6')] },
 
   // An envelope: write to the maintainer.
   mail: { shapes: [path('M3 6h18v12H3ZM3 6l9 7 9-7')] },

@@ -31,7 +31,6 @@
     ariaLabel?: string;
     /** What the tool holds, where its name does not say: U5's tooltip. */
     tooltip?: string;
-    class?: string;
     /** Left, width and maximum height from `placePopover`. */
     style: string;
     dialogLabelledby: string;
@@ -50,7 +49,6 @@
     covered,
     ariaLabel,
     tooltip,
-    class: className,
     style,
     dialogLabelledby,
     rescueFocus,
@@ -131,7 +129,7 @@
       {...props}
       bind:this={button}
       type="button"
-      class={['stage-tool', className]}
+      class="stage-tool"
       data-tool={tool}
       data-offers={offers}
       {hidden}

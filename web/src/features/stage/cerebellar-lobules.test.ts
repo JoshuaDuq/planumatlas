@@ -8,7 +8,6 @@ import {
   lobulesCsv,
   sampleLobules,
   selection,
-  startingMap,
   type Bounds,
 } from './cerebellar-lobules.ts';
 
@@ -103,22 +102,13 @@ test('exactly one percent must be reported, even for an integral threshold', () 
   );
 });
 
-test('map choices include only the correct domains and sides and retain the inspector context', () => {
+test('map choices include only the correct domains and sides', () => {
   assert.deepEqual([...hand], ['nettekoven:left:m3']);
   assert.deepEqual(
     [...selection(data, 'domain:motor', 'right')],
     ['nettekoven:right:m1', 'nettekoven:right:m2', 'nettekoven:right:m3', 'nettekoven:right:m4'],
   );
   assert.equal(selection(data, 'domain:social', 'both').size, 10);
-  assert.deepEqual(startingMap(), { value: 'm3', side: 'both' });
-  assert.deepEqual(startingMap(cdmd.regions.find((r) => r.id === v)), {
-    value: 'm3',
-    side: 'left',
-  });
-  assert.deepEqual(startingMap(cdmd.regions.find((r) => r.id === 'nettekoven:right:d4')), {
-    value: 'd4',
-    side: 'right',
-  });
 });
 
 test('every extreme agrees with exhaustive allocations including known and unknown targets', () => {

@@ -179,9 +179,6 @@ export function createFakeTracts({
       landmarkTract = null;
       emit('tractsVisibility', undefined);
     },
-    // The surface sits off the scanner, so a caller that skips the conversion is caught.
-    scannerToSurface: ([x, y, z]) => [x + 1, y - 2, z + 3],
-    surfaceToScanner: ([x, y, z]) => [x - 1, y + 2, z - 3],
     // Each bundle's centre is its place in the catalog, so a test can tell one from another.
     centre: (id) => {
       if (anatomy !== tractAnatomy) return null;

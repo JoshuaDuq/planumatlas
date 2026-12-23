@@ -260,12 +260,6 @@ export function createFakeCamera({
       position = target.map((value, axis) => value + direction[axis]! * scaled) as Vector;
       moved();
     },
-    focusPoint(point: Vec3) {
-      const delta = point.map((value, axis) => value - target[axis]!);
-      position = position.map((value, axis) => value + delta[axis]!) as Vector;
-      target = [...point];
-      reframe();
-    },
     // Orthographic at the scale bar's 10 px per millimetre, about the target at the canvas centre.
     project,
     // The drawn regions' anchors, which are all the fake draws.

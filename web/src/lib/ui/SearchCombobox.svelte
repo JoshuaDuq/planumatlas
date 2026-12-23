@@ -12,24 +12,11 @@
     heading?: string;
     options: SearchOption[];
   }
-
-  /**
-   * The next option an arrow key can arm (navigator.js:44-54). Disabled options explain
-   * themselves and do nothing, so the key moves past them; past the ends the armed one stays.
-   */
-  export function nextEnabledIndex(disabled: boolean[], index: number, delta: number): number {
-    if (disabled.length === 0 || delta === 0) return index;
-    for (let step = 1; step <= disabled.length; step += 1) {
-      const next = index + delta * step;
-      if (next < 0 || next >= disabled.length) return index;
-      if (!disabled[next]) return next;
-    }
-    return index;
-  }
 </script>
 
 <script lang="ts">
   import { tick, untrack, type Snippet } from 'svelte';
+  import { nextEnabledIndex } from '../core/panels/navigator.ts';
   import { createDebouncedAnnouncer } from './announcer.svelte.ts';
 
   interface Props {

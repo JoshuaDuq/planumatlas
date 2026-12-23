@@ -1,6 +1,7 @@
 import { assert } from './assert.ts';
 import { afterAll, afterEach, beforeAll, describe, it, onTestFinished, vi } from 'vitest';
-import type { Region } from '../../types/index.ts';
+import { MAP_SLOTS } from '../../core/user-map/display.ts';
+import { BODY_PARTS, type Region } from '../../types/index.ts';
 import type {
   Engine,
   EngineEvents,
@@ -8,7 +9,6 @@ import type {
   ScreenPoint,
   SectionsState,
   SeenPoint,
-  Vec3,
 } from '../api.ts';
 
 export interface ContractFixtures {
@@ -1716,9 +1716,6 @@ export function defineEngineContract(
         assert.equal(camera.viewHeld, false);
         assert.equal(camera.frameRegion(cortex('left', otherAtlas).id), false, 'no drawn mesh');
         assert.equal(camera.frameLandmark(cortex('left', otherAtlas).id, 'left', 20), false);
-        camera.applyView('left');
-        camera.focusPoint([10, 0, 0]);
-        assert.equal(camera.viewHeld, false);
       });
 
       it('does nothing, and keeps the held view, when none of the regions is drawn', () => {
@@ -1905,15 +1902,6 @@ export function defineEngineContract(
         await assert.rejects(tracts.showLandmarkTract('no-such-bundle'), RangeError);
       });
 
-      it('converts a point between the scan and the surface, both ways', () => {
-        const { engine } = world();
-        const scanner: Vec3 = [10, -20, 30];
-        const surface = engine.tracts.scannerToSurface(scanner);
-        assert.equal(surface.length, 3);
-        const back = engine.tracts.surfaceToScanner(surface);
-        back.forEach((value, axis) => assert.ok(Math.abs(value - scanner[axis]!) < 1e-6));
-      });
-
       it('lays the streamlines it draws on a plane through them, and nothing it does not draw', async () => {
         const { engine } = world();
         const { tracts } = engine;
@@ -1965,6 +1953,98 @@ export function defineEngineContract(
         const coronal = { ...plane, normal: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1] } as const;
         assert.throws(() => tracts.onPlanes([plane, coronal]), RangeError);
         assert.throws(() => tracts.onPlanes([plane, { ...plane, center: [5, 0, 0] }]), RangeError);
+      });
+    });
+
+    describe('stroke cases', () => {
+      const world = sharedEngine(create);
+
+      it('draws one person’s lesion or two on the assembled brain, and refuses any other request', async () => {
+        const { model, strokeCases } = world().engine;
+        assert.ok(strokeCases.available, 'the contract anatomy publishes stroke cases');
+        const { cases } = await strokeCases.cases();
+        assert.equal(cases.length, model.manifest.stroke_cases!.cases);
+        const [a, b, c] = cases.map(({ id }) => id) as [string, string, string];
+        for (const ids of [[a], [a, b]]) {
+          model.setExploded(true);
+          await strokeCases.show(ids);
+          assert.equal(model.settings.exploded, false, `${ids.length} drawn`);
+        }
+        model.setExploded(true);
+        await assert.rejects(
+          strokeCases.show([a, b, c]),
+          exactly('At most two stroke cases are drawn at once.'),
+        );
+        await assert.rejects(strokeCases.show(['nobody']), exactly('No stroke case nobody.'));
+        await strokeCases.show([]);
+        assert.equal(model.settings.exploded, true, 'only a drawn lesion assembles the brain');
+      });
+    });
+
+    describe('circuit maps', () => {
+      const world = sharedEngine(create);
+
+      it('draws every part of the body map and the language network in turn, only recolouring the cortex', async () => {
+        const { model, bodyMap, languageNetwork } = world().engine;
+        assert.ok(bodyMap.available, 'the contract anatomy publishes the body map');
+        assert.ok(languageNetwork.available, 'the contract anatomy publishes the language network');
+        model.setExploded(true);
+        const before = structuredClone(modelOf(world().engine));
+        for (const part of ['all', ...BODY_PARTS] as const) await bodyMap.show(part);
+        await languageNetwork.show(true);
+        await bodyMap.show(null);
+        await languageNetwork.show(false);
+        assert.deepEqual(modelOf(world().engine), before);
+      });
+    });
+
+    describe('the reader’s maps', () => {
+      const world = sharedEngine(create);
+      const superseded = (error: unknown) => (error as Error).name === 'AbortError';
+
+      it('puts one of its slots on top, and no other', () => {
+        const { userMap } = world().engine;
+        assert.ok(userMap.available, 'the contract anatomy publishes registrations');
+        assert.equal(userMap.maps.length, MAP_SLOTS);
+        userMap.maps.forEach((_, slot) => userMap.setTop(slot));
+        for (const slot of [-1, 0.5, MAP_SLOTS]) {
+          refuses(() => userMap.setTop(slot), RangeError, `There is no map slot ${slot}.`);
+        }
+      });
+
+      it('answers nothing about a slot that holds no map', async () => {
+        const slot = world().engine.userMap.maps[0]!;
+        const none = exactly('No map is loaded.');
+        const display = { threshold: 0, max: 1, opacity: 1, colours: 'red-yellow' } as const;
+        assert.throws(() => slot.show(display), none);
+        await assert.rejects(slot.extent(0, 0, 0), none);
+        await assert.rejects(slot.clusters(0, 0, 0), none);
+        await assert.rejects(slot.course(world().left.id), none);
+        await assert.rejects(slot.regionTable(), none);
+        await assert.rejects(slot.overlapAreas([world().left.id]), exactly('No map is drawn.'));
+        slot.show(null);
+        slot.clear();
+      });
+
+      it('refuses a space the anatomy has no registration for', async () => {
+        const slot = world().engine.userMap.maps[0]!;
+        await assert.rejects(
+          slot.load(new ArrayBuffer(8), 'talairach', 0),
+          exactly('Unknown coordinate space: talairach'),
+        );
+      });
+
+      it('drops a map still loading once it is cleared or another is opened', async () => {
+        const { model, userMap } = world().engine;
+        const space = model.manifest.coordinate_spaces!.spaces[0]!.id;
+        const slot = userMap.maps[0]!;
+        const cleared = assert.rejects(slot.load(new ArrayBuffer(8), space, 0), superseded);
+        slot.clear();
+        await cleared;
+        const replaced = assert.rejects(slot.load(new ArrayBuffer(8), space, 0), superseded);
+        await assert.rejects(slot.load(new ArrayBuffer(8), 'talairach', 0), RangeError);
+        await replaced;
+        await assert.rejects(slot.clusters(0, 0, 0), exactly('No map is loaded.'));
       });
     });
 

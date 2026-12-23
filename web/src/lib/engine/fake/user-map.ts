@@ -1,3 +1,4 @@
+import { readIn } from '../../core/coordinates/spaces.ts';
 import type { Cluster } from '../../core/user-map/clusters.ts';
 import type { MapCourse } from '../../core/user-map/course.ts';
 import type {
@@ -9,6 +10,7 @@ import type {
 import type { OverlapAreas } from '../../core/user-map/overlap.ts';
 import type { MapRegionTable } from '../../core/user-map/region-table.ts';
 import { MAP_SLOTS, validDisplay } from '../../core/user-map/display.ts';
+import type { CoordinateSpaces } from '../../types/index.ts';
 import type { EngineMapSlot, EngineUserMap } from '../api.ts';
 
 export interface FakeMapSlot extends EngineMapSlot {
@@ -36,7 +38,8 @@ export interface FakeUserMap extends EngineUserMap {
 
 /** The maps without a brain: `load` waits until the test settles it, so its loading state can be seen. */
 export function createFakeUserMap(
-  available: boolean,
+  /** The published registrations, or true for an anatomy that reads any space. */
+  spaces: CoordinateSpaces | boolean,
   table: (threshold: number) => Cluster[] = () => [],
   courses: (region: string) => MapCourse | null = () => null,
   areas: (regions: readonly string[]) => OverlapAreas = () => ({ map: 0, function: 0, both: 0 }),
@@ -47,10 +50,10 @@ export function createFakeUserMap(
   let surface: CortexSurface = 'pial';
   let overlap: MapOverlap | null = null;
   const maps = Array.from({ length: MAP_SLOTS }, () =>
-    createFakeMapSlot(available, table, courses, areas, regionTables),
+    createFakeMapSlot(spaces, table, courses, areas, regionTables),
   );
   return {
-    available,
+    available: spaces !== false,
     maps,
     get top() {
       return top;
@@ -77,7 +80,7 @@ export function createFakeUserMap(
 }
 
 function createFakeMapSlot(
-  available: boolean,
+  spaces: CoordinateSpaces | boolean,
   table: (threshold: number) => Cluster[],
   courses: (region: string) => MapCourse | null,
   areas: (regions: readonly string[]) => OverlapAreas,
@@ -95,6 +98,10 @@ function createFakeMapSlot(
     resolve: (summary: MapSummary) => void;
     reject: (error: Error) => void;
   } | null = null;
+  const supersede = () => {
+    pending?.reject(Object.assign(new Error('The map was replaced.'), { name: 'AbortError' }));
+    pending = null;
+  };
   return {
     get loaded() {
       return loaded;
@@ -139,10 +146,10 @@ function createFakeMapSlot(
       clusterSizes.push([threshold, minVoxels, volume]);
       return table(threshold);
     },
-    load(_file, space, volume) {
-      if (!available)
-        return Promise.reject(new Error('This anatomy publishes no template registration.'));
-      pending?.reject(Object.assign(new Error('A newer map was opened.'), { name: 'AbortError' }));
+    async load(_file, space, volume) {
+      supersede();
+      if (!spaces) throw new Error('This anatomy publishes no template registration.');
+      if (spaces !== true) readIn(spaces, space);
       return new Promise((resolve, reject) => {
         pending = { space, volume, resolve, reject };
       });
@@ -166,6 +173,7 @@ function createFakeMapSlot(
       shown = display;
     },
     clear() {
+      supersede();
       loaded = null;
       loadedVolume = null;
       shown = null;
