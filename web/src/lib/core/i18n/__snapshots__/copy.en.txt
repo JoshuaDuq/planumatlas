@@ -1325,6 +1325,7 @@
   "noRegionSelected": "No region selected",
   "aboutIndex": "About this region",
   "researchIndex": "Research data",
+  "segmentationLimits": "Segmentation limits",
   "areaTitle": [
    "[\"Alpha\"] → \"Area Alpha\"",
    "[\"\"] → \"Area \""

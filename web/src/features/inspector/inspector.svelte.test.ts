@@ -40,6 +40,7 @@ import { loadBoundarySection } from './boundary-section.svelte.ts';
 import { loadConnectivitySection } from './connectivity-section.svelte.ts';
 import { loadFtractSection } from './ftract-section.svelte.ts';
 import { loadReceptorSection } from './receptor-section.svelte.ts';
+import { loadRegionDefinitions } from './region-definitions.svelte.ts';
 import { loadStimulationSection } from './stimulation-section.svelte.ts';
 import Fixture from './inspector-test-support.svelte';
 
@@ -173,34 +174,88 @@ describe('selected region', () => {
     expect(text(root().querySelectorAll('dl.facts dd')[1]!)).toContain('−12,3');
   });
 
-  test('a region with notes shows them as the hint, except under a lesson, whose own notes hold them', async () => {
+  test('a region with notes keeps them in a closed row, except under a lesson, whose own notes hold them', async () => {
     const screen = await render(Fixture, { regionId: NOTED });
-    expect(text(root().querySelector('.selected-hint')!).length).toBeGreaterThan(0);
-    await screen.rerender({ regionId: NOTED, landmarkSelected: true });
+    expect(section('Segmentation limits').open).toBe(false);
+    expect(text(section('Segmentation limits'))).toContain('Spinal Cord Toolbox');
     expect(root().querySelector('.selected-hint')).toBeNull();
+    await screen.rerender({ regionId: NOTED, landmarkSelected: true });
+    expect(section('Segmentation limits')).toBeUndefined();
   });
 
   test('a landmark placed by the atlas on the reader’s scan says so on its sheet', async () => {
     const nigra = { regionId: 'nextbrain:left:9001', landmarkSelected: true };
     const screen = await render(Fixture, { ...nigra, anatomy: 'cdmd' });
-    expect(root().querySelector('.selected-hint')).toBeNull();
+    expect(section('Segmentation limits')).toBeUndefined();
     await screen.rerender({ ...nigra, anatomy: 'your-scan' });
-    expect(text(root().querySelector('.selected-hint')!)).toMatch(
-      /^Draws NextBrain’s pars compacta/,
-    );
+    expect(text(section('Segmentation limits'))).toContain('Draws NextBrain’s pars compacta');
   });
 
   test.each([
-    ['en', 'shell is not included', 'fimbria is shown separately'],
-    ['fr', 'coquille n’est pas incluse', 'fimbria est représentée séparément'],
-  ] as const)('teaching coverage follows the selection in %s', async (lang, core, formation) => {
-    const screen = await render(Fixture, { regionId: 'learning:left:accumbens', lang });
-    expect(text(root().querySelector('.selected-hint')!)).toContain(core);
-    await screen.rerender({ regionId: 'learning:right:hippocampus', lang });
-    expect(text(root().querySelector('.selected-hint')!)).toContain(formation);
-    expect(text(root().querySelector('.selected-hint')!)).not.toContain(core);
+    ['en', 'Segmentation limits', 'claustrum and temporal claustrum', 'not the whole colliculus'],
+    [
+      'fr',
+      'Limites de la segmentation',
+      'claustrum et du claustrum temporal',
+      'non le colliculus entier',
+    ],
+  ] as const)('teaching coverage follows the selection in %s', async (lang, row, first, second) => {
+    const screen = await render(Fixture, { regionId: 'learning:left:claustrum', lang });
+    expect(text(section(row))).toContain(first);
+    await screen.rerender({ regionId: 'learning:left:inferior-colliculus', lang });
+    expect(text(section(row))).toContain(second);
+    expect(text(section(row))).not.toContain(first);
     await screen.rerender({ regionId: V1, lang });
-    expect(root().querySelector('.selected-hint')).toBeNull();
+    expect(section(row)).toBeUndefined();
+  });
+
+  describe('definition', () => {
+    beforeEach(() => loadRegionDefinitions());
+    const definition = () => root().querySelector('.region-definition');
+
+    test.each([
+      ['en', 'The gyrus between the precentral and central sulci'],
+      ['fr', 'Gyrus situé entre le sillon précentral et le sillon central'],
+    ] as const)('stands under the name in %s, with links to its papers', async (lang, start) => {
+      await render(Fixture, { regionId: 'destrieux:right:29', lang });
+      expect(text(definition()!).startsWith(start)).toBe(true);
+      const links = definition()!.nextElementSibling!.querySelectorAll('a');
+      expect([...links].map((link) => link.href)).toEqual([
+        'https://doi.org/10.1016/j.neuroimage.2010.06.010',
+        'https://doi.org/10.1093/cercor/3.4.313',
+        'https://doi.org/10.1177/1073858405284255',
+        'https://doi.org/10.1038/s41586-023-05964-2',
+        'https://doi.org/10.1002/dneu.22455',
+      ]);
+    });
+
+    test('takes the place of the note on what the unit gathers, which opens with its parts', async () => {
+      await render(Fixture, { regionId: THALAMUS });
+      expect(text(definition()!)).toMatch(/^An ovoid group of nuclei/);
+      expect(section('Segmentation limits')).toBeUndefined();
+      expect(text(section('Parts'))).toContain('Combines the selected thalamic labels');
+    });
+
+    test('leaves the note of a misplaced structure out of its parts', async () => {
+      await render(Fixture, { regionId: 'learning:left:substantia-nigra' });
+      expect(text(definition()!)).toMatch(/^A nucleus of the ventral midbrain/);
+      expect(text(section('Segmentation limits'))).toContain('2 mm too ventral');
+      expect(text(section('Parts'))).not.toContain('2 mm too ventral');
+    });
+
+    test('is shared with the source region, which keeps a note of its own', async () => {
+      await render(Fixture, { regionId: 'nextbrain:left:9001' });
+      expect(text(definition()!)).toMatch(/substantia nigra|midbrain/i);
+      expect(text(section('Segmentation limits'))).toContain('2 mm too ventral');
+    });
+
+    test('is absent under a lesson, and on a region that has none', async () => {
+      const screen = await render(Fixture, { regionId: THALAMUS, landmarkSelected: true });
+      expect(definition()).toBeNull();
+      await screen.rerender({ regionId: 'nextbrain:left:9002', landmarkSelected: undefined });
+      expect(definition()).toBeNull();
+      expect(section('Segmentation limits')).toBeDefined();
+    });
   });
 
   test('related links are in About this region and the comparison is in Research data', async () => {

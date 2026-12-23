@@ -1325,6 +1325,7 @@
   "noRegionSelected": "Aucune région sélectionnée",
   "aboutIndex": "À propos de cette région",
   "researchIndex": "Données de recherche",
+  "segmentationLimits": "Limites de la segmentation",
   "areaTitle": [
    "[\"Alpha\"] → \"Aire Alpha\"",
    "[\"\"] → \"Aire \""

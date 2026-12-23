@@ -5,6 +5,7 @@ export const en = {
   // The region sheet's two indexes: what is known about the region, then research data measured on it.
   aboutIndex: 'About this region',
   researchIndex: 'Research data',
+  segmentationLimits: 'Segmentation limits',
   // An HCP-MMP code, titled in the atlas's own word.
   areaTitle: (code: string) => `Area ${code}`,
   hintCortex: 'Select a region on the model or in the anatomy list.',
@@ -88,6 +89,7 @@ export const fr: typeof en = {
   noRegionSelected: 'Aucune région sélectionnée',
   aboutIndex: 'À propos de cette région',
   researchIndex: 'Données de recherche',
+  segmentationLimits: 'Limites de la segmentation',
   areaTitle: (code: string) => `Aire ${code}`,
   hintCortex: 'Sélectionnez une région sur le modèle ou dans la liste anatomique.',
   hintStructures: 'Le cortex est masqué. Les structures internes sont sélectionnables.',

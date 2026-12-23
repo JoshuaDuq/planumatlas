@@ -1,7 +1,7 @@
 """Fetch identity metadata for every cited reference into data/reference-records.json.
 
 The identifiers come from data/neuropsychology.yaml, data/circuits.yaml,
-data/archived-circuit-tours.yaml,
+data/archived-circuit-tours.yaml, data/region-definitions.yaml,
 config/functional-regions.yaml, config/neuropsych-domains.yaml,
 config/receptor-fingerprints.yaml, config/arterial-territories.yaml,
 config/cerebellar-functions.yaml, config/striatal-networks.yaml,
@@ -117,6 +117,10 @@ def cited_identifiers():
                 books.add(reference["nbk"])
             else:
                 pmids.add(reference["pmid"])
+    definitions = yaml.safe_load((ROOT / "data/region-definitions.yaml").read_text(encoding="utf-8"))
+    for reference in definitions["references"]:
+        pmids.add(reference["pmid"])
+        dois[reference["pmid"]] = reference["doi"]
     for config in ("functional-regions", "neuropsych-domains", "receptor-fingerprints"):
         sources = yaml.safe_load((ROOT / f"config/{config}.yaml").read_text(encoding="utf-8"))["sources"]
         for source in sources.values():

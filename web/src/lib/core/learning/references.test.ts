@@ -5,6 +5,7 @@ import { test } from 'vitest';
 import { readRepoJson, readRepoYaml, repoRoot } from '../../../../test/repo.ts';
 import type { AuthoredClinicalData } from '../clinical/types.ts';
 import type { DisorderEffects } from '../catalog/disorder-effects.ts';
+import type { DefinitionData } from '../catalog/region-definitions.ts';
 import {
   citationFields,
   disorderLinks,
@@ -39,6 +40,7 @@ const { records } = readRepoJson<{ records: Record<string, Work> }>('data/refere
 const clinical = readRepoYaml<AuthoredClinicalData>('data/neuropsychology.yaml');
 const circuits = readRepoYaml<CircuitData>('data/circuits.yaml');
 const archived = readRepoYaml<CircuitData>('data/archived-circuit-tours.yaml');
+const definitions = readRepoYaml<DefinitionData>('data/region-definitions.yaml');
 const functional = readRepoYaml<{ sources: Record<string, Source> }>(
   'config/functional-regions.yaml',
 );
@@ -216,6 +218,7 @@ test('the records file holds exactly the cited works', () => {
     ...[...circuits.references, ...archived.references].map((reference) =>
       reference.nbk ? `nbk:${reference.nbk}` : `pmid:${reference.pmid}`,
     ),
+    ...definitions.references.map((reference) => `pmid:${reference.pmid}`),
     ...Object.values(functional.sources).map((source) => `pmid:${source.pmid}`),
     ...Object.values(domains.sources).map((source) => `pmid:${source.pmid}`),
     ...Object.values(receptors.sources).map((source) => `pmid:${source.pmid}`),
