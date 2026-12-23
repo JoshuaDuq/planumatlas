@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transformWithOxc, type Plugin, type ResolvedConfig } from 'vite';
@@ -9,8 +9,10 @@ import {
   recordOf,
 } from '../../scripts/published-version.mjs';
 import type { WorkerVersions } from '../src/lib/core/assets/published-files.ts';
+import { servedTract } from '../src/lib/core/assets/tract-layout.ts';
 import { compressGlb, modelLayers } from './meshopt-glb.ts';
 import { ASSET_BASE } from './site.ts';
+import { compressTract, tractFiles } from './tract-files.ts';
 
 const webRoot = fileURLToPath(new URL('../', import.meta.url));
 const publicDirectory = resolve(webRoot, '../public');
@@ -78,6 +80,8 @@ export function publishedAssets(): Plugin {
   const published = publishedFiles(publicDirectory);
   /** What the site serves in place of each model layer `public/` holds (meshopt-glb.ts). */
   const compressed = new Map<string, Uint8Array>();
+  /** What it serves in place of each published tract file, by the published path. */
+  const tracts = new Map<string, Uint8Array>();
   let outDir: string;
   let building = false;
 
@@ -148,14 +152,21 @@ export function publishedAssets(): Plugin {
       outDir = resolve(config.root, config.build.outDir);
       building = config.command === 'build';
     },
-    // The site serves the model layers meshopt-compressed and versions them by what it serves;
-    // `public/` keeps the files the pipeline wrote and its validators read.
+    // The site serves the model layers meshopt-compressed, and the tract files in a smaller layout
+    // under a name of its own, and versions both by what it serves; `public/` keeps the files the
+    // pipeline wrote and its validators read.
     async buildStart() {
       if (!building) return;
       for (const path of modelLayers(publicDirectory)) {
         const bytes = await compressGlb(readFileSync(resolve(publicDirectory, path)));
         compressed.set(path, bytes);
         published[path] = recordOf(bytes, path);
+      }
+      for (const path of tractFiles(Object.keys(published))) {
+        const bytes = compressTract(readFileSync(resolve(publicDirectory, path)));
+        tracts.set(path, bytes);
+        delete published[path];
+        published[servedTract(path)] = recordOf(bytes, servedTract(path));
       }
     },
     async closeBundle() {
@@ -165,6 +176,10 @@ export function publishedAssets(): Plugin {
         const target = resolve(outDir, path);
         mkdirSync(dirname(target), { recursive: true });
         writeFileSync(target, bytes);
+      }
+      for (const [path, bytes] of tracts) {
+        writeFileSync(resolve(outDir, servedTract(path)), bytes);
+        rmSync(resolve(outDir, path));
       }
       const shell = readdirSync(resolve(outDir, 'assets'))
         .map((name) => `assets/${name}`)

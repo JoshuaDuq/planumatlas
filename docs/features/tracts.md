@@ -24,6 +24,8 @@ The 35 bundles are catalogued in `data/diffusion-cdmd.yaml`. Each entry has an `
 
 The template's 23 bundles are catalogued in `data/diffusion-mni152.yaml` and published under `public/diffusion/mni152-hcp1065/`: 23 gzip TRK files (139 MB; 63,366 streamlines, 13.9 million points), `brain-outline.glb` and `.json`, `surface-space.json` and `provenance.json`.
 
+The site serves each TRK file in a smaller layout, made at build time (`web/build/tract-files.ts`) and named `.tract.gz`. Each coordinate is stored as its distance, in float32 steps, from the straight continuation of its streamline, one byte plane at a time, then gzip-compressed. This takes the 58 files from 327.5 to 156.8 MB. The build decodes every file again and stops unless it gives back the published TRK byte for byte. The TRK files themselves, which the sha256 values of `provenance.json` describe, are in the repository under `public/diffusion/`.
+
 Citations are given in the [references](../reference/references.md#reference-datasets-and-tools).
 
 ## Method

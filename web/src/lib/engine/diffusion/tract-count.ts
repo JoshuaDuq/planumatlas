@@ -1,5 +1,5 @@
 import { streamlinesCrossing } from '../lesion/measure.ts';
-import { failure, inflate, readTrk } from './tract-decode.ts';
+import { failure, readTrk, trkOf } from './tract-decode.ts';
 import type { TractFailure, TractPoints } from './tract-decode.ts';
 
 /** A lesion in scanner RAS millimetres, where a tract file's points are. */
@@ -160,7 +160,7 @@ export async function countTract({
     }
     if (!source) {
       if (points) source = points;
-      else if (buffer) source = readTrk(await inflate(buffer));
+      else if (buffer) source = readTrk(await trkOf(buffer));
       else return { token, missing: true };
     }
     if (!bundle) {

@@ -213,6 +213,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Next landmark** past a circuit's last landmark returns to the whole route, as does a **Whole
   route** button over the landmark list.
 - A finding opened alone turns the brain to its regions when none of them is in sight.
+- Tracts download in about half the data. The TrackVis files stay in the repository under
+  `public/diffusion/`; the site no longer serves them.
 - A file the reader asks for downloads ahead of those fetched in advance. Opening **Functions** fetches
   the atlas its maps are drawn on.
 - Region borders are smooth, sharp lines. A border no longer zig-zags along the surface mesh or fades

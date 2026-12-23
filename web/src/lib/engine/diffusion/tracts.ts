@@ -12,7 +12,7 @@ type TractEvents = Pick<EngineEvents, 'tractsActive' | 'tractsReady' | 'tractsVi
 
 /**
  * Lesion bundles downloaded and counted at once. The downloads overlap the worker's decoding, and
- * at most four files of up to 9 MB are on their way to it.
+ * at most four files of up to 5 MB (CDMD, as the site serves them) are on their way to it.
  */
 const COUNT_CONCURRENCY = 4;
 

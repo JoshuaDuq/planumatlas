@@ -1,3 +1,4 @@
+import { isTractLayout, restoreTrk } from '../../core/assets/tract-layout.ts';
 import { DiffusionInputError } from '../../core/diffusion/validation.ts';
 import type { DiffusionInputCode } from '../../core/diffusion/validation.ts';
 import { streamlineLengths } from './streamlines.ts';
@@ -30,11 +31,17 @@ export type TractReply = ({ token: number } & TractLines) | TractFailure;
 
 const HEADER = 1000;
 
-export async function inflate(buffer: ArrayBuffer): Promise<ArrayBuffer> {
+async function inflate(buffer: ArrayBuffer): Promise<ArrayBuffer> {
   const bytes = new Uint8Array(buffer);
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return buffer;
   const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).arrayBuffer();
+}
+
+/** A tract file as TRK: a published one or a scan's own, or the layout the site serves (tract-layout.ts). */
+export async function trkOf(buffer: ArrayBuffer): Promise<ArrayBuffer> {
+  const contents = await inflate(buffer);
+  return isTractLayout(contents) ? restoreTrk(contents) : contents;
 }
 
 /**
@@ -190,7 +197,7 @@ export async function decodeTract({ token, buffer }: TractJob): Promise<{
   transfer: ArrayBuffer[];
 }> {
   try {
-    const tract = readTrk(await inflate(buffer));
+    const tract = readTrk(await trkOf(buffer));
     const lengths = streamlineLengths(tract.pts, tract.offsetPt0) as Float64Array<ArrayBuffer>;
     const colors = directionColors(tract.pts, tract.offsetPt0);
     return {

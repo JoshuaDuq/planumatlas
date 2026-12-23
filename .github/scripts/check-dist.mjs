@@ -7,9 +7,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { modelLayers } from '../../web/build/meshopt-glb.ts';
+import { tractFiles } from '../../web/build/tract-files.ts';
 import { MESH_NORMALS } from '../../web/src/lib/core/assets/mesh-normals.ts';
+import { restoreTrk, servedTract } from '../../web/src/lib/core/assets/tract-layout.ts';
 import { PUBLISHED_TREES } from '../../scripts/published-version.mjs';
 
 const dist = resolve('web/dist');
@@ -99,11 +101,11 @@ assert.deepEqual(
 );
 for (const [path, version] of Object.entries(map.files)) {
   assert.match(version, /^[0-9a-f]{16}$/, path);
-  assert.ok(existsSync(resolve(published, path)), `${path} is published`);
   // BUILD-02: the site serves the published data itself.
   assert.ok(existsSync(resolve(dist, path)), `${path} is in the built site`);
 }
-// Every published file is mapped: the keys equal a directory walk of the published trees.
+// Every published file is mapped, a tract file by the name it is served under: the keys equal a
+// directory walk of the published trees.
 const walk = (directory) =>
   readdirSync(resolve(published, directory), {
     recursive: true,
@@ -114,11 +116,15 @@ const walk = (directory) =>
       (entry) =>
         `${directory}/${relative(resolve(published, directory), resolve(entry.parentPath, entry.name)).split(sep).join('/')}`,
     );
-assert.deepEqual(Object.keys(map.files).sort(), PUBLISHED_TREES.flatMap(walk).sort());
+const sources = new Map(PUBLISHED_TREES.flatMap(walk).map((path) => [servedTract(path), path]));
+assert.deepEqual(Object.keys(map.files).sort(), [...sources.keys()].sort());
 // BUILD-14: each version is that of the bytes the site serves: a model layer's compressed
-// GLB, which a reader without the decoders must refuse, and every other file as published.
+// GLB, which a reader without the decoders must refuse, a tract file in the served layout (BUILD-24),
+// and every other file as published.
 const layers = new Set(modelLayers(published));
 assert.ok(layers.size > 0, 'the anatomies publish model layers');
+const tracts = new Set(tractFiles([...sources.values()]));
+assert.ok(tracts.size > 0, 'the anatomies publish tract files');
 for (const [path, version] of Object.entries(map.files)) {
   const served = readFileSync(resolve(dist, path));
   const sha256 = createHash('sha256').update(served).digest('hex');
@@ -128,8 +134,15 @@ for (const [path, version] of Object.entries(map.files)) {
     for (const extension of ['EXT_meshopt_compression', MESH_NORMALS]) {
       assert.ok(gltf.extensionsRequired.includes(extension), `${path} is served under ${extension}`);
     }
+    continue;
+  }
+  const source = sources.get(path);
+  const original = readFileSync(resolve(published, source));
+  if (tracts.has(source)) {
+    const trk = Buffer.from(restoreTrk(new Uint8Array(gunzipSync(served)).buffer));
+    assert.ok(trk.equals(gunzipSync(original)), `${path} gives back ${source}`);
+    assert.ok(!existsSync(resolve(dist, source)), `${source} is not served too`);
   } else {
-    const original = readFileSync(resolve(published, path));
     assert.ok(served.equals(original), `${path} is served as published`);
   }
 }
