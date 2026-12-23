@@ -13,6 +13,7 @@ import * as comparison from './areas/comparison.ts';
 import * as lesion from './areas/lesion.ts';
 import * as mri from './areas/mri.ts';
 import * as overlayPopover from './areas/overlayPopover.ts';
+import * as provenance from './areas/provenance.ts';
 import * as receptors from './areas/receptors.ts';
 import * as overlayTable from './areas/overlayTable.ts';
 import * as scan from './areas/scan.ts';
@@ -42,7 +43,7 @@ import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
 // network and visual field panels', a coordinate's Julich-Brain probabilities', the donor and F-TRACT sections', the Statistics
-// sheet's, the Overlay popover's and region table's, the lesion report's, the atlas overlap's, the receptors', the scan's tissue names, the reader's scan's and its batch's wording load on demand, but are approved as
+// sheet's, the Overlay popover's and region table's, the lesion report's, the atlas overlap's, the provenance sheet's, the receptors', the scan's tissue names, the reader's scan's and its batch's wording load on demand, but are approved as
 // the rest is. So is each comparison or finder dialog's.
 const TABLES = {
   en: {
@@ -68,6 +69,7 @@ const TABLES = {
     comparison: comparison.en,
     lesion: lesion.en,
     mri: mri.en,
+    provenance: provenance.en,
     receptors: receptors.en,
     'bilateral-effects': bilateralEffects.en,
     'cerebellar-lobules': cerebellarLobules.en,
@@ -110,6 +112,7 @@ const TABLES = {
     comparison: comparison.fr,
     lesion: lesion.fr,
     mri: mri.fr,
+    provenance: provenance.fr,
     receptors: receptors.fr,
     'bilateral-effects': bilateralEffects.fr,
     'cerebellar-lobules': cerebellarLobules.fr,
@@ -181,7 +184,7 @@ const KINDS: Record<string, string> = {
   'statistics.qualityAbsentAs': 'as',
   'footer.kind': 'b',
   'overlayTable.hint': 'b',
-  'footer.sourceFiles': 'nb',
+  'provenance.sourceFiles': 'nb',
   'footer.feedbackFailed.rateLimited': 'w',
   'boundary.summary': 'snn',
   'boundary.more': 'n',

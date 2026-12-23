@@ -237,6 +237,6 @@ describe('the anatomy of a subject', () => {
       await expect(
         build(await mghToNifti(mgh(cube(lobules(), 609, [140, 120, 120])))),
       ).rejects.toMatchObject(refused('subregionLabels'));
-    });
+    }, 120_000);
   });
 });

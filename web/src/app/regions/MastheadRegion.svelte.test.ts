@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { domainName } from '../../lib/core/catalog/neuropsych-domains.ts';
+import * as provenance from '../../lib/core/i18n/areas/provenance.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { ASSET_BASE } from '../../../build/site.ts';
 import disordersFile from '../../../../public/models/cdmd/disorder-effects.json' with { type: 'json' };
@@ -577,7 +578,7 @@ describe('the dialogs', () => {
     const dialog = await dialogArrived('Provenance');
     await vi.waitFor(() => expect(dialog.open).toBe(true));
     const labels = [...dialog.querySelectorAll('dt')].map((term) => term.textContent);
-    expect(labels).toEqual([t('en', 'footer').tractReference, t('en', 'footer').sources]);
+    expect(labels).toEqual([provenance.en.tractReference, provenance.en.sources]);
     const links = [...dialog.querySelectorAll('dd a')].map((a) => a.textContent!.trim());
     expect(links).toHaveLength(2);
     expect(links[0]).toContain(tractCatalog('reference-subject').text.en.source);

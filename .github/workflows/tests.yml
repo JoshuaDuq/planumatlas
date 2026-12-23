@@ -93,6 +93,9 @@ jobs:
               - public/**
               - CITATION.cff
               - docs/reference/references.md
+              # The pages the app links to (methods.test.ts).
+              - docs/index.md
+              - docs/features/**
               - scripts/published-version.mjs
               - scripts/published-version.test.mjs
               - .github/scripts/**

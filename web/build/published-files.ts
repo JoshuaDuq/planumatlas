@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { transformWithOxc, type Plugin, type ResolvedConfig } from 'vite';
+import { normalizePath, transformWithOxc, type Plugin, type ResolvedConfig } from 'vite';
 import {
   PUBLISHED_TREES,
   publishedFiles,
@@ -17,8 +17,11 @@ import { compressTract, tractFiles } from './tract-files.ts';
 
 const webRoot = fileURLToPath(new URL('../', import.meta.url));
 const publicDirectory = resolve(webRoot, '../public');
-const publishedModule = resolve(webRoot, 'src/lib/core/assets/published-files.ts');
-const elsewhereModule = resolve(webRoot, 'src/lib/core/assets/published-elsewhere.ts');
+// As Vite writes module ids: with forward slashes, on Windows too.
+const publishedModule = normalizePath(resolve(webRoot, 'src/lib/core/assets/published-files.ts'));
+const elsewhereModule = normalizePath(
+  resolve(webRoot, 'src/lib/core/assets/published-elsewhere.ts'),
+);
 const serviceWorkerSource = resolve(webRoot, 'src/service-worker.ts');
 const prefetchSource = resolve(webRoot, 'src/boot/prefetch.js');
 
@@ -103,7 +106,9 @@ export async function serviceWorkerCode(versions: WorkerVersions): Promise<strin
  * worker get the versions alone.
  */
 export function publishedAssets(): Plugin {
-  const published = publishedFiles(publicDirectory);
+  // Hashing `public/` takes seconds, and loading the config alone does not need it.
+  let records: Published | undefined;
+  const published = () => (records ??= publishedFiles(publicDirectory));
   /**
    * What the site serves in place of each model layer (meshopt-glb.ts) and JSON file `public/` holds,
    * with the surface each anatomy's cortical layers share (shared-surface-glb.ts).
@@ -139,7 +144,7 @@ export function publishedAssets(): Plugin {
         path.endsWith('/language-network.volume');
       // The app derives each version from the sha256 (`versionOf`), so neither map carries it.
       const files = Object.fromEntries(
-        Object.entries(published)
+        Object.entries(published())
           .filter(([path]) => elsewhere(path) === (file === elsewhereModule))
           .map(([path, { version: _version, ...record }]) => [path, record]),
       );
@@ -154,7 +159,7 @@ export function publishedAssets(): Plugin {
       handler: () => [
         {
           tag: 'script',
-          children: prefetchScript(headVersions(published)),
+          children: prefetchScript(headVersions(published())),
           injectTo: 'head',
         },
       ],
@@ -165,10 +170,10 @@ export function publishedAssets(): Plugin {
       server.watcher.on('all', (event, file) => {
         const path = relative(publicDirectory, file).split(sep).join('/');
         if (!PUBLISHED_TREES.some((tree) => path.startsWith(`${tree}/`))) return;
-        if (event === 'add' || event === 'change')
-          published[path] = publishedRecord(publicDirectory, path);
-        else if (event === 'unlink') delete published[path];
-        else return;
+        if (!['add', 'change', 'unlink'].includes(event)) return;
+        // Files not hashed yet are read as they are on first use.
+        if (records && event === 'unlink') delete records[path];
+        else if (records) records[path] = publishedRecord(publicDirectory, path);
         for (const id of [publishedModule, elsewhereModule]) {
           const module = server.moduleGraph.getModuleById(id);
           if (module) server.moduleGraph.invalidateModule(module);
@@ -186,11 +191,12 @@ export function publishedAssets(): Plugin {
     // keeps the files the pipeline wrote and its validators read.
     async buildStart() {
       if (!building) return;
+      const files = published();
       const read = (path: string) => readFileSync(resolve(publicDirectory, path));
       for (const layers of sharingLayers(publicDirectory)) {
         for (const [path, bytes] of await shareSurface(layers, read)) {
           compressed.set(path, bytes);
-          published[path] = {
+          files[path] = {
             ...recordOf(bytes, path),
             ...(path !== layers.surface && { onSurface: true }),
           };
@@ -200,17 +206,17 @@ export function publishedAssets(): Plugin {
         if (compressed.has(path)) continue;
         const bytes = await compressGlb(read(path));
         compressed.set(path, bytes);
-        published[path] = recordOf(bytes, path);
+        files[path] = recordOf(bytes, path);
       }
-      for (const path of tractFiles(Object.keys(published))) {
+      for (const path of tractFiles(Object.keys(files))) {
         const bytes = compressTract(readFileSync(resolve(publicDirectory, path)));
         tracts.set(path, bytes);
-        delete published[path];
-        published[servedTract(path)] = recordOf(bytes, servedTract(path));
+        delete files[path];
+        files[servedTract(path)] = recordOf(bytes, servedTract(path));
       }
-      for (const [path, bytes] of compactPublished(publicDirectory, Object.keys(published))) {
+      for (const [path, bytes] of compactPublished(publicDirectory, Object.keys(files))) {
         compressed.set(path, bytes);
-        published[path] = recordOf(bytes, path);
+        files[path] = recordOf(bytes, path);
       }
     },
     async closeBundle() {
@@ -230,7 +236,7 @@ export function publishedAssets(): Plugin {
         .sort();
       writeFileSync(
         resolve(outDir, 'sw.js'),
-        await serviceWorkerCode(workerVersions(published, shell)),
+        await serviceWorkerCode(workerVersions(published(), shell)),
       );
     },
   };

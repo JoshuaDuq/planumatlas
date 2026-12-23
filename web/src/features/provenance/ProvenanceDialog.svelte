@@ -16,6 +16,7 @@
   import { onDestroy, untrack } from 'svelte';
   import type { Language, Manifest } from '../../lib/types/index.ts';
   import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';
+  import * as words from '../../lib/core/i18n/areas/provenance.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import { isoDay } from '../../lib/core/iso-day.ts';
   import {
@@ -78,7 +79,8 @@
       ? referenceRows(reference, language)
       : provenanceRows(manifest, { lang: language, manifestUrl, indexUrl, domains });
   const rows = $derived(rowsIn(lang));
-  const copy = $derived(t(lang, 'footer'));
+  const footer = $derived(t(lang, 'footer'));
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
   const uid = $props.id();
 
   // Rows have the same shape in every language, and a value the sheet does not translate is
@@ -231,12 +233,12 @@
   </dl>
 {/snippet}
 
-<Dialog bind:open bind:instant {fallbackFocus} isolateKeys closeLabel={copy.close}>
+<Dialog bind:open bind:instant {fallbackFocus} isolateKeys closeLabel={footer.close}>
   {#snippet heading(id)}
     <!-- Native modal dialogs focus an `autofocus` descendant on open (HTML standard, dialog focusing steps). -->
     <!-- svelte-ignore a11y_autofocus -->
     <h2 {id} class="provenance-title" tabindex="-1" autofocus bind:this={title}>
-      {copy.provenance}
+      {footer.provenance}
     </h2>
   {/snippet}
   <button type="button" class="references-jump" onclick={showReferences}>

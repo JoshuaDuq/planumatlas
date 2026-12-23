@@ -189,6 +189,37 @@ describe('the head script the build injects', () => {
   });
 });
 
+describe('the published-file modules', () => {
+  // On Windows Vite's ids have forward slashes and `resolve` gives backslashes; the drive stands in here.
+  it('BUILD-05 are matched by the ids Vite gives them', async () => {
+    vi.resetModules();
+    vi.doMock('vite', async (importActual) => ({
+      ...(await importActual<typeof import('vite')>()),
+      normalizePath: (path: string) => `C:${path}`,
+    }));
+    try {
+      const { publishedAssets: onWindows } = await import('./published-files.ts');
+      const load = hook(onWindows(), 'load');
+      expect(load(`C:${publishedModule}`)).toContain('"models/bert/manifest.json"');
+      expect(load(`C:${elsewhereModule}`)).toContain(FIXTURE_GZ.path);
+    } finally {
+      vi.doUnmock('vite');
+      vi.resetModules();
+    }
+  });
+
+  it('BUILD-05 hash the published files on first use, not when the config loads', () => {
+    const path = 'models/bert/late.json';
+    const plugin = publishedAssets();
+    writeFileSync(resolve(fixture, path), '{}');
+    try {
+      expect(hook(plugin, 'load')(publishedModule)).toContain(`"${path}"`);
+    } finally {
+      rmSync(resolve(fixture, path), { force: true });
+    }
+  });
+});
+
 describe('the dev server watcher', () => {
   function startServer() {
     const watcher = Object.assign(new EventEmitter(), { add: vi.fn() });

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { RELAY } from '../../features/colophon/feedback.ts';
 import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
+import * as provenance from '../../lib/core/i18n/areas/provenance.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { createShell } from './shell-test-support.ts';
 
@@ -382,7 +383,7 @@ describe('Provenance', () => {
     flushSync();
     await userEvent.click(page.getByRole('button', { name: 'Provenance' }));
     const dialog = await arrived();
-    expect(dialog.textContent).toContain(t('fr', 'footer').intendedUse);
+    expect(dialog.textContent).toContain(provenance.fr.intendedUse);
   });
 
   test('opens the dialog with a pointer, animated, and Escape returns focus to the button', async () => {

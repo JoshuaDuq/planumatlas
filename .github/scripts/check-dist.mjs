@@ -150,11 +150,17 @@ const stated = new Set(
 );
 /** Every byte of a JSON text but the whitespace: numbers as written, keys in order, repeated ones too. */
 const written = (bytes) => bytes.toString('latin1').replace(/[ \t\r\n]/g, '');
+// The app checks what it downloads against the maps the build writes in its chunks (BUILD-05).
+const code = assets
+  .filter((file) => file.endsWith('.js'))
+  .map((file) => readFileSync(resolve(dist, 'assets', file), 'utf8'))
+  .join('\n');
 let compact = 0;
 for (const [path, version] of Object.entries(map.files)) {
   const served = readFileSync(resolve(dist, path));
   const sha256 = createHash('sha256').update(served).digest('hex');
   assert.equal(sha256.slice(0, 16), version, `${path} is served as its version names`);
+  assert.ok(code.includes(sha256), `the app's own map holds the SHA-256 of ${path}`);
   if (layers.has(path)) {
     const gltf = JSON.parse(served.subarray(20, 20 + served.readUInt32LE(12)).toString('utf8'));
     for (const extension of ['EXT_meshopt_compression', MESH_NORMALS]) {
