@@ -3,7 +3,12 @@ import { describe, test } from 'vitest';
 import { AssetError } from '../assets/published-assets.ts';
 import { diffusionError } from '../i18n/diffusion.ts';
 import { isIndependentTractReference } from './presentation.ts';
-import { DiffusionInputError, diffusionErrorCode, validateVolume } from './validation.ts';
+import {
+  DiffusionInputError,
+  diffusionErrorCode,
+  TractLoadError,
+  validateVolume,
+} from './validation.ts';
 
 const volume = () => ({
   hdr: {
@@ -238,6 +243,18 @@ test('CAT-63 · a tracts failure is shown by one of four codes', () => {
     ]),
   ];
   for (const [error, expected] of cases) assert.equal(diffusionErrorCode(error), expected);
+});
+
+test('CAT-74 · bundles that failed together are explained by an updated site first, else by the first failure', () => {
+  const coded = (code: string) => Object.assign(new Error(code), { code });
+  const failures = (...errors: Error[]) =>
+    new TractLoadError(errors.map((error, at) => ({ id: `bundle-${at}`, error })));
+  const mixed = failures(coded('asset-fetch'), coded('asset-updated'));
+  assert.deepEqual(mixed.ids, ['bundle-0', 'bundle-1']);
+  assert.equal(mixed.code, 'asset-updated');
+  assert.equal(diffusionErrorCode(mixed), 'asset-updated');
+  const unreadable = new DiffusionInputError('empty', 'no data');
+  assert.equal(diffusionErrorCode(failures(unreadable, coded('asset-fetch'))), 'invalid-data');
 });
 
 test('CAT-64 · an explorer other than diffusion is never an independent reference, whatever the subjects', () => {

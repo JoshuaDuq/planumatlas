@@ -277,6 +277,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A first visit downloads about 20% less, and the NextBrain structures about a third less. The surfaces
   are drawn as they were: their normals are computed again from each mesh in the browser, and only the
   difference is downloaded.
+- A link or an embedded frame that names tracts downloads them two at a time, and no longer downloads the
+  two opening bundles unless it names them. When a bundle of a link or a group fails to download, the
+  others are drawn, and the alert names the missing one, which **Try again** downloads.
 - Turning the brain in **Focus** or with tracts drawn takes about a quarter less processor time, and
   turning it with a region selected draws less. The picture is unchanged.
 - The page carries its full description as plain HTML, with links to the methods page of each layer

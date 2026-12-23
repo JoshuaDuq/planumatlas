@@ -249,6 +249,8 @@ describe('an embedded link', () => {
         .filter(({ visible }) => visible)
         .map(({ catalogId }) => catalogId);
     await expect.poll(drawn).toEqual(['cst-left']);
+    // The tab's opening bundles, which the link does not name, were never loaded.
+    expect(engine.tracts.snapshot().map(({ catalogId }) => catalogId)).toEqual(['cst-left']);
     await expect
       .poll(() => target.querySelector('.embed-subject')!.textContent)
       .toBe('Tracts: Corticospinal tract, left · MGH CDMD sub_013');

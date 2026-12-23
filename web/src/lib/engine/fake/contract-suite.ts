@@ -354,6 +354,21 @@ export function defineEngineContract(
         assert.ok(visibility.length > 0);
         assert.throws(() => tracts.setVisible('no-such-bundle', true), RangeError);
       });
+
+      it('shows several bundles asked for in one call, and refuses one it does not have', async () => {
+        const { tracts } = world().engine;
+        await tracts.setActive(true);
+        const [first, second] = tracts.snapshot();
+        for (const { id } of [first!, second!]) tracts.setVisible(id, false);
+        await tracts.loadBundles([first!.id, second!.id]);
+        assert.deepEqual(
+          [first!, second!].map(
+            ({ id }) => tracts.snapshot().find((one) => one.id === id)?.visible,
+          ),
+          [true, true],
+        );
+        await assert.rejects(tracts.loadBundles(['no-such-bundle']), RangeError);
+      });
     });
 
     describe('events', () => {

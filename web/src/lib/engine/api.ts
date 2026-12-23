@@ -579,10 +579,17 @@ export interface EngineTracts {
   /**
    * The Tracts tab opened or closed. The first opening loads the outline and the catalog's initial bundles
    * and emits `tractsReady`; an anatomy without tracts of its own emits `tractsActive` (native-ui.js:269-286).
+   * `named` takes the initial bundles' place in that first load, two downloading at once, and
+   * `tractsReady` comes with the first one drawn. It rejects as `loadBundles` does.
    */
-  setActive(active: boolean): Promise<void>;
+  setActive(active: boolean, named?: readonly string[]): Promise<void>;
   /** Download and show one bundle (native-viewer.js:48). */
   loadBundle(id: string): Promise<void>;
+  /**
+   * Download and show bundles one after another, in the order given. Rejects once the others are drawn,
+   * with a `TractLoadError` naming those that failed.
+   */
+  loadBundles(ids: readonly string[]): Promise<void>;
   /** Throws a `RangeError` for a bundle not loaded (native-viewer.js:69). */
   setVisible(id: string, visible: boolean): void;
   /** Hide the streamlines shorter than `minimum` mm (native-viewer.js:109). */

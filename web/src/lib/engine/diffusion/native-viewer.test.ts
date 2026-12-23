@@ -4,6 +4,7 @@ import type { Mesh, MeshStandardMaterial } from 'three';
 import { afterAll, test, vi } from 'vitest';
 import { tractCatalog } from '../../core/diffusion/catalogs.ts';
 import type { TractBundle } from '../../core/diffusion/catalogs.ts';
+import { TractLoadError } from '../../core/diffusion/validation.ts';
 import { createNativeTractViewer } from './native-viewer.ts';
 import { readRepoJson } from '../../../../test/repo.ts';
 import { createReferenceTransform } from './reference-space.ts';
@@ -261,6 +262,148 @@ test('DIFF-17 the initial bundles download alongside the outline and are added a
   );
   viewer.dispose();
 }, 60_000);
+
+/** Downloads the test settles, kept per file as `createTractLoader` keeps them. */
+function heldDownloads() {
+  const asked: string[] = [];
+  const settle = new Map<
+    string,
+    { resolve: (tract: LoadedTract) => void; reject: (error: Error) => void }
+  >();
+  const loads = new Map<string, Promise<LoadedTract>>();
+  const loadTract = loader(({ file }) => {
+    if (!loads.has(file)) {
+      asked.push(file);
+      const load = new Promise<LoadedTract>((resolve, reject) =>
+        settle.set(file, { resolve, reject }),
+      );
+      load.catch(() => loads.delete(file));
+      loads.set(file, load);
+    }
+    return loads.get(file)!;
+  });
+  return { asked, settle, loadTract };
+}
+
+/** Lets every promise already settled run its continuations. */
+const settled = () => new Promise((resolve) => setImmediate(resolve));
+
+test('DIFF-43 a link’s bundles download two at once and are added in the order asked, each once those before it are', async () => {
+  const { asked, settle, loadTract } = heldDownloads();
+  const viewer = createNativeTractViewer(catalog, () => {}, loadTract);
+  const wanted = [2, 0, 1].map((index) => catalog.bundles[index]!);
+  const seen: string[][] = [];
+  const ids = () => viewer.snapshot().map(({ id }) => id);
+  const loading = viewer.loadNamed(wanted, () => seen.push(ids()));
+  await vi.waitFor(() => assert.ok(viewer.ready), 30_000);
+  assert.deepEqual(
+    asked,
+    wanted.slice(0, 2).map(({ file }) => file),
+    'two asked for before any arrives',
+  );
+  settle.get(wanted[1]!.file)!.resolve(decoded());
+  await settled();
+  assert.deepEqual(ids(), [], 'one that arrives early waits for those before it');
+  settle.get(wanted[0]!.file)!.resolve(decoded());
+  await settled();
+  assert.equal(viewer.anyVisible, true, 'drawn without waiting for the last');
+  settle.get(wanted[2]!.file)!.resolve(decoded());
+  await loading;
+  const order = wanted.map(({ id }) => id);
+  assert.deepEqual(seen, [order.slice(0, 1), order.slice(0, 2), order]);
+  assert.deepEqual(
+    viewer.group.children.filter(({ name }) => order.includes(name)).map(({ name }) => name),
+    order,
+  );
+  viewer.dispose();
+}, 60_000);
+
+test('DIFF-43 a link naming every bundle downloads two at most ahead of the last added', async () => {
+  const { asked, settle, loadTract } = heldDownloads();
+  const viewer = createNativeTractViewer(catalog, () => {}, loadTract);
+  const files = catalog.bundles.map(({ file }) => file);
+  const loading = viewer.loadNamed(catalog.bundles, () => {});
+  await vi.waitFor(() => assert.ok(viewer.ready), 30_000);
+  for (const [at, file] of files.entries()) {
+    await settled();
+    assert.deepEqual(asked, files.slice(0, at + 2));
+    settle.get(file)!.resolve(decoded());
+  }
+  await loading;
+  assert.equal(viewer.snapshot().length, files.length);
+  viewer.dispose();
+}, 60_000);
+
+test('DIFF-42 bundles added to those drawn download one after another', async () => {
+  const { asked, settle, loadTract } = heldDownloads();
+  const viewer = createNativeTractViewer(catalog, () => {}, loadTract);
+  const files = catalog.bundles.slice(0, 3).map(({ file }) => file);
+  const loading = viewer.loadBundles(catalog.bundles.slice(0, 3), () => {});
+  for (const [at, file] of files.entries()) {
+    await settled();
+    assert.deepEqual(asked, files.slice(0, at + 1));
+    settle.get(file)!.resolve(decoded());
+  }
+  await loading;
+  viewer.dispose();
+});
+
+test('DIFF-42 a bundle that fails is named once the others are drawn, and asking again downloads it alone', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { asked, settle, loadTract } = heldDownloads();
+  const viewer = createNativeTractViewer(catalog, () => {}, loadTract);
+  const wanted = catalog.bundles.slice(0, 4);
+  const loading = viewer.loadBundles(wanted, () => {});
+  const error = Object.assign(new Error('HTTP 503'), { code: 'asset-fetch' });
+  for (const index of [0, 1, 2, 3]) {
+    await settled();
+    const download = settle.get(wanted[index]!.file)!;
+    if (index === 1) download.reject(error);
+    else download.resolve(decoded());
+  }
+  const failure = await loading.then(
+    () => null,
+    (caught: unknown) => caught as TractLoadError,
+  );
+  assert.ok(failure instanceof TractLoadError);
+  assert.deepEqual([failure.ids, failure.cause], [[wanted[1]!.id], error]);
+  const shown = () => viewer.snapshot().flatMap(({ id, visible }) => (visible ? [id] : []));
+  assert.deepEqual(
+    shown(),
+    [0, 2, 3].map((index) => wanted[index]!.id),
+  );
+  assert.equal(asked.length, 4, 'not asked for again by itself');
+  const again = viewer.loadBundles(wanted, () => {});
+  await settled();
+  settle.get(wanted[1]!.file)!.resolve(decoded());
+  await again;
+  assert.deepEqual(asked.slice(4), [wanted[1]!.file]);
+  assert.equal(shown().length, 4);
+  viewer.dispose();
+});
+
+test('DIFF-43 a named bundle that arrives before the outline waits for it', async () => {
+  const viewer = createNativeTractViewer(
+    catalog,
+    () => {},
+    loader(async () => decoded()),
+  );
+  const placed: boolean[] = [];
+  await viewer.loadNamed([second, first], () => placed.push(viewer.ready));
+  assert.deepEqual(placed, [true, true]);
+  viewer.dispose();
+}, 60_000);
+
+test('DIFF-42 a viewer disposed while bundles download asks for no more', async () => {
+  const { asked, settle, loadTract } = heldDownloads();
+  const viewer = createNativeTractViewer(catalog, () => {}, loadTract);
+  const loading = viewer.loadBundles(catalog.bundles, () => {});
+  viewer.dispose();
+  for (const file of asked) settle.get(file)!.resolve(decoded());
+  await assert.rejects(loading, { message: 'Tract viewer disposed during bundle loading.' });
+  await settled();
+  assert.equal(asked.length, 1);
+});
 
 test('DIFF-17 a reference space of another anatomy is refused', async () => {
   const viewer = createNativeTractViewer(

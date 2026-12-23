@@ -605,6 +605,10 @@
    "[\"Alpha\"] → \"Loaded: Alpha\"",
    "[\"\"] → \"Loaded: \""
   ],
+  "notLoaded": [
+   "[\"Alpha\"] → \"Not loaded: Alpha.\"",
+   "[\"\"] → \"Not loaded: .\""
+  ],
   "restored": "Default tracts restored.",
   "exported": "Lengths CSV exported.",
   "ready": "Reference dataset ready.",

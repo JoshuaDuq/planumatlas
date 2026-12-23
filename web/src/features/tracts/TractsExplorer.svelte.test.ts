@@ -1,13 +1,14 @@
 // The Tracts panel against the fake engine (F2): keyboard paths, focus hand-offs, live regions,
 // event order. Ported from viewer/diffusion/native-ui.test.js (source-text checks became DOM checks)
 // and chrome.contract.test.js:226.
-import { tick } from 'svelte';
+import { flushSync, tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import manifest from '../../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { tractEnds } from '../../lib/core/diffusion/ends.ts';
+import { TractLoadError } from '../../lib/core/diffusion/validation.ts';
 import { bundleName, tractGroups, tractRows } from '../../lib/core/tracts.ts';
 import type { Engine } from '../../lib/engine/api.ts';
 import { createFakeEngine } from '../../lib/engine/fake.ts';
@@ -362,16 +363,16 @@ describe('TRACT-50 · a profile waits for its bundles', () => {
     document.querySelector<HTMLButtonElement>(`#native-tract-row-${key}`)!;
   const retry = () => document.querySelector<HTMLButtonElement>('button.retry');
 
-  /** An engine whose bundle downloads wait for the test: each call takes the next deferred. */
+  /** An engine whose downloads wait for the test: each request takes the next deferred. */
   function heldEngine() {
     const base = createEngine();
-    const downloads: ReturnType<typeof deferred>[] = [];
+    const downloads: (ReturnType<typeof deferred> & { ids: readonly string[] })[] = [];
     const engine = slowEngine(base, {
-      loadBundle: async (id) => {
+      loadBundles: async (ids) => {
         const download = deferred();
-        downloads.push(download);
+        downloads.push({ ids, ...download });
         await download.promise;
-        await base.tracts.loadBundle(id);
+        await base.tracts.loadBundles(ids);
       },
     });
     return { engine, downloads };
@@ -382,11 +383,9 @@ describe('TRACT-50 · a profile waits for its bundles', () => {
     const opened: string[] = [];
     await ready(engine, { onOpenTract: (key: string) => opened.push(key) });
     await userEvent.click(name('uf'));
-    await expect.poll(() => downloads.length).toBe(1);
-    downloads[0]!.resolve();
-    await expect.poll(() => downloads.length).toBe(2);
+    await expect.poll(() => downloads.map(({ ids }) => ids)).toEqual([['uf-left', 'uf-right']]);
     expect(opened).toEqual([]);
-    downloads[1]!.resolve();
+    downloads[0]!.resolve();
     await expect.poll(() => opened).toEqual(['uf']);
     expect(document.activeElement).toBe(name('uf'));
   });
@@ -403,10 +402,8 @@ describe('TRACT-50 · a profile waits for its bundles', () => {
     await expect.poll(() => document.activeElement).toBe(retry());
     expect(opened).toEqual([]);
     await userEvent.click(retry()!);
-    for (const index of [1, 2]) {
-      await expect.poll(() => downloads.length).toBe(index + 1);
-      downloads[index]!.resolve();
-    }
+    await expect.poll(() => downloads.length).toBe(2);
+    downloads[1]!.resolve();
     await expect.poll(() => opened).toEqual(['uf']);
   });
 
@@ -422,8 +419,6 @@ describe('TRACT-50 · a profile waits for its bundles', () => {
     await expect.poll(() => downloads.length).toBe(1);
     await view.rerender(props(engine, { onOpenTract, ...away }));
     downloads[0]!.resolve();
-    await expect.poll(() => downloads.length).toBe(2);
-    downloads[1]!.resolve();
     await expect.poll(() => engine.tracts.hasBundle('uf-right')).toBe(true);
     // A macrotask turn lets every continuation of the load run first.
     await new Promise((resolve) => setTimeout(resolve));
@@ -560,9 +555,68 @@ describe('a link’s bundles', () => {
     expect(drawn(engine)).toEqual([]);
   });
 
+  /** The tab opened by a link: the workspace switches to it and names its bundles in one task. */
+  async function openByLink(engine: Engine, ids: readonly string[]) {
+    const view = await render(TractsExplorer, props(engine, { active: false }));
+    const switched = view.rerender({ active: true });
+    flushSync();
+    const shown = view.component.showTracts(ids);
+    await Promise.all([switched, shown]);
+    return view;
+  }
+  const calls = (engine: FakeEngine, method: string) =>
+    engine.calls.filter((call) => call.method === method).map((call) => call.args);
+
+  test('TRACT-56 · a link that opens the tab loads its own bundles in place of the opening ones, which Restore downloads', async () => {
+    const engine = createEngine();
+    const view = await openByLink(engine, ['cg-left', 'uf-left']);
+    expect(calls(engine, 'setActive')).toEqual([[true, ['cg-left', 'uf-left']]]);
+    expect(engine.tracts.snapshot().map(({ id }) => id)).toEqual(['cg-left', 'uf-left']);
+    expect(el('Arcuate fasciculus · left').checked).toBe(false);
+    await page.getByText('Tract display').click();
+    await page.getByRole('button', { name: 'Restore default tracts' }).click();
+    await expect.poll(() => drawn(engine)).toEqual(['af-left', 'cst-right']);
+    expect(calls(engine, 'loadBundles').at(-1)).toEqual([['af-left', 'cst-right']]);
+    await expect.poll(() => region.textContent).toBe('Default tracts restored.');
+    // Closed and opened again, the tab keeps them.
+    await view.rerender({ active: false });
+    await view.rerender({ active: true });
+    expect(drawn(engine)).toEqual(['af-left', 'cst-right']);
+  });
+
+  test('TRACT-56 · bundles of a link that fail are named, the others stay, and Try again asks for the missing ones', async () => {
+    const base = createEngine();
+    const asked: (readonly string[])[] = [];
+    const offline = Object.assign(new Error('offline'), { code: 'asset-fetch' });
+    const engine = slowEngine(base, {
+      setActive: async (active, named) => {
+        await base.tracts.setActive(active, named?.slice(0, 1));
+        if (asked.push(named!) > 1) return;
+        throw new TractLoadError(named!.slice(1).map((id) => ({ id, error: offline })));
+      },
+      loadBundles: async (ids) => {
+        asked.push(ids);
+        await base.tracts.loadBundles(ids);
+      },
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const ids = ['af-right', 'cg-left', 'uf-left', 'uf-right', 'cst-left'];
+    await openByLink(engine, ids);
+    expect(text(page.getByRole('alert'))).toBe(
+      'The reference data could not be downloaded. Check the connection, then try again. ' +
+        'Not loaded: Corticospinal tract · left, Cingulum · left, Uncinate fasciculus · left and 1 more.',
+    );
+    expect(drawn(engine)).toEqual(['af-right']);
+    expect(el('Cingulum · left').checked).toBe(false);
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect.poll(() => drawn(engine)).toEqual([...ids].sort());
+    expect(asked.at(-1)).toEqual(ids.slice(1));
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+  });
+
   test('a linked bundle shows as asked for while it downloads, and the failure is the panel’s', async () => {
     const download = deferred();
-    const engine = slowEngine(createEngine(), { loadBundle: () => download.promise });
+    const engine = slowEngine(createEngine(), { loadBundles: () => download.promise });
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const { view } = await ready(engine);
     const shown = view.component.showTracts(['cg-left']);

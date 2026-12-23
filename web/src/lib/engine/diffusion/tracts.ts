@@ -196,12 +196,22 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
     return counted;
   }
 
-  function load(): Promise<void> {
-    loading ??= engine
-      .load()
+  /** A bundle is drawn; the first one makes the tracts ready. */
+  function shown(): void {
+    const first = !ready;
+    ready = true;
+    emit(first ? 'tractsReady' : 'tractsVisibility', undefined);
+  }
+
+  function load(named?: readonly string[]): Promise<void> {
+    if (loading) return loading;
+    const bundles = named?.map(bundleOf);
+    // The opening bundles come first, as when they were loaded before the link's.
+    const opening = catalog.bundles.filter((bundle) => bundle.initial && bundles?.includes(bundle));
+    const others = bundles?.filter((bundle) => !bundle.initial);
+    loading = (others ? engine.loadNamed([...opening, ...others], shown) : engine.load())
       .then(() => {
-        ready = true;
-        emit('tractsReady', undefined);
+        if (!ready) shown();
       })
       .finally(() => {
         loading = null;
@@ -245,7 +255,7 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
     snapshot: engine.snapshot,
     hasBundle: engine.hasBundle,
 
-    async setActive(next) {
+    async setActive(next, named) {
       if (active !== next) {
         active = next;
         const nextReference = active && !matchingAnatomy;
@@ -255,7 +265,7 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
         }
         showGroup();
       }
-      if (active && !ready) await load();
+      if (active && !ready) await load(named);
     },
     async showLandmarkTract(id) {
       if (!matchingAnatomy) throw new Error('A landmark draws only its own anatomy’s tracts.');
@@ -274,6 +284,9 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
     async loadBundle(id) {
       await engine.loadBundle(bundleOf(id));
       emit('tractsVisibility', undefined);
+    },
+    async loadBundles(ids) {
+      await engine.loadBundles(ids.map(bundleOf), () => emit('tractsVisibility', undefined));
     },
     setVisible(id, visible) {
       engine.setVisible(id, visible);

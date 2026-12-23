@@ -125,7 +125,7 @@ export function createFakeTracts({
     snapshot: () => [...loaded.keys()].map(summary),
     hasBundle: (id) => loaded.has(id),
 
-    async setActive(next) {
+    async setActive(next, named) {
       active = next;
       const nextReference = next && anatomy !== tractAnatomy;
       if (nextReference !== referenceActive) {
@@ -133,12 +133,16 @@ export function createFakeTracts({
         emit('tractsActive', { active: referenceActive });
       }
       if (next && !ready) {
-        for (const bundle of bundles.filter((entry) => entry.initial)) loaded.set(bundle.id, true);
+        for (const { id, initial } of bundles)
+          if (named ? named.includes(id) : initial) loaded.set(id, true);
         ready = true;
         emit('tractsReady', undefined);
       }
     },
     loadBundle,
+    async loadBundles(ids) {
+      for (const id of ids) await loadBundle(id);
+    },
     setVisible(id, visible) {
       if (!loaded.has(id)) throw new RangeError(`Unknown tract bundle: ${id}`);
       loaded.set(id, visible);

@@ -15,7 +15,7 @@
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { tractEnds } from '../../lib/core/diffusion/ends.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
-  import { diffusionErrorCode } from '../../lib/core/diffusion/validation.ts';
+  import { diffusionErrorCode, TractLoadError } from '../../lib/core/diffusion/validation.ts';
   import { createBusyRunner } from '../../lib/core/async/latest.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
   import { diffusionError } from '../../lib/core/i18n/diffusion.ts';
@@ -25,6 +25,7 @@
     LENGTHS_CSV_TYPE,
     MINIMUM_LENGTH,
     buildLengthsCsv,
+    bundleName,
     foldForSearch,
     settingsReadout,
     tractGroups,
@@ -158,6 +159,8 @@
   let revealQuery = false;
   let browseTop = 0;
   let panelTop = 0;
+  /** Failed bundles an alert names before it counts the rest. */
+  const NAMED_FAILURES = 3;
   let query = $state('');
   export const searchQuery = () => query.trim();
   let busy = $state(false);
@@ -170,6 +173,17 @@
   let settingsOpen = $state(false);
 
   const errorCode = $derived(failure && diffusionErrorCode(failure.error));
+  /** The bundles a load of several did not draw. */
+  const notLoaded = $derived.by(() => {
+    if (!(failure?.error instanceof TractLoadError)) return '';
+    const { ids } = failure.error;
+    const named = catalog.bundles.flatMap((one) =>
+      ids.includes(one.id) ? [bundleName(one, lang)] : [],
+    );
+    const rest = named.length - NAMED_FAILURES;
+    const listed = named.slice(0, NAMED_FAILURES).join(', ');
+    return text.notLoaded(rest > 0 ? `${listed} ${text.drawnMore(rest)}` : listed);
+  });
   const updated = $derived(errorCode === 'asset-updated');
   const showRetry = $derived((failedLoad !== null || updated) && !busy);
   const statusText = $derived(failure ? '' : busy ? text.loading : ready ? text.ready : '');
@@ -209,11 +223,17 @@
     untrack(() => {
       if (next === wasActive) return;
       wasActive = next;
-      if (next && !tracts.ready && !runner.busy) void load(() => tracts.setActive(true));
+      // A link that opens the tab names its bundles in this same task, and its load is then the first.
+      if (next && !tracts.ready && !runner.busy) queueMicrotask(openFirst);
       // Every change reaches the engine; during the first load it joins the download in flight.
       else void tracts.setActive(next).catch((error) => console.error(error));
     });
   });
+
+  function openFirst() {
+    if (active && !destroyed && !tracts.ready && !runner.busy)
+      void load(() => tracts.setActive(true));
+  }
 
   /** Whether focus could land on `element` now. */
   const takesFocus = (element: HTMLElement | undefined | null): element is HTMLElement =>
@@ -365,7 +385,7 @@
         async () => {
           for (const id of missing) pending.add(id);
           try {
-            for (const id of missing) await tracts.loadBundle(id);
+            await tracts.loadBundles(missing);
           } finally {
             for (const id of missing) pending.delete(id);
           }
@@ -400,8 +420,8 @@
   }
 
   /**
-   * Draw exactly these bundles, as a link names them: after any load in flight, the tab's first
-   * load and the missing bundles download as one, their keys shown on and busy meanwhile.
+   * Draw exactly these bundles, as a link names them: after any load in flight, the missing ones
+   * download, as the tab's first load if it has had none, their keys shown on and busy meanwhile.
    */
   export async function showTracts(ids: readonly string[]) {
     while (runner.busy) await running;
@@ -549,7 +569,7 @@
     {#if failure}
       <div class="recovery">
         {#if errorCode}
-          <p class="status alert" role="alert">{diffusionError(lang, errorCode)}</p>
+          <p class="status alert" role="alert">{diffusionError(lang, errorCode)} {notLoaded}</p>
         {/if}
         {#if showRetry}
           <button bind:this={retryButton} type="button" class="retry" onclick={retry}>

@@ -64,6 +64,69 @@ test('setActive loads once, announces readiness once and the reference on anothe
   assert.equal(own.tracts.streamlinesVisible, false, 'hidden until the overlay is on');
 }, 60_000);
 
+/** The tract files read since `from`, in the order asked for. */
+const tractReads = (from = 0) =>
+  vi
+    .mocked(readDiffusionAsset)
+    .mock.calls.slice(from)
+    .map(([file]) => file)
+    .filter((file) => /\.trk/.test(file));
+
+test('DIFF-43 a first load that names its bundles draws them, the opening ones first, and downloads no other', async () => {
+  const { tracts, emit, scene } = setup('cdmd');
+  tracts.setOverlay(true);
+  emit.mockClear();
+  const from = vi.mocked(readDiffusionAsset).mock.calls.length;
+  const placed: boolean[] = [];
+  emit.mockImplementation(() => placed.push(scene.children[0]!.matrixAutoUpdate === false));
+  await tracts.setActive(true, ['slf1-left', 'cst-right', 'uf-left']);
+  assert.deepEqual(tractReads(from), ['cst-right', 'slf1-left', 'uf-left'].map(fileOf));
+  assert.deepEqual(
+    tracts.snapshot().map(({ id, visible }) => [id, visible]),
+    [
+      ['cst-right', true],
+      ['slf1-left', true],
+      ['uf-left', true],
+    ],
+  );
+  // Ready with the first bundle, and told of each one after it.
+  assert.deepEqual(
+    emit.mock.calls.map(([type]) => type),
+    ['tractsReady', 'tractsVisibility', 'tractsVisibility'],
+  );
+  assert.deepEqual(placed, [true, true, true], 'no bundle is drawn before the reference places it');
+  assert.equal(tracts.ready, true);
+}, 60_000);
+
+test('DIFF-43 a first load that names none is ready with nothing drawn', async () => {
+  const { tracts, emit } = setup('cdmd');
+  const from = vi.mocked(readDiffusionAsset).mock.calls.length;
+  await tracts.setActive(true, []);
+  assert.deepEqual(tractReads(from), []);
+  assert.deepEqual([tracts.ready, tracts.snapshot()], [true, []]);
+  assert.deepEqual(
+    emit.mock.calls.map(([type]) => type),
+    ['tractsReady'],
+  );
+}, 60_000);
+
+test('DIFF-43 a first load whose every bundle fails is not ready, and loads again when asked', async () => {
+  const { tracts } = setup('cdmd');
+  const read = vi.mocked(readDiffusionAsset);
+  const serve = read.getMockImplementation()!;
+  read.mockImplementation((file) =>
+    /\.trk/.test(file) ? Promise.reject(new Error('offline')) : serve(file),
+  );
+  try {
+    await assert.rejects(tracts.setActive(true, ['uf-left']), /uf-left/);
+    assert.equal(tracts.ready, false);
+  } finally {
+    read.mockImplementation(serve);
+  }
+  await tracts.setActive(true, ['uf-left']);
+  assert.deepEqual([tracts.ready, tracts.snapshot().map(({ id }) => id)], [true, ['uf-left']]);
+}, 60_000);
+
 const setup = (anatomy: string) => {
   const scene = new Group();
   const invalidate = vi.fn();
@@ -110,6 +173,8 @@ test('the tracts of their own anatomy overlay it; another anatomy gets the indep
 
 test('an unknown bundle is a RangeError', async () => {
   await assert.rejects(setup('cdmd').tracts.loadBundle('missing'), RangeError);
+  await assert.rejects(setup('cdmd').tracts.loadBundles(['uf-left', 'missing']), RangeError);
+  await assert.rejects(setup('cdmd').tracts.setActive(true, ['missing']), RangeError);
 });
 
 test('a landmark draws its own bundle before the Tracts tab loads; the lesion’s and its own clears are apart', async () => {

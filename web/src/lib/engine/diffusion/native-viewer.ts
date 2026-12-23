@@ -15,6 +15,7 @@ import type { Object3D, WebGLProgramParametersWithUniforms } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { readDiffusionAsset } from '../../core/assets/diffusion-assets.ts';
 import type { TractBundle, TractCatalog } from '../../core/diffusion/catalogs.ts';
+import { TractLoadError } from '../../core/diffusion/validation.ts';
 import { rasToWorld, worldToRas } from '../slices/coordinates.ts';
 import { TRACT_SLAB_MM } from '../api.ts';
 import type { LesionSphere, PlaneFrame, PlaneTracts } from '../api.ts';
@@ -49,6 +50,12 @@ const HIDDEN_OPACITY = 0.3;
 
 /** How far the cut face's tracts sit off it, on the side cut away, so the cap does not hide them. */
 const FACE_LIFT_MM = 0.5;
+
+/**
+ * Bundles of a link's first load downloading at once, or waiting decoded for one before them. One
+ * alone loses the line to the page's other downloads; more delay the first bundle.
+ */
+const FIRST_LOAD_CONCURRENCY = 2;
 
 type TractLines = LineSegments<
   ReturnType<typeof createTractGeometry>['geometry'],
@@ -346,6 +353,39 @@ export function createNativeTractViewer(
     setVisible(bundle.id, true);
   }
 
+  /**
+   * Show `wanted`, added in the order given, which decides the line drawn where two lie at one depth.
+   * None is added before `placed`. One that fails does not keep the others back.
+   */
+  async function addInOrder(
+    wanted: readonly TractBundle[],
+    shown: () => void,
+    concurrency: number,
+    placed?: Promise<void>,
+  ): Promise<void> {
+    const downloads: Promise<unknown>[] = [];
+    const failures: { id: string; error: unknown }[] = [];
+    for (const [at, bundle] of wanted.entries()) {
+      for (const next of wanted.slice(downloads.length, at + concurrency)) {
+        const download = bundles.has(next.id) ? Promise.resolve() : loadTract(next);
+        // Awaited in its turn, below.
+        download.catch(() => {});
+        downloads.push(download);
+      }
+      await placed;
+      try {
+        await downloads[at];
+        await loadBundle(bundle);
+      } catch (error) {
+        if (disposed) throw error;
+        failures.push({ id: bundle.id, error });
+        continue;
+      }
+      shown();
+    }
+    if (failures.length) throw new TractLoadError(failures);
+  }
+
   /** Hide every bundle but the one asked for, until it is downloaded and placed. */
   async function isolate(bundle: TractBundle, whole: boolean): Promise<LoadedBundle | null> {
     const ask = ++isolateRequest;
@@ -503,7 +543,15 @@ export function createNativeTractViewer(
       await Promise.all([loadOutline(), ...initial.map(loadTract)]);
       for (const bundle of initial) await loadBundle(bundle);
     },
+    /** `load` for bundles named by a link, each shown as soon as those before it are. */
+    async loadNamed(wanted: readonly TractBundle[], shown: () => void) {
+      const placed = loadOutline();
+      await Promise.all([placed, addInOrder(wanted, shown, FIRST_LOAD_CONCURRENCY, placed)]);
+    },
     loadBundle,
+    /** One after another: with the line to themselves, two at once would only delay the first. */
+    loadBundles: (wanted: readonly TractBundle[], shown: () => void) =>
+      addInOrder(wanted, shown, 1),
     async showLesionTract(bundle: TractBundle, sphere: LesionSphere): Promise<void> {
       const entry = await isolate(bundle, false);
       if (!entry) return;

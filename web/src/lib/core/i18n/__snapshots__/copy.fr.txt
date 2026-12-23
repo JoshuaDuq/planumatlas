@@ -604,6 +604,10 @@
    "[\"Alpha\"] → \"Chargé<NNBSP>: Alpha\"",
    "[\"\"] → \"Chargé<NNBSP>: \""
   ],
+  "notLoaded": [
+   "[\"Alpha\"] → \"Échec du chargement<NNBSP>: Alpha.\"",
+   "[\"\"] → \"Échec du chargement<NNBSP>: .\""
+  ],
   "restored": "Faisceaux initiaux rétablis.",
   "exported": "CSV des longueurs exporté.",
   "ready": "Données de référence prêtes.",

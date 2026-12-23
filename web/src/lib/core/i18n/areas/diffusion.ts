@@ -36,6 +36,7 @@ export const en = {
   // Spoken, not shown.
   matches: (count: number) => `${count} tract ${count === 1 ? 'bundle' : 'bundles'}`,
   loaded: (name: string) => `Loaded: ${name}`,
+  notLoaded: (names: string) => `Not loaded: ${names}.`,
   restored: 'Default tracts restored.',
   exported: 'Lengths CSV exported.',
   ready: 'Reference dataset ready.',
@@ -105,6 +106,7 @@ export const fr: typeof en = {
   tryAgain: 'Réessayer',
   matches: (count: number) => `${count} ${count === 1 ? 'faisceau' : 'faisceaux'}`,
   loaded: (name: string) => `Chargé : ${name}`,
+  notLoaded: (names: string) => `Échec du chargement\u202f: ${names}.`,
   restored: 'Faisceaux initiaux rétablis.',
   exported: 'CSV des longueurs exporté.',
   ready: 'Données de référence prêtes.',

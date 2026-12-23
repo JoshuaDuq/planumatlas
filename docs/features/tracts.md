@@ -138,7 +138,7 @@ A tract's name opens its profile with its bundles drawn beside those the reader 
 
 With a cut, each drawn bundle is also laid on the cut face, clipped to 2 mm either side of the plane ([sections and cuts](sections-and-cuts.md#display)). **MRI with tracts** (<kbd>M</kbd>), offered only on the tracts' own anatomy, opens [Linked MRI](linked-mri.md) with the drawn streamlines within 2 mm of each slice (`TRACT_SLAB_MM`), clipped to that slab, laid flat and in their orientation colours. Where an FA map is published (CDMD only), Linked MRI adds an **FA opacity** layer (viridis over FA 0–1, default 0) whose value joins the readout.
 
-The URL state is `tab=diffusion`, `tracts=<id,…>` and `keeptracts=1`; the last also lets `tracts` travel from another tab.
+The URL state is `tab=diffusion`, `tracts=<id,…>` and `keeptracts=1`; the last also lets `tracts` travel from another tab. A link that opens the tab with `tracts` downloads the bundles it names in place of the two opening ones, two at a time (`FIRST_LOAD_CONCURRENCY`). Bundles added later download one after another. Both are added in the order requested, because the order decides which of two lines at the same depth is drawn.
 
 ## Validation
 
@@ -156,6 +156,7 @@ The URL state is `tab=diffusion`, `tracts=<id,…>` and `keeptracts=1`; the last
 | Rigid frames (DIFF-10, DIFF-11, DIFF-18) | Seeded rotations and translations keep distances; scaled, mirrored or non-affine frames refused; scanner and surface points inverse over 100 seeded frames | passes |
 | Orientation colour | Displays as \|R\|, \|A\|, \|S\| after sRGB encoding; a point with no orientation is black | passes |
 | One decode per tract (DIFF-05, DIFF-40) | Shared by 3D lines and Linked MRI, reused by the lesion count; a failed download is retried | passes |
+| Several bundles requested (DIFF-42, DIFF-43) | Added in the order requested, one after another, or two at a time in a link's first load; when one fails, the others are drawn and only the failed one is requested again; a link's first load reads no other bundle | passes |
 | Other hemisphere (`tests/test_prepare_diffusion_cdmd.py`) | No streamline of a published left or right bundle runs 10 mm or more in the other hemisphere's white matter or cortex, on CDMD and on the template | passes, 26 and 22 bundles |
 | Template's voxel centres (`tests/test_prepare_diffusion_mni152.py`) | The correction is half a voxel along each voxel axis, in RAS | passes |
 | Template's atlas files (same file) | A DSI Studio file is read where its voxel centres are; a correction of the wrong sign is refused | passes |
