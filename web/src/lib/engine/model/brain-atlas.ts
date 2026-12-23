@@ -468,19 +468,19 @@ export class BrainAtlas extends EventTarget {
     const request = ++this.atlasRequest;
     await this.loadLayer(id, atlas.file, onProgress);
     if (request !== this.atlasRequest) return;
-    // Shown, the thickness comes with the atlas, so its cortex is never drawn without it.
-    if (this.surfaceColor === 'thickness') {
-      await this.ensureThickness(id, this.thickness!.base);
+    // Shown, the thickness comes with the atlas, so its cortex is never drawn without it. A colour
+    // chosen during the downloads below comes with it too.
+    let color: SurfaceColor;
+    do {
+      color = this.surfaceColor;
+      if (color === 'thickness') await this.ensureThickness(id, this.thickness!.base);
+      if (color === 'network-17') await this.yeo17.ensure(id);
       if (request !== this.atlasRequest) return;
-    }
-    if (this.surfaceColor === 'network-17') {
-      await this.yeo17.ensure(id);
+      if (!(await this.borders.follow(id, () => request === this.atlasRequest))) return;
+      // Last before the switch: a map asked for during the downloads above comes with the atlas.
+      await this.circuitMaps.follow(id);
       if (request !== this.atlasRequest) return;
-    }
-    if (!(await this.borders.follow(id, () => request === this.atlasRequest))) return;
-    // Last before the switch: a map asked for during the downloads above comes with the atlas.
-    await this.circuitMaps.follow(id);
-    if (request !== this.atlasRequest) return;
+    } while (color !== this.surfaceColor);
     if (id !== this.atlasId) this.previousAtlas = this.atlasId;
     this.atlasId = id;
     this.release(this.manifest.atlases, [id, this.previousAtlas]);

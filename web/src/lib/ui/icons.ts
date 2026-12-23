@@ -72,8 +72,6 @@ export const ICONS = {
     strokeWidth: 1.6,
   },
 
-  // Orbit steps (G2).
-
   // An envelope: write to the maintainer.
   mail: { shapes: [path('M3 6h18v12H3ZM3 6l9 7 9-7')] },
 

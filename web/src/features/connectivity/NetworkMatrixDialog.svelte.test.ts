@@ -169,6 +169,19 @@ describe('NETM-04 the network matrix dialog', () => {
     vi.restoreAllMocks();
   });
 
+  test('writes the ends of the figure’s scale with French decimals in French', async () => {
+    await render(NetworkMatrixDialog, { ...props(true), lang: 'fr' as const });
+    await loaded();
+    const [low, high] = matrix.scale;
+    const written = vi.spyOn(CanvasRenderingContext2D.prototype, 'fillText');
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    dialog()!.querySelector<HTMLButtonElement>('.matrix-save')!.click();
+    const text = written.mock.calls.map(([line]) => line);
+    vi.restoreAllMocks();
+    expect(text).toContain(String(low));
+    expect(text).toContain(high.toFixed(2).replace('.', ','));
+  });
+
   test('says so when its file fails to load, and loads it on Retry', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     fetchAsset.mockImplementationOnce(async () => {

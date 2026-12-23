@@ -420,18 +420,24 @@ export class BrainSections extends EventTarget {
   /**
    * Load whatever the cut currently needs, and only then let it draw.
    *
-   * The model can call for other labels or another detail level while a load is
-   * in flight, so both are re-read after every await: resuming with a stale one
-   * would draw from a layer that was never loaded. `update` may assume the
+   * The model can call for other labels, another surface atlas or another detail
+   * level while a load is in flight, so all are re-read after every await: resuming
+   * with a stale one would draw from a layer that was never loaded. `update` may assume the
    * current layer exists. Labels the model no longer calls for failing to load
    * is not the cut's failure.
    */
   async prepare(): Promise<void> {
     await this.whileLoading(async () => {
       let loaded: string | null = null;
+      let surface: string | null = null;
       let detail: string | null = null;
-      while (loaded !== this.state.cutAtlas || detail !== this.model.state.detail) {
+      while (
+        loaded !== this.state.cutAtlas ||
+        surface !== this.model.state.atlas ||
+        detail !== this.model.state.detail
+      ) {
         loaded = this.state.cutAtlas;
+        surface = this.model.state.atlas;
         detail = this.model.state.detail;
         try {
           await this.tissues.load(loaded);
@@ -440,7 +446,7 @@ export class BrainSections extends EventTarget {
           if (ribbon !== null && ribbon !== loaded) await this.tissues.load(ribbon);
           if (this.tissues.wantsStriatal()) await this.tissues.load(STRIATAL_ATLAS);
         } catch (error) {
-          if (loaded === this.state.cutAtlas) throw error;
+          if (loaded === this.state.cutAtlas && surface === this.model.state.atlas) throw error;
         }
       }
     });

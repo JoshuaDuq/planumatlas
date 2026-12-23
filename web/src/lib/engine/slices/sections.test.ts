@@ -1205,6 +1205,31 @@ test('a colour the model refuses is reported, and the loading ends', async () =>
   sections.dispose();
 });
 
+test('a first cut loads the ribbon of an atlas chosen while it downloads', async () => {
+  const { model, tissues, sections } = fixture();
+  const loaded = new Set<string>();
+  const finish: (() => void)[] = [];
+  tissues.ribbonAtlas = () => model.state.atlas;
+  tissues.load = async (atlas: string) => {
+    if (atlas !== 'nextbrain') await new Promise<void>((resolve) => finish.push(resolve));
+    loaded.add(atlas);
+  };
+  // As the real sections do.
+  tissues.update = () => {
+    if (!loaded.has(model.state.atlas)) throw new Error('Ribbon atlas has not loaded');
+  };
+  sections.state.cutAtlas = 'nextbrain';
+  const pending = sections.setMode('axial');
+  await vi.waitFor(() => assert.equal(finish.length, 1));
+  model.state.atlas = 'julich';
+  finish[0]!();
+  void vi.waitFor(() => finish[1]!()).catch(() => {});
+  await pending;
+  assert.ok(loaded.has('julich'));
+  assert.equal(sections.state.mode, 'axial');
+  sections.dispose();
+});
+
 test('a first cut loads the detail level chosen while it downloads', async () => {
   const { model, tissues, sections } = fixture();
   model.state.detail = 'aseg';

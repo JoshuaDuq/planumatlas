@@ -480,11 +480,13 @@ describe('the start', () => {
 
   test('a link followed while the app starts is applied once it has opened', async () => {
     await boot('#view=left', async () => {
-      history.replaceState(null, '', '#view=superior');
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      const newURL = new URL('#view=superior', location.href).href;
+      // The event is a task of its own: the app may have written its address by then.
+      history.replaceState(null, '', '#view=left');
+      window.dispatchEvent(new HashChangeEvent('hashchange', { newURL }));
       return engine;
     });
-    expect(apps[0]!.session.state.view).toBe('superior');
+    await expect.poll(() => apps[0]!.session.state.view).toBe('superior');
   });
 
   test('disposes the engine when the page is finally left, and not when it is kept for Back', async () => {

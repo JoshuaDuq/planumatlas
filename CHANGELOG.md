@@ -425,7 +425,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A body or language map that fails to download no longer stops the next change of atlas. Changing the
   atlas while cortical thickness or the Yeo 17 networks download colours the new atlas.
 - A lesion's report opens on a scan where an atlas region has no voxels.
-- A first cut shows the internal anatomy level chosen while it was loading.
+- A first cut shows the atlas and the internal anatomy level chosen while it was loading.
 - The visual field map keeps its full gap between the hemispheres when it is first opened from the
   exploded view.
 - **Escape** no longer closes a deficit while another tab is open.
@@ -436,8 +436,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The language parcel table and the highlight search find French names typed with a straight
   apostrophe.
 - A region name keeps its highlight under the pointer when the names on the stage are refreshed.
-- CSV files guard every text cell that a spreadsheet would run as a formula. The saved image of the
-  network correlation matrix uses French decimals in French.
+- CSV files guard text cells that start with `=`, `+` or `@`, which a spreadsheet runs as formulas.
+  The saved image of the network correlation matrix uses French decimals in French.
 - A lost connection is no longer announced as an update of Planum, and the page is not reloaded while
   the server does not answer.
 - Opening **Linked MRI** reports the download it waits for.

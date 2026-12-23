@@ -762,6 +762,28 @@ test('a detail change does not cancel an atlas change still loading', async () =
   atlas.dispose();
 });
 
+test('an atlas switch loads the thickness chosen while its circuit map downloads', async () => {
+  const { atlas } = fixture();
+  await atlas.initialize('a');
+  const stub = atlas as Stub;
+  const thickness: string[] = [];
+  stub.thickness = { base: 'https://example.invalid/', carried: new WeakSet() };
+  stub.ensureThickness = async (id: string) => void thickness.push(id);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const follow = vi.fn(() => held);
+  stub.circuitMaps.follow = follow;
+  const switching = atlas.setAtlas('b');
+  await vi.waitFor(() => assert.equal(follow.mock.calls.length, 1));
+  // The colour's own download lands on the atlas still drawn.
+  stub.surfaceColor = 'thickness';
+  release();
+  await switching;
+  assert.deepEqual(thickness, ['b']);
+  assert.equal(atlas.state.atlas, 'b');
+  atlas.dispose();
+});
+
 test.each([
   ['the detail level', ['aseg', 'a']],
   ['the cortex', ['a', 'aseg']],

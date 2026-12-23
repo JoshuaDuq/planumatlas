@@ -149,7 +149,7 @@ export async function startApp(
     const arrived = location.hash;
     // A link followed while the app starts is kept here, since the opening writes its own to the address.
     let followed: string | null = null;
-    const onEarlyLink = () => (followed = location.hash);
+    const onEarlyLink = (event: HashChangeEvent) => (followed = new URL(event.newURL).hash);
     globalThis.addEventListener('hashchange', onEarlyLink);
     app.defer(() => globalThis.removeEventListener('hashchange', onEarlyLink));
     // A link is applied field by field: what this anatomy cannot apply is named, not fatal.
@@ -262,7 +262,7 @@ export async function startApp(
     keepAnatomyCached();
     if (followed !== null) {
       history.replaceState(history.state, '', followed || location.pathname + location.search);
-      await world.links.onHashChange();
+      void world.links.onHashChange();
     }
   } catch (error) {
     // A start its app's disposal ended is not this page's failure, and its downloads are the next app's.
