@@ -215,7 +215,7 @@ npm test --prefix web
 
 To run the format check, lint and unit tests before each push, enable the repository's hook once: `git config core.hooksPath .githooks`.
 
-Build the methods documentation with warnings treated as errors:
+Build the methods documentation, which needs Python 3.13, with warnings treated as errors:
 
 ```bash
 uv sync --locked --group docs

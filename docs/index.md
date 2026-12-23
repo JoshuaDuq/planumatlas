@@ -147,7 +147,7 @@ The published models and tracts are in the repository under `public/models/` and
 
 The viewer, the compiler, the published assets and these pages are in one repository, [JoshuaDuq/planumatlas](https://github.com/JoshuaDuq/planumatlas), under the GNU AGPL 3.0 or later. Each methods page ends with the code, configuration, tests and commands of its feature.
 
-The pages are built by Sphinx from `docs/`, and any warning stops the build.
+The pages are built by Sphinx from `docs/`, on Python 3.13, and any warning stops the build.
 
 ```bash
 uv sync --locked --group docs
