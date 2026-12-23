@@ -114,10 +114,16 @@ export class CircuitMaps {
         uniforms.circuitMapMix.value = 0;
         this.model.changed();
       }
-      await this.ensure(map, this.model.atlas(), baseUrl);
-      const { palette } = await this.code(map);
-      if (request !== this.request) return;
-      materials.useCircuitMapPalette(map, palette);
+      try {
+        await this.ensure(map, this.model.atlas(), baseUrl);
+        const { palette } = await this.code(map);
+        if (request !== this.request) return;
+        materials.useCircuitMapPalette(map, palette);
+      } catch (error) {
+        // The next cortex must not wait on a map that failed to download.
+        if (request === this.request) this.wanted = this.shown;
+        throw error;
+      }
     }
     if (request !== this.request) return;
     uniforms.circuitMapMix.value = part ? 1 : 0;

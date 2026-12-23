@@ -329,6 +329,9 @@
     <button type="button" class="data-scan-open" onclick={() => void scan.forget()}>
       {scanCopy.remove}
     </button>
+    {#if scan.keeping instanceof ScanError}
+      <p class="data-scan-error" role="alert">{reasonOf(scanCopy.reasons, scan.keeping)}</p>
+    {/if}
     <p class="data-scan-note">{scanCopy.keptElsewhere(scan.kept.name, scan.kept.bytes)}</p>
   {/if}
   <!-- The dialog takes the file, and shows the scan being processed and what stopped it. -->

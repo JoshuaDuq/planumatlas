@@ -246,6 +246,16 @@ test('a written cut position is rounded toward zero, so it stays inside the rang
   assert.equal(encodeState({ cut: 'axial', cutOffset: -0.004 }), 'cut=axial&pos=0');
 });
 
+test('a cut position is read to the hundredth it was written to, and never past it', () => {
+  for (const cutOffset of [12.34, -12.34, 128.48, 5.5]) {
+    assert.deepEqual(decoded(encodeState({ cut: 'oblique', cutOffset })), {
+      cut: 'oblique',
+      cutOffset,
+    });
+  }
+  assert.deepEqual(decoded('#pos=128.489'), { cutOffset: 128.48 });
+});
+
 test('a system study survives sharing a link', () => {
   const state = decoded(encodeState({ detail: 'learning', internalSystem: 'Basal ganglia' }));
   assert.equal(state.detail, 'learning');

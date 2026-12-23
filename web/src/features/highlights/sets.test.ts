@@ -42,6 +42,8 @@ it('searches both languages ignoring accents, filters sides and prefers a comple
   expect(findLabels(a, 'Caudate', 'right').some((x) => x.r.id === 'learning:right:caudate')).toBe(
     true,
   );
+  // French names carry a typographic apostrophe; a keyboard types a plain one.
+  expect(findLabels(a, "l'insula", 'left').length).toBeGreaterThan(0);
   expect(findLabels(a, 'aseg:left:4', 'all')[0]?.r.id).toBe('aseg:left:4');
   expect(findLabels(a, left, 'right')).toEqual([]);
 });

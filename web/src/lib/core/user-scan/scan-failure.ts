@@ -52,6 +52,7 @@ export type ScanFailure =
   | 'keptFiles'
   | 'keepFull'
   | 'keepFailed'
+  | 'removeFailed'
   | 'batchVolumes'
   | 'archiveAlone'
   | 'tractScan'

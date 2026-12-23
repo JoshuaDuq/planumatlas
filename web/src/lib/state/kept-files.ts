@@ -133,9 +133,10 @@ async function written(
 export function forgetScan(storage: Storage | null = defaultStorage()): Promise<void> {
   return inTurn(() =>
     exclusive(async () => {
+      // The files go first: while any stay, the note still lists them.
+      await inStore('readwrite', (store) => store.clear());
       writePref(PREF_KEYS.keptScan, null, storage);
       setOpenKept(null);
-      await inStore('readwrite', (store) => store.clear());
     }),
   );
 }

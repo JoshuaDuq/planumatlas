@@ -1,3 +1,4 @@
+import { untrack } from 'svelte';
 import { domainPaint } from '../core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../core/catalog/neuropsych-domains.ts';
 import { comparesMap, MAP_OVERLAP } from '../core/state/paint.ts';
@@ -50,6 +51,7 @@ export function createMapOverlap({
       regions: [...paint.colors.keys()],
     };
   });
+  const key = $derived(asked?.key ?? null);
   let measured = $state.raw<{ key: string; areas: OverlapAreas } | null>(null);
   let failed = $state.raw<{ key: string; error: unknown } | null>(null);
   let attempt = $state(0);
@@ -58,8 +60,9 @@ export function createMapOverlap({
   $effect.pre(() => engine.setOverlap(on ? MAP_OVERLAP : null));
   $effect(() => {
     void attempt;
-    if (!asked) return;
-    const { key, slot, regions } = asked;
+    // The key alone: another view of the same map and paint is not measured again.
+    if (key === null) return;
+    const { slot, regions } = untrack(() => asked!);
     let current = true;
     failed = null;
     engine.maps[slot]!.overlapAreas(regions).then(

@@ -478,6 +478,15 @@ describe('the start', () => {
     expect(localStorage.getItem('planum-lang')).toBeNull();
   });
 
+  test('a link followed while the app starts is applied once it has opened', async () => {
+    await boot('#view=left', async () => {
+      history.replaceState(null, '', '#view=superior');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      return engine;
+    });
+    expect(apps[0]!.session.state.view).toBe('superior');
+  });
+
   test('disposes the engine when the page is finally left, and not when it is kept for Back', async () => {
     await boot();
     window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
@@ -741,7 +750,7 @@ describe('the start, the published files and the teardown', () => {
     const add = vi.spyOn(window, 'addEventListener');
     const remove = vi.spyOn(window, 'removeEventListener');
     const { app } = await boot();
-    const bound = (name: string) => add.mock.calls.find(([type]) => type === name)![1];
+    const bound = (name: string) => add.mock.calls.findLast(([type]) => type === name)![1];
     const [hashchange, pagehide] = [bound('hashchange'), bound('pagehide')];
     app.dispose();
     expect(remove).toHaveBeenCalledWith('hashchange', hashchange);
@@ -751,6 +760,7 @@ describe('the start, the published files and the teardown', () => {
   test('ends a start its app was disposed during: the engine released, nothing bound, said or released', async () => {
     vi.mocked(releaseUnseen).mockClear();
     const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(window, 'removeEventListener');
     const opening = createApp();
     apps.push(opening);
     await startApp(opening, async () => {
@@ -773,7 +783,9 @@ describe('the start, the published files and the teardown', () => {
       expect(app.world).toBeNull();
       expect(app.failure).toBeUndefined();
     }
-    expect(add.mock.calls.map(([type]) => type)).not.toContain('hashchange');
+    const listeners = ({ mock }: typeof add | typeof remove) =>
+      mock.calls.filter(([type]) => type === 'hashchange').map(([, listener]) => listener);
+    expect(listeners(remove)).toEqual(expect.arrayContaining(listeners(add)));
     expect(releaseUnseen).not.toHaveBeenCalled();
   });
 

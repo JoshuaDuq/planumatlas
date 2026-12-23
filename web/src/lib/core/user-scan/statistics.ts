@@ -1,6 +1,7 @@
 // What the Statistics sheet shows of the reader's scan beside its manifest's regions: the input, the
 // time each stage took, its cortical surfaces' areas and the registration's own checks.
 import type { Region } from '../../types/index.ts';
+import { csvCell } from '../csv.ts';
 import { SURFACE_COLUMNS, type SurfaceColumn } from './curvature.ts';
 import type { Measured, ScanQuality } from './quality.ts';
 import reference from './statistics-reference.json';
@@ -278,9 +279,6 @@ export function statisticsCsvName(file: string): string {
   return `${scanStem(file)}-planum-statistics.csv`;
 }
 
-export const csvField = (value: string | number) =>
-  typeof value === 'string' && /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-
 /**
  * The CSV's measure of a structure's volume corrected for partial volume: aseg.stats' Volume_mm3,
  * or of a FastSurfer folder, whose aseg.stats segstats.py wrote, mri_segstats' on its files.
@@ -380,7 +378,7 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
   }
   qualityRows(statistics.quality, regions, of, whole);
   for (const row of measured) rows.push([statistics.input.file, ...row]);
-  return rows.map((row) => row.map(csvField).join(',')).join('\n') + '\n';
+  return rows.map((row) => row.map(csvCell).join(',')).join('\n') + '\n';
 }
 
 /**

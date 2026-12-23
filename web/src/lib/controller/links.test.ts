@@ -248,7 +248,7 @@ describe('another subject', () => {
       atlas: 'hcp-mmp',
       cut: 'coronal',
       detail: 'learning',
-      cutOffset: 12.3,
+      cutOffset: 12.34,
       view: 'left',
       explorer: 'deficits',
       selectedDeficit: 'aphasia',

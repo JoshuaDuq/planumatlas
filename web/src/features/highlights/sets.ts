@@ -1,11 +1,12 @@
 import { labelOf } from '../../lib/core/catalog/labels.ts';
 import { decodeState, encodeState } from '../../lib/core/state/url-state.ts';
+import { foldForSearch } from '../../lib/core/tracts.ts';
 import { HIGHLIGHT_COLORS, MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
 import type { HighlightedRegion, HighlightColor, Manifest, Region } from '../../lib/types/index.ts';
 import { labelSources } from '../../lib/core/catalog/label-sources.ts';
 
 export type Marks = readonly HighlightedRegion[];
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+const fold = (s: string) => foldForSearch(s, 'en').trim();
 
 // Additional label sources from docs/reference/references.md, outside the surface and cut menus.
 const extra = {

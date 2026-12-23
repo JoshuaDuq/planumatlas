@@ -420,27 +420,29 @@ export class BrainSections extends EventTarget {
   /**
    * Load whatever the cut currently needs, and only then let it draw.
    *
-   * The model can call for other labels while a load is in flight, so the
-   * cut atlas is re-read after every await: resuming with a stale one would
-   * draw from a layer that was never loaded. `update` may assume the current
-   * layer exists. Labels the model no longer calls for failing to load is not
-   * the cut's failure.
+   * The model can call for other labels or another detail level while a load is
+   * in flight, so both are re-read after every await: resuming with a stale one
+   * would draw from a layer that was never loaded. `update` may assume the
+   * current layer exists. Labels the model no longer calls for failing to load
+   * is not the cut's failure.
    */
   async prepare(): Promise<void> {
     await this.whileLoading(async () => {
       let loaded: string | null = null;
-      while (loaded !== this.state.cutAtlas) {
+      let detail: string | null = null;
+      while (loaded !== this.state.cutAtlas || detail !== this.model.state.detail) {
         loaded = this.state.cutAtlas;
+        detail = this.model.state.detail;
         try {
           await this.tissues.load(loaded);
           // A cut atlas with no parcels of its own caps the ribbon with the surface atlas's.
           const ribbon = this.tissues.ribbonAtlas(loaded);
           if (ribbon !== null && ribbon !== loaded) await this.tissues.load(ribbon);
+          if (this.tissues.wantsStriatal()) await this.tissues.load(STRIATAL_ATLAS);
         } catch (error) {
           if (loaded === this.state.cutAtlas) throw error;
         }
       }
-      if (this.tissues.wantsStriatal()) await this.tissues.load(STRIATAL_ATLAS);
     });
     if (this.display) this.tissues.setWindow(this.display.windowCenter, this.display.windowWidth);
   }
@@ -462,6 +464,18 @@ export class BrainSections extends EventTarget {
   async setSurfaceColor(mode: SurfaceColor, current: () => boolean = () => true): Promise<void> {
     const request = ++this.appearanceRequest;
     const live = () => request === this.appearanceRequest && !this.disposed && current();
+    // The atlas may change during a download; one no longer shown failing to load is not the colour's failure.
+    const onShownAtlas = async (ensure: (atlas: string) => Promise<void>) => {
+      let loaded: string | null = null;
+      while (live() && loaded !== this.model.state.atlas) {
+        loaded = this.model.state.atlas;
+        try {
+          await ensure(loaded);
+        } catch (error) {
+          if (loaded === this.model.state.atlas) throw error;
+        }
+      }
+    };
     // The scan, the cerebellar map the cerebellar surfaces draw, and the cortex's thickness and
     // 17 networks are downloads of their own.
     const needs: (() => Promise<unknown>) | null =
@@ -470,29 +484,29 @@ export class BrainSections extends EventTarget {
         : mode === 'cerebellar'
           ? () => this.tissues.load(MAP_ATLASES.cerebellar)
           : mode === 'thickness'
-            ? () => this.model.ensureThickness(this.model.state.atlas, this.metadataUrl)
+            ? () => onShownAtlas((atlas) => this.model.ensureThickness(atlas, this.metadataUrl))
             : mode === 'network-17'
-              ? () => this.model.ensureNetworks17(this.model.state.atlas, this.metadataUrl)
+              ? () => onShownAtlas((atlas) => this.model.ensureNetworks17(atlas, this.metadataUrl))
               : null;
-    if (needs) {
-      try {
-        await this.whileLoading(needs);
-      } catch (error) {
-        if (live()) this.report(error);
-        else this.settle();
-        throw error;
-      }
+    try {
+      if (needs) await this.whileLoading(needs);
       // Overtaken, the download lands without a colour, and only the loading it began is over.
-      if (!live()) return this.settle();
+      if (needs && !live()) return this.settle();
+      if (mode === 'mri') {
+        if (this.display) {
+          this.tissues.setWindow(this.display.windowCenter, this.display.windowWidth);
+        }
+        this.model.setMriAnatomy(this.tissues.anatomy);
+      }
+      if (mode === 'cerebellar') {
+        this.model.setCerebellarMap(this.tissues.surfaceMap(MAP_ATLASES.cerebellar));
+      }
+      this.model.setSurfaceColor(mode);
+    } catch (error) {
+      if (live()) this.report(error);
+      else this.settle();
+      throw error;
     }
-    if (mode === 'mri') {
-      if (this.display) this.tissues.setWindow(this.display.windowCenter, this.display.windowWidth);
-      this.model.setMriAnatomy(this.tissues.anatomy);
-    }
-    if (mode === 'cerebellar') {
-      this.model.setCerebellarMap(this.tissues.surfaceMap(MAP_ATLASES.cerebellar));
-    }
-    this.model.setSurfaceColor(mode);
     this.succeed();
   }
 

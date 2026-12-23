@@ -518,3 +518,16 @@ test('closing the cut fades the names on its faces at once, and they stay out of
   await chosenAfter(engine, () => vi.advanceTimersByTime(250));
   await vi.waitFor(() => expect(placed().length).toBeGreaterThan(left));
 });
+
+test('a name pointed at keeps its region marked when the names are chosen again', async () => {
+  await park();
+  const engine = engineOf();
+  mount(engine);
+  await settled();
+  const node = placed()[0]!;
+  const id = namedRegions(engine)[0]!;
+  node.dispatchEvent(new PointerEvent('pointerenter'));
+  await chosenAfter(engine, () => engine.emit('cameraSettled', undefined));
+  expect(node.isConnected).toBe(true);
+  expect(marked(engine)).toEqual([id]);
+});

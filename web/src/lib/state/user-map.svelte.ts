@@ -369,7 +369,8 @@ function createMapLayer({
     } catch (error) {
       if (signal.aborted || (error as Error).name === 'AbortError') return;
       console.error(error);
-      file = null;
+      // Another template that failed leaves the file to be read again in the one before.
+      if (!keep) file = null;
       // Worded by the popover in the reader's language (`mapFileReason`).
       state = { status: 'error', name, error };
     }

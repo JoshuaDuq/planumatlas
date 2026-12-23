@@ -6,6 +6,7 @@ import { AssetError, reloadWithoutStoredModels } from '../../lib/core/assets/pub
 import { createRegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { Manifest, Region } from '../../lib/types/index.ts';
+import cdmd from '../../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import './inspector.css';
 import RegionFacts from './RegionFacts.svelte';
 
@@ -245,5 +246,31 @@ describe('the volume of a structure', () => {
     await render(RegionFacts, { region: olive(4.6), lang: 'fr', centroid: null });
     await open();
     expect(metric()).toEqual(['4,6\u202fmm³']);
+  });
+});
+
+describe('Compare left and right', () => {
+  const props = {
+    region: precentral,
+    lang: 'en' as const,
+    centroid: null,
+    manifest: cdmd as unknown as Manifest,
+    onregion: () => {},
+  };
+  const compare = () =>
+    page.getByRole('button', { name: 'Compare left and right' }).element() as HTMLElement;
+
+  test('opens its dialog once downloaded, and stays shut where the reader went back meanwhile', async () => {
+    const { container } = await render(RegionFacts, props);
+    await open();
+    compare().click();
+    // Back hides the detail panel while the dialog downloads.
+    container.hidden = true;
+    await import('./Morphometry.svelte');
+    await new Promise((done) => setTimeout(done));
+    container.hidden = false;
+    expect(document.querySelector('dialog[open]')).toBeNull();
+    compare().click();
+    await expect.poll(() => document.querySelector('dialog[open]')).not.toBeNull();
   });
 });

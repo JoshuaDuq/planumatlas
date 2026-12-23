@@ -414,6 +414,30 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- Mean **cortical thickness** leaves out the points FreeSurfer did not measure, which had counted as
+  0 mm. The means of 33 HCP-MMP, Julich-Brain and Schaefer regions rise, such as left entorhinal
+  cortex on HCP-MMP, from 1.98 to 2.83 mm. Ten regions with under half of their surface measured,
+  most of them hippocampal, no longer have a mean. Desikan-Killiany and Destrieux are unchanged.
+- **Compare** no longer opens over a panel the reader has left while it was downloading, which blocked
+  the page until **Escape**.
+- A link keeps the cut's position to 0.01 mm, and a link to an oblique cut at the end of its range
+  opens. A link followed while Planum is loading opens once it has loaded.
+- A body or language map that fails to download no longer stops the next change of atlas. Changing the
+  atlas while cortical thickness or the Yeo 17 networks download colours the new atlas.
+- A lesion's report opens on a scan where an atlas region has no voxels.
+- A first cut shows the internal anatomy level chosen while it was loading.
+- The visual field map keeps its full gap between the hemispheres when it is first opened from the
+  exploded view.
+- **Escape** no longer closes a deficit while another tab is open.
+- In **Tour landmarks on MRI**, **Enter** on a landmark placed with the arrow keys no longer moves its
+  mark back to the centre.
+- **Your scan** says when the browser could not delete a kept scan, and still lists it.
+- An overlay stays open when changing its template fails, and can be read again in the previous one.
+- The language parcel table and the highlight search find French names typed with a straight
+  apostrophe.
+- A region name keeps its highlight under the pointer when the names on the stage are refreshed.
+- CSV files guard every text cell that a spreadsheet would run as a formula. The saved image of the
+  network correlation matrix uses French decimals in French.
 - A lost connection is no longer announced as an update of Planum, and the page is not reloaded while
   the server does not answer.
 - Opening **Linked MRI** reports the download it waits for.

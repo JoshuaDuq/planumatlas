@@ -114,10 +114,15 @@ describe('keymap', () => {
     assert.equal(calls(fn.commands.rescueFocus), 1);
     assert.equal(calls(fn.commands.closeDeficit), 0);
 
-    const deficit = host({ selectedDeficit: 'd' });
+    const deficit = host({ explorer: 'deficits', selectedDeficit: 'd' });
     dispatchKey(press('Escape'), deficit.keymap);
     assert.equal(calls(deficit.commands.closeDeficit), 1);
     assert.equal(calls(deficit.commands.rescueFocus), 1);
+
+    // A deficit left open under another tab stays open.
+    const elsewhere = host({ explorer: 'anatomy', selectedDeficit: 'd' });
+    dispatchKey(press('Escape'), elsewhere.keymap);
+    assert.equal(calls(elsewhere.commands.closeDeficit), 0);
   });
 
   it('does nothing on Escape while the shortcut sheet is open or the tract reference is shown', () => {
@@ -520,10 +525,13 @@ describe('keymap outcomes', () => {
     // The question mark is a character key too.
     assert.deepEqual(outcome({ singleKeys: false }, '?'), { log: [], prevented: false });
     // Escape and the arrows are not.
-    assert.deepEqual(outcome({ singleKeys: false, selectedDeficit: 'd' }, 'Escape'), {
-      log: ['closeDeficit', 'rescueFocus'],
-      prevented: false,
-    });
+    assert.deepEqual(
+      outcome({ singleKeys: false, explorer: 'deficits', selectedDeficit: 'd' }, 'Escape'),
+      {
+        log: ['closeDeficit', 'rescueFocus'],
+        prevented: false,
+      },
+    );
     assert.deepEqual(outcome({ singleKeys: false }, 'ArrowDown'), {
       log: ['walkTree([1])'],
       prevented: true,

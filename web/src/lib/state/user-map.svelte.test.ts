@@ -179,6 +179,24 @@ test('another template reads the same file again and keeps how it is drawn', asy
   expect(store.title).toBe('Faces > Houses');
 });
 
+test('a template that fails leaves the file to be read again in the one before', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { engine, store } = setup();
+  const opened = store.open(file('zstat1.nii.gz'));
+  const before = store.space;
+  await loading(engine);
+  engine.settle(summary);
+  await opened;
+  vi.spyOn(engine, 'load').mockRejectedValueOnce(new Error('HTTP 503'));
+  await store.setSpace('spm12');
+  expect(store.state.status).toBe('error');
+  const back = store.setSpace(before);
+  await loading(engine);
+  engine.settle(summary);
+  await back;
+  expect(store.state).toEqual({ status: 'ready', name: 'zstat1.nii.gz', summary });
+});
+
 test('the cluster table follows the threshold the map is drawn at, not its scale or opacity', async () => {
   const peak = (threshold: number): Cluster[] => [
     {

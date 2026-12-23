@@ -202,6 +202,7 @@ export const en = {
     keepFull: (name: string) =>
       `${name} was not kept: this browser’s storage for the site is full.`,
     keepFailed: (name: string) => `The browser did not save ${name}.`,
+    removeFailed: (name: string) => `The browser did not remove ${name}. It is still kept.`,
   },
   // The dialog that opens a scan and shows it being processed (features/scan/ScanDialog.svelte).
   dialog: {
@@ -606,6 +607,8 @@ export const fr: typeof en = {
     keepFull: (name: string) =>
       `L’IRM ${name} n’a pas été conservée : le stockage de ce navigateur pour le site est plein.`,
     keepFailed: (name: string) => `Le navigateur n’a pas enregistré l’IRM ${name}.`,
+    removeFailed: (name: string) =>
+      `Le navigateur n’a pas retiré l’IRM ${name}. Elle est toujours conservée.`,
   },
   dialog: {
     title: 'Ouvrir votre IRM',

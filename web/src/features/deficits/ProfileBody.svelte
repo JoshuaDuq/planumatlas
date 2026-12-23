@@ -12,6 +12,7 @@
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
+  import { stillShown } from '../../lib/ui/still-shown.ts';
   import MethodsLink from '../info/MethodsLink.svelte';
   import DeepToggle from '../sections/DeepToggle.svelte';
   import LinkedMriButton from '../sections/LinkedMriButton.svelte';
@@ -49,10 +50,11 @@
   let compareButton = $state<HTMLButtonElement>();
 
   async function compare(event: MouseEvent) {
+    const shown = stillShown(event);
     Comparison ??= (await import('./EvidenceComparison.svelte')).default;
     await tick();
-    // Absent once the reader has left this profile during the download.
-    comparison?.launch(event);
+    // The reader may have left this profile during the download.
+    if (shown()) comparison?.launch(event);
   }
   let findings: HTMLElement;
   const rowOf = (id: string) =>

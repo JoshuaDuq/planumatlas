@@ -14,6 +14,7 @@ import type { SceneCommands } from '../../lib/core/state/scene-commands.ts';
 import type { Engine, EngineCamera, Rect, SnapshotOptions } from '../../lib/engine/api.ts';
 import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { CutMode, Language, Notice, SurfaceColor, ViewName } from '../../lib/types/index.ts';
+import { downloadBlob } from '../../lib/ui/download.ts';
 import { highlightCaption } from '../stage/stage-keys.ts';
 import { leaderEnd, placeLabels } from '../stage/stage-labels.ts';
 import { SNAPSHOT_LAYOUT, snapshotMarkings } from './markings.ts';
@@ -26,9 +27,6 @@ const STAGE_TYPE = 13;
 
 /** Between the facts of one caption line, as in the masthead. */
 export const SEPARATOR = ' · ';
-
-/** An object URL is kept this long after its download starts, as FileSaver.js does: revoked sooner, some browsers lose the file. */
-const REVOKE_AFTER_MS = 40_000;
 
 export interface Run {
   text: string;
@@ -727,12 +725,7 @@ async function save(
   const view = scene.engine.camera.viewHeld ? subject.view : null;
   const parts = ['planum', subject.atlas ?? 'brain', view, subject.section?.plane];
   const file = `${[...new Set(parts.filter(Boolean))].join('-')}.png`;
-  const url = URL.createObjectURL(await snapshotPng(scene, subject, options));
-  const link = document.createElement('a');
-  link.download = file;
-  link.href = url;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), REVOKE_AFTER_MS);
+  downloadBlob(await snapshotPng(scene, subject, options), file);
   // A download leaves no trace on the page, so the notice shows the file's name (and the announcer says it).
   // Cleared first: the same file saved again is news again, which an unchanged notice would not say.
   ports.notify(null);

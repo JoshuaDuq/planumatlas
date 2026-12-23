@@ -238,7 +238,7 @@ const isUndo = (event: KeyboardEvent) =>
   !event.shiftKey &&
   event.key.toLowerCase() === SHORTCUT_KEYS.undo.toLowerCase();
 
-/** Escape steps back through the detail, the region, the open function, then the open deficit. */
+/** Escape steps back through the detail, the region, then the shown tab's open function or deficit. */
 function escape(commands: KeymapCommands, state: KeymapState): void {
   // The dialog closes itself; the selection under it is not the target.
   if (state.shortcutsOpen) return;
@@ -251,7 +251,7 @@ function escape(commands: KeymapCommands, state: KeymapState): void {
   } else if (state.explorer === 'functions' && state.selectedFunction) {
     commands.closeFunction();
     commands.rescueFocus();
-  } else if (state.selectedDeficit) {
+  } else if (state.explorer === 'deficits' && state.selectedDeficit) {
     commands.closeDeficit();
     commands.rescueFocus();
   }

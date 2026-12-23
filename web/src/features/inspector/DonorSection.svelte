@@ -25,6 +25,7 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import IconButton from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { stillShown } from '../../lib/ui/still-shown.ts';
 
   let {
     region,
@@ -36,10 +37,11 @@
   let instant = $state(false);
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const shown = stillShown(event);
     const wanted = code;
     Pair ??= (await import('./DonorPair.svelte')).default;
-    // Another region may have been selected while the dialog downloaded.
-    if (code === wanted) comparing = true;
+    // The reader may have gone back, or selected another region, while the dialog downloaded.
+    if (shown() && code === wanted) comparing = true;
   }
 
   const OPPOSITE = { R: 'L', A: 'P' } as const;

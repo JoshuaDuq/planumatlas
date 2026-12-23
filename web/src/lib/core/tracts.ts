@@ -1,4 +1,5 @@
 import type { Language, TractBundle as LoadedBundle } from '../types/index.ts';
+import { csvCell } from './csv.ts';
 import { TRACT_CLASSES } from './diffusion/catalogs.ts';
 import type { TractBundle, TractClass } from './diffusion/catalogs.ts';
 import { decimal, percent, withUnit } from './format.ts';
@@ -152,17 +153,14 @@ export const LENGTHS_CSV_TYPE = 'text/csv;charset=utf-8';
  * English whatever the interface language. A hidden bundle counts as zero shown, with blank metrics.
  */
 export function buildLengthsCsv(bundles: readonly LoadedBundle[], minimum: number): string {
-  const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
   const rows = [
     'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm',
   ];
   for (const bundle of bundles) {
-    // A leading = + - @ would be run as a formula by a spreadsheet.
-    const name = /^[=+\-@]/.test(bundle.name) ? `'${bundle.name}` : bundle.name;
     const shown = bundle.visible ? bundle.shown : 0;
     rows.push(
       [
-        quote(name),
+        csvCell(bundle.name),
         bundle.total,
         shown,
         minimum,

@@ -653,6 +653,20 @@ describe('Compare deficits', () => {
     expect(rejected).not.toHaveBeenCalled();
     expect(document.querySelector('dialog[open]')).toBeNull();
   });
+
+  test('a panel hidden while the dialog’s chunk loads leaves it shut', async () => {
+    const { view } = await mount();
+    view.selectedDeficit = 'aphasia';
+    flushSync();
+    const button = compare().element() as HTMLElement;
+    const profile = button.closest<HTMLElement>('.clinical-profile')!;
+    button.click();
+    profile.parentElement!.hidden = true;
+    await import('./EvidenceComparison.svelte');
+    await settled();
+    profile.parentElement!.hidden = false;
+    expect(document.querySelector('dialog[open]')).toBeNull();
+  });
 });
 
 describe('evidence', () => {

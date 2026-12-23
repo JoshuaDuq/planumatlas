@@ -129,7 +129,7 @@
   function point(event: MouseEvent, id: string) {
     if (!placing) return;
     if (event.detail === 0) {
-      choices[id] = [0.5, 0.5];
+      choices[id] ??= [0.5, 0.5];
       return;
     }
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();

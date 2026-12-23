@@ -1098,6 +1098,15 @@ test('the open scan is kept at the reader’s word, kept again with its atlases,
   expect(calls).toEqual(['keep', 'keep', 'forget']);
 });
 
+test('a kept scan the browser could not remove is said, and stays listed', async () => {
+  const { keeper } = fakeKeeper({ name: 'then.nii.gz', open: false });
+  keeper.forget = () => Promise.reject(new DOMException('', 'UnknownError'));
+  const { store } = await setup({ keeper });
+  await store.forget();
+  expect(store.kept!.name).toBe('then.nii.gz');
+  expect(store.keeping).toMatchObject({ code: 'removeFailed', file: 'then.nii.gz' });
+});
+
 test('a kept scan saved again as its registration ends is no longer being processed', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
   const scan = { anatomy: MANIFEST.anatomy, name: 'now.nii.gz', bytes: 2_097_152, id: 'now' };

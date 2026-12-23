@@ -1012,111 +1012,10 @@
    "network": "The feedback server could not be reached. Check the connection and try again, or write to"
   },
   "close": "Close",
-  "subject": "Subject",
   "kind": [
    "[true] → \"One individual’s MRI reconstruction\"",
    "[false] → \"Averaged reference template\""
-  ],
-  "oneBrain": "Its surface, cuts, MRI and tracts are one person’s, not an average; atlases and group maps are registered onto it, so their borders here are estimates.",
-  "oneBrainLink": "Why one brain",
-  "sourceData": "Source data",
-  "reconstruction": "Reconstruction",
-  "atlases": "Cortical atlases",
-  "projectedFrom": [
-   "[\"Alpha\"] → \"Projected from Alpha\"",
-   "[\"\"] → \"Projected from \""
-  ],
-  "networks": "Functional networks",
-  "functional": "Functional divisions",
-  "receptors": "Receptor fingerprints",
-  "corticalLayers": "Cell density by layer (BigBrain)",
-  "stimulation": "Stimulation responses",
-  "stimulationFtract": "Stimulation responses (F-TRACT)",
-  "functionalConnectivity": "Functional connectivity (HCP)",
-  "disorderEffects": "Brain differences in disorders (ENIGMA)",
-  "strokeCases": "Stroke cases",
-  "registered": "Registered group maps",
-  "landing": [
-   "[\"Alpha\"] → \"Fine structures through registration (Alpha)\"",
-   "[\"\"] → \"Fine structures through registration ()\""
-  ],
-  "landingNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"The template’s own Alpha fine structures, carried by the published registration, land a median  from this brain’s own, nine in ten within Alpha. That distance includes the disagreement between two segmentations.\"",
-   "[\"\",\"Alpha\",\"\"] → \"The template’s own  fine structures, carried by the published registration, land a median Alpha from this brain’s own, nine in ten within . That distance includes the disagreement between two segmentations.\""
-  ],
-  "landingOverlap": [
-   "[\"Alpha\"] → \"throws classes.join is not a function\"",
-   "[\"\"] → \"throws classes.join is not a function\""
-  ],
-  "landingClass": [
-   "[\"Alpha\",\"\"] → \"Alpha under \"",
-   "[\"\",\"Alpha\"] → \" under Alpha\""
-  ],
-  "landingRule": [
-   "[\"Alpha\",\"\"] → \"A structure under Alpha takes no shares from a registered map: it names what lies within  of it.\"",
-   "[\"\",\"Alpha\"] → \"A structure under  takes no shares from a registered map: it names what lies within Alpha of it.\""
-  ],
-  "registeredChecks": {
-   "ventricles": [
-    "[\"Alpha\",\"\"] → \"Overlap (Dice) of the atlas’s ventricles with this brain’s: Alpha left,  right.\"",
-    "[\"\",\"Alpha\"] → \"Overlap (Dice) of the atlas’s ventricles with this brain’s:  left, Alpha right.\""
-   ],
-   "lobules": [
-    "[\"Alpha\"] → \"Overlap (Dice) of the template’s lobules with this brain’s: Alpha on average.\"",
-    "[\"\"] → \"Overlap (Dice) of the template’s lobules with this brain’s:  on average.\""
-   ],
-   "striatum": [
-    "[\"Alpha\"] → \"Overlap (Dice) of the template’s striatum with this brain’s: Alpha on average.\"",
-    "[\"\"] → \"Overlap (Dice) of the template’s striatum with this brain’s:  on average.\""
-   ],
-   "deep": [
-    "[\"Alpha\",\"\"] → \"Overlap (Dice) of the template’s structures with this brain’s: deep structures Alpha (median), cortex .\"",
-    "[\"\",\"Alpha\"] → \"Overlap (Dice) of the template’s structures with this brain’s: deep structures  (median), cortex Alpha.\""
-   ]
-  },
-  "domains": "Neuropsychological domains",
-  "supplemental": "Supplemental layers",
-  "files": "Published files",
-  "sourceFiles": [
-   "[0,false] → \"0 source files\"",
-   "[1,true] → \"1 source file, with a SHA-256 checksum\"",
-   "[2,false] → \"2 source files\"",
-   "[183,true] → \"183 source files, each with a SHA-256 checksum\"",
-   "[12345,false] → \"12345 source files\""
-  ],
-  "index": "Index of the published anatomies",
-  "tractReference": "Tract reference",
-  "sources": "Sources",
-  "references": "References for this view",
-  "referencesLoading": "Loading the references…",
-  "referencesLoaded": "References loaded.",
-  "referencesFailed": "The references could not be loaded.",
-  "referencesRetry": "Retry",
-  "behind": {
-   "planum": "Planum",
-   "subject": "Subject",
-   "atlas": "Atlas",
-   "colouring": "Colouring",
-   "internal": "Internal anatomy",
-   "spinalCord": "Spinal cord",
-   "function": "Function",
-   "deficit": "Deficit",
-   "tour": "Circuit tour",
-   "tracts": "Tracts",
-   "strokeCases": "Stroke cases",
-   "visualField": "Visual field map",
-   "bodyMap": "Body map",
-   "languageNetwork": "Language network"
-  },
-  "acknowledgement": "Acknowledgement",
-  "copyReferences": "Copy as text",
-  "referencesCopied": "References copied",
-  "referencesCopyFailed": "Could not copy the references",
-  "downloadBibtex": "Download .bib",
-  "downloadRis": "Download .ris",
-  "bibtexDownloaded": "BibTeX file downloaded.",
-  "risDownloaded": "RIS file downloaded.",
-  "intendedUse": "For research and education. Planum is not a medical device and must not be used for diagnosis, treatment or any other clinical decision."
+  ]
  },
  "functional": {
   "heading": "Functional division",
@@ -1422,7 +1321,6 @@
  },
  "inspector": {
   "title": "Anatomical details",
-  "panelLabel": "Selection and display",
   "clearSelection": "Clear selection",
   "noRegionSelected": "No region selected",
   "aboutIndex": "About this region",
@@ -1638,7 +1536,6 @@
  },
  "navigator": {
   "title": "Atlas explorer",
-  "findRegion": "Find a region",
   "clearSearch": "Clear search",
   "expandAll": "Expand all",
   "collapseAll": "Collapse all",
@@ -2947,14 +2844,6 @@
    "[\"Alpha\"] → \"Alpha position\"",
    "[\"\"] → \" position\""
   ],
-  "sliceAria": [
-   "[\"Alpha\"] → \"Alpha MRI. Click to place crosshair; arrow keys change slice.\"",
-   "[\"\"] → \" MRI. Click to place crosshair; arrow keys change slice.\""
-  ],
-  "sliderAria": [
-   "[\"Alpha\"] → \"Alpha MRI position\"",
-   "[\"\"] → \" MRI position\""
-  ],
   "note": [
    "[{\"individual\":true}] → \"1<NNBSP>mm single-subject grid · surface RAS coordinates.\"",
    "[{\"individual\":false}] → \"1<NNBSP>mm averaged-template grid · surface RAS coordinates.\""
@@ -3268,10 +3157,6 @@
   "dotKeys": "Arrow keys move the dot; with Shift, further.",
   "size": "Dot radius",
   "ring": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "measuredRing": [
    "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
    "[\"\"] → \"throws value.toFixed is not a function\""
   ],
@@ -3837,6 +3722,10 @@
    "keepFailed": [
     "[\"Alpha\"] → \"The browser did not save Alpha.\"",
     "[\"\"] → \"The browser did not save .\""
+   ],
+   "removeFailed": [
+    "[\"Alpha\"] → \"The browser did not remove Alpha. It is still kept.\"",
+    "[\"\"] → \"The browser did not remove . It is still kept.\""
    ]
   },
   "dialog": {
@@ -4410,6 +4299,109 @@
    "ctx_rh_Medial_wall": "Medial wall"
   }
  },
+ "provenance": {
+  "subject": "Subject",
+  "oneBrain": "Its surface, cuts, MRI and tracts are one person’s, not an average; atlases and group maps are registered onto it, so their borders here are estimates.",
+  "oneBrainLink": "Why one brain",
+  "sourceData": "Source data",
+  "reconstruction": "Reconstruction",
+  "atlases": "Cortical atlases",
+  "projectedFrom": [
+   "[\"Alpha\"] → \"Projected from Alpha\"",
+   "[\"\"] → \"Projected from \""
+  ],
+  "networks": "Functional networks",
+  "functional": "Functional divisions",
+  "receptors": "Receptor fingerprints",
+  "corticalLayers": "Cell density by layer (BigBrain)",
+  "stimulation": "Stimulation responses",
+  "stimulationFtract": "Stimulation responses (F-TRACT)",
+  "functionalConnectivity": "Functional connectivity (HCP)",
+  "disorderEffects": "Brain differences in disorders (ENIGMA)",
+  "strokeCases": "Stroke cases",
+  "registered": "Registered group maps",
+  "landing": [
+   "[\"Alpha\"] → \"Fine structures through registration (Alpha)\"",
+   "[\"\"] → \"Fine structures through registration ()\""
+  ],
+  "landingNote": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"The template’s own Alpha fine structures, carried by the published registration, land a median  from this brain’s own, nine in ten within Alpha. That distance includes the disagreement between two segmentations.\"",
+   "[\"\",\"Alpha\",\"\"] → \"The template’s own  fine structures, carried by the published registration, land a median Alpha from this brain’s own, nine in ten within . That distance includes the disagreement between two segmentations.\""
+  ],
+  "landingOverlap": [
+   "[\"Alpha\"] → \"throws classes.join is not a function\"",
+   "[\"\"] → \"throws classes.join is not a function\""
+  ],
+  "landingClass": [
+   "[\"Alpha\",\"\"] → \"Alpha under \"",
+   "[\"\",\"Alpha\"] → \" under Alpha\""
+  ],
+  "landingRule": [
+   "[\"Alpha\",\"\"] → \"A structure under Alpha takes no shares from a registered map: it names what lies within  of it.\"",
+   "[\"\",\"Alpha\"] → \"A structure under  takes no shares from a registered map: it names what lies within Alpha of it.\""
+  ],
+  "registeredChecks": {
+   "ventricles": [
+    "[\"Alpha\",\"\"] → \"Overlap (Dice) of the atlas’s ventricles with this brain’s: Alpha left,  right.\"",
+    "[\"\",\"Alpha\"] → \"Overlap (Dice) of the atlas’s ventricles with this brain’s:  left, Alpha right.\""
+   ],
+   "lobules": [
+    "[\"Alpha\"] → \"Overlap (Dice) of the template’s lobules with this brain’s: Alpha on average.\"",
+    "[\"\"] → \"Overlap (Dice) of the template’s lobules with this brain’s:  on average.\""
+   ],
+   "striatum": [
+    "[\"Alpha\"] → \"Overlap (Dice) of the template’s striatum with this brain’s: Alpha on average.\"",
+    "[\"\"] → \"Overlap (Dice) of the template’s striatum with this brain’s:  on average.\""
+   ],
+   "deep": [
+    "[\"Alpha\",\"\"] → \"Overlap (Dice) of the template’s structures with this brain’s: deep structures Alpha (median), cortex .\"",
+    "[\"\",\"Alpha\"] → \"Overlap (Dice) of the template’s structures with this brain’s: deep structures  (median), cortex Alpha.\""
+   ]
+  },
+  "domains": "Neuropsychological domains",
+  "supplemental": "Supplemental layers",
+  "files": "Published files",
+  "sourceFiles": [
+   "[0,false] → \"0 source files\"",
+   "[1,true] → \"1 source file, with a SHA-256 checksum\"",
+   "[2,false] → \"2 source files\"",
+   "[183,true] → \"183 source files, each with a SHA-256 checksum\"",
+   "[12345,false] → \"12345 source files\""
+  ],
+  "index": "Index of the published anatomies",
+  "tractReference": "Tract reference",
+  "sources": "Sources",
+  "references": "References for this view",
+  "referencesLoading": "Loading the references…",
+  "referencesLoaded": "References loaded.",
+  "referencesFailed": "The references could not be loaded.",
+  "referencesRetry": "Retry",
+  "behind": {
+   "planum": "Planum",
+   "subject": "Subject",
+   "atlas": "Atlas",
+   "colouring": "Colouring",
+   "internal": "Internal anatomy",
+   "spinalCord": "Spinal cord",
+   "function": "Function",
+   "deficit": "Deficit",
+   "tour": "Circuit tour",
+   "tracts": "Tracts",
+   "strokeCases": "Stroke cases",
+   "visualField": "Visual field map",
+   "bodyMap": "Body map",
+   "languageNetwork": "Language network"
+  },
+  "acknowledgement": "Acknowledgement",
+  "copyReferences": "Copy as text",
+  "referencesCopied": "References copied",
+  "referencesCopyFailed": "Could not copy the references",
+  "downloadBibtex": "Download .bib",
+  "downloadRis": "Download .ris",
+  "bibtexDownloaded": "BibTeX file downloaded.",
+  "risDownloaded": "RIS file downloaded.",
+  "intendedUse": "For research and education. Planum is not a medical device and must not be used for diagnosis, treatment or any other clinical decision."
+ },
  "receptors": {
   "heading": "Receptor densities",
   "compare": "Compare receptor densities",
@@ -4530,7 +4522,6 @@
   "mni": "Here CerebNet segments an averaged scan with blurred fissures.",
   "file": "Source counts and fractions",
   "open": "Open lobule in 3D",
-  "chosen": "Selected",
   "matches": "Matching voxels",
   "total": "Lobule voxels",
   "unassigned": "Outside all map labels",
