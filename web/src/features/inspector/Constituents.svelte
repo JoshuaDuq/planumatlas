@@ -18,6 +18,7 @@
     lang,
     get,
     label,
+    note,
     onregion,
   }: {
     region: Region | null;
@@ -26,6 +27,8 @@
     get: (id: string) => { region: Region } | null;
     /** The region's label in `lang`: it reads `lang`, so a language switch renames the parts. */
     label: (id: string) => RegionLabel;
+    /** What the unit gathers, where the region's definition takes its place under the name. */
+    note?: string;
     onregion: (id: string) => void;
   } = $props();
 
@@ -54,6 +57,7 @@
       value={String(entries.length)}
       bind:open
     >
+      {#if note}<p class="detail-note">{note}</p>{/if}
       <ul class="constituents-list">
         {#each entries as { id, region: part, label } (id)}
           <li>

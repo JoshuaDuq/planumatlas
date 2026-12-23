@@ -1,9 +1,10 @@
 <!--
   The selected region: its name and where it sits,
-  its notes, the commands that act on it, then closed sections, most useful first, each summary
-  carrying its answer: About this region (functions, linked deficits, network, guided circuits,
-  constituents, functional division, cerebellar functions, arterial supply, layers), the measurements,
-  and the research data. The deficits and circuits are slots of their own (X2, X3).
+  its definition with its sources, the commands that act on it, then closed sections, most useful
+  first, each summary carrying its answer: About this region (functions, linked deficits, network,
+  guided circuits, constituents, functional division, cerebellar functions, arterial supply, layers,
+  segmentation limits), the measurements, and the research data. The deficits and circuits are slots
+  of their own (X2, X3).
   Without a selection it is one hint line.
   - the name is the `region-title` focus target; the commands that hide the selection with it
     (Clear ×, Hide) hand focus on through S2's commands, not here;
@@ -56,6 +57,8 @@
   import { agreementSection, loadAgreementSection } from './agreement-section.svelte.ts';
   import { boundarySection, loadBoundarySection } from './boundary-section.svelte.ts';
   import Constituents from './Constituents.svelte';
+  import SourceLinks from './SourceLinks.svelte';
+  import { loadRegionDefinitions, regionDefinitions } from './region-definitions.svelte.ts';
   import DomainSection from './DomainSection.svelte';
   import FunctionalSection from './FunctionalSection.svelte';
   import NetworkSection from './NetworkSection.svelte';
@@ -70,7 +73,7 @@
   import type { StrokeCasesStore } from '../../lib/state/stroke-cases.svelte.ts';
   import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
   import SupplySection from './SupplySection.svelte';
-  import CerebellarFunctionsSection from './CerebellarFunctionsSection.svelte';
+  import { cerebellarSection, loadCerebellarSection } from './cerebellar-section.svelte.ts';
   import { layersSection, loadLayersSection } from './layers-section.svelte.ts';
   import type { FtractStore } from '../../lib/state/ftract.svelte.ts';
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
@@ -239,6 +242,15 @@
     relatedCircuits,
   }: Props = $props();
 
+  $effect(() => {
+    if (region) void loadRegionDefinitions();
+  });
+  // A lesson describes its landmark itself.
+  const definition = $derived(
+    region && !landmarkSelected ? (regionDefinitions.of?.(region.id) ?? null) : null,
+  );
+  const noteInParts = $derived(definition !== null && !definition.keepNote);
+
   // Donor tissue is a chunk of its own, fetched with the first NextBrain region.
   let DonorSection = $state<typeof import('./DonorSection.svelte').default>();
   $effect(() => {
@@ -281,6 +293,11 @@
     if (disorders && region) void loadDisorderSection();
   });
 
+  const CerebellarSection = $derived(cerebellarSection.component);
+  $effect(() => {
+    if (cerebellarFunctions && region) void loadCerebellarSection();
+  });
+
   const LayersSection = $derived(layersSection.component);
   $effect(() => {
     if (corticalLayers && region) void loadLayersSection();
@@ -316,6 +333,7 @@
   // The research data is one closed row; a section inside that opens itself (a linked stroke case, the
   // reader's map) opens it.
   let researchOpen = $state(false);
+  let limitsOpen = $state(false);
   function onResearchToggle(event: Event) {
     const details = event.target as HTMLDetailsElement;
     if (details.open && details.parentElement?.closest('details')) researchOpen = true;
@@ -387,9 +405,9 @@
         {division ? functionalName(division, lang) : (label.group ?? '—')}
       </dd>
     </dl>
-    <!-- A lesson says it in its own notes, which start closed: an estimated position is said here. -->
-    {#if region.notes && (!landmarkSelected || atlasEstimate(manifest?.anatomy.id, region))}
-      <p class="selected-hint">{region.notes[lang]}</p>
+    {#if definition}
+      <p class="region-definition">{definition.text[lang]}</p>
+      <SourceLinks {lang} sources={definition.sources} />
     {/if}
     <div class="actions">
       <button
@@ -513,10 +531,27 @@
       }}
     />
     {#if landmarkSelected === undefined}{@render relatedCircuits?.()}{/if}
-    <Constituents {region} {lang} get={catalog.get} label={catalog.label} {onregion} />
+    <Constituents
+      {region}
+      {lang}
+      get={catalog.get}
+      label={catalog.label}
+      note={noteInParts ? region?.notes?.[lang] : undefined}
+      {onregion}
+    />
     <FunctionalSection {region} {lang} {functionalRegions} />
-    <CerebellarFunctionsSection {region} {lang} functions={cerebellarFunctions} />
+    {#if CerebellarSection}
+      <CerebellarSection {region} {lang} functions={cerebellarFunctions} />
+    {/if}
     <SupplySection {region} {lang} {territories} />
+    <!-- A lesson says it in its own notes, but not that a position is estimated. -->
+    {#if region?.notes && !noteInParts && (!landmarkSelected || atlasEstimate(manifest?.anatomy.id, region))}
+      <div class="evidence-section">
+        <Disclosure variant="section" summary={copy.segmentationLimits} bind:open={limitsOpen}>
+          <p class="detail-note">{region.notes[lang]}</p>
+        </Disclosure>
+      </div>
+    {/if}
   </div>
   {#if region && atlasRegion}
     <RegionFacts

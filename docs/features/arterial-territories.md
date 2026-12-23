@@ -96,6 +96,8 @@ A cut under this colour samples `tissues-arterial.volume` ([which labels a cut s
 
 `SupplySection.svelte` (**Arterial territory**) lists a region's shares, of vertices for cortex and of voxels otherwise, and the unassigned share when it is ≥ 0.5%. For a structure under 100 mm³ it lists the names in `territories_near` without bars or percentages and says whether a border passes within 3 mm. Its closed line gives the largest share, or for such a structure the first two names, with the count when there are more. In the lesion report, `territoryRows` (`web/src/lib/core/lesion/report.ts`) gives each territory's share of the lesion volume that lies in any territory. Rows under 1% fold away.
 
+The sheet of a territory opens with a definition and its references, from `data/region-definitions.yaml` ([internal anatomy](internal-anatomy.md#display)): the area it covers, the arteries that supply it and what a stroke there does. The areas named are those the atlas covers on both brains. Two definitions say that Liu et al. drew the territory from prior anatomical knowledge, having too few infarcts limited to it: the callosal territory of the anterior cerebral artery and the anterior choroidal and thalamoperforating territory.
+
 ### Find regions by territory
 
 Set **Colour** to **Arterial territories**, unfold the key and choose **Find regions by territory**. Choose a single branch or all branches of a major group. Choose a second, disjoint set to require both in the same region. For example, choose MCA and PCA, open **Structures** on the CDMD teaching set and search for the left caudate. Expand the row to see the contributions of each branch. **Show on brain** selects that region and reveals it if hidden.

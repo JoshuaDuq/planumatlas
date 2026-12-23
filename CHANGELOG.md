@@ -8,6 +8,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- Region sheets open with a short definition, in English and French, with links to the papers it rests
+  on. The Destrieux and Desikan-Killiany atlases, the teaching set, the FreeSurfer segmentation, the
+  arousal nuclei, the spinal cord and the arterial territories have one for every region. So do 131
+  NextBrain structures, among them the nuclei of the thalamus, hypothalamus and amygdala. The note on
+  the labels a structure combines is now under **Parts**.
 - A cortical region chosen by name is shown on the brain: in its colour on an opaque grey cortex, from
   a view that shows it. The present view stays if it shows the region well. For a region of the medial
   face the other hemisphere is hidden until **Focus** ends.
@@ -190,6 +195,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The note on a region's segmentation is in a closed row of the sheet, **Segmentation limits**, instead
+  of above the commands.
 - NextBrain draws each hippocampal field as one structure on each side: CA1, CA2–CA3, CA4 and the
   dentate gyrus. Many of their layers are thinner than the scan's voxels, and some broke into pieces
   when drawn alone. A cut and **Linked MRI** still show the layers, and a field's sheet lists them. The
