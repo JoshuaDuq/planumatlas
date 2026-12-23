@@ -920,7 +920,7 @@ describe('the Linked MRI', () => {
 });
 
 describe('the meta line', () => {
-  test('a failure belongs to its profile: another language or deficit clears it (clinical.js:521-525)', async () => {
+  test('a failure belongs to its profile: another language or deficit clears it', async () => {
     const { view } = await mount({ failWith: new Error('Unknown clinical region: x') });
     await row('aphasia').click();
     await expect.poll(() => document.activeElement).toBe(heading());
@@ -1211,7 +1211,7 @@ describe('quality', () => {
     }
   });
 
-  test('forced colours: the focused heading keeps the system highlight ring and Restore is link-coloured (a11y.css:55-56, 87)', async () => {
+  test('forced colours: the focused heading keeps the system highlight ring and Restore is link-coloured', async () => {
     await opened();
     await withMedia([{ name: 'forced-colors', value: 'active' }], async () => {
       const system = (color: string) => {

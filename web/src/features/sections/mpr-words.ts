@@ -1,5 +1,5 @@
 /**
- * The words of the Linked MRI dialog (ui/chrome/sections.js:390-407, 528-561): what the crosshair is
+ * The words of the Linked MRI dialog: what the crosshair is
  * on, the readout, and the names of the three planes' controls. Pure, so each is tested without a
  * dialog.
  */
@@ -15,7 +15,7 @@ import type { MprPlane } from '../../lib/engine/api.ts';
 import type { Language, Region } from '../../lib/types/index.ts';
 
 /**
- * The Linked MRI's wording, loaded with it rather than with the page (BUILD-15); English by default.
+ * The Linked MRI's wording, loaded with it rather than with the page; English by default.
  * On the MNI template (`mni`) the positions are its own millimetres, and named so.
  */
 export function mprCopy(lang: string, mni = false): typeof mpr.en {
@@ -28,7 +28,7 @@ export function mprCopy(lang: string, mni = false): typeof mpr.en {
 /** The scan's tissue names, loaded with it too. */
 export const mriCopy = (lang: string): typeof mri.en => (lang === 'fr' ? mri.fr : mri.en);
 
-/** The label volume's raw name as the reader's language words it (sections.js:390-407). */
+/** The label volume's raw name as the reader's language words it. */
 export function sampleName(raw: string, lang: Language): string {
   if (!raw) return '';
   const tissue = mriCopy(lang).tissueNames as Record<string, string>;
@@ -147,7 +147,7 @@ export function canvasName(plane: MprPlane, edges: readonly string[], lang: Lang
   );
 }
 
-/** The exported image's file name (sections.js:310). */
+/** The exported image's file name. */
 export function pngFileName(
   subject: string,
   plane: MprPlane,

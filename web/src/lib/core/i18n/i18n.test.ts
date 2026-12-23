@@ -126,12 +126,7 @@ test('the region table’s hint defines the coverage its file holds, in two sent
   }
 });
 
-/**
- * Legacy guarded against a second `mpr: {` block in one object literal silently replacing
- * the first (translations.js declared every area twice, once per language). Areas are now
- * one module each, so the invariant is that every area file is composed exactly once into
- * each language and nothing else is.
- */
+/** Every area file is composed exactly once into each language, and nothing else is. */
 test('every area file is composed into both languages, once', () => {
   // Loaded on demand: the template's wording with that brain (`loadTemplateCopy`), the tour's with the
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,

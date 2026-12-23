@@ -1,4 +1,3 @@
-// Ported from viewer/ui/roving.test.js (same cases, same assertions), plus modifier keys.
 import { describe, expect, test } from 'vitest';
 import { bindRoving, rovingStep, tabStop } from './roving.ts';
 import { fakeGroup } from './test-support.ts';

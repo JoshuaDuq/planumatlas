@@ -1,7 +1,4 @@
-// Every icon the viewer draws, gathered once so no feature edits this file. Sources:
-// viewer/ui/chrome/button-label.js:2-9, index.html (<svg><path>), ui/panels/circuits.js:28,
-// ui/panels/visibility-control.js:36-45, diffusion/native-ui.js:15-26, and the four orbit arrows
-// of G2. All draw on a 24-unit grid.
+// Every icon the viewer draws, gathered once so no feature edits this file. All draw on a 24-unit grid.
 
 export type IconShape =
   { path: string; fillRule?: 'evenodd' } | { circle: readonly [cx: number, cy: number, r: number] };

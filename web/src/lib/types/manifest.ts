@@ -73,7 +73,7 @@ export interface ManifestSupplementalLayer {
   license: string;
   license_file: string;
   attribution: string;
-  /** Two opposite corners, `[min, max]` (slices/sections.js:117). */
+  /** Two opposite corners, `[min, max]`. */
   bounds_ras_mm: readonly [readonly number[], readonly number[]];
   /** The vertebral levels the cord reaches, top to bottom; the cord's layer only. */
   vertebral_levels?: string[];
@@ -102,7 +102,7 @@ export interface ManifestAnatomy {
 }
 
 /**
- * `manifest.json` as `validateManifest` (model/brain-atlas.js:75) accepts it.
+ * `manifest.json` as `validateManifest` accepts it.
  * Sections that only some anatomies publish are optional.
  */
 export interface Manifest {

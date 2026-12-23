@@ -1,4 +1,4 @@
-// Imported when the first thickness file is asked for: none of it is needed before (BUILD-15).
+// Imported when the first thickness file is asked for: none of it is needed before.
 import { byteColours } from '../../core/catalog/cortical-thickness.ts';
 import type { CorticalThickness, Region } from '../../types/index.ts';
 import { paletteTexture } from '../render/network-colors.ts';

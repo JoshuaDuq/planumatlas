@@ -40,11 +40,11 @@ import type { Frame } from './slices/coordinates.ts';
 
 export type Emit = <K extends keyof EngineEvents>(type: K, event: EngineEvents[K]) => void;
 
-/** Half the side of the box a cut through the spinal cord is framed in, in metres (app.js:1291). */
+/** Half the side of the box a cut through the spinal cord is framed in, in metres. */
 const CORD_CUT_HALF_BOX_M = 0.04;
-/** How close the camera may come to a point below the brain, e.g. on the cord, in metres (app.js:1790). */
+/** How close the camera may come to a point below the brain, e.g. on the cord, in metres. */
 const CORD_MIN_DISTANCE_M = 0.015;
-/** Vertices past which framing keeps one in `THINNED_STRIDE` (app.js:325). */
+/** Vertices past which framing keeps one in `THINNED_STRIDE`. */
 const THINNED_VERTICES = 60000;
 export const THINNED_STRIDE = 8;
 /** At most this many framed vertices are projected a frame for the anatomy's extent on the stage. */
@@ -54,7 +54,7 @@ const projectionView = new Matrix4();
 const FOLLOW_INSET = 1 / 3;
 /** A framing fits the whole brain, so the reader's magnification starts at one. */
 const WHOLE_ZOOM = 1;
-/** Beyond this the up vector differs from the named view's and a link carries it (app.js:821). */
+/** Beyond this the up vector differs from the named view's and a link carries it. */
 const UP_DIFFERS = 1e-3;
 export const MM_PER_M = 1000;
 /** The views a deficit's framing may turn to when its own heading hides coloured regions. */
@@ -124,7 +124,7 @@ export interface FramingOptions {
   emit: Emit;
 }
 
-/** The captured camera `capture` hands out and `restore` takes back (app.js:754-766). */
+/** The captured camera `capture` hands out and `restore` takes back. */
 interface CapturedCamera {
   position: Vector3;
   target: Vector3;
@@ -139,19 +139,19 @@ interface CapturedCamera {
 
 export interface Framing {
   readonly camera: EngineCamera;
-  /** The drawn set changed: the cached bounds and points are stale (app.js:1614). */
+  /** The drawn set changed: the cached bounds and points are stale. */
   invalidate(): void;
-  /** Move the camera onto a point of the surface in world metres: the picker's double click (app.js:1783). */
+  /** Move the camera onto a point of the surface in world metres: the picker's double click. */
   focusWorldPoint(point: Vector3): void;
   /** Pan onto a box of world metres once it leaves the middle of the stage. */
   follow(box: Box3): void;
   /** Where zooming out leads the orbit target: what is framed, and the distance it fills the stage from. */
   home(direction: Vector3): { center: Vector3; distance: number };
-  /** The stage's canvas resized (app.js:115-125). */
+  /** The stage's canvas resized. */
   onResize(change: { canvasChanged: boolean }): void;
-  /** The tract reference opened or closed (app.js:1431). */
+  /** The tract reference opened or closed. */
   onReference(): void;
-  /** The tract reference finished loading (app.js:1442). */
+  /** The tract reference finished loading. */
   onReferenceReady(): void;
   dispose(): void;
 }
@@ -159,9 +159,8 @@ export interface Framing {
 const thinned = (vertices: number) => (vertices > THINNED_VERTICES ? THINNED_STRIDE : 1);
 
 /**
- * Where the camera goes and what it keeps (app.js:241-524, 781-822, 1116-1138, 1269-1297, 1495-1550,
- * 1782-1851). It holds the reader's magnification, the framing clearances and the view the camera was
- * last framed on; the held view and the scene are its collaborators.
+ * Where the camera goes and what it keeps. It holds the reader's magnification, the framing clearances and
+ * the view the camera was last framed on; the held view and the scene are its collaborators.
  */
 export function createFraming({
   scene,
@@ -874,7 +873,7 @@ export function createFraming({
     limitPan();
   });
   // One handler, in the order the work has to run: the zoom the gesture ended on, then the refit it
-  // deferred. Legacy registered two and was right only by their order (app.js:1830, 1840).
+  // deferred. Legacy registered two and was right only by their order.
   controls.addEventListener('end', () => {
     orbiting = false;
     rememberZoom();

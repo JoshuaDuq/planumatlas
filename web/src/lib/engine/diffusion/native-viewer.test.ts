@@ -175,7 +175,7 @@ test('DIFF-17 loading the published tracts places the outline and the initial bu
   [0.0659, 0.091946, 0.085333].forEach((value, axis) =>
     assert.ok(Math.abs(max.toArray()[axis]! - value) < 1e-6, `max ${axis}: ${max.toArray()[axis]}`),
   );
-  // DIFF-18: the published frame carries a scanner point to its surface point.
+  // The published frame carries a scanner point to its surface point.
   const surface = onSurface(viewer, [10, -20, 30]);
   [7.4626923, -22.6237411, 44.0663681].forEach((value, axis) =>
     assert.ok(Math.abs(surface[axis]! - value) < 1e-6, `surface ${axis}: ${surface[axis]}`),
@@ -532,7 +532,7 @@ test('DIFF-24 the cut planes clip the bundles already loaded and those loaded la
   await viewer.loadBundle(second);
   const children = viewer.group.children as LineSegments[];
   assert.equal(children.length, 6);
-  // The faces are clipped to the slab about the cut instead (DIFF-38).
+  // The faces are clipped to the slab about the cut instead.
   for (const lines of children.filter((child) => !child.name.endsWith('-face'))) {
     assert.deepEqual((lines.material as { clippingPlanes: Plane[] }).clippingPlanes, [plane]);
   }

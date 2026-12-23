@@ -3,9 +3,9 @@
  *; `attachAnnouncer` takes it over.
  *
  * Two timings stay distinct, as in the legacy viewer:
- * - `announce` writes at once (main.js:47, app.js:88, panels/navigator.js:192);
- * - `createDebouncedAnnouncer` waits for typing to pause, 500 ms, and says only what is new
- *   (ui/announce.js), so a screen reader does not hear a count per keystroke.
+ * - `announce` writes at once;
+ * - `createDebouncedAnnouncer` waits for typing to pause, 500 ms, and says only what is new, so a screen
+ * reader does not hear a count per keystroke.
  */
 const DEBOUNCE_MS = 500;
 

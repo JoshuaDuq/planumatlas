@@ -49,7 +49,7 @@ export function createLanguage(
       writePref(PREF_KEYS.language, next, storage);
     },
     /**
-     * The language a link carries: shown and announced, never remembered (app.js:612), and only
+     * The language a link carries: shown and announced, never remembered, and only
      * while the reader has saved none. Returns the language in effect.
      */
     follow(next: Language): Language {

@@ -184,7 +184,7 @@
     );
   }
 
-  // Loaded with the tool rather than with the page (BUILD-15).
+  // Loaded with the tool rather than with the page.
   const tableCopy = $derived(lang === 'fr' ? tableWords.fr : tableWords.en);
   let tabling = $state<'idle' | 'loading' | 'error'>('idle');
   // The space the file's header names, where that is not a template and the map is read in one.

@@ -1,5 +1,5 @@
 /**
- * What the Section popover and the section bar share (ui/chrome/sections.js:112-247, 575-584): the plane
+ * What the Section popover and the section bar share: the plane
  * the reader chose while its anatomy is prepared, the plane choice itself, the slider's one cut build at a
  * time, the Linked MRI opener and the failure the bar reports. The two components are separate snippets of
  * the dock, so they read one instance, built once beside the dock.
@@ -156,14 +156,14 @@ export function createSectionControls({
     }
   }
 
-  /** The cut faces the reader, from the side it keeps (app.js:1281). */
+  /** The cut faces the reader, from the side it keeps. */
   function face() {
     const faced = camera.faceCut();
     if (faced) session.setView(faced);
   }
 
   // One cut build at a time. A newer value replaces the one waiting, so the pointer never queues a stack of
-  // planes and the page never builds inside the input event (sections.js:138-157).
+  // planes and the page never builds inside the input event.
   let queued: (() => Promise<void>) | null = null;
   let sliding = false;
   function slide(run: () => Promise<void>) {

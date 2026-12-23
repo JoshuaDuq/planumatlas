@@ -1,5 +1,5 @@
 /**
- * One MPR panel's picture (ui/chrome/sections.js:353-388, 290-293): the resampled slice, where the
+ * One MPR panel's picture: the resampled slice, where the
  * crosshair falls on it, the saved copy with its markings drawn in, and the inverse from a click on
  * it to a point in RAS millimetres.
  */
@@ -43,7 +43,7 @@ export const VIRIDIS: readonly (readonly [number, number, number])[] = Array.fro
 /**
  * FA on a slice as its viridis level, 0–255 over FA 0–1, each pixel at its centre as the engine samples
  * the slice; −1 where FA has no value or outside the crop. Kept with the plane, so a new opacity or
- * window does not read FA again (SECT-38).
+ * window does not read FA again.
  */
 export function faLevels(
   frame: PlaneFrame,

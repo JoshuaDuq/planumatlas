@@ -84,7 +84,7 @@ function brainBounds(atlas: BrainAtlas): Box3 {
 
 /**
  * The real engine: the scene first, then the model, the cut, the tracts and the compiled outline
- * shaders (app.js:118-208, 2122). Everything the application reaches is the contract in `api.ts`; the
+ * shaders. Everything the application reaches is the contract in `api.ts`; the
  * Three.js and GLTF sides stay behind it.
  */
 export const createEngine: CreateEngine = async (options: EngineOptions): Promise<Engine> => {
@@ -483,7 +483,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     });
     cleanups.push(() => picker.dispose());
 
-    // What the last `present()` asked for; every change of the display reapplies it (app.js:1611-1639).
+    // What the last `present()` asked for; every change of the display reapplies it.
     let shown: Presentation | null = null;
     function refresh() {
       const referenceOnly = shown?.referenceOnly === true;

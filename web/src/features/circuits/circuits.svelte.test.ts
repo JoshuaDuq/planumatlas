@@ -1590,7 +1590,7 @@ describe('CIRC-30 · the signed diagram of the basal ganglia loops', () => {
       expect(Math.abs(nodes()[index]!.getBoundingClientRect().top - top)).toBeLessThanOrEqual(1);
       expect(detail.scrollTop).toBeGreaterThan(0);
     }
-    // A row of the sequence still opens its landmark at the top (CIRC-05).
+    // A row of the sequence still opens its landmark at the top.
     await userEvent.click(stepRows()[2]!);
     await expect.poll(() => world.lesson.state.step).toBe(2);
     await expect.poll(() => detail.scrollTop).toBe(0);

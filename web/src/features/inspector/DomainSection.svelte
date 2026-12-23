@@ -1,5 +1,5 @@
 <!--
-  Neuropsychological functions (inspector.js:207-235): the curated functions a region lists, then the
+  Neuropsychological functions: the curated functions a region lists, then the
   searched Neurosynth terms in a fold, each row opening its map. HCP-MMP areas, sampled structures and
   the listed atlases give each its z; Destrieux and Desikan-Killiany regions the share their HCP-MMP
   areas cover, with the z over that share. A scored region that lists neither a function nor a term

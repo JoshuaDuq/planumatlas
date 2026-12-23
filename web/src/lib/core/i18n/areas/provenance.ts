@@ -1,6 +1,6 @@
 import type { Behind } from '../../panels/citations.ts';
 
-// The provenance sheet's text, which loads with the sheet (BUILD-15).
+// The provenance sheet's text, which loads with the sheet.
 export const en = {
   subject: 'Subject',
   // Follows the kind of an individual's reconstruction in the provenance sheet.

@@ -1,5 +1,5 @@
 <!--
-  The Section popover's body (index.html:455-469, ui/chrome/sections.js:56-64, 171-194, 418-428, 483-489):
+  The Section popover's body:
   the cutting plane. G2's StagePopover is the frame. A cut has no labels of its own to choose: it
   shows the Atlas, Colour and Internal anatomy the masthead shows, and the section bar says which.
   - The planes are U3's toolbar of `aria-pressed` toggles (decision 6): a cut is an expensive choice, so
@@ -57,7 +57,7 @@
 <style>
   @layer features {
     /*
-     * Whole brain across the top, then one pair of planes per row (stage.css:448-459). A plane whose
+     * Whole brain across the top, then one pair of planes per row. A plane whose
      * name no longer fits half the row, at 200 % text, takes the whole row rather than break its word.
      */
     :global(.toggle-toolbar.cut-mode) {
@@ -78,7 +78,7 @@
     :global(.toggle-toolbar.cut-mode button:first-child) {
       flex-basis: 100%;
     }
-    /* On a phone the icon sits above its name (stage.css:681-685). */
+    /* On a phone the icon sits above its name. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       :global(.toggle-toolbar.cut-mode button:first-child) {
         flex-basis: 0;

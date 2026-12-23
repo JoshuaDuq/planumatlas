@@ -1,7 +1,7 @@
 // The atlas comparison in Chromium, against the real CDMD manifest and the real published comparison
 // file (served through a stubbed `fetch`, so the SHA-256 check runs on the true bytes). The catalog is
 // C5's (core/comparison/catalog.test.ts) and the figures are comparison-format.test.ts; the legacy
-// source-text and DOM-stub tests (atlas-comparison.test.js, app.test.js:217-233) are behavioural here.
+// source-text and DOM-stub tests are behavioural here.
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';

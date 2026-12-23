@@ -1,6 +1,6 @@
 <!--
   Everything drawn on the picture that is not a control: the hints, the orientation letters, the scale bar
-  and the hover chip (index.html:427-429, 529, 581; stage.css:1-185). One non-interactive, `aria-hidden`
+  and the hover chip. One non-interactive, `aria-hidden`
   layer over the stage host, which it is a child of (`<main id="viewport">`, the Stage region). It is also
   the writer of the host's layout variables, from the stage-layout store: `--vis-*` (the rectangle the
   reader can see), `--key-*` (the band a colour key takes), `--dock-height`, `data-chrome` and
@@ -56,7 +56,7 @@
 
   const ready = $derived(modelUsable(status));
 
-  /** Keys that move the camera while the canvas has focus (viewport-chrome.js:41). */
+  /** Keys that move the camera while the canvas has focus. */
   const CAMERA_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-']);
 
   let layer: HTMLElement;
@@ -95,7 +95,7 @@
     host().dataset.chrome = stage.chrome;
   });
 
-  // Widths measured in a fallback face are wrong once Source Sans arrives (viewport-chrome.js:551-558).
+  // Widths measured in a fallback face are wrong once Source Sans arrives.
   $effect(() => {
     const onFonts = () => stage.fontsLoaded();
     document.fonts.addEventListener('loadingdone', onFonts);

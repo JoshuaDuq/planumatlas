@@ -41,7 +41,7 @@ export interface ComparisonData {
 import { comparisonDeclaration } from './declarations.ts';
 import type { ComparisonManifest } from './declarations.ts';
 
-// The declarations are read before a comparison file is: they stay a module of their own (BUILD-15).
+// The declarations are read before a comparison file is: they stay a module of their own.
 export { comparisonDeclaration, comparisonPartners } from './declarations.ts';
 export type { ComparisonManifest } from './declarations.ts';
 

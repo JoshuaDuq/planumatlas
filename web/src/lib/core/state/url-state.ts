@@ -159,7 +159,7 @@ const numbers = (value: string) => {
 
 /**
  * Camera positions and targets travel in millimetres. The orbit limits allow 25
- * framed radii (camera-views.js `cameraConstraints`); the widest frame, brain and
+ * framed radii; the widest frame, brain and
  * cord together, is under a metre across, so no camera the app can reach lies
  * past about 14 m. This bound only rejects nonsense; the model judges the rest.
  */

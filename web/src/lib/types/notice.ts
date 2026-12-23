@@ -1,5 +1,5 @@
 /**
- * What a notice offers beside its text (ui/chrome/notice.js:36): a reload, the failed command again,
+ * What a notice offers beside its text: a reload, the failed command again,
  * the view before a reveal, the lesion a placed coordinate replaced, the region a stage click
  * replaced, or the placed tracts of the reader's scan.
  */
@@ -14,7 +14,7 @@ export type NoticeAction =
   | 'show-tracts';
 
 /**
- * One standing message (state/session.js:139). An error stands until the reader dismisses or
+ * One standing message. An error stands until the reader dismisses or
  * retries it, or the same command succeeds; information until the next action.
  */
 export interface Notice {

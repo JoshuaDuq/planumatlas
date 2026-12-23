@@ -51,7 +51,6 @@ test('a part match explains exactly the members that caused the row to appear', 
   assert.equal(tractMemberMatches(paired, '', 'en'), null);
 });
 
-// Ported from viewer/diffusion/controls.test.js.
 test('a tract’s left and right files share one row, left first', () => {
   const rows = tractRows([
     bundle('af-right', 'Arcuate fasciculus · right'),

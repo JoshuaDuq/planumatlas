@@ -249,7 +249,7 @@ test('SLICE-41 a sampled plane is drawn through each new window without reading 
   } as never;
   sections.display = { fieldOfView: 4, size: 4, windowCenter: 127.5, windowWidth: 255 } as never;
   tissues.setWindow = () => {};
-  // Axial z = 1 through (1.5, 1.5): the first pixel's MRI value is 70 (SLICE-11).
+  // Axial z = 1 through (1.5, 1.5): the first pixel's MRI value is 70.
   const slice = sections.slice(createFrame('axial', [1.5, 1.5, 1]));
   const reads = [vi.spyOn(mri, 'linear'), vi.spyOn(segmentation, 'label')];
   assert.deepEqual(Array.from(sections.pixels(slice).slice(0, 3)), [70, 70, 70]);

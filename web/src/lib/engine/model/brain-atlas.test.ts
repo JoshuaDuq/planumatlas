@@ -138,7 +138,7 @@ const regions = [
     source_label_id: 16,
     kind: 'structure',
   },
-  // A third atlas and two more detail levels, which only the release tests (ATLAS-10) show.
+  // A third atlas and two more detail levels, which only the release tests show.
   {
     id: 'c-left',
     label: 'C left',

@@ -45,7 +45,7 @@ export const ARIA_KEYSHORTCUTS = {
   undo: 'Control+Z Meta+Z',
 } as const;
 
-/** `1`–`6` choose these views (app.js:66); `0` chooses the oblique one. */
+/** `1`–`6` choose these views; `0` chooses the oblique one. */
 const DIGIT_VIEWS: ReadonlyMap<string, ViewName> = new Map(
   Object.entries(SHORTCUT_KEYS.views).map(([view, key]) => [key, view as ViewName]),
 );
@@ -97,9 +97,9 @@ export interface KeymapCommands {
   focusSearch(explorer: KeymapState['explorer']): void;
   /** Moves focus to the next (1) or previous (-1) row of the region tree. */
   walkTree(step: 1 | -1): void;
-  /** Dismisses the stage hint, then frames the view (app.js:1878-1881). */
+  /** Dismisses the stage hint, then frames the view. */
   chooseView(view: ViewName, options: { immediate: true }): void;
-  /** Presses the linked MRI opener; a no-op while it is disabled (sections.js:236). */
+  /** Presses the linked MRI opener; a no-op while it is disabled. */
   openMpr(options: { instant: true }): void;
   closeMpr(): void;
   toggleFocus(options: { immediate: true }): void;
@@ -275,7 +275,7 @@ function orbitFromKeyboard(press: Press, { canvas, commands }: KeymapHost): bool
   return true;
 }
 
-/** Decides what a `keydown` does (app.js:1883-1987). */
+/** Decides what a `keydown` does. */
 export function dispatchKey(event: KeyboardEvent, host: KeymapHost): void {
   // A control that handled the key itself, and a composition in progress, are not for the page.
   if (event.defaultPrevented || event.isComposing) return;

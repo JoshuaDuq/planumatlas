@@ -124,7 +124,7 @@
   let lists = $state<ListView>();
   let shown = $state<WorkspaceView>('list');
 
-  /** What the selection strip names: the region, else the function, deficit or lesson in front (app.js:1574-1597). */
+  /** What the selection strip names: the region, else the function, deficit or lesson in front. */
   const selection = $derived.by((): ContextSelection => {
     if (!world) return {};
     const current = world.view.current;
@@ -186,7 +186,7 @@
     untrack(() => prefetchFunctionAtlas(model));
   });
 
-  /** The location bar's place within a mode: a lesson's circuit (app.js:1598-1603). */
+  /** The location bar's place within a mode: a lesson's circuit. */
   const place = $derived.by(() => {
     if (!world) return null;
     const { explorer, lesson, lang: language } = world.view.current;
@@ -195,7 +195,7 @@
     return lesson.circuit ? world.circuits.get(lesson.circuit).name[language] : null;
   });
 
-  /** The strip's clear takes the region first, then the function or deficit it sits under (app.js:1563-1569). */
+  /** The strip's clear takes the region first, then the function or deficit it sits under. */
   function clearContext() {
     const { anatomy, excursions, view } = world!;
     const current = view.current;
@@ -235,7 +235,7 @@
   }
 
   /*
-   * The sheet covers part of the stage (app.js:1524-1539). A reader's own framing (an orbit, Focus, a
+   * The sheet covers part of the stage. A reader's own framing (an orbit, Focus, a
    * landmark) keeps its heading and its size in the room: its fit is read before the sheet first moves,
    * and again where the sheet settles. Before the start has framed the camera there is none to keep.
    */

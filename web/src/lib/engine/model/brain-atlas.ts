@@ -202,7 +202,7 @@ export class BrainAtlas extends EventTarget {
   private focused = false;
   private focusKeepsCortex = false;
   private ghostedAround: ReadonlySet<string> | null = null;
-  /** The atlas and the detail level shown before the ones shown now: kept, the rest released (ATLAS-10). */
+  /** The atlas and the detail level shown before the ones shown now: kept, the rest released. */
   private previousAtlas: string | null = null;
   private previousDetail: string | null = null;
   // Separate, so a detail change does not cancel an atlas change still loading, or the reverse.
@@ -511,7 +511,7 @@ export class BrainAtlas extends EventTarget {
     this.update();
   }
 
-  /** Free the layers of one kind but those `kept` (ATLAS-10); the explode measures again. */
+  /** Free the layers of one kind but those `kept`; the explode measures again. */
   private release(kind: readonly { id: string }[], kept: readonly (string | null)[]): void {
     if (this.layerStore.release(kind, kept)) this.placement.forgetShifts();
   }

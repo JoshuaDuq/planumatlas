@@ -1,6 +1,5 @@
 <!--
-  An icon-only command: a native button named by `label`, drawn by `icons.ts`
-  (viewer/ui/chrome/button-label.js, `.icon-button` in styles/components.css:67-78).
+  An icon-only command: a native button named by `label`, drawn by `icons.ts`.
   `iconGraphic` is the one place an icon becomes an <svg>; ToggleToolbar reuses it.
 -->
 <script module lang="ts">
@@ -104,7 +103,7 @@
         color: var(--text-primary);
       }
     }
-    /* WCAG 2.5.8 asks 24 px; a coarse pointer gets 44 (phone.css:44, 317-318). */
+    /* WCAG 2.5.8 asks 24 px; a coarse pointer gets 44. */
     @media (pointer: coarse) {
       .icon-button {
         min-width: 44px;
@@ -119,7 +118,7 @@
         transform: none;
       }
     }
-    /* a11y.css:40-42 leaves .icon-button without a contrast border; forced colours still need an edge. */
+    /* No contrast border elsewhere: forced colours still need an edge. */
     @media (forced-colors: active) {
       .icon-button[aria-expanded='true'],
       .icon-button[aria-pressed='true'] {

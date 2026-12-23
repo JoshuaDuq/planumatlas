@@ -1,4 +1,4 @@
-// What the Circuits panel says, as plain data (viewer/ui/panels/circuits.js:150-165, 229-257). The
+// What the Circuits panel says, as plain data. The
 // components only draw it. `stepProgress` and `stepperTargets` are C5's (lib/core/panels/circuits.ts).
 import type { RegionOverlaps } from '../../lib/core/catalog/region-overlaps.ts';
 import type { Circuit } from '../../lib/core/learning/catalog.ts';

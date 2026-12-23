@@ -1,4 +1,4 @@
-// The network matrix dialog's wording, loaded with the dialog rather than with the page (BUILD-15).
+// The network matrix dialog's wording, loaded with the dialog rather than with the page.
 const list = (items: string[], and: string) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${and} ${items.at(-1)}`;
 

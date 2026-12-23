@@ -1,7 +1,6 @@
 // Fail-fast probe of what the renderer needs from the browser, in headless Chromium
-// (SwiftShader through ANGLE, vitest.config.ts). It mirrors viewer/main.js:30-41, which
-// requires WebGL 2 and EXT_color_buffer_float, and viewer/render/scene.js, which draws
-// into multisampled RGBA16F targets.
+// (SwiftShader through ANGLE, vitest.config.ts). The app requires WebGL 2 and
+// EXT_color_buffer_float, and draws into multisampled RGBA16F targets.
 //
 // Documented fallback for F5, if this fails on GitHub runners: install `mesa-vulkan-drivers`
 // (lavapipe), launch Chromium with `--use-angle=vulkan` instead of SwiftShader, set

@@ -311,7 +311,7 @@
   }
 
   // The Tab stop moves to the chosen row at once, unless the reader is moving through the grid
-  // (navigator.js `markSelection`; APG Tree View: focus enters a single-select tree on its selection).
+  // (APG Tree View: focus enters a single-select tree on its selection).
   $effect(() => {
     const id = selectedId;
     untrack(() => {
@@ -329,7 +329,7 @@
     grid.addEventListener('focusin', onfocusin);
     grid.addEventListener('focusout', onfocusout);
     // A rebuild (children shown or hidden, a button replaced in place) can drop the focused
-    // element: put focus back on the Tab stop (navigator.js:224-239, 570-598).
+    // element: put focus back on the Tab stop.
     const observer = new MutationObserver(() => {
       sync();
       if (focusWithin && !grid.contains(document.activeElement)) {

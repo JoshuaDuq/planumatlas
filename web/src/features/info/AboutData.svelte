@@ -37,7 +37,7 @@
   let open = $state(false);
   let root: HTMLDivElement;
   let area = $state.raw<typeof infoArea | null>(null);
-  // The wording comes when the reader first opens it: none of it is needed before (BUILD-15).
+  // The wording comes when the reader first opens it: none of it is needed before.
   $effect(() => {
     if (open && !area)
       void import('../../lib/core/i18n/areas/info.ts').then((loaded) => (area = loaded));

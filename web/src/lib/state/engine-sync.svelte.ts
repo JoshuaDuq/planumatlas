@@ -42,7 +42,7 @@ export function createEngineSync(engine: Pick<Engine, 'model' | 'sections' | 'on
 export type EngineSync = ReturnType<typeof createEngineSync>;
 
 /**
- * Paints the model from the view, before the view's snapshot is read (app.js:1612). A changed paint
+ * Paints the model from the view, before the view's snapshot is read. A changed paint
  * makes the model emit `change`, which updates the view and runs this again; it ends because
  * `setPaint` ignores a paint it already shows.
  */
@@ -74,7 +74,7 @@ export function syncPaint(
 }
 
 /**
- * Pushes the view's look to the stage (app.js:1618-1630, 1638-1639): the language, whether the tract
+ * Pushes the view's look to the stage: the language, whether the tract
  * reference is shown alone, and the atlas comparison's outline, which a cut or the reference hides.
  * Each effect reads primitives only, so a keystroke or a tab that changes none of them draws nothing.
  */

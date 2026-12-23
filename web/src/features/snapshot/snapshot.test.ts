@@ -1,4 +1,4 @@
-// Ported from viewer/ui/chrome/snapshot.test.js: the caption, how it packs and shortens, and the bottom line.
+// The caption, how it packs and shortens, and the bottom line.
 import { expect, test } from 'vitest';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { SURFACE_COLORS, VIEW_NAMES } from '../../lib/types/constants.ts';

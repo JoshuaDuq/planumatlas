@@ -1,7 +1,7 @@
 /**
  * The reader's own scan: opening it in the Subject list and its dialog, its progress and failures, and
  * what it lacks.
- * Loaded with the data lists and with the scan (`loadTemplateCopy`), off the first visit (BUILD-15);
+ * Loaded with the data lists and with the scan (`loadTemplateCopy`), off the first visit;
  * its name is `header.scanName`.
  */
 import { count, withUnit } from '../../format.ts';

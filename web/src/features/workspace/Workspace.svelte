@@ -1,5 +1,5 @@
 <!--
-  The task panel's frame (viewer/ui/chrome/workspace.js:120-314, index.html:204-226, layout.css:13-122):
+  The task panel's frame:
   one tablist of the five modes, the notice, the selection strip, and the two always-mounted panels,
   the list (`#navigator`) and the drill-in detail (`#inspector`) with its location bar. On the rails an
   open detail's notice follows its location bar, so the bar and a lesson's stepper hold still while
@@ -40,9 +40,9 @@
     lang: Language;
     /** The view's slice the panel follows: mode, selections, lesson, and the anatomy and its tract reference. */
     snapshot: DetailState;
-    /** What the strip names (app.js:1574-1597). */
+    /** What the strip names. */
     selection: ContextSelection;
-    /** Where in its mode the detail sits: a lesson's circuit (app.js:1598). */
+    /** Where in its mode the detail sits: a lesson's circuit. */
     place: string | null;
     notice: NoticeState | null;
     /** `rails` owns the selection strip; the sheet has its own in its grip (H6). */
@@ -425,7 +425,7 @@
       container: detail-panel / inline-size;
     }
     /*
-     * One task panel beside the anatomy; its parts are the panel's own flex items (layout.css:13-21).
+     * One task panel beside the anatomy; its parts are the panel's own flex items.
      * :where keeps this at zero specificity, so H1a's phone rule (#workspace-panel { display: contents })
      * wins and the sheet keeps the panel's children as its grid items.
      */
@@ -563,7 +563,7 @@
   }
 
   @layer a11y {
-    /* Fills and shadows are dropped here, so the selected tab needs a system-colour edge (a11y.css:78). */
+    /* Fills and shadows are dropped here, so the selected tab needs a system-colour edge. */
     @media (forced-colors: active) {
       .workspace-tab[aria-selected='true'] {
         border-bottom: 2px solid Highlight;

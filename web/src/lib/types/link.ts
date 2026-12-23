@@ -4,7 +4,7 @@ import type { HighlightedRegion } from './paint.ts';
 import type { Region } from './region.ts';
 import type { Explorer, Language } from './session.ts';
 
-/** Camera position, target and optional up vector, in millimetres (state/url-state.js:96). */
+/** Camera position, target and optional up vector, in millimetres. */
 export interface Orbit {
   position: [number, number, number];
   target: [number, number, number];
@@ -38,8 +38,8 @@ export interface LinkedMap {
 }
 
 /**
- * The shareable state `decodeState` returns (state/url-state.js:220), as a `Partial`:
- * a field a link omits is absent. `DEFAULTS` (state/url-state.js:8) lists the values
+ * The shareable state `decodeState` returns, as a `Partial`:
+ * a field a link omits is absent. `DEFAULTS` lists the values
  * encoding leaves out.
  */
 export interface LinkState {
@@ -107,7 +107,7 @@ export interface LinkState {
 }
 
 /**
- * What `encodeState` takes (state/url-state.js:201; app.js:1773 spreads `model.state`):
+ * What `encodeState` takes:
  * the selected region may be the model's record, and the hidden regions are a set,
  * since `encodeState` reads `.size`.
  */

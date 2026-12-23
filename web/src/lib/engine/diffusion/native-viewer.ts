@@ -194,7 +194,7 @@ export function createNativeTractViewer(
   let reference: Promise<void> | null = null;
   let isolateRequest = 0;
   let selected: Isolated | null = null;
-  /** The bundle that stopped being drawn last: kept, with those drawn, when another stops (DIFF-41). */
+  /** The bundle that stopped being drawn last: kept, with those drawn, when another stops. */
   let lastHidden: string | null = null;
 
   function loadReference(): Promise<void> {

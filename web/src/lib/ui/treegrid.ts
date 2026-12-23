@@ -1,5 +1,4 @@
-// Pure logic of the APG treegrid (https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/). Ported from
-// the legacy anatomy tree, viewer/ui/panels/navigator.js:10-36 (`treeKeyAction`, `controlKeyAction`);
+// Pure logic of the APG treegrid (https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/);
 // the departures are in docs/decisions/deviations/u7-treegrid-keys.md.
 
 export interface TreegridNode<T> {
@@ -176,7 +175,7 @@ export function typeAheadMatch(labels: readonly string[], current: number, query
 
 /**
  * Where the Tab stop and restored focus go when the row that held them left the view: the nearest
- * ancestor still shown, else the first row (navigator.js:224-239 `focusSelectors`, nearest first).
+ * ancestor still shown, else the first row.
  */
 export function survivingRowId<T>(
   rows: readonly TreegridRow<T>[],

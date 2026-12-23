@@ -1,4 +1,4 @@
-// The donor section, loaded with the section rather than with the page (BUILD-15).
+// The donor section, loaded with the section rather than with the page.
 type Plane = 'coronal' | 'axial' | 'sagittal';
 type Side = 'left' | 'right';
 

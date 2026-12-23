@@ -5,7 +5,7 @@ import type { Emit } from './framing.ts';
 import type { EngineScene } from './render/scene.ts';
 import type { Highlight } from './tissues/gpu-sections.ts';
 
-/** What the pointer is over, and where (app.js:1700). */
+/** What the pointer is over, and where. */
 interface Hovered {
   region: Region;
   position: { x: number; y: number } | null;
@@ -38,14 +38,14 @@ export interface PresentationOptions {
 }
 
 export interface Presentation {
-  /** The pointer came over a region, moved on it, or left (app.js:1798-1806). */
+  /** The pointer came over a region, moved on it, or left. */
   hover(
     region: Region | null,
     position: { x: number; y: number } | null,
     borders?: Region | null,
     measure?: VertexMeasure | null,
   ): void;
-  /** Forget what the pointer was over (app.js:1434). */
+  /** Forget what the pointer was over. */
   clearHover(): void;
   /** Mark what the pointer is on and the selection: a surface outlines, and a cut face also lights. */
   outline(): void;
@@ -53,7 +53,8 @@ export interface Presentation {
 
 /**
  * What is marked on the stage: the pointer's region and the selection, outlined on the surface and,
- * on a cut, lit on the face as well (app.js:1718-1751). Kept out of the state loop: hover answers once per frame of a pointer move.
+ * on a cut, lit on the face as well. Kept out of the state loop: hover answers once per frame of a pointer
+ * move.
  */
 export function createPresentation({
   scene,

@@ -6,7 +6,7 @@ import type { SessionStore } from '../state/session.svelte.ts';
 import type { Explorer } from '../types/index.ts';
 
 /**
- * The tab in front (app.js:1035-1060). Opening Tracts on the anatomy that owns the tracts draws them
+ * The tab in front. Opening Tracts on the anatomy that owns the tracts draws them
  * over its own cortex, made see-through if it was opaque, and over every region but the selection in
  * grey. Leaving Tracts gives the cortex back the opacity it had when Tracts opened, unless the reader
  * keeps the tracts on the other tabs; letting them go there gives it back then.
@@ -90,7 +90,7 @@ export function createExplorerChoice({
 
 /**
  * A tab chosen during a lesson, or away from Functions and Deficits, waits for the scene from before
- * it to come back; a later choice wins (app.js:1335-1350). Back on Functions or Deficits after that
+ * it to come back; a later choice wins. Back on Functions or Deficits after that
  * scene came back, or after another tab changed the atlas, the open item's regions are drawn again,
  * so its key never describes a brain that does not carry them.
  */

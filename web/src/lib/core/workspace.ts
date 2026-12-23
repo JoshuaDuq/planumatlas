@@ -1,4 +1,4 @@
-// The workspace's pure rules (viewer/ui/chrome/workspace.js:6-63) and its current-item registry.
+// The workspace's pure rules and its current-item registry.
 import { MODES } from '../types/constants.ts';
 import type { Explorer, Language, Notice, Region, SessionState } from '../types/index.ts';
 import { isIndependentTractReference } from './diffusion/presentation.ts';
@@ -76,7 +76,7 @@ export function viewAfterUpdate({
   return view;
 }
 
-/** What the selection strip names (app.js:1574-1597); `side` is the glyph, `sideWord` what is said. */
+/** What the selection strip names; `side` is the glyph, `sideWord` what is said. */
 export interface ContextSelection {
   kind?: 'region' | 'landmark' | 'function' | 'deficit' | 'lesson';
   label?: string;
@@ -95,7 +95,7 @@ export function selectionName({ label = '', side, sideWord }: ContextSelection):
 
 /**
  * The tab title names the selection, so bookmarks and history entries of different views differ.
- * With none it is index.html's own title, which BUILD-09 holds equal.
+ * With none it is index.html's own title.
  */
 export function documentTitle({ label, sideWord }: ContextSelection): string {
   if (!label) return 'Planum · Interactive 3D Human Brain Atlas';
@@ -150,7 +150,7 @@ export function locationCrumbs({
   return crumbs;
 }
 
-/** What a notice's one action is called (notice.js:36-39): a reload, a retry, restoring the view, or undoing. */
+/** What a notice's one action is called: a reload, a retry, restoring the view, or undoing. */
 export function noticeActionLabel(lang: Language, action: NonNullable<Notice['action']>): string {
   switch (action) {
     case 'reload':
@@ -201,7 +201,7 @@ const finders = new Set<Find>();
 /**
  * A list registers how to find its current item: the selected tree row, the open function,
  * deficit or circuit row. The workspace asks without knowing any list's markup
- * (it replaces legacy's selector string, workspace.js:9-12). Returns the unregister function.
+ * (it replaces legacy's selector string). Returns the unregister function.
  */
 export function registerCurrentItem(find: Find): () => void {
   finders.add(find);

@@ -1,6 +1,5 @@
 <!--
-  The masthead (index.html:96-153, viewer/ui/chrome/header.js:96-243, styles/masthead.css:1-70,
-  308-364, 365-452): the skip link, the brand, the data group H3 supplies as `data`, then
+  The masthead: the skip link, the brand, the data group H3 supplies as `data`, then
   Full screen, Save image, Share, the GitHub link with its star count, Contact and the ⋯ settings panel. Full screen and Save image only
   emit; G6 owns what they do. Save image and Share are menus (APG Disclosure, as ⋯ is): Save image
   offers 2× and 3× and Copy image, Share copies the address, whose hash holds the whole view, or
@@ -38,7 +37,7 @@
     provenanceReady: boolean;
     /** The settings panel; H3's data popover closes it by setting this false. */
     settingsOpen?: boolean;
-    /** The start failed: ⋯ is disabled, as legacy leaves it (app.js:183-189). */
+    /** The start failed: ⋯ is disabled, as legacy leaves it. */
     settingsDisabled?: boolean;
     /** The data group (H3), composed in by I3b. */
     data?: Snippet;
@@ -96,7 +95,7 @@
   }
   $effect(() => registerFocusTarget(FOCUS_TARGETS.settings, settingsButton));
 
-  // Asked once, as legacy does (header.js:192).
+  // Asked once, as legacy does.
   const fullscreenAvailable = document.fullscreenEnabled;
   // Firefox before 127 has no ClipboardItem, so no way to copy an image.
   const imageCopyable = typeof ClipboardItem === 'function';
@@ -190,7 +189,7 @@
   // The Share trigger shows the check for what it copied, not for an image.
   const linkCopied = $derived(copier.state === 'copied' && copying !== 'image');
 
-  // The href works without script; the model's canvas is the better target (header.js:167-170).
+  // The href works without script; the model's canvas is the better target.
   function skip(event: MouseEvent) {
     event.preventDefault();
     onSkipToModel();

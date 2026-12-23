@@ -3,7 +3,7 @@
   aria-expanded and aria-controls, the content is ordinary controls in the tab order.
   - one menu and one stage popover are open at a time: opening another of its variant closes it;
   - the menu variant leaves focus on the trigger (APG Disclosure; Tab enters the content); the
-    stage variant moves it to the pressed control (stage-tools.js:66-69);
+    stage variant moves it to the pressed control;
   - Escape inside it closes it, is marked handled so the page's Escape does not also clear the
     selection, and returns focus to the trigger; so does a command (`close` in the content snippet);
   - a menu closes on Tab or a press elsewhere, and focus stays where the user moved it; a stage
@@ -14,7 +14,7 @@
 -->
 <script lang="ts" module>
   // The open popover of each variant: a second one opening closes it, and a stage popover opening over a
-  // stage popover appears without its entry (stage-tools.js:71-74).
+  // stage popover appears without its entry.
   const current: Record<'menu' | 'stage', (() => void) | null> = { menu: null, stage: null };
 
   const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -111,7 +111,7 @@
   const onCloseAutoFocus = (event: Event) => event.preventDefault();
 
   function onkeydown(event: KeyboardEvent) {
-    // The page uses ↑ ↓ to walk the anatomy tree; inside a popover they stay put (header.js:147-151).
+    // The page uses ↑ ↓ to walk the anatomy tree; inside a popover they stay put.
     if (
       !event.defaultPrevented &&
       (event.key === 'ArrowUp' || event.key === 'ArrowDown') &&
@@ -209,7 +209,7 @@
       color: var(--text-primary);
       box-shadow: var(--shadow-popover);
       transform-origin: var(--bits-popover-content-transform-origin, 50% 0);
-      /* Grows from its trigger; closing is immediate (masthead.css:162-169). */
+      /* Grows from its trigger; closing is immediate. */
       transition:
         opacity var(--popover-transition) var(--ease-ui),
         transform var(--popover-transition) var(--ease-ui);
@@ -218,7 +218,7 @@
       max-height: calc(100dvh - var(--header-height) - var(--space-3));
       max-width: calc(100vw - var(--space-6));
     }
-    /* On the stage: the overlay palette, grown from the dock corner (stage.css:401-428). */
+    /* On the stage: the overlay palette, grown from the dock corner. */
     :global(.popover[data-variant='stage']) {
       z-index: 3;
       padding: var(--space-3) calc(var(--space-1) + var(--space-3));
@@ -230,7 +230,7 @@
       text-align: left;
       transform-origin: 0 100%;
     }
-    /* Outside presses and pointer commands fade out over --popover-exit (stage.css:419-423). */
+    /* Outside presses and pointer commands fade out over --popover-exit. */
     :global(.popover[data-variant='stage'][data-ending-style]) {
       opacity: 0;
       transform: scale(0.97);

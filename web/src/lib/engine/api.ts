@@ -5,8 +5,6 @@
  * Nothing here names a Three.js or DOM-canvas type except the canvas
  * element itself. Points are RAS millimetres (`Vec3`), the units the links and
  * the manifest use; the engine converts to its own world metres inside.
- * Legacy call sites are cited as `file:line` against `viewer/` at the commit
- * this contract was written from (`viewer/app.js` unless a path is given).
  *
  * Ownership: F2 writes it, E7 implements it, and changes after merge go through
  * the serial engine-contract queue on the tracking issue.
@@ -102,32 +100,32 @@ export type { MriWindow } from '../types/index.ts';
 // ---------------------------------------------------------------------------
 
 export interface EngineEvents {
-  /** Display snapshot after a model or sections change (app.js:2096-2097). */
+  /** Display snapshot after a model or sections change. */
   change: DisplayChange;
-  /** A download the model started by itself failed, e.g. the white-matter envelopes (app.js:2099-2103). */
+  /** A download the model started by itself failed, e.g. the white-matter envelopes. */
   loadError: EngineError;
-  /** The WebGL context was lost (app.js:119). */
+  /** The WebGL context was lost. */
   contextLost: undefined;
-  /** The WebGL context came back (app.js:120). */
+  /** The WebGL context came back. */
   contextRestored: undefined;
-  /** Whether the camera still sits on a named view; the held preset button follows it (viewport-chrome.js:560-597). */
+  /** Whether the camera still sits on a named view; the held preset button follows it. */
   viewHeld: { held: boolean };
   /**
-   * The camera was placed or came to rest; the link is written then (app.js:1825). A move the application
+   * The camera was placed or came to rest; the link is written then. A move the application
    * makes reports at once; one the reader makes, or a coast after it, reports once the camera has rested.
    * An exploded view's pieces, which arrive after the camera, report again once they have.
    */
   cameraSettled: undefined;
-  /** A click on the model chose a region (app.js:1813), at this surface RAS point when the model has a surface. */
+  /** A click on the model chose a region, at this surface RAS point when the model has a surface. */
   pick: { id: string; point: Vec3 | null };
   /**
-   * The tract reference became active or inactive: the Tracts tab is open on an anatomy the tracts do not belong to
-   * (app.js:1431). The engine has already reframed the last named view, as legacy did, and cleared the hover.
+   * The tract reference became active or inactive: the Tracts tab is open on an anatomy the tracts do not
+   * belong to. The engine has already reframed the last named view, as legacy did, and cleared the hover.
    */
   tractsActive: { active: boolean };
-  /** The first tract reference finished loading (app.js:1442); while it is shown, the engine has reframed it. */
+  /** The first tract reference finished loading; while it is shown, the engine has reframed it. */
   tractsReady: undefined;
-  /** Which streamlines are drawn changed (app.js:1447). */
+  /** Which streamlines are drawn changed. */
   tractsVisibility: undefined;
   /** While the lesion is being placed, a click met the brain or a cut face here, in RAS millimetres. */
   lesionPoint: { point: Vec3 };
@@ -136,11 +134,11 @@ export interface EngineEvents {
    * and the named visual area there, or null outside all of them.
    */
   visualFieldPoint: { reading: VisualFieldReading | null; visualArea: NamedVisualArea | null };
-  /** High frequency: every camera move. Never route through reactive state (app.js:1819-1823). */
+  /** High frequency: every camera move. Never route through reactive state. */
   camera: CameraView;
-  /** High frequency: pointer-over-region, once per frame of a pointer move (app.js:1804). */
+  /** High frequency: pointer-over-region, once per frame of a pointer move. */
   hover: HoverEvent;
-  /** High frequency during a sheet drag or resize (app.js:121-125, 1524-1536). */
+  /** High frequency during a sheet drag or resize. */
   viewport: ViewportEvent;
 }
 
@@ -153,13 +151,13 @@ export interface Emitter<Events> {
 // Published data the model carries
 // ---------------------------------------------------------------------------
 
-/** CAB-NP's partition (`manifest.cab_np` file, validated at brain-atlas.js:163). The atlas it colours is `atlas`. */
+/** CAB-NP's partition (`manifest.cab_np` file). The atlas it colours is `atlas`. */
 export type CabNpData = CabNpPartition;
 
-/** The published functional divisions (`manifest.functional_regions` file, brain-atlas.js:164). */
+/** The published functional divisions (`manifest.functional_regions` file). */
 export type FunctionalRegionsData = FunctionalRegions;
 
-/** The neuropsychological domains (`manifest.neuropsych_domains` file, brain-atlas.js:166). */
+/** The neuropsychological domains (`manifest.neuropsych_domains` file). */
 export type DomainsData = NeuropsychDomains;
 
 /** NextBrain's near ties per pair of touching labels (`manifest.boundary_certainty` file). */
@@ -181,7 +179,7 @@ export type DisorderEffectsData = DisorderEffects;
 export type SegmentationAgreementData = SegmentationAgreement;
 
 // ---------------------------------------------------------------------------
-// Model (BrainAtlas, model/brain-atlas.js)
+// Model (BrainAtlas)
 // ---------------------------------------------------------------------------
 
 export interface EngineModel {
@@ -196,20 +194,20 @@ export interface EngineModel {
   readonly connectivity: FunctionalConnectivityData | null;
   readonly disorders: DisorderEffectsData | null;
   readonly segmentationAgreement: SegmentationAgreementData | null;
-  /** The grouped learning overview when published, else the first level (brain-atlas.js:212). */
+  /** The grouped learning overview when published, else the first level. */
   readonly defaultDetail: string;
-  /** Display settings: cheap, never walks the meshes (brain-atlas.js:480). */
+  /** Display settings: cheap, never walks the meshes. */
   readonly settings: DisplaySettings;
-  /** Settings plus the selection and the drawn-mesh count (brain-atlas.js:501). */
+  /** Settings plus the selection and the drawn-mesh count. */
   readonly state: ModelState;
-  /** The model has been disposed; commands stop when it is (scene-commands.js:30). */
+  /** The model has been disposed; commands stop when it is. */
   readonly disposed: boolean;
-  /** Layer `id` (an atlas, a detail level or a supplemental layer) is downloaded (scene-commands.js:80). */
+  /** Layer `id` (an atlas, a detail level or a supplemental layer) is downloaded. */
   hasLayer(id: string): boolean;
-  /** The tissue envelopes are downloaded (scene-commands.js:109). */
+  /** The tissue envelopes are downloaded. */
   readonly envelopesLoaded: boolean;
   readonly spinalCordLoad: SpinalCordLoad;
-  /** A region has a visible mesh on screen (sections.js:259: `visibleMeshes.some(region_id)`). */
+  /** A region has a visible mesh on screen. */
   isRegionDrawn(id: string): boolean;
   /** The CSS colour of a drawn cortical parcel in a uniform atlas or lobe colouring. */
   surfaceSwatch(id: string): string | null;
@@ -217,7 +215,7 @@ export interface EngineModel {
   centroidOf(id: string | null): Vec3 | null;
   /** The source anchor, adjusted to the nearest matching voxel if the coarser NextBrain cut would miss a cut-only label. */
   anchorOf(id: string | null): Vec3 | null;
-  /** The shared visibility rule for the current settings (brain-atlas.js:714). */
+  /** The shared visibility rule for the current settings. */
   canSelect(region: Region): boolean;
   /**
    * Whether each point a name stands on (where `seenAt` met its region) is still in
@@ -238,12 +236,12 @@ export interface EngineModel {
    */
   point(id: string | null): void;
 
-  /** Throws for an unknown, non-region or invisible id (brain-atlas.js:719). */
+  /** Throws for an unknown, non-region or invisible id. */
   select(id: string | null): void;
   setInternalSystem(system: string | null): void;
   setHemisphere(hemisphere: Hemisphere): void;
   setCortexVisible(visible: boolean): void;
-  /** Throws a `RangeError` outside 0..1 (brain-atlas.js:761). */
+  /** Throws a `RangeError` outside 0..1. */
   setCortexOpacity(opacity: number): void;
   /**
    * Pull the structures apart, each whole, or put them back; animated unless motion is reduced.
@@ -251,11 +249,11 @@ export interface EngineModel {
    */
   setExploded(exploded: boolean): void;
   setInternalVisible(visible: boolean): void;
-  /** Downloads the cord on first showing (brain-atlas.js:776). */
+  /** Downloads the cord on first showing. */
   setSpinalCordVisible(visible: boolean, onProgress?: OnProgress): Promise<void>;
   /**
    * Colour the surface at once, leaving the cut's state alone; the sections' `setSurfaceColor` is the
-   * one that downloads and reports (brain-atlas.js:789). Throws for a colour the model cannot show.
+   * one that downloads and reports. Throws for a colour the model cannot show.
    */
   setSurfaceColor(mode: SurfaceColor): void;
   /**
@@ -264,9 +262,9 @@ export interface EngineModel {
    * lines when it shows that atlas itself. Rejects for an atlas whose borders this cortex cannot draw.
    */
   setAtlasBorders(atlas: string | null): Promise<void>;
-  /** A paint is replaced whole by id; null lifts it; the same id is a no-op (brain-atlas.js:824). */
+  /** A paint is replaced whole by id; null lifts it; the same id is a no-op. */
   setPaint(paint: Paint | null): void;
-  /** Throws without a selection (brain-atlas.js:844). */
+  /** Throws without a selection. */
   isolate(): void;
   clearIsolation(): void;
   /**
@@ -280,17 +278,17 @@ export interface EngineModel {
   showRegions(ids: readonly string[]): void;
   restoreHiddenRegions(): void;
   undoDissection(): void;
-  /** Replace the hidden set from a link, clearing the undo history (brain-atlas.js:885). */
+  /** Replace the hidden set from a link, clearing the undo history. */
   loadHiddenRegions(ids: readonly string[]): void;
-  /** The opening display; the camera is the engine's, not the model's (brain-atlas.js:890). */
+  /** The opening display; the camera is the engine's, not the model's. */
   reset(): void;
 
-  /** Throws an `unknown-layer` error for an unpublished atlas (brain-atlas.js:431). */
+  /** Throws an `unknown-layer` error for an unpublished atlas. */
   setAtlas(id: string, onProgress?: OnProgress): Promise<void>;
   setDetail(id: string, onProgress?: OnProgress): Promise<void>;
-  /** Download the tissue envelopes (brain-atlas.js:245); resolves at once once loaded. */
+  /** Download the tissue envelopes; resolves at once once loaded. */
   ensureEnvelopes(onProgress?: OnProgress): Promise<void>;
-  /** Download the spinal cord's layer (brain-atlas.js:291). */
+  /** Download the spinal cord's layer. */
   ensureSpinalCord(onProgress?: OnProgress): Promise<void>;
   /**
    * Download one supplemental layer, whose regions draw nothing and cannot be selected until then;
@@ -299,20 +297,20 @@ export interface EngineModel {
    */
   ensureSupplementalLayer(id: string, onProgress?: OnProgress): Promise<void>;
   /**
-   * Fetch an atlas or a detail level ahead of a switch, with no display change (app.js:76). Any other id, a
+   * Fetch an atlas or a detail level ahead of a switch, with no display change. Any other id, a
    * supplemental layer included, rejects with an `unknown-layer` error: those load with their own commands.
    */
   prefetchLayer(id: string): Promise<void>;
 }
 
 // ---------------------------------------------------------------------------
-// Sections (BrainSections, slices/sections.js)
+// Sections (BrainSections)
 // ---------------------------------------------------------------------------
 
-/** What a point in the volume is (sections.js:418). */
+/** What a point in the volume is. */
 export interface VolumeSample {
   labelId: number;
-  /** The label volume's raw name; the UI words it (ui/chrome/sections.js:517). */
+  /** The label volume's raw name; the UI words it. */
   name: string;
   region: Region | undefined;
   intensity: number;
@@ -328,53 +326,53 @@ export interface VolumeSample {
 export interface EngineSections {
   readonly state: SectionsState;
   readonly active: boolean;
-  /** A cut can be drawn without first downloading the envelopes it caps (sections.js:100). */
+  /** A cut can be drawn without first downloading the envelopes it caps. */
   readonly solidsReady: boolean;
-  /** The cut's own frame (sections.js:103). */
+  /** The cut's own frame. */
   readonly frame: PlaneFrame;
-  /** The permitted offsets along the cut's normal, `[min, max]` mm (sections.js:133). */
+  /** The permitted offsets along the cut's normal, `[min, max]` mm. */
   readonly offsetRange: readonly [number, number];
   /** The part of `offsetRange` where the plane meets the brain, and the cord while it is shown. */
   readonly anatomyRange: readonly [number, number];
   /** Where the crosshair starts: midway between the thalami (core/coordinates/opening.ts). */
   readonly opening: Vec3;
-  /** The offset of the crosshair along the cut's normal (ui/chrome/sections.js:198). */
+  /** The offset of the crosshair along the cut's normal. */
   readonly offset: number;
-  /** The linked MRI is loaded (sections.js:150). */
+  /** The linked MRI is loaded. */
   readonly volumesLoaded: boolean;
   /** Null until the linked MRI loads. */
   readonly display: MriDisplay | null;
-  /** The window the scan publishes, null until it loads (app.js:827). */
+  /** The window the scan publishes, null until it loads. */
   readonly publishedWindow: MriWindow | null;
   /** The box the linked segmentation labels, in RAS mm to its voxels' outer faces; null until it loads. */
   readonly labelBox: { readonly min: Vec3; readonly max: Vec3 } | null;
-  /** The reader's window when it differs from the published one, else null (app.js:825-831). */
+  /** The reader's window when it differs from the published one, else null. */
   mriWindowLink(): MriWindow | null;
-  /** Voxel spacing of a cut atlas in mm, 1 when unpublished (ui/chrome/sections.js:496). */
+  /** Voxel spacing of a cut atlas in mm, 1 when unpublished. */
   cutSpacingMm(atlas: string): number;
   /** The bundled LanA ribbon and one cortical label crop, before interpolation. */
   languageGrids(atlas: string): Promise<LanguageGrids>;
 
-  /** Download and decode the linked MRI and its segmentation (sections.js:150). */
+  /** Download and decode the linked MRI and its segmentation. */
   load(): Promise<void>;
   /**
    * Download and build what the first cut needs and compile its programs, drawing nothing. The
    * app starts it at idle where the device allows (`QualityProfile.prefetchCut`).
    */
   prefetch(): Promise<void>;
-  /** Throws for an unknown mode (sections.js:241). The first cut downloads. */
+  /** Throws for an unknown mode. The first cut downloads. */
   setMode(mode: CutMode): Promise<void>;
   /** A drag draws an active cut at motion resolution. Throws a `RangeError` beyond the coordinate limit. */
   setCrosshair(point: Vec3, dragging?: boolean): void;
-  /** Throws a `RangeError` outside `offsetRange` (sections.js:270). */
+  /** Throws a `RangeError` outside `offsetRange`. */
   setOffset(offset: number): void;
-  /** The slider's path: the picture stays on the last complete cut until the next is built (sections.js:278). */
+  /** The slider's path: the picture stays on the last complete cut until the next is built. */
   setOffsetReady(offset: number): Promise<void>;
   setAngles(tilt: number, azimuth: number): void;
   setAnglesReady(tilt: number, azimuth: number): Promise<void>;
   /**
    * Throws a `TypeError` for a non-boolean, or for the overlay and the colours both on: turning one on
-   * turns the other off (sections.js:363).
+   * turns the other off.
    */
   setDisplay(options: { reverse?: boolean; overlay?: boolean; colours?: boolean }): void;
   /**
@@ -382,15 +380,15 @@ export interface EngineSections {
    * volume; an unpublished code throws a `RangeError`.
    */
   setAgreement(code: number | null): Promise<void>;
-  /** Throws a `RangeError` before the scan loads or for a non-positive width (sections.js:377). */
+  /** Throws a `RangeError` before the scan loads or for a non-positive width. */
   setWindow(center: number, width: number): void;
   /**
    * Colour the surface. `current` is the scene command's intent check: when it turns false the download lands
-   * without changing the colour (sections.js:208).
+   * without changing the colour.
    */
   setSurfaceColor(mode: SurfaceColor, current?: () => boolean): Promise<void>;
 
-  /** The plane through the crosshair for an MPR panel (ui/chrome/sections.js:290, 354). */
+  /** The plane through the crosshair for an MPR panel. */
   mprFrame(plane: MprPlane): PlaneFrame;
   /** Small greyscale section on a tour landmark, using the published window and no drawn layers. */
   t1Preview(frame: PlaneFrame, fieldOfView: number, size: number): Uint8ClampedArray;
@@ -401,7 +399,7 @@ export interface EngineSections {
   slice(frame: PlaneFrame, crop?: SliceCrop, size?: number): PlaneSlice;
   /** RGBA pixels of a sampled frame through the current MRI window, without sampling it again. */
   pixels(slice: PlaneSlice): Uint8ClampedArray;
-  /** Needs the MRI loaded (sections.js:418). */
+  /** Needs the MRI loaded. */
   sample(point: Vec3): VolumeSample;
   /** The region whose drawn 3D solid holds a point; null where none does. */
   regionAt(point: Vec3): Promise<Region | null>;
@@ -414,16 +412,16 @@ export interface EngineSections {
 }
 
 // ---------------------------------------------------------------------------
-// Camera, framing and presentation (render/scene.js, app.js 249-540, 781-822, 1783)
+// Camera, framing and presentation
 // ---------------------------------------------------------------------------
 
 export interface EngineCamera {
-  /** The camera still sits where a named view put it (viewport-chrome.js:792). */
+  /** The camera still sits where a named view put it. */
   readonly viewHeld: boolean;
-  /** The stage's visible rectangle and size (scene.js:528, 546). */
+  /** The stage's visible rectangle and size. */
   readonly visibleRect: Rect;
   readonly hostSize: Size;
-  /** The camera as the camera event last reported it (viewport-chrome.js:834). */
+  /** The camera as the camera event last reported it. */
   readonly view: CameraView;
   /**
    * The drawn anatomy's extent on the canvas as the camera stands now, in CSS px, measured on a sample of
@@ -433,16 +431,16 @@ export interface EngineCamera {
 
   /**
    * Register the pull the engine measures the dock with, at the moment it frames: the section bar can
-   * change it in the same task (app.js:372-378, viewport-chrome.js:263). `cover` is how far an open phone
+   * change it in the same task. `cover` is how far an open phone
    * popover reaches up from the visible stage's bottom (`clearPlate`), 0 without one, so the source chooses
    * its room with the popover in it.
    */
   setFramingSource(source: (cover: number) => FramingClearance): void;
-  /** The phone sheet covers part of the canvas; `settle` is the sheet easing to a detent (scene.js:488). */
+  /** The phone sheet covers part of the canvas; `settle` is the sheet easing to a detent. */
   setChromeInsets(insets: ChromeInsets, motion: ChromeMotion): void;
   /**
    * The stage dock grew or shrank, or an open popover's band changed: keep the heading and scale the distance
-   * to the new room (app.js:388).
+   * to the new room.
    */
   refitDock(options?: MoveOptions): void;
   /**
@@ -452,20 +450,20 @@ export interface EngineCamera {
   clearPlate(top: number | null, options?: MoveOptions): void;
 
   /**
-   * Frame a named view of what is drawn, clear of the interface (app.js:406). Holds the view. Throws for a
+   * Frame a named view of what is drawn, clear of the interface. Holds the view. Throws for a
    * view the camera does not publish, leaving the camera where it was.
    */
   frameCurrent(view: ViewName, options?: MoveOptions): void;
-  /** Frame a named view, as the view keys and presets do (app.js:443). Holds the view. */
+  /** Frame a named view, as the view keys and presets do. Holds the view. */
   applyView(view: ViewName, options?: MoveOptions): void;
   /**
-   * Frame a deficit's regions together, from the side they lie on (app.js:474), or from the view that
+   * Frame a deficit's regions together, from the side they lie on, or from the view that
    * clearly shows most of its coloured cortical regions when that side does not show them all. Releases
    * the view. Returns the cortical regions wholly out of sight. A no-op returning none, leaving the held view
-   * alone, when none of the ids is drawn (app.js:476-477).
+   * alone, when none of the ids is drawn.
    */
   frameRegions(ids: readonly string[]): readonly string[];
-  /** Frame one drawn region from the current heading (app.js:510-524). Releases the view; false when it has no drawn mesh. */
+  /** Frame one drawn region from the current heading. Releases the view; false when it has no drawn mesh. */
   frameRegion(id: string, options?: FrameRegionOptions): boolean;
   /**
    * Where a drawn cortical region is in plain sight with the whole brain framed: along the present
@@ -480,7 +478,7 @@ export interface EngineCamera {
   outOfSight(ids: readonly string[]): readonly string[];
   /**
    * Frame a lesson landmark as authored, or several together: its view, with the context margin around
-   * it (app.js:457). Releases the view. False when no region has a drawn mesh.
+   * it. Releases the view. False when no region has a drawn mesh.
    */
   frameLandmark(
     regionId: string | readonly string[],
@@ -489,107 +487,107 @@ export interface EngineCamera {
     options?: MoveOptions,
   ): boolean;
   /**
-   * Pull back to everything drawn along the current heading (app.js:1135), or, when that heading does
+   * Pull back to everything drawn along the current heading, or, when that heading does
    * not clearly show every cortical region of `showing`, from the view that clearly shows most of them,
    * releasing the view. Returns those cortical regions of `showing` wholly out of sight.
    */
   frameWhole(showing?: readonly string[]): readonly string[];
-  /** Frame the drawn internal structures (app.js:1116). */
+  /** Frame the drawn internal structures. */
   frameInternal(): void;
   /**
-   * Face the active cut and report the preset it faces, or null with no cut (app.js:1281). Holds the view,
+   * Face the active cut and report the preset it faces, or null with no cut. Holds the view,
    * except for an oblique cut, which is faced along its own normal and releases it.
    */
   faceCut(options?: MoveOptions): ViewName | null;
-  /** Re-aim at the centre of the brain before a reset frames the opening view (app.js:1271). */
+  /** Re-aim at the centre of the brain before a reset frames the opening view. */
   recenter(): void;
-  /** The distance at which the heading just fits, 0 when unknown: the sheet reads it before and after it moves (app.js:356, 1507). */
+  /** The distance at which the heading just fits, 0 when unknown: the sheet reads it before and after it moves. */
   fittedDistance(): number;
-  /** Scale the camera's distance from a fit of `before` to the room it has now (app.js:1543). */
+  /** Scale the camera's distance from a fit of `before` to the room it has now. */
   keepFraming(before: number): void;
   /** Where points in RAS millimetres fall on the canvas as the camera stands; null for one behind it. */
   project(points: readonly Vec3[]): (ScreenPoint | null)[];
 
-  /** One arrow key's turn, applied at once; releases the held view (app.js:1859, decision 22). */
+  /** One arrow key's turn, applied at once; releases the held view (decision 22). */
   orbitBy(turn: OrbitTurn): void;
   /** One Shift+arrow pan, applied at once and kept within what is drawn; releases the held view. */
   panBy(pan: OrbitPan): void;
-  /** One keyboard zoom step: a factor on the distance, about the surface in the middle of the view (app.js:1869). */
+  /** One keyboard zoom step: a factor on the distance, about the surface in the middle of the view. */
   dolly(factor: number): void;
 
-  /** The camera as a reader state keeps it (app.js:754-766). */
+  /** The camera as a reader state keeps it. */
   capture(): CameraSnapshot;
-  /** Put a captured camera back and restore whether the view was held (app.js:781). */
+  /** Put a captured camera back and restore whether the view was held. */
   restore(view: ViewName, snapshot: CameraSnapshot, options?: MoveOptions): void;
   /**
-   * A link's exact camera, placed in the framing just applied. Throws a `RangeError` beyond the orbit limit
-   * (app.js:795). Releases the view.
+   * A link's exact camera, placed in the framing just applied. Throws a `RangeError` beyond the orbit
+   * limit. Releases the view.
    */
   placeOrbit(orbit: Orbit, options?: MoveOptions): void;
-  /** The camera as a link carries it, null while a view is held or the tract reference is shown (app.js:814). */
+  /** The camera as a link carries it, null while a view is held or the tract reference is shown. */
   orbitLink(): Orbit | null;
 }
 
 // ---------------------------------------------------------------------------
-// Comparison overlay (comparison/overlay.js)
+// Comparison overlay
 // ---------------------------------------------------------------------------
 
 export interface EngineComparison {
   /**
    * Outline one atlas-pair cell or a union of cells. Geometry is verified on first use.
-   * Resolves false when a later call or `clear` overtook it (overlay.js:78, app.js:741).
+   * Resolves false when a later call or `clear` overtook it.
    */
   highlight(
     id: string | readonly string[],
     geometry: { file: string; sha256: string },
   ): Promise<boolean>;
   clear(): void;
-  /** Hidden while a cut or the tract reference is shown (app.js:1639). */
+  /** Hidden while a cut or the tract reference is shown. */
   setVisible(visible: boolean): void;
 }
 
 // ---------------------------------------------------------------------------
-// Tracts (diffusion/native-viewer.js, native-ui.js)
+// Tracts
 // ---------------------------------------------------------------------------
 
 /** NiiVue's `meshThicknessOn2D` in the tract MRI this replaced: what lies this close to a slice is drawn on it. */
 export const TRACT_SLAB_MM = 2;
 
 export interface EngineTracts {
-  /** The anatomy the tracts belong to (native-ui.js:249). */
+  /** The anatomy the tracts belong to. */
   readonly anatomy: string;
-  /** The loaded outline and the first bundles (native-ui.js:250). */
+  /** The loaded outline and the first bundles. */
   readonly ready: boolean;
-  /** Any streamline is drawn (native-ui.js:251). */
+  /** Any streamline is drawn. */
   readonly streamlinesVisible: boolean;
-  /** The cortex opacity the overlay opens with (native-ui.js:253). */
+  /** The cortex opacity the overlay opens with. */
   readonly defaultOpacity: number;
   /** An FA map is published with the anatomy's own tracts; an averaged atlas has none. */
   readonly hasFa: boolean;
-  /** The bundles loaded so far (native-viewer.js:116). */
+  /** The bundles loaded so far. */
   snapshot(): TractBundle[];
   hasBundle(id: string): boolean;
   /**
    * The Tracts tab opened or closed. The first opening loads the outline and the catalog's initial bundles
-   * and emits `tractsReady`; an anatomy without tracts of its own emits `tractsActive` (native-ui.js:269-286).
+   * and emits `tractsReady`; an anatomy without tracts of its own emits `tractsActive`.
    * `named` takes the initial bundles' place in that first load, two downloading at once, and
    * `tractsReady` comes with the first one drawn. It rejects as `loadBundles` does.
    */
   setActive(active: boolean, named?: readonly string[]): Promise<void>;
-  /** Download and show one bundle (native-viewer.js:48). */
+  /** Download and show one bundle. */
   loadBundle(id: string): Promise<void>;
   /**
    * Download and show bundles one after another, in the order given. Rejects once the others are drawn,
    * with a `TractLoadError` naming those that failed.
    */
   loadBundles(ids: readonly string[]): Promise<void>;
-  /** Throws a `RangeError` for a bundle not loaded (native-viewer.js:69). */
+  /** Throws a `RangeError` for a bundle not loaded. */
   setVisible(id: string, visible: boolean): void;
-  /** Hide the streamlines shorter than `minimum` mm (native-viewer.js:109). */
+  /** Hide the streamlines shorter than `minimum` mm. */
   setMinimum(minimum: number): void;
-  /** The tract reference's own brain outline opacity; throws a `RangeError` outside 0..1 (native-viewer.js:104). */
+  /** The tract reference's own brain outline opacity; throws a `RangeError` outside 0..1. */
   setOutlineOpacity(opacity: number): void;
-  /** Draw the streamlines over the anatomy's own brain (native-ui.js:256-261). */
+  /** Draw the streamlines over the anatomy's own brain. */
   setOverlay(visible: boolean): void;
   /**
    * Draw one of the anatomy's own bundles whole and alone over its brain, whether or not the overlay
@@ -776,7 +774,7 @@ export interface EngineMapSlot {
 // ---------------------------------------------------------------------------
 
 export interface Engine extends Emitter<EngineEvents> {
-  /** The stage canvas; the settings menu returns focus to it (header.js:169). */
+  /** The stage canvas; the settings menu returns focus to it. */
   readonly canvas: HTMLCanvasElement;
   readonly model: EngineModel;
   readonly sections: EngineSections;
@@ -790,23 +788,23 @@ export interface Engine extends Emitter<EngineEvents> {
   readonly strokeCases: EngineStrokeCases;
   readonly userMap: EngineUserMap;
 
-  /** Re-read the colours from the token layer after a theme change (app.js:131, 2106). */
+  /** Re-read the colours from the token layer after a theme change. */
   applyTheme(theme: Theme): void;
-  /** Push the app state's look to the stage (app.js:1611-1639). */
+  /** Push the app state's look to the stage. */
   present(presentation: Presentation): void;
-  /** Ask for a redraw, e.g. when a hidden panel is shown (app.js:1494). */
+  /** Ask for a redraw, e.g. when a hidden panel is shown. */
   invalidate(): void;
   /**
-   * The settled frame, `crop` in CSS pixels of the stage (scene.js:555), drawn once at `scale`. A frame
+   * The settled frame, `crop` in CSS pixels of the stage, drawn once at `scale`. A frame
    * wider or taller than the device can render throws an `EngineError` with code `snapshot-too-large`,
    * before anything is drawn, and the stage is left as it was.
    */
   captureSnapshot(crop?: Rect, options?: SnapshotOptions): SnapshotCapture;
-  /** Free every GPU resource and listener (app.js:2134). */
+  /** Free every GPU resource and listener. */
   dispose(): void;
 }
 
-/** Options for the engine factory E7 implements (app.js:118, 164, 2109-2123). */
+/** Options for the engine factory E7 implements. */
 export interface EngineOptions {
   /** The stage element the canvas is added to. */
   host: HTMLElement;
@@ -815,9 +813,9 @@ export interface EngineOptions {
   atlas?: string;
   detail?: string;
   theme: Theme;
-  /** Combined download progress while the first layers load (app.js:164-171). */
+  /** Combined download progress while the first layers load. */
   onProgress?: (progress: LoadProgress) => void;
 }
 
-/** Create the engine: scene first, then the model, then the compiled outline shaders (app.js:118-208, 2122). */
+/** Create the engine: scene first, then the model, then the compiled outline shaders. */
 export type CreateEngine = (options: EngineOptions) => Promise<Engine>;

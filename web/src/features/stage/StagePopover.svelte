@@ -1,5 +1,5 @@
 <!--
-  One tool of the stage dock and the popover it opens (index.html:436-489, stage-tools.js). U5's non-modal
+  One tool of the stage dock and the popover it opens. U5's non-modal
   `Popover` (stage variant) does the opening: one open at a time, Escape returns focus to the tool, it stays
   open through a press on the stage or a Tab out until its tool closes it, a keyboard open or close is instant. Its
   content is one `role="dialog"` named by `dialogLabelledby`
@@ -244,7 +244,7 @@
       }
     }
     @media (prefers-contrast: more) {
-      /* Tonal fills alone are too faint to find a button by (a11y.css:40). */
+      /* Tonal fills alone are too faint to find a button by. */
       :global(.stage-command) {
         border: 1px solid var(--border-control);
       }

@@ -1,4 +1,4 @@
-// The visual field map's panel, fetched with it (BUILD-15); its name in the Circuits list is in `visualField`.
+// The visual field map's panel, fetched with it; its name in the Circuits list is in `visualField`.
 import { grouped, withUnit } from '../../format.ts';
 
 const degrees = (value: number) => {

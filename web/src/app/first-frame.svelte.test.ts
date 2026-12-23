@@ -1,4 +1,4 @@
-// SHELL-22: what the mount point paints before the app's script has run (layout.css).
+// What the mount point paints before the app's script has run (layout.css).
 import '../styles/index.css';
 import './layout.css';
 import { afterEach, beforeEach, expect, test } from 'vitest';

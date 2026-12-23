@@ -231,9 +231,7 @@ function fixture({
   };
 }
 
-// The cases of legacy app.test.js:88-215, as behaviour of the real scene and framing rather than as
-// source slices of app.js and scene.js.
-describe('viewport framing (ported from app.test.js)', () => {
+describe('viewport framing', () => {
   it('Reset view replaces an earlier close zoom across a phone-to-desktop resize', () => {
     const stage = fixture();
     stage.camera.applyView('left', { immediate: true });

@@ -4,7 +4,7 @@ import { TRACT_CLASSES } from './diffusion/catalogs.ts';
 import type { TractBundle, TractClass } from './diffusion/catalogs.ts';
 import { decimal, percent, withUnit } from './format.ts';
 
-/** The length filter's range in millimetres; `max` is the legacy slider's (native-ui.js:55). */
+/** The length filter's range in millimetres; `max` is the legacy slider's. */
 export const MINIMUM_LENGTH = { min: 1, max: 250, step: 1 } as const;
 
 const SIDES: readonly string[] = ['left', 'right'];

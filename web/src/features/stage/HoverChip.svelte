@@ -1,5 +1,5 @@
 <!--
-  The name of the region under the pointer, beside the pointer (viewport-chrome.js:850-866; stage.css:89-101).
+  The name of the region under the pointer, beside the pointer.
   On the chip rather than in a rail: the reader is reading the cut face, and a name that appears at the far
   edge of the screen is a name they have to leave the anatomy to find.
 
@@ -23,7 +23,7 @@
 
   let { engine, view, sources }: Props = $props();
 
-  /** Distance of the chip from the pointer, and the least it keeps from the stage's edge (viewport-chrome.js:862). */
+  /** Distance of the chip from the pointer, and the least it keeps from the stage's edge. */
   const POINTER_OFFSET_PX = 14;
   const EDGE_PX = 8;
 

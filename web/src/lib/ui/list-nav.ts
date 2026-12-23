@@ -6,9 +6,8 @@ export interface ListNavOptions {
 }
 
 /**
- * Arrow-key navigation between a search field and the list of buttons below it
- * (panels/functions.js:339-377, panels/clinical.js:407-440). Not a composite widget: each row
- * stays a Tab stop and focus itself moves.
+ * Arrow-key navigation between a search field and the list of buttons below it. Not a composite widget:
+ * each row stays a Tab stop and focus itself moves.
  * - Down or Enter in the field moves to the first row;
  * - Up and Down move between rows, and stop at the last one;
  * - Up from the first row returns to the field.

@@ -61,7 +61,7 @@
 
 <style>
   @layer components {
-    /* A neutral track and a precise selected edge distinguish settings from navigation (components.css:212-237). */
+    /* A neutral track and a precise selected edge distinguish settings from navigation. */
     :global(.segmented.choice-group) {
       display: flex;
       align-items: stretch;
@@ -134,7 +134,7 @@
         box-shadow: inset 0 0 0 1px var(--border-control);
       }
     }
-    /* Shadows and fills are dropped here, so the checked item needs a system-colour edge (a11y.css:79). */
+    /* Shadows and fills are dropped here, so the checked item needs a system-colour edge. */
     @media (forced-colors: active) {
       :global(.segmented.choice-group [role='radio'][aria-checked='true']) {
         outline: 2px solid Highlight;

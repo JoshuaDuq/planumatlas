@@ -1,4 +1,3 @@
-// Ported from viewer/ui/drag.test.js.
 import { describe, expect, test } from 'vitest';
 import { trackDrag } from './drag.ts';
 

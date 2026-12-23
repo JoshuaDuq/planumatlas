@@ -1,5 +1,5 @@
 <!--
-  The ⋯ settings panel (viewer/ui/chrome/header.js:96-243, index.html:147-182, masthead.css:308-364).
+  The ⋯ settings panel.
   APG Disclosure, not a menu (decision 0005): the trigger carries aria-expanded and aria-controls,
   the panel holds two radio groups (decision 0003, APG Radio Group) and its commands.
   - a pointer choice or a command closes the panel and focuses ⋯; a keyboard choice keeps it open
@@ -42,7 +42,7 @@
     /** The provenance manifest has loaded (phones only: the status bar carries it elsewhere). */
     provenanceReady: boolean;
     open?: boolean;
-    /** The start failed: the panel is closed and ⋯ waits for nothing (app.js:183-189, header.js:236-241). */
+    /** The start failed: the panel is closed and ⋯ waits for nothing. */
     disabled?: boolean;
     onLanguage: (lang: Language) => void;
     onTheme: (choice: ThemeChoice) => void;

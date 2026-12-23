@@ -1,5 +1,5 @@
 <!--
-  The workspace's detail view (index.html:339-424): one reading surface, in legacy's order: the lesson's
+  The workspace's detail view: one reading surface, in legacy's order: the lesson's
   profile and its action status, the function and deficit profiles, the region, the deficits related to
   it, the lesson's notes and the lessons through it. Each part draws itself only where it applies. The
   legacy sibling rules on the region are its `landmarkSelected` and `underProfile` props.
@@ -208,7 +208,7 @@
     if (current.explorer === 'functions' && current.selectedFunction !== null)
       void loadFunctionProfile();
   });
-  // A function's or deficit's profile above makes the region a smaller second subject (clinical.css:172-173, 299-300).
+  // A function's or deficit's profile above makes the region a smaller second subject.
   const underProfile = $derived(
     (current.explorer === 'functions' && current.selectedFunction !== null) ||
       (current.explorer === 'deficits' && current.selectedDeficit !== null && !inspectingFinding),
@@ -550,7 +550,7 @@
 
 <style>
   @layer features {
-    /* One reading surface from its record through its supporting evidence (layout.css:140-154). */
+    /* One reading surface from its record through its supporting evidence. */
     .detail-body {
       /* Keep absolutely positioned accessibility text inside its scrolling panel. */
       position: relative;
@@ -582,7 +582,7 @@
     .report-failed {
       color: var(--danger);
     }
-    /* The phone sheet: H6's #inspector carries the home-indicator padding, so there is one rule (phone.css:226-231). */
+    /* The phone sheet: H6's #inspector carries the home-indicator padding, so there is one rule. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .detail-body {
         -webkit-overflow-scrolling: touch;

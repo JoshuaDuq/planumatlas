@@ -1,7 +1,7 @@
 // How to use Planum, as a driver.js tour over the live interface.
 import { driver, type DriveStep } from 'driver.js';
 import { t } from '../../lib/core/i18n/index.ts';
-// The tour's wording comes with the tour's own chunk, not the first visit's (BUILD-15).
+// The tour's wording comes with the tour's own chunk, not the first visit's.
 import * as guide from '../../lib/core/i18n/areas/guide.ts';
 import type { GuideStop, GuideTopic } from '../../lib/core/i18n/areas/guide.ts';
 import { CAMERA_KEYS } from '../../lib/engine/held-view.ts';

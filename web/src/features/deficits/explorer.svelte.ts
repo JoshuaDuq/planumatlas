@@ -53,7 +53,7 @@ type Failure = 'restoreFailed';
 type Operation = 'deficit' | 'region';
 
 /**
- * The Deficits explorer's one runner (clinical.js:224-330), shared by the list, the profile, Restore
+ * The Deficits explorer's one runner, shared by the list, the profile, Restore
  * and the region inspector's related list. A later open overtakes an earlier one; only the latest
  * reports (`createLatestRunner`).
  */
@@ -84,7 +84,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
       deps.view.current.selectedDeficit === regionReturn.deficit &&
       deps.view.current.selectedRegion?.id === regionReturn.region,
   );
-  // A failure belongs to the profile it happened in: another deficit or language clears it (clinical.js:521-525).
+  // A failure belongs to the profile it happened in: another deficit or language clears it.
   let lastFailure = $state.raw<{ profile: string; error: unknown } | null>(null);
   const profileKey = () => `${deps.session.state.lang}|${deps.session.state.selectedDeficit}`;
   const actionError = $derived(lastFailure?.profile === profileKey() ? lastFailure.error : null);

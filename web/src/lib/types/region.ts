@@ -7,7 +7,7 @@ export type RegionKind = 'cortex' | 'structure' | 'non-region' | 'tissue-region'
 export type Localised = Readonly<Record<string, string>>;
 
 /**
- * One entry of the manifest's `regions`. `validateManifest` (model/brain-atlas.js:84)
+ * One entry of the manifest's `regions`. `validateManifest`
  * requires `id`, `label`, `hemisphere` and `kind`; the rest depends on the layer the region comes from.
  */
 export interface Region {

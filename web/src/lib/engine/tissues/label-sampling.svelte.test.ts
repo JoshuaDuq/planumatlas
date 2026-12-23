@@ -1,4 +1,4 @@
-// SHADER-16 in real WebGL: `labelAt` on the GPU names the label `Volume.label` (SLICE-09) names on the CPU.
+// In real WebGL: `labelAt` on the GPU names the label `Volume.label` names on the CPU.
 import { expect, test } from 'vitest';
 import { Volume } from '../slices/volume.ts';
 import { LABEL_AT } from './label-sampling.ts';

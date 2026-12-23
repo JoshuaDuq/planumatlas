@@ -1,6 +1,6 @@
 <!--
-  The header over the tree (index.html:247-250): the browse scope beside it (A3's picker, as
-  `children`), and the one command that opens or closes every group (app.js:643-653).
+  The header over the tree: the browse scope beside it (A3's picker, as
+  `children`), and the one command that opens or closes every group.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';

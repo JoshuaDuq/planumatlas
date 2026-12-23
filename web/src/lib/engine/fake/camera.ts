@@ -17,13 +17,13 @@ export interface FakeCameraOptions {
   sections: EngineSections;
   emit: Emit;
   hostSize: Size;
-  /** The tract reference is shown: no orbit is linked (app.js:815). */
+  /** The tract reference is shown: no orbit is linked. */
   referenceActive: () => boolean;
 }
 
 type Vector = [number, number, number];
 
-/** camera-views.js:8: where each preset sits, as a direction from the target to the camera. */
+/** Where each preset sits, as a direction from the target to the camera. */
 const DIRECTIONS: Record<ViewName, Vector> = {
   oblique: [-1, 0.3, -0.45],
   left: [-1, 0, 0],
@@ -34,11 +34,10 @@ const DIRECTIONS: Record<ViewName, Vector> = {
   inferior: [0, -1, 0],
 };
 
-/** camera-views.js:19. */
 const upFor = (view: ViewName): Vector =>
   view === 'superior' ? [0, 0, -1] : view === 'inferior' ? [0, 0, 1] : [0, 1, 0];
 
-/** camera-views.js:26: the preset that faces a cut's surface. */
+/** The preset that faces a cut's surface. */
 const CUT_VIEWS = {
   sagittal: ['right', 'left'],
   coronal: ['anterior', 'posterior'],
@@ -66,7 +65,7 @@ const cross = (a: Vector, b: Vector): Vector => [
 const distanceBetween = (a: readonly number[], b: readonly number[]) =>
   Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
 
-/** orientation.js:60: the letter of the axis most aligned with a direction. */
+/** The letter of the axis most aligned with a direction. */
 function letterFor(direction: Vector): 'R' | 'L' | 'S' | 'I' | 'P' | 'A' {
   let best: { axis: number; sign: 0 | 1; dot: number } = { axis: 0, sign: 0, dot: -Infinity };
   for (const axis of [0, 1, 2]) {
@@ -95,7 +94,7 @@ export function createFakeCamera({
   let position: Vector = [...DIRECTIONS.oblique].map((v) => v * DISTANCE_MM) as Vector;
   let target: Vector = [0, 0, 0];
   let up: Vector = [0, 1, 0];
-  // The engine opens on the held oblique view (app.js:2114).
+  // The engine opens on the held oblique view.
   let held = true;
   let view: string = 'oblique';
   let size: Size = { ...hostSize };

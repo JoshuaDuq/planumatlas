@@ -1,6 +1,6 @@
 /**
- * The Overlay tool's region table of a map, and the space its header names. Loaded with the tool
- * (BUILD-15); the rest of the tool's wording is `overlay`.
+ * The Overlay tool's region table of a map, and the space its header names. Loaded with the tool; the rest
+ * of the tool's wording is `overlay`.
  */
 export const en = {
   download: 'Download region table',

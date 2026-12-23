@@ -1,4 +1,4 @@
-// The Functions tab's state and commands (viewer/ui/panels/functions.js:97-168, 320-335, 384-390):
+// The Functions tab's state and commands:
 // the latest-wins run, the busy and failure state of the profile's meta line, the open and restore
 // hand-offs. `FunctionList`, `FunctionProfile` and `FunctionRestore` draw it.
 import { tick } from 'svelte';
@@ -263,7 +263,7 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
 
     /**
      * Opens a function or a comparison: the S3 controller draws it and downloads what it needs, the
-     * profile starts at its top and its name takes focus at once (functions.js:157). The entry point
+     * profile starts at its top and its name takes focus at once. The entry point
      * S3 takes as `panels.openFunction`; `chooseMode` and a paint pick call it too.
      */
     openFunction,
@@ -280,7 +280,7 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
       if (opening) return;
       const outcome = await start(OPEN_AREA, () => excursions.openListedRegion(region));
       if (!outcome.ok || outcome.value === false) return;
-      // The region's name is brought to the top below the profile, then takes focus (clinical.js:23-30).
+      // The region's name is brought to the top below the profile, then takes focus.
       if (requestFocus(FOCUS_TARGETS.regionTitle, { preventScroll: true })) {
         (document.activeElement as HTMLElement).scrollIntoView({ block: 'start' });
       }

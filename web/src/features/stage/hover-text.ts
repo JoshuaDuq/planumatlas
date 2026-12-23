@@ -72,7 +72,7 @@ function domainNames(
 
 /**
  * What the chip says about the region under the pointer, or null where the model does not let it be
- * selected (app.js:1694-1717). Both hemispheres share every name, so the chip says which side as well.
+ * selected. Both hemispheres share every name, so the chip says which side as well.
  * While another atlas's borders are drawn, `borders` is its region at the point, named after the shown
  * atlas's, each with its atlas. A cortex coloured by thickness or sulcal depth adds the value there.
  */

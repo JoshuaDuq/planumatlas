@@ -1,4 +1,4 @@
-/** Where focus moves in a one-Tab-stop group for a navigation key; null for any other key (ui/roving.js:2). */
+/** Where focus moves in a one-Tab-stop group for a navigation key; null for any other key. */
 export function rovingStep(key: string, index: number, count: number): number | null {
   if (!count) return null;
   switch (key) {

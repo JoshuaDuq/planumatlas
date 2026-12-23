@@ -50,7 +50,7 @@ const atlasPrefetched = new WeakSet<EngineModel>();
 
 /**
  * The first time the reader points at or focuses the Atlas control, fetch the other cortical atlas
- * ahead of a switch (app.js:73-82), where the GPU and connection allow it.
+ * ahead of a switch, where the GPU and connection allow it.
  */
 export function prefetchOtherAtlas(model: EngineModel): void {
   if (atlasPrefetched.has(model)) return;
@@ -96,7 +96,7 @@ function whenIdle(run: () => void): void {
 
 /**
  * Opens the engine on the stage, for the atlas and detail level a link names. A layer this anatomy
- * does not publish opens the defaults instead: the link's check then names it (app.js:176-190).
+ * does not publish opens the defaults instead: the link's check then names it.
  */
 async function openEngine(
   app: App,
@@ -126,7 +126,7 @@ async function openEngine(
 }
 
 /**
- * Loads the anatomy and opens the app on it (app.js:93-212, 2079-2156; main.js:76-97). The page
+ * Loads the anatomy and opens the app on it. The page
  * is mounted already, so its stage says the load's progress and a failure; the reader is told
  * of those by the stage itself, not here. Resolves once the start is over, on a failure screen
  * or a ready stage.

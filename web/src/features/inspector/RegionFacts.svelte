@@ -1,5 +1,5 @@
 <!--
-  The datasheet (index.html:359-363, inspector.js:314-320): the metric by region kind, the centroid
+  The datasheet: the metric by region kind, the centroid
   and the source label. A description list, not a table: it has one dimension. It is one closed row,
   "Measurements", whose summary gives the metric (2026-11-20 review: a reader new to the
   region reads what it is first); the row stays mounted from one region to the next, open or closed.

@@ -11,7 +11,7 @@ export const en = {
     '. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.',
   noResults:
     'Search a function, task or stimulus, such as “faces” or “reward”, or a clinical group such as “aphasia”.',
-  // The study count arrives as words (format.js count).
+  // The study count arrives as words (format.ts `count`).
   term: (term: string, studies: string) =>
     `Neurosynth meta-analysis of ${studies} that use the term “${term}”.`,
   // The atlas arrives as its short name (header.atlasShort): HCP-MMP, or the reader's own where it is painted.
@@ -81,7 +81,7 @@ export const en = {
   compareNote:
     'A map’s z and the number of areas it reaches both grow with the number of studies behind its term. An area that only one map reaches may reflect a larger literature, not a difference between the functions.',
   suggest: (name: string) => `Did you mean “${name}”?`,
-  // The study count arrives as words (format.js count).
+  // The study count arrives as words (format.ts `count`).
   termDetail: (studies: string, areas: string) => `${studies} · ${areas}`,
   studiesColumn: 'Studies',
   termsMore: (count: number) =>

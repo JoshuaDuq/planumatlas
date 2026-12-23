@@ -1,4 +1,4 @@
-// The lesion and coordinate reports arrive as their own chunk (BUILD-15); DetailView.svelte.test.ts refuses it.
+// The lesion and coordinate reports arrive as their own chunk; DetailView.svelte.test.ts refuses it.
 import '../../styles/index.css';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createShell } from '../../app/regions/shell-test-support.ts';

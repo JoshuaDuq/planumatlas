@@ -1,5 +1,4 @@
-// The masthead against the APG Disclosure and Radio Group tables and the legacy header.js cases
-// (header.test.js:124-169, chrome.contract.test.js:305-376), as behaviour in a real browser.
+// The masthead against the APG Disclosure and Radio Group tables, as behaviour in a real browser.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';

@@ -57,9 +57,7 @@ test('NextBrain nuclei are grouped anatomically in either language', () => {
   );
 });
 
-// The legacy test 'learning systems filter detailed cut labels through source membership' also
-// asserted `labelVisible` from tissues/palette.js, which an engine chunk ports; this half is the
-// catalog's own: the system filter follows source membership for what else the cut labels.
+// The system filter follows source membership for what else the cut labels.
 test('learning systems filter the cut labels through source membership', () => {
   const network = (name: string, label: number) => ({
     id: `choi:left:${name}`,

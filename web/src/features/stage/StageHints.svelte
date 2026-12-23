@@ -1,12 +1,11 @@
 <!--
-  The instructions at the top left of the picture (viewport-chrome.js:56-61, 478-489,
-  600-620; stage.css:67-87). The gesture instructions are type on the picture, like its markings, and
-  repeated in the canvas's own label for assistive technology. The navigation hint retires for good
-  once the reader has rotated, zoomed or clicked the model (StageOverlay hears the gestures); the
-  keyboard hint shows only while the canvas has focus (stage-vars.css; the canvas's own outline would
-  run under the dock). A hint that would not fit one line clear of the top letter or a key is not drawn.
-  The tour invitation's × declines it for good; the settings menu keeps the tour. Once neither the
-  navigation hint nor the invitation shows, a tip offers NextBrain's internal anatomy in their place.
+  The instructions at the top left of the picture. The gesture instructions are type on the picture, like
+  its markings, and repeated in the canvas's own label for assistive technology. The navigation hint retires
+  for good once the reader has rotated, zoomed or clicked the model (StageOverlay hears the gestures); the
+  keyboard hint shows only while the canvas has focus (stage-vars.css; the canvas's own outline would run
+  under the dock). A hint that would not fit one line clear of the top letter or a key is not drawn. The
+  tour invitation's × declines it for good; the settings menu keeps the tour. Once neither the navigation
+  hint nor the invitation shows, a tip offers NextBrain's internal anatomy in their place.
 -->
 <script lang="ts">
   import { tick } from 'svelte';

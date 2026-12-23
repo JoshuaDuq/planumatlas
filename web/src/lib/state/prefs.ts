@@ -34,7 +34,7 @@ export function readPref(key: PrefKey, storage: Storage | null = defaultStorage(
   }
 }
 
-/** The reader's choice about single-key shortcuts: on unless they said otherwise (shortcuts.js:29). */
+/** The reader's choice about single-key shortcuts: on unless they said otherwise. */
 export function createKeyPreference(storage: Storage | null = defaultStorage()) {
   let enabled = readPref(PREF_KEYS.singleKeyShortcuts, storage) !== 'off';
   return {

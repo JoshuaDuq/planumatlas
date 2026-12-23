@@ -56,7 +56,7 @@
 
 <style>
   @layer components {
-    /* The same track as ChoiceGroup's (components.css:212-237). */
+    /* The same track as ChoiceGroup's. */
     :global(.segmented.toggle-toolbar) {
       display: flex;
       align-items: stretch;

@@ -1,6 +1,6 @@
 /**
- * One tooltip for every element that carries `data-tooltip`, delegated from the document
- * (ported from viewer/ui/tooltip.js). `Tooltip.svelte` draws it.
+ * One tooltip for every element that carries `data-tooltip`, delegated from the document.
+ * `Tooltip.svelte` draws it.
  *
  * A hover waits SHOW_DELAY, so a pointer crossing a toolbar shows nothing; once one has been
  * read, the next within SKIP_WINDOW of it closing appears at once and without its entry.

@@ -71,7 +71,6 @@ test('requires explicit usable spatial metadata rather than guessing coordinates
   );
 });
 
-// diffusion/translations.test.js:15, with the wording assertions on C1's `diffusionError`.
 test('a diffusion failure is worded from its code, in both languages, never from its English message', () => {
   const failures: [Error, string][] = [
     [

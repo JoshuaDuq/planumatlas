@@ -135,7 +135,7 @@ const TABLES = {
 };
 
 /**
- * I18N-04: the approved copy. Each language's table is written to a committed snapshot, every
+ * The approved copy. Each language's table is written to a committed snapshot, every
  * function called at fixed arguments, so a change of wording shows up in review. Regenerate with
  * `vitest -u` only for a reviewed change of the record.
  */
@@ -332,7 +332,7 @@ const NBSP = String.fromCodePoint(0x00a0);
 /** A mark after any character without NNBSP before it, or « » without NBSP inside. */
 const MISSPACED = new RegExp(`(?<=.)(?<!${NNBSP})[;:?!]|«(?!${NBSP})|(?<!${NBSP})»`, 'gsu');
 
-/** Each place a text breaks I18N-31, with the characters before it. */
+/** Each place a text breaks the French spacing rule, with the characters before it. */
 const misspaced = (text: string) =>
   [...text.matchAll(MISSPACED)].map(({ index }) => text.slice(Math.max(0, index - 16), index + 1));
 

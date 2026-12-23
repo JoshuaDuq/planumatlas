@@ -1,6 +1,5 @@
 <!--
-  The selection strip (viewer/ui/chrome/workspace.js:183-187, 255-260, index.html:216-225,
-  layout.css:23-50): a button naming the selection, which opens its detail, and a clear. The
+  The selection strip: a button naming the selection, which opens its detail, and a clear. The
   workspace decides when it is shown. The name starts with the visible words and says the side as a
   word, as the phone strip's does (deviations/h5-strip-name-side.md, k20-strip-label-in-name.md).
 -->

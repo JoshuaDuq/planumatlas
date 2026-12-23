@@ -1,5 +1,5 @@
 <!--
-  The workspace's list view (index.html:227-322): each mode's list, one always-mounted instance each,
+  The workspace's list view: each mode's list, one always-mounted instance each,
   the one not in front hidden (decision 0007). Anatomy is the tree with the system picker and the
   dissection bar at its foot; the other lists scroll under their own search. Each search also offers,
   under its field, the other tabs that find the same words, and carries them to the one chosen (U1).
@@ -67,7 +67,7 @@
   );
   // A camera preset, a selection or a moved cut makes a new view. What the searches and the system
   // picker read is the catalog's (its language, settings and search) or read alone, as the brain on
-  // screen is here, so none of them walks the regions or builds its rows again (WORK-31).
+  // screen is here, so none of them walks the regions or builds its rows again.
   const brain = $derived(current.anatomy);
   const bundles = $derived(tractRows(tractCatalog(brain).bundles));
 
@@ -221,7 +221,7 @@
       : null}
   >
     {#snippet systemPicker()}
-      <!-- Its options walk every region: they read the catalog's language and settings (WORK-31). -->
+      <!-- Its options walk every region: they read the catalog's language and settings. -->
       <SystemPicker
         lang={catalog.lang}
         detail={catalog.settings.detail}
@@ -305,7 +305,7 @@
       flex-direction: column;
       min-height: 0;
     }
-    /* The scrolling bodies of the lists that have no scroller of their own (layout.css:140-149). */
+    /* The scrolling bodies of the lists that have no scroller of their own. */
     .functions :global(.browser),
     .deficits :global(.deficit-body),
     .circuits > :global(.browser) {
@@ -422,7 +422,7 @@
       }
     }
 
-    /* The phone sheet: H6's #navigator carries the home-indicator padding, so there is one rule (phone.css:226-231). */
+    /* The phone sheet: H6's #navigator carries the home-indicator padding, so there is one rule. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .functions :global(.browser),
       .deficits :global(.deficit-body),

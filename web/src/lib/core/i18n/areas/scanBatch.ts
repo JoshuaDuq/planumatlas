@@ -1,6 +1,6 @@
 /**
  * Several subject folders measured into one table, in the scan dialog (features/scan/ScanBatch.svelte), whose
- * heading is `scan.dialog.measuring`. Loaded with that view, off the first visit (BUILD-15).
+ * heading is `scan.dialog.measuring`. Loaded with that view, off the first visit.
  */
 export const en = {
   lead: 'Planum processes one subject folder at a time and keeps only the measurements.',

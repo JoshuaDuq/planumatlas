@@ -1,10 +1,10 @@
 <!--
-  The lesson's sequence and background, above the landmark's data sheet (viewer/ui/panels/circuits.js:
-  198-226, 100-130): every landmark as a way to it, then four notes (connections and scope, what the
-  atlas shows, clinical context, sources). The sequence is an ordered list of buttons: `aria-current=
-  "step"` marks the current one, a visually hidden "seen" the visited ones, and a ring, a disc and
-  the accent tell ahead, seen and current apart by shape as well as ink; ArrowDown and ArrowUp walk it.
-  A circuit that has a diagram shows it between the sequence and the notes.
+  The lesson's sequence and background, above the landmark's data sheet: every landmark as a way to it, then
+  four notes (connections and scope, what the atlas shows, clinical context, sources). The sequence is an
+  ordered list of buttons: `aria-current= "step"` marks the current one, a visually hidden "seen" the
+  visited ones, and a ring, a disc and the accent tell ahead, seen and current apart by shape as well as
+  ink; ArrowDown and ArrowUp walk it. A circuit that has a diagram shows it between the sequence and the
+  notes.
   - the notes stay as the reader left them while the lesson moves on
     (deviations/x3-disclosure-state.md);
   - the sequence is `role="list"`, which Safari drops from a list without markers

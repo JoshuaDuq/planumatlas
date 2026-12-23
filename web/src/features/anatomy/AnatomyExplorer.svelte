@@ -1,5 +1,5 @@
 <!--
-  The Anatomy explorer (index.html:225-300; navigator.js:742-791): the search field above, and
+  The Anatomy explorer: the search field above, and
   below it either the search's results or the tree with its scope. A search replaces the tree (and
   its header) in place and a chosen result brings it back; the tree stays mounted while hidden, so
   its open groups and its place survive. A group found by name opens there and takes focus. A3's
@@ -249,7 +249,7 @@
       scroll-padding-block-start: calc(var(--pinned-height) + var(--tabs-height, 0px));
     }
     /*
-     * The field is the head of the panel (layout.css:120-132): on the inset, with a ground behind it
+     * The field is the head of the panel: on the inset, with a ground behind it
      * that runs edge to edge so results scroll under it, not through it.
      */
     .explorer :global(.search-box) {
@@ -295,7 +295,7 @@
       right: 6px;
       padding: 0 6px;
     }
-    /* A result is a row like the tree's: edge to edge, names on the inset (navigator.css:2-59). */
+    /* A result is a row like the tree's: edge to edge, names on the inset. */
     .explorer :global(.search-option) {
       min-height: var(--row-height);
       padding: var(--space-2) var(--panel-inset);
@@ -356,7 +356,7 @@
     .browse[hidden] {
       display: none;
     }
-    /* The scope and the one command over the tree, ruled off from it (layout.css:120). */
+    /* The scope and the one command over the tree, ruled off from it. */
     .tree-head {
       display: flex;
       flex: none;
@@ -452,7 +452,7 @@
         top: auto;
       }
     }
-    /* Browse scope: 13px at its words' widths so Expand all fits beside it (navigator.css:226-228). */
+    /* Browse scope: 13px at its words' widths so Expand all fits beside it. */
     .tree-head :global(.tree-scope) {
       flex: none;
       max-width: 100%;

@@ -344,7 +344,7 @@ function createMapLayer({
     changed();
     try {
       const next = source instanceof File ? source : await download(source, signal);
-      // The reader comes with the first file: nothing of it is needed before (BUILD-15).
+      // The reader comes with the first file: nothing of it is needed before.
       const { readMapFile } = await import('../core/user-map/nifti.ts');
       const bytes = await readMapFile(next);
       if (signal.aborted) return;

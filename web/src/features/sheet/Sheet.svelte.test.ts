@@ -1,6 +1,5 @@
-// The phone sheet in a real browser: the legacy sheet.test.js cases as behaviour (a hand-made DOM stub
-// there), the Material 3 standard-sheet and WCAG 2.2 criteria, and the
-// desktop to phone transition after load.
+// The phone sheet in a real browser: its behaviour, the Material 3 standard-sheet and WCAG 2.2 criteria,
+// and the desktop to phone transition after load.
 import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import axe from 'axe-core';
 import { cdp, page, userEvent } from 'vitest/browser';
@@ -1235,7 +1234,7 @@ describe('targets and contrast', () => {
 });
 
 describe('legacy cases ported, and the notice', () => {
-  test('returning to the phone shell keeps the detent it left with (sheet.test.js:103-133)', async () => {
+  test('returning to the phone shell keeps the detent it left with', async () => {
     await mount();
     await userEvent.click(handle());
     await userEvent.click(handle());
@@ -1247,7 +1246,7 @@ describe('legacy cases ported, and the notice', () => {
     expect(span()).toBe(fullSpan());
   });
 
-  test('a keyboard activation of a tab raises a resting sheet without a glide (sheet.test.js:215-222)', async () => {
+  test('a keyboard activation of a tab raises a resting sheet without a glide', async () => {
     await reduceMotion('');
     await mount();
     tab('Functions').element().focus();

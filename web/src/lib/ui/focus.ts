@@ -1,6 +1,5 @@
 /**
- * Named focus requests, replacing the legacy `getElementById(...).focus()` calls across panels
- * (app.js:539-546, 706-713, 725; panels/clinical.js:24; panels/dissection.js:30-33). An owner
+ * Named focus requests, replacing the legacy `getElementById(...).focus()` calls across panels. An owner
  * registers how to find its element; anyone else asks for it by name.
  */
 export const FOCUS_TARGETS = {
@@ -60,7 +59,7 @@ export function requestFocus(
 
 /**
  * A control that hid or disabled itself leaves focus on the page. If focus is stranded like
- * that, `name` takes it (app.js:548-554: the tab in front, which is on screen in both shells).
+ * that, `name` takes it (the tab in front, which is on screen in both shells).
  */
 export function rescueFocus(
   name: FocusTargetName,

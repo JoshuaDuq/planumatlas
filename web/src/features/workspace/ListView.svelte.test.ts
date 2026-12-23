@@ -17,7 +17,7 @@ vi.mock('../../lib/core/assets/published-anatomy.ts', async (importOriginal) => 
   ...(await importOriginal<typeof import('../../lib/core/assets/published-anatomy.ts')>()),
   loadAnatomies: async () => ({ default: 'cdmd', anatomies: [{ id: 'cdmd' }] }),
 }));
-// The system picker's walk of the regions, watched (WORK-31).
+// The system picker's walk of the regions, watched.
 vi.mock('../anatomy/system-options.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../anatomy/system-options.ts')>();
   return { ...actual, systemOptions: vi.fn(actual.systemOptions) };

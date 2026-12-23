@@ -1,5 +1,5 @@
 /*
- * The overlay palette the dock and keys read, and the model's focus ring (stage.css:22-65, a11y.css:85).
+ * The overlay palette the dock and keys read, and the model's focus ring.
  * Anything drawn on the stage is lit by the stage, in both themes: the ground under it is near-black
  * either way. The host's own variables (--vis-*, --key-*, --dock-height, --stage-edge) are declared in
  * StageOverlay.svelte, where the stylesheet test can see them.

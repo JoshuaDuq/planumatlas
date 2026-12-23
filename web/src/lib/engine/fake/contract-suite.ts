@@ -2,14 +2,7 @@ import { assert } from './assert.ts';
 import { afterAll, afterEach, beforeAll, describe, it, onTestFinished, vi } from 'vitest';
 import { MAP_SLOTS } from '../../core/user-map/display.ts';
 import { BODY_PARTS, type Region } from '../../types/index.ts';
-import type {
-  Engine,
-  EngineEvents,
-  Rect,
-  ScreenPoint,
-  SectionsState,
-  SeenPoint,
-} from '../api.ts';
+import type { Engine, EngineEvents, Rect, ScreenPoint, SectionsState, SeenPoint } from '../api.ts';
 
 export interface ContractFixtures {
   /** An overlap the atlas comparison can outline, with its geometry file; omit to skip those cases. */
@@ -116,8 +109,8 @@ type Opening = ReturnType<typeof openingOf>;
 /**
  * Put a shared engine's model and cut back to their opening state through the public API alone, and prove
  * the model's settings and the cut are there. The camera, the tracts' settings and the MRI window are not asserted.
- * What a case downloaded stays downloaded: a layer (until two switches of its kind release it,
- * ATLAS-10), the volumes, the tracts, the cord.
+ * What a case downloaded stays downloaded: a layer (until two switches of its kind release it), the
+ * volumes, the tracts, the cord.
  */
 async function restore(engine: Engine, opening: Opening) {
   const { model, sections, camera, comparison, tracts } = engine;

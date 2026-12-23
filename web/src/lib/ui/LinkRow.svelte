@@ -1,5 +1,5 @@
 <!--
-  A link in a profile or a region's detail (clinical.css:118-145): a primary-ink row on the text
+  A link in a profile or a region's detail: a primary-ink row on the text
   column whose name underlines on hover, with an optional colour mark and a second line. Figures
   stand in columns at its end, under the heads `linkHeads` draws from the same labels.
 -->

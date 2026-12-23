@@ -38,7 +38,7 @@
     option: Snippet<[SearchOption]>;
     /** What stands between the field and the listbox, in `.search-under`, which an owner may pin. */
     under?: Snippet;
-    /** Sentences and their buttons. They sit after the listbox, which holds only options (navigator.js:412). */
+    /** Sentences and their buttons. They sit after the listbox, which holds only options. */
     notes?: Snippet;
   }
 
@@ -95,7 +95,7 @@
     }
   }
 
-  // New results arm the first enabled option, so Enter works from the first keystroke (navigator.js:452-461).
+  // New results arm the first enabled option, so Enter works from the first keystroke.
   // Keyed by value: a list rebuilt with the same options (a new `current`) keeps the armed one.
   const armKey = $derived(flat.map((o) => `${o.value}${o.disabled ? '!' : ''}`).join('\n'));
   $effect(() => {
@@ -114,7 +114,7 @@
       current,
       delta,
     );
-    // With every option disabled nothing is armed and nothing can be (navigator.js:642).
+    // With every option disabled nothing is armed and nothing can be.
     if (index !== current) void arm(flat[index].value, 'nearest');
   }
 

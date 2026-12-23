@@ -1,5 +1,5 @@
 <!--
-  The source label row of the datasheet (inspector.js:237-262): the source atlas and its label ids.
+  The source label row of the datasheet: the source atlas and its label ids.
   Past eight ids the row counts them and a native disclosure holds the full list. The caller keys
   this component by region and language, so an open list survives display changes only.
 -->

@@ -791,9 +791,9 @@ export class BrainSections extends EventTarget {
    * Draw, on the linked MRI, what the stage draws by the cut atlas's own labels: the model's paint,
    * the cut faces' colours while `colours` is on, and the selection. The atlas's grid is held even
    * when none is drawn: it names the voxel under the crosshair (`sample`). `state.paint` and
-   * `state.labels` name what is drawn once it is, so the planes are sampled again when it changes
-   * (SECT-38). A failed download is reported once, leaves the planes without any of them, and is
-   * tried again when the paint, cut atlas, colours or selection change.
+   * `state.labels` name what is drawn once it is, so the planes are sampled again when it changes. A failed
+   * download is reported once, leaves the planes without any of them, and is tried again when the paint,
+   * cut atlas, colours or selection change.
    */
   private async syncPaint(): Promise<void> {
     if (!this.volumes) return;

@@ -1,6 +1,5 @@
 <!--
-  The section row above the dock's tools while a plane is cut (index.html:491-537, ui/chrome/sections.js:
-  195-247, 409-527, stage.css:509-614 and its phone rules). A `role=group` named by the plane.
+  The section row above the dock's tools while a plane is cut. A `role=group` named by the plane.
   - Position: a native slider (one cut build at a time, `aria-valuetext` in signed millimetres) and the exact
     field beside it. The field applies on change; empty puts the position back; a value outside the plane's
     range is not applied and is explained under the row (deviation u4-number-field-range-error). Neither
@@ -301,7 +300,7 @@
 
   /**
    * The first line's natural width, the slider asking for none, in one forced layout, read again only
-   * when its words, its plane or the webfont change (viewport-chrome.js:148-166).
+   * when its words, its plane or the webfont change.
    */
   $effect(() => {
     void [lang, plane, pending, stage.fontEpoch];
@@ -864,7 +863,7 @@
       display: none;
     }
 
-    /* The phone's rules (stage.css:621, 687-704), on the literal twin of PHONE_QUERY. */
+    /* The phone's rules, on the literal twin of PHONE_QUERY. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       /* A cut plane's row takes the stage's width. */
       :global(.stage-dock:has(> .section-bar[data-shown])) {
@@ -913,7 +912,7 @@
       .section-bar[data-shown][data-expanded='true'] .cut-status {
         padding-bottom: var(--space-2);
       }
-      /* 16px, so a phone does not zoom the page into the field (phone.css:347). */
+      /* 16px, so a phone does not zoom the page into the field. */
       .cut-number {
         font-size: var(--text-title);
       }

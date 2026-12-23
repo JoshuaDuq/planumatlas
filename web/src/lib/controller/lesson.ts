@@ -11,7 +11,7 @@ import { preparedOf } from '../state/display-state.ts';
 import type { PreparedDisplay } from '../state/display-state.ts';
 import { prepareCircuitMri, showCircuitLandmark } from './navigation/learning.ts';
 
-/** Captures and puts back a whole scene (app.js:754-779), which the link restore owns. */
+/** Captures and puts back a whole scene, which the link restore owns. */
 export interface SceneReader {
   capture(): ReaderState;
   apply(target: ReaderState, current: () => boolean): Promise<ReaderFailure[]>;
@@ -19,13 +19,13 @@ export interface SceneReader {
 
 /** What the workspace and the phone sheet do when the controller opens a profile or a list. */
 export interface Shell {
-  /** The detail in front, and a phone's sheet raised over the stage (app.js:1557-1560). */
+  /** The detail in front, and a phone's sheet raised over the stage. */
   showDetail(): void;
   /** The list in front, the sheet left where it is (workspace.showList). */
   showList(): void;
 }
 
-/** The linked MRI dialog (ui/chrome/sections.js:212-237, 585-592). */
+/** The linked MRI dialog. */
 export interface MriDialog {
   show(options: { instant: boolean }): void;
   /** Open the dialog on one plane, once the scan is loaded and `canOpen` still holds. */
@@ -42,7 +42,7 @@ const CORTEX_MAP_VIEWS = { 'body-map': 'superior', 'language-network': 'left' } 
 type CortexMap = keyof typeof CORTEX_MAP_VIEWS;
 
 /**
- * Guided lessons (app.js:1298-1411): a lesson opens over the scene it found, draws and frames its
+ * Guided lessons: a lesson opens over the scene it found, draws and frames its
  * landmarks, and puts the scene back when the reader leaves it. Under a lesson, a landmark's Linked
  * MRI opens the lesson's prepared plane ahead of the plain one.
  */
@@ -75,7 +75,7 @@ export function createLessons({
   shell: Shell;
   mri: MriDialog;
   chooseExplorer: (value: Explorer) => void;
-  /** The Circuits panel's entry to the lesson's MRI: its busy runner, which calls `openMri` (circuits.js:344). */
+  /** The Circuits panel's entry to the lesson's MRI: its busy runner, which calls `openMri`. */
   openMriPanel: () => unknown;
   render: () => void;
   /** The display a step or the route set on the stage; null once the lesson is left. */
@@ -387,7 +387,7 @@ export function createLessons({
     openMri: openLessonMri,
 
     /**
-     * Focus the selection as the open lesson authored it (app.js:510-512): its view, with anatomical
+     * Focus the selection as the open lesson authored it: its view, with anatomical
      * context. False when no lesson landmark is selected or it has no drawn mesh, so the caller frames
      * the region as it would any other.
      */
@@ -552,7 +552,7 @@ export function createLessons({
 
     /**
      * The Linked MRI. A region's own button (`atRegion`) centres it on that region; under a lesson,
-     * on the lesson's landmark, in the plane the lesson authored (app.js:1406-1411).
+     * on the lesson's landmark, in the plane the lesson authored.
      */
     async openLinkedMri({
       atRegion = false,

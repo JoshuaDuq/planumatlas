@@ -1,4 +1,4 @@
-// What the stage's colour keys say and how they fit the stage (viewport-chrome.js:23-42, 269-402).
+// What the stage's colour keys say and how they fit the stage.
 import { SULC_RAMP } from '../../lib/core/catalog/sulcal-depth.ts';
 import { THICKNESS_RAMP } from '../../lib/core/catalog/thickness-ramp.ts';
 import {
@@ -471,7 +471,7 @@ export function keyHeight(plate: SizedPlate, { phone, coarse }: KeyDevice, open:
 }
 
 /**
- * Whether a plate starts open when the reader has not folded it (viewport-chrome.js:304-320). A long
+ * Whether a plate starts open when the reader has not folded it. A long
  * key starts folded to its title where the stage is narrow or its rows would not fit above the dock;
  * on a phone an expanded key uses at most half that room and leaves room for the anatomy. Weigh
  * each plate under the `above` pixels taken by earlier plates and their gaps. `stage` is null until
@@ -494,7 +494,7 @@ export function defaultOpen(
 }
 
 /**
- * The band the keys take off the framing rectangle (viewport-chrome.js:403-415): the top strip down
+ * The band the keys take off the framing rectangle: the top strip down
  * to the keys' foot or the right column, whichever leaves the anatomy the larger square. Nothing
  * while the keys or the stage have no size.
  */

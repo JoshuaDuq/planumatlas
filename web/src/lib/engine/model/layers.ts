@@ -101,7 +101,7 @@ export interface LayerHost {
 /**
  * The model's published geometry: the layers (cortical atlases, detail levels, the cord), the native
  * envelopes and the ribbon wedges, each downloaded once however many callers wait on it, and the
- * layers no longer shown released (ATLAS-10).
+ * layers no longer shown released.
  */
 export class ModelLayers {
   readonly layers = new Map<string, Layer>();
@@ -447,7 +447,7 @@ export class ModelLayers {
 
   /**
    * Free every loaded layer of one kind (the cortical atlases, or the detail levels) but those `kept`:
-   * its geometry and BVHs, materials and border-blend palette, on the GPU and here (ATLAS-10). A
+   * its geometry and BVHs, materials and border-blend palette, on the GPU and here. A
    * layer still loading is left to finish. Showing a released layer again loads it as the first time
    * did, from the HTTP cache or the service worker when they hold it. Returns whether any was freed.
    */

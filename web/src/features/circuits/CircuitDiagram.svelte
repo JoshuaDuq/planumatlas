@@ -1,10 +1,10 @@
 <!--
   A circuit's flat diagram (data/circuits.yaml `diagram`): its landmarks as numbered boxes on a grid and
-  the sign of each projection between them. Connected landmarks sit in neighbouring cells (CAT-70), so
+  the sign of each projection between them. Connected landmarks sit in neighbouring cells, so
   each connection is one straight segment in the track between two boxes. Sign is told three ways: the
   end mark (an arrowhead excites, a bar inhibits), a + or − beside the line, and colour; the projections
   are also read out as a list of sentences. A box carries its landmark's number from the sequence and
-  opens it, staying where it stands (CIRC-30); its tooltip gives the landmark's full name.
+  opens it, staying where it stands; its tooltip gives the landmark's full name.
 -->
 <script lang="ts">
   import { tick } from 'svelte';

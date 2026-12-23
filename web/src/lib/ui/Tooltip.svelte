@@ -66,7 +66,7 @@
 
 <style>
   @layer components {
-    /* Anything with data-tooltip: the stage's hover chip, in both themes (components.css:507-539). */
+    /* Anything with data-tooltip: the stage's hover chip, in both themes. */
     :global(.tooltip) {
       /* Bits copies this to its wrapper: above the masthead's 60 and the gizmo's stack. */
       z-index: 100;
@@ -109,7 +109,7 @@
     }
   }
 
-  /* Forced colours keep the border (a11y.css:50). */
+  /* Forced colours keep the border. */
   @layer a11y {
     @media (forced-colors: active) {
       :global(.tooltip) {

@@ -11,7 +11,7 @@ export function downloadBlob(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_AFTER_MS);
 }
 
-/** Offers `text` as a file download (native-ui.js `saveLengths`, controls.js:`download`). */
+/** Offers `text` as a file download. */
 export function downloadText(text: string, filename: string, type: string): void {
   downloadBlob(new Blob([text], { type }), filename);
 }

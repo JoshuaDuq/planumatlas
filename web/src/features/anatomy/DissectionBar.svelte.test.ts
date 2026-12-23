@@ -1,6 +1,5 @@
-// The dissection bar against the legacy dissection.js cases, as behaviour in
-// Chromium: what it shows, what its buttons do, and where focus goes when a button disables
-// itself or the bar leaves (deviations/a3-focus-fallback.md).
+// The dissection bar, as behaviour in Chromium: what it shows, what its buttons do, and where focus goes
+// when a button disables itself or the bar leaves (deviations/a3-focus-fallback.md).
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';

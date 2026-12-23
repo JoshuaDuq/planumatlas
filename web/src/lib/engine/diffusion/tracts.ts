@@ -45,7 +45,7 @@ export interface Tracts extends EngineTracts {
 }
 
 /**
- * The engine half of the tract explorer (native-ui.js:78-294): the native viewer and the shared
+ * The engine half of the tract explorer: the native viewer and the shared
  * decode behind the `tracts` domain. The tracts belong to one anatomy; on another, the outline and
  * the streamlines are an independent reference that shows only while the Tracts tab is open.
  */
@@ -77,7 +77,7 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
         isolated = null;
         showGroup();
         // The ordinary tracts are drawn again: said as a shown bundle is, so what was read of the
-        // bundle alone, the linked MRI's planes too (SECT-38), is read again.
+        // bundle alone, the linked MRI's planes too, is read again.
         emit('tractsVisibility', undefined);
       }
       throw error;
@@ -126,7 +126,7 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
     }
     fa ??= Promise.all([readDiffusionAsset(faMap.file), surfaceRows()]).then(
       async ([{ buffer }, rows]) => {
-        // The reader comes with the map: nothing of it is needed before (BUILD-15).
+        // The reader comes with the map: nothing of it is needed before.
         const { readNifti } = await import('../../core/user-map/nifti.ts');
         const image = await readNifti(buffer);
         if (image.volumes.length !== 1) throw new Error('The FA map must be one volume.');

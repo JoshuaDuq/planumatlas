@@ -203,7 +203,7 @@ describe('keymap', () => {
     assert.equal(calls(commands.orbitBy), 1);
   });
 
-  describe('with the linked MRI open (app.test.js:29-46)', () => {
+  describe('with the linked MRI open', () => {
     const mri = (state: Partial<KeymapState>, key: string, target: object | null, extra = {}) => {
       const { keymap, commands } = host({ mprOpen: true, ...state });
       const event = press(key, target, extra);

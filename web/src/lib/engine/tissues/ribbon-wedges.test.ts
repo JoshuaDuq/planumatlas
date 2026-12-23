@@ -137,7 +137,7 @@ test('the wall carries pial and white coordinates unchanged', () => {
 /**
  * Closed and consistently wound where the stencil counts it: every undirected edge is carried by an
  * even number of triangles, and each directed edge as often as its reverse. A parcel's patch that
- * pinches at a vertex breaks the stricter two-triangles-per-edge test (TISSUE-08) and still passes.
+ * pinches at a vertex breaks the stricter two-triangles-per-edge test and still passes.
  */
 function closedAndWound(geometry: BufferGeometry): boolean {
   const index = geometry.getIndex()!.array;

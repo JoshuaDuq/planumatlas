@@ -1,5 +1,5 @@
 <!--
-  The Deficits list (clinical.js:352-445), for the workspace's list slot: a search field over deficits
+  The Deficits list, for the workspace's list slot: a search field over deficits
   grouped by domain. A list of buttons, not a listbox: rows open a profile, they are not options. Each
   row stays a Tab stop and the arrow keys are a convenience (U6's `listNav`).
 -->
@@ -285,7 +285,7 @@
         scroll-timeline: none;
       }
     }
-    /* The search is the task's starting point: its controls share one rhythm (layout.css:122-130). */
+    /* The search is the task's starting point: its controls share one rhythm. */
     .deficit-head {
       display: flex;
       flex-direction: column;
@@ -388,7 +388,7 @@
     .group + .group {
       margin-top: var(--space-2);
     }
-    /* Stuck 1px above the top, a caption's own rule slips under the list's edge (clinical.css:20-35). */
+    /* Stuck 1px above the top, a caption's own rule slips under the list's edge. */
     .group-heading {
       position: sticky;
       top: -1px;
@@ -411,8 +411,8 @@
       padding: 0;
       list-style: none;
     }
-    /* DrillRow has no selected look of its own (navigator.css:31). */
-    /* Arrow navigation keeps the focused row below its sticky group heading (clinical.css:44). */
+    /* DrillRow has no selected look of its own. */
+    /* Arrow navigation keeps the focused row below its sticky group heading. */
     .rows :global(.row) {
       padding-block: var(--space-2);
       scroll-margin-block-start: calc(var(--lh-caption) + var(--space-6));
@@ -452,7 +452,7 @@
         background: var(--accent-wash);
       }
     }
-    /* A list's scope: one tertiary line at its foot (clinical.css:50-60). */
+    /* A list's scope: one tertiary line at its foot. */
     .scope-note {
       margin: 0;
       padding: var(--space-3) var(--panel-inset) var(--space-4);

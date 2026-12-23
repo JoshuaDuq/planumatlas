@@ -45,28 +45,28 @@ const CUT_LINKS: ReadonlySet<string> = new Set(['sagittal', 'coronal', 'axial', 
 
 /**
  * What restoring a link asks of the other controllers: the explorer, lesson and excursion
- * state they own. Each is the legacy call made at that point in `restoreLink` (app.js:2013-2077).
+ * state they own. Each is the legacy call made at that point in `restoreLink`.
  */
 export interface LinkHooks {
-  /** Switch the workspace to an explorer, ending or beginning the Tracts excursion (app.js:1047). */
+  /** Switch the workspace to an explorer, ending or beginning the Tracts excursion. */
   chooseExplorer(explorer: Explorer): void;
-  /** The tracts are drawn, on Tracts or kept on another tab: the cortex was made translucent for them (app.js:2021). */
+  /** The tracts are drawn, on Tracts or kept on another tab: the cortex was made translucent for them. */
   tractsExcursionOpen(): boolean;
   /** Keep the tracts drawn on the other tabs, or let them go. */
   keepTracts(keep: boolean): void;
-  /** Forget the scenes kept to return to after an excursion and after a lesson (app.js:2043-2044). */
+  /** Forget the scenes kept to return to after an excursion and after a lesson. */
   forgetScenes(): void;
-  /** Keep the scene as it now stands (`captureReaderState()`), to return to when the lesson a link opened is left (app.js:2061). */
+  /** Keep the scene as it now stands (`captureReaderState()`), to return to when the lesson a link opened is left. */
   rememberLessonScene(scene: ReaderState): void;
-  /** Draw, select and frame a lesson's landmark; false once a later command took over (app.js:1311). */
+  /** Draw, select and frame a lesson's landmark; false once a later command took over. */
   openLandmark(step: Landmark, current: () => boolean): Promise<boolean>;
   /** Hold a lesson's whole route over the link's own scene, camera and selection: the cortex seen through. */
   holdRoute(circuit: Circuit): void;
   /** The reader's own cortex opacity, while the whole route on screen sees through it. */
   routeOpacity(): number | null;
-  /** Open the tree branch that holds a region (app.js:527). */
+  /** Open the tree branch that holds a region. */
   revealInTree(id: string): void;
-  /** Show the workspace's detail, without raising a phone's sheet over the camera (app.js:2072). */
+  /** Show the workspace's detail, without raising a phone's sheet over the camera. */
   showDetail(): void;
   openFunction(id: string): void;
   openDeficit(id: string): void;
@@ -277,7 +277,7 @@ export function createLinks({
     } else if (!map.drawn) session.notify({ kind: 'info', text: copy.waiting(state.name) });
   }
 
-  /** The plane is not session state. It still belongs in the link (app.js:1754). */
+  /** The plane is not session state. It still belongs in the link. */
   function cutState(): Partial<LinkInput> {
     const cut = sections.state;
     if (!CUT_LINKS.has(cut.mode)) return {};
@@ -295,7 +295,7 @@ export function createLinks({
   /**
    * Everything the link carries. The brain is fixed for the life of the page, so it is not
    * session state, but region ids are shared between brains and a link without it reopens
-   * someone else's anatomy (app.js:1768).
+   * someone else's anatomy.
    */
   function linkState(): Partial<LinkInput> {
     const current = view.current;
@@ -348,7 +348,7 @@ export function createLinks({
     };
   }
 
-  /** replaceState, not push: the back button is not a camera undo stack (app.js:243). */
+  /** replaceState, not push: the back button is not a camera undo stack. */
   function write() {
     const hash = encodeState(linkState());
     page.history.replaceState(
@@ -362,7 +362,7 @@ export function createLinks({
    * Another brain is another set of assets, so this re-enters through the URL rather than
    * mutating the model in place. The reader keeps their atlas, cut, view, panel and language;
    * selection, dissection, the exact camera and the MRI window belong to the current subject's
-   * parcels and intensities (app.js:636).
+   * parcels and intensities.
    */
   function switchAnatomy(id: string) {
     if (id === view.current.anatomy) return;
@@ -421,13 +421,13 @@ export function createLinks({
     camera.applyView(name, movement);
   }
 
-  /** The layers on screen, which a scene without its own keeps (app.js:749). */
+  /** The layers on screen, which a scene without its own keeps. */
   const loadedLayers = () => ({
     atlas: model.settings.atlas,
     detail: model.settings.detail,
   });
 
-  /** The scene as its link carries it, plus the exact camera a link leaves out (app.js:754). */
+  /** The scene as its link carries it, plus the exact camera a link leaves out. */
   function captureReaderState(): ReaderState {
     return readerState(
       {
@@ -440,7 +440,7 @@ export function createLinks({
     );
   }
 
-  /** Apply a whole scene under `current`; returns the steps that failed, each with its link fields (app.js:770). */
+  /** Apply a whole scene under `current`; returns the steps that failed, each with its link fields. */
   function applyReaderState(
     target: ReaderState,
     current: () => boolean,

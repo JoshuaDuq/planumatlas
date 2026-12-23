@@ -1,4 +1,4 @@
-// The Compare deficits dialog, fetched with it (BUILD-15); its title is `clinical.compare`.
+// The Compare deficits dialog, fetched with it; its title is `clinical.compare`.
 export const en = {
   pick: (name: string) => 'Compare ' + name + ' with another profile',
   commonLabel: 'Shared label',

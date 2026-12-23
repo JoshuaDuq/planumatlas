@@ -1,4 +1,4 @@
-// The stage overlay against the legacy viewport-chrome.js behaviour and WCAG 2.2 (1.4.13, 2.4.11, 2.5.8),
+// The stage overlay against WCAG 2.2 (1.4.13, 2.4.11, 2.5.8),
 // over the fake engine in a real browser.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { flushSync } from 'svelte';

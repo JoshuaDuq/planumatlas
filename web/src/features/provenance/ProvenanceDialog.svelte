@@ -1,5 +1,5 @@
 <!--
-  The provenance sheet (ui/panels/provenance.js, index.html:689-697): what the loaded anatomy's
+  The provenance sheet: what the loaded anatomy's
   own published records say about where it came from, as term/definition rows, then the intended
   use. A tract reference is another subject: it shows its own rows instead. Opened by the shell
   (the colophon's button, the phone menu's item) through `open`; mounted only by I3b (decision
@@ -339,7 +339,6 @@
         width: min(35rem, calc(100vw - var(--space-8)));
       }
     }
-    /* dialogs.css:112-133 */
     .provenance-facts {
       display: grid;
       grid-template-columns: min(9.25rem, 32%) minmax(0, 1fr);
@@ -469,7 +468,6 @@
       line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
-    /* dialogs.css:289-294 */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .provenance-facts {
         grid-template-columns: minmax(0, 1fr);

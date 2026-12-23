@@ -1,6 +1,5 @@
 // The Tracts panel against the fake engine (F2): keyboard paths, focus hand-offs, live regions,
-// event order. Ported from viewer/diffusion/native-ui.test.js (source-text checks became DOM checks)
-// and chrome.contract.test.js:226.
+// event order.
 import { flushSync, tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
@@ -1090,7 +1089,7 @@ describe('settings', () => {
     await page.getByText('Tract display').click();
     await key('Arcuate fasciculus · left').click();
     await key('Corticospinal tract · right').click();
-    // Hiding the second released the first (DIFF-41).
+    // Hiding the second released the first.
     expect(engine.tracts.hasBundle('af-left')).toBe(false);
     await page.getByRole('button', { name: 'Restore default tracts' }).click();
     await expect.poll(() => drawn(engine).sort()).toEqual(['af-left', 'cst-right']);

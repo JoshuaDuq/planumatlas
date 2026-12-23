@@ -1,4 +1,4 @@
-/** What only the Overlay popover says. Loaded with it (BUILD-15); the wording read outside it is `overlay`. */
+/** What only the Overlay popover says. Loaded with it; the wording read outside it is `overlay`. */
 export const en = {
   intro:
     'Draw a statistical map or mask in an MNI template on this brain. The file is read on this computer and never sent.',

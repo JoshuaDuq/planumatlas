@@ -63,7 +63,7 @@ export const en = {
   endsNote: (radius: string, share: string) =>
     `Shares use all streamline ends in this run, regardless of the length filter. Each end is rounded to the nearest voxel centre and counts for every cortical region (Destrieux) with a voxel centre within ${radius} of that point. Regions below ${share} are omitted. A streamline count is this tracking run’s and does not measure connection strength.`,
   settings: 'Tract display',
-  // Keyed by the code of a failure (diffusion/translations.js:56).
+  // Keyed by the code of a failure.
   errors: {
     'asset-fetch':
       'The reference data could not be downloaded. Check the connection, then try again.',

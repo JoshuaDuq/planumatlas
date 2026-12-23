@@ -1,5 +1,5 @@
 <!--
-  A status line (clinical.js:334, functions.js:305): role=status, a polite live region. Svelte writes
+  A status line: role=status, a polite live region. Svelte writes
   its text node only when the text changed, so an identical sentence is never rewritten and never
   spoken twice.
 -->

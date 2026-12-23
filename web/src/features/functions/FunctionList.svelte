@@ -1,5 +1,5 @@
 <!--
-  The Functions tab's list (viewer/ui/panels/functions.js:384-390, 405-456, index.html:258-277,301-304):
+  The Functions tab's list:
   the search field with the other tabs that find the same words (U1), the functions under their
   groups, the Neurosynth terms a search finds and the list's scope. A list of buttons, not a listbox:
   each row opens a profile, and every available row is a Tab stop. In compare mode each row is a

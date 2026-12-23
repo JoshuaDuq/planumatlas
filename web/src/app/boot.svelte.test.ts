@@ -378,7 +378,7 @@ describe('the start', () => {
       status: 'loading',
       progress: { loaded: 1, total: 4 },
     });
-    // Once the cortex is drawn, the progress is the internal anatomy's, and says so (BOOT-34).
+    // Once the cortex is drawn, the progress is the internal anatomy's, and says so.
     report!({ loaded: 2, total: 4, internal: true });
     expect(app!.session.state.progress).toEqual({ loaded: 2, total: 4, internal: true });
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -685,7 +685,7 @@ describe('a failed start', () => {
     // Only an unknown layer is retried with the defaults; any other error fails the start.
     expect(failing).toHaveBeenCalledOnce();
     expect(app.session.state).toMatchObject({ status: 'error', error: assetError });
-    // The page's kept downloads are dropped: no worker will be handed them (SW-11).
+    // The page's kept downloads are dropped: no worker will be handed them.
     expect(releaseUnseen).toHaveBeenCalledOnce();
     expect(app.failure).toEqual({
       text: `${t('en', 'errors').operations.start} ${t('en', 'errors').download}`,

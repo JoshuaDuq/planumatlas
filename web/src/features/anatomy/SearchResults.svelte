@@ -1,5 +1,5 @@
 <!--
-  What one search result shows (navigator.js:265-388): the name with the query marked, the code or
+  What one search result shows: the name with the query marked, the code or
   alias that explains a match the name does not, a key for each side as the tree draws them, and a
   second line naming the group (or, for a structure that is not on screen, why). One result stands
   for a structure's sides, as one tree row does (2026-11-20 review): a press on a side's key chooses
@@ -97,7 +97,7 @@
     .result {
       display: block;
     }
-    /* A name and its sides' keys on one line, the quieter second line under both (navigator.css:36-59). */
+    /* A name and its sides' keys on one line, the quieter second line under both. */
     .line {
       display: grid;
       grid-template-columns: minmax(0, 1fr) max-content;

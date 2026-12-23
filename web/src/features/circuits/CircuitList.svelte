@@ -1,5 +1,5 @@
 <!--
-  The Circuits tab's list (viewer/ui/panels/circuits.js:150-165, 328-335, index.html:309-312): the
+  The Circuits tab's list: the
   search, maps and guided circuits, and the list's scope. Each row is a Tab stop, and the arrow keys
   move between the field and the rows.
   - the open circuit is `aria-current="true"`: a row opens a lesson, it does not toggle

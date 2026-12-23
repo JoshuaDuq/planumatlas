@@ -1,5 +1,5 @@
 <!--
-  The one visible notice (viewer/ui/chrome/notice.js, index.html:208-215, layout.css:160-201): text,
+  The one visible notice: text,
   at most one action (reload, retry, restore or undo) and a dismiss. An error is set in danger ink and
   stands until dismissed or retried. It follows the mode tabs in the DOM in both shells, so focus
   inside it survives a shell change; H6's grip styles it into the sheet. It is not a live region: the
@@ -24,7 +24,7 @@
 
   const dismissLabel = $derived(t(lang, 'errors').dismiss);
 
-  // A control gone with what it did (a dismiss, a retry) leaves focus to the tab in front (app.js:1479-1486).
+  // A control gone with what it did (a dismiss, a retry) leaves focus to the tab in front.
   async function rescuing(done: () => unknown) {
     try {
       await done();

@@ -1,6 +1,6 @@
 /**
- * The names the linked MRI gives its tissue labels (ui/chrome/sections.js:22-52). The orientation
- * letters it draws are the `orientation` area (sections.js:20 repeated it).
+ * The names the linked MRI gives its tissue labels. The orientation
+ * letters it draws are the `orientation` area.
  */
 export const en = {
   tissueNames: {

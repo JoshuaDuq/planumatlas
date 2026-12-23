@@ -273,7 +273,7 @@ export function createRenderer(
       if (frameWidth > limit || frameHeight > limit) throw tooLarge();
       const screenSamples = settled.composer.readBuffer.samples;
       const draw = (pixelRatio: number, scale: number, samples: number) => {
-        // The mask as a frame at that ratio draws it (RENDER-46), the edges on the screen's buffers.
+        // The mask as a frame at that ratio draws it, the edges on the screen's buffers.
         scaleOutlines(settled, pixelRatio);
         halo.downSampleRatio = core.downSampleRatio = halo.downSampleRatio * scale;
         setSamples(settled.composer, samples);

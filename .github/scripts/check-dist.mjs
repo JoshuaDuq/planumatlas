@@ -1,7 +1,6 @@
 // Checks the built site in web/dist (after `npm run build --prefix web`, from the repository
 // root): the published data, the chunks, the page's head and the service worker's version map.
-// BUILD-02 to BUILD-06 and BUILD-14 to BUILD-16 in web/docs/testing/rules/boot-and-assets.md. It
-// fails if dist/index.html is absent.
+// It fails if dist/index.html is absent.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -23,12 +22,12 @@ const published = resolve('public');
 const indexPath = resolve(dist, 'index.html');
 assert.ok(existsSync(indexPath), `${indexPath} is missing: build the site first`);
 
-// BUILD-03: the site is indexed.
+// The site is indexed.
 const html = readFileSync(indexPath);
 const text = html.toString('utf8');
 assert.ok(!text.includes('noindex'), 'the page is not marked noindex');
 
-// BUILD-04: Three.js core and the BVH index are chunks of their own.
+// Three.js core and the BVH index are chunks of their own.
 const assets = readdirSync(resolve(dist, 'assets'));
 const chunkPath = (name) => {
   const matches = assets.filter((file) => new RegExp(`^${name}-[\\w-]+\\.js$`).test(file));
@@ -39,7 +38,7 @@ const chunk = (name) => readFileSync(resolve(dist, chunkPath(name)), 'utf8');
 assert.ok(chunk('three').includes('WebGLRenderer'), 'the three chunk holds WebGLRenderer');
 assert.ok(chunk('bvh').includes('MeshBVH'), 'the bvh chunk holds MeshBVH');
 
-// BUILD-06: the charset within the first 1024 bytes, the prefetch script ahead of the stylesheet.
+// The charset within the first 1024 bytes, the prefetch script ahead of the stylesheet.
 assert.ok(
   html.subarray(0, 1024).toString('utf8').includes('<meta charset="UTF-8"'),
   'charset first',
@@ -48,7 +47,7 @@ const script = text.indexOf('window.__planumAssets');
 assert.ok(script > -1, 'the prefetch script is inlined');
 assert.ok(script < text.indexOf('rel="stylesheet"'), 'the prefetch script precedes the stylesheet');
 
-// BUILD-16: one Content-Security-Policy meta tag in head ahead of every script, listing each inline
+// One Content-Security-Policy meta tag in head ahead of every script, listing each inline
 // script by the hash of its text as shipped, and no source by wildcard.
 const policies = [
   ...text.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)" \/>/g),
@@ -80,7 +79,7 @@ for (const [name, sources] of policy) {
   for (const source of sources) assert.ok(!source.includes('*'), `${name} allows ${source}`);
 }
 
-// BUILD-07 and BUILD-05: the head map holds models/ versions only.
+// The head map holds models/ versions only.
 const head = JSON.parse(text.match(/var versions = (.*);$/m)[1]);
 assert.ok(Object.keys(head).length > 0, 'the head map is not empty');
 assert.ok(
@@ -89,8 +88,8 @@ assert.ok(
 );
 assert.ok(!text.includes('__PUBLISHED_VERSIONS__') && !text.includes('__ASSET_BASE__'));
 
-// BUILD-05: sw.js beside the bundle, with {base, files, gunzipped} of published files and the
-// build's own files it stores at install (SW-13).
+// sw.js beside the bundle, with {base, files, gunzipped} of published files and the
+// build's own files it stores at install.
 const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8');
 assert.ok(worker.includes('planum-models'));
 const map = JSON.parse(worker.match(/^const PUBLISHED = (.*);$/m)[1]);
@@ -108,7 +107,7 @@ const sharing = sharingLayers(published);
 const surfaces = sharing.map(({ surface }) => surface);
 for (const [path, version] of Object.entries(map.files)) {
   assert.match(version, /^[0-9a-f]{16}$/, path);
-  // BUILD-02: the site serves the published data itself.
+  // The site serves the published data itself.
   assert.ok(existsSync(resolve(dist, path)), `${path} is in the built site`);
 }
 // Every published file is mapped, a tract file by the name it is served under: the keys equal a
@@ -125,10 +124,10 @@ const walk = (directory) =>
     );
 const sources = new Map(PUBLISHED_TREES.flatMap(walk).map((path) => [servedTract(path), path]));
 assert.deepEqual(Object.keys(map.files).sort(), [...surfaces, ...sources.keys()].sort());
-// BUILD-14: each version is that of the bytes the site serves: a model layer's compressed
+// Each version is that of the bytes the site serves: a model layer's compressed
 // GLB, which a reader without the decoders must refuse, a cortical layer as what it adds to the
-// surface it shares, from which the published GLB comes back, a tract file in the served layout
-// (BUILD-24), a JSON file without its indentation, and every other file as published. So is a JSON
+// surface it shares, from which the published GLB comes back, a tract file in the served layout,
+// a JSON file without its indentation, and every other file as published. So is a JSON
 // file whose SHA-256 a published file states: the viewer checks its bytes.
 const shared = new Set();
 for (const { surface, envelopes, atlases } of sharing) {
@@ -150,7 +149,7 @@ const stated = new Set(
 );
 /** Every byte of a JSON text but the whitespace: numbers as written, keys in order, repeated ones too. */
 const written = (bytes) => bytes.toString('latin1').replace(/[ \t\r\n]/g, '');
-// The app checks what it downloads against the maps the build writes in its chunks (BUILD-05).
+// The app checks what it downloads against the maps the build writes in its chunks.
 const code = assets
   .filter((file) => file.endsWith('.js'))
   .map((file) => readFileSync(resolve(dist, 'assets', file), 'utf8'))
@@ -199,7 +198,7 @@ for (const [path, version] of Object.entries(map.gunzipped)) {
 }
 for (const [path, version] of Object.entries(head)) assert.equal(map.files[path], version, path);
 
-// BUILD-15: byte ceilings on a first visit. Raw bytes for the scripts the browser parses before the
+// Byte ceilings on a first visit. Raw bytes for the scripts the browser parses before the
 // app runs; gzip, as the host serves it, for everything a cold start downloads before the brain.
 const CEILINGS = { entry: 1_374_000, three: 760_000, coldStart: 18_500_000 };
 const linked = (pattern) => [...text.matchAll(pattern)].map((match) => match[1]);

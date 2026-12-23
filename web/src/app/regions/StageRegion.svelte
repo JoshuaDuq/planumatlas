@@ -88,7 +88,7 @@
   // The Linked MRI's code is a chunk of its own, fetched the first time the dialog opens.
   let LinkedMri = $state<typeof MprDialog>();
   let fetchingLinkedMri = false;
-  // The network matrix and its wording are a chunk of their own (BUILD-15), fetched when first asked for.
+  // The network matrix and its wording are a chunk of their own, fetched when first asked for.
   let NetworkMatrix =
     $state<typeof import('../../features/connectivity/NetworkMatrixDialog.svelte').default>();
   let matrixOpen = $state(false);
@@ -304,7 +304,7 @@
 
   // The drawing code is fetched with the first save or copy.
   const snapshotCode = () => import('../../features/snapshot/snapshot.ts');
-  // Downloaded the first time the Overlay tool opens, off the first visit's entry (BUILD-15).
+  // Downloaded the first time the Overlay tool opens, off the first visit's entry.
   const overlayPopoverCode = () =>
     import('../../features/user-map/OverlayPopover.svelte').catch((error: unknown) => {
       console.error(error);
@@ -420,7 +420,7 @@
 
   // The lobe key walks every region twice, for its lobes and for the names the tree shares, and a
   // camera preset, a selection or a moved cut makes a new view. So it reads the catalog's language
-  // and the settings that decide what is on screen, which hold through those (STAGE-70).
+  // and the settings that decide what is on screen, which hold through those.
   const lobes = $derived.by(() => {
     if (!world) return null;
     const { settings, lang } = world.catalog;
@@ -809,7 +809,7 @@
         ? null
         : legendFor(
             // The paint the session asks for, which the model may not show yet (syncPaint runs in
-            // the world's own effect root), as legacy keyed the paint it had just set (app.js:1613).
+            // the world's own effect root), as legacy keyed the paint it had just set.
             {
               ...current,
               paint: paintFor(current, {
@@ -1112,7 +1112,7 @@
           var(--exit-top) - var(--control-height) - var(--space-2) - var(--key-scale-room, 0px)
       );
     }
-    /* A raised phone sheet leaves the picture a strip: the tools and markings would collide in it (stage.css:720-721). */
+    /* A raised phone sheet leaves the picture a strip: the tools and markings would collide in it. */
     :global(
       #viewport[data-sheet-full='true']
         :is(.stage-dock, .scale-bar, .orientation, .orientation-gizmo, .route-marks)
@@ -1123,7 +1123,7 @@
     :global(#viewport[data-sheet-full='true'] .stage-keys) {
       max-height: calc(100% - var(--vis-top) - var(--vis-bottom) - 2 * var(--stage-gutter));
     }
-    /* An open popover covers most of the picture; markings left at its edges would label nothing (stage.css:722-725). */
+    /* An open popover covers most of the picture; markings left at its edges would label nothing. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       :global(#viewport:has(.stage-popover:not([hidden])) :is(.scale-bar, .orientation)) {
         visibility: hidden;

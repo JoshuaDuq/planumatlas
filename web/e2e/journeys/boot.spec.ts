@@ -1,5 +1,4 @@
-// Journey 1: cold start on the built site. The rules are ASSET-15, ASSET-21, SW-10 and the boot
-// screens of BOOT-; the copy of each screen is proved in the browser tests.
+// Journey 1: cold start on the built site; the copy of each screen is proved in the browser tests.
 import type { Page } from '@playwright/test';
 import { publishedRecord } from '../../../scripts/published-version.mjs';
 import { readRepoJson, repoRoot } from '../../test/repo.ts';
@@ -16,7 +15,7 @@ const prefetched = [
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, (char) => `\\${char}`);
 
-/** The built site served by e2e/serve-site.mjs: model layers are in its own encoding (BUILD-14). */
+/** The built site served by e2e/serve-site.mjs: model layers are in its own encoding. */
 const servedRoot = `${repoRoot}web/dist`;
 
 /** The URL a published file is requested under: its path and its served content version. */

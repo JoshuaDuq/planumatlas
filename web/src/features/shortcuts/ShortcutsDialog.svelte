@@ -1,5 +1,5 @@
 <!--
-  The keyboard shortcuts sheet (ui/chrome/shortcuts.js, index.html:679-687): the keys grouped by
+  The keyboard shortcuts sheet: the keys grouped by
   area and what a mouse or finger does on the model. The single-key shortcuts are turned on and off
   above the keys they are (WCAG 2.1.4).
   Opened by the settings menu's item and by `?` through `open`; mounted only by I3b (decision 0008).
@@ -36,8 +36,8 @@
     fallbackFocus,
   }: Props = $props();
 
-  // Opened by `?` with nothing focused, it closes the same way: focus stays on the page
-  // (shortcuts.js:109,125). The fallback is for an opener that went away, not for none.
+  // Opened by `?` with nothing focused, it closes the same way: focus stays on the page. The fallback is
+  // for an opener that went away, not for none.
   let openedFromBody = false;
   let gesturesFirst = $state(false);
   $effect.pre(() => {
@@ -51,7 +51,7 @@
   const copy = $derived(t(lang, 'shortcuts'));
   const singleKeysId = $props.id();
 
-  /** A dash between two keys is a range, not a key to press (shortcuts.js:12-13). */
+  /** A dash between two keys is a range, not a key to press. */
   const isRange = (token: string) => /^[–—-]$/.test(token);
   const caps = (keys: string) => keys.split(' ').filter(Boolean);
 </script>

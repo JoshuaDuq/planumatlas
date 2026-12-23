@@ -1,5 +1,5 @@
 <!--
-  Overlap with another cortical atlas (ui/panels/atlas-comparison.js): for a selected cortex
+  Overlap with another cortical atlas: for a selected cortex
   region, the regions of the chosen atlas it overlaps, by area and share of its whole pial surface.
   Each declared pair is its own file, loaded the first time it is shown and kept.
   R1's `comparison` slot mounts it and keeps it mounted, so the panel's and the list's open state
@@ -54,7 +54,7 @@
     /** The selected region, or null. */
     region: Region | null;
     lang: Language;
-    /** False while a cut is drawn or a tract reference is shown (app.js:1638): no outline can be drawn. */
+    /** False while a cut is drawn or a tract reference is shown: no outline can be drawn. */
     outlineAvailable: boolean;
     /** Glasser's sections, which name the part of the cortex an HCP-MMP area's code belongs to. */
     functionalRegions: FunctionalRegions | null;
@@ -76,7 +76,7 @@
   let moreOpen = $state(false);
   let methodOpen = $state(false);
   let matching = $state(false);
-  /** Match whole parcels, with its method and wording: fetched the first time it is toggled (BUILD-15). */
+  /** Match whole parcels, with its method and wording: fetched the first time it is toggled. */
   let Match = $state.raw<{
     ParcelMatch: typeof import('./ParcelMatch.svelte').default;
     words: typeof import('../../lib/core/i18n/areas/parcel-match.ts');
@@ -164,7 +164,7 @@
     const url = comparisonUrl(file.file);
     void loader.run(
       async (): Promise<Loaded> => {
-        // The catalogue comes with the file: nothing of it is needed before (BUILD-15).
+        // The catalogue comes with the file: nothing of it is needed before.
         const [data, { createComparisonCatalog }] = await Promise.all([
           readComparison(url, file.sha256) as Promise<ComparisonData>,
           import('../../lib/core/comparison/catalog.ts'),
@@ -615,7 +615,7 @@
       background: var(--border-subtle);
     }
 
-    /* Legacy zeroes whatever follows a section summary (components.css:354); the note's own 8px would show. */
+    /* Legacy zeroes whatever follows a section summary; the note's own 8px would show. */
     .comparison :global(.comparison-status) {
       margin-top: 0;
     }

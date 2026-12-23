@@ -1,5 +1,5 @@
 <!--
-  Find a region (navigator.js:390-461, 704-732): U6's combobox over the catalog's ranked matches,
+  Find a region: U6's combobox over the catalog's ranked matches,
   with the sentences that say what else there is, after the list. The tree's groups the words name
   come first, and choosing one opens it there. One option stands for a structure's sides, as one tree
   row does, and the matches another structure set holds follow under its name (2026-11-20 review).
@@ -189,7 +189,7 @@
   );
 
   const sentences = $derived.by((): Note[] => {
-    // Nothing is being searched for: the notes are not shown (navigator.js:745-755).
+    // Nothing is being searched for: the notes are not shown.
     if (!trimmed) return [];
     const result: Note[] = [];
     if (total > listed) {

@@ -96,7 +96,7 @@ const VOLUME_ROWS: readonly [
 // Shape and voxel size stay on one line each.
 const TIMES = '\u00a0×\u00a0';
 
-/** The sheet's wording, loaded with it rather than with the page (BUILD-15); English by default. */
+/** The sheet's wording, loaded with it rather than with the page; English by default. */
 export const statisticsCopy = (lang: string): typeof words.en =>
   lang === 'fr' ? words.fr : words.en;
 

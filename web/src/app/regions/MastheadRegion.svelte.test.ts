@@ -260,7 +260,7 @@ describe('Full screen and Save image', () => {
     const { session, stage } = shell.app;
     session.setLoaded();
     flushSync();
-    // FIG-5: Save image also waits for the rectangle the image is cropped to.
+    // Save image also waits for the rectangle the image is cropped to.
     expect(enabled()).toEqual([true, false]);
     for (const [step, expected] of [
       [

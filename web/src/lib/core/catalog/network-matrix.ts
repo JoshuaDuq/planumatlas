@@ -1,4 +1,4 @@
-// Imported by the network matrix dialog alone, a chunk of its own (BUILD-15).
+// Imported by the network matrix dialog alone, a chunk of its own.
 import type { Rgb } from '../../types/index.ts';
 import { rgbBytes } from '../rgb.ts';
 

@@ -220,7 +220,6 @@ describe('writing the link', () => {
 });
 
 describe('another subject', () => {
-  // viewer/app.test.js:235
   it('keeps the cut, view and panel, replaces the link in place and reloads', async () => {
     const { engine, links, calls } = setup(
       {

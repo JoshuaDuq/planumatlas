@@ -191,7 +191,7 @@ describe('the published cdmd anatomy', () => {
   });
 
   test('CAT-72: classical names find the HCP-MMP and Julich-Brain areas they name, in English and French', () => {
-    // Left-side HCP-MMP and Julich-Brain matches only: gyral rows are CAT-22's.
+    // Left-side HCP-MMP and Julich-Brain matches only.
     const areas = (query: string, lang: Language) =>
       catalogs[lang]
         .search(query, settings({ lang }), Infinity)

@@ -1,5 +1,5 @@
 <!--
-  What a profile says under its heading and meta line (clinical.js:267-295). Mounted once per open
+  What a profile says under its heading and meta line. Mounted once per open
   deficit, so the evidence the reader opened survives a language change and does not carry over to
   another deficit.
 -->

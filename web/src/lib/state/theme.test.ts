@@ -1,4 +1,3 @@
-// Ported from viewer/state/theme.test.js (same cases, same assertions), plus the frame-race fix.
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { PREF_KEYS } from './prefs.ts';
 import { blockedStorage, fakeStorage, fakeSystem, installFakeDocument } from './test-support.ts';

@@ -6,7 +6,7 @@ export async function drawBundles(tracts: EngineTracts, ids: readonly string[]):
   await tracts.loadBundles(ids.filter((id) => !tracts.hasBundle(id)));
   const wanted = new Set(ids);
   for (const bundle of tracts.snapshot()) {
-    // Hiding one bundle can let an earlier hidden one go (DIFF-41).
+    // Hiding one bundle can let an earlier hidden one go.
     if (tracts.hasBundle(bundle.id)) tracts.setVisible(bundle.id, wanted.has(bundle.catalogId));
   }
 }

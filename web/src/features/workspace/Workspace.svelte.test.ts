@@ -1,5 +1,4 @@
-// The workspace frame against the APG Tabs and Breadcrumb tables and the legacy workspace.js and
-// notice.js cases (workspace.test.js:62-110, notice.test.js:50-83), as behaviour in a real browser.
+// The workspace frame against the APG Tabs and Breadcrumb tables, as behaviour in a real browser.
 import { afterEach, beforeEach, describe, expect, onTestFinished, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';

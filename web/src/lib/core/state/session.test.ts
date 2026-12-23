@@ -15,7 +15,7 @@ const modelState = {
 };
 
 const session = () => createSession({ views: VIEWS });
-/** The notice shown, without its numbered parts (the announcer's; KEY-18 tests those). */
+/** The notice shown, without its numbered parts (the announcer's). */
 const seen = (s: ReturnType<typeof session>) => {
   const shown = s.assemble(modelState).notice;
   return shown && Object.fromEntries(Object.entries(shown).filter(([name]) => name !== 'parts'));
@@ -534,7 +534,7 @@ test('STATE-31 errors join each other, the first one offering an action keeping 
   });
 });
 
-// Owed by C1 (i18n.test.js:12).
+// Owed by C1.
 test('session accepts and toggles language', () => {
   const s = createSession({ views: ['oblique', 'left'], lang: 'en' });
   assert.equal(s.assemble(modelState).lang, 'en');

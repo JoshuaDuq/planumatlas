@@ -1,6 +1,6 @@
 // The feedback form in Chromium, over a mocked fetch (it never reaches the relay): the checks at the
-// fields before a send (COLO-09), the reply address (COLO-10), the words for each way a send fails
-// (COLO-11), focus on the thanks after a send (COLO-12), device details (COLO-14), and axe. The
+// fields before a send, the reply address, the words for each way a send fails,
+// focus on the thanks after a send, device details, and axe. The
 // popover and the phone dialog that hold it are StatusRegion's and MastheadRegion's.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';

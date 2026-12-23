@@ -25,7 +25,7 @@ test('the phone: the sheet tells the stage, focus survives the resize, the focus
   await page.setViewportSize(PHONE);
   await expect(handle).toBeVisible();
   await expect(tab).toBeFocused();
-  // The resize reaches the page after a slow software-WebGL frame, and polling slows it: see docs/testing.
+  // The resize reaches the page after a slow software-WebGL frame, and polling slows it.
   await expect.poll(covered, { timeout: 30_000 }).toBeGreaterThan(60);
   // The handle sits behind the grip row (which also holds the search button), so click the visible bar.
   await handle.locator('.sheet-handle-bar').click();
@@ -64,7 +64,7 @@ test('the phone: the sheet tells the stage, focus survives the resize, the focus
   await expect(summary).toBeFocused();
   expect(await app.hash()).toContain('destrieux:left:38');
 
-  // SHEET-29: at 320 px the page does not scroll sideways and the last tab shows.
+  // At 320 px the page does not scroll sideways and the last tab shows.
   await page.setViewportSize({ width: 320, height: 640 });
   await expect(page.getByRole('tab', { name: 'Tracts', exact: true })).toBeVisible();
   const overflow = await page.evaluate(
@@ -75,6 +75,6 @@ test('the phone: the sheet tells the stage, focus survives the resize, the focus
   // Back to a desktop: the sheet is gone, so the stage is no longer covered.
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(handle).toBeHidden();
-  // The resize reaches the page after a slow software-WebGL frame, and polling slows it: see docs/testing.
+  // The resize reaches the page after a slow software-WebGL frame, and polling slows it.
   await expect.poll(covered, { timeout: 30_000 }).toBe(0);
 });

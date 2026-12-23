@@ -1,4 +1,4 @@
-// The body map panel's wording, fetched with the panel (BUILD-15); its name is in `bodyMap`.
+// The body map panel's wording, fetched with the panel; its name is in `bodyMap`.
 import type { BodyPart } from '../../../types/index.ts';
 import { grouped, withUnit } from '../../format.ts';
 

@@ -1,5 +1,4 @@
-// The visible stage as a PNG that documents itself (ui/chrome/snapshot.js; viewport-chrome.js:796-831;
-// app.js:1450-1463): the rendered frame, the orientation letters, the route landmarks' labels, scale bar and
+// The visible stage as a PNG that documents itself: the rendered frame, the orientation letters, the route landmarks' labels, scale bar and
 // colour keys, and a caption
 // naming subject, labels, colouring and view or section.
 import { tick } from 'svelte';

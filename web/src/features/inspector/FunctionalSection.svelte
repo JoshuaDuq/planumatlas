@@ -1,5 +1,5 @@
 <!--
-  Functional division (inspector.js:185-204): the HCP-MMP area's section, and its named region where
+  Functional division: the HCP-MMP area's section, and its named region where
   a source names one. Only an area of the HCP-MMP atlas has one. The section stays mounted so its
   open state survives from one selection to the next.
 -->

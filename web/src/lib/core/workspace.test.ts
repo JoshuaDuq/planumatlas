@@ -1,4 +1,4 @@
-// Ported from viewer/ui/chrome/workspace.test.js (the pure functions); the DOM cases are in
+// The workspace's pure functions; the DOM cases are in
 // features/workspace/Workspace.svelte.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'vitest';

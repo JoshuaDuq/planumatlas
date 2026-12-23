@@ -1,4 +1,4 @@
-// The stage-layout store (viewport-chrome.js:137-267, 707-728) against the real DOM it measures.
+// The stage-layout store against the real DOM it measures.
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { FRAME_FILL } from '../engine/render/camera-views.ts';
 import { clearFraming } from '../engine/render/effective-viewport.ts';

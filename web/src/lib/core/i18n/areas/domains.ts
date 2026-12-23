@@ -14,7 +14,7 @@ const FR_AREAS: Record<KeyGround, string> = {
 const cap = (phrase: string) => phrase[0]!.toUpperCase() + phrase.slice(1);
 
 export const en = {
-  // Numbers arrive formatted (format.js decimal).
+  // Numbers arrive formatted (format.ts `decimal`).
   term: (term: string) => `“${term}”`,
   none: (threshold: string) => `No function reaches z\u00a0${threshold} here.`,
   noteStructure: (source: string) =>
@@ -32,7 +32,7 @@ export const en = {
     `The share of this ${atlas} region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z\u00a0${threshold} for each term, on fsaverage, and the mean z over that share, from ${source}; listed by share times z. z measures how much more often studies using the term report activation there than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.`,
   population: 'Clinical group',
   keyTitle: 'Neuropsychological functions',
-  // Numbers arrive formatted (format.js decimal); `to` is null for the open top band.
+  // Numbers arrive formatted (format.ts `decimal`); `to` is null for the open top band.
   band: (from: string, to: string | null) =>
     (to ? `${from} ≤ z < ${to}` : `z ≥ ${from}`).replaceAll(' ', '\u00a0'),
   // `ground` is what shows where nothing is painted.

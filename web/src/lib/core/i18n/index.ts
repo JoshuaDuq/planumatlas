@@ -143,7 +143,7 @@ export const TRANSLATIONS = {
 
 export type Area = keyof typeof TRANSLATIONS.en;
 
-/** The strings of one area; a language without a table reads English (legacy `t`, i18n/translations.js:1072). */
+/** The strings of one area; a language without a table reads English (legacy `t`). */
 export function t<A extends Area>(lang: string, area: A): (typeof TRANSLATIONS.en)[A] {
   return (Object.hasOwn(TRANSLATIONS, lang) ? TRANSLATIONS[lang as Language] : TRANSLATIONS.en)[
     area
@@ -155,7 +155,7 @@ let scan: typeof scanArea | null = null;
 let scanOpen = false;
 
 /**
- * The wording of a brain other than the default, fetched only when that brain is opened (BUILD-15):
+ * The wording of a brain other than the default, fetched only when that brain is opened:
  * the MNI template's or the reader's scan's.
  */
 export async function loadTemplateCopy(anatomy: string): Promise<void> {

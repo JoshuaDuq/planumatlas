@@ -5,7 +5,7 @@ export type Explorer = (typeof EXPLORERS)[number];
 export type Language = 'en' | 'fr';
 export type Theme = 'light' | 'grey' | 'dark' | 'black';
 
-/** `switching` is a download behind a model already on screen (state/session.js:121). */
+/** `switching` is a download behind a model already on screen. */
 export type LoadStatus = 'loading' | 'ready' | 'switching' | 'context-lost' | 'error';
 
 export interface LoadProgress {
@@ -15,7 +15,7 @@ export interface LoadProgress {
   internal?: boolean;
 }
 
-/** The reader's session state (`createSession`, state/session.js:49). */
+/** The reader's session state (`createSession`). */
 export interface SessionState {
   view: string;
   query: string;
