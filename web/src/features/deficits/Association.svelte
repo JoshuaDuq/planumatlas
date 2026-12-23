@@ -11,6 +11,7 @@
   import type { ClinicalAssociation } from '../../lib/core/clinical/types.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import { sideStated } from '../../lib/core/panels/clinical.ts';
+  import type { ClinicalProseStore } from '../../lib/state/clinical-prose.svelte.ts';
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import Swatch from '../../lib/ui/Swatch.svelte';
   import { evidenceBasis } from './evidence-basis.ts';
@@ -24,6 +25,7 @@
     open = $bindable(false),
     opening,
     clinical,
+    prose,
     anatomy,
     onregion,
   }: {
@@ -35,6 +37,7 @@
     /** A deficit is opening: region buttons stay focusable, say they are unavailable and do nothing. */
     opening: boolean;
     clinical: ClinicalCatalog;
+    prose: ClinicalProseStore;
     anatomy: Pick<ReturnType<typeof createCatalog>, 'get'>;
     onregion: (id: string, trigger: HTMLButtonElement) => void;
   } = $props();
@@ -123,7 +126,7 @@
           <p class="note">{text.mappingEmpty}</p>
         {/each}
       </div>
-      <FindingEvidence {association} {clinical} {lang} />
+      <FindingEvidence {association} {clinical} {prose} {lang} />
     </div>
   </details>
 </article>

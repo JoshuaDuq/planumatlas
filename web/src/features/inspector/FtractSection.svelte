@@ -5,9 +5,12 @@
   the rest behind a disclosure; areas too thinly tested or never tested are counted. The rows with a
   delay are then plotted by the distance between the two areas' centroids in this brain, with a
   closed table of the same values. Only a region that takes an F-TRACT area has the section; it
-  stays mounted so its choices survive a new selection.
+  stays mounted so its choices survive a new selection. Until the file is in, which areas take one is
+  not known, so every Julich-Brain area has the section, saying so.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import type { Language, Region } from '../../lib/types/index.ts';
   import {
     ftractFarthest,
@@ -15,12 +18,15 @@
     ftractParcelOf,
     ftractRows,
     type FtractRow,
+    type FtractRows,
     type StimulationFtract,
   } from '../../lib/core/catalog/stimulation-ftract.ts';
   import type { Direction, Side } from '../../lib/core/catalog/stimulation-responses.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
   import * as words from '../../lib/core/i18n/areas/ftract.ts';
+  import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import type { FtractStore } from '../../lib/state/ftract.svelte.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
@@ -29,12 +35,27 @@
   let {
     region,
     lang,
-    ftract,
+    ftract: store,
   }: {
     region: Region | null;
     lang: Language;
-    ftract: StimulationFtract | null;
+    ftract: FtractStore;
   } = $props();
+
+  const area = $derived(region?.kind === 'cortex' && region.atlas === 'julich');
+  // Read nothing of the store here: the download's own state must not run this again.
+  $effect(() => {
+    if (area) untrack(() => store.load());
+  });
+  const ftract = $derived(store.data);
+  const awaited = $derived(area && store.available && !ftract);
+  const failure = $derived(store.state.status === 'error' ? store.state.error : null);
+
+  function retry(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
+    // The button goes with the failure, so focus moves to the section's heading.
+    event.currentTarget.closest('details')!.querySelector('summary')!.focus();
+    store.load();
+  }
 
   const FIRST_ROWS = 10;
 
@@ -114,143 +135,165 @@
   </li>
 {/snippet}
 
-{#if parcel !== null && rows}
-  <div class="evidence-section">
-    <Disclosure variant="section" summary={copy.heading} bind:open>
-      <ChoiceGroup
-        class="stimulation-choice"
-        label={copy.direction}
-        options={directionOptions}
-        bind:value={direction}
-      />
-      <ChoiceGroup
-        class="stimulation-choice"
-        label={copy.side}
-        options={sideOptions}
-        bind:value={side}
-      />
-      {#if rows.drawn.length}
+{#snippet responses(rows: FtractRows, ftract: StimulationFtract, parcel: number)}
+  <ChoiceGroup
+    class="stimulation-choice"
+    label={copy.direction}
+    options={directionOptions}
+    bind:value={direction}
+  />
+  <ChoiceGroup
+    class="stimulation-choice"
+    label={copy.side}
+    options={sideOptions}
+    bind:value={side}
+  />
+  {#if rows.drawn.length}
+    <ul class="network-list">
+      {#each rows.drawn.slice(0, FIRST_ROWS) as entry (entry.parcel)}
+        {@render row(entry)}
+      {/each}
+    </ul>
+    {#if rows.drawn.length > FIRST_ROWS}
+      <Disclosure summary={copy.more(rows.drawn.length - FIRST_ROWS)} bind:open={moreOpen}>
         <ul class="network-list">
-          {#each rows.drawn.slice(0, FIRST_ROWS) as entry (entry.parcel)}
+          {#each rows.drawn.slice(FIRST_ROWS) as entry (entry.parcel)}
             {@render row(entry)}
           {/each}
         </ul>
-        {#if rows.drawn.length > FIRST_ROWS}
-          <Disclosure summary={copy.more(rows.drawn.length - FIRST_ROWS)} bind:open={moreOpen}>
-            <ul class="network-list">
-              {#each rows.drawn.slice(FIRST_ROWS) as entry (entry.parcel)}
-                {@render row(entry)}
-              {/each}
-            </ul>
-          </Disclosure>
-        {/if}
-      {:else if !rows.tooFew}
-        <p class="detail-note">{copy.none}</p>
-      {/if}
-      <p class="detail-note">{copy.ftractRest(rows.tooFew, rows.untested)}</p>
-      {#if timed.length}
-        <p class="delay-sub">{copy.delayHeading}</p>
-        {#if placed.length}
-          <div class="delay-frame" bind:this={frame} bind:clientWidth={width}>
-            {#if em}
-              <svg
-                class="delay-plot"
-                {width}
-                {height}
-                role="img"
-                aria-label={copy.delayPlot(placed.length)}
+      </Disclosure>
+    {/if}
+  {:else if !rows.tooFew}
+    <p class="detail-note">{copy.none}</p>
+  {/if}
+  <p class="detail-note">{copy.ftractRest(rows.tooFew, rows.untested)}</p>
+  {#if timed.length}
+    <p class="delay-sub">{copy.delayHeading}</p>
+    {#if placed.length}
+      <div class="delay-frame" bind:this={frame} bind:clientWidth={width}>
+        {#if em}
+          <svg
+            class="delay-plot"
+            {width}
+            {height}
+            role="img"
+            aria-label={copy.delayPlot(placed.length)}
+          >
+            {#each distanceTicks as mm (mm)}
+              <line class="grid" x1={x(mm)} x2={x(mm)} y1={M.top} y2={height - M.bottom} />
+              <text
+                class="tick"
+                x={x(mm)}
+                y={height - M.bottom + 1.15 * em}
+                text-anchor={mm === reach ? 'end' : 'middle'}
               >
-                {#each distanceTicks as mm (mm)}
-                  <line class="grid" x1={x(mm)} x2={x(mm)} y1={M.top} y2={height - M.bottom} />
-                  <text
-                    class="tick"
-                    x={x(mm)}
-                    y={height - M.bottom + 1.15 * em}
-                    text-anchor={mm === reach ? 'end' : 'middle'}
-                  >
-                    {mm}
-                  </text>
-                {/each}
-                {#each delayTicks as ms (ms)}
-                  <line class="grid" x1={M.left} x2={width - M.right} y1={y(ms)} y2={y(ms)} />
-                  <text class="tick" x={M.left - 0.4 * em} y={y(ms)} dy="0.32em" text-anchor="end">
-                    {decimal(ms, 0, lang)}
-                  </text>
-                {/each}
-                <text
-                  class="axis"
-                  x={(M.left + width - M.right) / 2}
-                  y={height - 0.4 * em}
-                  text-anchor="middle"
-                >
-                  {copy.distanceAxis}
-                </text>
-                <text
-                  class="axis"
-                  x={-(M.top + height - M.bottom) / 2}
-                  y={1.05 * em}
-                  transform="rotate(-90)"
-                  text-anchor="middle"
-                >
-                  {copy.delayAxis}
-                </text>
-                {#each placed as entry (entry.parcel)}
-                  <circle
-                    class="dot"
-                    cx={x(entry.delay!.distance!)}
-                    cy={y(entry.delay!.peak)}
-                    r="3.25"
-                  />
-                {/each}
-              </svg>
-            {/if}
-          </div>
+                {mm}
+              </text>
+            {/each}
+            {#each delayTicks as ms (ms)}
+              <line class="grid" x1={M.left} x2={width - M.right} y1={y(ms)} y2={y(ms)} />
+              <text class="tick" x={M.left - 0.4 * em} y={y(ms)} dy="0.32em" text-anchor="end">
+                {decimal(ms, 0, lang)}
+              </text>
+            {/each}
+            <text
+              class="axis"
+              x={(M.left + width - M.right) / 2}
+              y={height - 0.4 * em}
+              text-anchor="middle"
+            >
+              {copy.distanceAxis}
+            </text>
+            <text
+              class="axis"
+              x={-(M.top + height - M.bottom) / 2}
+              y={1.05 * em}
+              transform="rotate(-90)"
+              text-anchor="middle"
+            >
+              {copy.delayAxis}
+            </text>
+            {#each placed as entry (entry.parcel)}
+              <circle
+                class="dot"
+                cx={x(entry.delay!.distance!)}
+                cy={y(entry.delay!.peak)}
+                r="3.25"
+              />
+            {/each}
+          </svg>
         {/if}
-        {#if timed.length > placed.length}
-          <p class="detail-note">{copy.delayUnplotted(timed.length - placed.length)}</p>
-        {/if}
-        <Disclosure summary={copy.delayTable} bind:open={tableOpen}>
-          <table class="delay-table">
-            <caption class="visually-hidden">{copy.delayTableCaption}</caption>
-            <thead>
-              <tr>
-                {#each COLUMNS as column (column)}
-                  <th scope="col">{copy.delayColumns[column]}</th>
-                {/each}
-              </tr>
-            </thead>
-            <tbody>
-              {#each timed as entry (entry.parcel)}
-                <tr>
-                  <th scope="row">{nameOf(entry)}</th>
-                  <td>{decimal(entry.delay!.distance, 0, lang)}</td>
-                  <td>{decimal(entry.delay!.peak, 0, lang)}</td>
-                  <td>{deviation(entry.delay!.mad)}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </Disclosure>
-        <p class="detail-note">{copy.delayNote(ftract!.min_responses)}</p>
-      {:else if rows.drawn.length}
-        <p class="detail-note">{copy.noDelays(ftract!.min_responses)}</p>
-      {/if}
-      <p class="detail-note">
-        {copy.ftractNote(ftract!.people, ftract!.min_pairs, ftract!.min_implantations)}
-      </p>
-      <p class="detail-note">{copy.ftractBasis(ftract!.parcels[parcel]!.name)}</p>
-      <div class="stimulation-sources">
-        <a href={ftract!.source.dataset} target="_blank" rel="noopener noreferrer">
-          {copy.ftractDataset}<span class="visually-hidden">
-            {` ${t(lang, 'link').newTab}`}
-          </span>{@render iconGraphic('external-link')}
-        </a>
-        <a href={ftract!.source.doi} target="_blank" rel="noopener noreferrer">
-          {copy.ftractMethod}<span class="visually-hidden">
-            {` ${t(lang, 'link').newTab}`}
-          </span>{@render iconGraphic('external-link')}
-        </a>
       </div>
+    {/if}
+    {#if timed.length > placed.length}
+      <p class="detail-note">{copy.delayUnplotted(timed.length - placed.length)}</p>
+    {/if}
+    <Disclosure summary={copy.delayTable} bind:open={tableOpen}>
+      <table class="delay-table">
+        <caption class="visually-hidden">{copy.delayTableCaption}</caption>
+        <thead>
+          <tr>
+            {#each COLUMNS as column (column)}
+              <th scope="col">{copy.delayColumns[column]}</th>
+            {/each}
+          </tr>
+        </thead>
+        <tbody>
+          {#each timed as entry (entry.parcel)}
+            <tr>
+              <th scope="row">{nameOf(entry)}</th>
+              <td>{decimal(entry.delay!.distance, 0, lang)}</td>
+              <td>{decimal(entry.delay!.peak, 0, lang)}</td>
+              <td>{deviation(entry.delay!.mad)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </Disclosure>
+    <p class="detail-note">{copy.delayNote(ftract.min_responses)}</p>
+  {:else if rows.drawn.length}
+    <p class="detail-note">{copy.noDelays(ftract.min_responses)}</p>
+  {/if}
+  <p class="detail-note">
+    {copy.ftractNote(ftract.people, ftract.min_pairs, ftract.min_implantations)}
+  </p>
+  <p class="detail-note">{copy.ftractBasis(ftract.parcels[parcel]!.name)}</p>
+  <div class="stimulation-sources">
+    <a href={ftract.source.dataset} target="_blank" rel="noopener noreferrer">
+      {copy.ftractDataset}<span class="visually-hidden">
+        {` ${t(lang, 'link').newTab}`}
+      </span>{@render iconGraphic('external-link')}
+    </a>
+    <a href={ftract.source.doi} target="_blank" rel="noopener noreferrer">
+      {copy.ftractMethod}<span class="visually-hidden">
+        {` ${t(lang, 'link').newTab}`}
+      </span>{@render iconGraphic('external-link')}
+    </a>
+  </div>
+{/snippet}
+
+{#if awaited || rows}
+  <div class="evidence-section">
+    <Disclosure variant="section" summary={copy.heading} bind:open>
+      {#if rows}
+        {@render responses(rows, ftract!, parcel!)}
+      {:else if failure}
+        {@const updated = codeOf(failure) === 'asset-updated'}
+        <p class="detail-note" role="alert">
+          {updated ? t(lang, 'errors').updated : copy.failed}
+        </p>
+        <div class="actions">
+          {#if updated}
+            <button type="button" onclick={() => void reloadWithoutStoredModels()}>
+              {t(lang, 'errors').reload}
+            </button>
+          {:else}
+            <button type="button" onclick={retry}>{t(lang, 'viewport').retry}</button>
+          {/if}
+        </div>
+      {:else}
+        <p class="detail-note" role="status">{copy.loading}</p>
+      {/if}
     </Disclosure>
   </div>
 {/if}

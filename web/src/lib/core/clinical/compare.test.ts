@@ -3,11 +3,13 @@ import { test } from 'vitest';
 import { readRepoYaml } from '../../../../test/repo.ts';
 import { createClinicalCatalog } from './catalog.ts';
 import { compareProfiles, comparisonChoices, comparisonCsv } from './compare.ts';
+import { splitClinicalData } from './prose.ts';
 import { manifests } from './test-support.ts';
-import type { ClinicalData } from './types.ts';
+import type { AuthoredClinicalData } from './types.ts';
 
-const data = readRepoYaml<ClinicalData>('data/neuropsychology.yaml');
-const catalog = createClinicalCatalog(data, manifests.find(([id]) => id === 'cdmd')![1], {});
+const data = readRepoYaml<AuthoredClinicalData>('data/neuropsychology.yaml');
+const { index, prose } = splitClinicalData(data);
+const catalog = createClinicalCatalog(index, manifests.find(([id]) => id === 'cdmd')![1], {});
 const a = 'speech-apraxia';
 const b = 'dysarthria';
 
@@ -117,7 +119,7 @@ test('partner list follows local search, excludes the current profile and distin
 });
 
 test('export preserves one citation per finding use, unmapped rows, limitations and shared IDs', () => {
-  const csv = comparisonCsv(catalog, a, b, 'fr').trimEnd().split('\r\n');
+  const csv = comparisonCsv(catalog, prose, a, b, 'fr').trimEnd().split('\r\n');
   const findings = [...catalog.forDeficit(a), ...catalog.forDeficit(b)];
   assert.equal(csv.length, 1 + findings.reduce((sum, f) => sum + f.evidence.length, 0));
   assert.ok(
@@ -133,10 +135,12 @@ test('export preserves one citation per finding use, unmapped rows, limitations 
   const reference = catalog.reference('zhao-2026-medullary');
   assert.ok(empty.includes(',,,'));
   assert.ok(empty.includes(',supporting,' + reference.pmid + ',' + reference.doi + ',false,'));
-  assert.ok(csv[1].includes(findings[0].limitation.fr.replaceAll('"', '""')));
+  assert.ok(
+    csv[1].includes(prose.associations[findings[0].id].limitation.fr.replaceAll('"', '""')),
+  );
 
   const shared = catalog.reference('nishio-2026');
-  const sharedRows = comparisonCsv(catalog, a, 'buccofacial-apraxia', 'en')
+  const sharedRows = comparisonCsv(catalog, prose, a, 'buccofacial-apraxia', 'en')
     .split('\r\n')
     .filter((row) => row.includes(',' + shared.pmid + ',' + shared.doi + ',true,'));
   assert.equal(sharedRows.filter((row) => row.includes(',qualifying,')).length, 3);

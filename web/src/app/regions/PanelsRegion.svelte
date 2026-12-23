@@ -66,6 +66,7 @@
     });
     const deficits = createDeficitsExplorer({
       clinical,
+      prose: app!.clinicalProse,
       anatomy: regions,
       session,
       view,

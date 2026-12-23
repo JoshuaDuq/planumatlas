@@ -4,6 +4,7 @@ import type { createCatalog } from '../../lib/core/catalog/catalog.ts';
 import type { ClinicalCatalog } from '../../lib/core/clinical/catalog.ts';
 import type { ReaderState } from '../../lib/core/state/reader-state.ts';
 import type { Excursions } from '../../lib/controller/excursion.svelte.ts';
+import type { ClinicalProseStore } from '../../lib/state/clinical-prose.svelte.ts';
 import type { SessionStore } from '../../lib/state/session.svelte.ts';
 import type { ViewStore } from '../../lib/state/view.svelte.ts';
 import { FOCUS_TARGETS, focusHeading, requestFocus } from '../../lib/ui/focus.ts';
@@ -13,6 +14,8 @@ import { loadProfileBody } from './profile-body.svelte.ts';
 /** What the Deficits panels reach outside the stores for; I1 composes them from the controller. */
 export interface DeficitsDeps {
   clinical: ClinicalCatalog;
+  /** The findings' and publications' text, which downloads after the catalog. */
+  prose: ClinicalProseStore;
   anatomy: Pick<ReturnType<typeof createCatalog>, 'get'>;
   /** The language and the open deficit key a failure to the profile it happened in. */
   session: Pick<SessionStore, 'state' | 'setClinicalQuery'>;

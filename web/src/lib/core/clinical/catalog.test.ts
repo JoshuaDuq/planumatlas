@@ -177,20 +177,6 @@ test('invalid scientific links and missing translations fail with record context
     ],
     [
       (data) => {
-        data.references[0].corrections = [{ doi: 'erratum', summary: text }];
-      },
-      /memory-study.*correction doi/,
-    ],
-    [
-      (data) => {
-        data.references[0].corrections = [
-          { doi: '10.1523/erratum', summary: { en: 'Fix' } as never },
-        ];
-      },
-      /memory-study.*correction summary.fr/,
-    ],
-    [
-      (data) => {
         data.deficits[0].group = 'invented';
       },
       /amnesia.*group/,

@@ -117,6 +117,7 @@
       bind:open={() => reading === association.id, (open) => void setOpen(association, open)}
       opening={explorer.opening}
       {clinical}
+      prose={explorer.deps.prose}
       {anatomy}
       onregion={(id, trigger) => explorer.openRegion(id, trigger)}
     />

@@ -5,7 +5,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { relative, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { modelLayers } from '../../web/build/meshopt-glb.ts';
@@ -126,7 +128,8 @@ assert.deepEqual(Object.keys(map.files).sort(), [...surfaces, ...sources.keys()]
 // BUILD-14: each version is that of the bytes the site serves: a model layer's compressed
 // GLB, which a reader without the decoders must refuse, a cortical layer as what it adds to the
 // surface it shares, from which the published GLB comes back, a tract file in the served layout
-// (BUILD-24), and every other file as published.
+// (BUILD-24), a JSON file without its indentation, and every other file as published. So is a JSON
+// file whose SHA-256 a published file states: the viewer checks its bytes.
 const shared = new Set();
 for (const { surface, envelopes, atlases } of sharing) {
   const decoded = await readSurface(readFileSync(resolve(dist, surface)));
@@ -140,6 +143,14 @@ const layers = new Set([...surfaces, ...modelLayers(published)].filter((path) =>
 assert.ok(layers.size > 0, 'the anatomies publish model layers');
 const tracts = new Set(tractFiles([...sources.values()]));
 assert.ok(tracts.size > 0, 'the anatomies publish tract files');
+const stated = new Set(
+  PUBLISHED_TREES.flatMap(walk)
+    .filter((path) => path.endsWith('.json'))
+    .flatMap((path) => readFileSync(resolve(published, path), 'utf8').match(/[0-9a-f]{64}/g) ?? []),
+);
+/** Every byte of a JSON text but the whitespace: numbers as written, keys in order, repeated ones too. */
+const written = (bytes) => bytes.toString('latin1').replace(/[ \t\r\n]/g, '');
+let compact = 0;
 for (const [path, version] of Object.entries(map.files)) {
   const served = readFileSync(resolve(dist, path));
   const sha256 = createHash('sha256').update(served).digest('hex');
@@ -159,9 +170,23 @@ for (const [path, version] of Object.entries(map.files)) {
     assert.ok(trk.equals(gunzipSync(original)), `${path} gives back ${source}`);
     assert.ok(!existsSync(resolve(dist, source)), `${source} is not served too`);
   } else {
-    assert.ok(served.equals(original), `${path} is served as published`);
+    if (served.equals(original)) continue;
+    assert.ok(path.endsWith('.json'), `${path} is served as published`);
+    assert.ok(
+      !stated.has(createHash('sha256').update(original).digest('hex')),
+      `${path} has a stated SHA-256, so it is served as published`,
+    );
+    assert.equal(
+      written(served),
+      written(original),
+      `${path} keeps every key and value as written`,
+    );
+    // The whitespace inside a string is part of its value.
+    assert.deepEqual(JSON.parse(served), JSON.parse(original), `${path} keeps its values`);
+    compact += 1;
   }
 }
+assert.ok(compact > 0, 'the site serves JSON without its indentation');
 for (const [path, version] of Object.entries(map.gunzipped)) {
   assert.ok(path.endsWith('.gz'), path);
   assert.match(version, /^[0-9a-f]{16}$/, path);
@@ -180,6 +205,21 @@ assert.ok(
   readFileSync(resolve(dist, entry[0]), 'utf8').includes(clinical.replace('assets/', './')),
   `the entry requests ${clinical}`,
 );
+// The findings' text is a file of its own, which that chunk leaves out and the page asks for later.
+const prose = assets.filter((file) => /^neuropsychology-prose-[\w-]+\.json$/.test(file));
+assert.equal(prose.length, 1, `exactly one file of clinical text, found ${prose}`);
+const { parse } = createRequire(resolve('web/package.json'))('yaml');
+const authored = parse(readFileSync(resolve('data/neuropsychology.yaml'), 'utf8'));
+const { default: index } = await import(pathToFileURL(resolve(dist, clinical)).href);
+const words = JSON.parse(readFileSync(resolve(dist, 'assets', prose[0]), 'utf8'));
+for (const kind of ['associations', 'references']) {
+  const served = index[kind].map((record) => {
+    const fields = Object.keys(words[kind][record.id]);
+    assert.ok(!fields.some((field) => field in record), `${record.id}: in one part only`);
+    return { ...record, ...words[kind][record.id] };
+  });
+  assert.deepEqual(served, authored[kind], `the ${kind} served are those authored`);
+}
 // What the head script fetches on a plain visit, read by running it over the built files.
 const origin = 'https://planum.invalid';
 const prefetched = [];

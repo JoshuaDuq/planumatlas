@@ -45,6 +45,7 @@ function report(lang: 'en' | 'fr', spaces?: CoordinateSpaces) {
       functionName: String,
       groupName: String,
       deficitName: String,
+      prose: { state: { status: 'loading' }, load: async () => {} },
       mode: 'lesion',
       onMode() {},
       onFunction() {},

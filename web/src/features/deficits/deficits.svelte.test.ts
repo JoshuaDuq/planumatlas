@@ -3,10 +3,15 @@
 // cites docs/decisions/deviations/x2-*.md.
 import { flushSync } from 'svelte';
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
+import authored from '../../../../data/neuropsychology.yaml';
+import { AssetError } from '../../lib/core/assets/published-assets.ts';
+import { splitClinicalData } from '../../lib/core/clinical/prose.ts';
+import type { AuthoredClinicalData, ClinicalProse } from '../../lib/core/clinical/types.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { cdp, page, userEvent } from 'vitest/browser';
-import { render } from 'vitest-browser-svelte';
+import { cleanup, render } from 'vitest-browser-svelte';
 import manifest from '../../../test/fixtures/cdmd-manifest.json';
+import { deferred } from '../../../test/deferred.ts';
 import { currentItem } from '../../lib/core/workspace.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import type { Manifest } from '../../lib/types/index.ts';
@@ -27,6 +32,9 @@ async function mount(props: Props = {}): Promise<Fixture> {
   await expect.poll(() => fixture).toBeDefined();
   // A chunk of its own: these tests read the evidence, not how it arrives.
   await loadProfileBody();
+  if (!props.readProse) {
+    await expect.poll(() => fixture.explorer.deps.prose.state.status).toBe('ready');
+  }
   return fixture;
 }
 
@@ -714,6 +722,111 @@ describe('evidence', () => {
     await expect
       .poll(() => methods().textContent)
       .toBe('Méthode et limites (en anglais) (s’ouvre dans un nouvel onglet)');
+  });
+});
+
+describe('the findings’ text, downloaded after the profile', () => {
+  const { prose } = splitClinicalData(authored as AuthoredClinicalData);
+  /** A download the test settles, asked for again by each Retry. */
+  function download() {
+    const reads: ReturnType<typeof deferred<ClinicalProse>>[] = [];
+    return {
+      reads,
+      readProse: () => {
+        reads.push(deferred());
+        return reads.at(-1)!.promise;
+      },
+    };
+  }
+  const evidence = () =>
+    document.querySelector<HTMLElement>('article.association[data-association] details')!;
+
+  test.each([
+    {
+      lang: 'en',
+      loading: 'Loading study details…',
+      failed: 'The study details could not be downloaded.',
+      retry: 'Retry',
+    },
+    {
+      lang: 'fr',
+      loading: 'Chargement du détail des études…',
+      failed: 'Le détail des études n’a pas pu être téléchargé.',
+      retry: 'Réessayer',
+    },
+  ] as const)(
+    'an opened finding says it is loading, then that it failed, and Retry brings it ($lang)',
+    async ({ lang, loading, failed, retry }) => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      onTestFinished(() => void vi.restoreAllMocks());
+      const { reads, readProse } = download();
+      const { view } = await mount({ readProse });
+      // Asked for as the tab opens, before a deficit is chosen.
+      expect(reads).toHaveLength(1);
+      view.lang = lang;
+      await row('neglect').click();
+      await expect.poll(() => heading()).toBeTruthy();
+      const id = document.querySelector<HTMLElement>('article.association')!.dataset.association!;
+      finding().click();
+      await expect
+        .poll(() => evidence().querySelector('[role="status"]')?.textContent)
+        .toBe(loading);
+      expect(evidence().querySelector('h5')).toBeNull();
+
+      reads[0]!.reject(new AssetError('asset-fetch', 'cut off'));
+      await expect
+        .poll(() => evidence().querySelector('[role="alert"]')?.textContent?.trim())
+        .toBe(failed);
+      await expectAxeClean();
+      const button = evidence().querySelector<HTMLElement>('[role="alert"] ~ button')!;
+      expect(button.textContent!.trim()).toBe(retry);
+      button.click();
+      await expect
+        .poll(() => evidence().querySelector('[role="status"]')?.textContent)
+        .toBe(loading);
+      expect(document.activeElement).toBe(finding());
+
+      reads[1]!.resolve(prose);
+      await expect
+        .poll(() => evidence().textContent)
+        .toContain(prose.associations[id]!.limitation[lang]);
+      expect(evidence().querySelector('[role="alert"], [role="status"]')).toBeNull();
+      expect(reads).toHaveLength(2);
+    },
+  );
+
+  test('a file a newer deploy replaced offers Reload, and records that do not match offer neither', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    onTestFinished(() => void vi.restoreAllMocks());
+    for (const [error, buttons] of [
+      [new AssetError('asset-updated', 'gone'), ['Reload']],
+      [new Error('Invalid clinical catalog'), []],
+    ] as const) {
+      await mount({ readProse: () => Promise.reject(error) });
+      await row('neglect').click();
+      await expect.poll(() => finding()).toBeTruthy();
+      finding().click();
+      await expect.poll(() => evidence().querySelector('[role="alert"]')).toBeTruthy();
+      expect(
+        [...evidence().querySelectorAll('.finding-evidence button, [role="alert"] ~ button')].map(
+          (button) => button.textContent!.trim(),
+        ),
+      ).toEqual(buttons);
+      cleanup();
+    }
+  });
+
+  test('a comparison waits for the text before it offers its papers or its CSV', async () => {
+    const { reads, readProse } = download();
+    const { view } = await mount({ readProse });
+    view.selectedDeficit = 'aphasia';
+    await page.getByRole('button', { name: 'Compare deficits' }).click();
+    const dialog = page.getByRole('dialog');
+    await userEvent.click(dialog.getByRole('button', { name: /^Acalculia/ }));
+    await expect.element(dialog.getByRole('status')).toHaveTextContent('Loading study details…');
+    expect(dialog.getByRole('button', { name: /CSV/ }).query()).toBeNull();
+    reads[0]!.resolve(prose);
+    await expect.element(dialog.getByRole('button', { name: /CSV/ })).toBeVisible();
   });
 });
 

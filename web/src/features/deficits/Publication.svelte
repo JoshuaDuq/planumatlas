@@ -4,7 +4,7 @@
   Titles, authors and journals are English whatever the interface says (WCAG 3.1.2).
 -->
 <script lang="ts">
-  import type { ClinicalReference } from '../../lib/core/clinical/types.ts';
+  import type { ClinicalReference, ReferenceProse } from '../../lib/core/clinical/types.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import { publishedCorrections } from '../../lib/core/panels/clinical.ts';
   import type { Language } from '../../lib/types/index.ts';
@@ -12,9 +12,15 @@
 
   let {
     reference,
+    prose,
     role,
     lang,
-  }: { reference: ClinicalReference; role: 'supporting' | 'qualifying'; lang: Language } = $props();
+  }: {
+    reference: ClinicalReference;
+    prose: ReferenceProse;
+    role: 'supporting' | 'qualifying';
+    lang: Language;
+  } = $props();
 
   const text = $derived(t(lang, 'clinical'));
   const english = $derived(lang === 'fr' ? 'en' : undefined);
@@ -23,17 +29,17 @@
 <article class="publication">
   <p class="note">{text[role]} · {text.methods[reference.method]}</p>
   <ExternalLink href="https://doi.org/{reference.doi}" {lang} contentLang={english}>
-    {reference.title}
+    {prose.title}
   </ExternalLink>
-  <p class="note" lang={english}>{reference.authors} ({reference.year}). {reference.journal}.</p>
-  <p>{text.population(reference.population[lang])}</p>
+  <p class="note" lang={english}>{prose.authors} ({reference.year}). {prose.journal}.</p>
+  <p>{text.population(prose.population[lang])}</p>
   <p class="note">
     {text[reference.scope]} ·
     <ExternalLink href="https://pubmed.ncbi.nlm.nih.gov/{reference.pmid}/" {lang}>
       PubMed {reference.pmid}
     </ExternalLink>
   </p>
-  {#each publishedCorrections(reference, lang) as correction (correction.doi)}
+  {#each publishedCorrections(prose, lang) as correction (correction.doi)}
     <p class="note correction">{text.correction}</p>
     <p>{correction.summary}</p>
     <ExternalLink href={correction.href} {lang}>{correction.doi}</ExternalLink>

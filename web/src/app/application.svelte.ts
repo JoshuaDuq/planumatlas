@@ -2,6 +2,7 @@ import type { StrokeCasesStore } from '../lib/state/stroke-cases.svelte.ts';
 import type { UserMapStore } from '../lib/state/user-map.svelte.ts';
 import type { UserScanStore } from '../lib/state/user-scan.svelte.ts';
 import type { HighlightsStore } from '../lib/state/highlights.svelte.ts';
+import type { FtractStore } from '../lib/state/ftract.svelte.ts';
 import type { CorticalLayersStore } from '../lib/state/cortical-layers.svelte.ts';
 import type { RegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
 import type { Networks17Store } from '../lib/state/networks-17.svelte.ts';
@@ -24,6 +25,7 @@ import type { LesionStore } from '../lib/state/lesion.svelte.ts';
 import { MINIMUM_LENGTH } from '../lib/core/tracts.ts';
 import { decodeState } from '../lib/core/state/url-state.ts';
 import { VIEW_DIRECTIONS } from '../lib/engine/render/camera-views.ts';
+import { createClinicalProseStore } from '../lib/state/clinical-prose.svelte.ts';
 import { createLanguage } from '../lib/state/language.svelte.ts';
 import { createMedia } from '../lib/state/media.svelte.ts';
 import { createEmbed } from '../lib/state/embed.svelte.ts';
@@ -83,6 +85,7 @@ export interface World extends AppContext {
   highlights: HighlightsStore;
   /** BigBrain's layer cell densities, downloaded when a Julich-Brain area's sheet first asks. */
   corticalLayers: CorticalLayersStore;
+  ftract: FtractStore;
   /** Each cortical region's mean thickness, downloaded when its measurements first open. */
   regionThickness: RegionThicknessStore;
   /** Each region's shares of Yeo's 17 networks, downloaded when first opened or first drawn. */
@@ -142,6 +145,8 @@ export function createApp(reopen: () => void = () => location.reload()) {
     language,
     theme,
     keyPreference: createKeyPreference(),
+    /** Here rather than in the world, so a link that names a deficit asks for it before the engine opens. */
+    clinicalProse: createClinicalProseStore(),
     /** Set for the life of the page when its link says it is embedded (`embed=1`). */
     embed: arrived.embed ? createEmbed() : null,
     session,

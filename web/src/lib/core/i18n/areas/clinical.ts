@@ -57,6 +57,9 @@ export const en = {
   restoring: 'Restoring the previous view…',
   stageRestored: 'Previous view restored.',
   restoreFailed: 'The previous view could not be fully restored.',
+  // A finding's text and publications, which arrive after the profile.
+  evidenceLoading: 'Loading study details…',
+  evidenceFailed: 'The study details could not be downloaded.',
   evidence: 'Publications',
   supporting: 'Supports the finding',
   qualifying: 'Qualifies the finding',
@@ -152,6 +155,8 @@ export const fr: typeof en = {
   restoring: 'Rétablissement de la vue précédente…',
   stageRestored: 'Vue précédente rétablie.',
   restoreFailed: 'La vue précédente n’a pas pu être entièrement rétablie.',
+  evidenceLoading: 'Chargement du détail des études…',
+  evidenceFailed: 'Le détail des études n’a pas pu être téléchargé.',
   evidence: 'Publications',
   supporting: 'Appuie le constat',
   qualifying: 'Nuance le constat',

@@ -300,6 +300,8 @@
   "restoring": "Restoring the previous view…",
   "stageRestored": "Previous view restored.",
   "restoreFailed": "The previous view could not be fully restored.",
+  "evidenceLoading": "Loading study details…",
+  "evidenceFailed": "The study details could not be downloaded.",
   "evidence": "Publications",
   "supporting": "Supports the finding",
   "qualifying": "Qualifies the finding",
@@ -3407,6 +3409,8 @@
   "panHint": "When zoomed in, drag or press the arrow keys to move the view."
  },
  "ftract": {
+  "loading": "Loading the responses…",
+  "failed": "The stimulation responses could not be downloaded.",
   "ftractCounts": [
    "[\"Alpha\",\"\"] → \"Alpha pairs ·  implantations\"",
    "[\"\",\"Alpha\"] → \" pairs · Alpha implantations\""

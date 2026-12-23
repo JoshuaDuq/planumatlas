@@ -79,19 +79,19 @@ function prefetchFrom(model: EngineModel, atlases: readonly { id: string }[]): v
 /**
  * Once the first atlas is on screen, download, build and compile the first cut, which otherwise
  * waits for all three after the click. The gate reads memory and the connection, not the GPU.
- * Called once the start's layers are in; two frames on, the first brain has been drawn.
  */
 function prefetchFirstCut(sections: EngineSections): void {
   if (!qualityProfile({ integrated: false }).prefetchCut) return;
+  whenIdle(() => {
+    sections.prefetch().catch((error) => console.warn('Cut prefetch failed:', error));
+  });
+}
+
+/** Runs once the first brain has been drawn and the page is idle. */
+function whenIdle(run: () => void): void {
   const idle =
     globalThis.requestIdleCallback ?? ((run: () => void) => setTimeout(run, PREFETCH_FALLBACK_MS));
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() =>
-      idle(() => {
-        sections.prefetch().catch((error) => console.warn('Cut prefetch failed:', error));
-      }),
-    ),
-  );
+  requestAnimationFrame(() => requestAnimationFrame(() => idle(run)));
 }
 
 /**
@@ -183,6 +183,9 @@ export async function startApp(
       app.embed.subject = published.anatomies.find(({ id }) => id === anatomy)!;
       await app.embed.invitation;
       if (app.disposed) return;
+    } else if (wanted.selectedDeficit) {
+      // The profile the link opens reads it, so it downloads beside the anatomy.
+      app.clinicalProse.load();
     }
     const engine = await openEngine(
       app,
@@ -237,7 +240,16 @@ export async function startApp(
     // The stage took focus while it had no canvas (the skip link, a frame's Load): the keys are the canvas's.
     if (document.activeElement === document.getElementById('viewport')) engine.canvas.focus();
     // A frame was asked for the brain alone: a cut it did not open is not fetched ahead.
-    if (!app.embed) prefetchFirstCut(engine.sections);
+    if (!app.embed) {
+      // Ahead of the first finding and Julich-Brain area opened, and kept for a visit offline.
+      // The findings' text comes first: beside the other two it would take several times as long.
+      whenIdle(async () => {
+        await app.clinicalProse.load();
+        if (app.disposed) return;
+        world.ftract.load();
+        prefetchFirstCut(engine.sections);
+      });
+    }
     globalThis.addEventListener('hashchange', world.links.onHashChange);
     app.defer(() => globalThis.removeEventListener('hashchange', world.links.onHashChange));
     app.defer(bindAppLifecycle(app));

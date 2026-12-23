@@ -2,32 +2,46 @@
   import type { ClinicalCatalog } from '../../lib/core/clinical/catalog.ts';
   import type { ClinicalAssociation } from '../../lib/core/clinical/types.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import type { ClinicalProseStore } from '../../lib/state/clinical-prose.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
+  import EvidenceProse from './EvidenceProse.svelte';
   import Publication from './Publication.svelte';
 
   let {
     association,
     clinical,
+    prose,
     lang,
   }: {
     association: ClinicalAssociation;
     clinical: ClinicalCatalog;
+    prose: ClinicalProseStore;
     lang: Language;
   } = $props();
   const text = $derived(t(lang, 'clinical'));
 </script>
 
 <p class="note">{association.network[lang]}</p>
-<h5>{text.studyFinding}</h5>
-<p>{association.finding[lang]}</p>
-<h5>{text.limits}</h5>
-<p>{association.limitation[lang]}</p>
-<h5>{text.mapping}</h5>
-<p class="note">{association.mapping_note[lang]}</p>
-<h5>{text.evidence}</h5>
-{#each association.evidence as item (item.reference)}
-  <Publication reference={clinical.reference(item.reference)} role={item.role} {lang} />
-{/each}
+<EvidenceProse {prose} {lang}>
+  {#snippet children({ associations, references })}
+    {@const finding = associations[association.id]}
+    <h5>{text.studyFinding}</h5>
+    <p>{finding.finding[lang]}</p>
+    <h5>{text.limits}</h5>
+    <p>{finding.limitation[lang]}</p>
+    <h5>{text.mapping}</h5>
+    <p class="note">{finding.mapping_note[lang]}</p>
+    <h5>{text.evidence}</h5>
+    {#each association.evidence as { reference, role } (reference)}
+      <Publication
+        reference={clinical.reference(reference)}
+        prose={references[reference]}
+        {role}
+        {lang}
+      />
+    {/each}
+  {/snippet}
+</EvidenceProse>
 
 <style>
   @layer features {

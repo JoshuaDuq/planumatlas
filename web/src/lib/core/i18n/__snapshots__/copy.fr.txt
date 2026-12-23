@@ -300,6 +300,8 @@
   "restoring": "Rétablissement de la vue précédente…",
   "stageRestored": "Vue précédente rétablie.",
   "restoreFailed": "La vue précédente n’a pas pu être entièrement rétablie.",
+  "evidenceLoading": "Chargement du détail des études…",
+  "evidenceFailed": "Le détail des études n’a pas pu être téléchargé.",
   "evidence": "Publications",
   "supporting": "Appuie le constat",
   "qualifying": "Nuance le constat",
@@ -3407,6 +3409,8 @@
   "panHint": "Une fois la vue agrandie, faites glisser ou appuyez sur les flèches pour la déplacer."
  },
  "ftract": {
+  "loading": "Chargement des réponses…",
+  "failed": "Les réponses à la stimulation n’ont pas pu être téléchargées.",
   "ftractCounts": [
    "[\"Alpha\",\"\"] → \"Alpha paires ·  implantations\"",
    "[\"\",\"Alpha\"] → \" paires · Alpha implantations\""

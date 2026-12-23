@@ -5,6 +5,7 @@
   mounted once per deficit (ProfileBody).
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import { sharedSide, stageMessage } from '../../lib/core/panels/clinical.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
@@ -28,8 +29,12 @@
 
   const ProfileBody = $derived(profileBodyPanel.component);
   // Ready before a deficit is chosen, and for a link that opens on one.
+  const shown = $derived(view.explorer === 'deficits');
   $effect(() => {
-    if (view.explorer === 'deficits') void loadProfileBody();
+    if (!shown) return;
+    void loadProfileBody();
+    // The download's own state must not run this again.
+    untrack(() => explorer.deps.prose.load());
   });
 
   const clinical = $derived(explorer.deps.clinical);

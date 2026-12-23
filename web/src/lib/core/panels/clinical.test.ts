@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { readRepoYaml } from '../../../../test/repo.ts';
-import type { ClinicalData } from '../clinical/types.ts';
+import type { AuthoredClinicalData } from '../clinical/types.ts';
 import { TRANSLATIONS } from '../i18n/index.ts';
 import {
   deficitsByStudies,
@@ -144,7 +144,7 @@ test('a profile whose findings all share one side states it once; mixed sides st
 });
 
 test('a reference’s published corrections are listed in the reader’s language with their DOI', () => {
-  const data = readRepoYaml<ClinicalData>('data/neuropsychology.yaml');
+  const data = readRepoYaml<AuthoredClinicalData>('data/neuropsychology.yaml');
   const corrected = data.references.filter((reference) => reference.corrections);
   assert.ok(corrected.length > 0);
   for (const reference of corrected) {
@@ -289,7 +289,7 @@ test('PANEL-13 the Functions tab brings its own busy and failure text', () => {
 });
 
 test('PANEL-15 the fourteen published corrections are listed with their DOI, link and summary', () => {
-  const data = readRepoYaml<ClinicalData>('data/neuropsychology.yaml');
+  const data = readRepoYaml<AuthoredClinicalData>('data/neuropsychology.yaml');
   const corrected = data.references.filter((reference) => reference.corrections);
   assert.deepEqual(
     corrected.map((reference) => reference.id),

@@ -92,6 +92,13 @@
   const region = $derived(
     regionId ? (regions.find((entry) => entry.id === regionId) ?? null) : null,
   );
+  // Read from the published file at once: these tests read the section, not how its file arrives.
+  const ftract = {
+    available: true,
+    state: { status: 'ready' as const, data: ftractFile as unknown as StimulationFtract },
+    data: ftractFile as unknown as StimulationFtract,
+    load() {},
+  };
   const label = (id: string) => catalog.label(id, { lang } as never);
 </script>
 
@@ -120,7 +127,7 @@
   segmentationAgreement={agreementFile as unknown as SegmentationAgreement}
   receptors={receptorFile as unknown as ReceptorFingerprints}
   stimulation={stimulationFile as unknown as StimulationResponses}
-  ftract={ftractFile as unknown as StimulationFtract}
+  {ftract}
   connectivity={connectivityFile as unknown as FunctionalConnectivity}
   {connectivityPainted}
   paintConnectivity={explorer === 'anatomy' ? (id) => calls.push(`paint:${id}`) : null}

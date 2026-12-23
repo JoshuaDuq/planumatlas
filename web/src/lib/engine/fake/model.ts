@@ -245,7 +245,6 @@ export function createFakeModel({
     segmentationAgreement: segmentationAgreement ?? null,
     receptors: null,
     stimulation: null,
-    ftract: null,
     connectivity: null,
     disorders: null,
     defaultDetail,

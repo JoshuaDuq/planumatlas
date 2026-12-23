@@ -55,6 +55,8 @@ import type {
   Region,
 } from '../../types/index.ts';
 import { readNetworks17Shares } from '../catalog/networks-17.ts';
+import { validateStimulationFtract } from '../catalog/stimulation-ftract.ts';
+import type { StimulationFtract } from '../catalog/stimulation-ftract.ts';
 import { validateCorticalLayers, type CorticalLayers } from '../catalog/cortical-layers.ts';
 import { partnersOf, type FunctionalConnectivity } from '../catalog/functional-connectivity.ts';
 import type { FunctionalRegions } from '../catalog/functional-regions.ts';
@@ -1138,12 +1140,14 @@ describe('a scan with fitted surfaces', () => {
       }
 
       // F-TRACT's parcels take the scan's areas of the same name, and the rest take none.
-      const placed = atlas.ftract!.parcels.filter(({ region }) => region !== null);
+      const ftract = decoded<StimulationFtract>(fitted, manifest['stimulation_ftract']!.file);
+      expect(() => validateStimulationFtract(ftract, atlas.regions)).not.toThrow();
+      const placed = ftract.parcels.filter(({ region }) => region !== null);
       expect(placed.map(({ region }) => region).sort()).toEqual(
         [picks['julich:left']!.back, picks['julich:right']!.back].sort(),
       );
       expect(
-        atlas.ftract!.parcels.every(({ region, area }) => (region === null) === (area === null)),
+        ftract.parcels.every(({ region, area }) => (region === null) === (area === null)),
       ).toBe(true);
       expect(Object.keys(atlas.receptors!.regions).every((id) => atlas.regions.has(id))).toBe(true);
 

@@ -7,6 +7,8 @@ const delays = (count: number) => (count === 1 ? 'delay' : 'delays');
 const délais = (count: number) => (count < 2 ? 'délai' : 'délais');
 
 export const en = {
+  loading: 'Loading the responses…',
+  failed: 'The stimulation responses could not be downloaded.',
   ftractCounts: (tested: string, count: number) =>
     `${tested} pairs · ${count} ${implantations(count)}`,
   within: 'Within this area',
@@ -38,6 +40,8 @@ export const en = {
 };
 
 export const fr: typeof en = {
+  loading: 'Chargement des réponses…',
+  failed: 'Les réponses à la stimulation n’ont pas pu être téléchargées.',
   ftractCounts: (tested: string, count: number) =>
     `${tested} paires · ${count} ${implantations(count)}`,
   within: 'Dans cette aire',

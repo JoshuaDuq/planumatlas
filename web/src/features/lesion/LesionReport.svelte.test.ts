@@ -4,9 +4,13 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { page } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { deferred } from '../../../test/deferred.ts';
 import { loadTractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { EngineLesion, LesionMeasurement } from '../../lib/engine/api.ts';
+import { AssetError } from '../../lib/core/assets/published-assets.ts';
+import type { ClinicalProse } from '../../lib/core/clinical/types.ts';
+import { createClinicalProseStore } from '../../lib/state/clinical-prose.svelte.ts';
 import { createCortexHold } from '../../lib/state/cortex-hold.svelte.ts';
 import { createLesionStore } from '../../lib/state/lesion.svelte.ts';
 import type { Language } from '../../lib/types/index.ts';
@@ -31,10 +35,16 @@ const associations = [
     deficit: 'aphasia',
     laterality: 'left',
     title: { en: 'Repetition', fr: 'Répétition' },
-    mapping_note: { en: 'Approximate.', fr: 'Approximatif.' },
     mappings: [{ region: 'destrieux:left:34', source_name: 'G_temp_sup-Lateral' }],
   },
 ] as never;
+
+const prose = {
+  associations: {
+    repetition: { mapping_note: { en: 'Approximate.', fr: 'Approximatif.' } },
+  },
+  references: {},
+} as unknown as ClinicalProse;
 
 const measurement: LesionMeasurement = {
   volume: 120,
@@ -67,7 +77,13 @@ async function mount(
     measured = measurement,
     anatomy,
     published = domains,
-  }: { measured?: LesionMeasurement; anatomy?: string; published?: typeof domains } = {},
+    readProse = async () => prose,
+  }: {
+    measured?: LesionMeasurement;
+    anatomy?: string;
+    published?: typeof domains;
+    readProse?: () => Promise<ClinicalProse>;
+  } = {},
 ) {
   let settle!: (value: LesionMeasurement) => void;
   // With an anatomy, the lesion crosses one bundle, so its Tracts section counts it.
@@ -115,6 +131,7 @@ async function mount(
     functionName: name,
     groupName: name,
     deficitName: () => (lang === 'fr' ? 'Aphasie' : 'Aphasia'),
+    prose: createClinicalProseStore(readProse),
     mode: 'lesion',
     onMode() {},
     onFunction() {},
@@ -192,6 +209,44 @@ test('the functions are one list, strongest first, with a bar for the share itse
   await page.getByText('2 more').click();
   await expect.poll(listed).toEqual(['f70', 'f60', 'f50', 'f40', 'f30', 'f20', 'f10']);
 });
+
+test.each([
+  ['en', 'Loading study details…', 'The study details could not be downloaded.', 'Retry'],
+  [
+    'fr',
+    'Chargement du détail des études…',
+    'Le détail des études n’a pas pu être téléchargé.',
+    'Réessayer',
+  ],
+] as const)(
+  'the findings’ text says it is loading, then that it failed, and Retry brings it (%s)',
+  async (lang, loading, failed, retry) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const reads: ReturnType<typeof deferred<ClinicalProse>>[] = [];
+    await mount(lang, false, {
+      readProse: () => {
+        reads.push(deferred());
+        return reads.at(-1)!.promise;
+      },
+    });
+    document
+      .querySelector('.lesion-first-section')!
+      .querySelectorAll('details')
+      .forEach((details) => (details.open = true));
+    expect(reads).toHaveLength(1);
+    await expect.element(page.getByText(loading)).toBeVisible();
+    // No finding is shown with its note left out.
+    expect(document.querySelector('.lesion-findings')).toBeNull();
+    reads[0]!.reject(new AssetError('asset-fetch', 'offline'));
+    await expect.element(page.getByText(failed)).toBeVisible();
+    await page.getByRole('button', { name: retry }).click();
+    await expect.element(page.getByText(loading)).toBeVisible();
+    reads[1]!.resolve(prose);
+    await expect
+      .element(page.getByText(prose.associations.repetition!.mapping_note[lang]))
+      .toBeVisible();
+  },
+);
 
 test('in French, the share is of a cited region in the lesion', async () => {
   await mount('fr');

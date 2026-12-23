@@ -22,6 +22,7 @@
     territoryRows,
   } from '../../lib/core/lesion/report.ts';
   import type { RegionRow } from '../../lib/core/lesion/report.ts';
+  import type { ClinicalProseStore } from '../../lib/state/clinical-prose.svelte.ts';
   import type { LesionMode, LesionStore } from '../../lib/state/lesion.svelte.ts';
   import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
@@ -47,6 +48,7 @@
     functionName,
     groupName,
     deficitName,
+    prose,
     mode,
     onMode,
     onFunction,
@@ -66,6 +68,8 @@
     functionName: (id: string) => string;
     groupName: (id: string) => string;
     deficitName: (id: string) => string;
+    /** The findings' text, which the detail of each finding reads. */
+    prose: ClinicalProseStore;
     /** What colours the brain now: the chosen mode, or the lesion alone under a masthead colour. */
     mode: LesionMode;
     onMode: (mode: LesionMode) => void;
@@ -77,6 +81,12 @@
 
   const uid = $props.id();
   const modeLabelId = `lesion-mode-${uid}`;
+
+  // The download's own state must not run this again.
+  $effect(() => {
+    const store = prose;
+    untrack(() => store.load());
+  });
 
   const copy = $derived(lang === 'fr' ? words.fr : words.en);
   const tool = $derived(t(lang, 'lesionTool'));
@@ -311,7 +321,8 @@
         bind:open={detailOpen}
       >
         <p class="detail-note">{copy.findingsNote}</p>
-        {#if findings.shown.length}
+        {#if findings.shown.length && prose.state.status === 'ready'}
+          {@const text = prose.state.data.associations}
           <ul class="lesion-findings">
             {#each findings.shown as finding (finding.association.id)}
               {@const colour = colours.get(finding.association.id)}
@@ -329,7 +340,7 @@
                 {#if finding.oneSide}
                   <p class="detail-note">{copy.oneSide[finding.oneSide]}</p>
                 {/if}
-                <p class="detail-note">{finding.association.mapping_note[lang]}</p>
+                <p class="detail-note">{text[finding.association.id].mapping_note[lang]}</p>
                 <button
                   type="button"
                   class="lesion-finding-open"
@@ -340,6 +351,15 @@
               </li>
             {/each}
           </ul>
+        {:else if findings.shown.length && prose.state.status === 'error'}
+          <ReportFailure
+            error={prose.state.error}
+            message={t(lang, 'clinical').evidenceFailed}
+            {lang}
+            retry={prose.load}
+          />
+        {:else if findings.shown.length}
+          <p class="detail-note" role="status">{t(lang, 'clinical').evidenceLoading}</p>
         {:else if !findings.slight.length}
           <p class="detail-note">{copy.noFindings}</p>
         {/if}

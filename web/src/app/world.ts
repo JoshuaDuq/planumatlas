@@ -40,6 +40,7 @@ import { createCortexHold } from '../lib/state/cortex-hold.svelte.ts';
 import { createMapOverlap } from '../lib/state/map-overlap.svelte.ts';
 import { createLesionStore } from '../lib/state/lesion.svelte.ts';
 import { createStrokeCasesStore } from '../lib/state/stroke-cases.svelte.ts';
+import { createFtractStore } from '../lib/state/ftract.svelte.ts';
 import { createCorticalLayersStore } from '../lib/state/cortical-layers.svelte.ts';
 import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
 import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
@@ -267,14 +268,19 @@ export async function composeWorld(
     });
     syncRegionOverlaps(view, regionOverlaps);
     // Published beside the manifest; downloaded when a Julich-Brain area's sheet first asks.
-    const layersFile = model.manifest.cortical_layers?.file;
-    const corticalLayers = createCorticalLayersStore({
-      url: layersFile
+    const beside = (file: string | undefined) =>
+      file
         ? new URL(
-            layersFile,
+            file,
             new URL(`${ASSET_BASE}models/${model.manifest.anatomy.id}/`, globalThis.location.href),
           )
-        : null,
+        : null;
+    const corticalLayers = createCorticalLayersStore({
+      url: beside(model.manifest.cortical_layers?.file),
+      regions: model.regions,
+    });
+    const ftract = createFtractStore({
+      url: beside(model.manifest.stimulation_ftract?.file),
       regions: model.regions,
     });
     // Drawn by the same sources as the paint, so they are set aside exactly when evidence is shown.
@@ -472,6 +478,7 @@ export async function composeWorld(
       userScan,
       highlights,
       corticalLayers,
+      ftract,
       regionThickness,
       regionNetworks17,
       regionOverlaps,

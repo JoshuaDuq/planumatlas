@@ -42,7 +42,6 @@
   import type { SegmentationAgreement } from '../../lib/core/catalog/segmentation-agreement.ts';
   import type { ReceptorFingerprints } from '../../lib/core/catalog/receptor-fingerprints.ts';
   import type { StimulationResponses } from '../../lib/core/catalog/stimulation-responses.ts';
-  import type { StimulationFtract } from '../../lib/core/catalog/stimulation-ftract.ts';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
   import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
@@ -73,6 +72,7 @@
   import SupplySection from './SupplySection.svelte';
   import CerebellarFunctionsSection from './CerebellarFunctionsSection.svelte';
   import { layersSection, loadLayersSection } from './layers-section.svelte.ts';
+  import type { FtractStore } from '../../lib/state/ftract.svelte.ts';
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
   import type { Networks17Store } from '../../lib/state/networks-17.svelte.ts';
@@ -111,7 +111,7 @@
     /** Lyu et al.'s stimulation responses, by the authors' label a region takes. */
     stimulation: StimulationResponses | null;
     /** F-TRACT's stimulation responses, by the Julich-Brain area a region is. */
-    ftract: StimulationFtract | null;
+    ftract: FtractStore;
     /** Resting functional connectivity, by the Julich-Brain area a region is. */
     connectivity?: FunctionalConnectivity | null;
     /** The area whose connectivity the stage paints now, or null. */
@@ -248,7 +248,7 @@
 
   const FtractSection = $derived(ftractSection.component);
   $effect(() => {
-    if (ftract && region?.atlas === 'julich') void loadFtractSection();
+    if (ftract.available && region?.atlas === 'julich') void loadFtractSection();
   });
 
   const ReceptorSection = $derived(receptorSection.component);

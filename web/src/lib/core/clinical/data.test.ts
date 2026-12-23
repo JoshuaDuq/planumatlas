@@ -5,9 +5,9 @@ import { createClinicalCatalog, findingPaint } from './catalog.ts';
 import type { Region } from '../../types/index.ts';
 import type { ClinicalCatalog } from './catalog.ts';
 import { manifests } from './test-support.ts';
-import type { ClinicalData } from './types.ts';
+import type { AuthoredClinicalData } from './types.ts';
 
-const data = readRepoYaml<ClinicalData>('data/neuropsychology.yaml');
+const data = readRepoYaml<AuthoredClinicalData>('data/neuropsychology.yaml');
 
 test('every published deficit has a colour for each of its findings', () => {
   for (const deficit of data.deficits) {

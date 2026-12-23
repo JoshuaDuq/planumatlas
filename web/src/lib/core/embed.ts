@@ -4,11 +4,11 @@ import { atlasSwitchLabel, t } from './i18n/index.ts';
 
 /**
  * What the opening view downloads, in the page's megabytes (2^20 bytes, as the load progress counts):
- * the manifest, the data it names, the Destrieux cortex and the teaching set, 14,219,201 bytes of
+ * the manifest, the data it names, the Destrieux cortex and the teaching set, 13,787,671 bytes of
  * the site built on 2026-12-22, gzip-compressed. A link naming another atlas or internal anatomy
- * loads about 9 to 19 MB (docs/features/sharing-and-snapshots.md).
+ * loads about 8 to 20 MB (docs/features/sharing-and-snapshots.md).
  */
-export const OPENING_DOWNLOAD_MB = 14;
+export const OPENING_DOWNLOAD_MB = 13;
 
 /** The address with `embed=1` last in its hash, or with no `embed` at all; the rest as written. */
 export function withEmbed(href: string, embedded: boolean): string {

@@ -173,7 +173,6 @@
     segmentationAgreement,
     receptors,
     stimulation,
-    ftract,
     connectivity,
     disorders,
   } = $derived(engine.model);
@@ -431,6 +430,7 @@
             label={(id) => catalog.label(id).name}
             bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
             deficitName={(id) => clinical.get(id).name[current.lang]}
+            prose={app.clinicalProse}
             functionName={(id) => named(domainNames.get(id), id)}
             groupName={(id) => named(groupNames.get(id), id)}
             mode={lesionMode}
@@ -476,7 +476,7 @@
         {segmentationAgreement}
         {receptors}
         {stimulation}
-        {ftract}
+        ftract={world.ftract}
         {connectivity}
         {connectivityPainted}
         paintConnectivity={current.explorer === 'anatomy' ? session.setConnectivitySeed : null}

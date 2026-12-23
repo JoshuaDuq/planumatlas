@@ -1,12 +1,15 @@
 // F-TRACT peak delays: each row says its delay, and the rows placed in this brain are plotted by
 // centroid distance on one scale for every area, with a table of the same values.
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { deferred } from '../../../test/deferred.ts';
 import { page, userEvent } from 'vitest/browser';
+import { AssetError } from '../../lib/core/assets/published-assets.ts';
 import type { FtractParcel, StimulationFtract } from '../../lib/core/catalog/stimulation-ftract.ts';
 import * as words from '../../lib/core/i18n/areas/ftract.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import type { Region } from '../../lib/types/index.ts';
+import { createFtractStore } from '../../lib/state/ftract.svelte.ts';
 import { expectAxeClean } from '../../lib/ui/a11y-test-support.ts';
 import '../../styles/index.css';
 import './inspector.css';
@@ -58,10 +61,22 @@ const ftract: StimulationFtract = {
   ],
 };
 
+const AREA = { id: 'julich:left:1', kind: 'cortex', atlas: 'julich' } as Region;
+const loaded = {
+  available: true,
+  state: { status: 'ready' as const, data: ftract },
+  data: ftract,
+  load() {},
+};
+
 afterEach(() => cleanup());
 
 async function open(lang: 'en' | 'fr' = 'en') {
-  await render(FtractSection, { region: { id: 'julich:left:1' } as Region, lang, ftract });
+  await render(FtractSection, {
+    region: AREA,
+    lang,
+    ftract: loaded,
+  });
   await userEvent.click(page.getByText(t(lang, 'stimulation').heading));
 }
 
@@ -122,6 +137,55 @@ test('a side whose rows have no delay says why, with no plot or table', async ()
   expect(document.querySelector('.delay-plot')).toBeNull();
   expect(document.querySelector('.delay-table')).toBeNull();
 });
+
+test.each([
+  ['en', 'Retry'],
+  ['fr', 'Réessayer'],
+] as const)(
+  'an area’s responses say they are loading, then that they failed, and Retry brings them (%s)',
+  async (lang, retry) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    onTestFinished(() => void vi.restoreAllMocks());
+    const said = lang === 'fr' ? words.fr : words.en;
+    const reads: ReturnType<typeof deferred<ArrayBuffer>>[] = [];
+    const store = createFtractStore({
+      url: new URL('https://planum.test/stimulation-ftract.json'),
+      regions: new Map(
+        ftract.parcels.flatMap(({ region: id, hemisphere }) =>
+          id ? [[id, { id, hemisphere, atlas: 'julich' } as Region]] : [],
+        ),
+      ),
+      fetch: () => {
+        reads.push(deferred());
+        return reads.at(-1)!.promise;
+      },
+    });
+    const screen = await render(FtractSection, {
+      region: { id: 'destrieux:left:1', kind: 'cortex', atlas: 'destrieux' } as Region,
+      lang,
+      ftract: store,
+    });
+    // The sheet the section stands in styles its buttons.
+    screen.container.className = 'region-detail';
+    expect(reads).toHaveLength(0);
+    expect(document.querySelector('.evidence-section')).toBeNull();
+    await screen.rerender({ region: AREA });
+    expect(reads).toHaveLength(1);
+    await userEvent.click(page.getByText(t(lang, 'stimulation').heading));
+    await expect.element(page.getByText(said.loading)).toBeVisible();
+    reads[0]!.reject(new AssetError('asset-fetch', 'offline'));
+    await expect.element(page.getByText(said.failed)).toBeVisible();
+    await expectAxeClean();
+    await userEvent.click(page.getByRole('button', { name: retry }));
+    await expect.element(page.getByText(said.loading)).toBeVisible();
+    reads[1]!.resolve(new TextEncoder().encode(JSON.stringify(ftract)).buffer);
+    await expect.poll(rows).toHaveLength(5);
+    // An area F-TRACT does not have loses the section once that is known.
+    await screen.rerender({ region: { ...AREA, id: 'julich:left:99' } });
+    expect(document.querySelector('.evidence-section')).toBeNull();
+    expect(reads).toHaveLength(2);
+  },
+);
 
 test('French', async () => {
   await open('fr');

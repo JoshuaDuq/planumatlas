@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { createClinicalCatalog } from './catalog.ts';
-import type { ClinicalData } from './types.ts';
+import { splitClinicalData, validateClinicalProse } from './prose.ts';
+import type { AuthoredClinicalData } from './types.ts';
 
 const text = () => ({ en: 'Memory', fr: 'Mémoire' });
 const regions = [
@@ -85,8 +86,12 @@ function fixture(): Fixture {
   });
 }
 
-const create = ({ data, regions }: Fixture) =>
-  createClinicalCatalog(data as ClinicalData, { regions } as never, {});
+/** Every check of the authored records: the catalog's on the index, the prose's on what follows it. */
+const create = ({ data, regions }: Fixture) => {
+  const { index, prose } = splitClinicalData(data as AuthoredClinicalData);
+  createClinicalCatalog(index, { regions } as never, {});
+  validateClinicalProse(prose, index);
+};
 
 const prefix = 'Invalid clinical catalog: ';
 const [association, reference, deficit, group] = [

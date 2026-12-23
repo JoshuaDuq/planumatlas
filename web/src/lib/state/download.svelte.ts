@@ -6,6 +6,7 @@ export type DownloadState<T> =
 /** Start on demand, keeping the result or failure until an explicit retry after failure. */
 export function createDownload<T>() {
   let state = $state.raw<DownloadState<T>>({ status: 'idle' });
+  let settled = Promise.resolve();
 
   return {
     get state() {
@@ -14,16 +15,20 @@ export function createDownload<T>() {
     get data() {
       return state.status === 'ready' ? state.data : null;
     },
-    load(read: () => Promise<T>, retry = false): void {
-      if (state.status !== 'idle' && !(retry && state.status === 'error')) return;
+    /** Resolves once the download has succeeded or failed. */
+    load(read: () => Promise<T>, retry = false): Promise<void> {
+      if (state.status !== 'idle' && !(retry && state.status === 'error')) return settled;
       state = { status: 'loading' };
-      read().then(
-        (data) => (state = { status: 'ready', data }),
+      settled = read().then(
+        (data) => {
+          state = { status: 'ready', data };
+        },
         (error: unknown) => {
           state = { status: 'error', error };
           console.error(error);
         },
       );
+      return settled;
     },
   };
 }

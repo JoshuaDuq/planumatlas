@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { readRepoJson, readRepoYaml, repoRoot } from '../../../../test/repo.ts';
-import type { ClinicalData } from '../clinical/types.ts';
+import type { AuthoredClinicalData } from '../clinical/types.ts';
 import type { DisorderEffects } from '../catalog/disorder-effects.ts';
 import {
   citationFields,
@@ -36,7 +36,7 @@ interface Source {
 // scripts/fetch_references.py writes from PubMed, Bookshelf and Crossref. A
 // citation must name the work its identifier points to: a real but wrong PMID fails.
 const { records } = readRepoJson<{ records: Record<string, Work> }>('data/reference-records.json');
-const clinical = readRepoYaml<ClinicalData>('data/neuropsychology.yaml');
+const clinical = readRepoYaml<AuthoredClinicalData>('data/neuropsychology.yaml');
 const circuits = readRepoYaml<CircuitData>('data/circuits.yaml');
 const archived = readRepoYaml<CircuitData>('data/archived-circuit-tours.yaml');
 const functional = readRepoYaml<{ sources: Record<string, Source> }>(

@@ -9,7 +9,16 @@ const ftract = readRepoJson<StimulationFtract>('public/models/cdmd/stimulation-f
 
 function section(id: string, lang: Language) {
   return render(FtractSection, {
-    props: { region: { id } as Region, lang, ftract },
+    props: {
+      region: { id, kind: 'cortex', atlas: 'julich' } as Region,
+      lang,
+      ftract: {
+        available: true,
+        state: { status: 'ready', data: ftract },
+        data: ftract,
+        load() {},
+      },
+    },
   })
     .body.replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ');

@@ -10,25 +10,25 @@ import type {
 
 const LANGUAGES = ['en', 'fr'] as const;
 const METHODS = new Set(['lesion-mapping', 'meta-analysis', 'case-report', 'case-series']);
-const DOI = /^10\.\d{4,9}\/\S+$/;
+export const DOI = /^10\.\d{4,9}\/\S+$/;
 
-function requireValue(condition: unknown, context: string): asserts condition {
+export function requireValue(condition: unknown, context: string): asserts condition {
   if (!condition) throw new Error(`Invalid clinical catalog: ${context}`);
 }
 
-const isText = (value: unknown): value is string =>
+export const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 
-function localized(record: { id: string }, field: string) {
-  const value = (record as unknown as Record<string, Record<string, unknown> | undefined>)[field];
+export function localized(record: object, id: string, field: string) {
+  const value = (record as Record<string, Record<string, unknown> | undefined>)[field];
   for (const lang of LANGUAGES) {
-    requireValue(isText(value?.[lang]), `${record.id}: ${field}.${lang} is required`);
+    requireValue(isText(value?.[lang]), `${id}: ${field}.${lang} is required`);
   }
   // An unquoted comma in a YAML flow map splits the text into a stray key.
   const stray = Object.keys(value!).filter(
     (key) => !(LANGUAGES as readonly string[]).includes(key),
   );
-  requireValue(!stray.length, `${record.id}: ${field} has text outside en and fr: ${stray}`);
+  requireValue(!stray.length, `${id}: ${field} has text outside en and fr: ${stray}`);
 }
 
 function indexRecords<T extends { id: string }>(records: readonly T[], kind: string) {
@@ -43,7 +43,7 @@ function indexRecords<T extends { id: string }>(records: readonly T[], kind: str
 }
 
 function validateDeficit(deficit: ClinicalDeficit, groups: ReadonlyMap<string, ClinicalGroup>) {
-  for (const field of ['name', 'domain', 'summary']) localized(deficit, field);
+  for (const field of ['name', 'domain', 'summary']) localized(deficit, deficit.id, field);
   requireValue(groups.has(deficit.group), `${deficit.id}: unknown group ${deficit.group}`);
   for (const lang of LANGUAGES) {
     const aliases = deficit.aliases?.[lang];
@@ -62,9 +62,6 @@ function validatePatients(patients: number | undefined, context: string) {
 }
 
 function validateReference(reference: ClinicalReference) {
-  for (const field of ['title', 'authors', 'journal'] as const) {
-    requireValue(isText(reference[field]), `${reference.id}: ${field} is required`);
-  }
   requireValue(
     Number.isInteger(reference.year) && reference.year >= 1800,
     `${reference.id}: year must be a publication year`,
@@ -77,21 +74,6 @@ function validateReference(reference: ClinicalReference) {
     `${reference.id}: source scope is required`,
   );
   validatePatients(reference.patients, reference.id);
-  localized(reference, 'population');
-  // Published errata and corrections, each with what it changes.
-  requireValue(
-    reference.corrections === undefined || Array.isArray(reference.corrections),
-    `${reference.id}: corrections must be a list`,
-  );
-  for (const correction of reference.corrections ?? []) {
-    requireValue(DOI.test(correction.doi), `${reference.id}: invalid correction doi`);
-    for (const lang of LANGUAGES) {
-      requireValue(
-        isText(correction.summary?.[lang]),
-        `${reference.id}: correction summary.${lang} is required`,
-      );
-    }
-  }
 }
 
 interface Indexes {
@@ -124,9 +106,7 @@ function validateAssociation(
 ) {
   const context = association.id;
   requireValue(deficits.has(association.deficit), `${context}: unknown deficit`);
-  for (const field of ['title', 'finding', 'limitation', 'network', 'mapping_note']) {
-    localized(association, field);
-  }
+  for (const field of ['title', 'network']) localized(association, context, field);
   requireValue(
     ['left', 'right', 'bilateral', 'either'].includes(association.laterality),
     `${context}: invalid laterality`,
@@ -146,7 +126,7 @@ function validateAssociation(
   }
   requireValue(Array.isArray(association.mappings), `${context}: mappings must be a list`);
   if (association.undrawn !== undefined) {
-    localized(association, 'undrawn');
+    localized(association, context, 'undrawn');
     requireValue(association.mappings.length > 0, `${context}: undrawn needs a mapped region`);
   }
   const mapped = new Set<string>();
@@ -194,7 +174,7 @@ export function validateClinicalData(
     associations: indexRecords(data.associations, 'association'),
     regions: indexRecords(manifest.regions, 'region'),
   };
-  for (const group of indexes.groups.values()) localized(group, 'name');
+  for (const group of indexes.groups.values()) localized(group, group.id, 'name');
   for (const deficit of indexes.deficits.values()) validateDeficit(deficit, indexes.groups);
   for (const group of indexes.groups.keys()) {
     requireValue(

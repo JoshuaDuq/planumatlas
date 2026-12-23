@@ -1,7 +1,12 @@
 import type { Language } from '../../types/index.ts';
 import { encodeCsv } from '../csv.ts';
 import type { ClinicalCatalog } from './catalog.ts';
-import type { ClinicalAssociation, ClinicalEvidence, ClinicalReference } from './types.ts';
+import type {
+  ClinicalAssociation,
+  ClinicalEvidence,
+  ClinicalProse,
+  ClinicalReference,
+} from './types.ts';
 
 export interface FindingUse {
   finding: ClinicalAssociation;
@@ -86,7 +91,13 @@ export function compareProfiles(catalog: ClinicalCatalog, a: string, b: string) 
 }
 
 /** One row per citation within a finding. Never multiply citations by the number of labels. */
-export function comparisonCsv(catalog: ClinicalCatalog, a: string, b: string, lang: Language) {
+export function comparisonCsv(
+  catalog: ClinicalCatalog,
+  prose: ClinicalProse,
+  a: string,
+  b: string,
+  lang: Language,
+) {
   const { labels, papers } = compareProfiles(catalog, a, b);
   const sharedLabels = new Set(labels.both.map((row) => row.key));
   const sharedPapers = new Set(papers.both.map((row) => row.key));
@@ -94,8 +105,10 @@ export function comparisonCsv(catalog: ClinicalCatalog, a: string, b: string, la
     [a, b].flatMap((id) =>
       catalog.forDeficit(id).flatMap((finding) => {
         const regions = finding.mappings.map((m) => m.region);
+        const text = prose.associations[finding.id];
         return finding.evidence.map(({ reference, role }) => {
           const paper = catalog.reference(reference);
+          const publication = prose.references[reference];
           return {
             catalogue: 'Planum · data/neuropsychology.yaml',
             revised: catalog.revised,
@@ -106,20 +119,20 @@ export function comparisonCsv(catalog: ClinicalCatalog, a: string, b: string, la
             finding_id: finding.id,
             title: finding.title[lang],
             laterality: finding.laterality,
-            reported_finding: finding.finding[lang],
-            interpretation: finding.limitation[lang],
+            reported_finding: text.finding[lang],
+            interpretation: text.limitation[lang],
             finding_region_ids: regions.join('|'),
             shared_region_ids: regions.filter((r) => sharedLabels.has(r)).join('|'),
-            mapping_note: finding.mapping_note[lang],
+            mapping_note: text.mapping_note[lang],
             role_for_finding: role,
             pmid: paper.pmid,
             doi: paper.doi,
             cited_in_both_profiles: sharedPapers.has(paper.pmid),
             method: paper.method,
             source_scope: paper.scope,
-            population: paper.population[lang],
+            population: publication.population[lang],
             corrections:
-              paper.corrections?.map((c) => c.doi + ' ' + c.summary[lang]).join('|') ?? '',
+              publication.corrections?.map((c) => c.doi + ' ' + c.summary[lang]).join('|') ?? '',
           };
         });
       }),

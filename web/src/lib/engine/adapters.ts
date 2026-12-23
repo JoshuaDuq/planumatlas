@@ -60,7 +60,6 @@ export function createEngineModel(
     boundaryCertainty: atlas.boundaryCertainty,
     receptors: atlas.receptors,
     stimulation: atlas.stimulation,
-    ftract: atlas.ftract,
     connectivity: atlas.connectivity,
     disorders: atlas.disorders,
     segmentationAgreement: atlas.segmentationAgreement,

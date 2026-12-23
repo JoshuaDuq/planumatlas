@@ -6,7 +6,7 @@
     comparisonCsv,
     type ComparisonRow,
   } from '../../lib/core/clinical/compare.ts';
-  import type { ClinicalDeficit } from '../../lib/core/clinical/types.ts';
+  import type { ClinicalDeficit, ClinicalProse } from '../../lib/core/clinical/types.ts';
   import * as words from '../../lib/core/i18n/areas/deficit-comparison.ts';
   import { atlasSwitchLabel, findingsNote, t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
@@ -15,6 +15,7 @@
   import SearchField from '../../lib/ui/SearchField.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import EvidenceProse from './EvidenceProse.svelte';
   import ExternalLink from '../info/ExternalLink.svelte';
   import ComparedFinding from './ComparedFinding.svelte';
   import type { DeficitsExplorer } from './explorer.svelte.ts';
@@ -88,10 +89,10 @@
     open = false;
   }
 
-  function save() {
+  function save(prose: ClinicalProse) {
     if (!other) return;
     downloadText(
-      comparisonCsv(clinical, deficit.id, other.id, lang),
+      comparisonCsv(clinical, prose, deficit.id, other.id, lang),
       'planum-' + deficit.id + '-' + other.id + '-' + lang + '.csv',
       'text/csv;charset=utf-8',
     );
@@ -108,7 +109,7 @@
               {side === 'first' ? deficit.name[lang] : other!.name[lang]}
             </p>{/if}
           {#each uses as use}
-            <ComparedFinding {use} {clinical} {lang} />
+            <ComparedFinding {use} {clinical} prose={explorer.deps.prose} {lang} />
           {/each}
         </div>
       {/if}
@@ -116,7 +117,12 @@
   </div>
 {/snippet}
 
-{#snippet group(title: string, rows: ComparisonRow[], shared: boolean)}
+{#snippet group(
+  title: string,
+  rows: ComparisonRow[],
+  shared: boolean,
+  references: ClinicalProse['references'],
+)}
   {#if shared || rows.length}
     <section>
       <h3>{title} · {rows.length}</h3>
@@ -144,9 +150,9 @@
             </div>
           {:else}
             {@const paper = (row.first[0] ?? row.second[0]).citation!.paper}
-            <h4 lang="en">{paper.title}</h4>
+            <h4 lang="en">{references[paper.id].title}</h4>
             <p class="meta">
-              <span lang="en">{paper.journal} · {paper.year}</span> ·
+              <span lang="en">{references[paper.id].journal} · {paper.year}</span> ·
               <ExternalLink href="https://pubmed.ncbi.nlm.nih.gov/{row.key}/" {lang}>
                 PMID {row.key}
               </ExternalLink>
@@ -204,32 +210,46 @@
             <p class="pair">{deficit.name[lang]} <span> / </span> {other.name[lang]}</p>
             <button type="button" onclick={() => choose(null)}>{copy.change}</button>
           </div>
-          <div class="row controls">
-            <ChoiceGroup
-              label={text.compare}
-              bind:value={lens}
-              options={[
-                { value: 'labels', label: copy.labels },
-                { value: 'papers', label: copy.papers },
-              ]}
-            />
-            <button type="button" onclick={save}>{copy.csv}</button>
-          </div>
-          <p class="note">{lens === 'labels' ? copy.labelNote : copy.paperNote}</p>
-          <p class="note">{copy.scope}</p>
-          {#key lens}
-            {@render group(copy.both, results.both, true)}
-            {#if lens === 'labels' && (comparison.unmapped.first.length || comparison.unmapped.second.length)}
-              <section>
-                <h3>{copy.unmapped}</h3>
-                {@render entries(comparison.unmapped, true)}
-              </section>
-            {/if}
-            {@render group(copy.only(deficit.name[lang]), results.firstOnly, false)}
-            {@render group(copy.only(other.name[lang]), results.secondOnly, false)}
-          {/key}
-          <p class="note">{text.sources} · {text.revised} · {clinical.revised}</p>
-          <p class="note">{findingsNote(lang, text.referenceOnly)}</p>
+          <EvidenceProse prose={explorer.deps.prose} {lang}>
+            {#snippet children(prose)}
+              <div class="row controls">
+                <ChoiceGroup
+                  label={text.compare}
+                  bind:value={lens}
+                  options={[
+                    { value: 'labels', label: copy.labels },
+                    { value: 'papers', label: copy.papers },
+                  ]}
+                />
+                <button type="button" onclick={() => save(prose)}>{copy.csv}</button>
+              </div>
+              <p class="note">{lens === 'labels' ? copy.labelNote : copy.paperNote}</p>
+              <p class="note">{copy.scope}</p>
+              {#key lens}
+                {@render group(copy.both, results.both, true, prose.references)}
+                {#if lens === 'labels' && (comparison.unmapped.first.length || comparison.unmapped.second.length)}
+                  <section>
+                    <h3>{copy.unmapped}</h3>
+                    {@render entries(comparison.unmapped, true)}
+                  </section>
+                {/if}
+                {@render group(
+                  copy.only(deficit.name[lang]),
+                  results.firstOnly,
+                  false,
+                  prose.references,
+                )}
+                {@render group(
+                  copy.only(other.name[lang]),
+                  results.secondOnly,
+                  false,
+                  prose.references,
+                )}
+              {/key}
+              <p class="note">{text.sources} · {text.revised} · {clinical.revised}</p>
+              <p class="note">{findingsNote(lang, text.referenceOnly)}</p>
+            {/snippet}
+          </EvidenceProse>
         {/if}
       </div>
     {/if}

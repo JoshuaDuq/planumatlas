@@ -33,7 +33,6 @@ import type {
 } from '../core/catalog/segmentation-agreement.ts';
 import type { ReceptorFingerprints } from '../core/catalog/receptor-fingerprints.ts';
 import type { StimulationResponses } from '../core/catalog/stimulation-responses.ts';
-import type { StimulationFtract } from '../core/catalog/stimulation-ftract.ts';
 import type { FunctionalConnectivity } from '../core/catalog/functional-connectivity.ts';
 import type { DisorderEffects } from '../core/catalog/disorder-effects.ts';
 import type { StrokeCases } from '../core/catalog/stroke-cases.ts';
@@ -172,9 +171,6 @@ export type ReceptorFingerprintsData = ReceptorFingerprints;
 /** Stimulation responses carried to regions by the authors' labels (`manifest.stimulation_responses` file). */
 export type StimulationResponsesData = StimulationResponses;
 
-/** F-TRACT's stimulation responses carried to Julich-Brain areas by name (`manifest.stimulation_ftract` file). */
-export type StimulationFtractData = StimulationFtract;
-
 /** Resting functional connectivity between an atlas's areas (`manifest.functional_connectivity` file). */
 export type FunctionalConnectivityData = FunctionalConnectivity;
 
@@ -197,7 +193,6 @@ export interface EngineModel {
   readonly boundaryCertainty: BoundaryCertaintyData | null;
   readonly receptors: ReceptorFingerprintsData | null;
   readonly stimulation: StimulationResponsesData | null;
-  readonly ftract: StimulationFtractData | null;
   readonly connectivity: FunctionalConnectivityData | null;
   readonly disorders: DisorderEffectsData | null;
   readonly segmentationAgreement: SegmentationAgreementData | null;

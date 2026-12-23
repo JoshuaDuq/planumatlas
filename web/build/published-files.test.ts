@@ -7,7 +7,13 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { Plugin } from 'vite';
 import { documentTitle } from '../src/lib/core/workspace.ts';
 import { FIXTURE_FILES, FIXTURE_GZ } from './published-fixture.ts';
-import { headVersions, publishedAssets, workerVersions } from './published-files.ts';
+import {
+  compactJson,
+  compactPublished,
+  headVersions,
+  publishedAssets,
+  workerVersions,
+} from './published-files.ts';
 import { ASSET_BASE } from './site.ts';
 
 // The unit files share one module cache (isolate: false): import this file's modules afresh under its
@@ -110,6 +116,49 @@ describe('the version maps the build writes', () => {
       shell: ['assets/index-a1.js'],
     });
     expect(headVersions(published)).toEqual({ 'models/a.glb': '0123456789abcdef' });
+  });
+});
+
+describe('the JSON the site serves', () => {
+  it('BUILD-14 loses its indentation and nothing else', () => {
+    const published =
+      '{\n  "whole": 1.0,\n  "zero": -0.0,\n  "small": 6e-16,\n' +
+      '  "long": 0.12345678901234567890,\n  "id": 12345678901234567890,\n' +
+      '  "name": "two  spaces,\\n \\" quote \\\\",\n  "é": "\\u00e9\u202f: [ ]",\n' +
+      '  "twice": 1,\n\t"twice": 2,\r\n  "list": [\n    true,\n    null\n  ]\n}\n';
+    // Each number and string as it was written, the repeated key and the order of the keys included.
+    expect(compactJson(published)).toBe(
+      '{"whole":1.0,"zero":-0.0,"small":6e-16,"long":0.12345678901234567890,' +
+        '"id":12345678901234567890,"name":"two  spaces,\\n \\" quote \\\\","é":"\\u00e9\u202f: [ ]",' +
+        '"twice":1,"twice":2,"list":[true,null]}',
+    );
+  });
+
+  it('BUILD-14 stays as published where a published file states its SHA-256', () => {
+    const directory = mkdtempSync(resolve(tmpdir(), 'planum-json-'));
+    try {
+      const write = (path: string, text: string) => {
+        mkdirSync(resolve(directory, path, '..'), { recursive: true });
+        writeFileSync(resolve(directory, path), text);
+      };
+      // `printf '{\n  "area": 1\n}\n' | shasum -a 256`
+      const stated = 'eee5b4827198a4a0aba8b6b097175f6a4ecb101ad3ae39de9e714074083da3a4';
+      write('models/a/checked.json', '{\n  "area": 1\n}\n');
+      write('models/a/table.json', '{\n  "area": 2,\n  "nom": "Aire à 2\u202fmm"\n}\n');
+      write('models/a/manifest.json', `{\n  "sha256": "${stated}"\n}\n`);
+      write('models/a/mesh.glb', 'glTF { }');
+      const paths = ['checked.json', 'manifest.json', 'mesh.glb', 'table.json'];
+      const compact = compactPublished(
+        directory,
+        paths.map((name) => `models/a/${name}`),
+      );
+      expect([...compact].map(([path, bytes]) => [path, Buffer.from(bytes).toString()])).toEqual([
+        ['models/a/manifest.json', `{"sha256":"${stated}"}`],
+        ['models/a/table.json', '{"area":2,"nom":"Aire à 2\u202fmm"}'],
+      ]);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 });
 

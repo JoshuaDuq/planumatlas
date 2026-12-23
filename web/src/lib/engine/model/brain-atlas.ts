@@ -35,12 +35,10 @@ import type { SegmentationAgreement } from '../../core/catalog/segmentation-agre
 import { validateReceptorFingerprints } from '../../core/catalog/receptor-fingerprints.ts';
 import type { ReceptorFingerprints } from '../../core/catalog/receptor-fingerprints.ts';
 import { validateStimulationResponses } from '../../core/catalog/stimulation-responses.ts';
-import { validateStimulationFtract } from '../../core/catalog/stimulation-ftract.ts';
 import { validateFunctionalConnectivity } from '../../core/catalog/functional-connectivity.ts';
 import type { FunctionalConnectivity } from '../../core/catalog/functional-connectivity.ts';
 import { validateDisorderEffects } from '../../core/catalog/disorder-effects.ts';
 import type { DisorderEffects } from '../../core/catalog/disorder-effects.ts';
-import type { StimulationFtract } from '../../core/catalog/stimulation-ftract.ts';
 import type { StimulationResponses } from '../../core/catalog/stimulation-responses.ts';
 import { belongsToDetail, defaultDetailOf, visibilityOf } from '../../core/catalog/visibility.ts';
 import { createDissection } from '../../core/state/dissection.ts';
@@ -175,7 +173,6 @@ export class BrainAtlas extends EventTarget {
   readonly receptors: ReceptorFingerprints | null;
   readonly segmentationAgreement: SegmentationAgreement | null;
   readonly stimulation: StimulationResponses | null;
-  readonly ftract: StimulationFtract | null;
   readonly connectivity: FunctionalConnectivity | null;
   readonly disorders: DisorderEffects | null;
   /** A panel's colours for named regions, every other region in tissue colour; null for none. */
@@ -229,7 +226,6 @@ export class BrainAtlas extends EventTarget {
     receptors: ReceptorFingerprints | null = null,
     segmentationAgreement: SegmentationAgreement | null = null,
     stimulation: StimulationResponses | null = null,
-    ftract: StimulationFtract | null = null,
     connectivity: FunctionalConnectivity | null = null,
     disorders: DisorderEffects | null = null,
   ) {
@@ -249,7 +245,6 @@ export class BrainAtlas extends EventTarget {
     this.segmentationAgreement =
       segmentationAgreement && validateSegmentationAgreement(segmentationAgreement, this.regions);
     this.stimulation = stimulation && validateStimulationResponses(stimulation, this.regions);
-    this.ftract = ftract && validateStimulationFtract(ftract, this.regions);
     this.connectivity = connectivity && validateFunctionalConnectivity(connectivity, this.regions);
     this.disorders = disorders && validateDisorderEffects(disorders, this.regions);
     this.materials = new SurfaceMaterials(manifest, this.regions);

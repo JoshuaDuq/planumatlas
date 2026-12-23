@@ -3,14 +3,17 @@
   import { onMount } from 'svelte';
   import type { View } from '../../lib/state/view.svelte.ts';
   import circuitRecords from '../../../../data/circuits.yaml';
-  import clinicalRecords from '../../../../data/neuropsychology.yaml';
+  import authoredRecords from '../../../../data/neuropsychology.yaml';
+  import clinicalRecords from '../../../../data/neuropsychology.yaml?index';
   import domains from '../../../../public/models/cdmd/neuropsych-domains.json' with { type: 'json' };
   import { createCatalog } from '../../lib/core/catalog/catalog.ts';
   import { createClinicalCatalog } from '../../lib/core/clinical/catalog.ts';
-  import type { ClinicalData } from '../../lib/core/clinical/types.ts';
+  import { splitClinicalData } from '../../lib/core/clinical/prose.ts';
+  import type { AuthoredClinicalData, ClinicalProse } from '../../lib/core/clinical/types.ts';
   import type { CircuitData } from '../../lib/core/learning/catalog.ts';
   import { circuitCatalog } from '../../lib/core/learning/load.ts';
   import { createInvolvement } from '../../lib/core/panels/related.ts';
+  import { createClinicalProseStore } from '../../lib/state/clinical-prose.svelte.ts';
   import { readerState } from '../../lib/core/state/reader-state.ts';
   import type { Manifest, Region } from '../../lib/types/index.ts';
   import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
@@ -34,6 +37,7 @@
     regionRow,
     showShortcut = true,
     complete = true,
+    readProse = async () => splitClinicalData(authoredRecords as AuthoredClinicalData).prose,
   }: {
     manifest: Manifest;
     /** The manifest must resolve every profile, as the default anatomy's does. */
@@ -52,18 +56,15 @@
     /** The region row the excursion was opened from. */
     regionRow?: () => Promise<boolean>;
     showShortcut?: boolean;
+    /** Stands in for the download of the findings' text. */
+    readProse?: () => Promise<ClinicalProse>;
   } = $props();
 
   // The manifest is fixed for the life of a fixture.
   // svelte-ignore state_referenced_locally
   const catalog = createCatalog(manifest, 'en');
   // svelte-ignore state_referenced_locally
-  const clinical = createClinicalCatalog(
-    clinicalRecords as ClinicalData,
-    manifest,
-    domains.units,
-    complete,
-  );
+  const clinical = createClinicalCatalog(clinicalRecords, manifest, domains.units, complete);
   // svelte-ignore state_referenced_locally
   const regions = new Map<string, Region>(manifest.regions.map((region) => [region.id, region]));
   const calls: string[] = [];
@@ -155,8 +156,11 @@
     showBeneathCortex() {},
   } satisfies DeficitsDeps['excursions'];
 
+  // svelte-ignore state_referenced_locally
+  const prose = createClinicalProseStore(readProse);
   const explorer = createDeficitsExplorer({
     clinical,
+    prose,
     anatomy: catalog,
     view: { current: view },
     session: {

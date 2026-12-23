@@ -283,6 +283,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - An anatomy's cortical atlases share one download of the cortical surface. A first visit downloads about
   17% less, another atlas adds 0.2 to 0.4 MB on the CDMD subject instead of 8 to 12 MB, and the first cut
   needs a third of its former surface download.
+- A first visit downloads about 1 MB less before the brain appears. The text and publications of the
+  findings in **Deficits** and the F-TRACT responses of a Julich-Brain area download after it, with
+  **Retry** if a download fails.
 - Turning the brain in **Focus** or with tracts drawn takes about a quarter less processor time, and
   turning it with a region selected draws less. The picture is unchanged.
 - The page carries its full description as plain HTML, with links to the methods page of each layer

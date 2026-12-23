@@ -390,12 +390,42 @@ describe('the start', () => {
 
   test('prepares the first cut ahead, once the first atlas is shown and drawn', async () => {
     vi.stubGlobal('requestIdleCallback', (run: () => void) => run());
-    await boot();
+    const { app } = await boot();
     const prefetches = () => engine.calls.filter((call) => call.method === 'prefetch');
     // Not in the frame the ready stage is drawn in.
     expect(prefetches()).toHaveLength(0);
+    await expect.poll(() => app.clinicalProse.state.status).not.toBe('idle');
+    await app.clinicalProse.load();
     await expect.poll(() => prefetches().length).toBe(1);
     vi.unstubAllGlobals();
+  });
+
+  test('asks for the findings’ text once idle, and at once for a link that opens on a deficit', async () => {
+    const idle: (() => void)[] = [];
+    vi.stubGlobal('requestIdleCallback', (run: () => void) => idle.push(run));
+    const plain = (await boot('#anatomy=cdmd')).app;
+    await expect.poll(() => idle.length).toBeGreaterThan(0);
+    expect(plain.clinicalProse.state.status).toBe('idle');
+    idle.shift()!();
+    expect(plain.clinicalProse.state.status).toBe('loading');
+    // F-TRACT and the first cut would slow it down, so they wait for it.
+    expect(idle).toHaveLength(0);
+    expect(plain.world!.ftract.state.status).toBe('idle');
+    await plain.clinicalProse.load();
+    expect(plain.clinicalProse.state.status).toBe('ready');
+    await expect.poll(() => idle.length).toBe(1);
+    expect(plain.world!.ftract.state.status).not.toBe('idle');
+    vi.unstubAllGlobals();
+
+    let asked: string | undefined;
+    const app = createApp();
+    apps.push(app);
+    history.replaceState(null, '', `${location.pathname}#anatomy=cdmd&deficit=aphasia`);
+    await startApp(app, async (options) => {
+      asked = app.clinicalProse.state.status;
+      return createEngine(options);
+    });
+    expect(asked).toBe('loading');
   });
 
   test('fetches the other atlas on the first intent only, never at the start', async () => {
@@ -404,6 +434,8 @@ describe('the start', () => {
     const layers = () =>
       engine.calls.filter((call) => call.method === 'prefetchLayer').map((c) => c.args);
     // The start's deferred work has run once the cut prefetch has.
+    await expect.poll(() => app.clinicalProse.state.status).not.toBe('idle');
+    await app.clinicalProse.load();
     await expect.poll(() => engine.calls.some((call) => call.method === 'prefetch')).toBe(true);
     vi.unstubAllGlobals();
     expect(layers()).toEqual([]);

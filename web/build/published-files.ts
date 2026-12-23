@@ -55,6 +55,31 @@ export function headVersions(published: Published): Record<string, string> {
   );
 }
 
+/** JSON text without the whitespace between its tokens, each kept as written: a number is never rewritten. */
+export const compactJson = (text: string): string =>
+  text.replace(/"(?:[^"\\]|\\.)*"|[ \t\r\n]+/g, (token) => (token.startsWith('"') ? token : ''));
+
+/**
+ * What the site serves in place of each JSON file among `paths`: the same text without indentation.
+ * A file whose SHA-256 a published file states is left out, because the viewer checks its bytes.
+ */
+export function compactPublished(directory: string, paths: string[]): Map<string, Uint8Array> {
+  const texts = new Map(
+    paths
+      .filter((path) => path.endsWith('.json'))
+      // One character per byte: only ASCII is told apart or removed.
+      .map((path) => [path, readFileSync(resolve(directory, path), 'latin1')]),
+  );
+  const stated = new Set(
+    [...texts.values()].flatMap((text) => text.match(/\b[0-9a-f]{64}\b/g) ?? []),
+  );
+  return new Map(
+    [...texts]
+      .filter(([path, text]) => !stated.has(recordOf(Buffer.from(text, 'latin1'), path).sha256))
+      .map(([path, text]) => [path, Buffer.from(compactJson(text), 'latin1')]),
+  );
+}
+
 /** The head prefetch script with the published root and the anatomy versions written in. */
 export function prefetchScript(versions: Record<string, string>): string {
   return readFileSync(prefetchSource, 'utf8')
@@ -80,8 +105,8 @@ export async function serviceWorkerCode(versions: WorkerVersions): Promise<strin
 export function publishedAssets(): Plugin {
   const published = publishedFiles(publicDirectory);
   /**
-   * What the site serves in place of each model layer `public/` holds (meshopt-glb.ts), with the
-   * surface each anatomy's cortical layers share (shared-surface-glb.ts).
+   * What the site serves in place of each model layer (meshopt-glb.ts) and JSON file `public/` holds,
+   * with the surface each anatomy's cortical layers share (shared-surface-glb.ts).
    */
   const compressed = new Map<string, Uint8Array>();
   /** What it serves in place of each published tract file, by the published path. */
@@ -156,9 +181,9 @@ export function publishedAssets(): Plugin {
       outDir = resolve(config.root, config.build.outDir);
       building = config.command === 'build';
     },
-    // The site serves the model layers meshopt-compressed, and the tract files in a smaller layout
-    // under a name of its own, and versions both by what it serves; `public/` keeps the files the
-    // pipeline wrote and its validators read.
+    // The site serves the model layers meshopt-compressed, the JSON without indentation, and the tract
+    // files in a smaller layout under a name of its own, and versions them by what it serves; `public/`
+    // keeps the files the pipeline wrote and its validators read.
     async buildStart() {
       if (!building) return;
       const read = (path: string) => readFileSync(resolve(publicDirectory, path));
@@ -182,6 +207,10 @@ export function publishedAssets(): Plugin {
         tracts.set(path, bytes);
         delete published[path];
         published[servedTract(path)] = recordOf(bytes, servedTract(path));
+      }
+      for (const [path, bytes] of compactPublished(publicDirectory, Object.keys(published))) {
+        compressed.set(path, bytes);
+        published[path] = recordOf(bytes, path);
       }
     },
     async closeBundle() {

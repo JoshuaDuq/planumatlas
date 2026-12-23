@@ -7,7 +7,6 @@ import type { SegmentationAgreement } from '../../core/catalog/segmentation-agre
 import type { ReceptorFingerprints } from '../../core/catalog/receptor-fingerprints.ts';
 import type { FunctionalConnectivity } from '../../core/catalog/functional-connectivity.ts';
 import type { DisorderEffects } from '../../core/catalog/disorder-effects.ts';
-import type { StimulationFtract } from '../../core/catalog/stimulation-ftract.ts';
 import type { StimulationResponses } from '../../core/catalog/stimulation-responses.ts';
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
 import type { Appearance } from '../render/materials.ts';
@@ -32,7 +31,6 @@ export type Companions = [
   receptors: ReceptorFingerprints | null,
   segmentationAgreement: SegmentationAgreement | null,
   stimulation: StimulationResponses | null,
-  ftract: StimulationFtract | null,
   connectivity: FunctionalConnectivity | null,
   disorders: DisorderEffects | null,
 ];
@@ -71,9 +69,6 @@ export async function fetchManifest(
       : null,
     manifest.stimulation_responses
       ? readJson<StimulationResponses>(new URL(manifest.stimulation_responses.file, url))
-      : null,
-    manifest.stimulation_ftract
-      ? readJson<StimulationFtract>(new URL(manifest.stimulation_ftract.file, url))
       : null,
     manifest.functional_connectivity
       ? readJson<FunctionalConnectivity>(new URL(manifest.functional_connectivity.file, url))
