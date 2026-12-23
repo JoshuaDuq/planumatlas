@@ -1,11 +1,11 @@
 /**
- * The page's one polite live region. It is in the initial HTML, before the app mounts
- *; `attachAnnouncer` takes it over.
+ * The page's one polite live region. It is in the initial HTML, before the app mounts;
+ * `attachAnnouncer` takes it over.
  *
- * Two timings stay distinct, as in the legacy viewer:
+ * Two timings stay distinct:
  * - `announce` writes at once;
  * - `createDebouncedAnnouncer` waits for typing to pause, 500 ms, and says only what is new, so a screen
- * reader does not hear a count per keystroke.
+ *   reader does not hear a count per keystroke.
  */
 const DEBOUNCE_MS = 500;
 

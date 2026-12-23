@@ -812,13 +812,19 @@ describe('the search', () => {
   test('the result count is announced once typing pauses, and the empty state is too', async () => {
     await ready();
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    await search().fill('arcuate');
+    // Typed in this task: the clock can move during an awaited `fill`.
+    const type = (value: string) => {
+      searchEl().value = value;
+      searchEl().dispatchEvent(new Event('input', { bubbles: true }));
+      flushSync();
+    };
+    type('arcuate');
     expect(region.textContent).toBe('');
     vi.advanceTimersByTime(499);
     expect(region.textContent).toBe('');
     vi.advanceTimersByTime(1);
     expect(region.textContent).toBe('2 tract bundles');
-    await search().fill('zzz');
+    type('zzz');
     vi.advanceTimersByTime(500);
     expect(region.textContent).toBe(
       `No match for “zzz”. Only the ${tractCatalog('cdmd').bundles.length} tract bundles reconstructed in MGH CDMD · sub_013 are listed, and none matches this name.`,
