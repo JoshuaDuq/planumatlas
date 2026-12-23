@@ -1,5 +1,5 @@
 <!--
-  The scale bar (viewport-chrome.js:445-463; stage.css:152-179): a rule in true millimetres on a 1-2-5
+  The scale bar: a rule in true millimetres on a 1-2-5
   sequence, from the engine's `camera` event. Its rule and label are written straight into the DOM on every
   camera move; only its width, from a ResizeObserver, goes to the stage-layout store, where it decides
   whether the dock and the bar share a line. No width is remembered per wording, so a late webfont, larger

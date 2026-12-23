@@ -84,13 +84,6 @@ export function selection(data: CerebellarFunctions, value: string, side: MapSid
   );
 }
 
-export function startingMap(region?: Region): { value: string; side: MapSide } {
-  const id = region?.atlas === 'nettekoven' ? region.id : region?.cerebellar_functions?.[0]?.region;
-  if (!id) return { value: 'm3', side: 'both' };
-  const [, side, value] = id.split(':');
-  return { value: value!, side: side === 'right' ? 'right' : 'left' };
-}
-
 /** Extreme allocations of the omitted counts. Each unreported label is a separate slot.
  * To minimise matches, first fill all slots outside the target, and conversely to maximise.
  */

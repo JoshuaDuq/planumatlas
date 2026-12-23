@@ -1,7 +1,7 @@
 <!--
-  The colour keys, beside the picture they explain (index.html:533-580; viewport-chrome.js:269-430;
-  stage.css:186-290). Each is one plate whose title row names its map and folds its rows: networks,
-  the paint a tab draws (rows are toggles that show one alone) and the streamline direction.
+  The colour keys, beside the picture they explain. Each is one plate whose title row names its map and
+  folds its rows: networks, the paint a tab draws (rows are toggles that show one alone) and the streamline
+  direction.
 
   Folds are APG Disclosures, the paint rows an APG Toolbar of toggle
   buttons. The keys are interactive, so they are not inside the `aria-hidden`
@@ -36,7 +36,7 @@
     singleColumn,
     swatchColor,
   } from './stage-keys.ts';
-  import type { ColoredNetworks, KeyName, KeyPlate, KeyRow, KeySources } from './stage-keys.ts';
+  import type { ColoredNetworks, KeyPlate, KeyRow, KeySources } from './stage-keys.ts';
   import './stage-vars.css';
 
   interface Props {

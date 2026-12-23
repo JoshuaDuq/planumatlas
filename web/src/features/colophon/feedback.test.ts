@@ -1,4 +1,4 @@
-// COLO-10 and COLO-11: what the form sends to the feedback Worker, and how each way a send can fail
+// What the form sends to the feedback Worker, and how each way a send can fail
 // is told apart. The form's words for each are FeedbackForm.svelte.test.ts's.
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';

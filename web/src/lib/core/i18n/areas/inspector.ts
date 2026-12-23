@@ -1,6 +1,5 @@
 export const en = {
   title: 'Anatomical details',
-  panelLabel: 'Selection and display',
   clearSelection: 'Clear selection',
   noRegionSelected: 'No region selected',
   // The region sheet's two indexes: what is known about the region, then research data measured on it.
@@ -85,7 +84,6 @@ export const en = {
 
 export const fr: typeof en = {
   title: 'Détails anatomiques',
-  panelLabel: 'Sélection et affichage',
   clearSelection: 'Effacer la sélection',
   noRegionSelected: 'Aucune région sélectionnée',
   aboutIndex: 'À propos de cette région',

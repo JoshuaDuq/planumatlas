@@ -1,4 +1,4 @@
-// BUILD-10: axe on the composed, loaded app in each theme, then with a selection, each at a desktop
+// Axe on the composed, loaded app in each theme, then with a selection, each at a desktop
 // and a 390 px phone width. Each pair loads the app afresh under its own timeout. Each feature's own
 // states (open dialogs, French, every panel) are axe-checked in its browser test.
 import { expect, test } from '../fixtures.ts';

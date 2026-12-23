@@ -196,27 +196,11 @@ export function segmentRuns(points: Float32Array, index: Uint32Array): Float32Ar
 }
 
 /**
- * The indexed segments of `points` (RAS mm) within TRACT_SLAB_MM of a plane through `origin`, each
- * clipped to the slab and given as (across, up) mm along the plane's unit `u` and `v`, with the
- * direction colour of the whole segment.
- */
-export function segmentsNearPlane(
-  points: Float32Array,
-  index: Uint32Array,
-  plane: {
-    origin: readonly number[];
-    normal: readonly number[];
-    u: readonly number[];
-    v: readonly number[];
-  },
-): PlaneTracts {
-  return segmentsNearPlanes(points, index, plane, [0], segmentRuns(points, index))[0]!;
-}
-
-/**
- * `segmentsNearPlane` for planes parallel to `plane`, each `offsets` mm from it along its normal, in
- * one pass over the segments: a series of sections costs about what one plane does. `runs` is
- * `segmentRuns` of these points and this index.
+ * For each plane parallel to `plane`, `offsets` mm from it along its normal, the indexed segments of
+ * `points` (RAS mm) within TRACT_SLAB_MM of it, each clipped to the slab and given as (across, up) mm
+ * along the plane's unit `u` and `v`, with the direction colour of the whole segment. One pass over the
+ * segments: a series of sections costs about what one plane does. `runs` is `segmentRuns` of these
+ * points and this index.
  */
 export function segmentsNearPlanes(
   points: Float32Array,

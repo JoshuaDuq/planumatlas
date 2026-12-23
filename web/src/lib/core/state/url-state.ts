@@ -140,6 +140,11 @@ const millimetres: Reader<number> = (value) => {
   return Math.round(number * 10) / 10;
 };
 
+const cutPosition: Reader<number> = (value) => {
+  const number = numberOf(value);
+  return Math.abs(number) <= 512 ? towardZero(number) : undefined;
+};
+
 const degrees = (value: string, minimum: number, maximum: number) => {
   const number = numberOf(value);
   if (!Number.isFinite(number) || number < minimum || number > maximum) return undefined;
@@ -154,7 +159,7 @@ const numbers = (value: string) => {
 
 /**
  * Camera positions and targets travel in millimetres. The orbit limits allow 25
- * framed radii (camera-views.js `cameraConstraints`); the widest frame, brain and
+ * framed radii; the widest frame, brain and
  * cord together, is under a metre across, so no camera the app can reach lies
  * past about 14 m. This bound only rejects nonsense; the model judges the rest.
  */
@@ -201,7 +206,7 @@ const orbit: Reader<Orbit> = (value) => {
 const tenths = (value: number) => Math.round(value * 10) / 10;
 
 /**
- * A cut offset in hundredths of a millimetre, rounded toward zero: the plane's range
+ * A cut offset in hundredths of a millimetre, as links write and read it, rounded toward zero: the plane's range
  * holds zero, so the written value lies inside it whenever the exact one did.
  * A value a float error short of a hundredth counts as that hundredth.
  */
@@ -386,7 +391,7 @@ const FIELDS: Field[] = [
   field('view', 'view', nonempty),
   field('orbit', 'cam', orbit, writeOrbit),
   field('cut', 'cut', oneOf(CUTS)),
-  field('cutOffset', 'pos', millimetres, (value) => String(towardZero(value))),
+  field('cutOffset', 'pos', cutPosition, (value) => String(towardZero(value))),
   field('cutReverse', 'rev', flag, writeFlag),
   field('cutTilt', 'tilt', (value) => degrees(value, 0, 90)),
   field('cutAzimuth', 'az', (value) => degrees(value, -180, 180)),

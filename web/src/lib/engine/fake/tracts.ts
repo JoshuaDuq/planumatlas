@@ -4,7 +4,7 @@ import type { Emit } from './support.ts';
 export interface FakeBundle {
   id: string;
   name: Record<string, string>;
-  /** Shown on first load, as the catalog's `initial` (native-viewer.js:88). */
+  /** Shown on first load, as the catalog's `initial`. */
   initial?: boolean;
 }
 
@@ -54,7 +54,7 @@ export function createFakeTracts({
   let minimum = 1;
   let overlay = false;
   let landmarkTract: string | null = null;
-  // The bundle hidden last, kept when another is hidden (native-viewer.ts `stopped`, DIFF-41).
+  // The bundle hidden last, kept when another is hidden (native-viewer.ts `stopped`).
   let lastHidden: string | null = null;
 
   const summary = (id: string): TractBundle => {
@@ -179,9 +179,6 @@ export function createFakeTracts({
       landmarkTract = null;
       emit('tractsVisibility', undefined);
     },
-    // The surface sits off the scanner, so a caller that skips the conversion is caught.
-    scannerToSurface: ([x, y, z]) => [x + 1, y - 2, z + 3],
-    surfaceToScanner: ([x, y, z]) => [x - 1, y + 2, z - 3],
     // Each bundle's centre is its place in the catalog, so a test can tell one from another.
     centre: (id) => {
       if (anatomy !== tractAnatomy) return null;

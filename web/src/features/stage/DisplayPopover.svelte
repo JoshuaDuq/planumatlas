@@ -1,5 +1,5 @@
 <!--
-  The Display popover's body (index.html:473-489, ui/chrome/display.js): how much of the model is drawn.
+  The Display popover's body: how much of the model is drawn.
   - Hemisphere is a radio group (decision 6): arrows move and select. Choosing the side already shown does
     nothing, so a second click never refits the camera and throws away the orbit.
   - The cortex opacity and surface rows are removed, not greyed, while the cortex is hidden; the slider
@@ -312,7 +312,7 @@
     :global(:root[data-single-keys='off']) .key-hint {
       display: none;
     }
-    /* The phone layout (PHONE_QUERY; phone.css:26, 46). */
+    /* The phone layout (PHONE_QUERY). */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .key-hint {
         display: none;
@@ -380,7 +380,7 @@
     input[type='checkbox']:checked::before {
       border-color: var(--surface-base);
     }
-    /* Every choice in a phone popover is a full 44 px target (stage.css:638); the phone query is tokens.css's. */
+    /* Every choice in a phone popover is a full 44 px target; the phone query is tokens.css's. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       :global(.segmented.choice-group.hemisphere [role='radio']) {
         min-height: 44px;
@@ -395,7 +395,7 @@
       .cortex-controls {
         padding-left: calc(20px + var(--space-2));
       }
-      /* The tick box itself is 20 px, as the legacy touch rule has it (phone.css:329). */
+      /* The tick box itself is 20 px, as the legacy touch rule has it. */
       input[type='checkbox'] {
         width: 20px;
         height: 20px;

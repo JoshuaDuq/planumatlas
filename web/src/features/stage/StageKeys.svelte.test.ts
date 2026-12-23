@@ -1,4 +1,4 @@
-// The stage's colour keys against the legacy viewport-chrome.js behaviour and WCAG 2.2, in a real browser:
+// The stage's colour keys against WCAG 2.2, in a real browser:
 // the folds (APG Disclosure), the paint rows (Toolbar), focus, the
 // band the keys take off the framing and the contrast and target sizes the stage needs.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

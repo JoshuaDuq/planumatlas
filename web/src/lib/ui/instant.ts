@@ -1,7 +1,6 @@
 /**
  * An open or close started from the keyboard carries no entry animation: a `click` fired by
- * Enter or Space has `detail === 0`, a pointer click has `detail >= 1`
- * (ui/chrome/sections.js:236, sheet.js:211).
+ * Enter or Space has `detail === 0`, a pointer click has `detail >= 1`.
  */
 export const INSTANT_ATTRIBUTE = 'data-instant';
 

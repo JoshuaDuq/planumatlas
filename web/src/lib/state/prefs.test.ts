@@ -59,7 +59,6 @@ describe('prefs', () => {
     expect(defaultStorage()).toBeNull();
   });
 
-  // Ported from viewer/ui/chrome/shortcuts.test.js:34-52.
   test('the key preference defaults on and survives a reload', () => {
     const storage = asStorage(fakeStorage());
     const first = createKeyPreference(storage);

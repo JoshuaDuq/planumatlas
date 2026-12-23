@@ -1,5 +1,5 @@
 <!--
-  Constituent regions (ui/panels/constituents.js): trace a learning unit to its original atlas
+  Constituent regions: trace a learning unit to its original atlas
   regions. Each is a button that opens it, but one too small for any cut, which is text. A part another
   part gathers (CA1's layers, in the hippocampus) is listed under that part alone. When the parts span
   both hemispheres each row names its side, because a midline union holds a left and a right part

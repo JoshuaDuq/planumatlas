@@ -114,10 +114,15 @@ describe('keymap', () => {
     assert.equal(calls(fn.commands.rescueFocus), 1);
     assert.equal(calls(fn.commands.closeDeficit), 0);
 
-    const deficit = host({ selectedDeficit: 'd' });
+    const deficit = host({ explorer: 'deficits', selectedDeficit: 'd' });
     dispatchKey(press('Escape'), deficit.keymap);
     assert.equal(calls(deficit.commands.closeDeficit), 1);
     assert.equal(calls(deficit.commands.rescueFocus), 1);
+
+    // A deficit left open under another tab stays open.
+    const elsewhere = host({ explorer: 'anatomy', selectedDeficit: 'd' });
+    dispatchKey(press('Escape'), elsewhere.keymap);
+    assert.equal(calls(elsewhere.commands.closeDeficit), 0);
   });
 
   it('does nothing on Escape while the shortcut sheet is open or the tract reference is shown', () => {
@@ -198,7 +203,7 @@ describe('keymap', () => {
     assert.equal(calls(commands.orbitBy), 1);
   });
 
-  describe('with the linked MRI open (app.test.js:29-46)', () => {
+  describe('with the linked MRI open', () => {
     const mri = (state: Partial<KeymapState>, key: string, target: object | null, extra = {}) => {
       const { keymap, commands } = host({ mprOpen: true, ...state });
       const event = press(key, target, extra);
@@ -520,10 +525,13 @@ describe('keymap outcomes', () => {
     // The question mark is a character key too.
     assert.deepEqual(outcome({ singleKeys: false }, '?'), { log: [], prevented: false });
     // Escape and the arrows are not.
-    assert.deepEqual(outcome({ singleKeys: false, selectedDeficit: 'd' }, 'Escape'), {
-      log: ['closeDeficit', 'rescueFocus'],
-      prevented: false,
-    });
+    assert.deepEqual(
+      outcome({ singleKeys: false, explorer: 'deficits', selectedDeficit: 'd' }, 'Escape'),
+      {
+        log: ['closeDeficit', 'rescueFocus'],
+        prevented: false,
+      },
+    );
     assert.deepEqual(outcome({ singleKeys: false }, 'ArrowDown'), {
       log: ['walkTree([1])'],
       prevented: true,

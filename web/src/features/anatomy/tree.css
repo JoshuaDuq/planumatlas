@@ -1,5 +1,5 @@
 /*
- * The anatomy tree (viewer/styles/navigator.css:1-40, 66-251, 302-322; phone.css:15-25).
+ * The anatomy tree.
  * An index, not a menu: rows run edge to edge, names on the panel inset. A group ends in Mid, L and
  * R eye slots anchored to the panel's far edge; a structure ends in a key for each side it has, L
  * and R in two columns on that edge. Only a section with midline parts reserves Mid on a fine pointer.
@@ -12,7 +12,7 @@
     --side-key: 28px;
   }
 
-  /* While the catalog loads: ten quiet bars, so nothing jumps when the rows arrive (layout.css:213). */
+  /* While the catalog loads: ten quiet bars, so nothing jumps when the rows arrive. */
   .tree-skeleton {
     height: calc(10 * var(--row-height));
     margin: var(--space-3) var(--panel-inset) 0 var(--indent);
@@ -311,7 +311,7 @@
   .visibility-control[data-partial='true'] {
     background: var(--surface-tonal);
   }
-  /* A hidden or dimmed row dims its letter too (navigator.css:198). */
+  /* A hidden or dimmed row dims its letter too. */
   .anatomy-tree .row:has(.row-main[data-hidden]) .visibility-side {
     color: var(--text-tertiary);
   }
@@ -397,7 +397,7 @@
 
   /*
    * A finger is not a cursor: eyes and rows grow to 44 px wherever the pointer is coarse, tablets
-   * included, with no padding on top of the eye (phone.css:317-333).
+   * included, with no padding on top of the eye.
    */
   @media (pointer: coarse) {
     .anatomy-tree {
@@ -459,7 +459,7 @@
     }
   }
 
-  /* Phone: a tighter caption, so the half detent shows rows rather than chrome (phone.css:23-25). */
+  /* Phone: a tighter caption, so the half detent shows rows rather than chrome. */
   @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
     .anatomy-tree .treegrid-block .section-label {
       padding-block: 1px 0;
@@ -509,7 +509,7 @@
   }
 
   @media (forced-colors: active) {
-    /* The wash is dropped, so the selected row takes a system-colour edge (a11y.css:80). */
+    /* The wash is dropped, so the selected row takes a system-colour edge. */
     .anatomy-tree .row[data-selected='true'] {
       outline: 1px solid Highlight;
       outline-offset: -1px;

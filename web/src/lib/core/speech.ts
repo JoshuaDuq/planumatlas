@@ -2,7 +2,7 @@ import type { Language, LoadStatus, Region, ShownNotice } from '../types/index.t
 import { dissectionSaid } from './state/dissection.ts';
 import { t } from './i18n/index.ts';
 
-/** What the announcer reads of the view (app.js:1658-1693). */
+/** What the announcer reads of the view. */
 export interface SpeechView {
   lang: Language;
   selectedRegion: Region | null;

@@ -21,14 +21,14 @@ export interface Size {
   height: number;
 }
 
-/** An error the engine raises with a machine-readable code (`unknown-layer`, `asset-fetch`, `asset-updated`; brain-atlas.js:50, published-assets.js:8). */
+/** An error the engine raises with a machine-readable code (`unknown-layer`; `asset-fetch`; `asset-updated`). */
 export type EngineError = Error & { code?: string };
 
-/** What the camera shows the stage chrome, derived from the camera (viewport-chrome.js:834). */
+/** What the camera shows the stage chrome, derived from the camera. */
 export interface CameraView {
-  /** Anatomical letter at each stage edge (orientation.js:72). */
+  /** Anatomical letter at each stage edge. */
   edges: Record<'top' | 'right' | 'bottom' | 'left', 'R' | 'L' | 'S' | 'I' | 'P' | 'A'>;
-  /** The scale bar in true millimetres, or null while the stage has no size (scale-bar.js:28). */
+  /** The scale bar in true millimetres, or null while the stage has no size. */
   scale: { millimetres: number; pixels: number } | null;
   /**
    * The camera's basis squared to the brain's own left–right axis (`anatomicalBasis`): unit vectors toward
@@ -51,7 +51,7 @@ export interface SeenPoint {
   drawn: Vec3;
 }
 
-/** Where the pointer is over the stage, in CSS pixels relative to the canvas (picking.js:93). */
+/** Where the pointer is over the stage, in CSS pixels relative to the canvas. */
 export interface HoverEvent {
   region: Region | null;
   position: { x: number; y: number } | null;
@@ -67,13 +67,13 @@ export interface VertexMeasure {
   mm: number;
 }
 
-/** The stage's measured size and the part of it the interface leaves uncovered (app.js:122). */
+/** The stage's measured size and the part of it the interface leaves uncovered. */
 export interface ViewportEvent {
   visibleRect: Rect;
   hostSize: Size;
 }
 
-/** The model or the sections changed (app.js:2096-2097: both ran the one render). */
+/** The model or the sections changed. */
 export interface DisplayChange {
   model: ModelState;
   sections: SectionsState;
@@ -81,15 +81,15 @@ export interface DisplayChange {
 
 export type SpinalCordLoad = 'unloaded' | 'loading' | 'ready' | 'error';
 
-/** A download's progress callback (brain-atlas.js:221). */
+/** A download's progress callback. */
 export type OnProgress = (progress: LoadProgress | undefined) => void;
 
 export type SectionsStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-/** The code the sections report for a failed cut (sections.js:461). */
+/** The code the sections report for a failed cut. */
 export type SectionsErrorCode = 'asset-fetch' | 'asset-updated' | 'cut-failed';
 
-/** `BrainSections.state` (sections.js:55) as a snapshot: each read or `change` gives a fresh, read-only copy. */
+/** `BrainSections.state` as a snapshot: each read or `change` gives a fresh, read-only copy. */
 export interface SectionsState {
   readonly mode: CutMode;
   readonly cutAtlas: string;
@@ -129,7 +129,7 @@ export interface SliceCrop {
   height: number;
 }
 
-/** A plane through the volume, in RAS millimetres (coordinates.js:36). */
+/** A plane through the volume, in RAS millimetres. */
 export interface PlaneFrame {
   center: Vec3;
   normal: Vec3;
@@ -139,10 +139,10 @@ export interface PlaneFrame {
   edges: readonly string[];
 }
 
-/** The three orthogonal MPR planes (sections.js chrome AXES, ui/chrome/sections.js). */
+/** The three orthogonal MPR planes. */
 export type MprPlane = 'sagittal' | 'coronal' | 'axial';
 
-/** The linked MRI's resolution and window once loaded (sections.js:166). */
+/** The linked MRI's resolution and window once loaded. */
 export interface MriDisplay {
   fieldOfView: number;
   size: number;
@@ -158,13 +158,13 @@ export interface PlaneSlice {
   readonly [planeSlice]: true;
 }
 
-/** How much the framing keeps clear of the dock, colour keys, markings and an open popover (viewport-chrome.js:263). */
+/** How much the framing keeps clear of the dock, colour keys, markings and an open popover. */
 export interface FramingClearance {
   inset: { top?: number; right?: number; bottom?: number; left?: number };
   scale: { horizontal: number; vertical: number };
 }
 
-/** The camera pose a reader state keeps and `restoreCamera` puts back. Opaque to everything but the engine (app.js:754-766). */
+/** The camera pose a reader state keeps and `restoreCamera` puts back. Opaque to everything but the engine. */
 declare const cameraSnapshot: unique symbol;
 export interface CameraSnapshot {
   readonly [cameraSnapshot]: true;
@@ -188,7 +188,7 @@ export interface RegionSight {
   medial: boolean;
 }
 
-/** Radians; the turn one arrow key makes (keyboard-orbit.js:19). */
+/** Radians; the turn one arrow key makes. */
 export interface OrbitTurn {
   azimuth?: number;
   polar?: number;
@@ -200,7 +200,7 @@ export interface OrbitPan {
   up?: number;
 }
 
-/** The phone sheet's cover of the canvas, in CSS pixels (scene.js:488). */
+/** The phone sheet's cover of the canvas, in CSS pixels. */
 export interface ChromeInsets {
   top?: number;
   right?: number;
@@ -218,16 +218,16 @@ export interface ChromeMotion {
 }
 
 /**
- * What `render()` pushes to the stage each time the app state changes (app.js:1618-1634). The paint goes
- * through `model.setPaint` (app.js:1613); the engine words the canvas's label and role from `lang` (decision 28).
+ * What `render()` pushes to the stage each time the app state changes. The paint goes
+ * through `model.setPaint`; the engine words the canvas's label and role from `lang` (decision 28).
  */
 export interface Presentation {
   lang: Language;
-  /** The tract reference is shown alone: the brain and the cut are hidden (app.js:1618-1620). */
+  /** The tract reference is shown alone: the brain and the cut are hidden. */
   referenceOnly: boolean;
 }
 
-/** One loaded bundle, with its length summary at the current minimum (native-viewer.js:116). */
+/** One loaded bundle, with its length summary at the current minimum. */
 export interface TractBundle {
   id: string;
   catalogId: string;
@@ -325,7 +325,7 @@ export interface VisualAreaName extends NamedVisualArea {
   point: ScreenPoint | null;
 }
 
-/** A snapshot of the settled frame, copied to a 2D canvas (scene.js:555). */
+/** A snapshot of the settled frame, copied to a 2D canvas. */
 export interface SnapshotCapture {
   canvas: HTMLCanvasElement;
   /** Pixels in the copy per CSS pixel. */

@@ -44,7 +44,7 @@ export function recorded<T extends object>(domain: string, target: T, calls: Cal
   });
 }
 
-/** An error carrying the machine-readable code the real engine raises (brain-atlas.js:50). */
+/** An error carrying the machine-readable code the real engine raises. */
 export const coded = (message: string, code: string) => Object.assign(new Error(message), { code });
 
 export const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>) =>

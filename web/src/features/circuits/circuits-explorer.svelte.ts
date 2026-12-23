@@ -1,4 +1,4 @@
-// The Circuits tab's state and commands (viewer/ui/panels/circuits.js:137-148, 259-302, 343-345): the
+// The Circuits tab's state and commands: the
 // refuse-while-busy run, the busy and failure state of the status line, the focus hand-off after a
 // landmark opens, the lesson's Linked MRI entry. `CircuitList`, `CircuitStepper`, `CircuitProfile`,
 // `CircuitNotes`, `CircuitStatus` and `RelatedCircuits` draw it.
@@ -94,7 +94,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
 
   /**
    * A new landmark starts at the top. The stepper keeps focus so it can be pressed again, on the
-   * whole route as Start route; without it the title takes focus (circuits.js:281-289).
+   * whole route as Start route; without it the title takes focus.
    */
   async function settle(direction: Direction | undefined) {
     // The controller has drawn the lesson.
@@ -145,7 +145,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
       onError: (error) => {
         failure = { error, operation };
         excursions.offerReload(error);
-        // The failure is said where the reader is looking (circuits.js:299).
+        // The failure is said where the reader is looking.
         if (exploring) void tick().then(() => status?.scrollIntoView({ block: 'nearest' }));
       },
       onSettled: () => {

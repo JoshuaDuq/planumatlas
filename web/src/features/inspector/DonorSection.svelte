@@ -2,7 +2,7 @@
   Donor tissue: for a NextBrain label, a Luxol fast blue section from one of NextBrain's five donor
   hemispheres, with that donor's own label outlined. The caption says first that the section is
   another person's brain. RegionDetail imports this component only for a NextBrain region, so it and
-  its copy stay off the first visit (BUILD-15); the index loads then, the plate when the section opens.
+  its copy stay off the first visit; the index loads then, the plate when the section opens.
   It stays mounted so its open state survives from one selection to the next. A plate opens on its
   whole field, the label among its neighbours; the buttons or a pinch zoom up to 4×, and a drag moves
   the zoomed view. The buttons zoom on the label until the reader has moved the view. The picture is
@@ -25,6 +25,7 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import IconButton from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { stillShown } from '../../lib/ui/still-shown.ts';
 
   let {
     region,
@@ -36,10 +37,11 @@
   let instant = $state(false);
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const shown = stillShown(event);
     const wanted = code;
     Pair ??= (await import('./DonorPair.svelte')).default;
-    // Another region may have been selected while the dialog downloaded.
-    if (code === wanted) comparing = true;
+    // The reader may have gone back, or selected another region, while the dialog downloaded.
+    if (shown() && code === wanted) comparing = true;
   }
 
   const OPPOSITE = { R: 'L', A: 'P' } as const;

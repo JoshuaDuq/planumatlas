@@ -1,4 +1,4 @@
-// Imported when the first 17-network file is asked for: none of it is needed before (BUILD-15).
+// Imported when the first 17-network file is asked for: none of it is needed before.
 import type { Region } from '../../types/index.ts';
 import type { Layer } from './layers.ts';
 import { attachVertexCodes } from './vertex-codes.ts';

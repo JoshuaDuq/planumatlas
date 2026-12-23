@@ -132,7 +132,7 @@ export interface TissueLayer {
 }
 
 /**
- * The part of the model (`BrainAtlas`, legacy `model/brain-atlas.js`) that the
+ * The part of the model (`BrainAtlas`) that the
  * cut reads and drives; the model itself belongs to another chunk.
  */
 export interface CutModel extends EventTarget {
@@ -394,7 +394,7 @@ export class TissueSections {
   }
 
   /**
-   * Let go of the solids of every detail level the model has released (ATLAS-10), which share its
+   * Let go of the solids of every detail level the model has released, which share its
    * geometry; that level shown again under a cut is capped from the layer loaded anew.
    */
   releaseDetails(): void {

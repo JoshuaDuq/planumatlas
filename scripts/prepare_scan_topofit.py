@@ -104,7 +104,8 @@ def template_tables(topologies):
     names, values = [], []
     for r, topology in enumerate(topologies):
         edges = unique_edges(faces)
-        assert np.array_equal(edges, topology.unique_edges.numpy()), r
+        if not np.array_equal(edges, topology.unique_edges.numpy()):
+            raise ValueError(f"Resolution {r}: the edges differ from deepsurfer's.")
         nv = topology.nv
         target = torch.from_numpy(np.concatenate([edges[:, 0], edges[:, 1]]))
         source = torch.from_numpy(np.concatenate([edges[:, 1], edges[:, 0]]))
@@ -156,7 +157,8 @@ def edge_conv_forward(self, features, topology):
 
 
 def pool(self, features, zeros=None, reduce="max"):
-    assert reduce in ("max", "amax")
+    if reduce not in ("max", "amax"):
+        raise ValueError(f"The port pools by maximum, not {reduce}.")
     return features[self._onnx[3]].amax(1)
 
 
@@ -185,9 +187,11 @@ def sample_grid(data, points, gridshape=None):
 
 def conv3d_forward(self, x):
     """3x3x3 convolution (stride 1, padding 1) as three Conv2Ds over depth slices."""
-    assert self.kernel_size == (3, 3, 3) and self.padding == (1, 1, 1)
-    assert self.stride == (1, 1, 1) and self.dilation == (1, 1, 1)
-    assert self.groups == 1 and x.shape[0] == 1
+    if (
+        self.kernel_size != (3, 3, 3) or self.padding != (1, 1, 1) or self.stride != (1, 1, 1)
+        or self.dilation != (1, 1, 1) or self.groups != 1 or x.shape[0] != 1
+    ):
+        raise ValueError("The port covers 3x3x3 convolutions of stride 1 and padding 1, one volume at a time.")
     depth = x.shape[2]
     slices = torch.nn.functional.pad(x, (0, 0, 0, 0, 1, 1))[0].transpose(0, 1)
     conv2d = torch.nn.functional.conv2d
@@ -270,14 +274,17 @@ def main():
             for name, ours in (("interior", interior), ("exterior", exterior)):
                 error = float((ours - result[name]).abs().max())
                 print(f"{hemi} {name}: {error:.2e} mm from deepsurfer's")
-                assert error <= TOLERANCE_MM, (hemi, name, error)
+                if not error <= TOLERANCE_MM:
+                    raise SystemExit(f"{hemi} {name}: {error:.2e} mm from deepsurfer's, over {TOLERANCE_MM:g}.")
         (image, vox2world), (source, target, _) = records["align"][0]
         aligned, _ = Align(align).eval()(image, vox2world)
         error = float((aligned - target).abs().max())
         print(f"align target: {error:.2e} mm from deepsurfer's")
-        assert error <= TOLERANCE_MM, error
+        if not error <= TOLERANCE_MM:
+            raise SystemExit(f"align target: {error:.2e} mm from deepsurfer's, over {TOLERANCE_MM:g}.")
         ones = torch.cat([align.world_source_points(), align.ones], dim=-1)
-        assert torch.equal(ones, source)
+        if not torch.equal(ones, source):
+            raise SystemExit("The align source points differ from deepsurfer's.")
 
         image, affine = records["topofit"][0][0]
         torch.onnx.export(

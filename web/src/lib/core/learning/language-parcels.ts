@@ -2,6 +2,7 @@ import type { Language, Manifest, Region, RegionHemisphere, Rgb, Vec3 } from '..
 import { labelOf } from '../catalog/labels.ts';
 import { readoutOf } from '../coordinates/readout.ts';
 import { encodeCsv } from '../csv.ts';
+import { foldForSearch } from '../tracts.ts';
 
 interface GridLabel {
   source_label_id: number;
@@ -210,7 +211,7 @@ export function overview(data: Profile, side: Side | 'both', percent: number, la
   return { total, gap, rows };
 }
 export type Row = ReturnType<typeof overview>['rows'][number];
-const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const fold = (s: string) => foldForSearch(s, 'en');
 export function rank(rows: readonly Row[], query: string, order: Sort) {
   const text = fold(query).trim();
   const exact = text.includes(':') && rows.find((row) => row.p.region && fold(row.p.id) === text);

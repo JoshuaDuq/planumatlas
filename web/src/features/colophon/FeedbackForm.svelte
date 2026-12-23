@@ -2,9 +2,9 @@
   The feedback form itself: a message, then an optional name and reply address, and Send, with the link to the view
   on screen. Its owner keeps the draft, so a panel closed and opened again still holds what was
   typed. A message that is only spaces, or an address the relay would refuse, is said at its field
-  and nothing is sent (COLO-09). A send that fails says why (COLO-11), keeps the message and offers
+  and nothing is sent. A send that fails says why, keeps the message and offers
   the address, which is itself the copy button. A sent message gives focus to the thanks that
-  replaces the form (COLO-12).
+  replaces the form.
 -->
 <script module lang="ts">
   import { getContext, untrack } from 'svelte';

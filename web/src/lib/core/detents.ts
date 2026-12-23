@@ -1,6 +1,5 @@
 /**
- * Where the phone sheet is allowed to rest, and which rest a drag lands on
- * (viewer/ui/chrome/detents.js).
+ * Where the phone sheet is allowed to rest, and which rest a drag lands on.
  *
  * The sheet snaps to three heights rather than floating anywhere: a free sheet needs momentum,
  * and a half-open panel that stops at an arbitrary height cuts a control in half. Three named

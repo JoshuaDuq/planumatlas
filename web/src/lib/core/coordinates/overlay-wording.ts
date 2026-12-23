@@ -6,7 +6,7 @@ import { inScannerSpace, scannerSpace } from './spaces.ts';
 
 /**
  * The Overlay popover's wording for a map in `space`; on the reader's scan, its own space is scanner
- * millimetres. A module of its own, so it loads with the popover (BUILD-15).
+ * millimetres. A module of its own, so it loads with the popover.
  */
 export function overlayWording(lang: Language, spaces: CoordinateSpaces, space: string) {
   const copy = { ...t(lang, 'overlay'), ...(lang === 'fr' ? popover.fr : popover.en) };

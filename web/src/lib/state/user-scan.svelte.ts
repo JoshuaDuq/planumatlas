@@ -369,7 +369,7 @@ export function createUserScanStore({
     get keepsOpen() {
       return keepsOpen;
     },
-    /** The open scan is being saved, or why the browser did not keep it. */
+    /** The open scan is being saved, or why the browser did not keep or remove it. */
     get keeping() {
       return keeping;
     },
@@ -377,7 +377,14 @@ export function createUserScanStore({
     keep,
     /** Deletes the kept scan from this browser. */
     async forget() {
-      await keeper.forget();
+      const file = kept?.name;
+      try {
+        await keeper.forget();
+      } catch (cause) {
+        keeping =
+          cause instanceof ScanError ? cause : new ScanError('removeFailed', { file, cause });
+        return;
+      }
       kept = null;
       keepsOpen = false;
       keeping = null;

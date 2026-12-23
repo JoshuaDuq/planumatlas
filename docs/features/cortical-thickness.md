@@ -21,12 +21,14 @@ The six files were copied from that run's tree after its report was written; its
 | Published | Content |
 | :--- | :--- |
 | `thickness-<atlas>.field` | One byte per vertex of `cortex-<atlas>.glb`, region by region in the manifest's region order, each region's in its mesh's vertex order: 0 unmeasured, else the nearest of 255 levels over 0–5 mm (0.02 mm steps). Destrieux 358,511 bytes (about 292 kB gzipped), HCP-MMP 447,870, Julich-Brain 422,464, Schaefer 434,569, Desikan-Killiany 296,804 |
-| `cortical-thickness.json` | Each cortical region's mean and standard deviation, in mm to three decimals |
+| `cortical-thickness.json` | Mean and standard deviation of the 1,244 cortical regions with at least half of their vertices measured, in mm to three decimals |
 | `manifest.json` › `cortical_thickness` | Files, encoding, the key's range and the validation below |
 
 ## Method
 
-`brain_model/layers/cortical_thickness.py` partitions each hemisphere's pial surface by each atlas's annotation, as the cortex meshes are built. A vertex the partition adds on a parcel border takes the mean of the measured source vertices it is made from, so a parcel's rim along the unmeasured medial wall keeps its own thickness rather than one pulled toward 0. A region's mean and standard deviation are over its source vertices, unweighted, which is how FreeSurfer's tables give them (an area-weighted mean differed from them by up to 0.12 mm when the layer was built; no file records that comparison).
+`brain_model/layers/cortical_thickness.py` partitions each hemisphere's pial surface by each atlas's annotation, as the cortex meshes are built. A vertex the partition adds on a parcel border takes the mean of the measured source vertices it is made from, so a parcel's rim along the unmeasured medial wall keeps its own thickness rather than one pulled toward 0. A region's mean and standard deviation are over its measured source vertices, unweighted, which is how FreeSurfer's tables give them (an area-weighted mean differed from them by up to 0.12 mm when the layer was built; no file records that comparison).
+
+FreeSurfer does not measure thickness on the medial wall or over the hippocampus. Every Desikan-Killiany and Destrieux vertex of a cortical region is measured, but 43 regions of the HCP-MMP, Julich-Brain and Schaefer atlases include unmeasured vertices, which their means leave out. Ten of them, with under half of their vertices measured, have no mean: area H of HCP-MMP on both sides, and Julich-Brain's CA1, CA2 and CA3 on both sides, with its dentate gyrus and subicular complex on the right. A reader's own scan follows the same rule.
 
 The key spans the measured vertices' 1st and 99th percentiles, out to the half millimetre: 1.0 to 4.0 mm on CDMD. Thickness is drawn on matplotlib's viridis from 0.2 to 1 (lightness L\* 32 to 91), so the thinnest cortex stays legible on the dark stage; beyond the key's ends the ramp holds its end colours.
 
@@ -34,7 +36,7 @@ In the viewer the file downloads only when the colour is chosen, about 0.3 MB gz
 
 ## Display
 
-The cortex takes its vertices' colours; the unmeasured medial wall (Fig. 1b), the deep structures, the cerebellum and the cut faces keep their tissue colours, since thickness is measured on the cortical surface alone. The stage key reads "Cortical thickness", with a scale marked from 1.0 to 4.0 mm, and what the measure misses. The pointer's label gives the thickness of the vertex under it. A paint, or the grey of a Focus ghost, covers the colour as it covers any other. **Measurements** of a cortical region lists **Mean thickness**, for example the left precentral gyrus (Desikan-Killiany) 2.535 ± 0.512 mm. The three decimals preserve FreeSurfer’s reported precision and avoid a second rounding step. The URL parameter is `colors=thickness`.
+The cortex takes its vertices' colours; the unmeasured medial wall (Fig. 1b), the deep structures, the cerebellum and the cut faces keep their tissue colours, since thickness is measured on the cortical surface alone. The stage key reads "Cortical thickness", with a scale marked from 1.0 to 4.0 mm, and what the measure misses. The pointer's label gives the thickness of the vertex under it. A paint, or the grey of a Focus ghost, covers the colour as it covers any other. **Measurements** of a cortical region lists **Mean thickness**, for example the left precentral gyrus (Desikan-Killiany) 2.535 ± 0.512 mm. A region without a mean shows a dash. The three decimals preserve FreeSurfer’s reported precision and avoid a second rounding step. The URL parameter is `colors=thickness`.
 
 On CDMD, the means and standard deviations per Desikan-Killiany region, as the measurements give them:
 
@@ -52,6 +54,7 @@ On CDMD, the means and standard deviations per Desikan-Killiany region, as the m
 | :--- | :--- | :--- |
 | FreeSurfer's own tables (`cortical_thickness.check_statistics`; `test_cortical_thickness.py`) | Every Desikan-Killiany and Destrieux region's mean and standard deviation equal `?h.aparc.stats` and `?h.aparc.a2009s.stats` to their three decimals | largest difference 0.0005 mm |
 | Vertex order (`check_order`) | Sulcal depth measured the same way along each region's vertices is the published `_SULC` of its mesh, for every region of the five cortex files; the fields cover the files exactly | passes; a reordered measurement is refused |
+| Partly measured regions (`test_cortical_thickness.py`) | Unmeasured vertices leave the mean unchanged; a region under half measured has none | passes |
 | Rebuild (`validate`) | The published files and record are what the pinned files give now | passes |
 | Encoding (`test_cortical_thickness.py`) | 0 stays unmeasured; every measured value within 0.0098 mm | passes |
 | Engine (`cortical-thickness.test.ts`, engine contract) | Bytes reach the mesh of their region in the published order whatever the meshes' order; a mismatched mesh or count draws none of the file; the colour is refused before its file loads and follows an atlas switch | passes |

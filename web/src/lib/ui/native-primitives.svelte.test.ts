@@ -6,7 +6,6 @@ import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { decimal, millimetres, percent } from '../core/format.ts';
 import '../../styles/index.css';
-import CheckboxGroup from './CheckboxGroup.svelte';
 import Disclosure from './Disclosure.svelte';
 import DrillRow from './DrillRow.svelte';
 import EmptyState from './EmptyState.svelte';
@@ -44,8 +43,6 @@ describe('RangeField', () => {
     max: 128,
     step: 0.5,
     format: (v: number) => millimetres(v, 'fr'),
-    numberLabel: 'Exact position in millimetres',
-    rangeMessage: 'Enter a value from −128 to 128 mm.',
     ...over,
   });
 
@@ -87,35 +84,6 @@ describe('RangeField', () => {
     expect((range.element() as HTMLInputElement).valueAsNumber).toBe(11);
     (range.element() as HTMLElement).blur();
     await vi.waitFor(() => expect((range.element() as HTMLInputElement).valueAsNumber).toBe(80));
-  });
-
-  test('the number field commits a valid value and restores the value when emptied', async () => {
-    const onchange = vi.fn();
-    render(RangeField, props({ value: 3, onchange }));
-    const number = page.getByRole('spinbutton', { name: 'Exact position in millimetres' });
-    await number.fill('10');
-    await userEvent.keyboard('{Enter}');
-    expect(onchange).toHaveBeenLastCalledWith(10);
-    expect((page.getByRole('slider').element() as HTMLInputElement).valueAsNumber).toBe(10);
-
-    await number.fill('');
-    await userEvent.keyboard('{Enter}');
-    expect(onchange).toHaveBeenCalledTimes(1);
-    expect((number.element() as HTMLInputElement).value).toBe('10.0');
-  });
-
-  test('a value out of range is not applied and is explained (WCAG 3.3.1)', async () => {
-    const onchange = vi.fn();
-    render(RangeField, props({ onchange }));
-    const number = page.getByRole('spinbutton', { name: 'Exact position in millimetres' });
-    await number.fill('900');
-    await userEvent.keyboard('{Enter}');
-    expect(onchange).not.toHaveBeenCalled();
-    expect(number.element().getAttribute('aria-invalid')).toBe('true');
-    const message = page.getByText('Enter a value from −128 to 128 mm.');
-    await expect.element(message).toBeInTheDocument();
-    expect(number.element().getAttribute('aria-describedby')).toBe(message.element().id);
-    await expectAxeClean();
   });
 
   test('is axe clean, disabled and enabled', async () => {
@@ -183,36 +151,6 @@ describe('Progress', () => {
     document.body.innerHTML = '';
     render(Progress, { label: 'Anatomy download' });
     expect(document.querySelector('progress')?.hasAttribute('value')).toBe(false);
-    await expectAxeClean();
-  });
-});
-
-describe('CheckboxGroup', () => {
-  test('a fieldset named by its legend; Space toggles, Tab walks the boxes', async () => {
-    const onchange = vi.fn();
-    render(CheckboxGroup, {
-      legend: 'Hemispheres',
-      items: [
-        { value: 'l', label: 'Left' },
-        { value: 'r', label: 'Right' },
-        { value: 'x', label: 'Locked', disabled: true },
-      ],
-      values: ['l'],
-      onchange,
-    });
-    await expect.element(page.getByRole('group', { name: 'Hemispheres' })).toBeInTheDocument();
-    const left = page.getByRole('checkbox', { name: 'Left' });
-    const right = page.getByRole('checkbox', { name: 'Right' });
-    expect((left.element() as HTMLInputElement).checked).toBe(true);
-    focus(left);
-    await userEvent.keyboard('{Tab}');
-    expect(document.activeElement).toBe(right.element());
-    await userEvent.keyboard(' ');
-    expect(onchange).toHaveBeenLastCalledWith(['l', 'r']);
-    await userEvent.keyboard('{Tab}');
-    expect(document.activeElement).not.toBe(
-      page.getByRole('checkbox', { name: 'Locked' }).element(),
-    );
     await expectAxeClean();
   });
 });
@@ -290,11 +228,9 @@ describe('themes and phone width', () => {
         max: 1,
         step: 0.05,
         format: (v: number) => percent(v, 'fr'),
-        numberLabel: 'Valeur exacte',
       });
       render(Select, { label: 'Atlas', options: [{ value: 'a', label: 'Alpha' }], value: 'a' });
       render(Disclosure, { summary: 'Méthode et sources', children, open: true });
-      render(CheckboxGroup, { legend: 'Hémisphères', items: [{ value: 'l', label: 'Gauche' }] });
       render(DrillRow, { name: 'Aphasie', secondary: 'Langage', onclick: () => {} });
       render(EmptyState, { message: 'Aucun résultat.' });
       await expectAxeClean();
@@ -303,41 +239,7 @@ describe('themes and phone width', () => {
   );
 });
 
-describe('range error, Select wiring, DrillRow current', () => {
-  const rangeProps = {
-    label: 'Position',
-    value: 0,
-    min: -128,
-    max: 128,
-    step: 0.5,
-    format: (v: number) => millimetres(v, 'en'),
-    numberLabel: 'Exact position',
-    rangeMessage: 'Enter a value from −128 to 128 mm.',
-  };
-
-  test('an out-of-range entry survives Tab; a valid entry or a slider move clears the error', async () => {
-    render(RangeField, rangeProps);
-    const number = page.getByRole('spinbutton', { name: 'Exact position' });
-    const field = number.element() as HTMLInputElement;
-    await number.fill('900');
-    await userEvent.tab();
-    expect(field.getAttribute('aria-invalid')).toBe('true');
-    expect(field.value).toBe('900');
-    await expect.element(page.getByText('Enter a value from −128 to 128 mm.')).toBeInTheDocument();
-
-    await number.fill('20');
-    await userEvent.keyboard('{Enter}');
-    expect(field.getAttribute('aria-invalid')).toBe('false');
-
-    await number.fill('900');
-    await userEvent.tab();
-    expect(field.getAttribute('aria-invalid')).toBe('true');
-    focus(page.getByRole('slider', { name: 'Position' }));
-    await userEvent.keyboard('{ArrowRight}');
-    expect(field.getAttribute('aria-invalid')).toBe('false');
-    expect(document.querySelector('.error')).toBeNull();
-  });
-
+describe('Select wiring, DrillRow current', () => {
   test('Select takes the id of a visible label and a description', async () => {
     render(Select, {
       id: 'atlas',
@@ -365,7 +267,7 @@ describe('range error, Select wiring, DrillRow current', () => {
 });
 
 describe('forced colours', () => {
-  test('progress fill, range thumb and checkbox take system colours', async () => {
+  test('progress fill and range thumb take system colours', async () => {
     await emulate('Emulation.setEmulatedMedia', {
       features: [{ name: 'forced-colors', value: 'active' }],
     });
@@ -379,7 +281,6 @@ describe('forced colours', () => {
         step: 0.05,
         format: (v: number) => percent(v, 'en'),
       });
-      render(CheckboxGroup, { legend: 'Layers', items: [{ value: 'a', label: 'A' }] });
       const resolve = (colour: string) => {
         const probe = document.createElement('div');
         probe.style.color = colour;
@@ -409,8 +310,6 @@ describe('forced colours', () => {
       expect(getComputedStyle(range, '::-webkit-slider-thumb').borderTopColor).toBe(
         resolve('CanvasText'),
       );
-      const box = document.querySelector('input[type="checkbox"]') as HTMLElement;
-      expect(getComputedStyle(box).appearance).toBe('auto');
     } finally {
       await emulate('Emulation.setEmulatedMedia', { features: [] });
     }

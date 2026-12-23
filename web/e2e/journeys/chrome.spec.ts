@@ -24,13 +24,12 @@ test('data bar, comparison CSV, saved PNG and full screen on one load', async ({
   await list(page, 'Colour')
     .getByRole('button', { name: /^CAB-NP networks/ })
     .click();
-  // The choice is pressed while it downloads, saying how far it has come; landed, it says nothing more.
-  await expect(chosen(page, 'Atlas')).toHaveText('HCP-MMP');
-  await expect(list(page, 'Atlas').locator('[aria-pressed="true"] .data-option-aside')).toHaveCount(
-    0,
-    { timeout: 60_000 },
-  );
+  // The colour is pressed while its atlas downloads, saying how far it has come; landed, it says nothing more.
+  await expect(chosen(page, 'Atlas')).toHaveText('HCP-MMP', { timeout: 60_000 });
   await expect(chosen(page, 'Colour')).toHaveText('CAB-NP networks');
+  await expect(
+    list(page, 'Colour').locator('[aria-pressed="true"] .data-option-aside'),
+  ).toHaveCount(0, { timeout: 60_000 });
   expect(app.requestsTo(/cortex-hcp-mmp\.glb/)).not.toHaveLength(0);
   await expect.poll(() => app.hash()).toContain('atlas=hcp-mmp');
   await data.click();

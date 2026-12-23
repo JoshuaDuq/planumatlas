@@ -19,7 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.labels import cerebellum
-from brain_model.sources import ROOT, read_config, replace_sources, sha256
+from brain_model.sources import ROOT, claim_cache, read_config, replace_sources, sha256
 
 CACHE = ROOT / "data/cache"
 FASTSURFER = {
@@ -41,6 +41,9 @@ CHECKPOINTS = {
 }
 
 
+OPTIONS = ["--seg_only", "--no_hypothal", "--no_cc", "--no_biasfield", "--device", "cpu"]
+
+
 def verify_runtime():
     commit = subprocess.run(
         ["git", "-C", str(FASTSURFER["path"]), "rev-parse", "HEAD"],
@@ -55,17 +58,19 @@ def verify_runtime():
 
 def run_fastsurfer(orig, subjects, subject, threads):
     output = subjects / subject / "mri/cerebellum.CerebNet.nii.gz"
+    claim_cache(subjects / subject, {
+        "orig_sha256": sha256(orig), "fastsurfer": FASTSURFER["commit"], "checkpoints": CHECKPOINTS,
+        "options": OPTIONS, "threads": threads,
+    })
     if output.exists():
         return output
-    subjects.mkdir(parents=True, exist_ok=True)
     log = subjects / f"{subject}-run.log"
     print(f"== FastSurfer seg_only on {orig.relative_to(ROOT)} (log: {log})", flush=True)
     with open(log, "w") as handle:
         subprocess.run(
             [
                 "./run_fastsurfer.sh", "--t1", str(orig), "--sd", str(subjects), "--sid", subject,
-                "--seg_only", "--no_hypothal", "--no_cc", "--no_biasfield",
-                "--device", "cpu", "--threads", str(threads), "--py", str(PYTHON),
+                *OPTIONS, "--threads", str(threads), "--py", str(PYTHON),
             ],
             cwd=FASTSURFER["path"], env={**os.environ, "FASTSURFER_HOME": str(FASTSURFER["path"])},
             stdout=handle, stderr=subprocess.STDOUT, check=True,
@@ -96,8 +101,8 @@ def record_source(config, path, threads):
             *({"checkpoint": name, "sha256": digest} for name, digest in CHECKPOINTS.items()),
         ],
         "procedure": (
-            "scripts/segment_cerebellum.py: FastSurfer run_fastsurfer.sh --seg_only --no_hypothal "
-            f"--no_cc --no_biasfield --device cpu --threads {threads} on orig.mgz; "
+            "scripts/segment_cerebellum.py: FastSurfer run_fastsurfer.sh "
+            f"{' '.join(OPTIONS)} --threads {threads} on orig.mgz; "
             "mri/cerebellum.CerebNet.nii.gz rewritten with orig.mgz's header, labels unchanged"
         ),
         "citation": cerebellum.CITATION,

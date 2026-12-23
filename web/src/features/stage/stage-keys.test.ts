@@ -1,5 +1,4 @@
-// Which plates the stage shows, how crowded a stage folds them and where they take their band
-// (viewport-chrome.js:304-320, 326-387, 403-415).
+// Which plates the stage shows, how crowded a stage folds them and where they take their band.
 import { describe, expect, test } from 'vitest';
 import { LOBE_COLORS, lobeRows } from '../../lib/core/catalog/lobes.ts';
 import { anatomies, readModel } from '../../lib/core/catalog/test-support.ts';

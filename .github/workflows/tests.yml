@@ -93,6 +93,9 @@ jobs:
               - public/**
               - CITATION.cff
               - docs/reference/references.md
+              # The pages the app links to (methods.test.ts).
+              - docs/index.md
+              - docs/features/**
               - scripts/published-version.mjs
               - scripts/published-version.test.mjs
               - .github/scripts/**
@@ -157,7 +160,7 @@ jobs:
         run: uv run python -m brain_model.validate --anatomy ${{ matrix.anatomy }}
 
   # Also on a change to the Worker alone: its unit tests hold the feedback form to the Worker's own
-  # address pattern and length (COLO-10). Adding the Worker to the web filter instead would also
+  # address pattern and length. Adding the Worker to the web filter instead would also
   # start the four browser shards, which nothing of the Worker's reaches.
   web-check:
     needs: changes

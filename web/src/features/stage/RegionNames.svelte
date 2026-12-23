@@ -615,14 +615,16 @@
   >
     {#each [...names, ...leaving] as named (named.key)}
       {@const track = (node: HTMLElement) => {
-        nodes.set(named.key, node);
+        // Untracked: refreshed names replace `named`, and one that stays keeps its element.
+        const key = untrack(() => named.key);
+        nodes.set(key, node);
         untrack(() => (attached += 1));
-        if (named.key === hot) node.dataset.hot = '';
+        if (key === hot) node.dataset.hot = '';
         return () => {
-          nodes.delete(named.key);
-          words.delete(named.key);
+          nodes.delete(key);
+          words.delete(key);
           // A name taken away under the pointer hears no leave.
-          if (named.key === pointed) point(null);
+          if (key === pointed) point(null);
         };
       }}
       {#if named.region}

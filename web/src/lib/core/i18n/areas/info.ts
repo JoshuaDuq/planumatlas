@@ -1,4 +1,4 @@
-/** "About this data": what each tab and dock tool shows, where its data come from, and its main caution. Every sentence is taken from the docs/features page its methods link opens. Loaded when a disclosure first opens (BUILD-15); its summary is `link.aboutData`. */
+/** "About this data": what each tab and dock tool shows, where its data come from, and its main caution. Every sentence is taken from the docs/features page its methods link opens. Loaded when a disclosure first opens; its summary is `link.aboutData`. */
 export const en = {
   shows: 'Shows',
   source: 'Source',

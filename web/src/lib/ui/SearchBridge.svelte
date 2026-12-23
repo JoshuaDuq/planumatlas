@@ -1,6 +1,6 @@
 <!--
   A quiet way on from a list or a profile: another atlas or tab with matches, or a corrected
-  spelling (clinical.js:23-30). Ruled off from what precedes it.
+  spelling. Ruled off from what precedes it.
 -->
 <script lang="ts">
   let { text, description, onclick }: { text: string; description?: string; onclick: () => void } =
@@ -17,7 +17,7 @@
 
 <style>
   @layer components {
-    /* clinical.css:68-90,114: a link styled as a row, so no hover ground behind its underline. */
+    /* A link styled as a row, so no hover ground behind its underline. */
     .search-bridge {
       display: flex;
       align-items: center;

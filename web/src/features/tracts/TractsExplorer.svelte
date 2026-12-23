@@ -1,5 +1,5 @@
 <!--
-  The Tracts panel (native-ui.js, DOM half): a search that filters the tract list and offers the
+  The Tracts panel (DOM half): a search that filters the tract list and offers the
   other tabs that find the same words (U1), one key per side or segment, the display settings, the notes on the data and the MRI command. The engine
   half is `engine.tracts` (F2 contract); everything below the search is disabled while the
   reference dataset or a bundle downloads.
@@ -460,7 +460,7 @@
 
   function restore() {
     const initial = initialBundles();
-    // A default bundle hidden a while ago has been let go (DIFF-41): it downloads again first.
+    // A default bundle hidden a while ago has been let go: it downloads again first.
     if (!initial.every((id) => tracts.hasBundle(id))) {
       void showTracts(initial).then(() => {
         if (!failure && !destroyed) announce(text.restored);
@@ -1154,7 +1154,7 @@
         color: var(--accent);
       }
     }
-    /* Native fields stay at 16px so focusing them does not zoom the page on iOS (phone.css:346-347). */
+    /* Native fields stay at 16px so focusing them does not zoom the page on iOS. */
     @media (pointer: coarse), (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .head :global(input[type='search']) {
         font-size: var(--text-title);

@@ -517,7 +517,7 @@ test('published NextBrain cortical cut labels take network colour', () => {
     appearance: { tissue: TissueAppearance };
   }>(`${published}/manifest.json`);
   const record = metadata.atlases.nextbrain;
-  if (!record || !manifest.networks) return;
+  assert.ok(record && manifest.networks, 'NextBrain labels and networks are published');
   const regions = new Map(manifest.regions.map((region) => [region.id, region]));
   const palette = createPalette(
     record.labels,

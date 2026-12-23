@@ -1,10 +1,9 @@
 <!--
-  The guided circuits that pass through the selected region (viewer/ui/panels/circuits.js:229-257,
-  index.html:423), for `RegionDetail`'s `relatedCircuits` slot: one row per landmark, outside the
-  Circuits tab only. A row opens that lesson at that landmark, in the Circuits tab. The landmarks the
-  region is, holds or lies in come first; then those of another atlas it overlaps, each row saying by
-  how much. Not a landmark region (deviations/x3-no-landmarks.md). The visible words "Name 2 of 5" are
-  the start of the row's name, which a hidden "Landmark" completes (WCAG 2.5.3,
+  The guided circuits that pass through the selected region, for `RegionDetail`'s `relatedCircuits` slot:
+  one row per landmark, outside the Circuits tab only. A row opens that lesson at that landmark, in the
+  Circuits tab. The landmarks the region is, holds or lies in come first; then those of another atlas it
+  overlaps, each row saying by how much. Not a landmark region (deviations/x3-no-landmarks.md). The visible
+  words "Name 2 of 5" are the start of the row's name, which a hidden "Landmark" completes (WCAG 2.5.3,
   deviations/x3-label-in-name.md).
 -->
 <script lang="ts">

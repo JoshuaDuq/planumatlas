@@ -43,6 +43,9 @@
 
   const copy = $derived(lang === 'fr' ? words.fr : words.en);
   let matrix = $state.raw<NetworkMatrix | null>(null);
+  const scaleEnds = $derived<[string, string]>(
+    matrix ? [decimal(matrix.scale[0], 0, lang), decimal(matrix.scale[1], 2, lang)] : ['', ''],
+  );
   let failure = $state<unknown>(null),
     retry = $state(0);
   let requested = false;
@@ -111,6 +114,7 @@
       names: name,
       title: copy.sheetTitle,
       scale: copy.scale,
+      ends: scaleEnds,
       footer: `${matrix!.source.short}, ${matrix!.people} HCP · ${matrix!.parcellation.short}`,
     }).toDataURL('image/png');
     link.click();
@@ -198,11 +202,11 @@
             style:background="linear-gradient(to right, {MAGMA.map(networkCss).join(', ')})"
           ></span>
           <span class="matrix-scale-ends">
-            <span>{decimal(matrix.scale[0], 0, lang)}</span><span>
-              {decimal(matrix.scale[1], 2, lang)}
+            <span>{scaleEnds[0]}</span><span>
+              {scaleEnds[1]}
             </span>
           </span>
-          <p class="matrix-note">{copy.scaleEnds(decimal(matrix.scale[1], 2, lang))}</p>
+          <p class="matrix-note">{copy.scaleEnds(scaleEnds[1])}</p>
         </div>
       </div>
 

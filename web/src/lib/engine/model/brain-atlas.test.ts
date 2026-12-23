@@ -28,6 +28,7 @@ import { GHOST, opaqueOrder } from '../render/draw-order.ts';
 import { ghostColor, stageLegible, tissueColor } from '../render/materials.ts';
 import type { Appearance } from '../render/materials.ts';
 import { BrainAtlas, SURFACE_COLORS } from './brain-atlas.ts';
+import { shiftMesh } from './explode.ts';
 import { GeometryJobs } from './geometry-jobs.ts';
 import type { AtlasManifest, GlbLoader, Layer } from './brain-atlas.ts';
 
@@ -137,7 +138,7 @@ const regions = [
     source_label_id: 16,
     kind: 'structure',
   },
-  // A third atlas and two more detail levels, which only the release tests (ATLAS-10) show.
+  // A third atlas and two more detail levels, which only the release tests show.
   {
     id: 'c-left',
     label: 'C left',
@@ -761,6 +762,28 @@ test('a detail change does not cancel an atlas change still loading', async () =
   atlas.dispose();
 });
 
+test('an atlas switch loads the thickness chosen while its circuit map downloads', async () => {
+  const { atlas } = fixture();
+  await atlas.initialize('a');
+  const stub = atlas as Stub;
+  const thickness: string[] = [];
+  stub.thickness = { base: 'https://example.invalid/', carried: new WeakSet() };
+  stub.ensureThickness = async (id: string) => void thickness.push(id);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const follow = vi.fn(() => held);
+  stub.circuitMaps.follow = follow;
+  const switching = atlas.setAtlas('b');
+  await vi.waitFor(() => assert.equal(follow.mock.calls.length, 1));
+  // The colour's own download lands on the atlas still drawn.
+  stub.surfaceColor = 'thickness';
+  release();
+  await switching;
+  assert.deepEqual(thickness, ['b']);
+  assert.equal(atlas.state.atlas, 'b');
+  atlas.dispose();
+});
+
 test.each([
   ['the detail level', ['aseg', 'a']],
   ['the cortex', ['a', 'aseg']],
@@ -1244,6 +1267,20 @@ test('the visual-field map turns the right cortex half a turn behind the left po
   atlas.showVisualField(null);
   assert.equal(atlas.medialPair, false);
   assert.ok(box('a-right').equals(before));
+  atlas.dispose();
+});
+
+test('the visual-field map opened from the exploded view keeps the gap measured on the anatomy at rest', async () => {
+  const { atlas } = fixture(null, null, null, {}, {});
+  await atlas.initialize('a');
+  const box = (id: string) => new Box3().setFromObject(meshOf(atlas, id)!);
+  const pole = Math.max(box('a-left').max.z, box('a-wall').max.z);
+  const near = box('a-right').max.z;
+  for (const id of ['a-left', 'a-wall']) {
+    shiftMesh(meshOf(atlas, id)!, new Vector3(0, 0, 0.05));
+  }
+  atlas.showVisualField({ dot: { x: 2, y: 0, radius: 1 } });
+  assert.ok(Math.abs(box('a-right').min.z - (2 * pole + 0.01 - near)) < 1e-12);
   atlas.dispose();
 });
 
@@ -2032,6 +2069,9 @@ test('LANG-04 the body map and the language network share one slot: the map aske
   languageFails = true;
   await assert.rejects(atlas.showCircuitMap('language', 'all', base), /HTTP 503/);
   assert.equal(shared.circuitMapMix.value, 0);
+  // A map that failed is not tried again by the next atlas switch, which it would fail.
+  await atlas.setAtlas('b');
+  assert.equal(atlas.state.atlas, 'b');
   atlas.dispose();
 });
 

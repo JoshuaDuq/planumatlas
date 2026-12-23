@@ -249,7 +249,7 @@ test('SLICE-41 a sampled plane is drawn through each new window without reading 
   } as never;
   sections.display = { fieldOfView: 4, size: 4, windowCenter: 127.5, windowWidth: 255 } as never;
   tissues.setWindow = () => {};
-  // Axial z = 1 through (1.5, 1.5): the first pixel's MRI value is 70 (SLICE-11).
+  // Axial z = 1 through (1.5, 1.5): the first pixel's MRI value is 70.
   const slice = sections.slice(createFrame('axial', [1.5, 1.5, 1]));
   const reads = [vi.spyOn(mri, 'linear'), vi.spyOn(segmentation, 'label')];
   assert.deepEqual(Array.from(sections.pixels(slice).slice(0, 3)), [70, 70, 70]);
@@ -1161,5 +1161,90 @@ test('LANG-09 a failed download is logged, and tried again the next time the map
   assert.equal(requests, 2);
   assert.deepEqual(firstRow(sections), DRAWN);
   error.mockRestore();
+  sections.dispose();
+});
+
+test.each([
+  ['thickness', 'ensureThickness'],
+  ['network-17', 'ensureNetworks17'],
+])('the %s colour follows an atlas switched while it downloads', async (mode, ensure) => {
+  const { model, sections } = fixture();
+  const carried = new Set<string>();
+  const finish: ((atlas: string) => void)[] = [];
+  model[ensure] = (atlas: string) =>
+    new Promise<void>((resolve) => {
+      finish.push(() => {
+        carried.add(atlas);
+        resolve();
+      });
+    });
+  model.setSurfaceColor = (color: string) => {
+    if (!carried.has(model.state.atlas)) throw new Error(`${model.state.atlas} is not loaded`);
+    model.state.surfaceColor = color;
+  };
+  const pending = sections.setSurfaceColor(mode as never);
+  model.state.atlas = 'julich';
+  finish[0]!('destrieux');
+  await vi.waitFor(() => assert.equal(finish.length, 2));
+  finish[1]!('julich');
+  await pending;
+  assert.equal(model.state.surfaceColor, mode);
+  assert.equal(sections.state.status, 'ready');
+  sections.dispose();
+});
+
+test('a colour the model refuses is reported, and the loading ends', async () => {
+  const { model, sections } = fixture();
+  model.ensureThickness = async () => {};
+  model.setSurfaceColor = () => {
+    throw new Error('refused');
+  };
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await assert.rejects(sections.setSurfaceColor('thickness'), /refused/);
+  assert.equal(sections.state.status, 'error');
+  sections.dispose();
+});
+
+test('a first cut loads the ribbon of an atlas chosen while it downloads', async () => {
+  const { model, tissues, sections } = fixture();
+  const loaded = new Set<string>();
+  const finish: (() => void)[] = [];
+  tissues.ribbonAtlas = () => model.state.atlas;
+  tissues.load = async (atlas: string) => {
+    if (atlas !== 'nextbrain') await new Promise<void>((resolve) => finish.push(resolve));
+    loaded.add(atlas);
+  };
+  // As the real sections do.
+  tissues.update = () => {
+    if (!loaded.has(model.state.atlas)) throw new Error('Ribbon atlas has not loaded');
+  };
+  sections.state.cutAtlas = 'nextbrain';
+  const pending = sections.setMode('axial');
+  await vi.waitFor(() => assert.equal(finish.length, 1));
+  model.state.atlas = 'julich';
+  finish[0]!();
+  void vi.waitFor(() => finish[1]!()).catch(() => {});
+  await pending;
+  assert.ok(loaded.has('julich'));
+  assert.equal(sections.state.mode, 'axial');
+  sections.dispose();
+});
+
+test('a first cut loads the detail level chosen while it downloads', async () => {
+  const { model, tissues, sections } = fixture();
+  model.state.detail = 'aseg';
+  const details = new Set<string>();
+  const finish: (() => void)[] = [];
+  tissues.load = () => {
+    details.add(model.state.detail);
+    return new Promise<void>((resolve) => finish.push(resolve));
+  };
+  const pending = sections.setMode('axial');
+  model.state.detail = 'nextbrain';
+  finish[0]!();
+  await vi.waitFor(() => assert.equal(finish.length, 2));
+  finish[1]!();
+  await pending;
+  assert.deepEqual([...details], ['aseg', 'nextbrain']);
   sections.dispose();
 });

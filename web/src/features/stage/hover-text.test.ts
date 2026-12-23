@@ -1,4 +1,4 @@
-// The chip's words (app.js:1694-1717): the region, the network, the functions and the side.
+// The chip's words: the region, the network, the functions and the side.
 import { describe, expect, test } from 'vitest';
 import type { CabNpPartition } from '../../lib/core/catalog/networks.ts';
 import {

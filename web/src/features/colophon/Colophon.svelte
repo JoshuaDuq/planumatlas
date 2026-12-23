@@ -1,9 +1,9 @@
 <!--
-  The status bar (index.html:593-597, ui/chrome/header.js:536-542): the statement that this is
+  The status bar: the statement that this is
   not clinical anatomy never truncates; the description of what is loaded gives way; then the
   display settings away from their defaults with Reset display, the count and the Provenance button. A plain <footer>, no live region (the count changes are
   visual; mode and selection changes announce through the announcer). Phones hide it: the
-  statement moves to the sheet grip and Provenance to the ⋯ menu (phone.css:48-49).
+  statement moves to the sheet grip and Provenance to the ⋯ menu.
   The button exists once the owner supplies `onprovenance` (legacy shipped it hidden until boot).
 -->
 <script lang="ts">
@@ -80,7 +80,7 @@
 
 <style>
   @layer features {
-    /* masthead.css:453-509. A compact status line keeps the dataset and its limits in view. */
+    /* A compact status line keeps the dataset and its limits in view. */
     .colophon {
       /* Over the stage, as the masthead is, so the Feedback panel opening upward covers its chrome. */
       position: relative;
@@ -207,7 +207,7 @@
         color: var(--text-primary);
       }
     }
-    /* phone.css:48-49: the statement is in the sheet grip, Provenance in the ⋯ menu. */
+    /* The statement is in the sheet grip, Provenance in the ⋯ menu. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .colophon {
         display: none;

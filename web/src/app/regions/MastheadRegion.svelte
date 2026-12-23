@@ -41,7 +41,7 @@
     lang: Language;
     /** A data bar field holds a choice still downloading, so the status bar leaves the download to it. */
     choosing?: boolean;
-    /** The stage region's, which owns the full-screen state (REGION-12). */
+    /** The stage region's, which owns the full-screen state. */
     isFullscreen: () => boolean;
     onFullscreen: () => void;
     /** Save image at `scale` image pixels per CSS pixel of the stage. */
@@ -131,7 +131,7 @@
   let feedbackOpen = $state(false);
   let feedbackInstant = $state(false);
 
-  // The dialog and the sources it lists are a chunk of their own (BUILD-15), fetched when first asked for.
+  // The dialog and the sources it lists are a chunk of their own, fetched when first asked for.
   let Provenance =
     $state<typeof import('../../features/provenance/ProvenanceDialog.svelte').default>();
   let citing = $state<typeof import('../../lib/core/panels/citations.ts')>();
@@ -232,7 +232,7 @@
     return { own, by: front ? current.explorer : other };
   }
 
-  // The skip link: the model's canvas, else the stage, which takes focus when no canvas can (header.js:167-170).
+  // The skip link: the model's canvas, else the stage, which takes focus when no canvas can.
   function skipToModel() {
     if (world && app.media.phone) app.ports.lowerSheet({ instant: true });
     const canvas = world?.engine.canvas;

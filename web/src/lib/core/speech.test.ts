@@ -1,4 +1,4 @@
-// The announcer's sentences for a scripted sequence, read off viewer/app.js:1658-1693.
+// The announcer's sentences for a scripted sequence.
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { createSession } from './state/session.ts';

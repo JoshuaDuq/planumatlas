@@ -1,4 +1,4 @@
-// The language network panel's wording, fetched with the panel (BUILD-15); its name is in `languageNetwork`.
+// The language network panel's wording, fetched with the panel; its name is in `languageNetwork`.
 import { percent } from '../../format.ts';
 
 export const en = {

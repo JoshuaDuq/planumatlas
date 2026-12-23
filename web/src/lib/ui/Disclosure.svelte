@@ -2,7 +2,7 @@
   APG Disclosure on the native <details>: the summary is the button (Enter and Space toggle,
   `open` is exposed as expanded). `open` is bindable, so the state lives with the caller and
   survives a re-render of the content. One chevron style: leading for an inline disclosure,
-  trailing for a section (components.css:291-386).
+  trailing for a section.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';

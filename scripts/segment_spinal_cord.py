@@ -4,7 +4,8 @@ On the anatomy's source T1: SCT's contrast-agnostic cord segmentation, vertebral
 labelling, then the PAM50 template registered to the cord and its discs. PAM50's
 white- and grey-matter atlas is warped onto a grid around the cord at the
 template's own spacing, and each voxel keeps its most probable atlas region.
-A step whose output is already in the work directory is not run again.
+A step whose output is already in the work directory is not run again; a directory made from another
+scan, toolbox, model or setting is refused.
 """
 
 import argparse
@@ -19,7 +20,14 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import spinal_cord
-from brain_model.sources import ROOT, read_config, replace_sources, sha256, tree_sha256
+from brain_model.sources import (
+    ROOT,
+    claim_cache,
+    read_config,
+    replace_sources,
+    sha256,
+    tree_sha256,
+)
 
 CACHE = ROOT / "data/cache"
 SCT = {
@@ -63,7 +71,11 @@ def run_sct(work):
 
 def segment(config, work, settings):
     t1 = ROOT / config["anatomy"]["reconstruction"]["input"]
-    work.mkdir(parents=True, exist_ok=True)
+    claim_cache(work, {
+        "t1_sha256": sha256(t1), "sct": SCT["version"], "model": MODEL["tree_sha256"],
+        "pam50": PAM50["tree_sha256"],
+        **{key: settings[key] for key in ("crop_margin_voxels", "atlas_spacing_mm")},
+    })
     sct = run_sct(work)
     cord = work / "t1_cord.nii.gz"
     sct("sct_deepseg", "spinalcord", "-i", t1, "-o", cord, output=cord)

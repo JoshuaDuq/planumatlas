@@ -1,6 +1,6 @@
 import type { Rect } from '../../lib/engine/api.ts';
 
-/** The popovers' width in CSS pixels when the stage has room (stage.css:410). */
+/** The popovers' width in CSS pixels when the stage has room. */
 export const POPOVER_WIDTH = 272;
 
 /** Room for a field label, one touch control and the plate's padding at enlarged text sizes. */
@@ -8,7 +8,7 @@ const FIRST_CONTROL_HEIGHT = 112;
 
 /**
  * A popover opening upward above the whole dock, on the dock's start edge whichever tool opened it, kept
- * inside the visible stage (stage-tools.js:18-31). Rectangles are in stage coordinates; `toolbar` is the
+ * inside the visible stage. Rectangles are in stage coordinates; `toolbar` is the
  * dock's outer top left corner, and the returned `left` is relative to it. A full-width phone popover stops
  * a third of the stage short of the top when room permits, keeping its first control in view on short stages.
  */

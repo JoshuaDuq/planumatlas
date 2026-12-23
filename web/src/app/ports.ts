@@ -44,7 +44,7 @@ export interface UiPorts
   lowerSheet(options?: { instant?: boolean }): void;
   /**
    * Shows the detail without raising a phone's sheet over the camera: a link restores a view
-   * (`links.hooks.showDetail`), and a new pick on the model is named in the grip (REGION-25).
+   * (`links.hooks.showDetail`), and a new pick on the model is named in the grip.
    * `showDetail` (a selection) raises it.
    */
   showDetailInPlace(): void;

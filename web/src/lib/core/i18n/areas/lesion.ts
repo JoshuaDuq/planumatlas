@@ -1,4 +1,4 @@
-/** What a simulated lesion's report says. Loaded with it (BUILD-15); the tool's own wording is `lesionTool`. */
+/** What a simulated lesion's report says. Loaded with it; the tool's own wording is `lesionTool`. */
 export const en = {
   title: 'Lesion',
   sides: { left: 'Left hemisphere', right: 'Right hemisphere', both: 'Both hemispheres' },

@@ -65,15 +65,15 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefix web
 
-      # The checks tests.yml's web-check makes of its own build (BUILD-02 to BUILD-06 and BUILD-14 to
-      # BUILD-16), made again of the build published here before it is copied.
+      # The checks tests.yml's web-check makes of its own build, made again of the build published here
+      # before it is copied.
       - name: Build static site and check it
         run: |
           npm run build --prefix web
           node .github/scripts/check-dist.mjs
           cp -r web/dist dist
 
-      # What the live site must serve once this build is deployed (BUILD-19): the page's entry script,
+      # What the live site must serve once this build is deployed: the page's entry script,
       # whose name carries its content hash, and the default anatomy's manifest at the version the
       # page's head map names, the first 16 hex of its SHA-256.
       - name: Record the page and manifest this build publishes
@@ -97,7 +97,7 @@ jobs:
       - name: Install uv and Python
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
       - name: Install docs dependencies
         run: uv sync --locked --group docs --no-install-project
@@ -137,7 +137,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-  # BUILD-19: the live site is the one just deployed. The page must name this build's entry script
+  # The live site is the one just deployed. The page must name this build's entry script
   # and manifest version, and the manifest must be served at that version. Pages' CDN may keep a page
   # for up to 10 minutes, so each try asks with a query of its own, which no cache holds, until a
   # deadline: the first try normally passes, and a deploy that never shows fails here.

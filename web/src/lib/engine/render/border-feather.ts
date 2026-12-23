@@ -1,5 +1,5 @@
 // The vertex work behind the borders, which the geometry worker runs. The first visit's script does
-// without it (BUILD-15): what draws the borders is in border-material.ts.
+// without it: what draws the borders is in border-material.ts.
 import { BufferAttribute } from 'three';
 import type { BufferGeometry, Mesh } from 'three';
 import { FEATHER_ITEM_SIZE, FEATHER_RADIUS } from './border-material.ts';

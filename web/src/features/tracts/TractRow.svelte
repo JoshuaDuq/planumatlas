@@ -325,7 +325,6 @@
         box-shadow: none;
       }
     }
-    /* a11y.css:45 and 94-100. */
     @media (prefers-contrast: more) {
       .part input {
         border-color: var(--border-control);

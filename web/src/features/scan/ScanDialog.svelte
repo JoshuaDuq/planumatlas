@@ -753,7 +753,7 @@
         <div class="scan-series-list" bind:this={seriesList}>
           {#each dicom.series as series (series.id)}
             <label class="scan-series-row">
-              <!-- Not bind:group, whose runtime would join the first visit's entry (BUILD-15). -->
+              <!-- Not bind:group, whose runtime would join the first visit's entry. -->
               <input
                 type="radio"
                 name="{uid}-series"

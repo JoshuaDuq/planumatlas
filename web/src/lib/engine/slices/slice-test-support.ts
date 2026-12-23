@@ -1,6 +1,6 @@
 // The linked MRI's slices in the tests: the published CDMD volumes read from disk, and the sampling a
 // slice was drawn with before it kept its samples, as the reference those samples must still draw byte
-// for byte through every window (SLICE-41, SECT-38). Not shipped.
+// for byte through every window. Not shipped.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';

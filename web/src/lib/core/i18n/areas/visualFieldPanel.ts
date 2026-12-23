@@ -1,4 +1,4 @@
-// The visual field map's panel, fetched with it (BUILD-15); its name in the Circuits list is in `visualField`.
+// The visual field map's panel, fetched with it; its name in the Circuits list is in `visualField`.
 import { grouped, withUnit } from '../../format.ts';
 
 const degrees = (value: number) => {
@@ -26,7 +26,6 @@ export const en = {
   dotKeys: 'Arrow keys move the dot; with Shift, further.',
   size: 'Dot radius',
   ring: (value: number) => degrees(value),
-  measuredRing: (value: number) => `${degrees(value)}, edge of the measured field`,
   place: (eccentricity: number, vertical: Vertical, horizontal: Horizontal) => {
     if (eccentricity === 0) return 'At fixation';
     const where =
@@ -95,7 +94,6 @@ export const fr: typeof en = {
   dotKeys: 'Les flèches déplacent le point\u202f; avec Maj, plus loin.',
   size: 'Rayon du point',
   ring: (value: number) => degrés(value),
-  measuredRing: (value: number) => `${degrés(value)}, limite du champ mesuré`,
   place: (eccentricity: number, vertical: Vertical, horizontal: Horizontal) => {
     if (eccentricity === 0) return 'Au point de fixation';
     const haut = vertical === 'upper' ? 'supérieur' : 'inférieur';

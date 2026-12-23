@@ -13,7 +13,7 @@ export interface HighlightedRegion {
 
 /**
  * Regions drawn over the chosen surface colour. `id` is `function:…` or
- * `deficit:…[:finding]` (state/paint.js:6, clinical/catalog.js:47).
+ * `deficit:…[:finding]`.
  */
 export interface Paint {
   id: string;

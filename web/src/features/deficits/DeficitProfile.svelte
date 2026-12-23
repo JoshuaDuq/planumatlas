@@ -1,5 +1,5 @@
 <!--
-  The open deficit's profile (clinical.js:267-330), for the workspace's detail slot. The heading and
+  The open deficit's profile, for the workspace's detail slot. The heading and
   the meta line stay mounted while no deficit is open, so the status region exists before its text
   changes and the change is announced (deviation x2-status-live-region). What follows them is
   mounted once per deficit (ProfileBody).
@@ -118,7 +118,7 @@
       line-height: var(--lh-prose);
       overflow-wrap: normal;
     }
-    /* Headline, a close meta line, then the definition and its attached caveat (clinical.css:176-196). */
+    /* Headline, a close meta line, then the definition and its attached caveat. */
     .clinical-profile-name {
       margin: 0;
       scroll-margin-block: var(--space-1);

@@ -1,5 +1,5 @@
 <!--
-  The Functions tab's list (viewer/ui/panels/functions.js:384-390, 405-456, index.html:258-277,301-304):
+  The Functions tab's list:
   the search field with the other tabs that find the same words (U1), the functions under their
   groups, the Neurosynth terms a search finds and the list's scope. A list of buttons, not a listbox:
   each row opens a profile, and every available row is a Tab stop. In compare mode each row is a
@@ -180,7 +180,7 @@
     <!-- One line of commands, as the Anatomy tab's scope and Expand all. -->
     <div class="commands">
       {#if content.overview && !model.comparing}
-        {@render row(content.overview, true)}
+        {@render row(content.overview)}
       {/if}
       <OtherTabs {lang} {others} onchoose={(mode) => onElsewhere(mode, query)} />
       <button
@@ -208,7 +208,7 @@
           {#if here.rows.length}
             <ul class="rows" role="list" bind:this={hereList}>
               {#each hereRows as item (item.id)}
-                <li>{@render row(item, false, false)}</li>
+                <li>{@render row(item, false)}</li>
               {/each}
             </ul>
             {#if hereRows.length < here.rows.length}
@@ -294,7 +294,7 @@
 {/if}
 
 <!-- The overview is the whole list, not a coloured function: it starts on the inset, like the captions. -->
-{#snippet row(item: FunctionRow, overview = false, own = true)}
+{#snippet row(item: FunctionRow, own = true)}
   <!-- A function listed twice (under the region and in its group) is current only in its group. -->
   {@const current = own && !model.comparing && item.id === model.selected}
   {@const checked = model.comparing && model.picked.includes(item.id)}

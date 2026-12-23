@@ -127,7 +127,7 @@ describe('the published CDMD model', () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    // reset() keeps the paint by design (ATLAS-40), so a case that painted must lift it.
+    // reset() keeps the paint by design, so a case that painted must lift it.
     model.setPaint(null);
     model.reset();
     await model.setAtlas('destrieux');
@@ -297,7 +297,7 @@ describe('the published CDMD model', () => {
       vi.spyOn(assetCache, 'fetchAsset').mockImplementation(async (url, options) => {
         const file = String(url).split('/').pop()!;
         let bytes: Uint8Array = await readFile(new URL(file, modelDirectory(published)));
-        // The built site serves a layer meshopt-compressed (BUILD-14), except those of the shared
+        // The built site serves a layer meshopt-compressed, except those of the shared
         // surface, which `fetchLayer` gives back as published.
         if (layers.has(`models/${published}/${file}`)) bytes = await compressGlb(bytes);
         const buffer = bytes.buffer.slice(

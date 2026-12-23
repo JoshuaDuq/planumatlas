@@ -123,7 +123,7 @@ export function regionsInSphere(
   return regions;
 }
 
-/** Every labelled region's whole size in mm³, from the volume's `labelTotals`. */
+/** Every listed region's whole size in mm³, from the volume's `labelTotals`; 0 for one without a voxel. */
 export function regionSizes(
   labels: readonly MeasuredLabel[],
   totals: Map<number, number>,
@@ -131,9 +131,10 @@ export function regionSizes(
 ): Map<string, number> {
   const voxel = voxelMm3(volume);
   const sizes = new Map<string, number>();
+  for (const { region_id: id } of labels) if (id) sizes.set(id, 0);
   for (const [value, count] of totals) {
     const { region_id: id } = labelOf(labels, value);
-    if (id) sizes.set(id, (sizes.get(id) ?? 0) + count * voxel);
+    if (id) sizes.set(id, sizes.get(id)! + count * voxel);
   }
   return sizes;
 }

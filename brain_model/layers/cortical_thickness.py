@@ -27,6 +27,9 @@ STATISTICS = {"desikan": "aparc", "destrieux": "aparc.a2009s"}
 TABLE_PRECISION_MM = 0.0005
 # The key's ends: the 1st and 99th percentiles of the measured vertices, out to the half millimetre.
 PERCENTILES = (1, 99)
+# A region needs this share of its vertices measured to have a mean, as for a reader's scan
+# (web/src/lib/core/user-scan/thickness.ts).
+MEASURED_SHARE = 0.5
 
 
 def is_declared(config):
@@ -76,6 +79,14 @@ def partition_thickness(faces, labels, thickness):
     return values
 
 
+def region_thickness(values):
+    """The mean and standard deviation of a region's measured vertices; None where too few are measured."""
+    measured = values[values > 0]
+    if len(measured) < MEASURED_SHARE * len(values):
+        return None
+    return float(measured.mean()), float(measured.std())
+
+
 def encode(values):
     """A byte per vertex: 0 where unmeasured, else the nearest of 255 levels over 0-5 mm, never 0."""
     codes = np.rint(values / MAXIMUM_MM * LEVELS)
@@ -110,7 +121,7 @@ def published_parcels(atlas, regions, by_region):
 
 def measure(config, regions):
     """Each atlas's published cortex vertices' thickness, in the published regions' order, and each
-    cortical region's mean and standard deviation over its source vertices."""
+    cortical region's mean and standard deviation over its measured source vertices."""
     source = config["source_directory"]
     fields, means = {}, {}
     measured = []
@@ -127,8 +138,9 @@ def measure(config, regions):
             for label in np.unique(labels):
                 region_id = f"{atlas['id']}:{hemisphere}:{label}"
                 by_region[region_id] = field[np.unique(partition.faces[partition.labels == label])]
-                values = thickness[labels == label]
-                means[region_id] = (float(values.mean()), float(values.std()))
+                summary = region_thickness(thickness[labels == label])
+                if summary:
+                    means[region_id] = summary
         published = published_parcels(atlas, regions, by_region)
         fields[atlas["id"]] = np.concatenate([encode(by_region[r["id"]]) for r in published])
         kinds = {region["id"]: region["kind"] for region in published}
@@ -181,7 +193,8 @@ def metadata(config, fields, display, counts, differences):
             "FreeSurfer's per-vertex distance between the white and pial surfaces, carried to each atlas's published "
             "cortex vertices: a vertex the parcel boundaries add takes the mean of the measured source vertices it is "
             "made from, and the unmeasured medial wall stays 0. Each cortical region's mean and standard deviation "
-            "are over its source vertices, as FreeSurfer's statistics tables give them"
+            "are over its measured source vertices, as FreeSurfer's statistics tables give them; a region with "
+            "under half of its vertices measured has none"
         ),
         # Each cortical region's mean and standard deviation, for the region's measurements.
         "file": REGIONS_FILE,

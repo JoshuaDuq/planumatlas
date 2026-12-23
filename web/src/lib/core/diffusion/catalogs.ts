@@ -77,12 +77,12 @@ let template: Promise<unknown> | undefined;
 
 /**
  * Adds the MNI template's catalog, fetched when that brain is opened and before anything reads
- * `tractCatalog` for it (BUILD-15), or the open scan's own, in place of an earlier scan's. Any other
+ * `tractCatalog` for it, or the open scan's own, in place of an earlier scan's. Any other
  * anatomy has no catalog beyond CDMD's to add.
  */
 export function loadTractCatalog(anatomy: string): Promise<unknown> | undefined {
   if (anatomy === SCAN_ANATOMY) {
-    // What a scan's tracts say of themselves stays off the first visit (BUILD-15).
+    // What a scan's tracts say of themselves stays off the first visit.
     return import('./scan-catalog.ts').then(({ scanTractCatalog }) => {
       const earlier = TRACT_CATALOGS.findIndex((catalog) => catalog.anatomy === SCAN_ANATOMY);
       if (earlier >= 0) TRACT_CATALOGS.splice(earlier, 1);

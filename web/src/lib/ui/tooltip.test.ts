@@ -1,5 +1,5 @@
-// Ported from viewer/ui/tooltip.test.js. The 150 ms departure delay is replaced by the grace
-// area (deviations/u5-tooltip-grace-area.md), so its three cases assert that instead.
+// Leaving a trigger is covered by the grace area, not a departure delay
+// (deviations/u5-tooltip-grace-area.md).
 import { describe, expect, test } from 'vitest';
 import {
   SHOW_DELAY,

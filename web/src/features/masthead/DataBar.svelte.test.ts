@@ -1,5 +1,4 @@
-// The data bar against the APG Disclosure table and the legacy header.js cases
-// (chrome.contract.test.js:167-200, 249-273, header.test.js), as behaviour in a real browser.
+// The data bar against the APG Disclosure table, as behaviour in a real browser.
 import { tick } from 'svelte';
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';

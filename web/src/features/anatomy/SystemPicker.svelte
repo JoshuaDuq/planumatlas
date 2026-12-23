@@ -1,5 +1,5 @@
 <!--
-  The picker of one internal system (viewer/ui/panels/internal-anatomy.js:39-55; index.html:252-255):
+  The picker of one internal system:
   a native select beside its visible label. A2 shows it under the scope while the list is of the
   internal anatomy and no search is open, so it does not decide that itself. The select always shows
   the system the display holds: a choice that fails or is overtaken is put back
@@ -53,7 +53,7 @@
 
 <style>
   @layer features {
-    /* The label beside its field (navigator.css:242-248). */
+    /* The label beside its field. */
     .system-picker {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);

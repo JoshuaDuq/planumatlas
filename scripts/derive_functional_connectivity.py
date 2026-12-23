@@ -247,7 +247,7 @@ def main():
     failures = []
     for atlas in definition["atlases"]:
         bundle, folder = archive(definition, atlas)
-        result["derivation"]["files"][bundle.filename.rsplit("/", 1)[-1]] = definition["atlases"][atlas]["archive"][1]
+        result["derivation"]["files"][Path(bundle.filename).name] = definition["atlases"][atlas]["archive"][1]
         names = row_names(definition, atlas, bundle, folder)
         r, present = group_mean(bundle, folder, definition["files"]["matrix"], subjects)
         empty = present == 0

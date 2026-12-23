@@ -111,7 +111,7 @@ describe('the one tooltip, when its trigger goes', () => {
 describe('the dialogs', () => {
   test('the native dialogs are children of the app root, and an open one makes the regions inert', async () => {
     await shell.open();
-    // Provenance joins them when first asked for (BUILD-15); MastheadRegion's tests open it.
+    // Provenance joins them when first asked for; MastheadRegion's tests open it.
     expect(dialogs().map(titleOf).sort()).toEqual(['Feedback', 'Keyboard shortcuts and gestures']);
     for (const dialog of dialogs()) expect(dialog.parentElement).toBe(shell.target);
 
@@ -189,7 +189,7 @@ describe('the ports', () => {
     next();
     expect(title()).toBe('Choose a region');
     // A click on the brain opens the region, and with it its group in the tree; the tour hears the
-    // pick and moves on to the region's detail (GUIDE-07).
+    // pick and moves on to the region's detail.
     shell.engine.emit('pick', { id: 'destrieux:left:30', point: null });
     const { name } = shell.app.world!.catalog.label('destrieux:left:30');
     await vi.waitFor(() => expect(title()).toBe(name), { timeout: 3000 });

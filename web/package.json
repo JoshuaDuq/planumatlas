@@ -23,7 +23,6 @@
     "@brainchop/core": "1.1.7",
     "@fontsource-variable/source-sans-3": "5.3.1",
     "@niivue/dcm2niix": "1.4.20261029",
-    "@niivue/niivue": "0.69.0",
     "bits-ui": "2.22.0",
     "driver.js": "1.10.2",
     "onnxruntime-web": "1.31.1",
@@ -33,6 +32,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@niivue/niivue": "0.69.0",
     "@playwright/test": "1.64.1",
     "@sveltejs/vite-plugin-svelte": "7.3.2",
     "@tsconfig/svelte": "5.0.9",

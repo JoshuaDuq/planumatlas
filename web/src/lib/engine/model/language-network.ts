@@ -1,4 +1,4 @@
-// Imported when the language network is first drawn: none of it is needed before (BUILD-15).
+// Imported when the language network is first drawn: none of it is needed before.
 import { languageColour, languageColours } from '../../core/learning/language-network.ts';
 import { createSampler, valueOf } from '../../core/user-map/sampling.ts';
 import type { LanguageNetwork, Region, Rgb } from '../../types/index.ts';

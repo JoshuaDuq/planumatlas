@@ -52,6 +52,7 @@ export type ScanFailure =
   | 'keptFiles'
   | 'keepFull'
   | 'keepFailed'
+  | 'removeFailed'
   | 'batchVolumes'
   | 'archiveAlone'
   | 'tractScan'
@@ -69,7 +70,7 @@ export type ScanFailure =
 
 /**
  * A scan that could not be segmented; its code crosses the worker boundary and names the reason. It
- * loads with the page, apart from the rest of scan-error.ts, for the scan's store (BUILD-15).
+ * loads with the page, apart from the rest of scan-error.ts, for the scan's store.
  */
 export class ScanError extends Error {
   readonly code: ScanFailure;

@@ -1,4 +1,4 @@
-// Ported key-action tests for the treegrid logic (viewer/ui/panels/navigator.js:10-36) and the
+// Ported key-action tests for the treegrid logic and the
 // pure helpers it adds. Departures from the legacy table are in deviations/u7-treegrid-keys.md.
 import { describe, expect, test } from 'vitest';
 import {

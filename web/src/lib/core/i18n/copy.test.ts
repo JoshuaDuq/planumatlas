@@ -13,6 +13,7 @@ import * as comparison from './areas/comparison.ts';
 import * as lesion from './areas/lesion.ts';
 import * as mri from './areas/mri.ts';
 import * as overlayPopover from './areas/overlayPopover.ts';
+import * as provenance from './areas/provenance.ts';
 import * as receptors from './areas/receptors.ts';
 import * as overlayTable from './areas/overlayTable.ts';
 import * as scan from './areas/scan.ts';
@@ -42,7 +43,7 @@ import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
 // network and visual field panels', a coordinate's Julich-Brain probabilities', the donor and F-TRACT sections', the Statistics
-// sheet's, the Overlay popover's and region table's, the lesion report's, the atlas overlap's, the receptors', the scan's tissue names, the reader's scan's and its batch's wording load on demand, but are approved as
+// sheet's, the Overlay popover's and region table's, the lesion report's, the atlas overlap's, the provenance sheet's, the receptors', the scan's tissue names, the reader's scan's and its batch's wording load on demand, but are approved as
 // the rest is. So is each comparison or finder dialog's.
 const TABLES = {
   en: {
@@ -68,6 +69,7 @@ const TABLES = {
     comparison: comparison.en,
     lesion: lesion.en,
     mri: mri.en,
+    provenance: provenance.en,
     receptors: receptors.en,
     'bilateral-effects': bilateralEffects.en,
     'cerebellar-lobules': cerebellarLobules.en,
@@ -110,6 +112,7 @@ const TABLES = {
     comparison: comparison.fr,
     lesion: lesion.fr,
     mri: mri.fr,
+    provenance: provenance.fr,
     receptors: receptors.fr,
     'bilateral-effects': bilateralEffects.fr,
     'cerebellar-lobules': cerebellarLobules.fr,
@@ -132,7 +135,7 @@ const TABLES = {
 };
 
 /**
- * I18N-04: the approved copy. Each language's table is written to a committed snapshot, every
+ * The approved copy. Each language's table is written to a committed snapshot, every
  * function called at fixed arguments, so a change of wording shows up in review. Regenerate with
  * `vitest -u` only for a reviewed change of the record.
  */
@@ -181,7 +184,7 @@ const KINDS: Record<string, string> = {
   'statistics.qualityAbsentAs': 'as',
   'footer.kind': 'b',
   'overlayTable.hint': 'b',
-  'footer.sourceFiles': 'nb',
+  'provenance.sourceFiles': 'nb',
   'footer.feedbackFailed.rateLimited': 'w',
   'boundary.summary': 'snn',
   'boundary.more': 'n',
@@ -329,7 +332,7 @@ const NBSP = String.fromCodePoint(0x00a0);
 /** A mark after any character without NNBSP before it, or « » without NBSP inside. */
 const MISSPACED = new RegExp(`(?<=.)(?<!${NNBSP})[;:?!]|«(?!${NBSP})|(?<!${NBSP})»`, 'gsu');
 
-/** Each place a text breaks I18N-31, with the characters before it. */
+/** Each place a text breaks the French spacing rule, with the characters before it. */
 const misspaced = (text: string) =>
   [...text.matchAll(MISSPACED)].map(({ index }) => text.slice(Math.max(0, index - 16), index + 1));
 

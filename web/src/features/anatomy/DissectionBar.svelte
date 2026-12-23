@@ -1,5 +1,5 @@
 <!--
-  The dissection bar (viewer/ui/panels/dissection.js; index.html:314-322): while parts are hidden,
+  The dissection bar: while parts are hidden,
   the count with Undo and Restore all, ruled off at the foot of the anatomy list. After Restore all,
   Undo stays until the history is spent. A group, not a
   landmark. The count is not a live region: S1 speaks it once with the
@@ -85,7 +85,7 @@
 
 <style>
   @layer features {
-    /* One ruled line as tall as the tab row, wrapping rather than clipping (navigator.css:297-320). */
+    /* One ruled line as tall as the tab row, wrapping rather than clipping. */
     .dissection {
       flex: none;
       display: flex;

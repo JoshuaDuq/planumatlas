@@ -70,7 +70,7 @@ test(
     const camera = new PerspectiveCamera();
     const lighting = createAnatomicalLighting(renderer, camera, SETTINGS);
 
-    // SHADER-33: a hemisphere light and three white directional lights aimed just ahead of the camera.
+    // A hemisphere light and three white directional lights aimed just ahead of the camera.
     const group = camera.children[0] as Group;
     expect(camera.children).toHaveLength(1);
     expect(group.children).toHaveLength(7);
@@ -91,7 +91,7 @@ test(
     for (const light of directional)
       expect(light.target.position.toArray()).toStrictEqual([0, 0, -1]);
 
-    // SHADER-34: a PMREM texture that reflects something at every roughness.
+    // A PMREM texture that reflects something at every roughness.
     expect(lighting.texture.isPMREMTexture).toBe(true);
     for (const roughness of [0, 0.5, 1]) {
       const pixels = reflect(renderer, lighting.texture, roughness);

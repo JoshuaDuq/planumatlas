@@ -1,5 +1,5 @@
 // The anatomy explorer in Chromium: the search over a real catalog against the APG combobox table,
-// the legacy navigator cases (navigator.js:390-461, 704-815; search-escape.test.js), as behaviour.
+// the legacy navigator cases, as behaviour.
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';

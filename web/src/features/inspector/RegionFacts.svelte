@@ -1,5 +1,5 @@
 <!--
-  The datasheet (index.html:359-363, inspector.js:314-320): the metric by region kind, the centroid
+  The datasheet: the metric by region kind, the centroid
   and the source label. A description list, not a table: it has one dimension. It is one closed row,
   "Measurements", whose summary gives the metric (2026-11-20 review: a reader new to the
   region reads what it is first); the row stays mounted from one region to the next, open or closed.
@@ -7,6 +7,7 @@
 <script lang="ts">
   import type { Language, Manifest, Region } from '../../lib/types/index.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { stillShown } from '../../lib/ui/still-shown.ts';
   import { sets } from './morphometry-atlases.ts';
   import { partlyDrawnVolume, regionVolume } from '../../lib/core/catalog/region-volume.ts';
   import { decimal, formatRas, quantity, withUnit } from '../../lib/core/format.ts';
@@ -43,10 +44,11 @@
   let instant = $state(false);
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const shown = stillShown(event);
     const id = region.id;
     Morphometry ??= (await import('./Morphometry.svelte')).default;
-    // Another region may have been selected while the dialog downloaded.
-    if (region.id === id) comparing = true;
+    // The reader may have gone back, or selected another region, while the dialog downloaded.
+    if (shown() && region.id === id) comparing = true;
   }
   const copy = $derived(t(lang, 'inspector'));
   // A structure or a cut region is measured by its volume; a cortical area by its surface.

@@ -1,4 +1,4 @@
-// A coordinate's Julich-Brain probabilities, fetched with the coordinate report (BUILD-15).
+// A coordinate's Julich-Brain probabilities, fetched with the coordinate report.
 
 export const en = {
   heading: 'At the coordinate itself',

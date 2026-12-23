@@ -1,6 +1,6 @@
 /**
  * The Statistics sheet shows the scan’s measurements, processing steps and quality checks.
- * Loaded with the sheet and the data lists (BUILD-15); the Subject list's button is
+ * Loaded with the sheet and the data lists; the Subject list's button is
  * `scan.statistics`.
  */
 // What the test scans show of a T1's figures (data/your-scan-evaluation.json), said here, in the

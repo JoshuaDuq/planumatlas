@@ -1,6 +1,5 @@
 export const en = {
   title: 'Atlas explorer',
-  findRegion: 'Find a region',
   clearSearch: 'Clear search',
   expandAll: 'Expand all',
   collapseAll: 'Collapse all',
@@ -55,7 +54,6 @@ export const en = {
 
 export const fr: typeof en = {
   title: 'Explorateur d’atlas',
-  findRegion: 'Trouver une région',
   clearSearch: 'Effacer la recherche',
   expandAll: 'Tout déplier',
   collapseAll: 'Tout replier',

@@ -1,6 +1,5 @@
 // The Tracts panel against the fake engine (F2): keyboard paths, focus hand-offs, live regions,
-// event order. Ported from viewer/diffusion/native-ui.test.js (source-text checks became DOM checks)
-// and chrome.contract.test.js:226.
+// event order.
 import { flushSync, tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
@@ -813,13 +812,19 @@ describe('the search', () => {
   test('the result count is announced once typing pauses, and the empty state is too', async () => {
     await ready();
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    await search().fill('arcuate');
+    // Typed in this task: the clock can move during an awaited `fill`.
+    const type = (value: string) => {
+      searchEl().value = value;
+      searchEl().dispatchEvent(new Event('input', { bubbles: true }));
+      flushSync();
+    };
+    type('arcuate');
     expect(region.textContent).toBe('');
     vi.advanceTimersByTime(499);
     expect(region.textContent).toBe('');
     vi.advanceTimersByTime(1);
     expect(region.textContent).toBe('2 tract bundles');
-    await search().fill('zzz');
+    type('zzz');
     vi.advanceTimersByTime(500);
     expect(region.textContent).toBe(
       `No match for “zzz”. Only the ${tractCatalog('cdmd').bundles.length} tract bundles reconstructed in MGH CDMD · sub_013 are listed, and none matches this name.`,
@@ -1090,7 +1095,7 @@ describe('settings', () => {
     await page.getByText('Tract display').click();
     await key('Arcuate fasciculus · left').click();
     await key('Corticospinal tract · right').click();
-    // Hiding the second released the first (DIFF-41).
+    // Hiding the second released the first.
     expect(engine.tracts.hasBundle('af-left')).toBe(false);
     await page.getByRole('button', { name: 'Restore default tracts' }).click();
     await expect.poll(() => drawn(engine).sort()).toEqual(['af-left', 'cst-right']);

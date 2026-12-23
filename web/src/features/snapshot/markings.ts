@@ -1,4 +1,4 @@
-// The stage's markings measured where they are drawn, for the snapshot (viewport-chrome.js:642-696).
+// The stage's markings measured where they are drawn, for the snapshot.
 import type { Rect } from '../../lib/engine/api.ts';
 import type { Edge, StageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import { swatchColor, type KeyPlate } from '../stage/stage-keys.ts';

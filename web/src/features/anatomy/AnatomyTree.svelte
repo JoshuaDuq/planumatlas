@@ -1,5 +1,5 @@
 <!--
-  Browse the anatomy as an APG treegrid (viewer/ui/panels/navigator.js:465-702).
+  Browse the anatomy as an APG treegrid.
   U7's Treegrid is the grid: this component supplies its rows (a heading per section, a group
   row, a structure row) and its cells (the name, then one cell per side: a group's visibility eye,
   a structure's key). A structure is listed once, with a key for each side it has. Selection
@@ -286,7 +286,7 @@
     }
   }
 
-  /** A click anywhere on a row, outside its buttons, does what Enter does (navigator.js:386, 547). */
+  /** A click anywhere on a row, outside its buttons, does what Enter does. */
   function onRowClick(event: MouseEvent) {
     const target = event.target as HTMLElement;
     if (target.closest('button')) return;
@@ -297,7 +297,7 @@
 
   /**
    * `V`: a focused eye is pressed, a focused key's side is hidden or shown; a row with one of them
-   * acts on it; a row with one per side goes to them to choose (navigator.js:694-695).
+   * acts on it; a row with one per side goes to them to choose.
    */
   function toggleVisibility(node: TreegridNode<TreeNodeData>) {
     const controls = [
@@ -324,7 +324,7 @@
     }
   }
 
-  /** Moves focus to the next (1) or previous (-1) row, from the one holding focus (navigator.js:652-657). */
+  /** Moves focus to the next (1) or previous (-1) row, from the one holding focus. */
   export function moveFocus(step: 1 | -1) {
     const all = [...root.querySelectorAll<HTMLElement>('[role="row"]')];
     const at = all.findIndex((row) => row.contains(document.activeElement));

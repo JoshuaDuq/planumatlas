@@ -1,6 +1,7 @@
 /**
  * Wording only the MNI template shows: what an average leaves out, its averaged tracts, and its
- * own space placed without registration. Loaded with that brain alone (`loadTemplateCopy`), off CDMD's first visit (BUILD-15).
+ * own space placed without registration. Loaded with that brain alone (`loadTemplateCopy`), off CDMD's
+ * first visit.
  */
 export const en = {
   sphereCountScope: 'This count excludes streamlines of the corpus callosum.',

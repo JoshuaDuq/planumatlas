@@ -215,7 +215,7 @@ export class Placement {
     for (const atlas of manifest.atlases) {
       for (const mesh of layers.get(atlas.id)?.meshes ?? []) {
         if (regions.get(mesh.userData['region_id'] as string)!.hemisphere !== 'left') continue;
-        box.expandByObject(mesh);
+        box.union(restBox(mesh));
       }
     }
     if (box.isEmpty()) throw new Error('No left cortex is loaded to pair the hemispheres on.');

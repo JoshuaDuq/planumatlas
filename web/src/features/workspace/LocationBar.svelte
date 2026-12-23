@@ -1,11 +1,10 @@
 <!--
-  The detail view's location bar, "‹ Mode › Place" (viewer/ui/chrome/workspace.js:173-182,
-  index.html:324-337, layout.css:58-122). An APG breadcrumb: a labelled nav holding an ordered list.
-  The first item is a Back button (the list/detail view is not a URL, so it is not a link); the
-  last is the place, a button that shows it in the list, so it keeps aria-current="location" while
-  shown (deviations/h5-breadcrumb-current.md). `stepper` (X3) and `trailing` (S3's restore) are
-  the slots to the right, then the tab's search as an icon, which shows the list with its search field
-  in focus, as `/` does (2026-11-20 review: the detail's own search line took 48 px above its title).
+  The detail view's location bar, "‹ Mode › Place". An APG breadcrumb: a labelled nav holding an ordered
+  list. The first item is a Back button (the list/detail view is not a URL, so it is not a link); the last
+  is the place, a button that shows it in the list, so it keeps aria-current="location" while shown
+  (deviations/h5-breadcrumb-current.md). `stepper` (X3) and `trailing` (S3's restore) are the slots to the
+  right, then the tab's search as an icon, which shows the list with its search field in focus, as `/` does
+  (2026-11-20 review: the detail's own search line took 48 px above its title).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';

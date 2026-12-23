@@ -12,24 +12,11 @@
     heading?: string;
     options: SearchOption[];
   }
-
-  /**
-   * The next option an arrow key can arm (navigator.js:44-54). Disabled options explain
-   * themselves and do nothing, so the key moves past them; past the ends the armed one stays.
-   */
-  export function nextEnabledIndex(disabled: boolean[], index: number, delta: number): number {
-    if (disabled.length === 0 || delta === 0) return index;
-    for (let step = 1; step <= disabled.length; step += 1) {
-      const next = index + delta * step;
-      if (next < 0 || next >= disabled.length) return index;
-      if (!disabled[next]) return next;
-    }
-    return index;
-  }
 </script>
 
 <script lang="ts">
   import { tick, untrack, type Snippet } from 'svelte';
+  import { nextEnabledIndex } from '../core/panels/navigator.ts';
   import { createDebouncedAnnouncer } from './announcer.svelte.ts';
 
   interface Props {
@@ -51,7 +38,7 @@
     option: Snippet<[SearchOption]>;
     /** What stands between the field and the listbox, in `.search-under`, which an owner may pin. */
     under?: Snippet;
-    /** Sentences and their buttons. They sit after the listbox, which holds only options (navigator.js:412). */
+    /** Sentences and their buttons. They sit after the listbox, which holds only options. */
     notes?: Snippet;
   }
 
@@ -108,7 +95,7 @@
     }
   }
 
-  // New results arm the first enabled option, so Enter works from the first keystroke (navigator.js:452-461).
+  // New results arm the first enabled option, so Enter works from the first keystroke.
   // Keyed by value: a list rebuilt with the same options (a new `current`) keeps the armed one.
   const armKey = $derived(flat.map((o) => `${o.value}${o.disabled ? '!' : ''}`).join('\n'));
   $effect(() => {
@@ -127,7 +114,7 @@
       current,
       delta,
     );
-    // With every option disabled nothing is armed and nothing can be (navigator.js:642).
+    // With every option disabled nothing is armed and nothing can be.
     if (index !== current) void arm(flat[index].value, 'nearest');
   }
 

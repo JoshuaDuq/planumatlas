@@ -157,9 +157,8 @@ export function createEngineModel(
 
 /**
  * `BrainSections` as the contract's sections: the cut's own frame and pixels in tuples, a fresh
- * snapshot of its state on every read, and the reads the panels used to make on its fields. The class
- * stays a 1-1 port (`ui/chrome/sections.js` and `app.js:825-831` computed these). `markMotion` draws
- * a slide as the camera moving: at the motion resolution, and in full once it rests.
+ * snapshot of its state on every read, and the reads the panels make on its fields. `markMotion` draws a
+ * slide as the camera moving: at the motion resolution, and in full once it rests.
  */
 export function createEngineSections(
   sections: BrainSections,

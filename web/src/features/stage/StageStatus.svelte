@@ -1,6 +1,6 @@
 <!--
   What the stage says while there is no anatomy to draw: the download, a failed start, a lost
-  graphics context (viewport-chrome.js:63-83, 763-781; main.js:43-60). Once the cortex is drawn
+  graphics context. Once the cortex is drawn
   (`progress.internal`) the screen clears to show it, and only the internal anatomy's download is
   said, low on the stage, which still takes no pointer. Nothing is rendered once the status is
   `ready` or `switching`.

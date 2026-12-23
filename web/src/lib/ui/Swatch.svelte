@@ -1,5 +1,5 @@
 <!--
-  A network's colour mark (detail.css:235-265): a 10 px square, or a share bar whose width is the
+  A network's colour mark: a 10 px square, or a share bar whose width is the
   fraction `share`. Decorative: the row names the network, so neither is announced.
 -->
 <script lang="ts">

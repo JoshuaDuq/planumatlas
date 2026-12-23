@@ -15,10 +15,9 @@ afterAll(() => {
 const { tract_catalogs: paths } = readRepoYaml<{ tract_catalogs: string[] }>('config/model.yaml');
 const catalogs = paths.map((path) => readRepoYaml<TractCatalog>(path));
 
-// The legacy test read catalogs.js as text to compare its imports with config/model.yaml;
-// the behavioural equivalent is that the catalogs it serves are exactly the files named there.
+// The catalogs served are exactly the files config/model.yaml names.
 test('the viewer holds the default anatomy’s catalog, and each other one once its brain is opened', async () => {
-  // First visit: CDMD's alone, so the template's 23 bundles stay off the entry (BUILD-15).
+  // First visit: CDMD's alone, so the template's 23 bundles stay off the entry.
   assert.deepEqual(TRACT_CATALOGS, [catalogs[0]]);
   assert.equal(tractCatalog('mni152'), TRACT_CATALOGS[0]);
   assert.deepEqual(ownTractIds('mni152'), []);

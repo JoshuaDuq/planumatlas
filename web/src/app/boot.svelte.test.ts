@@ -378,7 +378,7 @@ describe('the start', () => {
       status: 'loading',
       progress: { loaded: 1, total: 4 },
     });
-    // Once the cortex is drawn, the progress is the internal anatomy's, and says so (BOOT-34).
+    // Once the cortex is drawn, the progress is the internal anatomy's, and says so.
     report!({ loaded: 2, total: 4, internal: true });
     expect(app!.session.state.progress).toEqual({ loaded: 2, total: 4, internal: true });
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -476,6 +476,17 @@ describe('the start', () => {
     await vi.waitFor(() => expect(apps[0]!.session.state.view).toBe('left'));
     expect(document.documentElement.lang).toBe('fr');
     expect(localStorage.getItem('planum-lang')).toBeNull();
+  });
+
+  test('a link followed while the app starts is applied once it has opened', async () => {
+    await boot('#view=left', async () => {
+      const newURL = new URL('#view=superior', location.href).href;
+      // The event is a task of its own: the app may have written its address by then.
+      history.replaceState(null, '', '#view=left');
+      window.dispatchEvent(new HashChangeEvent('hashchange', { newURL }));
+      return engine;
+    });
+    await expect.poll(() => apps[0]!.session.state.view).toBe('superior');
   });
 
   test('disposes the engine when the page is finally left, and not when it is kept for Back', async () => {
@@ -676,7 +687,7 @@ describe('a failed start', () => {
     // Only an unknown layer is retried with the defaults; any other error fails the start.
     expect(failing).toHaveBeenCalledOnce();
     expect(app.session.state).toMatchObject({ status: 'error', error: assetError });
-    // The page's kept downloads are dropped: no worker will be handed them (SW-11).
+    // The page's kept downloads are dropped: no worker will be handed them.
     expect(releaseUnseen).toHaveBeenCalledOnce();
     expect(app.failure).toEqual({
       text: `${t('en', 'errors').operations.start} ${t('en', 'errors').download}`,
@@ -741,7 +752,7 @@ describe('the start, the published files and the teardown', () => {
     const add = vi.spyOn(window, 'addEventListener');
     const remove = vi.spyOn(window, 'removeEventListener');
     const { app } = await boot();
-    const bound = (name: string) => add.mock.calls.find(([type]) => type === name)![1];
+    const bound = (name: string) => add.mock.calls.findLast(([type]) => type === name)![1];
     const [hashchange, pagehide] = [bound('hashchange'), bound('pagehide')];
     app.dispose();
     expect(remove).toHaveBeenCalledWith('hashchange', hashchange);
@@ -751,6 +762,7 @@ describe('the start, the published files and the teardown', () => {
   test('ends a start its app was disposed during: the engine released, nothing bound, said or released', async () => {
     vi.mocked(releaseUnseen).mockClear();
     const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(window, 'removeEventListener');
     const opening = createApp();
     apps.push(opening);
     await startApp(opening, async () => {
@@ -773,7 +785,9 @@ describe('the start, the published files and the teardown', () => {
       expect(app.world).toBeNull();
       expect(app.failure).toBeUndefined();
     }
-    expect(add.mock.calls.map(([type]) => type)).not.toContain('hashchange');
+    const listeners = ({ mock }: typeof add | typeof remove) =>
+      mock.calls.filter(([type]) => type === 'hashchange').map(([, listener]) => listener);
+    expect(listeners(remove)).toEqual(expect.arrayContaining(listeners(add)));
     expect(releaseUnseen).not.toHaveBeenCalled();
   });
 

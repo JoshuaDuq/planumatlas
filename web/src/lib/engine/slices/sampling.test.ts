@@ -165,8 +165,8 @@ test('FUNC-60 · two maps are drawn in their own colours, the later in the list 
   assert.deepEqual(Array.from(over.slice(-4)), [0, 128, 255, 255], 'the first alone');
   const under = renderSlice({ ...volumes, maps: [second, first] }, frame, display);
   assert.deepEqual(Array.from(under.slice(0, 4)), [255, 128, 0, 255], 'the first over the second');
-  // Half see-through on top, both at 0.8 between 0.5 and 1: the bytes a cut face draws (FUNC-60 in
-  // overlay.svelte.test.ts), not the 128, 184, 0 of mixing sRGB bytes.
+  // Half see-through on top, both at 0.8 between 0.5 and 1: the bytes a cut face draws
+  // (overlay.svelte.test.ts), not the 128, 184, 0 of mixing sRGB bytes.
   const scale = { threshold: 0.5, max: 1 };
   const both = renderSlice(
     {

@@ -1,5 +1,5 @@
 <!--
-  The profile of one function (viewer/ui/panels/functions.js:173-318, 320-335): its name, the meta
+  The profile of one function: its name, the meta
   line, the kind of evidence, the caveat, then the overview, or the areas and lesion checks, the
   method and the citation. Not a landmark; the heading is the focus target
   when a function opens, and the meta line is the one live text.

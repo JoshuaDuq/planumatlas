@@ -18,13 +18,13 @@ export type Hemisphere = (typeof HEMISPHERES)[number];
 /** A colour scale of an Overlay map; its colours are in core/user-map/display.ts. */
 export type ColourScale = 'red-yellow' | 'green-magenta';
 
-/** The display settings (`BrainAtlas.settings`, model/brain-atlas.js:480). */
+/** The display settings (`BrainAtlas.settings`). */
 export interface DisplaySettings {
   atlas: string;
   detail: string;
   internalSystem: string | null;
   internalConstituents: ReadonlySet<string>;
-  /** Null until the sections module sets it (brain-atlas.js:184). */
+  /** Null until the sections module sets it. */
   cutAtlas: string | null;
   cutActive: boolean;
   hemisphere: Hemisphere;
@@ -49,7 +49,7 @@ export interface DisplaySettings {
   dissectionCanUndo: boolean;
 }
 
-/** The model's state (`BrainAtlas.state`, model/brain-atlas.js:501): its settings and what is on screen. */
+/** The model's state (`BrainAtlas.state`): its settings and what is on screen. */
 export interface ModelState extends DisplaySettings {
   selectedRegion: Region | null;
   visibleMeshCount: number;

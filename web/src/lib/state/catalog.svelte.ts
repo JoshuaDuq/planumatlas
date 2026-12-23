@@ -9,7 +9,7 @@ const same = (a: unknown, b: unknown) =>
     : a === b;
 
 /**
- * What the view derives from the catalog (app.js:1620-1623): its language and groups, and the
+ * What the view derives from the catalog: its language and groups, and the
  * settings and search the stage's lobe key and the list's system picker and searches read.
  */
 export function createCatalogStore(catalog: ReturnType<typeof createCatalog>, view: ViewStore) {
@@ -17,7 +17,7 @@ export function createCatalogStore(catalog: ReturnType<typeof createCatalog>, vi
   const lang = $derived(view.current.lang);
   // Every change is a new view, a camera preset, a selection or a moved cut among them, and each
   // walk below passes over every region, the groups sorting them by name. So the walks read only
-  // the settings that decide visibility, kept as one object until one of them changes (STORE-36).
+  // the settings that decide visibility, kept as one object until one of them changes.
   let kept: VisibilitySettings | null = null;
   const shown = $derived.by(() => {
     const current = view.current;

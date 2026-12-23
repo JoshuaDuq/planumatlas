@@ -239,7 +239,7 @@ const fileOf = (id: string) => catalog.bundles.find((bundle) => bundle.id === id
 const idsOf = (sphere: LesionSphere) => lesionBundles(catalog.bundles, sphere);
 
 const inflating = new Map<string, Promise<ArrayBuffer>>();
-/** A tract file as an HTTP layer that inflates it sends it (DIFF-04); Node's DecompressionStream is slow. */
+/** A tract file as an HTTP layer that inflates it sends it; Node's DecompressionStream is slow. */
 function inflated(file: string): Promise<ArrayBuffer> {
   if (!inflating.has(file)) {
     inflating.set(

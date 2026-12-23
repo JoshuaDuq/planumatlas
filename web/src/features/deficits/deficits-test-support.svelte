@@ -224,7 +224,7 @@
       grid-template-columns: 380px 380px;
       height: 600px;
     }
-    /* H5's location bar styles the one trailing button (layout.css:97-117). */
+    /* H5's location bar styles the one trailing button. */
     .trailing :global(button) {
       padding: var(--space-2) var(--panel-inset);
       border: 0;

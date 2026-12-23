@@ -82,6 +82,11 @@ test('FUNC-54 · a drawn map is drawn against one function and measured over the
   await settled();
   expect(store.current!.areas).toEqual({ map: 10, function: 40, both: 5 });
 
+  // Another view of the same map and paint is not measured again.
+  view.current = { ...view.current, lang: 'fr' };
+  flushSync();
+  expect(asked).toHaveLength(1);
+
   // A raised paint threshold paints, and so measures, fewer areas.
   view.current = { ...view.current, paintFrom: 5 };
   flushSync();

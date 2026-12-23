@@ -1,4 +1,3 @@
-// Ported from viewer/ui/chrome/detents.test.js, case for case.
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import {

@@ -1,4 +1,4 @@
-// Match whole parcels, fetched with it (BUILD-15); its title is `comparison.match`.
+// Match whole parcels, fetched with it; its title is `comparison.match`.
 export const en = {
   intro: (atlas: string) =>
     `Which whole ${atlas} parcels best cover this region? “Best” maximizes pial Dice on this brain.`,

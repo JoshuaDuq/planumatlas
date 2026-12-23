@@ -811,7 +811,7 @@ describe('the pictures', () => {
     await expect.poll(() => calls('slice').length).toBe(18);
     expect(await againstFresh()).toBe(0);
     // Another surface atlas labels the cut by its own regions, so a deficit's paint is drawn by
-    // them. (A function's paint takes the atlas into its id, FUNC-46.)
+    // them. (A function's paint takes the atlas into its id.)
     await engine.model.setAtlas(engine.model.state.atlas === 'hcp-mmp' ? 'destrieux' : 'hcp-mmp');
     await expect.poll(() => calls('slice').length).toBe(24);
     expect(await againstFresh()).toBe(0);

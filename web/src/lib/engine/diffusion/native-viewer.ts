@@ -194,7 +194,7 @@ export function createNativeTractViewer(
   let reference: Promise<void> | null = null;
   let isolateRequest = 0;
   let selected: Isolated | null = null;
-  /** The bundle that stopped being drawn last: kept, with those drawn, when another stops (DIFF-41). */
+  /** The bundle that stopped being drawn last: kept, with those drawn, when another stops. */
   let lastHidden: string | null = null;
 
   function loadReference(): Promise<void> {
@@ -519,12 +519,6 @@ export function createNativeTractViewer(
   return {
     group,
     centre,
-    scannerToSurface(point: Ras) {
-      return worldToRas(rasToWorld(point).applyMatrix4(group.matrix));
-    },
-    surfaceToScanner(point: Ras) {
-      return worldToRas(rasToWorld(point).applyMatrix4(group.matrix.clone().invert()));
-    },
     /** What `still` draws of each shown bundle, clipped to the slab about a surface-RAS plane. */
     onPlane: (frame: PlaneAxes): PlaneTracts => onPlanes([frame])[0]!,
     onPlanes,

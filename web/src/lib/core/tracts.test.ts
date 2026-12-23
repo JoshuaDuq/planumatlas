@@ -51,7 +51,6 @@ test('a part match explains exactly the members that caused the row to appear', 
   assert.equal(tractMemberMatches(paired, '', 'en'), null);
 });
 
-// Ported from viewer/diffusion/controls.test.js.
 test('a tract’s left and right files share one row, left first', () => {
   const rows = tractRows([
     bundle('af-right', 'Arcuate fasciculus · right'),
@@ -237,8 +236,6 @@ test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', 
       loaded({}),
       loaded({ name: '=SUM(A1)' }),
       loaded({ name: '+x' }),
-      loaded({ name: '-x' }),
-      loaded({ name: '@x' }),
       loaded({ name: 'He said "hi", left', visible: false }),
     ],
     40,
@@ -247,11 +244,9 @@ test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', 
     csv,
     [
       'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm',
-      '"Arcuate · left",1234,1000,40,142.25,75,239.5',
-      '"\'=SUM(A1)",1234,1000,40,142.25,75,239.5',
-      '"\'+x",1234,1000,40,142.25,75,239.5',
-      '"\'-x",1234,1000,40,142.25,75,239.5',
-      '"\'@x",1234,1000,40,142.25,75,239.5',
+      'Arcuate · left,1234,1000,40,142.25,75,239.5',
+      "'=SUM(A1),1234,1000,40,142.25,75,239.5",
+      "'+x,1234,1000,40,142.25,75,239.5",
       '"He said ""hi"", left",1234,0,40,,,',
       '',
     ].join('\n'),
@@ -262,7 +257,7 @@ test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', 
 
 test('a bundle with no length left after the filter exports blank metrics', () => {
   const csv = buildLengthsCsv([loaded({ shown: 0, mean: null, min: null, max: null })], 250);
-  assert.equal(csv.split('\n')[1], '"Arcuate · left",1234,0,250,,,');
+  assert.equal(csv.split('\n')[1], 'Arcuate · left,1234,0,250,,,');
 });
 
 test('TRACT-02: the 35 catalog bundles read as 16 rows whose names include the known tracts', () => {
@@ -336,6 +331,6 @@ test('TRACT-19: a CSV of the 35 catalog bundles has a header, 35 rows in catalog
   assert.equal(lines[36], '');
   assert.deepEqual(
     lines.slice(1, 36).map((line) => line.split(',')[0]),
-    bundles.map((b) => `"${b.name.en}"`),
+    bundles.map((b) => b.name.en),
   );
 });

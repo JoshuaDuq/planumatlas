@@ -47,6 +47,7 @@ export function matrixSheet({
   names,
   title,
   scale,
+  ends,
   footer,
   cell = 3,
 }: {
@@ -55,6 +56,8 @@ export function matrixSheet({
   names: (network: string) => string;
   title: string;
   scale: string;
+  /** The scale's two ends, as text. */
+  ends: readonly [string, string];
   footer: string;
   cell?: number;
 }): HTMLCanvasElement {
@@ -107,9 +110,9 @@ export function matrixSheet({
   context.fillRect(left, rampTop, side, 10);
   context.fillStyle = '#ddd';
   context.textAlign = 'left';
-  context.fillText(String(matrix.scale[0]), left, rampTop + 22);
+  context.fillText(ends[0], left, rampTop + 22);
   context.textAlign = 'right';
-  context.fillText(String(matrix.scale[1]), left + side, rampTop + 22);
+  context.fillText(ends[1], left + side, rampTop + 22);
   context.fillText(scale, left - strip - 10, rampTop + 5);
   context.textAlign = 'left';
   context.fillStyle = '#aaa';

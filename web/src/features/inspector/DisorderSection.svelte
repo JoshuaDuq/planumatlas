@@ -7,6 +7,7 @@
 <script lang="ts">
   import type { Language, Manifest, Region } from '../../lib/types/index.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { stillShown } from '../../lib/ui/still-shown.ts';
   import {
     dColor,
     effectsOf,
@@ -51,10 +52,11 @@
 
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const shown = stillShown(event);
     const subject = reported;
     Explorer ??= (await import('./BilateralEffects.svelte')).default;
-    // Another region may have been selected while the dialog downloaded.
-    if (reported === subject) comparing = true;
+    // The reader may have gone back, or selected another region, while the dialog downloaded.
+    if (shown() && reported === subject) comparing = true;
   }
 
   const copy = $derived(t(lang, 'disorders'));

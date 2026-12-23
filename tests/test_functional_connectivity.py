@@ -80,6 +80,14 @@ def test_a_table_that_cannot_be_published_is_refused(tmp_path, change, message):
         functional_connectivity.read_data(path)
 
 
+def test_an_atlas_whose_top_partners_mostly_border_the_seed_is_refused(monkeypatch):
+    data = functional_connectivity.read_data()
+    data["atlases"]["julich"]["measured"]["neighbour_share_median"] = 0.6
+    monkeypatch.setattr(functional_connectivity, "read_data", lambda: data)
+    with pytest.raises(ValueError, match="bordering parcels are 0.60"):
+        functional_connectivity.partition(published_regions())
+
+
 def test_the_scale_must_rise_between_zero_and_one(tmp_path):
     definition = yaml.safe_load(functional_connectivity.DEFINITION.read_text(encoding="utf-8"))
     definition["r_scale"][1]["from"] = 0.1

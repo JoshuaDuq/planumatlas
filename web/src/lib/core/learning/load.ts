@@ -5,7 +5,7 @@ import { createCircuitCatalog } from './catalog.ts';
 import type { CircuitData } from './catalog.ts';
 
 // Parsed at build time into a chunk of its own, requested as the entry runs so it downloads beside
-// the anatomy rather than inside the entry script (BUILD-15).
+// the anatomy rather than inside the entry script.
 const records = import('../../../../../data/circuits.yaml');
 
 type CatalogInputs = [

@@ -17,11 +17,20 @@ from .labels.volumes import (
     reconstruction_scan,
     validate_same_grid,
 )
+from .layers import arterial_territories, cerebellar_functions, striatal_networks
 from .sources import HEMISPHERES, read_color_table, sha256
 
 # FreeSurfer's ctx_lh_ / ctx_rh_ Destrieux blocks and the ribbon label of each
 # hemisphere's cortex, as the build restricts the HCP projection to them.
 CORTEX = {"lh": (11100, 3), "rh": (12100, 42)}
+
+# The atlases registered as volumes, and each one's values as its cut draws them.
+REGISTERED = (
+    (arterial_territories,
+     lambda config: arterial_territories.drawn(config, arterial_territories.read_definition())),
+    (cerebellar_functions, cerebellar_functions.load),
+    (striatal_networks, striatal_networks.load),
+)
 
 
 def decode_record(config, record, name):
@@ -150,6 +159,7 @@ def validate_tissue_volumes(config, manifest, tissues):
     must equal it off the cortex, and on each hemisphere's cortex hold the
     projection the build documents: the label of the nearest pial or white
     vertex inside the native gray ribbon, and its unlabelled entry elsewhere.
+    A registered volume atlas must equal it but where the atlas has a region.
     """
     directory = config["source_directory"]
     source_path = directory / "mri/aparc.a2009s+aseg.mgz"
@@ -180,6 +190,17 @@ def validate_tissue_volumes(config, manifest, tissues):
             config, atlas, tissues["atlases"][atlas["id"]], image, codes, list(labels),
             manifest["regions"], ribbon, tkr,
         )
+    for layer, load in REGISTERED:
+        if layer.is_declared(config):
+            atlas_image, values = load(config)
+            validate_same_grid(atlas_image, image)
+            validate_registered_volume(
+                config, layer.ATLAS_ID, values, tissues["atlases"][layer.ATLAS_ID], image, codes,
+                labels, manifest["regions"],
+            )
+    if striatal_networks.is_declared(config):
+        # striatal_networks.validate recomputes the decoded checksum; this ties the file to it.
+        decode_record(config, tissues["atlases"][striatal_networks.ATLAS_ID]["confidence"], "confidence")
     return {
         "source_sha256": tissues["source_sha256"],
         "destrieux": {
@@ -191,6 +212,30 @@ def validate_tissue_volumes(config, manifest, tissues):
         },
         **projected,
     }
+
+
+def validate_registered_volume(config, atlas, values, record, image, codes, labels, regions):
+    """A registered volume atlas's cut: the source labels, but its own region where `values` has one."""
+    rows = {
+        region["source_label_id"]: {
+            "source_label_id": region["source_label_id"],
+            "name": f"{region['display_names']['en']} ({region['hemisphere']})",
+            "color": region["display_color"],
+            "hemisphere": region["hemisphere"],
+            "kind": "tissue",
+            "region_id": region["id"],
+        }
+        for region in regions if region["atlas"] == atlas
+    }
+    if record["labels"] != [*labels, *rows.values()]:
+        raise ValueError(f"{atlas} cut labels differ from the source labels and the atlas's regions")
+    # A value with no region, such as the arterial atlas's ventricles, keeps the source label.
+    expected = codes.copy()
+    for code, value in enumerate(rows, start=len(labels)):
+        expected[values == value] = code
+    if not np.array_equal(published_codes(config, record, image, atlas), expected):
+        raise ValueError(f"{atlas} cut volume differs from its registered atlas")
+
 
 def validate_projected_volume(config, atlas, record, image, codes, labels, regions, ribbon, tkr):
     directory = config["source_directory"]

@@ -1,5 +1,6 @@
-function csvCell(value: unknown) {
-  const text = String(value);
+/** A cell; text a spreadsheet would run as a formula is quoted with `'`, but not a peak label's leading `-`. */
+export function csvCell(value: unknown): string {
+  const text = String(value).replace(/^[=+@]/, "'$&");
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 

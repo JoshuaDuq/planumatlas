@@ -7,7 +7,7 @@
  * Entries are added as they are verified. Anything absent falls back to the
  * published English name rather than an invented translation, so this table can
  * be incomplete without being wrong — the same reason HCP-MMP areas keep their
- * published codes. The group comes from `nextbrain-systems.js`, not from here.
+ * published codes.
  */
 export const NEXTBRAIN_LABELS_FR: Record<string, { name: string; aliases?: string[] }> = {
   // --- Cortex (Desikan-Killiany parcellation) ---

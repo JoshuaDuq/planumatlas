@@ -1,5 +1,5 @@
 // What the snapshot draws onto the image, recorded call by call on the canvas: the caption,
-// the letters, the route's landmark labels, the colour keys and the scale bar (SNAP-08 to SNAP-14).
+// the letters, the route's landmark labels, the colour keys and the scale bar.
 import '../../styles/index.css';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { flushSync } from 'svelte';

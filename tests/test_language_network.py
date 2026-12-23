@@ -15,10 +15,6 @@ DEFINITION = language_network.read_definition()
 PUBLISHED = CONFIG["output_directory"] / "manifest.json"
 
 
-def built():
-    return PUBLISHED.exists() and language_network.LAYER in json.loads(PUBLISHED.read_text(encoding="utf-8"))
-
-
 def write_map(tmp_path, values):
     path = tmp_path / "lh.LanA_n804.nii.gz"
     nib.Nifti1Image(np.asarray(values, np.float32).reshape(-1, 1, 1), np.eye(4)).to_filename(path)
@@ -205,7 +201,6 @@ def test_a_definition_missing_what_the_layer_reads_is_refused(tmp_path, change, 
         language_network.read_definition(write_definition(tmp_path, change))
 
 
-@pytest.mark.skipif(not built(), reason="the CDMD language network is not built")
 def test_the_published_cdmd_language_network_is_the_gated_one_on_the_cortex_files_vertices():
     manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     validation = language_network.validate(CONFIG, manifest)
@@ -215,7 +210,6 @@ def test_the_published_cdmd_language_network_is_the_gated_one_on_the_cortex_file
     assert validation["profile_r"] == {"left": 0.979, "right": 0.969}
 
 
-@pytest.mark.skipif(not built(), reason="the CDMD language network is not built")
 def test_a_published_field_changed_at_one_vertex_is_refused(tmp_path):
     manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     for atlas_id in manifest[language_network.LAYER]["files"]:

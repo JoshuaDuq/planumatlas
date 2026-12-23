@@ -1,5 +1,5 @@
 /*
- * The region inspector (detail.css:1-127, 204-234, 266-281; layout.css:161-164; components.css:387-407).
+ * The region inspector.
  * Every rule hangs on `.region-detail`, so the panel's other sections keep their own.
  */
 @layer features {
@@ -478,7 +478,7 @@
     color: var(--text-tertiary);
     white-space: nowrap;
   }
-  /* The side glyph is the tree's .row-side (navigator.css:61-72). */
+  /* The side glyph is the tree's .row-side. */
   .region-detail .constituent-side {
     flex: none;
     min-width: 2ch;
@@ -524,7 +524,7 @@
 }
 
 @layer a11y {
-  /* Tonal fills alone are too faint to find a button by (a11y.css:39-42). */
+  /* Tonal fills alone are too faint to find a button by. */
   @media (prefers-contrast: more) {
     .region-detail .actions button:not([data-active='true']) {
       border-color: var(--border-control);

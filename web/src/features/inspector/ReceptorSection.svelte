@@ -24,6 +24,7 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { stillShown } from '../../lib/ui/still-shown.ts';
   import Swatch from '../../lib/ui/Swatch.svelte';
 
   let {
@@ -45,10 +46,11 @@
 
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const shown = stillShown(event);
     const key = fingerprint?.key;
     Comparison ??= (await import('./ReceptorComparison.svelte')).default;
-    // Another region or part may have been selected while the dialog downloaded.
-    if (fingerprint?.key === key) comparing = true;
+    // The reader may have gone back, or selected another region or part, while the dialog downloaded.
+    if (shown() && fingerprint?.key === key) comparing = true;
   }
 
   const copy = $derived(lang === 'fr' ? words.fr : words.en);

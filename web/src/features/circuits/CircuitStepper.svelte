@@ -1,8 +1,8 @@
 <!--
-  The lesson's place and its landmark steps, for the location bar's `stepper` slot (viewer/ui/panels/
-  circuits.js:74-100, index.html:335). Previous and Next are separate named buttons in a labelled
-  group (APG Carousel's pair); past either end is the whole route, and a fixed three-column grid
-  keeps the count still. Start route opens the first landmark. While a run is in flight a control stays focusable and refuses
+  The lesson's place and its landmark steps, for the location bar's `stepper` slot.
+  Previous and Next are separate named buttons in a labelled group (APG Carousel's pair); past either end is
+  the whole route, and a fixed three-column grid keeps the count still. Start route opens the first
+  landmark. While a run is in flight a control stays focusable and refuses
   (deviations/x3-busy-keeps-focus.md).
 -->
 <script lang="ts">

@@ -1,7 +1,6 @@
-// The stage dock against the legacy stage-tools.js and display.js behaviour, the
-// APG Toolbar and non-modal Dialog patterns and WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.4.3, 2.5.8),
-// over the fake engine in a real browser. U5's popover rules (one open, Escape, Tab-out, outside press) are
-// proved in its own tests; here only what the dock wires onto them.
+// The stage dock against the APG Toolbar and non-modal Dialog patterns and WCAG 2.2 (1.4.4, 1.4.12, 2.1.1,
+// 2.4.3, 2.5.8), over the fake engine in a real browser. U5's popover rules (one open, Escape, Tab-out,
+// outside press) are proved in its own tests; here only what the dock wires onto them.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { flushSync } from 'svelte';
@@ -248,7 +247,7 @@ describe('the toolbar', () => {
     tool('Display').focus();
     await userEvent.keyboard('{Tab}');
     expect(active()).toBe(control('button', 'After'));
-    // The Tab stop is the focused tool, else the first (ui/roving.js), as in the legacy dock.
+    // The Tab stop is the focused tool, else the first, as in the legacy dock.
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
     expect(active()).toBe(tool('Section'));
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
@@ -995,9 +994,8 @@ describe('size, reflow and media', () => {
       await userEvent.keyboard('{Escape}');
       return radios;
     };
-    // components.css:221.
     expect(await sizes()).toEqual(Array(3).fill(28));
-    // stage.css:638: every choice in a phone popover is a full 44 px target.
+    // Every choice in a phone popover is a full 44 px target.
     await page.viewport(390, 844);
     expect(await sizes()).toEqual(Array(3).fill(44));
     await page.viewport(1280, 800);
@@ -1007,7 +1005,6 @@ describe('size, reflow and media', () => {
     try {
       await open('Display');
       const box = document.querySelector<HTMLInputElement>('.popover input[type="checkbox"]')!;
-      // phone.css:329, 335.
       expect([box.offsetWidth, box.offsetHeight]).toEqual([20, 20]);
       const tick = getComputedStyle(box, '::before');
       expect([tick.width, tick.height]).toEqual(['11px', '6px']);

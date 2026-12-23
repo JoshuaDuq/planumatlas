@@ -25,7 +25,6 @@
     class: className,
     options = [],
     groups,
-    hiddenOption,
     value = $bindable(),
     select = $bindable(),
     disabled = false,
@@ -43,8 +42,6 @@
     options?: readonly SelectOption[];
     /** Grouped options (`<optgroup>` when `label` is set, plain options otherwise). */
     groups?: readonly SelectOptionGroup[];
-    /** A hidden value shown only while externally active (e.g. a tab paint over Colour). */
-    hiddenOption?: SelectOption;
     value?: string;
     /** Underlying element reference for focus rescue or imperative synchronization. */
     select?: HTMLSelectElement;
@@ -73,9 +70,6 @@
   {onfocus}
   {onkeydown}
 >
-  {#if hiddenOption}
-    <option value={hiddenOption.value} hidden>{hiddenOption.label}</option>
-  {/if}
   {#if groups}
     {#each groups as group (group.label ?? group.options[0]?.value)}
       {#if group.label}

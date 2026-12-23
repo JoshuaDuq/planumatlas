@@ -1,6 +1,6 @@
 /**
  * What runs the reader's scan for its store (user-scan.svelte.ts): one scan to its open anatomy, or
- * a batch into one table. A chunk of its own, off the first visit (BUILD-15): the store fetches it
+ * a batch into one table. A chunk of its own, off the first visit: the store fetches it
  * as the scan dialog opens, and awaits it as a scan starts.
  */
 import {

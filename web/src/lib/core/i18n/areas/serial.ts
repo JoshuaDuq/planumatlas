@@ -1,4 +1,4 @@
-// The Linked MRI's serial sections, loaded with the Linked MRI rather than with the page (BUILD-15).
+// The Linked MRI's serial sections, loaded with the Linked MRI rather than with the page.
 type Plane = 'sagittal' | 'coronal' | 'axial';
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 const feminine = (plane: string) =>

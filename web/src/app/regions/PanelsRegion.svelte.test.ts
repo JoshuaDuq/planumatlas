@@ -441,7 +441,7 @@ describe('clinical material in the Deficits list (4.2)', () => {
     flushSync();
     expect(world.view.current.explorer).toBe('deficits');
     expect(world.view.current.selectedDeficit).toBeNull();
-    // The report is a chunk of its own (BUILD-15).
+    // The report is a chunk of its own.
     await expect.poll(() => detail().querySelector('h2.region-name')?.textContent).toBe('Lesion');
     expect(detail().hidden).toBe(false);
   });

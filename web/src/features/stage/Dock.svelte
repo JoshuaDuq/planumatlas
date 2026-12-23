@@ -1,10 +1,10 @@
 <!--
-  The stage dock: one plate of three worded tools, Section, Display and Add, each opening a popover
-  (index.html:433-490, stage.css:311-440). Add holds the three that bring something onto the brain, Lesion,
-  Coordinate and Overlay, as one segmented choice over the chosen one's body (they were three tools after a rule
-  before). APG Toolbar (deviation g2-dock-toolbar): the row is a labelled
-  `role="toolbar"` with one Tab stop; ← → ↑ ↓ and Home/End move between the visible tools, Enter and Space
-  open. The tract reference has none of them, so the dock is not drawn over it.
+  The stage dock: one plate of three worded tools, Section, Display and Add, each opening a popover. Add
+  holds the three that bring something onto the brain, Lesion, Coordinate and Overlay, as one segmented
+  choice over the chosen one's body (they were three tools after a rule before). APG Toolbar (deviation
+  g2-dock-toolbar): the row is a labelled `role="toolbar"` with one Tab stop; ← → ↑ ↓ and Home/End move
+  between the visible tools, Enter and Space open. The tract reference has none of them, so the dock is not
+  drawn over it.
   - U5's popover keeps its trigger and its content together, so the popovers' controls sit inside the toolbar
     element. Only the tools rove (`.stage-tool`); keys inside a popover are the popover's own.
   - The popovers are placed above the whole dock on its start edge, inside the visible stage (place-popover.ts).
@@ -117,7 +117,7 @@
   const changes = $derived(displayChanges({ ...view, lang }, prepared, cortexSurface));
   // The Display tool marks active overrides at every width, matching Reset display inside the popover.
   const marked = $derived(changes.length > 0);
-  // The dock is not drawn while the anatomy loads, failed or lost its context (stage.css:315).
+  // The dock is not drawn while the anatomy loads, failed or lost its context.
   const shown = $derived(modelUsable(status));
   // A phone sheet raised over the stage covers it.
   const covered = $derived(!shown || stage.sheetFull);
@@ -183,7 +183,7 @@
   function rove(group: HTMLElement) {
     const roving = bindRoving(group, { selector: '.stage-tool' });
     // Inside an open popover the Tab stop is its own tool, so Shift+Tab from its first control returns
-    // to the tool with the popover still open (stage-tools.js:114-117), not to the first tool.
+    // to the tool with the popover still open, not to the first tool.
     const keepOpenTool = (event: FocusEvent) => {
       const open = group.querySelector<HTMLElement>('.stage-tool[aria-expanded="true"]');
       if (!open || (event.target as Element).closest('.stage-tool')) return;
@@ -668,7 +668,7 @@
 
   @layer a11y {
     @media (prefers-reduced-motion: reduce) {
-      /* A chevron points the new way at once (a11y.css:13). */
+      /* A chevron points the new way at once. */
       :global(.stage-tool-chevron) {
         transition: none;
       }

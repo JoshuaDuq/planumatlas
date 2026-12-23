@@ -202,7 +202,7 @@ export class BrainAtlas extends EventTarget {
   private focused = false;
   private focusKeepsCortex = false;
   private ghostedAround: ReadonlySet<string> | null = null;
-  /** The atlas and the detail level shown before the ones shown now: kept, the rest released (ATLAS-10). */
+  /** The atlas and the detail level shown before the ones shown now: kept, the rest released. */
   private previousAtlas: string | null = null;
   private previousDetail: string | null = null;
   // Separate, so a detail change does not cancel an atlas change still loading, or the reverse.
@@ -468,19 +468,19 @@ export class BrainAtlas extends EventTarget {
     const request = ++this.atlasRequest;
     await this.loadLayer(id, atlas.file, onProgress);
     if (request !== this.atlasRequest) return;
-    // Shown, the thickness comes with the atlas, so its cortex is never drawn without it.
-    if (this.surfaceColor === 'thickness') {
-      await this.ensureThickness(id, this.thickness!.base);
+    // Shown, the thickness comes with the atlas, so its cortex is never drawn without it. A colour
+    // chosen during the downloads below comes with it too.
+    let color: SurfaceColor;
+    do {
+      color = this.surfaceColor;
+      if (color === 'thickness') await this.ensureThickness(id, this.thickness!.base);
+      if (color === 'network-17') await this.yeo17.ensure(id);
       if (request !== this.atlasRequest) return;
-    }
-    if (this.surfaceColor === 'network-17') {
-      await this.yeo17.ensure(id);
+      if (!(await this.borders.follow(id, () => request === this.atlasRequest))) return;
+      // Last before the switch: a map asked for during the downloads above comes with the atlas.
+      await this.circuitMaps.follow(id);
       if (request !== this.atlasRequest) return;
-    }
-    if (!(await this.borders.follow(id, () => request === this.atlasRequest))) return;
-    // Last before the switch: a map asked for during the downloads above comes with the atlas.
-    await this.circuitMaps.follow(id);
-    if (request !== this.atlasRequest) return;
+    } while (color !== this.surfaceColor);
     if (id !== this.atlasId) this.previousAtlas = this.atlasId;
     this.atlasId = id;
     this.release(this.manifest.atlases, [id, this.previousAtlas]);
@@ -511,7 +511,7 @@ export class BrainAtlas extends EventTarget {
     this.update();
   }
 
-  /** Free the layers of one kind but those `kept` (ATLAS-10); the explode measures again. */
+  /** Free the layers of one kind but those `kept`; the explode measures again. */
   private release(kind: readonly { id: string }[], kept: readonly (string | null)[]): void {
     if (this.layerStore.release(kind, kept)) this.placement.forgetShifts();
   }

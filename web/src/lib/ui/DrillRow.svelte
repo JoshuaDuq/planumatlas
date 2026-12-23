@@ -1,5 +1,5 @@
 <!--
-  A list row that opens a detail (clinical.js:31-47): the name and, under it, a secondary line,
+  A list row that opens a detail: the name and, under it, a secondary line,
   with the one chevron trailing. A real button, so Enter and Space open it.
 -->
 <script lang="ts">
@@ -82,7 +82,7 @@
     .row:focus-visible {
       outline-offset: -2px;
     }
-    /* A mouse sees the chevron on hover, focus or selection (clinical.css:7-12); touch always. */
+    /* A mouse sees the chevron on hover, focus or selection; touch always. */
     @media (hover: hover) and (pointer: fine) {
       .chevron {
         opacity: 0;

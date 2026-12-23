@@ -225,12 +225,15 @@ test('sizes every labelled region of a volume in mm³, reached or not', () => {
     { kind: 'tissue', region_id: null },
     { kind: 'cortex', region_id: 'atlas:left:1' },
     { kind: 'cortex', region_id: 'atlas:left:2' },
+    // On a reader's scan a small parcel can hold no voxel.
+    { kind: 'cortex', region_id: 'atlas:left:3' },
   ];
   assert.deepEqual(
     regionSizes(labels, labelTotals(volume), volume),
     new Map([
       ['atlas:left:1', 16],
       ['atlas:left:2', 8],
+      ['atlas:left:3', 0],
     ]),
   );
 });

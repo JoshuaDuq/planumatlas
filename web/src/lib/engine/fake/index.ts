@@ -234,7 +234,7 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
     ),
     userMap: recorded(
       'userMap',
-      createFakeUserMap(Boolean(options.manifest.coordinate_spaces)),
+      createFakeUserMap(options.manifest.coordinate_spaces ?? false),
       calls,
     ),
     calls,

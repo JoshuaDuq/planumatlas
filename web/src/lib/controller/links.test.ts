@@ -220,7 +220,6 @@ describe('writing the link', () => {
 });
 
 describe('another subject', () => {
-  // viewer/app.test.js:235
   it('keeps the cut, view and panel, replaces the link in place and reloads', async () => {
     const { engine, links, calls } = setup(
       {
@@ -248,7 +247,7 @@ describe('another subject', () => {
       atlas: 'hcp-mmp',
       cut: 'coronal',
       detail: 'learning',
-      cutOffset: 12.3,
+      cutOffset: 12.34,
       view: 'left',
       explorer: 'deficits',
       selectedDeficit: 'aphasia',

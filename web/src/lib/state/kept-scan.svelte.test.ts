@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import {
   completeLocalFiles,
   failLocalFiles,
@@ -203,6 +203,18 @@ test('forgets the kept scan', async () => {
   expect(keepsOpenScan(kept)).toBe(false);
   expect(kept.getItem(PREF_KEYS.keptScan)).toBeNull();
   expect(await openKeptScan(true, kept)).toBeNull();
+});
+
+test('a scan whose files could not be deleted stays listed', async () => {
+  const kept = storage();
+  serveScan(built('sub-01_T1w.nii.gz'));
+  await keepScan(kept);
+  const clear = vi.spyOn(IDBObjectStore.prototype, 'clear').mockImplementationOnce(() => {
+    throw new DOMException('', 'UnknownError');
+  });
+  await expect(forgetScan(kept)).rejects.toThrow(DOMException);
+  clear.mockRestore();
+  expect(keptScan(kept)!.name).toBe('sub-01_T1w.nii.gz');
 });
 
 test('refuses and removes a scan kept under an earlier format, or before the format was stamped', async () => {

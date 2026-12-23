@@ -5,7 +5,7 @@ import '../app/layout.css';
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name);
 
-describe('phone tokens (viewer/styles/phone.css:15)', () => {
+describe('phone tokens', () => {
   afterEach(() => page.viewport(1280, 800));
 
   test('touch sizes at 390 px wide', async () => {
@@ -32,7 +32,7 @@ describe('phone tokens (viewer/styles/phone.css:15)', () => {
     }
   });
 
-  test('a coarse pointer on a desktop-sized viewport gets 44px rows, controls and tabs (phone.css:318)', async () => {
+  test('a coarse pointer on a desktop-sized viewport gets 44px rows, controls and tabs', async () => {
     await page.viewport(1280, 800);
     expect(resolved('height', '--row-height')).toBe('32px');
     // Touch emulation is what makes Chromium report a coarse primary pointer.

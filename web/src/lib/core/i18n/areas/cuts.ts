@@ -36,7 +36,7 @@ export const en = {
   closeMprTitle: 'Close linked MRI slices',
   statusFull: 'Whole brain, no cut',
   statusPreparing: 'Preparing anatomy…',
-  // Numbers arrive formatted (format.js decimal); the narrow no-break space keeps each with its unit.
+  // Numbers arrive formatted (format.ts `decimal`); the narrow no-break space keeps each with its unit.
   statusActive: (position: string, label: string, spacing: string) =>
     `Tissue cut at ${position}, ${spacing} mm grid, ${label}`,
   statusMri: (position: string, label: string) =>

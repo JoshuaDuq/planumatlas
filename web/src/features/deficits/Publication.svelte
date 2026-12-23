@@ -1,5 +1,5 @@
 <!--
-  One publication an association rests on (clinical.js:76-113): its role and method, the paper, its
+  One publication an association rests on: its role and method, the paper, its
   authors, the population studied, which source was inspected, and each correction published for it.
   Titles, authors and journals are English whatever the interface says (WCAG 3.1.2).
 -->
@@ -48,7 +48,7 @@
 
 <style>
   @layer features {
-    /* A reference entry reads a step smaller than the finding it supports (clinical.css:268-278). */
+    /* A reference entry reads a step smaller than the finding it supports. */
     .publication {
       padding: var(--space-3) 0;
       border-top: 1px solid var(--border-subtle);

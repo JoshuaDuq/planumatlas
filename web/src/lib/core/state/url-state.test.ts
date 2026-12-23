@@ -186,8 +186,8 @@ test('opacity survives at the edges of its range but not beyond', () => {
 });
 
 test('atlas, region and view pass through as opaque strings', () => {
-  // url-state cannot know which atlases or regions exist; link-check.js judges
-  // those against the loaded anatomy.
+  // url-state cannot know which atlases or regions exist: links.ts judges them
+  // against the loaded anatomy.
   assert.deepEqual(decoded('#atlas=made-up&region=not:a:region&view=sideways'), {
     atlas: 'made-up',
     selectedRegion: 'not:a:region',
@@ -244,6 +244,16 @@ test('a written cut position is rounded toward zero, so it stays inside the rang
   assert.equal(towardZero(12.299999999999), 12.3);
   assert.equal(encodeState({ cut: 'axial', cutOffset: 127.996 }), 'cut=axial&pos=127.99');
   assert.equal(encodeState({ cut: 'axial', cutOffset: -0.004 }), 'cut=axial&pos=0');
+});
+
+test('a cut position is read to the hundredth it was written to, and never past it', () => {
+  for (const cutOffset of [12.34, -12.34, 128.48, 5.5]) {
+    assert.deepEqual(decoded(encodeState({ cut: 'oblique', cutOffset })), {
+      cut: 'oblique',
+      cutOffset,
+    });
+  }
+  assert.deepEqual(decoded('#pos=128.489'), { cutOffset: 128.48 });
 });
 
 test('a system study survives sharing a link', () => {
@@ -378,7 +388,7 @@ test('every camera the orbit limits allow is written as a link that reads back w
   assert.equal(orbitWithin({ position: [0, 0, 101], target: [0, 0, 0] }, 100), false);
 });
 
-// Owed by C1 (i18n.test.js:28).
+// Owed by C1.
 test('url-state encodes and decodes lang', () => {
   const stateEn: Partial<LinkInput> = {
     atlas: 'destrieux',

@@ -60,7 +60,7 @@ export function createDissection(regions: ReadonlyMap<string, unknown>) {
 
 /**
  * The sentence the dissection panel's count is spoken as, for the announcer: "3 parts hidden"
- * or "All parts shown" (ui/panels/dissection.js:21,31). The caller says it only when the count
+ * or "All parts shown". The caller says it only when the count
  * has changed.
  */
 export const dissectionSaid = (view: {

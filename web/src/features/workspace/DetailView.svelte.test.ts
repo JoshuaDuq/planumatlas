@@ -1,6 +1,6 @@
 // The detail view as the app mounts it, over the fake engine and the published catalogues: the search
-// of the tab in front is an icon in its location bar (WORK-29), so the subject's title follows the
-// navigation, and the region's sheet says what the region does first (INSP-61).
+// of the tab in front is an icon in its location bar, so the subject's title follows the
+// navigation, and the region's sheet says what the region does first.
 import '../../styles/index.css'; // The page's styles: a hidden panel takes no focus, as in the app.
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -298,7 +298,7 @@ describe('the phone sheet', () => {
   test('the search icon is on screen and takes a tap', async () => {
     await shell.open();
     await page.viewport(375, 812);
-    // A pick at peek names the region in the grip; picking it again raises the sheet (REGION-25).
+    // A pick at peek names the region in the grip; picking it again raises the sheet.
     await pick();
     await pick();
     const icon = searchIcon();

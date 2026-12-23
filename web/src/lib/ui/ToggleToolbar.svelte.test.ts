@@ -136,7 +136,7 @@ describe('ToggleToolbar', () => {
     });
   });
 
-  test('increased contrast insets a border in the track (a11y.css:43)', async () => {
+  test('increased contrast insets a border in the track', async () => {
     render(ToggleToolbar, props());
     const track = document.querySelector('[role=toolbar]')!;
     expect(getComputedStyle(track).boxShadow).toBe('none');

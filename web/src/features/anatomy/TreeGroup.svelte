@@ -1,5 +1,5 @@
 <!--
-  The first cell of a group row (navigator.js:526-540): the chevron, the group's name and its count.
+  The first cell of a group row: the chevron, the group's name and its count.
   The row's name already says the name and the count ("Frontal lobe, 12 regions"), so the chevron
   and the count are decorative. A click anywhere on the row toggles the group (the tree's own).
 -->

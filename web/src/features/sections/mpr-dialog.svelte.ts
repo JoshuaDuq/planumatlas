@@ -1,5 +1,5 @@
 /**
- * What the Linked MRI dialog does beside drawing (ui/chrome/sections.js:212-262, 284-300, 585-592):
+ * What the Linked MRI dialog does beside drawing:
  * whether it is open, which plane a compact view shows, and the moves of the shared crosshair: a slider, a
  * click, the wheel. I2 builds one, registers `show`, `openPreparedPlane`, `close` and `isOpen` as the
  * `showMri`, `openPreparedPlane`, `closeMpr` and `mprOpen` ports, and mounts `MprDialog` with it.
@@ -41,7 +41,7 @@ const clamp = (value: number) => Math.max(-COORDINATE_LIMIT, Math.min(COORDINATE
  * The coordinate after one wheel notch, or null when the wheel cannot move it (a horizontal wheel,
  * or the end of the range), so the page keeps the event (deviations/g5-wheel-modifiers.md).
  * Scrolling down moves toward the negative end, one of the reader's millimetres (`step`) a notch
- * whatever the delta (sections.js:294-300).
+ * whatever the delta.
  */
 export function wheelCoordinate(coordinate: number, deltaY: number, step = 1): number | null {
   const next = clamp(coordinate - step * Math.sign(deltaY));
@@ -72,7 +72,7 @@ export function createMprDialog({
   // Whether the pictures mark the crosshair; it moves and reads out all the same.
   let crosshairShown = $state(true);
 
-  // One frame of work per kind, the latest value only: a drag is not a queue of resamples (sections.js:130-136).
+  // One frame of work per kind, the latest value only: a drag is not a queue of resamples.
   const waiting = new Map<string, () => void>();
   let frame: number | null = null;
   let windowChange: { center?: number; width?: number } | null = null;
@@ -198,9 +198,9 @@ export function createMprDialog({
     },
     /** The `mprOpen` question. */
     isOpen: () => open,
-    /** The `showMri` port: S3 has loaded the scan (app.js:1406). */
+    /** The `showMri` port: S3 has loaded the scan. */
     show,
-    /** The lesson's prepared plane (sections.js:585-591): loads, and shows only if the step has not moved on. */
+    /** The lesson's prepared plane: loads, and shows only if the step has not moved on. */
     async openPreparedPlane(name: MprPlane, canOpen: () => boolean) {
       if (!PLANES.includes(name)) throw new Error(`Unknown MRI plane: ${name}`);
       await sections.load();

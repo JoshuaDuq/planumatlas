@@ -31,7 +31,7 @@ export function createNetworks17Store({
     },
     load({ retry = false }: { retry?: boolean } = {}): void {
       if (!url || !record) return;
-      // The reader comes with the file: nothing of it is needed before (BUILD-15).
+      // The reader comes with the file: nothing of it is needed before.
       download.load(
         () =>
           Promise.all([fetch(url), import('../core/catalog/networks-17.ts')]).then(

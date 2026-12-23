@@ -1,4 +1,4 @@
-// The two timings of the legacy announcer (ui/announce.js and the direct writes), and clear-then-set.
+// The announcer's two timings, and clear-then-set.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { announce, attachAnnouncer, createDebouncedAnnouncer } from './announcer.svelte.ts';
 

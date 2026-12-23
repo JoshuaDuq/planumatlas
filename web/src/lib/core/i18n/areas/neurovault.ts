@@ -1,4 +1,4 @@
-/** The Overlay tool's way to open a NeuroVault image. Loaded with the tool (BUILD-15). */
+/** The Overlay tool's way to open a NeuroVault image. Loaded with the tool. */
 export const en = {
   open: 'Open from NeuroVault',
   field: 'Image number or address',

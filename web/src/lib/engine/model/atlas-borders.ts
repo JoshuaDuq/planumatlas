@@ -1,4 +1,4 @@
-// Imported when borders are first drawn: none of it, the cortex's patch included, is needed before (BUILD-15).
+// Imported when borders are first drawn: none of it, the cortex's patch included, is needed before.
 import type { DataTexture, IUniform, Material } from 'three';
 import type { Region } from '../../types/index.ts';
 import type { SurfaceHit } from '../render/picking.ts';

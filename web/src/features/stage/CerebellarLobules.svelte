@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import type { Language, Manifest, Region } from '../../lib/types/index.ts';
+  import type { Language, Manifest } from '../../lib/types/index.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { grouped, withUnit } from '../../lib/core/format.ts';
@@ -21,7 +21,6 @@
     lobulesCsv,
     sampleLobules,
     selection,
-    startingMap,
     type Metric,
     type Bounds,
     type MapSide,
@@ -31,14 +30,12 @@
     open = $bindable(false),
     instant = $bindable(false),
     manifest,
-    region,
     lang,
     onregion,
   }: {
     open?: boolean;
     instant?: boolean;
     manifest: Manifest;
-    region?: Region;
     lang: Language;
     onregion: (id: string) => void;
   } = $props();
@@ -61,9 +58,8 @@
         .map((r) => ({ value: r.id, label: name(r) })),
     })),
   ]);
-  const start = $derived(startingMap(region));
-  let value = $derived(start.value);
-  let side = $derived(start.side);
+  let value = $state('m3');
+  let side = $state<MapSide>('both');
   let order = $state<Metric>('ofSample');
   let expanded = $state('');
   const sample = $derived(sampleLobules(manifest));
@@ -110,8 +106,7 @@
 
 {#snippet entry(row: ReturnType<typeof compareLobules>['rows'][number])}
   {@const unit = row.region}
-  {@const selectedHere = unit.id === region?.id}
-  <section class:current={selectedHere}>
+  <section>
     <button
       type="button"
       class="row"
@@ -120,7 +115,7 @@
     >
       <span class="lobule">
         <strong>{unit.display_names?.[lang] ?? unit.label}</strong>
-        <span>{sides[unit.hemisphere]}{selectedHere ? ' · ' + copy.chosen : ''}</span>
+        <span>{sides[unit.hemisphere]}</span>
       </span>
       {@render score('ofSample', row.ofSample)}
       {@render score('ofLobule', row.ofLobule)}
@@ -360,9 +355,6 @@
     }
     section {
       border-top: 1px solid var(--border-subtle);
-    }
-    .current {
-      background: var(--surface-tonal);
     }
     .row {
       display: grid;

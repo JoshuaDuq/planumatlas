@@ -31,7 +31,7 @@ vi.mock('../../features/snapshot/snapshot.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../features/snapshot/snapshot.ts')>();
   return { ...actual, saveSnapshot: vi.fn(actual.saveSnapshot) };
 });
-// The lobe key's walk of the regions, watched (STAGE-70).
+// The lobe key's walk of the regions, watched.
 vi.mock('../../lib/core/catalog/lobes.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/core/catalog/lobes.ts')>();
   return { ...actual, lobeRows: vi.fn(actual.lobeRows) };
@@ -716,7 +716,7 @@ describe('the lobe key', () => {
       flushSync();
       expect(walks(), `${change}, then a camera preset`).toEqual([0, 0]);
     }
-    // Julich-Brain in French: seven lobes, no Lateral fissure and no Central (STAGE-66).
+    // Julich-Brain in French: seven lobes, no Lateral fissure and no Central.
     expect(shown()).toHaveLength(7);
     expect(shown()).toContain('Pariétal');
   });

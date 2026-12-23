@@ -28,7 +28,7 @@ Citations and licences are in [references](../reference/references.md#reference-
 
 ### Segmentation, levels and registration
 
-`scripts/segment_spinal_cord.py` refuses an SCT other than 7.3 or a model or template whose tree hash differs. It ran in `data/cache/sct-cdmd`, skipping any step whose output existed:
+`scripts/segment_spinal_cord.py` refuses an SCT other than 7.3 or a model or template whose tree hash differs. It ran in `data/cache/sct-cdmd`, skipping any step whose output existed. The directory now records the scan, toolbox, model, template and settings it was made with, and the script refuses it when any of them changes:
 
 1. `sct_deepseg spinalcord` segmented the cord on the T1.
 2. `sct_label_vertebrae -c t1` labelled the vertebral levels from the discs.

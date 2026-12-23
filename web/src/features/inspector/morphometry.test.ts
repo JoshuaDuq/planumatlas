@@ -160,13 +160,16 @@ test('mean thickness carries vertex SD and drops whole pairs for nonpositive, ab
     assert.equal(compareSides(sub, 'desikan', 'thickness', 'fr', changed).pairs.length, 0);
   }
   const j = compareSides(cdmd, 'julich', 'thickness', 'en', thickness);
-  assert.equal(j.pairs.length, 136);
+  assert.equal(j.pairs.length, 133);
+  // CA2, CA3, DG, CA1 and the subicular complex: under half measured on one side or both.
   assert.deepEqual(
     j.omitted
       .filter((o) => o.reason === 'invalid')
       .map((o) => o.region.id)
       .sort(),
-    ['julich:left:23', 'julich:left:24', 'julich:right:23', 'julich:right:24'],
+    ['left', 'right'].flatMap((side) =>
+      [23, 24, 26, 27, 64].map((area) => `julich:${side}:${area}`),
+    ),
   );
   assert.throws(() => compareSides(mni, 'julich', 'thickness', 'en', thickness), RangeError);
   assert.throws(() => compareSides(cdmd, 'julich', 'thickness', 'en'), RangeError);

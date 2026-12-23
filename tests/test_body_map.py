@@ -15,10 +15,6 @@ FLOOR = body_map.floor_z(DEFINITION)
 PUBLISHED = CONFIG["output_directory"] / "manifest.json"
 
 
-def built():
-    return PUBLISHED.exists() and body_map.LAYER in json.loads(PUBLISHED.read_text(encoding="utf-8"))
-
-
 def test_a_strip_vertex_takes_the_part_whose_z_is_largest_and_only_from_the_floor_up():
     # Rows foot, hand, tongue; one column per vertex.
     z = np.array([
@@ -156,7 +152,6 @@ def test_a_definition_missing_what_the_layer_reads_is_refused(tmp_path, change, 
         body_map.read_definition(write_definition(tmp_path, change))
 
 
-@pytest.mark.skipif(not built(), reason="the CDMD body map is not built")
 def test_the_published_cdmd_body_map_is_the_gated_one_on_the_cortex_files_vertices():
     manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     validation = body_map.validate(CONFIG, manifest)
@@ -166,7 +161,6 @@ def test_the_published_cdmd_body_map_is_the_gated_one_on_the_cortex_files_vertic
     assert manifest[body_map.LAYER]["hemispheres"]["left"]["off_strip_share"]["foot"] == 0.643
 
 
-@pytest.mark.skipif(not built(), reason="the CDMD body map is not built")
 def test_a_published_field_changed_at_one_vertex_is_refused(tmp_path):
     manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     for atlas_id in manifest[body_map.LAYER]["files"]:

@@ -25,7 +25,7 @@ import type { PreparedDisplay } from '../state/display-state.ts';
 import type { SceneReader } from './lesson.ts';
 import type { UserMapStore } from '../state/user-map.svelte.ts';
 
-/** What choosing a region does to the interface around the stage (app.js:526-532, 718-720). */
+/** What choosing a region does to the interface around the stage. */
 export interface SelectionInterface {
   /** The workspace shows the region's detail tab. */
   showDetail(): void;
@@ -166,7 +166,7 @@ export function createAnatomyCommands(
   }
 
   /**
-   * Frame the selected region from where the camera already is (app.js:516-524). A structure the opaque
+   * Frame the selected region from where the camera already is. A structure the opaque
    * cortex hides is framed with its surroundings and focused, so it shows in its colour through
    * everything ghosted around it. So is a cortical region chosen by name (`named`) that no view of the
    * brain shows (`showOnBrain`).
@@ -318,7 +318,7 @@ export function createAnatomyCommands(
     }
   }
 
-  /** Apply a display change, and say so if it silently dropped the selection (app.js:221-229). */
+  /** Apply a display change, and say so if it silently dropped the selection. */
   function display(change: () => void) {
     const had = engineState.model.selectedRegion;
     // A display change is the reader's next action, which a standing notice lasts until.

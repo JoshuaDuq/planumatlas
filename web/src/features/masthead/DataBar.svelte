@@ -2,7 +2,7 @@
   The masthead's data group: one button reading "Subject <kind> Atlas <atlas> Colour <colour> Internal
   anatomy <level>", which opens every choice of Atlas, Colour, Internal anatomy and Subject as lists
   (DataLists.svelte, a chunk of its own fetched when the reader first points at, focuses or opens the
-  summary: BUILD-15).
+  summary).
   APG Disclosure: the summary keeps focus when it opens, Tab enters the lists,
   Escape, a press elsewhere or focus leaving closes it.
   - where the atlas would be cut short, the internal anatomy yields, then the colour, then the subject;
@@ -64,7 +64,7 @@
     borrowed: { own: string; by: 'functions' | 'deficits' } | null;
     /** The settings panel; opening this popover closes it, and it opening closes this. */
     settingsOpen?: boolean;
-    /** A list holds a choice still downloading: the status bar leaves that download to the bar (header.js:538). */
+    /** A list holds a choice still downloading: the status bar leaves that download to the bar. */
     choosing?: boolean;
     /** S3's `chooseAtlas`. */
     onAtlas: (id: string) => unknown;
@@ -72,7 +72,7 @@
     onAtlasIntent: () => void;
     /** S3's `chooseAtlasBorders`. */
     onBorders?: (atlas: string | null) => unknown;
-    /** The composition lifts the paint first (app.js:633-636), then runs the colour command. */
+    /** The composition lifts the paint first, then runs the colour command. */
     onSurfaceColor: (colour: SurfaceColor) => unknown;
     onDetail: (id: string) => unknown;
     /** Another subject is another page: the link is rewritten and the page reloads (S4). */
@@ -369,7 +369,7 @@
     if (isReference && root?.contains(document.activeElement)) untrack(nextControl)?.focus();
   });
 
-  // The settings panel and this popover are never open together (header.js:174, 398).
+  // The settings panel and this popover are never open together.
   $effect(() => {
     if (settingsOpen) open = false;
   });

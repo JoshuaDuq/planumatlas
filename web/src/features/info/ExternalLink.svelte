@@ -1,5 +1,5 @@
 <!--
-  A link that leaves the app (clinical.js:104-125). It opens a new tab, which the link says in
+  A link that leaves the app. It opens a new tab, which the link says in
   words a screen reader reads and with an icon (WCAG technique G201).
 -->
 <script lang="ts">
@@ -55,7 +55,7 @@
       margin-inline-start: 0.23em;
       vertical-align: -0.08em;
     }
-    /* Touch (WCAG 2.5.8, phone.css:316-320): a link on its own line is a 44px target. */
+    /* Touch (WCAG 2.5.8): a link on its own line is a 44px target. */
     @media (pointer: coarse) {
       a {
         display: inline-flex;

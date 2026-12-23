@@ -1,5 +1,5 @@
 <!--
-  A reversible visibility action for a group's side (viewer/ui/panels/visibility-control.js).
+  A reversible visibility action for a group's side.
   The name is the action ("Hide X L, left"), so there is no aria-pressed, which would read backwards
   against it. It lives in its own treegrid cell and is patched in place, so focus stays on it. What
   a press says is S1's: the part and the hidden count in one sentence (decisions 32 and 36).

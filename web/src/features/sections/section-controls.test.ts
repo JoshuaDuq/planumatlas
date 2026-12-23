@@ -1,5 +1,4 @@
-// The plane choice, the slider queue and the Linked MRI opener against legacy ui/chrome/sections.js:138-247,
-// over the fake engine.
+// The plane choice, the slider queue and the Linked MRI opener, over the fake engine.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import manifest from '../../../../public/models/cdmd/manifest.json' with { type: 'json' };
 import template from '../../../../public/models/mni152/manifest.json' with { type: 'json' };

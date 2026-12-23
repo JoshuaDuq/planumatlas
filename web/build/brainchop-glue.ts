@@ -4,7 +4,7 @@ import type { Plugin } from 'vite';
 // as one of its threads. In a browser `isNode` is false and the statement does nothing, but its
 // `await` is at the top of the module, and rolldown does not merge shared modules into the entry
 // chunk once any module in the graph awaits there: the entry's own modules then split into some
-// fifty chunks, each preloaded, which put the first visit about 12 kB over its ceiling (BUILD-15).
+// fifty chunks, each preloaded, which put the first visit about 12 kB over its ceiling.
 const NODE_THREAD_CHECK =
   'if(isNode)isPthread=(await(import("node:worker_threads"))).workerData==="em-pthread";';
 

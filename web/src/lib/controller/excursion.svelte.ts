@@ -77,7 +77,7 @@ export interface ExcursionDeps {
   mri: MriDialog;
   /**
    * The panels' entry points, which run a command under their latest-wins or busy runner, scroll and
-   * focus the profile, and word a failure (functions.js:157, clinical.js:276, circuits.js:260). Each
+   * focus the profile, and word a failure. Each
    * calls back into this controller. Fired and not awaited, as legacy did.
    */
   panels: {
@@ -95,7 +95,7 @@ export interface ExcursionDeps {
 }
 
 /**
- * Excursions, lessons and tabs (app.js:822-1102, 1298-1411): the commands that take the reader out
+ * Excursions, lessons and tabs: the commands that take the reader out
  * of the scene they were in, and bring them back. Create it in a component, beside the stores.
  */
 export function createExcursions(

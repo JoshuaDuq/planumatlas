@@ -14,7 +14,7 @@ export type DockCommands = Pick<
   | 'setInternalVisible'
   | 'setSpinalCordVisible'
 > & {
-  /** The session names the view and the camera frames it (app.js:443). */
+  /** The session names the view and the camera frames it. */
   chooseView(view: ViewName): void;
   /** Display › Names on the brain: the session keeps it, the stage draws it. */
   setNamesShown(shown: boolean): void;

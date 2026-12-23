@@ -1,7 +1,7 @@
-// The Section popover and the section row against legacy ui/chrome/sections.js, stage-tools.js and stage.css,
-// the APG Toolbar, Slider, Spinbutton and Disclosure patterns and WCAG 2.2 (1.4.4, 2.1.1, 2.4.3, 2.5.3, 2.5.8,
-// 3.3.1, 4.1.3), inside G2's dock over the fake engine in a real browser. The controller's queue, overtaking
-// and busy rules are proved in section-controls.test.ts; here what the reader sees, hears and presses.
+// The Section popover and the section row against the APG Toolbar, Slider, Spinbutton and Disclosure
+// patterns and WCAG 2.2 (1.4.4, 2.1.1, 2.4.3, 2.5.3, 2.5.8, 3.3.1, 4.1.3), inside G2's dock over the fake
+// engine in a real browser. The controller's queue, overtaking and busy rules are proved in
+// section-controls.test.ts; here what the reader sees, hears and presses.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { flushSync } from 'svelte';
@@ -305,7 +305,7 @@ describe('the section row', () => {
     expect(dock.querySelector('.stage-toolbar')!.compareDocumentPosition(bar())).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    // Drawn above the tools (stage.css:325).
+    // Drawn above the tools.
     expect(bar().getBoundingClientRect().bottom).toBeLessThanOrEqual(
       dock.querySelector('.stage-toolbar')!.getBoundingClientRect().top + 0.5,
     );
@@ -582,7 +582,7 @@ describe('the section row', () => {
     );
     control('button', 'Close section and show the whole brain').focus();
     await userEvent.keyboard('{Enter}');
-    // Before the whole brain is back and the row goes (sections.js:239-241).
+    // Before the whole brain is back and the row goes.
     expect(group()).not.toBeNull();
     expect(active()).toBe(tool('Section'));
     restored();
@@ -1000,7 +1000,7 @@ describe('the compact row', () => {
     const name = bar().querySelector<HTMLElement>('.section-bar-name')!;
     expect(name.textContent).toBe('Sagittal');
     expect(name.checkVisibility()).toBe(true);
-    // The dock takes the stage's width less its gutters (stage.css:621).
+    // The dock takes the stage's width less its gutters.
     const dock = document.querySelector<HTMLElement>('.stage-dock')!;
     const gutter = parseFloat(getComputedStyle(dock).getPropertyValue('--stage-gutter'));
     expect(dock.getBoundingClientRect().width).toBeCloseTo(390 - 2 * gutter, 0);

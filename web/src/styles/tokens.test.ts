@@ -121,7 +121,6 @@ const LIGHT = {
   '--camera-transition': '240ms',
   '--ui-transition': '140ms',
   '--ease-ui': 'cubic-bezier(0.16, 1, 0.3, 1)',
-  '--ease-sheet': 'cubic-bezier(0.32, 0.72, 0, 1)',
   '--press-transition': '160ms',
   '--press-scale': '0.97',
   '--popover-transition': '180ms',

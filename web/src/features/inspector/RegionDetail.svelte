@@ -1,5 +1,5 @@
 <!--
-  The selected region (ui/panels/inspector.js, index.html:340-414): its name and where it sits,
+  The selected region: its name and where it sits,
   its notes, the commands that act on it, then closed sections, most useful first, each summary
   carrying its answer: About this region (functions, linked deficits, network, guided circuits,
   constituents, functional division, cerebellar functions, arterial supply, layers), the measurements,
@@ -239,7 +239,7 @@
     relatedCircuits,
   }: Props = $props();
 
-  // Donor tissue is a chunk of its own (BUILD-15), fetched with the first NextBrain region.
+  // Donor tissue is a chunk of its own, fetched with the first NextBrain region.
   let DonorSection = $state<typeof import('./DonorSection.svelte').default>();
   $effect(() => {
     if (region?.atlas === 'nextbrain')

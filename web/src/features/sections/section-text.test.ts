@@ -1,4 +1,4 @@
-// The section bar's words against legacy ui/chrome/sections.js:19-20, 409-527.
+// The section bar's words.
 import { describe, expect, test } from 'vitest';
 import { domainPaint } from '../../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';

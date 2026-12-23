@@ -191,6 +191,8 @@ def check_table(definition, table, field_bytes):
         raise ValueError("The probability field's crop leaves the grid")
     if table["grid"] != definition["grid"] or table["steps"] != STEPS:
         raise ValueError("The table's grid or steps differ from the definition")
+    if table["display_floor"] != definition["display_floor"]:
+        raise ValueError("The table's display floor differs from the definition")
     if len(table["areas"]) != 2 * definition["areas"]:
         raise ValueError(f"The table lists {len(table['areas'])} maps, not two per area")
     if table["checks"]["side_share"] < definition["checks"]["side_share"]:

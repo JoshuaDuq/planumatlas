@@ -272,7 +272,7 @@ export function createUserMap({
   /**
    * Each hemisphere's parcels of an atlas and their native parents, found once from the pial positions the
    * atlas was published with: a parcel moved onto another surface still has the same parents. Kept by
-   * layer, so an atlas released and loaded again (ATLAS-10) is laid out on its new meshes.
+   * layer, so an atlas released and loaded again is laid out on its new meshes.
    */
   const layouts = new WeakMap<
     Layer,

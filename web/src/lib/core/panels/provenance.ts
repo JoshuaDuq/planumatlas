@@ -1,6 +1,7 @@
 import type { Language, Manifest } from '../../types/index.ts';
 import { domainName, type NeuropsychDomains } from '../catalog/neuropsych-domains.ts';
 import { decimal, grouped, withUnit } from '../format.ts';
+import * as words from '../i18n/areas/provenance.ts';
 import { atlasSwitchLabel, scanCopy, t, templateCopy } from '../i18n/index.ts';
 import { oneBrainHref } from '../methods.ts';
 import { share, warpRefusal } from '../coordinates/space-wording.ts';
@@ -79,7 +80,7 @@ const median = (values: readonly number[]) => {
  * its own registration, after the benchmark that sets what a small structure may take from one.
  */
 function registeredMaps(manifest: Partial<Manifest>, lang: Language): ProvenanceItem[] {
-  const copy = t(lang, 'footer');
+  const copy = lang === 'fr' ? words.fr : words.en;
   const dice = (value: number) => decimal(value, 2, lang);
   const mm = (value: number) => withUnit(decimal(value, 1, lang, { trim: true }), 'mm', lang);
   const mm3 = (value: number) => withUnit(grouped(value), 'mm³', lang);
@@ -191,7 +192,7 @@ export function provenanceRows(
     domains?: NeuropsychDomains | null;
   } = {},
 ): ProvenanceRow[] {
-  const copy = t(lang, 'footer');
+  const copy = lang === 'fr' ? words.fr : words.en;
   const names: Record<string, string | undefined> = t(lang, 'atlases');
   const anatomy = manifest.anatomy;
   const rows: ProvenanceRow[] = [];
@@ -223,7 +224,7 @@ export function provenanceRows(
         text: anatomy.display_name,
         note:
           typeof anatomy.individual === 'boolean'
-            ? copy.kind(anatomy.individual) +
+            ? t(lang, 'footer').kind(anatomy.individual) +
               (anatomy.individual
                 ? `. ${copy.oneBrain}`
                 : native
@@ -414,7 +415,7 @@ export function referenceListRows(
   acknowledgement: string | null,
   lang: Language = 'en',
 ): ProvenanceRow[] {
-  const copy = t(lang, 'footer');
+  const copy = lang === 'fr' ? words.fr : words.en;
   const rows: ProvenanceRow[] = [];
   for (const { work, behind } of listed) {
     const label = behind.map((part) => copy.behind[part]).join(' · ');
@@ -433,7 +434,7 @@ export function referenceRows(
   reference: { label: string; links: readonly ProvenanceLink[] },
   lang: Language = 'en',
 ): ProvenanceRow[] {
-  const copy = t(lang, 'footer');
+  const copy = lang === 'fr' ? words.fr : words.en;
   return [
     { label: copy.tractReference, items: [{ text: reference.label }] },
     ...(reference.links.length

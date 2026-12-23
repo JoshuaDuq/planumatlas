@@ -1,5 +1,5 @@
 <!--
-  The phone sheet (viewer/ui/chrome/sheet.js, index.html:187-205, styles/phone.css:62-229, 288-363): the
+  The phone sheet: the
   task panel becomes a sheet over the full-bleed stage that rests at peek, half or full. It reports how much
   of the canvas it covers rather than resizing it, because a resize would reallocate the composer target on
   every frame of a drag, and an inset costs a projection shift. The workspace owns the mode tabs and the list
@@ -663,7 +663,7 @@
       padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
 
-    /* The phone shell is the twin of PHONE_QUERY (phone.css:15). */
+    /* The phone shell is the twin of PHONE_QUERY. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       #sheet {
         display: flex;

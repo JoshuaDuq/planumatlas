@@ -10,7 +10,7 @@
 
 <style>
   @layer components {
-    /* The stage's loading bar (stage.css:313-314): 2 px on the overlay ink, the fill growing linearly. */
+    /* The stage's loading bar: 2 px on the overlay ink, the fill growing linearly. */
     progress {
       appearance: none;
       display: block;

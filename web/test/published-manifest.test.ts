@@ -1,4 +1,4 @@
-// CAT-68: the published CDMD manifest holds the values the UI tests were written against. Those tests
+// The published CDMD manifest holds the values the UI tests were written against. Those tests
 // read a frozen cut of it (test/fixtures/cdmd-manifest.json), so a rebuild that changes one of these
 // values fails here, once, and is updated here on purpose.
 import { expect, test } from 'vitest';

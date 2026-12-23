@@ -186,7 +186,7 @@ export function sectionReasons(
 }
 
 /**
- * Why a row is not on screen, as the tree and the search results print it (navigator.js:356-358):
+ * Why a row is not on screen, as the tree and the search results print it:
  * a region of another detail set names that set, one of a colouring's map that colouring, the
  * hemisphere setting the side it hides; a reason with no sentence of its own says the fallback.
  */

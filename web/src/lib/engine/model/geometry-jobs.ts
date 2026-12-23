@@ -113,7 +113,7 @@ export class GeometryJobs {
   async feather(meshes: readonly Mesh[]): Promise<void> {
     const workers = this.ensureWorkers();
     if (!workers) {
-      // A browser's worker holds its own copy, so the first visit's script does without one (BUILD-15).
+      // A browser's worker holds its own copy, so the first visit's script does without one.
       const { smoothBorders } = await import('../render/border-smooth.ts');
       const { featherBorders } = await import('../render/border-feather.ts');
       smoothBorders(meshes);

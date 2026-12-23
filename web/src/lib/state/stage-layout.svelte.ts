@@ -9,19 +9,19 @@ export const ROOM_BESIDE_PLATE_PX = 320;
 
 export type Edge = 'top' | 'right' | 'bottom' | 'left';
 
-/** How the dock and the scale bar share the stage's bottom line (viewport-chrome.js:188-195). */
+/** How the dock and the scale bar share the stage's bottom line. */
 export type ChromeMode = 'wide' | 'tight' | 'stacked';
 
-/** Both margins plus the least gap allowed between the dock and the scale bar (viewport-chrome.js:21). */
+/** Both margins plus the least gap allowed between the dock and the scale bar. */
 const CHROME_GUTTERS_PX = 48;
 
-/** Space kept between a marking and the anatomy, so its halo never sits on tissue (viewport-chrome.js:24). */
+/** Space kept between a marking and the anatomy, so its halo never sits on tissue. */
 const MARKING_GAP_PX = 8;
 
-/** Room the top orientation letter and its gap take from a hint that would reach it (viewport-chrome.js:27). */
+/** Room the top orientation letter and its gap take from a hint that would reach it. */
 const TOP_LETTER_ROOM_PX = 20;
 
-/** The dock's own height plus this must stay under half the stage for the bottom letter to read as the bottom (viewport-chrome.js:203). */
+/** The dock's own height plus this must stay under half the stage for the bottom letter to read as the bottom. */
 const DOCK_TALL_MARGIN_PX = 64;
 
 const RETIRED = 'retired';
@@ -30,7 +30,7 @@ const sameSize = (a: Size, b: Size) => a.width === b.width && a.height === b.hei
 
 /**
  * Where the stage's own chrome sits: the rectangle the reader can see, the dock, the colour keys, the
- * phone sheet, and what follows from them (viewport-chrome.js:137-267, 707-728). Components read the
+ * phone sheet, and what follows from them. Components read the
  * values; the engine pulls `framing()` once per framing, so it is a plain function and holds no reactive
  * read. The camera and hover events never come through here.
  */
@@ -42,7 +42,7 @@ export function createStageLayout({
   media: Pick<Media, 'phone'>;
   /**
    * The dock, the colour keys or an open popover's band changed size: the camera keeps its fit
-   * (`engine.camera.refitDock`, app.js:388), at once when `options` say so.
+   * (`engine.camera.refitDock`), at once when `options` say so.
    */
   onDock?: (options?: MoveOptions) => void;
   storage?: Storage | null;
@@ -106,8 +106,7 @@ export function createStageLayout({
 
   /**
    * Whether the section row folds Reverse side behind its disclosure: always on a phone,
-   * elsewhere only when its one line, `sectionNeed` pixels wide, would not fit between the gutters
-   * (stage-tools.js `compactSection`, viewport-chrome.js:169-176).
+   * elsewhere only when its one line, `sectionNeed` pixels wide, would not fit between the gutters.
    */
   const sectionCompact = $derived(
     Boolean(visibleRect?.width) && (media.phone || sectionNeed > visibleRect!.width - 2 * gutter),
@@ -253,7 +252,7 @@ export function createStageLayout({
 
   /**
    * `--dock-height` and `data-dock-tall` are written the moment the dock's height is known, not after the
-   * next effect flush: `framing()` measures the markings against them in the same task (viewport-chrome.js:198-203).
+   * next effect flush: `framing()` measures the markings against them in the same task.
    * Until the dock is measured, the stylesheet's own height stands.
    */
   function writeDock() {
@@ -365,7 +364,7 @@ export function createStageLayout({
 
     /**
      * The rectangle the reader can see, from the engine's `viewport` event. A stage with no size, or a
-     * rectangle already held, changes nothing (viewport-chrome.js:707-713).
+     * rectangle already held, changes nothing.
      */
     setViewport(rect: Rect, size: Size) {
       if (!size.width || !size.height) return;
@@ -385,8 +384,7 @@ export function createStageLayout({
       // On rotation the sheet can report its rest before the canvas reports its new size.
       if (resized && sheetRoom) recordSheetRoom();
       writeDock();
-      // A desktop resize reframes at once; a phone's sheet reframes when it settles on a detent
-      // (viewport-chrome.js:721-722).
+      // A desktop resize reframes at once; a phone's sheet reframes when it settles on a detent.
       if (fitKeys() && !media.phone) onDock?.();
     },
 
@@ -462,7 +460,7 @@ export function createStageLayout({
     },
 
     /**
-     * G3's fitting of the keys (viewport-chrome.js:265, 721). It runs on every framing, after the dock is measured,
+     * G3's fitting of the keys. It runs on every framing, after the dock is measured,
      * and on every viewport change, which is every frame of a sheet drag: it must not force layout, so G3 builds it
      * from sizes it has cached (its own ResizeObserver) and calls `setKeys` only with what changed.
      */
@@ -499,7 +497,7 @@ export function createStageLayout({
 
     /**
      * The insets and scale the camera frames with, keeping the anatomy clear of the dock, the colour keys,
-     * the markings and the gizmo (viewport-chrome.js:263-270). Register it with `engine.camera.setFramingSource`.
+     * the markings and the gizmo. Register it with `engine.camera.setFramingSource`.
      */
     framing: (cover = 0): FramingClearance => {
       // An open phone popover reaches higher than the dock it opens from: the room is chosen above it.

@@ -28,8 +28,6 @@ export const en = {
   labels: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
   planes: 'Section plane',
   positionLabel: (name: string) => `${name} position`,
-  sliceAria: (name: string) => `${name} MRI. Click to place crosshair; arrow keys change slice.`,
-  sliderAria: (name: string) => `${name} MRI position`,
   note: (anatomy: { individual: boolean }) =>
     `1\u202fmm ${anatomy.individual ? 'single-subject' : 'averaged-template'} grid · surface RAS coordinates.`,
   ras: (position: string) => `${position} surface RAS`,
@@ -100,14 +98,6 @@ export const fr: typeof en = {
   positionLabel: (name: string) => {
     const adj = { Sagittal: 'sagittale', Coronal: 'coronale', Axial: 'axiale' }[name] ?? name;
     return `Position ${adj}`;
-  },
-  sliceAria: (name: string) => {
-    const adj = { Sagittal: 'sagittale', Coronal: 'coronale', Axial: 'axiale' }[name] ?? name;
-    return `Coupe IRM ${adj}. Cliquez pour placer le réticule ; les touches fléchées changent de coupe.`;
-  },
-  sliderAria: (name: string) => {
-    const adj = { Sagittal: 'sagittale', Coronal: 'coronale', Axial: 'axiale' }[name] ?? name;
-    return `Position IRM ${adj}`;
   },
   note: (anatomy: { individual: boolean }) =>
     `Grille de 1\u202fmm ${anatomy.individual ? 'd’un sujet unique' : 'd’un gabarit moyenné'} · coordonnées RAS de surface.`,

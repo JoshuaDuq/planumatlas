@@ -1,5 +1,5 @@
 <!--
-  Functional networks (inspector.js:139-160): the region's Yeo shares with a bar and a percentage,
+  Functional networks: the region's Yeo shares with a bar and a percentage,
   its shares of Yeo's 17 networks, downloaded when the section first opens, the CAB-NP network that
   assigns the whole HCP-MMP area, and a striatal structure's shares in each network's striatal
   territory (Choi et al. 2012), or the networks round a striatal structure too small for shares.

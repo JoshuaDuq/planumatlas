@@ -147,7 +147,7 @@ describe('ChoiceGroup', () => {
     });
   });
 
-  test('increased contrast insets a border in the track (a11y.css:43)', async () => {
+  test('increased contrast insets a border in the track', async () => {
     render(ChoiceGroup, { options: hemispheres, value: 'left', label: 'Hemisphere' });
     const track = document.querySelector('[role=radiogroup]')!;
     expect(getComputedStyle(track).boxShadow).toBe('none');

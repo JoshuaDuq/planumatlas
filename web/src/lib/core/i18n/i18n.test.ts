@@ -8,6 +8,7 @@ import * as overlayTable from './areas/overlayTable.ts';
 import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import * as comparison from './areas/comparison.ts';
 import * as mri from './areas/mri.ts';
+import * as provenance from './areas/provenance.ts';
 import { TRANSLATIONS, atlasSwitchLabel, t } from './index.ts';
 
 const both = <A extends keyof typeof TRANSLATIONS.en>(area: A) => ({
@@ -125,19 +126,14 @@ test('the region table’s hint defines the coverage its file holds, in two sent
   }
 });
 
-/**
- * Legacy guarded against a second `mpr: {` block in one object literal silently replacing
- * the first (translations.js declared every area twice, once per language). Areas are now
- * one module each, so the invariant is that every area file is composed exactly once into
- * each language and nothing else is.
- */
+/** Every area file is composed exactly once into each language, and nothing else is. */
 test('every area file is composed into both languages, once', () => {
   // Loaded on demand: the template's wording with that brain (`loadTemplateCopy`), the tour's with the
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,
   // the network matrix's with its dialog, the body map, language network and visual field panels' with the panel, a coordinate's Julich-Brain
   // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the F-TRACT section's with the section, the Statistics sheet's with
   // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay popover's and region table's
-  // with the Overlay tool. The lesion report's, the atlas overlap's, the receptor sections' and the scan's tissue names load with what shows them.
+  // with the Overlay tool. The lesion report's, the atlas overlap's, the provenance sheet's, the receptor sections' and the scan's tissue names load with what shows them.
   // Each comparison or finder dialog's wording loads with the dialog.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
@@ -164,6 +160,7 @@ test('every area file is composed into both languages, once', () => {
           'overlayTable',
           'comparison',
           'lesion',
+          'provenance',
           'receptors',
           'mri',
           'bilateral-effects',
@@ -306,16 +303,18 @@ test('the French Escape row names the function and the deficit, as the English r
 });
 
 test('counted phrases read right for a count of 1 and of 2, in both languages', () => {
-  const footer = both('footer');
   const functions = both('functions');
-  assert.equal(footer.en.sourceFiles(1, false), '1 source file');
-  assert.equal(footer.en.sourceFiles(2, false), '2 source files');
-  assert.equal(footer.en.sourceFiles(1, true), '1 source file, with a SHA-256 checksum');
-  assert.equal(footer.en.sourceFiles(2, true), '2 source files, each with a SHA-256 checksum');
-  assert.equal(footer.fr.sourceFiles(1, false), '1 fichier source');
-  assert.equal(footer.fr.sourceFiles(2, false), '2 fichiers sources');
-  assert.equal(footer.fr.sourceFiles(1, true), '1 fichier source, avec une somme SHA-256');
-  assert.equal(footer.fr.sourceFiles(2, true), '2 fichiers sources, chacun avec une somme SHA-256');
+  assert.equal(provenance.en.sourceFiles(1, false), '1 source file');
+  assert.equal(provenance.en.sourceFiles(2, false), '2 source files');
+  assert.equal(provenance.en.sourceFiles(1, true), '1 source file, with a SHA-256 checksum');
+  assert.equal(provenance.en.sourceFiles(2, true), '2 source files, each with a SHA-256 checksum');
+  assert.equal(provenance.fr.sourceFiles(1, false), '1 fichier source');
+  assert.equal(provenance.fr.sourceFiles(2, false), '2 fichiers sources');
+  assert.equal(provenance.fr.sourceFiles(1, true), '1 fichier source, avec une somme SHA-256');
+  assert.equal(
+    provenance.fr.sourceFiles(2, true),
+    '2 fichiers sources, chacun avec une somme SHA-256',
+  );
 
   assert.match(
     functions.en.coverage(1, 1),

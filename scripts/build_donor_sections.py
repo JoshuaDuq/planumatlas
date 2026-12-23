@@ -157,8 +157,8 @@ def repository(case, commit):
 
 
 def raw(case, commit, relative):
-    """One file of a donor repository at its pinned commit, cached."""
-    path = CACHE / "raw" / case / relative
+    """One file of a donor repository at its pinned commit, cached by commit."""
+    path = CACHE / "raw" / case / commit / relative
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         url = f"https://raw.githubusercontent.com/UCL/BrainAtlas-{case}/{commit}/{case}/{relative}"
@@ -171,7 +171,7 @@ def raw(case, commit, relative):
 
 def mri_affine(case, commit):
     """The donor MRI's voxel-to-RAS affine, read from the head of its gzipped NIfTI."""
-    path = CACHE / "raw" / case / "mri_rotated/mri.nii.gz.head"
+    path = CACHE / "raw" / case / commit / "mri_rotated/mri.nii.gz.head"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         url = f"https://raw.githubusercontent.com/UCL/BrainAtlas-{case}/{commit}/{case}/mri_rotated/mri.nii.gz"
@@ -534,15 +534,18 @@ def build(definition, args):
     full_atlas = definition["correspondence"]["full_atlas"]
     argmax = zip_member(full_atlas["url"], full_atlas["argmax"]["member"], full_atlas["argmax"]["sha256"])
     measured = CACHE / "cross-tabulation.json"
-    if measured.exists():
-        table = {tuple(map(int, k.split(","))): v for k, v in json.loads(measured.read_text(encoding="utf-8")).items()}
+    inputs = {"argmax": full_atlas["argmax"]["sha256"], "simplified": ATLAS["tree_sha256"],
+              "names": SIMPLIFIED_NAMES_SHA256}
+    cached = json.loads(measured.read_text(encoding="utf-8")) if measured.exists() else {}
+    if cached.get("inputs") == inputs:
+        table = {tuple(map(int, k.split(","))): v for k, v in cached["table"].items()}
     else:
         full = np.asarray(nib.load(argmax).dataobj)[..., 0].astype(np.int32)
         names = args.freesurfer / SIMPLIFIED_NAMES
         if sha256(names) != SIMPLIFIED_NAMES_SHA256 or tree_sha256(ATLAS["path"]) != ATLAS["tree_sha256"]:
             raise SystemExit("The simplified atlas or its label order does not match the pinned FreeSurfer 8.2 copy")
         table = cross_tabulation(full, simplified_argmax(ATLAS["path"], names, full.shape))
-        write_json(measured, {f"{f},{k}": c for (f, k), c in table.items()})
+        write_json(measured, {"inputs": inputs, "table": {f"{f},{k}": c for (f, k), c in table.items()}})
     dice = group_dice(table, groups)
     floor = definition["correspondence"]["min_same_code_dice"]
 

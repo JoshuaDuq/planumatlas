@@ -1,12 +1,12 @@
 // Several FreeSurfer subjects measured into one table: the subjects the files a reader gives hold, the
 // queue that measures each as the subject folder's route does, one at a time, and the table.
 import type { Manifest } from '../../types/index.ts';
+import { csvCell } from '../csv.ts';
 import type { ScanListener } from './open.ts';
 import { scanShare, SUBJECT_STAGES } from './progress.ts';
 import type { ScanProgress, ScanStage } from './scan.ts';
 import { ScanError } from './scan-error.ts';
 import {
-  csvField,
   reconstructionSoftware,
   STATISTICS_FILE,
   statisticsCsv,
@@ -219,7 +219,7 @@ export function batchCsv(
   const row = (scan: string, measure: string, words: string) =>
     columns
       .map((column) =>
-        csvField(
+        csvCell(
           column === 'scan'
             ? scan
             : column === 'measure'

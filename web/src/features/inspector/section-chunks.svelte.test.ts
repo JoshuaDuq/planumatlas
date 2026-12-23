@@ -1,4 +1,4 @@
-// Sections of the region sheet arrive as their own chunks (BUILD-15); inspector.svelte.test.ts loads them first.
+// Sections of the region sheet arrive as their own chunks; inspector.svelte.test.ts loads them first.
 import '../../styles/index.css';
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';

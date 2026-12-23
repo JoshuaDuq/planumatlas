@@ -2,9 +2,8 @@ import { MediaQuery } from 'svelte/reactivity';
 import { COARSE_POINTER_QUERY, PHONE_QUERY } from '../types/index.ts';
 
 /**
- * A phone held sideways: the side sheet rather than the bottom sheet
- * (ui/chrome/sheet.js:37). The phone query includes it; a narrow, taller landscape
- * window is phone-width without being sideways.
+ * A phone held sideways: the side sheet rather than the bottom sheet. The phone query includes it; a
+ * narrow, taller landscape window is phone-width without being sideways.
  */
 export const SIDEWAYS_QUERY = '(max-height: 480px) and (orientation: landscape)';
 

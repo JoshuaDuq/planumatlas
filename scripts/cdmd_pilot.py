@@ -1,4 +1,4 @@
-"""Pilot: SNAIL's bundle list tracked in MGH CDMD sub_013, then checked against SNAIL.
+"""Pilot: 17 bundles tracked in MGH CDMD sub_013, with go/no-go measures.
 
 Stages run in order and each writes its outputs under WORK, so a later stage
 never recomputes an earlier one:
@@ -9,8 +9,7 @@ never recomputes an earlier one:
     fit       MSMT-CSD white-matter fODFs (--slice times a single slice)
     track     particle filtering tractography, in T1 world coordinates
     bundles   RecoBundles against DIPY's HCP842 80-bundle atlas
-    check     go/no-go measures, identical for CDMD and SNAIL
-    cst       why CST streamlines end where they do (stopping status per half)
+    check     go/no-go measures
     asymmetry left/right counts of each bundle's own cortical connections, whole tractogram
     recognition L/R counts with mirrored atlas models and looser thresholds
     validate  own-model recognition under 5 RNG seeds at 15/7+refine and 20/10, with check measures
@@ -32,7 +31,6 @@ import nibabel.processing
 import numpy as np
 from scipy import ndimage
 
-ROOT = Path(__file__).resolve().parents[1]
 # KINGSTON locally; Rorqual jobs set CDMD_PILOT_WORK to their scratch copy.
 WORK = Path(os.environ.get("CDMD_PILOT_WORK", "/Volumes/KINGSTON/neuroatlas/cdmd-pilot"))
 SUBJECT = "sub_013"
@@ -60,7 +58,7 @@ GREY_MATTER = {3, 8, 10, 11, 12, 13, 17, 18, 26, 30, 42, 47, 49, 50, 51, 52, 53,
 CSF = {4, 5, 14, 15, 24, 31, 43, 44, 63, 72}
 SUPERSAMPLE = 4
 
-# SNAIL bundle -> HCP842 atlas bundles. The atlas has one SLF per side and
+# Bundle -> HCP842 atlas bundles. The atlas has one SLF per side and
 # splits the corpus callosum differently, so those compare as unions.
 BUNDLES = {
     "af.left": ["AF_L"], "af.right": ["AF_R"],
@@ -84,11 +82,6 @@ SETTINGS = {"15/7+refine": (15, 7, True), "15/7": (15, 7, False), "20/10": (20, 
 # pericentral-to-brainstem share from 0.59/0.61 to 0.40/0.41. The CC was not validated and
 # keeps the first run's setting.
 BUNDLE_SETTINGS = {name: "15/7+refine" if name.startswith("cst") or name == "cc" else "20/10" for name in BUNDLES}
-SNAIL_UNIONS = {
-    "slf.left": ["slf1.left", "slf2.left", "slf_3.left"],
-    "slf.right": ["slf1.right", "slf2.right", "slf_3.right"],
-    "cc": [f"cc_{i}" for i in range(1, 8)],
-}
 # Destrieux: precentral, postcentral, paracentral, central sulcus.
 PERICENTRAL = {11129, 12129, 11128, 12128, 11103, 12103, 11146, 12146}
 BRAINSTEM = 16
@@ -434,31 +427,19 @@ def measures(streamlines, aseg, destrieux, affine, voxel_mm, is_cst):
 
 
 def check(_):
-    snail_dir = ROOT / "public/diffusion/snail-subject-1"
-    subjects = {
-        "cdmd": (FREESURFER / "mri", {name: [DERIVED / "bundles" / f"{name}.trk"] for name in BUNDLES}),
-        "snail": (ROOT / "data/snail/mri", {
-            name: [snail_dir / f"bundles_{part}.trk.gz" for part in SNAIL_UNIONS.get(name, [name])] for name in BUNDLES
-        }),
-    }
-    report = {}
-    for subject, (mri, files) in subjects.items():
-        aseg_image = nib.load(mri / "aseg.mgz")
-        aseg = np.asarray(aseg_image.dataobj).astype(int)
-        destrieux = np.asarray(nib.load(mri / "aparc.a2009s+aseg.mgz").dataobj).astype(int)
-        voxel_mm = float(aseg_image.header.get_zooms()[0])
-        report[subject] = {}
-        for name, paths in files.items():
-            streamlines = [s for p in paths for s in nib.streamlines.load(str(p)).streamlines]
-            if not streamlines:
-                report[subject][name] = {"streamlines": 0}
-                continue
-            report[subject][name] = measures(streamlines, aseg, destrieux, aseg_image.affine, voxel_mm, name.startswith("cst"))
-            print(subject, name, report[subject][name])
+    aseg_image = nib.load(FREESURFER / "mri/aseg.mgz")
+    aseg = np.asarray(aseg_image.dataobj).astype(int)
+    destrieux = np.asarray(nib.load(FREESURFER / "mri/aparc.a2009s+aseg.mgz").dataobj).astype(int)
+    voxel_mm = float(aseg_image.header.get_zooms()[0])
+    report = {"cdmd": {}}
+    for name in BUNDLES:
+        streamlines = list(nib.streamlines.load(str(DERIVED / "bundles" / f"{name}.trk")).streamlines)
+        report["cdmd"][name] = measures(
+            streamlines, aseg, destrieux, aseg_image.affine, voxel_mm, name.startswith("cst")
+        ) if streamlines else {"streamlines": 0}
+        print(name, report["cdmd"][name])
 
     # Cortex the DWI never imaged: aseg cortex voxels mapped into the DWI grid.
-    aseg_image = nib.load(FREESURFER / "mri/aseg.mgz")
-    aseg = np.asarray(aseg_image.dataobj)
     cortex = nib.affines.apply_affine(aseg_image.affine, np.argwhere(np.isin(aseg, [3, 42])))
     mask = nib.load(f"{DWI}_brainmask.nii.gz")
     in_dwi = nib.affines.apply_affine(np.linalg.inv(mask.affine) @ np.linalg.inv(dwi_to_t1()), cortex)
@@ -470,147 +451,6 @@ def check(_):
     report["cdmd_cortex_outside_dwi"] = {"grid": float(outside_grid.mean()), "brain_mask": float(outside_mask.mean())}
     print(report["cdmd_cortex_outside_dwi"])
     save_json(DERIVED / "check.json", report)
-
-
-STATUS = {-2: "PYERROR", -1: "OUTSIDEIMAGE", 0: "INVALIDPOINT", 1: "TRACKPOINT", 2: "ENDPOINT"}
-VALID = ("ENDPOINT", "OUTSIDEIMAGE")
-DEEP_GREY = {10, 11, 12, 13, 17, 18, 26, 49, 50, 51, 52, 53, 54, 58}
-
-
-def _track_with_status(seeds):
-    """ParticleFilteringTracking's own loop, keeping each half's stopping status.
-
-    Same seeding, RNG and steps as _track_chunk, so every streamline that run
-    kept is reproduced exactly; the halves it discarded are kept here too.
-    """
-    import random
-
-    from dipy.tracking.tracker import ParticleFilteringTracking
-    from dipy.utils import fast_numpy
-
-    tracker = ParticleFilteringTracking(
-        _TRACKING["getter"], _TRACKING["criterion"], seeds, _TRACKING["affine"],
-        max_cross=1, step_size=STEP_MM, minlen=int(2 / STEP_MM), maxlen=int(500 / STEP_MM),
-        pft_back_tracking_dist=2, pft_front_tracking_dist=1, particle_count=15, pft_max_trial=20,
-        return_all=True, random_seed=TRACKING_SEED, min_wm_pve_before_stopping=1,
-    )
-    inverse = np.linalg.inv(tracker.affine)
-    forward = np.empty((tracker.max_length + 1, 3))
-    backward = forward.copy()
-    out = []
-    for world_seed in seeds:
-        s = inverse[:3, :3] @ world_seed + inverse[:3, 3]
-        seed = hash(np.abs(np.sum(s) + tracker.random_seed)) % (np.iinfo(np.uint32).max - 1)
-        random.seed(seed)
-        np.random.seed(seed)  # noqa: NPY002 -- DIPY's tracker seeds the global state this way
-        fast_numpy.seed(seed)
-        directions = tracker.direction_getter.initial_direction(s)[:1]
-        if len(directions) == 0:
-            out.append((world_seed, None, "NODIRECTION", "NODIRECTION"))
-            continue
-        first = directions[0]
-        steps_f, status_f = tracker._tracker(s, first, forward)
-        first = -first
-        if steps_f > 1:
-            opposite = forward[0] - forward[1]
-            if np.linalg.norm(opposite) > 0:
-                first = opposite / np.linalg.norm(opposite)
-        steps_b, status_b = tracker._tracker(s, first, backward)
-        voxels = forward[:steps_f].copy() if steps_b == 1 else np.concatenate(
-            (backward[steps_b - 1:0:-1], forward[:steps_f]))
-        line = nib.affines.apply_affine(tracker.affine, voxels).astype(np.float32)
-        out.append((world_seed, line, STATUS[int(status_f)], STATUS[int(status_b)]))
-    return out
-
-
-def _upper_end_classes(streamlines, aseg_image, destrieux):
-    """Where each streamline's upper end lies: distances (mm) to cortex classes and deep grey."""
-    aseg = np.asarray(aseg_image.dataobj).astype(int)
-    voxel = aseg_image.header.get_zooms()[:3]
-    distance = {
-        "pericentral": ndimage.distance_transform_edt(~np.isin(destrieux, list(PERICENTRAL)), sampling=voxel),
-        "cortex": ndimage.distance_transform_edt(~np.isin(aseg, [3, 42]), sampling=voxel),
-        "deep_grey": ndimage.distance_transform_edt(~np.isin(aseg, list(DEEP_GREY)), sampling=voxel),
-    }
-    ends = np.array([s[0] if s[0][2] > s[-1][2] else s[-1] for s in streamlines])
-    index = np.rint(nib.affines.apply_affine(np.linalg.inv(aseg_image.affine), ends)).astype(int)
-    index = np.clip(index, 0, np.array(aseg.shape) - 1)
-    found = {name: d[tuple(index.T)] for name, d in distance.items()}
-    within = {name: d <= ENDPOINT_RADIUS_MM for name, d in found.items()}
-    classes = np.where(within["pericentral"], "pericentral",
-              np.where(within["cortex"], "other cortex",
-              np.where(within["deep_grey"], "deep grey", "white matter")))
-    return ends, classes, found
-
-
-def cst(_):
-    """Why CDMD's recognised CST streamlines end where they do, and SNAIL's for comparison."""
-    from collections import Counter
-
-    from dipy.tracking import utils
-    from scipy.spatial import cKDTree
-
-    pve_wm = nib.load(DERIVED / "pve_wm.nii.gz")
-    seeds = utils.seeds_from_mask(np.asarray(pve_wm.dataobj) >= 0.5, pve_wm.affine, density=2)
-    tree = cKDTree(seeds)
-    to_dwi = np.linalg.inv(dwi_to_t1())
-    aseg_image = nib.load(FREESURFER / "mri/aseg.mgz")
-    destrieux = np.asarray(nib.load(FREESURFER / "mri/aparc.a2009s+aseg.mgz").dataobj).astype(int)
-    _load_tracking()
-    report = {}
-    for side in ("left", "right"):
-        bundle = [np.asarray(s) for s in nib.streamlines.load(str(DERIVED / "bundles" / f"cst.{side}.trk")).streamlines]
-        # Each kept streamline passes exactly through the seed it grew from.
-        own = []
-        for s in bundle:
-            distances, nearest = tree.query(nib.affines.apply_affine(to_dwi, s))
-            own.append(int(nearest[np.argmin(distances)]) if distances.min() < 1e-3 else -1)
-        own = np.array(own)
-        if np.any(own < 0):
-            raise ValueError(f"{np.sum(own < 0)} CST streamlines match no seed")
-        # Seeds in every DWI voxel the bundle crosses: the ones it kept and the ones it lost.
-        crossed = {tuple(v) for s in bundle for v in np.rint(nib.affines.apply_affine(np.linalg.inv(pve_wm.affine), nib.affines.apply_affine(to_dwi, s))).astype(int)}
-        seed_voxels = np.rint(nib.affines.apply_affine(np.linalg.inv(pve_wm.affine), seeds)).astype(int)
-        region = np.flatnonzero([tuple(v) in crossed for v in seed_voxels])
-        with multiprocessing.get_context("fork").Pool(WORKERS) as pool:
-            results = [r for chunk in pool.map(_track_with_status, np.array_split(seeds[region], WORKERS * 8)) for r in chunk]
-        by_seed = dict(zip(region.tolist(), results))
-
-        # PFT is chaotic, so this holds only on the platform that tracked the bundle.
-        rerun = [nib.affines.apply_affine(dwi_to_t1(), by_seed[i][1]) for i in own]
-        reproduced = [len(r) == len(s) and np.allclose(r, s, atol=1e-4) for r, s in zip(rerun, bundle)]
-        if np.mean(reproduced) < 1:
-            raise ValueError(f"Only {np.mean(reproduced):.3f} of the CST reruns reproduce the bundle")
-        ends, classes, found = _upper_end_classes(bundle, aseg_image, destrieux)
-        # The upper half is whichever half's last point is the upper end.
-        upper_status = []
-        for i, s in zip(own, bundle):
-            _, line, status_f, status_b = by_seed[i]
-            upper_status.append(status_f if line[-1][2] >= line[0][2] else status_b)
-        tally_region = Counter((f, b) for _, _, f, b in results)
-        report[side] = {
-            "streamlines": len(bundle),
-            "reproduced": float(np.mean(reproduced)),
-            "upper_end_class": dict(Counter(classes.tolist())),
-            "upper_end_status_by_class": {c: dict(Counter(np.array(upper_status)[classes == c].tolist())) for c in np.unique(classes)},
-            "upper_end_z_mm_median_by_class": {c: float(np.median(ends[classes == c, 2])) for c in np.unique(classes)},
-            "white_matter_ends_distance_mm_median": {k: float(np.median(v[classes == "white matter"])) for k, v in found.items()} if np.any(classes == "white matter") else {},
-            "region_seeds": len(region),
-            "region_kept": float(np.mean([f in VALID and b in VALID for _, _, f, b in results])),
-            "region_status_pairs": {f"{f}/{b}": n for (f, b), n in tally_region.most_common()},
-        }
-        print(side, json.dumps(report[side], indent=1))
-
-    snail_mri = ROOT / "data/snail/mri"
-    snail_aseg = nib.load(snail_mri / "aseg.mgz")
-    snail_destrieux = np.asarray(nib.load(snail_mri / "aparc.a2009s+aseg.mgz").dataobj).astype(int)
-    for side in ("left", "right"):
-        bundle = [np.asarray(s) for s in nib.streamlines.load(str(ROOT / f"public/diffusion/snail-subject-1/bundles_cst.{side}.trk.gz")).streamlines]
-        ends, classes, _ = _upper_end_classes(bundle, snail_aseg, snail_destrieux)
-        report[f"snail_{side}"] = {"streamlines": len(bundle), "upper_end_class": dict(Counter(classes.tolist())),
-                                   "upper_end_z_mm_median_by_class": {c: float(np.median(ends[classes == c, 2])) for c in np.unique(classes)}}
-        print("snail", side, report[f"snail_{side}"])
-    save_json(DERIVED / "cst.json", report)
 
 
 PAIRED = ("af", "slf", "ilf", "ifof", "uf", "mdlf", "cg", "cst")
@@ -808,7 +648,7 @@ def validate(_):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     stages = parser.add_subparsers(dest="stage", required=True)
-    for name in ("frames", "tissue", "response", "bundles", "check", "cst", "asymmetry", "recognition", "validate"):
+    for name in ("frames", "tissue", "response", "bundles", "check", "asymmetry", "recognition", "validate"):
         stages.add_parser(name)
     stages.add_parser("fit").add_argument("--slice", type=int, help="fit one sagittal slice only, to time it")
     stages.add_parser("track").add_argument("--seeds", type=int, help="track a random subset, to time it")

@@ -19,7 +19,7 @@ import { envelopeOutlines } from '../slices/outlines.ts';
 
 export interface FakeSectionsOptions {
   model: FakeModel;
-  /** Called after every state change, as the real sections' `change` event (sections.js:471). */
+  /** Called after every state change, as the real sections' `change` event. */
   changed: () => void;
   /**
    * The linked MRI the fake serves once loaded; defaults to a 32-pixel field. The scan fills the
@@ -38,7 +38,6 @@ const cross = (a: Vector, b: Vector): Vector => [
   a[0] * b[1] - a[1] * b[0],
 ];
 
-/** coordinates.js:21. */
 const BASES: Record<MprPlane, { normal: Vector; u: Vector; v: Vector; edges: string[] }> = {
   sagittal: { normal: [1, 0, 0], u: [0, -1, 0], v: [0, 0, 1], edges: ['S', 'P', 'I', 'A'] },
   coronal: { normal: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1], edges: ['S', 'R', 'I', 'L'] },
@@ -55,7 +54,7 @@ function paintColour(drawn: string): [number, number, number] {
   return [hash & 255, (hash >>> 8) & 255, (hash >>> 16) & 255];
 }
 
-/** coordinates.js:36-65: the frame for a mode at a crosshair, centred on the plane's own axis. */
+/** The frame for a mode at a crosshair, centred on the plane's own axis. */
 function centeredFrame(
   mode: CutMode | 'off',
   crosshair: Vec3,
@@ -151,7 +150,7 @@ export function createFakeSections({
   const active = () => state.mode !== 'off';
   const frame = () => centeredFrame(state.mode, state.crosshair, state.tilt, state.azimuth);
 
-  /** sections.js:107: the cord's tail counts only while it is shown. */
+  /** The cord's tail counts only while it is shown. */
   function coordinateBounds(): [Vector, Vector] {
     const bounds: [Vector, Vector] = [
       [-128, -128, -128],
@@ -168,7 +167,6 @@ export function createFakeSections({
   }
   const coordinateLimit = () => Math.max(...coordinateBounds().flat().map(Math.abs));
 
-  /** sections.js:133. */
   function offsetRange(): [number, number] {
     const bounds = coordinateBounds();
     if (state.mode === 'oblique') {
@@ -193,7 +191,7 @@ export function createFakeSections({
       : null;
   };
 
-  /** A copy, so a listener comparing the last and next state sees a difference (sections.js:55 is live). */
+  /** A copy, so a listener comparing the last and next state sees a difference. */
   const snapshot = (): SectionsState => ({
     ...state,
     crosshair: [...state.crosshair],
@@ -217,7 +215,7 @@ export function createFakeSections({
       throw new RangeError(`Cut position must be between ${minimum} and ${maximum} mm.`);
     }
     const { normal } = frame();
-    // sections.js:297-299: an oblique crosshair is the plane's foot on its normal.
+    // An oblique crosshair is the plane's foot on its normal.
     const point = (
       state.mode === 'oblique'
         ? normal.map((component) => component * offset)

@@ -1,7 +1,7 @@
 // The region inspector in Chromium: the empty hint, the selected panel, the commands and their
 // hand-offs, the disclosure sections and the constituents, against the frozen CDMD manifest
 // (web/test/fixtures) and the published partitions. The view-models are C5's (core/panels/inspector.test.ts); the legacy
-// source-text tests (chrome.contract.test.js:34, 200, 392-422) are role and name assertions here.
+// source-text tests are role and name assertions here.
 import { flushSync, mount } from 'svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
@@ -548,7 +548,7 @@ describe('commands', () => {
     await userEvent.hover(page.getByRole('heading', { level: 2 }));
     root().querySelector<HTMLElement>('.selection-clear')!.focus();
     await userEvent.keyboard('{Tab}');
-    // The tooltip draws Focus's key after its words; the description leaves the key out (UI-78).
+    // The tooltip draws Focus's key after its words; the description leaves the key out.
     await expect.element(page.getByRole('tooltip')).toHaveTextContent(`${said.Focus}F`);
     await expect.element(button('Focus')).toHaveAccessibleDescription(said.Focus);
     await screen.rerender({ regionId: V1, isolated: true });
@@ -573,7 +573,7 @@ describe('commands', () => {
     }
     // More is closed, so Isolate and Hide take no Tab stop.
     expect(walked.slice(0, 4)).toEqual(['', 'Focus', 'Linked MRI', 'More']);
-    // The measurements are one closed row whose summary gives the area (INSP-62), before the research data's.
+    // The measurements are one closed row whose summary gives the area, before the research data's.
     expect(walked.slice(4)).toEqual([
       'Functions, Visual perception',
       'Network, Yeo 7 · Visual 100%',

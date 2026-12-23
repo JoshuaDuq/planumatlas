@@ -1,5 +1,5 @@
 <!--
-  The anatomical letter at each edge of the picture (viewport-chrome.js:465-471, 834-838; stage.css:111-150).
+  The anatomical letter at each edge of the picture.
   Type with a halo, not a plate, and silent: the letters have no non-visual equivalent.
   They come from the engine's `camera` event; a language change re-words the letters the camera last
   reported and never reads the camera again, because a framing plan may have turned it toward somewhere it
@@ -117,7 +117,7 @@
     /*
      * L/R/A/P/S/I are the picture's own markings: type with a halo, not plates. An opaque rim drawn under
      * the fill holds the edge over bright tissue, and stacked dark shadows widen it into a halo that keeps
-     * the letter readable where the rim alone left white tissue touching the glyph. snapshot.js draws the
+     * the letter readable where the rim alone left white tissue touching the glyph. snapshot.ts draws the
      * same rim and halo onto an exported image.
      */
     .orientation > span {

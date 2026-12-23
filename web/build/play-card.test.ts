@@ -1,4 +1,4 @@
-// BUILD-22: the X player card at /play/ and the web app manifest (SW-13) point at what the site serves.
+// The X player card at /play/ and the web app manifest point at what the site serves.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

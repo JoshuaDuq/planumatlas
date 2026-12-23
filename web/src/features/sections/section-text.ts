@@ -1,5 +1,5 @@
 /**
- * The words of the section bar (ui/chrome/sections.js:409-527): the letters at the slider's ends, the
+ * The words of the section bar: the letters at the slider's ends, the
  * cut labels' name, the colour note and the status sentence, said and shown. Pure, so each is tested
  * without a stage.
  */
@@ -10,7 +10,7 @@ import { paintKind } from '../../lib/core/state/paint.ts';
 import type { CutMode, Language, Paint, SurfaceColor } from '../../lib/types/index.ts';
 import type { SectionsState } from '../../lib/engine/api.ts';
 
-/** The orientation letter at each end of a plane's slider, negative first (sections.js:19). */
+/** The orientation letter at each end of a plane's slider, negative first. */
 const AXIS_ENDS = {
   sagittal: ['L', 'R'],
   coronal: ['P', 'A'],
@@ -66,7 +66,7 @@ export interface SentenceInput {
 }
 
 /**
- * The status line (sections.js:490-526). `said` is the full sentence, for the live region; `shown`
+ * The status line. `said` is the full sentence, for the live region; `shown`
  * leaves out the position, which the slider and the field beside it already give.
  */
 export function sectionSentences(input: SentenceInput): { said: string; shown: string } {

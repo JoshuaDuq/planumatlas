@@ -39,7 +39,7 @@
     --scene-outline: #f2f6fa;
     --scene-outline-hidden: #46505e;
     --scene-exposure: 1;
-    /* Streamline direction: |R|, |A|, |S| drive red, green, blue (native-geometry.js). */
+    /* Streamline direction: |R|, |A|, |S| drive red, green, blue. */
     --scene-direction-lr: #ff0000;
     --scene-direction-ap: #00ff00;
     --scene-direction-si: #0000ff;
@@ -93,7 +93,7 @@
     --space-6: 24px;
     --space-8: 32px;
 
-    /* Instrument density on a fine pointer, growing with reader text; phone.css raises both to 44px for touch. */
+    /* Instrument density on a fine pointer, growing with reader text; the phone shell raises both to 44px for touch. */
     --row-height: max(32px, 2rem);
     --control-height: max(32px, 2rem);
     --tab-height: max(44px, 2.75rem);
@@ -114,8 +114,6 @@
     --camera-transition: 240ms;
     --ui-transition: 140ms;
     --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
-    /* The iOS sheet curve: leaves at the speed the finger let go and settles softly. */
-    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
     /* Press feedback, then anchored popovers (exit faster than entry), centred dialogs and tooltips. */
     --press-transition: 160ms;
     --press-scale: 0.97;
@@ -208,9 +206,9 @@
   }
 
   /*
-   * The phone shell's touch sizes (viewer/styles/phone.css:15). The query matches a phone in either
+   * The phone shell's touch sizes. The query matches a phone in either
    * orientation: a landscape phone is 812 by 375, so a max-width alone would give it the desktop.
-   * It is the twin of PHONE_QUERY in render/device.js.
+   * It is the twin of PHONE_QUERY (lib/types/constants.ts).
    */
   @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
     :root {
@@ -224,7 +222,7 @@
   }
 
   /*
-   * A finger is not a cursor (viewer/styles/phone.css:318). Rows and controls grow to the platform's
+   * A finger is not a cursor. Rows and controls grow to the platform's
    * minimum target wherever the pointer is coarse, tablets included.
    */
   @media (pointer: coarse) {

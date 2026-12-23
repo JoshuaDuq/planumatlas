@@ -4,9 +4,9 @@
   The owner's store holds `open`; only an integration chunk mounts it.
   - `instant`: no entry or exit animation. The owner sets it from its opener's click
     (`isKeyboardActivation`); Escape and the close button set it here.
-  - the opener gets focus back on close, else `fallbackFocus` (ui/chrome/shortcuts.js:271-275);
+  - the opener gets focus back on close, else `fallbackFocus`;
   - `isolateKeys`: the page's own keys (Escape clears the selection, letters change the view)
-    stay out of the dialog (panels/provenance.js:175). A dialog whose canvas needs the arrow
+    stay out of the dialog. A dialog whose canvas needs the arrow
     keys leaves it off.
 -->
 <script lang="ts">
@@ -106,7 +106,7 @@
 
 <style>
   @layer components {
-    /* dialogs.css:1-101. Centred, so it settles in place; it closes faster than it opens. */
+    /* Centred, so it settles in place; it closes faster than it opens. */
     .dialog {
       --dialog-inset: var(--space-5);
       --dialog-top: var(--dialog-inset);
@@ -233,7 +233,7 @@
       outline-offset: -2px;
     }
 
-    /* A phone has no room for a dialog inset from the screen (dialogs.css:255-282). 100dvh, not
+    /* A phone has no room for a dialog inset from the screen. 100dvh, not
        100vh, and contained overscroll keep iOS Safari from scrolling the page behind it. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .dialog,

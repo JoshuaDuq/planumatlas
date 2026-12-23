@@ -1,4 +1,4 @@
-// placePopover against the legacy cases (stage-tools.test.js:8-44).
+// placePopover against the legacy cases.
 import { describe, expect, test } from 'vitest';
 import { placePopover } from './place-popover.ts';
 

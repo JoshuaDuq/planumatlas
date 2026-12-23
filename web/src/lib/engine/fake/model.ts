@@ -48,7 +48,7 @@ export interface FakeModelOptions {
   domains?: FakeFile;
   boundaryCertainty?: BoundaryCertaintyData;
   segmentationAgreement?: SegmentationAgreementData;
-  /** Called after every state change, as the real model's `change` event (brain-atlas.js:602). */
+  /** Called after every state change, as the real model's `change` event. */
   changed: () => void;
   /** The camera `seenAt` looks through, made after the model. */
   camera: () => Pick<EngineCamera, 'view' | 'project'>;
@@ -60,13 +60,12 @@ export interface FakeModelOptions {
 
 /** The model plus the hooks the fake sections drive; the real model's sections call the same methods. */
 export interface FakeModel extends EngineModel {
-  /** brain-atlas.js:789 (the colour check) and :833 (the scan or map attached by `sections.setSurfaceColor`). */
+  /** The colour check, and the scan or map attached by `sections.setSurfaceColor`. */
   applySurfaceColor(mode: SurfaceColor): void;
-  /** brain-atlas.js:466. */
   setCutState(cut: { atlas: string; active: boolean }): void;
   /** The visual-field map pairs the hemispheres, or lets them go (`BrainAtlas.showVisualField`). */
   setMedialPair(paired: boolean): void;
-  /** Mark a layer downloaded (what `loadLayer` does, brain-atlas.js:364). */
+  /** Mark a layer downloaded (what `loadLayer` does). */
   loadLayer(id: string): void;
   attachMri(): void;
   /** The map the cerebellar surfaces draw (`BrainAtlas.setCerebellarMap`). */
@@ -153,7 +152,7 @@ export function createFakeModel({
   };
   layers.add(values.atlas);
   layers.add(values.detail);
-  // What the real model keeps of each kind besides the one shown (brain-atlas.ts `release`, ATLAS-10).
+  // What the real model keeps of each kind besides the one shown (brain-atlas.ts `release`).
   const previous = { atlas: null as string | null, detail: null as string | null };
   const release = (kind: readonly { id: string }[], kept: readonly (string | null)[]) => {
     for (const { id } of kind) if (!kept.includes(id)) layers.delete(id);
@@ -175,7 +174,7 @@ export function createFakeModel({
   const canSelect = (region: Region) =>
     !(region.supplemental && !layers.has(region.atlas ?? '')) && !hidden(region);
 
-  /** A selection the new settings no longer show is dropped, as `update` does (brain-atlas.js:519). */
+  /** A selection the new settings no longer show is dropped, as `update` does. */
   function update() {
     const region = selectedId ? regions.get(selectedId) : undefined;
     if (region && !canSelect(region)) {
@@ -202,7 +201,7 @@ export function createFakeModel({
     for (const id of ids) if (!regions.has(id)) throw new Error(`Unknown region: ${id}`);
   };
 
-  /** brain-atlas.js dissection: one history entry per action, no-ops add none (state/dissection.js:15). */
+  /** One history entry per action, no-ops add none. */
   function replaceHidden(next: Set<string>) {
     if (sameSet(next, dissection.hidden)) return false;
     dissection.history.push({

@@ -7,7 +7,7 @@
   Under Atlas, one field draws another atlas's borders over the shown one.
   Each choice says what it is in the same line before and after it is chosen, and what is said of the
   chosen colour stands under the list, so no row moves under the pointer.
-  A chunk of its own (BUILD-15): the data bar fetches it when the reader first points at, focuses or
+  A chunk of its own: the data bar fetches it when the reader first points at, focuses or
   opens the summary. The bar holds what is chosen; this draws it and says what each option is.
 -->
 <script lang="ts">
@@ -329,6 +329,9 @@
     <button type="button" class="data-scan-open" onclick={() => void scan.forget()}>
       {scanCopy.remove}
     </button>
+    {#if scan.keeping instanceof ScanError}
+      <p class="data-scan-error" role="alert">{reasonOf(scanCopy.reasons, scan.keeping)}</p>
+    {/if}
     <p class="data-scan-note">{scanCopy.keptElsewhere(scan.kept.name, scan.kept.bytes)}</p>
   {/if}
   <!-- The dialog takes the file, and shows the scan being processed and what stopped it. -->

@@ -15,10 +15,6 @@ PUBLISHED = CONFIG["output_directory"] / "manifest.json"
 SOURCE = CONFIG["source_directory"]
 
 
-def built():
-    return PUBLISHED.exists() and atlas_borders.LAYER in json.loads(PUBLISHED.read_text(encoding="utf-8"))
-
-
 def kinds():
     return {region["id"]: region["kind"] for region in json.loads(PUBLISHED.read_text(encoding="utf-8"))["regions"]}
 
@@ -42,7 +38,6 @@ def test_a_vertex_the_shown_atlas_adds_carries_the_classes_of_the_corners_it_is_
     assert masks.tolist() == [0b010, 0b100, 0b001, 0b110, 0b011, 0b101, 0b111]
 
 
-@pytest.mark.skipif(not built(), reason="the CDMD atlas borders are not built")
 @pytest.mark.parametrize("atlas", [atlas["id"] for atlas in CONFIG["atlases"]])
 def test_no_two_areas_that_meet_share_a_class_and_every_non_region_is_class_zero(atlas):
     record = next(entry for entry in CONFIG["atlases"] if entry["id"] == atlas)
@@ -79,7 +74,6 @@ def shoelace(polygon):
     return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(polygon, polygon[1:] + polygon[:1]))) / 2
 
 
-@pytest.mark.skipif(not built(), reason="the CDMD atlas borders are not built")
 def test_the_drawn_and_named_hcp_mmp_regions_on_destrieux_are_the_comparison_cells_but_for_the_chord():
     """Each Destrieux parcel's area in each HCP-MMP region, read from the published bytes as the viewer
     reads them (the class with the largest interpolated share, named by a corner holding it alone), is
@@ -173,7 +167,6 @@ def test_each_vertex_names_the_other_atlas_by_its_label_plus_one_and_a_label_pas
         atlas_borders.label_bytes(np.array([-2, 3]), "lh.odd.annot")
 
 
-@pytest.mark.skipif(not built(), reason="the CDMD atlas borders are not built")
 def test_the_published_borders_are_the_pinned_files_and_one_changed_byte_is_refused(tmp_path):
     manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     assert atlas_borders.validate(CONFIG, manifest) == manifest[atlas_borders.LAYER]["validation"]

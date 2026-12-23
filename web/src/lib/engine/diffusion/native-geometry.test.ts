@@ -16,7 +16,6 @@ import {
   createTractGeometry,
   filterTractGeometry,
   segmentRuns,
-  segmentsNearPlane,
   segmentsNearPlanes,
 } from './native-geometry.ts';
 
@@ -134,6 +133,12 @@ test('the motion lines join every third point of the same buffers, ending on eac
   geometry.dispose();
   motion.dispose();
 });
+
+const segmentsNearPlane = (
+  points: Float32Array,
+  index: Uint32Array,
+  plane: Parameters<typeof segmentsNearPlanes>[2],
+) => segmentsNearPlanes(points, index, plane, [0], segmentRuns(points, index))[0]!;
 
 test('a segment crossing a plane is cut where it leaves the 2 mm slab, laid flat on the plane, in its direction colour', () => {
   // An axial plane through z = 10, seen with u along A and v along R, so the axes are not the identity.

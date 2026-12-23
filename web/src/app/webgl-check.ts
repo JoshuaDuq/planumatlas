@@ -1,7 +1,7 @@
 export type MissingWebgl = 'webgl2' | 'floatTargets';
 
 /**
- * What this browser's WebGL lacks for the renderer, or null (main.js:30). Integer 3D textures
+ * What this browser's WebGL lacks for the renderer, or null. Integer 3D textures
  * carry the label grids (WebGL 2), and the frame is drawn into half-float multisampled targets
  * (EXT_color_buffer_float). There is no fallback path, and reloading will not help, so the
  * failure screen offers no retry for these.

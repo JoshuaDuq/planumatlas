@@ -1,5 +1,4 @@
-// What the Functions list and profile say, as plain data (viewer/ui/panels/functions.js:50-67,
-// 173-318, 421-456). The components only draw it.
+// What the Functions list and profile say, as plain data. The components only draw it.
 import { functionalName, functionalRegionOf } from '../../lib/core/catalog/functional-regions.ts';
 import type { FunctionalRegions } from '../../lib/core/catalog/functional-regions.ts';
 import {

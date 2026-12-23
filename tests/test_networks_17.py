@@ -26,12 +26,6 @@ def published(anatomy):
     return config, manifest, regions
 
 
-built = pytest.mark.skipif(
-    not (CONFIG["output_directory"] / networks_17.REGIONS_FILE).exists(),
-    reason="the CDMD model is not built",
-)
-
-
 @pytest.mark.parametrize(
     ("parcel", "expected"),
     [
@@ -162,7 +156,6 @@ def test_the_layer_needs_the_parcellation_with_both_its_orders():
         networks_17.parcellation(config)
 
 
-@built
 def test_the_published_cdmd_networks_are_the_pinned_files_on_the_cortex_files_vertices():
     config, manifest, _ = published("cdmd")
     report = networks_17.validate(config, manifest)
@@ -175,7 +168,6 @@ def test_the_published_cdmd_networks_are_the_pinned_files_on_the_cortex_files_ve
         assert set(np.unique(codes)) == set(range(len(NETWORKS) + 1))
 
 
-@built
 @pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
 def test_each_schaefer_parcel_counts_all_its_vertices_in_the_network_its_name_carries(anatomy):
     """The cortex build wrote each parcel's 17-network name into the manifest on its own."""
@@ -191,7 +183,6 @@ def test_each_schaefer_parcel_counts_all_its_vertices_in_the_network_its_name_ca
         ]
 
 
-@built
 @pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
 def test_the_counts_cover_each_hemispheres_assigned_vertices_on_every_atlas(anatomy):
     config, manifest, regions = published(anatomy)
@@ -208,7 +199,6 @@ def test_the_counts_cover_each_hemispheres_assigned_vertices_on_every_atlas(anat
             assert total == assigned[side], (atlas["id"], side)
 
 
-@built
 @pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
 def test_nextbrain_cortical_regions_are_counted_and_other_regions_are_not(anatomy):
     _, manifest, regions = published(anatomy)

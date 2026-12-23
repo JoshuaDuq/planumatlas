@@ -15,6 +15,12 @@ import { createWorld, deferred, manifest, type World } from './circuits-test-wor
 import Fixture from './circuits-test-support.svelte';
 import type { StudyTools } from './landmark-sections.ts';
 
+// The test page does not serve the credits file.
+vi.mock('../../lib/core/panels/citations.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/core/panels/citations.ts')>()),
+  fetchReferenceLibrary: async () => ({ hcpAcknowledgement: 'HCP' }),
+}));
+
 let world: World;
 
 function mount(
@@ -188,6 +194,32 @@ describe('the whole route', () => {
     await userEvent.click(sections());
     await expect.poll(() => loads).toBe(1);
     expect(document.querySelector('dialog[open]')).not.toBeNull();
+  });
+
+  test('Enter on a placed landmark leaves its mark where the arrow keys put it', async () => {
+    world = createWorld({});
+    world.session.setExplorer('circuits');
+    // The fixture leaves out the volumes and the anchors the sections pass through.
+    const published = {
+      ...manifest,
+      volumes: {},
+      regions: manifest.regions.map((region) => ({ anchor_ras_mm: [0, 0, 0], ...region })),
+    };
+    const study = { manifest: published, sections: world.engine.sections };
+    render(Fixture, { world, study: study as unknown as StudyTools });
+    await openRoute('vision');
+    await page.getByRole('button', { name: t('en', 'circuits').landmarkSections }).click();
+    await page.getByRole('button', { name: 'Place the markers' }).click();
+    const frame = document.querySelector<HTMLElement>('dialog button.frame')!;
+    const mark = () => frame.querySelector<HTMLElement>('.guess')?.style.left;
+    frame.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(mark).toBe('50%');
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    const placed = mark();
+    expect(placed).not.toBe('50%');
+    await userEvent.keyboard('{Enter}');
+    expect(mark()).toBe(placed);
   });
 
   test('is French in French', async () => {
@@ -1558,7 +1590,7 @@ describe('CIRC-30 · the signed diagram of the basal ganglia loops', () => {
       expect(Math.abs(nodes()[index]!.getBoundingClientRect().top - top)).toBeLessThanOrEqual(1);
       expect(detail.scrollTop).toBeGreaterThan(0);
     }
-    // A row of the sequence still opens its landmark at the top (CIRC-05).
+    // A row of the sequence still opens its landmark at the top.
     await userEvent.click(stepRows()[2]!);
     await expect.poll(() => world.lesson.state.step).toBe(2);
     await expect.poll(() => detail.scrollTop).toBe(0);

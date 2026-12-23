@@ -1,7 +1,7 @@
 <!--
   APG Toolbar: one Tab stop, arrows/Home/End move focus (wrapping), Enter and Space are the
   buttons' own. Hand-rolled on U2's roving.ts, not Bits' RovingFocusGroup, to keep the legacy
-  roving (viewer/ui/roving.js): the Tab stop is the focused item, else the pressed one, else the
+  roving: the Tab stop is the focused item, else the pressed one, else the
   first enabled one, and it follows pointer focus and disabling; the vertical arrows move like the
   horizontal ones, so the page's tree does not walk. Its buttons come from
   `toolbarButton`, which only works inside a Toolbar:
@@ -74,7 +74,7 @@
 
 <style>
   @layer components {
-    /* A tonal command until a feature restyles it with its own class (components.css:7-37). */
+    /* A tonal command until a feature restyles it with its own class. */
     :global(.toolbar-button) {
       height: var(--control-height);
       padding: 0 var(--space-3);

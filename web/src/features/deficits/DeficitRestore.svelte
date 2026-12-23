@@ -1,5 +1,5 @@
 <!--
-  Restore previous view (clinical.js:230-236, 328): the one trailing action of the location bar, for
+  Restore previous view: the one trailing action of the location bar, for
   H5's `trailing` snippet. Shown while a deficit is open and the scene from before its excursion is
   held. While any run is in flight it stays, draws as unavailable and says so with aria-disabled, so the focus the click put
   here is not dropped (deviation x2-aria-disabled-while-opening).
@@ -35,7 +35,6 @@
     }
   }
   @layer a11y {
-    /* a11y.css:87 */
     @media (forced-colors: active) {
       .clinical-restore {
         color: LinkText;

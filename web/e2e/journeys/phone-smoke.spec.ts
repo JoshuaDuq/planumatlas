@@ -1,4 +1,4 @@
-// BUILD-18: the phone smoke, run by the webkit-iphone project (playwright.config.ts) on the nightly
+// The phone smoke, run by the webkit-iphone project (playwright.config.ts) on the nightly
 // and hand-started runs only: Planum starts, picks, cuts and opens its sheet in WebKit on an
 // iPhone-sized touch screen. The Chromium project runs the other journeys and leaves this one out.
 import { expect, test } from '../fixtures.ts';

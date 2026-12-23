@@ -1,5 +1,5 @@
 <!--
-  The Linked MRI (ui/chrome/sections.js:264-408, 413-470, 528-588, index.html:600-633): the three
+  The Linked MRI: the three
   source-grid planes through the shared crosshair, a window and level, and the segmentation overlay.
   Opened by G4's Linked MRI button, `M` and the region inspector through S3's `openLinkedMri` (which
   loads the scan), or by a lesson; StageRegion mounts it.
@@ -293,7 +293,7 @@
     return { name, details: details.join(' · ') };
   });
 
-  // Each plane redrawn only when its picture changes, from what it kept (SECT-38, mpr-plane-cache.ts).
+  // Each plane redrawn only when its picture changes, from what it kept (mpr-plane-cache.ts).
   const planes = createPlaneCache({ engine: () => engine, fa: () => fa });
   function drawPlanes(preview: MprPlane | null) {
     if (!reading) {
@@ -934,7 +934,6 @@
 
 <style>
   @layer components {
-    /* dialogs.css:135-204 */
     .mpr {
       /* Light and dark, so the two surfaces differ in lightness, not hue, over the scan and its colours. */
       --outline-white: var(--overlay-ink);

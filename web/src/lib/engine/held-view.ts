@@ -1,7 +1,7 @@
 import type { Vector3 } from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-/** Keys that move the camera while the canvas has focus (viewport-chrome.js:45). */
+/** Keys that move the camera while the canvas has focus. */
 export const CAMERA_KEYS: ReadonlySet<string> = new Set([
   'ArrowLeft',
   'ArrowRight',
@@ -12,10 +12,10 @@ export const CAMERA_KEYS: ReadonlySet<string> = new Set([
   '-',
 ]);
 
-/** How far the camera must move during a gesture before it has left the preset (viewport-chrome.js:48). */
+/** How far the camera must move during a gesture before it has left the preset. */
 export const MOVED_EPSILON = 1e-6;
 
-/** A wheel step reports its end before the camera moves on the next frame (viewport-chrome.js:578). */
+/** A wheel step reports its end before the camera moves on the next frame. */
 const GESTURE_GRACE_MS = 250;
 
 export interface HeldView {
@@ -39,7 +39,7 @@ export interface HeldViewOptions {
 }
 
 /**
- * Whether the camera still sits on a named view (viewport-chrome.js:546-599). A drag, pinch or wheel
+ * Whether the camera still sits on a named view. A drag, pinch or wheel
  * that actually moves the camera leaves the preset; a click that selects a region does not.
  */
 export function createHeldView({ controls, host, onChange }: HeldViewOptions): HeldView {

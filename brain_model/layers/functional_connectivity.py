@@ -59,6 +59,9 @@ def partition(regions):
     data = read_data()
     atlases = {}
     for atlas, table in data["atlases"].items():
+        share = table["measured"]["neighbour_share_median"]
+        if share > definition["neighbours"]["skip_above"]:
+            raise ValueError(f"{atlas}: bordering parcels are {share:.2f} of seeds' top partners, and the lists keep them")
         matched = match(regions, atlas, table["names"])
         empty = {tuple(name) for name in table["empty"]}
         rows = [index for index, region in enumerate(matched) if region and tuple(table["names"][index]) not in empty]

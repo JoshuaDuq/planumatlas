@@ -1,4 +1,4 @@
-// Imported when the body map is first drawn: none of it is needed before (BUILD-15).
+// Imported when the body map is first drawn: none of it is needed before.
 import { BODY_PART_COLORS } from '../../core/learning/body-map.ts';
 import { BODY_PARTS } from '../../types/index.ts';
 import type { Region } from '../../types/index.ts';

@@ -1,5 +1,5 @@
 <!--
-  What the tab is doing or could not do (viewer/ui/panels/circuits.js:142-147, index.html:342): "Opening
+  What the tab is doing or could not do: "Opening
   landmark…" while a run is in flight, the failure's sentence after it. A polite live region that is in
   the page before it has anything to say and takes no room while empty (deviations/x3-status-always-
   mounted.md); Svelte writes its text only when the text changed, so an identical sentence is never

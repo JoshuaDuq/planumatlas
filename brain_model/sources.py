@@ -182,6 +182,20 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
+def claim_cache(directory, inputs):
+    """Record what a work directory's outputs are made from; refuse one made from anything else."""
+    record = directory / "inputs.json"
+    recorded = json.loads(record.read_text(encoding="utf-8")) if record.exists() else None
+    if recorded == inputs:
+        return
+    if directory.exists() and any(directory.iterdir()):
+        raise SystemExit(
+            f"{directory} was made from {'other' if recorded else 'unrecorded'} inputs or settings; "
+            "move it away to run again."
+        )
+    write_json(record, inputs)
+
+
 def write_compact_json(path, value):
     """Keep large tables of parcel and region pairs on one line."""
     path.parent.mkdir(parents=True, exist_ok=True)

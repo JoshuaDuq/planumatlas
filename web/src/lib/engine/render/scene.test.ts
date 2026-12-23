@@ -1335,7 +1335,7 @@ describe('scene motion', () => {
     assert.equal(composerRatios.at(-1), 2);
     composerRatios = [];
     stage.moveTo(turned(1));
-    // 120 ms into the move, as SCENE-08 reads it.
+    // 120 ms into the move.
     frame(after() + 16 + 120);
     assert.ok(composerRatios.length > 0 && composerRatios.every((ratio) => ratio === 1));
     stage.dispose();

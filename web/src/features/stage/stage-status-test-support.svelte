@@ -1,7 +1,7 @@
 <!--
   Fixture for the stage status tests: the viewport landmark it is mounted in, the polite region the
   announcer takes over, and a stage dock control that the status hides as the real dock is hidden
-  (`visibility: hidden`, stage.css:315). Not shipped.
+  (`visibility: hidden`). Not shipped.
 -->
 <script lang="ts">
   import { onDestroy } from 'svelte';

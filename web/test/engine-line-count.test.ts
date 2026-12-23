@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { sep } from 'node:path';
 import { expect, it } from 'vitest';
 
-// A ceiling, as BUILD-15's are: split a unit that reaches it rather than raise it (handoff I9).
+// A ceiling: split a unit that reaches it rather than raise it (handoff I9).
 const MAX_LINES = 1100;
-// Tests, their support and the fake engine, as BUILD-17 counts test code.
+// Tests, their support and the fake engine.
 const TEST_CODE = /\.test\.ts$|test-support|-test-|-suite\.ts$|^fake(\.ts$|\/)/;
 
 it('no engine source file is longer than the line ceiling', () => {

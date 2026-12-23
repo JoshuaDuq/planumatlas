@@ -182,6 +182,7 @@ test('sort by the selected quantity, fold accents and look up a label by exact i
   assert.equal(rank(rows, '', 'count')[0]!.p.id, 'destrieux:left:74');
   assert.equal(rank(rows, '', 'share')[0]!.p.id, 'destrieux:right:34');
   assert.equal(rank(rows, 'destrieux:left:74', 'count').length, 1);
+  assert.equal(rank([{ ...ranked[0]!, name: 'Pôle de l’insula' }], "l'insula", 'share').length, 1);
   assert.equal(
     rank([{ ...ranked[0]!, name: 'Région témoin' }], 'REGION temoin', 'share').length,
     1,
