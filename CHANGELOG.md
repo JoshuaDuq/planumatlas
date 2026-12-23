@@ -398,6 +398,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   colours the putamina, because its reports implicate the auditory radiations. Olfactory recognition memory
   no longer colours the right orbital gyrus. Reasoning after damage to the multiple-demand network no longer
   colours any region, because its regional tests pooled both hemispheres without correction.
+- **Deficits**: 262 publications first read as an abstract are now read in full, which leaves 67. Their
+  records and 186 findings give the timing, lesion sides, patient counts and statistical limits that the
+  abstracts left out. Ocular tilt after a right pontine infarct no longer colours the pontine nuclei,
+  because the infarct was tegmental. After temporal lobe surgery, faster forgetting of words is now
+  reported for left resections.
 
 ### Removed
 

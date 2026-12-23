@@ -523,14 +523,10 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual([...new Set(uncounted.map(({ reference }) => reference))].sort(), [
       'de-renzi-1986-eyelid',
       'henry-2004-fluency',
-      'janowsky-1989',
-      'karnath-2002',
-      'karnath-2005',
       'kertesz-1985',
       'lim-2021-tga-diffusion',
       'metaireau-2024',
       'na-2022',
-      'rueckert-1996',
     ]);
   });
 
@@ -767,10 +763,6 @@ describe('published clinical content: fixed values', () => {
       pontineNuclei('supernumerary-phantom-limb', 'supernumerary-phantom-limb-pontine'),
       [nuclei[0]],
     );
-    // The left infarct was tegmental. The report of the right one does not say which part it reached.
-    assert.deepEqual(pontineNuclei('ocular-tilt-reaction', 'ocular-tilt-reaction-pontine'), [
-      nuclei[1],
-    ]);
     // Tegmental lesions spare the basal pons.
     for (const [deficit, finding] of [
       ['gaze-evoked-nystagmus', 'gaze-evoked-nystagmus-pontine'],
@@ -779,6 +771,7 @@ describe('published clinical content: fixed values', () => {
       ['emotional-facial-paresis', 'emotional-facial-paresis-network'],
       ['musical-hallucinations', 'musical-hallucinations-left-pontine'],
       ['ocular-flutter', 'ocular-flutter-pontine-tegmentum'],
+      ['ocular-tilt-reaction', 'ocular-tilt-reaction-pontine'],
     ] as const) {
       assert.deepEqual(pontineNuclei(deficit, finding), [], finding);
     }
@@ -1403,8 +1396,8 @@ describe('published clinical content: fixed values', () => {
 
   test('memory, anxiety and spatial-delusion references record the text actually read', () => {
     const scope = (id: string) => data.references.find((r) => r.id === id)!.scope;
-    // Liebermann's full text was unobtainable; Koenigs, Mugikura and Alves 2021 now support full-text claims.
-    assert.equal(scope('liebermann-2013'), 'abstract');
+    assert.equal(scope('chan-1988'), 'abstract');
+    assert.equal(scope('liebermann-2013'), 'full-text');
     assert.equal(scope('koenigs-2009'), 'full-text');
     assert.equal(scope('mugikura-2014'), 'full-text');
     assert.equal(scope('alves-2021'), 'full-text');
