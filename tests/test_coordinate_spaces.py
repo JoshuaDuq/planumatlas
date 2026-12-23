@@ -129,6 +129,16 @@ def test_the_published_field_decodes_to_the_committed_one_and_places_the_origin_
     assert abs(origin[0]) < 5
 
 
+@pytest.mark.parametrize("change", [{"unit_mm": 0.02}, {"sha256": "0" * 64}, {"order": "C"}])
+def test_a_field_record_that_misdescribes_its_file_is_refused(change):
+    from brain_model.sources import read_config
+
+    manifest = published()
+    manifest["coordinate_spaces"]["spaces"][0]["field"].update(change)
+    with pytest.raises(ValueError, match="differ from their definition"):
+        spaces.validate(read_config("cdmd"), manifest)
+
+
 def test_the_template_places_its_own_millimetres_by_its_scale_and_nothing_else():
     from brain_model.sources import read_config
 

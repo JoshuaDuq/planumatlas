@@ -166,7 +166,7 @@ The URL state is `tab=diffusion`, `tracts=<id,…>` and `keeptracts=1`; the last
 
 The bundle, catalogue and outline tests (DIFF-14 to DIFF-16) also run on the template's catalogue, with its 23 bundles.
 
-The `check` stage of the pilot computed go/no-go measures (`derived/check.json`, in the pilot's work directory and not in the repository) identically for CDMD and for the tracts Planum first published, those of DIPY's SNAIL example subject, since retired. No cortex lies outside the diffusion grid, and 0.0003% lies outside its brain mask. The smallest of the 17 bundles has 220 streamlines. The median fraction of points in white matter is 0.933, against SNAIL's 0.847. The corticospinal share of streamlines joining pericentral cortex to the brainstem (ends within 3 mm) is 0.63 left and 0.52 right, against SNAIL's 0.89 and 0.88.
+The `check` stage of the pilot computes go/no-go measures (`derived/check.json`, in the pilot's work directory and not in the repository). When the tracts were chosen it computed them identically for the ones Planum first published, those of DIPY's SNAIL example subject, whose files have since been removed. No cortex lies outside the diffusion grid, and 0.0003% lies outside its brain mask. The smallest of the 17 bundles has 220 streamlines. The median fraction of points in white matter is 0.933, against SNAIL's 0.847. The corticospinal share of streamlines joining pericentral cortex to the brainstem (ends within 3 mm) is 0.63 left and 0.52 right, against SNAIL's 0.89 and 0.88.
 
 ### Gate for the peduncles, radiations, commissure and fornix (2026-11-27)
 

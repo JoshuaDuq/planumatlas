@@ -88,9 +88,10 @@ def table_for(p):
     encoded, checks, _ = measured(p)
     payload = encoded.pop("payload")
     field_bytes = gzip.compress(payload, mtime=0)
-    definition = {"grid": GRID, "areas": 2, "checks": {"side_share": 0.95, "mpm_agreement": 0.85}}
+    definition = {"grid": GRID, "areas": 2, "display_floor": 0.1,
+                  "checks": {"side_share": 0.95, "mpm_agreement": 0.85}}
     table = {
-        "grid": GRID, "steps": layer.STEPS, "checks": checks,
+        "grid": GRID, "steps": layer.STEPS, "display_floor": 0.1, "checks": checks,
         "areas": [{"name": area, "hemisphere": prefix} for area, prefix in MAPS],
         "field": {"byte_length": len(payload), "sha256": layer.sha256_bytes(field_bytes),
                   "decoded_sha256": layer.sha256_bytes(payload), **encoded},
@@ -109,6 +110,8 @@ def test_the_table_check_refuses_other_bytes_a_missing_area_or_a_failed_check():
     short["areas"] = short["areas"][:3]
     with pytest.raises(ValueError, match="names an area"):
         layer.check_table(definition, short, field_bytes)
+    with pytest.raises(ValueError, match="display floor"):
+        layer.check_table({**definition, "display_floor": 0.05}, table, field_bytes)
     failed = copy.deepcopy(table)
     failed["checks"]["mpm_agreement"]["right"] = 0.84
     with pytest.raises(ValueError, match="right maps fail"):

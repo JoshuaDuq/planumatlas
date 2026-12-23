@@ -90,7 +90,7 @@ Limbic parcels lie in orbitofrontal cortex and the temporal pole, where fMRI los
 | `network-matrix.test.ts` | The published file is read whole and refused when altered; the block means recomputed from its own rounded pairs equal its table within 0.005 | passes |
 | `NetworkMatrixDialog.svelte.test.ts` | One download over two openings; each cell drawn in its key colour and the diagonal grey; the pair under the pointer named with its $r$; the table and notes as published; a saved PNG; a failed download said; axe finds nothing | passes |
 
-The neighbour test decides whether the lists skip bordering parcels. Above a median share of one half they would. The median is 0.20 on both atlases (quartiles 0.1–0.3 on Julich-Brain), so the lists keep bordering parcels.
+The neighbour test decides whether the lists skip bordering parcels. Above a median share of one half they would. The median is 0.20 on both atlases (quartiles 0.1–0.3 on Julich-Brain), so the lists keep bordering parcels. The build refuses an atlas whose median is above one half.
 
 ## Limitations
 

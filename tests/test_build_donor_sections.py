@@ -1,3 +1,4 @@
+import io
 import json
 import sys
 from pathlib import Path
@@ -8,6 +9,7 @@ import yaml
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import build_donor_sections
 from brain_model.sources import ROOT
 from build_donor_sections import (
     DEFINITION,
@@ -248,3 +250,12 @@ def test_a_plate_shrinks_to_its_block_but_still_holds_the_label_inside_its_margi
     assert field == pytest.approx(9.9, abs=0.01)
     _, tight = plate_window(tissue_grid(10, 10) * 0.1 + 4.5, lo, hi, 30.0, PLATE)
     assert tight == pytest.approx(2 / 0.8)
+
+
+def test_a_file_cached_at_another_commit_is_not_reused(tmp_path, monkeypatch):
+    monkeypatch.setattr(build_donor_sections, "CACHE", tmp_path)
+    monkeypatch.setattr(build_donor_sections.urllib.request, "urlopen",
+                        lambda url: io.BytesIO(url.split("/")[5].encode()))
+    first = build_donor_sections.raw("EX9-19", "a" * 40, "40/matrix.txt")
+    assert first.read_text() == "a" * 40
+    assert build_donor_sections.raw("EX9-19", "b" * 40, "40/matrix.txt").read_text() == "b" * 40

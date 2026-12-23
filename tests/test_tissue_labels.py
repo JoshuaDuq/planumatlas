@@ -13,9 +13,12 @@ from nibabel.freesurfer.io import (
 )
 
 from brain_model.labels.tissue_labels import describe_source_label, export_tissue_labels
-from brain_model.labels.volumes import offset_by
+from brain_model.labels.volumes import encode_cropped_volume, offset_by
 from brain_model.sources import read_color_table, read_config
-from brain_model.validate_volumes import validate_tissue_volumes
+from brain_model.validate_volumes import (
+    validate_registered_volume,
+    validate_tissue_volumes,
+)
 from tests.support import read_published
 
 
@@ -271,6 +274,35 @@ def test_validation_rejects_a_label_table_that_no_longer_describes_the_source(
     tissues["atlases"]["hcp-mmp"]["labels"][-1]["name"] = "renamed"
     with pytest.raises(ValueError, match="label tables"):
         validate_tissue_volumes(config, manifest, tissues)
+
+
+@pytest.mark.parametrize("damage", [None, "region", "source", "label"])
+def test_a_registered_atlas_cut_holds_its_regions_and_the_source_labels_elsewhere(tmp_path, damage):
+    region = {"id": "a:left:1", "atlas": "a", "source_label_id": 5, "hemisphere": "left",
+              "display_names": {"en": "One"}, "display_color": [1, 2, 3]}
+    row = {"source_label_id": 5, "name": "One (left)", "color": [1, 2, 3], "hemisphere": "left",
+           "kind": "tissue", "region_id": "a:left:1"}
+    labels = [{"name": "Unknown"}, {"name": "White"}]
+    codes = np.ones((3, 3, 3), np.uint16)
+    # The atlas reaches two voxels: one in its region, one under a value that has none.
+    values = np.zeros(codes.shape, np.int16)
+    values[0, 0, 0], values[1, 1, 1] = 5, 9
+    cut = codes.astype(np.int32)
+    cut[0, 0, 0] = 2
+    if damage == "region":
+        cut[0, 0, 0] = 1
+    elif damage == "source":
+        cut[2, 2, 2] = 0
+    image = nib.MGHImage(cut, np.eye(4))
+    config = {"output_directory": tmp_path}
+    record = encode_cropped_volume(image, tmp_path / "a.volume", np.dtype("<u2"))
+    record["labels"] = [*labels, {**row, "name": "Two (left)"} if damage == "label" else row]
+    check = (config, "a", values, record, image, codes, labels, [region])
+    if damage:
+        with pytest.raises(ValueError, match="cut labels" if damage == "label" else "cut volume"):
+            validate_registered_volume(*check)
+    else:
+        validate_registered_volume(*check)
 
 
 def test_the_published_cut_volumes_match_their_sources():

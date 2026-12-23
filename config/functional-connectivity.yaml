@@ -60,7 +60,8 @@ validation:
     - {seed: [left, Area p32 (pACC)], top: 10, expect_any: [Area PGa (IPL), Area PGp (IPL)]}
     - {seed: [left, Area 4a (PreCG)], top: 3, expect: [right, Area 4a (PreCG)]}
 # A seed's partners skip the parcels bordering it when, on that atlas, the median share of bordering
-# parcels among seeds' ten strongest partners is above this (plan 4.1). The paint still shows every parcel.
+# parcels among seeds' ten strongest partners is above this (plan 4.1). No list skips them, so the build
+# refuses an atlas above it.
 neighbours:
   top: 10
   skip_above: 0.5

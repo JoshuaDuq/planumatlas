@@ -223,7 +223,8 @@ def main():
             reference, ported = model(x), rewritten(x)
         error = float((reference - ported).abs().max() / reference.abs().max())
         print(f"{plane}: {error:.2e} of the largest logit from FastSurfer's")
-        assert error <= TOLERANCE, (plane, error)
+        if not error <= TOLERANCE:
+            raise SystemExit(f"{plane}: the port differs from FastSurfer's model by {error:.2e}, over {TOLERANCE:g}.")
         path = OUT / f"cerebnet-{plane}.onnx"
         torch.onnx.export(
             rewritten,

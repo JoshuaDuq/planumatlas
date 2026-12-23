@@ -228,12 +228,24 @@ def load_field(config, space):
     return field, image.affine
 
 
+def field_payload(field):
+    """The field as the viewer reads it: int16 node displacements, components interleaved."""
+    return np.moveaxis(field, 3, 0).astype("<i2").tobytes(order="F")
+
+
 def export_field(config, space):
-    """The field as the viewer reads it: gzip of int16 node displacements, components interleaved."""
+    field, _ = load_field(config, space)
+    (config["output_directory"] / published_name(space)).write_bytes(
+        gzip.compress(field_payload(field), compresslevel=9, mtime=0)
+    )
+    return field_record(config, space)
+
+
+def field_record(config, space):
+    """The published field's record, from the committed field and the published file's bytes."""
     field, node_to_template = load_field(config, space)
-    payload = np.moveaxis(field, 3, 0).astype("<i2").tobytes(order="F")
+    payload = field_payload(field)
     path = config["output_directory"] / published_name(space)
-    path.write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
     return {
         "file": path.name,
         "shape": list(map(int, field.shape[:3])),
@@ -364,21 +376,17 @@ def validate(config, manifest):
     records = [record for record in published["spaces"] if "field" in record]
     if len(published["spaces"]) != len(definition["spaces"]) or len(records) != len(registered):
         raise ValueError("Published coordinate spaces differ from their definition")
-    # Each field record is checked by decoding it below; everything else must be the definition and report's.
     fields = [
         {**{key: space[key] for key in ("id", "label", "description", "citation", "doi", "license", "copyright")},
-         "field": record["field"], "registration": report["spaces"][space["id"]]["checks"]}
-        for space, record in zip(registered, records)
+         "field": field_record(config, space), "registration": report["spaces"][space["id"]]["checks"]}
+        for space in registered
     ]
     expected = (json.loads(json.dumps(native_export(config, definition, report, fields)))
                 if template_space(config) else metadata(definition, report, fields))
     if published != expected:
         raise ValueError("Published coordinate spaces differ from their definition and report")
     for space, record in zip(registered, records):
-        field, node_to_template = load_field(config, space)
         payload = gzip.decompress((config["output_directory"] / record["field"]["file"]).read_bytes())
-        decoded = np.frombuffer(payload, "<i2").reshape((3, *record["field"]["shape"]), order="F")
-        if not np.array_equal(np.moveaxis(decoded, 0, 3), field) or \
-                not np.allclose(record["field"]["node_to_template_mm"], node_to_template):
+        if payload != field_payload(load_field(config, space)[0]):
             raise ValueError(f"{record['field']['file']} does not decode to {field_path(config, space).name}")
     return {space: entry["checks"] for space, entry in report["spaces"].items()}
