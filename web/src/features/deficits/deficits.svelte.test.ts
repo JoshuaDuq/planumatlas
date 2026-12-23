@@ -69,9 +69,9 @@ describe('the list', () => {
       const label = document.getElementById(group.getAttribute('aria-labelledby')!)!;
       expect(label.tagName).toBe('H3');
     }
-    expect(rows()).toHaveLength(177);
+    expect(rows()).toHaveLength(206);
     expect(document.querySelector('.scope-note')!.textContent).toContain(
-      '177 profiles of adult acquired deficits',
+      '206 profiles of adult acquired deficits',
     );
     expect(document.querySelector('[role="group"][aria-label="Deficits"]')).not.toBeNull();
     await expect.element(page.getByRole('searchbox', { name: /search deficits/i })).toBeVisible();
@@ -143,7 +143,7 @@ describe('the list', () => {
     expect(field().value).toBe('');
     expect(document.activeElement).toBe(field());
     expect(calls.at(-1)).toBe('query:');
-    await expect.poll(announced, { timeout: 2000 }).toBe('177 deficits');
+    await expect.poll(announced, { timeout: 2000 }).toBe('206 deficits');
   });
 
   test('an equal sentence for a different query is said again', async () => {
@@ -235,7 +235,7 @@ describe('the list', () => {
       expect(items.length).toBeGreaterThan(0);
       expect(group.querySelectorAll('ul > li > button.row')).toHaveLength(items.length);
     }
-    expect(document.querySelectorAll('ul > li > button.row')).toHaveLength(177);
+    expect(document.querySelectorAll('ul > li > button.row')).toHaveLength(206);
   });
 
   test('one clear control: the custom button, with the native cancel hidden (D9)', async () => {
@@ -330,7 +330,7 @@ test('the default brain places every profile, so the list says none is elsewhere
   await mount();
   expect(document.querySelector('[data-deficit="hemichorea"]')).not.toBeNull();
   expect(document.querySelector('.scope-note')!.textContent!.trim()).toBe(
-    '177 profiles of adult acquired deficits',
+    '206 profiles of adult acquired deficits',
   );
 });
 
@@ -346,7 +346,7 @@ test('on a brain without the subthalamic nucleus, the list leaves hemichorea out
   } as never);
   await expect.poll(() => fixture).toBeDefined();
   expect(note()!.textContent!.trim()).toBe(
-    '176 profiles of adult acquired deficits. 1 more profile maps structures this template does not have, and is on CDMD sub_013 only.',
+    '205 profiles of adult acquired deficits. 1 more profile maps structures this template does not have, and is on CDMD sub_013 only.',
   );
   expect(document.querySelector('[data-deficit="hemichorea"]')).toBeNull();
 });
@@ -1033,7 +1033,7 @@ describe('the selected region’s deficits', () => {
       'Involving this region',
     );
     showAll()!.click();
-    await expect.poll(() => ids(group()!).length).toBe(12);
+    await expect.poll(() => ids(group()!).length).toBe(13);
     const involving = new Set(
       [...explorer.involved('destrieux:left:18')].flatMap((id) =>
         explorer.deps.clinical.forRegion(id).map((association) => association.deficit),
@@ -1042,8 +1042,8 @@ describe('the selected region’s deficits', () => {
     expect(ids(group()!)).toContain('aphasia');
     await expectAxeClean();
     // Each keeps its place: the full list's rows, filtered.
-    const listed = ids(document.querySelector('[data-testid="list"]')!).slice(12);
-    expect(listed).toHaveLength(177);
+    const listed = ids(document.querySelector('[data-testid="list"]')!).slice(13);
+    expect(listed).toHaveLength(206);
     expect(ids(group()!)).toEqual(listed.filter((id) => involving.has(id!)));
     group()!.querySelector<HTMLElement>('[data-deficit="aphasia"] .row')!.click();
     expect(calls.at(-1)).toBe('deficit:aphasia');
@@ -1052,7 +1052,7 @@ describe('the selected region’s deficits', () => {
   test('DEF-35 · nothing selected, a region with no deficit, or a search: no group', async () => {
     const { view } = await mount();
     expect(group()).toBeNull();
-    expect(rows()).toHaveLength(177);
+    expect(rows()).toHaveLength(206);
     view.selectedRegion = region('destrieux:left:-1');
     await settled();
     expect(group()).toBeNull();
@@ -1074,7 +1074,7 @@ describe('the selected region’s deficits', () => {
     expect(showAll()).toBeNull();
     expect(document.activeElement).toBe(group()!.querySelectorAll('.row')[8]);
     // Exactly eight: all shown, no command. Another region starts folded again.
-    view.selectedRegion = region('destrieux:left:17');
+    view.selectedRegion = region('destrieux:left:37');
     await expect.poll(() => ids(group()!).length).toBe(8);
     expect(showAll()).toBeNull();
     view.selectedRegion = region('destrieux:left:12');

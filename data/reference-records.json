@@ -208,6 +208,24 @@
    "pages": "1141-1141",
    "corrections": []
   },
+  "pmid:571985": {
+   "pmid": "571985",
+   "pmcid": null,
+   "doi": "10.1212/wnl.29.3.390",
+   "doi_source": "pubmed",
+   "title": "Alexia without agraphia: lateral and medial infarction of left occipital lobe",
+   "authors": [
+    "Johansson T",
+    "Fahlgren H"
+   ],
+   "year": 1979,
+   "pubdate": "1979 Mar",
+   "journal": "Neurology",
+   "volume": "29",
+   "issue": "3",
+   "pages": "390-390",
+   "corrections": []
+  },
   "pmid:731260": {
    "pmid": "731260",
    "pmcid": null,
@@ -361,6 +379,26 @@
    "pages": "717-719",
    "corrections": []
   },
+  "pmid:1527550": {
+   "pmid": "1527550",
+   "pmcid": "PMC489218",
+   "doi": "10.1136/jnnp.55.8.731",
+   "doi_source": "pubmed",
+   "title": "Dissociated unilateral convergence paralysis in a patient with thalamotectal haemorrhage",
+   "authors": [
+    "Lindner K",
+    "Hitzenberger P",
+    "Drlicek M",
+    "Grisold W"
+   ],
+   "year": 1992,
+   "pubdate": "1992 Aug",
+   "journal": "Journal of Neurology, Neurosurgery & Psychiatry",
+   "volume": "55",
+   "issue": "8",
+   "pages": "731-733",
+   "corrections": []
+  },
   "pmid:1548492": {
    "pmid": "1548492",
    "pmcid": "PMC488927",
@@ -496,6 +534,25 @@
    "pages": "381-390",
    "corrections": []
   },
+  "pmid:1719261": {
+   "pmid": "1719261",
+   "pmcid": null,
+   "doi": "10.3143/geriatrics.28.499",
+   "doi_source": "pubmed",
+   "title": "[Mirror-writing in the aged]",
+   "authors": [
+    "Kuzuya M",
+    "Yamamoto T",
+    "Kuzuya F"
+   ],
+   "year": 1991,
+   "pubdate": "1991 Jul",
+   "journal": "Nippon Ronen Igakkai Zasshi. Japanese Journal of Geriatrics",
+   "volume": "28",
+   "issue": "4",
+   "pages": "499-503",
+   "corrections": []
+  },
   "pmid:1734302": {
    "pmid": "1734302",
    "pmcid": null,
@@ -514,6 +571,26 @@
    "volume": "42",
    "issue": "1",
    "pages": "19-19",
+   "corrections": []
+  },
+  "pmid:1782522": {
+   "pmid": "1782522",
+   "pmcid": null,
+   "doi": "10.1093/brain/114.6.2385",
+   "doi_source": "pubmed",
+   "title": "'So-called' cortical deafness. Clinical, neurophysiological and radiological observations",
+   "authors": [
+    "Tanaka Y",
+    "Kamo T",
+    "Yoshida M",
+    "Yamadori A"
+   ],
+   "year": 1991,
+   "pubdate": "1991 Dec",
+   "journal": "Brain",
+   "volume": "114",
+   "issue": "6",
+   "pages": "2385-2401",
    "corrections": []
   },
   "pmid:1913362": {
@@ -571,6 +648,26 @@
    "volume": "114",
    "issue": "5",
    "pages": "2283-2301",
+   "corrections": []
+  },
+  "pmid:2006019": {
+   "pmid": "2006019",
+   "pmcid": null,
+   "doi": "10.1212/wnl.41.3.450",
+   "doi_source": "pubmed",
+   "title": "\"Frontal lobe\" utilization behavior associated with paramedian thalamic infarction",
+   "authors": [
+    "Eslinger PJ",
+    "Warner GC",
+    "Grattan LM",
+    "Easton JD"
+   ],
+   "year": 1991,
+   "pubdate": "1991 Mar",
+   "journal": "Neurology",
+   "volume": "41",
+   "issue": "3",
+   "pages": "450-450",
    "corrections": []
   },
   "pmid:2008645": {
@@ -670,24 +767,6 @@
    "pages": "67-71",
    "corrections": []
   },
-  "pmid:2310343": {
-   "pmid": "2310343",
-   "pmcid": null,
-   "doi": "10.1001/archopht.1990.01070050097040",
-   "doi_source": "pubmed",
-   "title": "Trazodone-induced palinopsia",
-   "authors": [
-    "Hughes MS",
-    "Lessell S"
-   ],
-   "year": 1990,
-   "pubdate": "1990 Mar",
-   "journal": "Archives of Ophthalmology",
-   "volume": "108",
-   "issue": "3",
-   "pages": "399",
-   "corrections": []
-  },
   "pmid:2324752": {
    "pmid": "2324752",
    "pmcid": "PMC1014128",
@@ -707,6 +786,26 @@
    "volume": "53",
    "issue": "3",
    "pages": "200-207",
+   "corrections": []
+  },
+  "pmid:2349600": {
+   "pmid": "2349600",
+   "pmcid": null,
+   "doi": "10.1161/01.str.21.6.953",
+   "doi_source": "pubmed",
+   "title": "Mixed transcortical aphasia without anatomic isolation of the speech area",
+   "authors": [
+    "Rapcsak SZ",
+    "Krupp LB",
+    "Rubens AB",
+    "Reim J"
+   ],
+   "year": 1990,
+   "pubdate": "1990 Jun",
+   "journal": "Stroke",
+   "volume": "21",
+   "issue": "6",
+   "pages": "953-956",
    "corrections": []
   },
   "pmid:2358548": {
@@ -1066,6 +1165,25 @@
    "pages": "371-373",
    "corrections": []
   },
+  "pmid:3270327": {
+   "pmid": "3270327",
+   "pmcid": null,
+   "doi": "10.1002/ana.410230216",
+   "doi_source": "pubmed",
+   "title": "Acquired ocular motor apraxia due to bilateral frontoparietal infarcts",
+   "authors": [
+    "Pierrot-Deseilligny C",
+    "Gautier JC",
+    "Loron P"
+   ],
+   "year": 1988,
+   "pubdate": "1988 Feb",
+   "journal": "Annals of Neurology",
+   "volume": "23",
+   "issue": "2",
+   "pages": "199-202",
+   "corrections": []
+  },
   "pmid:3336465": {
    "pmid": "3336465",
    "pmcid": null,
@@ -1100,6 +1218,46 @@
    "volume": "26",
    "issue": "3",
    "pages": "387-400",
+   "corrections": []
+  },
+  "pmid:3401694": {
+   "pmid": "3401694",
+   "pmcid": null,
+   "doi": "10.1016/0093-934x(88)90137-x",
+   "doi_source": "pubmed",
+   "title": "Bilateral opercular syndrome and crossed aphemia due to a right insular lesion: a clinicopathological study",
+   "authors": [
+    "Starkstein SE",
+    "Berthier M",
+    "Leiguarda R"
+   ],
+   "year": 1988,
+   "pubdate": "1988 Jul",
+   "journal": "Brain and Language",
+   "volume": "34",
+   "issue": "2",
+   "pages": "253-261",
+   "corrections": []
+  },
+  "pmid:3412601": {
+   "pmid": "3412601",
+   "pmcid": null,
+   "doi": "10.1212/wnl.38.9.1490",
+   "doi_source": "pubmed",
+   "title": "A case of persistent cortical deafness: clinical, neurophysiologic, and neuropathologic observations",
+   "authors": [
+    "Bahls FH",
+    "Chatrian GE",
+    "Mesher RA",
+    "Sumi SM",
+    "Ruff RL"
+   ],
+   "year": 1988,
+   "pubdate": "1988 Sep",
+   "journal": "Neurology",
+   "volume": "38",
+   "issue": "9",
+   "pages": "1490-1490",
    "corrections": []
   },
   "pmid:3415199": {
@@ -1199,6 +1357,25 @@
    "volume": "50",
    "issue": "5",
    "pages": "607-614",
+   "corrections": []
+  },
+  "pmid:3595665": {
+   "pmid": "3595665",
+   "pmcid": null,
+   "doi": "10.1159/000116344",
+   "doi_source": "pubmed",
+   "title": "Bilateral thalamic infarction associated with selective downward gaze paralysis",
+   "authors": [
+    "Kobari M",
+    "Ishihara N",
+    "Yunoki K"
+   ],
+   "year": 1987,
+   "pubdate": "1987",
+   "journal": "European Neurology",
+   "volume": "26",
+   "issue": "4",
+   "pages": "246-251",
    "corrections": []
   },
   "pmid:3607523": {
@@ -1394,6 +1571,26 @@
    "volume": "17",
    "issue": "5",
    "pages": "1030-1032",
+   "corrections": []
+  },
+  "pmid:3774140": {
+   "pmid": "3774140",
+   "pmcid": null,
+   "doi": "10.1016/0028-3932(86)90099-0",
+   "doi_source": "pubmed",
+   "title": "Odor perception in temporal lobe epilepsy patients with and without temporal lobectomy",
+   "authors": [
+    "Eskenazi B",
+    "Cain WS",
+    "Novelly RA",
+    "Mattson R"
+   ],
+   "year": 1986,
+   "pubdate": "1986",
+   "journal": "Neuropsychologia",
+   "volume": "24",
+   "issue": "4",
+   "pages": "553-562",
    "corrections": []
   },
   "pmid:3783177": {
@@ -1622,6 +1819,43 @@
    "volume": "135",
    "issue": "2",
    "pages": "221-249",
+   "corrections": []
+  },
+  "pmid:4810896": {
+   "pmid": "4810896",
+   "pmcid": null,
+   "doi": "10.1001/archneur.1974.00490320064009",
+   "doi_source": "pubmed",
+   "title": "\"Locked-in\" state with bilateral midbrain infarcts",
+   "authors": [
+    "Karp JS",
+    "Hurtig HI"
+   ],
+   "year": 1974,
+   "pubdate": "1974 Feb",
+   "journal": "Archives of Neurology",
+   "volume": "30",
+   "issue": "2",
+   "pages": "176-178",
+   "corrections": []
+  },
+  "pmid:4941477": {
+   "pmid": "4941477",
+   "pmcid": "PMC493858",
+   "doi": "10.1136/jnnp.34.5.496",
+   "doi_source": "pubmed",
+   "title": "Disturbances of the body schema in relation to language impairment and hemispheric locus of lesion",
+   "authors": [
+    "Sauguet J",
+    "Benton AL",
+    "Hécaen H"
+   ],
+   "year": 1971,
+   "pubdate": "1971 Oct",
+   "journal": "Journal of Neurology, Neurosurgery & Psychiatry",
+   "volume": "34",
+   "issue": "5",
+   "pages": "496-501",
    "corrections": []
   },
   "pmid:4977327": {
@@ -2107,6 +2341,26 @@
    "pages": "887-887",
    "corrections": []
   },
+  "pmid:7276980": {
+   "pmid": "7276980",
+   "pmcid": null,
+   "doi": "10.1016/0022-510x(81)90107-6",
+   "doi_source": "pubmed",
+   "title": "Bilateral infarction of the anterior cingulate gyri and of the fornices. Report of a case",
+   "authors": [
+    "Laplane D",
+    "Degos JD",
+    "Baulac M",
+    "Gray F"
+   ],
+   "year": 1981,
+   "pubdate": "1981 Aug",
+   "journal": "Journal of the Neurological Sciences",
+   "volume": "51",
+   "issue": "2",
+   "pages": "289-300",
+   "corrections": []
+  },
   "pmid:7317323": {
    "pmid": "7317323",
    "pmcid": "PMC1039643",
@@ -2163,6 +2417,24 @@
    "volume": "44",
    "issue": "1",
    "pages": "200-222",
+   "corrections": []
+  },
+  "pmid:7431033": {
+   "pmid": "7431033",
+   "pmcid": "PMC490644",
+   "doi": "10.1136/jnnp.43.8.719",
+   "doi_source": "pubmed",
+   "title": "Colour anomia restricted to the left visual hemifield after splenial disconnexion",
+   "authors": [
+    "Zihl J",
+    "von Cramon D"
+   ],
+   "year": 1980,
+   "pubdate": "1980 Aug",
+   "journal": "Journal of Neurology, Neurosurgery & Psychiatry",
+   "volume": "43",
+   "issue": "8",
+   "pages": "719-724",
    "corrections": []
   },
   "pmid:7472442": {
@@ -2409,6 +2681,48 @@
    "pages": "801-812",
    "corrections": []
   },
+  "pmid:7731534": {
+   "pmid": "7731534",
+   "pmcid": null,
+   "doi": "10.1016/0028-3932(94)00097-9",
+   "doi_source": "pubmed",
+   "title": "Klüver-Bucy syndrome after left anterior temporal resection",
+   "authors": [
+    "Ghika-Schmid F",
+    "Assal G",
+    "De Tribolet N",
+    "Regli F"
+   ],
+   "year": 1995,
+   "pubdate": "1995 Jan",
+   "journal": "Neuropsychologia",
+   "volume": "33",
+   "issue": "1",
+   "pages": "101-113",
+   "corrections": []
+  },
+  "pmid:7735883": {
+   "pmid": "7735883",
+   "pmcid": null,
+   "doi": "10.1093/brain/118.2.417",
+   "doi_source": "pubmed",
+   "title": "Dichotic listening in patients with partial section of the corpus callosum",
+   "authors": [
+    "Sugishita M",
+    "Otomo K",
+    "Yamazaki K",
+    "Shimizu H",
+    "Yoshioka M",
+    "Shinohara A"
+   ],
+   "year": 1995,
+   "pubdate": "1995 Apr",
+   "journal": "Brain",
+   "volume": "118",
+   "issue": "2",
+   "pages": "417-427",
+   "corrections": []
+  },
   "pmid:7737250": {
    "pmid": "7737250",
    "pmcid": null,
@@ -2469,6 +2783,23 @@
    "volume": "58",
    "issue": "1",
    "pages": "91-94",
+   "corrections": []
+  },
+  "pmid:7833656": {
+   "pmid": "7833656",
+   "pmcid": null,
+   "doi": "10.1093/cercor/4.5.555",
+   "doi_source": "pubmed",
+   "title": "Functional segregation of color and motion processing in the human visual cortex: clinical evidence",
+   "authors": [
+    "Vaina LM"
+   ],
+   "year": 1994,
+   "pubdate": "1994",
+   "journal": "Cerebral Cortex",
+   "volume": "4",
+   "issue": "5",
+   "pages": "555-572",
    "corrections": []
   },
   "pmid:7895001": {
@@ -2532,6 +2863,26 @@
    "pages": "859-876",
    "corrections": []
   },
+  "pmid:7943133": {
+   "pmid": "7943133",
+   "pmcid": null,
+   "doi": "10.1016/s0002-9394(14)75806-4",
+   "doi_source": "pubmed",
+   "title": "Hemiachromatopsia of unilateral occipitotemporal infarcts",
+   "authors": [
+    "Paulson HL",
+    "Galetta SL",
+    "Grossman M",
+    "Alavi A"
+   ],
+   "year": 1994,
+   "pubdate": "1994 Oct 15",
+   "journal": "American Journal of Ophthalmology",
+   "volume": "118",
+   "issue": "4",
+   "pages": "518-523",
+   "corrections": []
+  },
   "pmid:7953586": {
    "pmid": "7953586",
    "pmcid": null,
@@ -2551,24 +2902,6 @@
    "volume": "117",
    "issue": "5",
    "pages": "1023-1038",
-   "corrections": []
-  },
-  "pmid:7990845": {
-   "pmid": "7990845",
-   "pmcid": null,
-   "doi": "10.1002/mds.870090502",
-   "doi_source": "pubmed",
-   "title": "Movement disorders following lesions of the thalamus or subthalamic region",
-   "authors": [
-    "Lee MS",
-    "Marsden CD"
-   ],
-   "year": 1994,
-   "pubdate": "1994 Sep",
-   "journal": "Movement Disorders",
-   "volume": "9",
-   "issue": "5",
-   "pages": "493-507",
    "corrections": []
   },
   "pmid:8021670": {
@@ -2609,6 +2942,46 @@
    "volume": "57",
    "issue": "7",
    "pages": "838-839",
+   "corrections": []
+  },
+  "pmid:8021687": {
+   "pmid": "8021687",
+   "pmcid": "PMC1073043",
+   "doi": "10.1136/jnnp.57.7.870",
+   "doi_source": "pubmed",
+   "title": "Peduncular hallucinosis and right hemiparkinsonism caused by left mesencephalic infarction",
+   "authors": [
+    "de la Fuente Fernandez R",
+    "López J",
+    "Rey del Corral P",
+    "de la Iglesia Martinez F"
+   ],
+   "year": 1994,
+   "pubdate": "1994 Jul",
+   "journal": "Journal of Neurology, Neurosurgery & Psychiatry",
+   "volume": "57",
+   "issue": "7",
+   "pages": "870-870",
+   "corrections": []
+  },
+  "pmid:8023356": {
+   "pmid": "8023356",
+   "pmcid": null,
+   "doi": "10.1161/01.str.25.7.1405",
+   "doi_source": "pubmed",
+   "title": "Spectrum of lateral medullary syndrome. Correlation between clinical findings and magnetic resonance imaging in 33 subjects",
+   "authors": [
+    "Kim JS",
+    "Lee JH",
+    "Suh DC",
+    "Lee MC"
+   ],
+   "year": 1994,
+   "pubdate": "1994 Jul",
+   "journal": "Stroke",
+   "volume": "25",
+   "issue": "7",
+   "pages": "1405-1410",
    "corrections": []
   },
   "pmid:8027452": {
@@ -2755,6 +3128,25 @@
    "pages": "1282-1289",
    "corrections": []
   },
+  "pmid:8290051": {
+   "pmid": "8290051",
+   "pmcid": null,
+   "doi": "10.1212/wnl.44.1.150",
+   "doi_source": "pubmed",
+   "title": "Micrographia due to focal cerebral lesions as seen in the dysarthria-clumsy hand syndrome",
+   "authors": [
+    "Noda S",
+    "Itoh H",
+    "Goda S"
+   ],
+   "year": 1994,
+   "pubdate": "1994 Jan",
+   "journal": "Neurology",
+   "volume": "44",
+   "issue": "1",
+   "pages": "150-150",
+   "corrections": []
+  },
   "pmid:8290053": {
    "pmid": "8290053",
    "pmcid": null,
@@ -2812,6 +3204,27 @@
    "volume": "57",
    "issue": "1",
    "pages": "73-78",
+   "corrections": []
+  },
+  "pmid:8301873": {
+   "pmid": "8301873",
+   "pmcid": null,
+   "doi": "10.1111/j.1440-1819.1993.tb01803.x",
+   "doi_source": "pubmed",
+   "title": "Clinicopathological correlations of visual depth perception in patients with cerebrovascular disease",
+   "authors": [
+    "Tsuda M",
+    "Miyazaki M",
+    "Tanaka Y",
+    "Uda N",
+    "Kuzuhara S"
+   ],
+   "year": 1993,
+   "pubdate": "1993 Sep",
+   "journal": "Psychiatry and Clinical Neurosciences",
+   "volume": "47",
+   "issue": "3",
+   "pages": "585-590",
    "corrections": []
   },
   "pmid:8331357": {
@@ -3231,6 +3644,24 @@
    "pages": "473-490",
    "corrections": []
   },
+  "pmid:8811683": {
+   "pmid": "8811683",
+   "pmcid": null,
+   "doi": "10.1007/bf02278122",
+   "doi_source": "pubmed",
+   "title": "Hemiparkinsonism following haemorrhage in the contralateral substantia nigra",
+   "authors": [
+    "Abe K",
+    "Yanagihara T"
+   ],
+   "year": 1996,
+   "pubdate": "1996 May",
+   "journal": "Neuroradiology",
+   "volume": "38",
+   "issue": "S1",
+   "pages": "S67-S69",
+   "corrections": []
+  },
   "pmid:8813282": {
    "pmid": "8813282",
    "pmcid": null,
@@ -3250,6 +3681,25 @@
    "volume": "119",
    "issue": "4",
    "pages": "1183-1198",
+   "corrections": []
+  },
+  "pmid:8836973": {
+   "pmid": "8836973",
+   "pmcid": null,
+   "doi": "10.1016/s0022-510x(96)00026-3",
+   "doi_source": "pubmed",
+   "title": "Akinetic mutism with bithalamic infarction. Neurophysiological correlates",
+   "authors": [
+    "van Domburg PH",
+    "ten Donkelaar HJ",
+    "Notermans SL"
+   ],
+   "year": 1996,
+   "pubdate": "1996 Jul",
+   "journal": "Journal of the Neurological Sciences",
+   "volume": "139",
+   "issue": "1",
+   "pages": "58-65",
    "corrections": []
   },
   "pmid:8843061": {
@@ -3362,6 +3812,82 @@
    "volume": "39",
    "issue": "6",
    "pages": "1075-1084",
+   "corrections": []
+  },
+  "pmid:8981321": {
+   "pmid": "8981321",
+   "pmcid": null,
+   "doi": "10.1016/s0022-510x(96)00201-8",
+   "doi_source": "pubmed",
+   "title": "Abulia from unilateral capsular genu infarction: report of two cases",
+   "authors": [
+    "Yamanaka K",
+    "Fukuyama H",
+    "Kimura J"
+   ],
+   "year": 1996,
+   "pubdate": "1996 Nov",
+   "journal": "Journal of the Neurological Sciences",
+   "volume": "143",
+   "issue": "1-2",
+   "pages": "181-184",
+   "corrections": []
+  },
+  "pmid:8990117": {
+   "pmid": "8990117",
+   "pmcid": null,
+   "doi": "10.1038/385154a0",
+   "doi_source": "pubmed",
+   "title": "Abnormal temporal dynamics of visual attention in spatial neglect patients",
+   "authors": [
+    "Husain M",
+    "Shapiro K",
+    "Martin J",
+    "Kennard C"
+   ],
+   "year": 1997,
+   "pubdate": "1997 Jan 09",
+   "journal": "Nature",
+   "volume": "385",
+   "issue": "6612",
+   "pages": "154-156",
+   "corrections": []
+  },
+  "pmid:9043753": {
+   "pmid": "9043753",
+   "pmcid": null,
+   "doi": "10.1017/s0317167100021144",
+   "doi_source": "pubmed",
+   "title": "Musical auditory hallucinosis from Listeria rhombencephalitis",
+   "authors": [
+    "Douen AG",
+    "Bourque PR"
+   ],
+   "year": 1997,
+   "pubdate": "1997 Feb",
+   "journal": "Canadian Journal of Neurological Sciences / Journal Canadien des Sciences Neurologiques",
+   "volume": "24",
+   "issue": "1",
+   "pages": "70-72",
+   "corrections": []
+  },
+  "pmid:9048717": {
+   "pmid": "9048717",
+   "pmcid": "PMC486728",
+   "doi": "10.1136/jnnp.62.2.163",
+   "doi_source": "pubmed",
+   "title": "Diencephalic temporal order amnesia",
+   "authors": [
+    "Shuren JE",
+    "Jacobs DH",
+    "Heilman KM"
+   ],
+   "year": 1997,
+   "pubdate": "1997 Feb",
+   "journal": "Journal of Neurology, Neurosurgery & Psychiatry",
+   "volume": "62",
+   "issue": "2",
+   "pages": "163-168",
    "corrections": []
   },
   "pmid:9088731": {
@@ -3567,6 +4093,27 @@
    "volume": "63",
    "issue": "3",
    "pages": "399-403",
+   "corrections": []
+  },
+  "pmid:9339303": {
+   "pmid": "9339303",
+   "pmcid": null,
+   "doi": "10.1006/brcg.1997.0928",
+   "doi_source": "pubmed",
+   "title": "Accelerated forgetting in association with temporal lobe epilepsy and paraneoplastic encephalitis",
+   "authors": [
+    "O'Connor M",
+    "Sieggreen MA",
+    "Ahern G",
+    "Schomer D",
+    "Mesulam M"
+   ],
+   "year": 1997,
+   "pubdate": "1997 Oct",
+   "journal": "Brain and Cognition",
+   "volume": "35",
+   "issue": "1",
+   "pages": "71-84",
    "corrections": []
   },
   "pmid:9339339": {
@@ -4040,6 +4587,24 @@
    "pages": "100-108",
    "corrections": []
   },
+  "pmid:9917053": {
+   "pmid": "9917053",
+   "pmcid": null,
+   "doi": "10.1097/00005537-199901000-00024",
+   "doi_source": "pubmed",
+   "title": "Gustatory disturbance due to cerebrovascular disorder",
+   "authors": [
+    "Onoda K",
+    "Ikeda M"
+   ],
+   "year": 1999,
+   "pubdate": "1999 Jan",
+   "journal": "The Laryngoscope",
+   "volume": "109",
+   "issue": "1",
+   "pages": "123-128",
+   "corrections": []
+  },
   "pmid:10071061": {
    "pmid": "10071061",
    "pmcid": null,
@@ -4057,6 +4622,27 @@
    "volume": "122",
    "issue": "2",
    "pages": "339-350",
+   "corrections": []
+  },
+  "pmid:10071107": {
+   "pmid": "10071107",
+   "pmcid": "PMC1736213",
+   "doi": "10.1136/jnnp.66.2.233",
+   "doi_source": "pubmed",
+   "title": "Pure apraxic agraphia with abnormal writing stroke sequences: report of a Japanese patient with a left superior parietal haemorrhage",
+   "authors": [
+    "Otsuki M",
+    "Soma Y",
+    "Arai T",
+    "Otsuka A",
+    "Tsuji S"
+   ],
+   "year": 1999,
+   "pubdate": "1999 Feb",
+   "journal": "Journal of Neurology, Neurosurgery & Psychiatry",
+   "volume": "66",
+   "issue": "2",
+   "pages": "233-237",
    "corrections": []
   },
   "pmid:10103094": {
@@ -4301,6 +4887,28 @@
    "volume": "113",
    "issue": "4",
    "pages": "663-671",
+   "corrections": []
+  },
+  "pmid:10525768": {
+   "pmid": "10525768",
+   "pmcid": null,
+   "doi": "10.1007/s002340050821",
+   "doi_source": "pubmed",
+   "title": "One-and-a-half syndrome in pontine infarcts: MRI correlates",
+   "authors": [
+    "de Seze J",
+    "Lucas C",
+    "Leclerc X",
+    "Sahli A",
+    "Vermersch P",
+    "Leys D"
+   ],
+   "year": 1999,
+   "pubdate": "1999 Sep",
+   "journal": "Neuroradiology",
+   "volume": "41",
+   "issue": "9",
+   "pages": "666-669",
    "corrections": []
   },
   "pmid:10567053": {
@@ -4658,6 +5266,24 @@
    "pages": "478",
    "corrections": []
   },
+  "pmid:10802788": {
+   "pmid": "10802788",
+   "pmcid": null,
+   "doi": "10.1212/wnl.54.9.1805",
+   "doi_source": "pubmed",
+   "title": "Poststroke depression and emotional incontinence: correlation with lesion location",
+   "authors": [
+    "Kim JS",
+    "Choi-Kwon S"
+   ],
+   "year": 2000,
+   "pubdate": "2000 May 09",
+   "journal": "Neurology",
+   "volume": "54",
+   "issue": "9",
+   "pages": "1805-1810",
+   "corrections": []
+  },
   "pmid:10804220": {
    "pmid": "10804220",
    "pmcid": "PMC6772665",
@@ -4674,6 +5300,25 @@
    "volume": "20",
    "issue": "10",
    "pages": "3798-3813",
+   "corrections": []
+  },
+  "pmid:10822443": {
+   "pmid": "10822443",
+   "pmcid": null,
+   "doi": "10.1212/wnl.54.10.1997",
+   "doi_source": "pubmed",
+   "title": "Selective loss of vergence control secondary to bilateral paramedian thalamic infarction",
+   "authors": [
+    "Wiest G",
+    "Mallek R",
+    "Baumgartner C"
+   ],
+   "year": 2000,
+   "pubdate": "2000 May 23",
+   "journal": "Neurology",
+   "volume": "54",
+   "issue": "10",
+   "pages": "1997-1999",
    "corrections": []
   },
   "pmid:10827445": {
@@ -4731,6 +5376,68 @@
    "volume": "20",
    "issue": "2",
    "pages": "127-129",
+   "corrections": []
+  },
+  "pmid:10881267": {
+   "pmid": "10881267",
+   "pmcid": null,
+   "doi": "10.1212/wnl.54.12.2336",
+   "doi_source": "pubmed",
+   "title": "Apraxic agraphia due to thalamic infarction",
+   "authors": [
+    "Ohno T",
+    "Bando M",
+    "Nagura H",
+    "Ishii K",
+    "Yamanouchi H"
+   ],
+   "year": 2000,
+   "pubdate": "2000 Jun 27",
+   "journal": "Neurology",
+   "volume": "54",
+   "issue": "12",
+   "pages": "2336-2339",
+   "corrections": []
+  },
+  "pmid:10881268": {
+   "pmid": "10881268",
+   "pmcid": null,
+   "doi": "10.1212/wnl.54.12.2339",
+   "doi_source": "pubmed",
+   "title": "Unilateral pure thalamic asterixis: clinical, electromyographic, and topographic patterns",
+   "authors": [
+    "Tatu L",
+    "Moulin T",
+    "Martin V",
+    "Monnier G",
+    "Rumbach L"
+   ],
+   "year": 2000,
+   "pubdate": "2000 Jun 27",
+   "journal": "Neurology",
+   "volume": "54",
+   "issue": "12",
+   "pages": "2339-2342",
+   "corrections": []
+  },
+  "pmid:10891909": {
+   "pmid": "10891909",
+   "pmcid": null,
+   "doi": "10.1212/wnl.55.1.74",
+   "doi_source": "pubmed",
+   "title": "Recovery from spontaneous confabulations parallels recovery of temporal confusion in memory",
+   "authors": [
+    "Schnider A",
+    "Ptak R",
+    "von Däniken C",
+    "Remonda L"
+   ],
+   "year": 2000,
+   "pubdate": "2000 Jul 12",
+   "journal": "Neurology",
+   "volume": "55",
+   "issue": "1",
+   "pages": "74-83",
    "corrections": []
   },
   "pmid:10906097": {
@@ -4903,6 +5610,23 @@
     }
    ]
   },
+  "pmid:11157557": {
+   "pmid": "11157557",
+   "pmcid": null,
+   "doi": "10.1093/brain/124.2.299",
+   "doi_source": "pubmed",
+   "title": "Delayed onset mixed involuntary movements after thalamic stroke: clinical, radiological and pathophysiological findings",
+   "authors": [
+    "Kim JS"
+   ],
+   "year": 2001,
+   "pubdate": "2001 Feb",
+   "journal": "Brain",
+   "volume": "124",
+   "issue": "2",
+   "pages": "299-309",
+   "corrections": []
+  },
   "pmid:11160963": {
    "pmid": "11160963",
    "pmcid": null,
@@ -4975,6 +5699,27 @@
    "pages": "793-803",
    "corrections": []
   },
+  "pmid:11369401": {
+   "pmid": "11369401",
+   "pmcid": null,
+   "doi": "10.1016/s0028-3932(01)00013-6",
+   "doi_source": "pubmed",
+   "title": "Stroop performance in focal lesion patients: dissociation of processes and frontal lobe lesion location",
+   "authors": [
+    "Stuss DT",
+    "Floden D",
+    "Alexander MP",
+    "Levine B",
+    "Katz D"
+   ],
+   "year": 2001,
+   "pubdate": "2001",
+   "journal": "Neuropsychologia",
+   "volume": "39",
+   "issue": "8",
+   "pages": "771-786",
+   "corrections": []
+  },
   "pmid:11369950": {
    "pmid": "11369950",
    "pmcid": null,
@@ -4995,6 +5740,24 @@
    "volume": "4",
    "issue": "6",
    "pages": "662-667",
+   "corrections": []
+  },
+  "pmid:11412016": {
+   "pmid": "11412016",
+   "pmcid": null,
+   "doi": "10.1006/brln.2000.2445",
+   "doi_source": "pubmed",
+   "title": "Palilalia and repetitive speech: two case studies",
+   "authors": [
+    "Benke T",
+    "Butterworth B"
+   ],
+   "year": 2001,
+   "pubdate": "2001 Jul",
+   "journal": "Brain and Language",
+   "volume": "78",
+   "issue": "1",
+   "pages": "62-81",
    "corrections": []
   },
   "pmid:11440755": {
@@ -5081,6 +5844,48 @@
    "pages": "1708-1719",
    "corrections": []
   },
+  "pmid:11551242": {
+   "pmid": "11551242",
+   "pmcid": null,
+   "doi": "10.1034/j.1600-0404.2001.00370.x",
+   "doi_source": "pubmed",
+   "title": "Abulia and cognitive impairment in two patients with capsular genu infarct",
+   "authors": [
+    "Pantoni L",
+    "Basile AM",
+    "Romanelli M",
+    "Piccini C",
+    "Sarti C",
+    "Nencini P",
+    "Inzitari D"
+   ],
+   "year": 2001,
+   "pubdate": "2001 Sep",
+   "journal": "Acta Neurologica Scandinavica",
+   "volume": "104",
+   "issue": "3",
+   "pages": "185-190",
+   "corrections": []
+  },
+  "pmid:11552006": {
+   "pmid": "11552006",
+   "pmcid": null,
+   "doi": "10.1212/wnl.57.5.795",
+   "doi_source": "pubmed",
+   "title": "Increased attentional blink after focal cerebral lesions",
+   "authors": [
+    "Rizzo M",
+    "Akutsu H",
+    "Dawson J"
+   ],
+   "year": 2001,
+   "pubdate": "2001 Sep 11",
+   "journal": "Neurology",
+   "volume": "57",
+   "issue": "5",
+   "pages": "795-800",
+   "corrections": []
+  },
   "pmid:11552019": {
    "pmid": "11552019",
    "pmcid": null,
@@ -5109,6 +5914,31 @@
    "volume": "57",
    "issue": "5",
    "pages": "871-878",
+   "corrections": []
+  },
+  "pmid:11554915": {
+   "pmid": "11554915",
+   "pmcid": null,
+   "doi": "10.1046/j.1468-1331.2001.00279.x",
+   "doi_source": "pubmed",
+   "title": "A new method to investigate brain stem structural-functional correlations using digital post-processing MRI--reliability in ischemic internuclear ophthalmoplegia",
+   "authors": [
+    "Marx JJ",
+    "Thoemke F",
+    "Fitzek S",
+    "Vucurevic G",
+    "Fitzek C",
+    "Mika-Gruettner A",
+    "Urban PP",
+    "Stoeter P",
+    "Hopf HC"
+   ],
+   "year": 2001,
+   "pubdate": "2001 Sep",
+   "journal": "European Journal of Neurology",
+   "volume": "8",
+   "issue": "5",
+   "pages": "489-493",
    "corrections": []
   },
   "pmid:11558800": {
@@ -5150,6 +5980,32 @@
    "pages": "97-103",
    "corrections": []
   },
+  "pmid:11571334": {
+   "pmid": "11571334",
+   "pmcid": null,
+   "doi": "10.1212/wnl.57.6.1055",
+   "doi_source": "pubmed",
+   "title": "Clinical characteristics and topography of lesions in movement disorders due to thalamic lesions",
+   "authors": [
+    "Lehéricy S",
+    "Grand S",
+    "Pollak P",
+    "Poupon F",
+    "Le Bas JF",
+    "Limousin P",
+    "Jedynak P",
+    "Marsault C",
+    "Agid Y",
+    "Vidailhet M"
+   ],
+   "year": 2001,
+   "pubdate": "2001 Sep 25",
+   "journal": "Neurology",
+   "volume": "57",
+   "issue": "6",
+   "pages": "1055-1066",
+   "corrections": []
+  },
   "pmid:11572938": {
    "pmid": "11572938",
    "pmcid": "PMC59809",
@@ -5169,6 +6025,24 @@
    "volume": "98",
    "issue": "21",
    "pages": "12301-12306",
+   "corrections": []
+  },
+  "pmid:11716831": {
+   "pmid": "11716831",
+   "pmcid": null,
+   "doi": "10.1016/s0010-0277(01)00148-2",
+   "doi_source": "pubmed",
+   "title": "Deep dyslexia in the two languages of an Arabic/French bilingual patient",
+   "authors": [
+    "Béland R",
+    "Mimouni Z"
+   ],
+   "year": 2001,
+   "pubdate": "2001 Dec",
+   "journal": "Cognition",
+   "volume": "82",
+   "issue": "2",
+   "pages": "77-126",
    "corrections": []
   },
   "pmid:11750933": {
@@ -5257,6 +6131,25 @@
    "volume": "33",
    "issue": "3",
    "pages": "341-355",
+   "corrections": []
+  },
+  "pmid:11834595": {
+   "pmid": "11834595",
+   "pmcid": null,
+   "doi": "10.1093/brain/awf003",
+   "doi_source": "pubmed",
+   "title": "Olfactory learning: convergent findings from lesion and brain imaging studies in humans",
+   "authors": [
+    "Dade LA",
+    "Zatorre RJ",
+    "Jones-Gotman M"
+   ],
+   "year": 2002,
+   "pubdate": "2002 Jan",
+   "journal": "Brain",
+   "volume": "125",
+   "issue": "1",
+   "pages": "86-101",
    "corrections": []
   },
   "pmid:11835470": {
@@ -5461,6 +6354,25 @@
    "pages": "1744-1749",
    "corrections": []
   },
+  "pmid:11993536": {
+   "pmid": "11993536",
+   "pmcid": null,
+   "doi": "10.1007/s004150200015",
+   "doi_source": "pubmed",
+   "title": "Apraxia of eyelid opening secondary to a dominant hemispheric infarction",
+   "authors": [
+    "Kaiboriboon K",
+    "Oliveira GR",
+    "Leira EC"
+   ],
+   "year": 2002,
+   "pubdate": "2002 Mar",
+   "journal": "Journal of Neurology",
+   "volume": "249",
+   "issue": "3",
+   "pages": "341-342",
+   "corrections": []
+  },
   "pmid:11994752": {
    "pmid": "11994752",
    "pmcid": null,
@@ -5556,6 +6468,47 @@
    "pages": "167-178",
    "corrections": []
   },
+  "pmid:12146657": {
+   "pmid": "12146657",
+   "pmcid": null,
+   "doi": "10.1016/s0010-9452(08)70661-0",
+   "doi_source": "pubmed",
+   "title": "Utilisation behaviour consequent to bilateral SMA softening",
+   "authors": [
+    "Boccardi E",
+    "Della Sala S",
+    "Motto C",
+    "Spinnler H"
+   ],
+   "year": 2002,
+   "pubdate": "2002 Jun",
+   "journal": "Cortex",
+   "volume": "38",
+   "issue": "3",
+   "pages": "289-308",
+   "corrections": []
+  },
+  "pmid:12146662": {
+   "pmid": "12146662",
+   "pmcid": null,
+   "doi": "10.1016/s0010-9452(08)70666-x",
+   "doi_source": "pubmed",
+   "title": "Utilization behavior as a white matter disconnection syndrome",
+   "authors": [
+    "Ishihara K",
+    "Nishino H",
+    "Maki T",
+    "Kawamura M",
+    "Murayama S"
+   ],
+   "year": 2002,
+   "pubdate": "2002 Jun",
+   "journal": "Cortex",
+   "volume": "38",
+   "issue": "3",
+   "pages": "379-387",
+   "corrections": []
+  },
   "pmid:12164730": {
    "pmid": "12164730",
    "pmcid": null,
@@ -5575,6 +6528,25 @@
    "volume": "59",
    "issue": "8",
    "pages": "1314",
+   "corrections": []
+  },
+  "pmid:12176361": {
+   "pmid": "12176361",
+   "pmcid": null,
+   "doi": "10.1016/s0960-9822(02)01040-0",
+   "doi_source": "pubmed",
+   "title": "Control of visuotemporal attention by inferior parietal and superior temporal cortex",
+   "authors": [
+    "Shapiro K",
+    "Hillstrom AP",
+    "Husain M"
+   ],
+   "year": 2002,
+   "pubdate": "2002 Aug 06",
+   "journal": "Current Biology",
+   "volume": "12",
+   "issue": "15",
+   "pages": "1320-1325",
    "corrections": []
   },
   "pmid:12177214": {
@@ -5742,6 +6714,26 @@
    "pages": "861",
    "corrections": []
   },
+  "pmid:12499489": {
+   "pmid": "12499489",
+   "pmcid": null,
+   "doi": "10.1212/01.wnl.0000038905.75660.bd",
+   "doi_source": "pubmed",
+   "title": "Strokes restricted to the insular cortex",
+   "authors": [
+    "Cereda C",
+    "Ghika J",
+    "Maeder P",
+    "Bogousslavsky J"
+   ],
+   "year": 2002,
+   "pubdate": "2002 Dec 24",
+   "journal": "Neurology",
+   "volume": "59",
+   "issue": "12",
+   "pages": "1950-1955",
+   "corrections": []
+  },
   "pmid:12507041": {
    "pmid": "12507041",
    "pmcid": null,
@@ -5873,6 +6865,27 @@
    "volume": "60",
    "issue": "4",
    "pages": "587-594",
+   "corrections": []
+  },
+  "pmid:12615646": {
+   "pmid": "12615646",
+   "pmcid": null,
+   "doi": "10.1093/brain/awg086",
+   "doi_source": "pubmed",
+   "title": "Hyperfamiliarity for unknown faces after left lateral temporo-occipital venous infarction: a double dissociation with prosopagnosia",
+   "authors": [
+    "Vuilleumier P",
+    "Mohr C",
+    "Valenza N",
+    "Wetzel C",
+    "Landis T"
+   ],
+   "year": 2003,
+   "pubdate": "2003 Apr",
+   "journal": "Brain",
+   "volume": "126",
+   "issue": "4",
+   "pages": "889-907",
    "corrections": []
   },
   "pmid:12615647": {
@@ -6080,6 +7093,25 @@
    "volume": "2",
    "issue": "1",
    "pages": "23-51",
+   "corrections": []
+  },
+  "pmid:12913193": {
+   "pmid": "12913193",
+   "pmcid": null,
+   "doi": "10.1212/01.wnl.0000076483.56408.45",
+   "doi_source": "pubmed",
+   "title": "Central Horner's syndrome with contralateral ataxic hemiparesis: a diencephalic alternate syndrome",
+   "authors": [
+    "Rossetti AO",
+    "Reichhart MD",
+    "Bogousslavsky J"
+   ],
+   "year": 2003,
+   "pubdate": "2003 Aug 12",
+   "journal": "Neurology",
+   "volume": "61",
+   "issue": "3",
+   "pages": "334-338",
    "corrections": []
   },
   "pmid:12925929": {
@@ -6302,6 +7334,26 @@
    "pages": "146-157",
    "corrections": []
   },
+  "pmid:14642361": {
+   "pmid": "14642361",
+   "pmcid": null,
+   "doi": "10.1016/j.jocn.2003.04.002",
+   "doi_source": "pubmed",
+   "title": "Akinetic mutism following stroke",
+   "authors": [
+    "Nagaratnam N",
+    "Nagaratnam K",
+    "Ng K",
+    "Diu P"
+   ],
+   "year": 2004,
+   "pubdate": "2004 Jan",
+   "journal": "Journal of Clinical Neuroscience",
+   "volume": "11",
+   "issue": "1",
+   "pages": "25-30",
+   "corrections": []
+  },
   "pmid:14654453": {
    "pmid": "14654453",
    "pmcid": null,
@@ -6375,6 +7427,24 @@
    "pages": "63-67",
    "corrections": []
   },
+  "pmid:14718709": {
+   "pmid": "14718709",
+   "pmcid": null,
+   "doi": "10.1212/wnl.62.1.110",
+   "doi_source": "pubmed",
+   "title": "Delusional state following acute stroke",
+   "authors": [
+    "Kumral E",
+    "Oztürk O"
+   ],
+   "year": 2004,
+   "pubdate": "2004 Jan 13",
+   "journal": "Neurology",
+   "volume": "62",
+   "issue": "1",
+   "pages": "110-113",
+   "corrections": []
+  },
   "pmid:14718710": {
    "pmid": "14718710",
    "pmcid": null,
@@ -6391,6 +7461,27 @@
    "volume": "62",
    "issue": "1",
    "pages": "114-116",
+   "corrections": []
+  },
+  "pmid:14757985": {
+   "pmid": "14757985",
+   "pmcid": "PMC5497553",
+   "doi": "10.1155/2003/980839",
+   "doi_source": "pubmed",
+   "title": "Involuntary vocalisations and a complex hyperkinetic movement disorder following left side thalamic haemorrhage",
+   "authors": [
+    "Dietl T",
+    "Auer DP",
+    "Modell S",
+    "Lechner C",
+    "Trenkwalder C"
+   ],
+   "year": 2003,
+   "pubdate": "2003",
+   "journal": "Behavioural Neurology",
+   "volume": "14",
+   "issue": "3-4",
+   "pages": "99-102",
    "corrections": []
   },
   "pmid:14998702": {
@@ -6561,6 +7652,42 @@
    "pages": "411-416",
    "corrections": []
   },
+  "pmid:15136670": {
+   "pmid": "15136670",
+   "pmcid": null,
+   "doi": "10.1212/01.wnl.0000123093.37069.6d",
+   "doi_source": "pubmed",
+   "title": "Internuclear ophthalmoplegia as an isolated or predominant symptom of brainstem infarction",
+   "authors": [
+    "Kim JS"
+   ],
+   "year": 2004,
+   "pubdate": "2004 May 11",
+   "journal": "Neurology",
+   "volume": "62",
+   "issue": "9",
+   "pages": "1491-1496",
+   "corrections": []
+  },
+  "pmid:15159493": {
+   "pmid": "15159493",
+   "pmcid": null,
+   "doi": "10.1212/01.wnl.0000125331.95849.62",
+   "doi_source": "pubmed",
+   "title": "Vergence deficits in pontine lesions",
+   "authors": [
+    "Rambold H",
+    "Neumann G",
+    "Helmchen C"
+   ],
+   "year": 2004,
+   "pubdate": "2004 May 25",
+   "journal": "Neurology",
+   "volume": "62",
+   "issue": "10",
+   "pages": "1850-1853",
+   "corrections": []
+  },
   "pmid:15210876": {
    "pmid": "15210876",
    "pmcid": null,
@@ -6669,6 +7796,30 @@
    "pages": "2094-2098",
    "corrections": []
   },
+  "pmid:15340870": {
+   "pmid": "15340870",
+   "pmcid": null,
+   "doi": "10.1007/s00702-004-0192-1",
+   "doi_source": "pubmed",
+   "title": "Parkinsonism following striatal infarcts: incidence in a prospective stroke unit cohort",
+   "authors": [
+    "Peralta C",
+    "Werner P",
+    "Holl B",
+    "Kiechl S",
+    "Willeit J",
+    "Seppi K",
+    "Wenning G",
+    "Poewe W"
+   ],
+   "year": 2004,
+   "pubdate": "2004 Oct",
+   "journal": "Journal of Neural Transmission",
+   "volume": "111",
+   "issue": "10-11",
+   "pages": "1473-1483",
+   "corrections": []
+  },
   "pmid:15363389": {
    "pmid": "15363389",
    "pmcid": null,
@@ -6710,6 +7861,26 @@
    "volume": "7",
    "issue": "10",
    "pages": "1123-1128",
+   "corrections": []
+  },
+  "pmid:15489381": {
+   "pmid": "15489381",
+   "pmcid": "PMC1738803",
+   "doi": "10.1136/jnnp.2003.018093",
+   "doi_source": "pubmed",
+   "title": "Evidence for distinct cognitive deficits after focal cerebellar lesions",
+   "authors": [
+    "Gottwald B",
+    "Wilde B",
+    "Mihajlovic Z",
+    "Mehdorn HM"
+   ],
+   "year": 2004,
+   "pubdate": "2004 Nov",
+   "journal": "Journal of Neurology, Neurosurgery & Psychiatry",
+   "volume": "75",
+   "issue": "11",
+   "pages": "1524-1531",
    "corrections": []
   },
   "pmid:15489389": {
@@ -6914,6 +8085,26 @@
    "pages": "269-271",
    "corrections": []
   },
+  "pmid:15668435": {
+   "pmid": "15668435",
+   "pmcid": null,
+   "doi": "10.1212/01.wnl.0000149526.86990.ed",
+   "doi_source": "pubmed",
+   "title": "Palsy of \"fast\" and \"slow\" vergence by pontine lesions",
+   "authors": [
+    "Rambold H",
+    "Sander T",
+    "Neumann G",
+    "Helmchen C"
+   ],
+   "year": 2005,
+   "pubdate": "2005 Jan 25",
+   "journal": "Neurology",
+   "volume": "64",
+   "issue": "2",
+   "pages": "338-340",
+   "corrections": []
+  },
   "pmid:15706050": {
    "pmid": "15706050",
    "pmcid": "PMC5488615",
@@ -6996,24 +8187,6 @@
    "volume": "252",
    "issue": "2",
    "pages": "156-162",
-   "corrections": []
-  },
-  "pmid:15749787": {
-   "pmid": "15749787",
-   "pmcid": "PMC1743235",
-   "doi": "10.1136/pgmj.2004.027086",
-   "doi_source": "pubmed",
-   "title": "Supernumerary phantom limb after stroke",
-   "authors": [
-    "Bakheit AM",
-    "Roundhill S"
-   ],
-   "year": 2005,
-   "pubdate": "2005 Mar",
-   "journal": "Postgraduate Medical Journal",
-   "volume": "81",
-   "issue": "953",
-   "pages": "e2-e2",
    "corrections": []
   },
   "pmid:15774432": {
@@ -7101,6 +8274,25 @@
    "volume": "12",
    "issue": "4",
    "pages": "317-319",
+   "corrections": []
+  },
+  "pmid:15825559": {
+   "pmid": "15825559",
+   "pmcid": null,
+   "doi": "10.1017/s0317167100017005",
+   "doi_source": "pubmed",
+   "title": "Acute bilateral opercular strokes causing loss of emotional facial movements",
+   "authors": [
+    "Sim VL",
+    "Guberman A",
+    "Hogan MJ"
+   ],
+   "year": 2005,
+   "pubdate": "2005 Feb",
+   "journal": "Canadian Journal of Neurological Sciences / Journal Canadien des Sciences Neurologiques",
+   "volume": "32",
+   "issue": "1",
+   "pages": "119-121",
    "corrections": []
   },
   "pmid:15858161": {
@@ -7361,6 +8553,25 @@
    "pages": "7134-7138",
    "corrections": []
   },
+  "pmid:16087760": {
+   "pmid": "16087760",
+   "pmcid": null,
+   "doi": "10.1001/archneur.62.8.1212",
+   "doi_source": "pubmed",
+   "title": "The syndrome of combined polar and paramedian thalamic infarction",
+   "authors": [
+    "Perren F",
+    "Clarke S",
+    "Bogousslavsky J"
+   ],
+   "year": 2005,
+   "pubdate": "2005 Aug",
+   "journal": "Archives of Neurology",
+   "volume": "62",
+   "issue": "8",
+   "pages": "1212",
+   "corrections": []
+  },
   "pmid:16087762": {
    "pmid": "16087762",
    "pmcid": null,
@@ -7396,6 +8607,25 @@
    "volume": "102",
    "issue": "33",
    "pages": "11888-11893",
+   "corrections": []
+  },
+  "pmid:16148241": {
+   "pmid": "16148241",
+   "pmcid": "PMC6725547",
+   "doi": "10.1523/jneurosci.1392-05.2005",
+   "doi_source": "pubmed",
+   "title": "Effects of unilateral prefrontal lesions on familiarity, recollection, and source memory",
+   "authors": [
+    "Duarte A",
+    "Ranganath C",
+    "Knight RT"
+   ],
+   "year": 2005,
+   "pubdate": "2005 Sep 07",
+   "journal": "The Journal of Neuroscience",
+   "volume": "25",
+   "issue": "36",
+   "pages": "8333-8337",
    "corrections": []
   },
   "pmid:16185252": {
@@ -7456,6 +8686,24 @@
    "volume": "95",
    "issue": "2",
    "pages": "265-272",
+   "corrections": []
+  },
+  "pmid:16251134": {
+   "pmid": "16251134",
+   "pmcid": null,
+   "doi": "10.1080/13554790591006320",
+   "doi_source": "pubmed",
+   "title": "Cognitive and neural mechanisms underlying reading and naming: evidence from letter-by-letter reading and optic aphasia",
+   "authors": [
+    "Marsh EB",
+    "Hillis AE"
+   ],
+   "year": 2005,
+   "pubdate": "2005 Oct",
+   "journal": "Neurocase",
+   "volume": "11",
+   "issue": "5",
+   "pages": "325-337",
    "corrections": []
   },
   "pmid:16253526": {
@@ -7610,6 +8858,24 @@
    "pages": "947-950",
    "corrections": []
   },
+  "pmid:16410627": {
+   "pmid": "16410627",
+   "pmcid": "PMC5478833",
+   "doi": "10.1155/2005/872181",
+   "doi_source": "pubmed",
+   "title": "Acquired dyslexia in Spanish: a review and some observations on a new case of deep dyslexia",
+   "authors": [
+    "Davies R",
+    "Cuetos F"
+   ],
+   "year": 2005,
+   "pubdate": "2005",
+   "journal": "Behavioural Neurology",
+   "volume": "16",
+   "issue": "2-3",
+   "pages": "85-101",
+   "corrections": []
+  },
   "pmid:16418180": {
    "pmid": "16418180",
    "pmcid": null,
@@ -7711,6 +8977,31 @@
    "volume": "66",
    "issue": "4",
    "pages": "477-483",
+   "corrections": []
+  },
+  "pmid:16525880": {
+   "pmid": "16525880",
+   "pmcid": null,
+   "doi": "10.1007/s00415-006-0066-6",
+   "doi_source": "pubmed",
+   "title": "Gait abnormalities induced by acquired bilateral pallidal lesions: a motion analysis study",
+   "authors": [
+    "Krystkowiak P",
+    "Delval A",
+    "Dujardin K",
+    "Bleuse S",
+    "Blatt JL",
+    "Bourriez JL",
+    "Derambure P",
+    "Destée A",
+    "Defebvre L"
+   ],
+   "year": 2006,
+   "pubdate": "2006 May",
+   "journal": "Journal of Neurology",
+   "volume": "253",
+   "issue": "5",
+   "pages": "594-600",
    "corrections": []
   },
   "pmid:16530430": {
@@ -7852,6 +9143,27 @@
    "volume": "129",
    "issue": "6",
    "pages": "1399-1414",
+   "corrections": []
+  },
+  "pmid:16643312": {
+   "pmid": "16643312",
+   "pmcid": null,
+   "doi": "10.1111/j.1468-1331.2006.01242.x",
+   "doi_source": "pubmed",
+   "title": "Anger, hostility and aggression in the first days of acute stroke",
+   "authors": [
+    "Santos CO",
+    "Caeiro L",
+    "Ferro JM",
+    "Albuquerque R",
+    "Luísa Figueira M"
+   ],
+   "year": 2006,
+   "pubdate": "2006 Apr",
+   "journal": "European Journal of Neurology",
+   "volume": "13",
+   "issue": "4",
+   "pages": "351-358",
    "corrections": []
   },
   "pmid:16691149": {
@@ -8406,6 +9718,29 @@
    "pages": "372-374",
    "corrections": []
   },
+  "pmid:17129187": {
+   "pmid": "17129187",
+   "pmcid": null,
+   "doi": "10.1162/jocn.2006.18.12.1998",
+   "doi_source": "pubmed",
+   "title": "\"What\" and \"where\" in word reading: ventral coding of written words revealed by parietal atrophy",
+   "authors": [
+    "Vinckier F",
+    "Naccache L",
+    "Papeix C",
+    "Forget J",
+    "Hahn-Barma V",
+    "Dehaene S",
+    "Cohen L"
+   ],
+   "year": 2006,
+   "pubdate": "2006 Dec",
+   "journal": "Journal of Cognitive Neuroscience",
+   "volume": "18",
+   "issue": "12",
+   "pages": "1998-2012",
+   "corrections": []
+  },
   "pmid:17130434": {
    "pmid": "17130434",
    "pmcid": null,
@@ -8933,6 +10268,29 @@
    "pages": "1498-1502",
    "corrections": []
   },
+  "pmid:17538196": {
+   "pmid": "17538196",
+   "pmcid": "PMC5469963",
+   "doi": "10.1155/2007/906417",
+   "doi_source": "pubmed",
+   "title": "Parietal dysgraphia: characterization of abnormal writing stroke sequences, character formation and character recall",
+   "authors": [
+    "Sakurai Y",
+    "Onuma Y",
+    "Nakazawa G",
+    "Ugawa Y",
+    "Momose T",
+    "Tsuji S",
+    "Mannen T"
+   ],
+   "year": 2007,
+   "pubdate": "2007",
+   "journal": "Behavioural Neurology",
+   "volume": "18",
+   "issue": "2",
+   "pages": "99-114",
+   "corrections": []
+  },
   "pmid:17548798": {
    "pmid": "17548798",
    "pmcid": null,
@@ -8951,6 +10309,24 @@
    "volume": "18",
    "issue": "3",
    "pages": "477-499",
+   "corrections": []
+  },
+  "pmid:17548995": {
+   "pmid": "17548995",
+   "pmcid": null,
+   "doi": "10.1097/wno.0b013e318064e4db",
+   "doi_source": "pubmed",
+   "title": "Palinopsia from posterior visual pathway lesions without visual field defects",
+   "authors": [
+    "Ritsema ME",
+    "Murphy MA"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Jun",
+   "journal": "Journal of Neuro-Ophthalmology",
+   "volume": "27",
+   "issue": "2",
+   "pages": "115-117",
    "corrections": []
   },
   "pmid:17550988": {
@@ -9018,6 +10394,26 @@
    "pages": "11073-11078",
    "corrections": []
   },
+  "pmid:17620495": {
+   "pmid": "17620495",
+   "pmcid": null,
+   "doi": "10.1001/archneur.64.7.1029",
+   "doi_source": "pubmed",
+   "title": "Aggressive behavior and posterior cerebral artery stroke",
+   "authors": [
+    "Botez SA",
+    "Carrera E",
+    "Maeder P",
+    "Bogousslavsky J"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Jul",
+   "journal": "Archives of Neurology",
+   "volume": "64",
+   "issue": "7",
+   "pages": "1029",
+   "corrections": []
+  },
   "pmid:17635980": {
    "pmid": "17635980",
    "pmcid": "PMC2117735",
@@ -9035,6 +10431,45 @@
    "volume": "78",
    "issue": "8",
    "pages": "880-882",
+   "corrections": []
+  },
+  "pmid:17639886": {
+   "pmid": "17639886",
+   "pmcid": null,
+   "doi": "10.3171/jns-07/07/0158",
+   "doi_source": "pubmed",
+   "title": "Traumatic midbrain hematoma in a patient presenting with an isolated palsy of voluntary facial movements. Case report",
+   "authors": [
+    "Bouras T",
+    "Stranjalis G",
+    "Sakas DE"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Jul",
+   "journal": "Journal of Neurosurgery",
+   "volume": "107",
+   "issue": "1",
+   "pages": "158-160",
+   "corrections": []
+  },
+  "pmid:17640689": {
+   "pmid": "17640689",
+   "pmcid": null,
+   "doi": "10.1016/j.neuropsychologia.2007.05.018",
+   "doi_source": "pubmed",
+   "title": "Fast and efficient visuotemporal attention requires the cerebellum",
+   "authors": [
+    "Schweizer TA",
+    "Alexander MP",
+    "Cusimano M",
+    "Stuss DT"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Oct 01",
+   "journal": "Neuropsychologia",
+   "volume": "45",
+   "issue": "13",
+   "pages": "3068-3074",
    "corrections": []
   },
   "pmid:17640690": {
@@ -9570,6 +11005,27 @@
    "pages": "343-344",
    "corrections": []
   },
+  "pmid:18305285": {
+   "pmid": "18305285",
+   "pmcid": null,
+   "doi": "10.1176/jnp.2008.20.1.62",
+   "doi_source": "pubmed",
+   "title": "Content-specific delusions from right caudate lacunar stroke: association with prefrontal hypometabolism",
+   "authors": [
+    "McMurtray AM",
+    "Sultzer DL",
+    "Monserratt L",
+    "Yeo T",
+    "Mendez MF"
+   ],
+   "year": 2008,
+   "pubdate": "2008",
+   "journal": "The Journal of Neuropsychiatry and Clinical Neurosciences",
+   "volume": "20",
+   "issue": "1",
+   "pages": "62-67",
+   "corrections": []
+  },
   "pmid:18354006": {
    "pmid": "18354006",
    "pmcid": "PMC6670701",
@@ -9588,6 +11044,27 @@
    "volume": "28",
    "issue": "12",
    "pages": "3030-3041",
+   "corrections": []
+  },
+  "pmid:18375096": {
+   "pmid": "18375096",
+   "pmcid": null,
+   "doi": "10.1016/j.lpm.2007.08.021",
+   "doi_source": "pubmed",
+   "title": "Klüver Bucy syndrome, unusual consequence of excessively rapid correction of severe hyponatremia",
+   "authors": [
+    "Tuleja E",
+    "Chermann JF",
+    "Séréni C",
+    "Hart G",
+    "Séréni D"
+   ],
+   "year": 2008,
+   "pubdate": "2008 Jun",
+   "journal": "La Presse Médicale",
+   "volume": "37",
+   "issue": "6",
+   "pages": "975-977",
    "corrections": []
   },
   "pmid:18387540": {
@@ -9633,6 +11110,29 @@
    "pages": "1311-1322",
    "corrections": []
   },
+  "pmid:18396269": {
+   "pmid": "18396269",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2007.12.010",
+   "doi_source": "pubmed",
+   "title": "Cognitive, linguistic and affective disturbances following a right superior cerebellar artery infarction: a case study",
+   "authors": [
+    "Mariën P",
+    "Baillieux H",
+    "De Smet HJ",
+    "Engelborghs S",
+    "Wilssens I",
+    "Paquier P",
+    "De Deyn PP"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Apr",
+   "journal": "Cortex",
+   "volume": "45",
+   "issue": "4",
+   "pages": "527-536",
+   "corrections": []
+  },
   "pmid:18440580": {
    "pmid": "18440580",
    "pmcid": "PMC3169341",
@@ -9651,6 +11151,25 @@
    "volume": "48",
    "issue": "26",
    "pages": "2682-2688",
+   "corrections": []
+  },
+  "pmid:18451205": {
+   "pmid": "18451205",
+   "pmcid": null,
+   "doi": "10.1176/jnp.2008.20.2.245",
+   "doi_source": "pubmed",
+   "title": "Neuroimaging correlates of chronic delusional jealousy after right cerebral infarction",
+   "authors": [
+    "Luauté JP",
+    "Saladini O",
+    "Luauté J"
+   ],
+   "year": 2008,
+   "pubdate": "2008",
+   "journal": "The Journal of Neuropsychiatry and Clinical Neurosciences",
+   "volume": "20",
+   "issue": "2",
+   "pages": "245-247",
    "corrections": []
   },
   "pmid:18472034": {
@@ -9910,6 +11429,27 @@
    "pages": "1429-1433",
    "corrections": []
   },
+  "pmid:18769025": {
+   "pmid": "18769025",
+   "pmcid": null,
+   "doi": "10.1159/000152854",
+   "doi_source": "pubmed",
+   "title": "Monaural tinnitus from a contralateral inferior colliculus hemorrhage",
+   "authors": [
+    "Stimmer H",
+    "Borrmann A",
+    "Löer C",
+    "Arnold W",
+    "Rummeny EJ"
+   ],
+   "year": 2009,
+   "pubdate": "2009",
+   "journal": "Audiology and Neurotology",
+   "volume": "14",
+   "issue": "1",
+   "pages": "35-38",
+   "corrections": []
+  },
   "pmid:18816657": {
    "pmid": "18816657",
    "pmcid": null,
@@ -9952,6 +11492,30 @@
    "pages": "e39-41",
    "corrections": []
   },
+  "pmid:18923965": {
+   "pmid": "18923965",
+   "pmcid": "PMC2836810",
+   "doi": "10.1080/13854040802448718",
+   "doi_source": "pubmed",
+   "title": "Development of a partial Balint's syndrome in a congenitally deaf patient presenting as pseudo-aphasia",
+   "authors": [
+    "Drane DL",
+    "Lee GP",
+    "Huthwaite JS",
+    "Tirschwell DL",
+    "Baudin BC",
+    "Jurado M",
+    "Ghodke B",
+    "Marchman HB"
+   ],
+   "year": 2009,
+   "pubdate": "2009 May",
+   "journal": "The Clinical Neuropsychologist",
+   "volume": "23",
+   "issue": "4",
+   "pages": "715-728",
+   "corrections": []
+  },
   "pmid:18929583": {
    "pmid": "18929583",
    "pmcid": "PMC2667203",
@@ -9989,6 +11553,27 @@
    "volume": "111",
    "issue": "1",
    "pages": "97-101",
+   "corrections": []
+  },
+  "pmid:18954490": {
+   "pmid": "18954490",
+   "pmcid": null,
+   "doi": "10.1017/s1355617708080922",
+   "doi_source": "pubmed",
+   "title": "Retrograde episodic and semantic memory impairment correlates with side of temporal lobe damage",
+   "authors": [
+    "Buccione I",
+    "Fadda L",
+    "Serra L",
+    "Caltagirone C",
+    "Carlesimo GA"
+   ],
+   "year": 2008,
+   "pubdate": "2008 Nov",
+   "journal": "Journal of the International Neuropsychological Society",
+   "volume": "14",
+   "issue": "6",
+   "pages": "1083-1094",
    "corrections": []
   },
   "pmid:18958228": {
@@ -10090,6 +11675,29 @@
    "pages": "1411-1412",
    "corrections": []
   },
+  "pmid:19036765": {
+   "pmid": "19036765",
+   "pmcid": null,
+   "doi": "10.1093/brain/awn306",
+   "doi_source": "pubmed",
+   "title": "Vergence deficits in patients with cerebellar lesions",
+   "authors": [
+    "Sander T",
+    "Sprenger A",
+    "Neumann G",
+    "Machner B",
+    "Gottschalk S",
+    "Rambold H",
+    "Helmchen C"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Jan",
+   "journal": "Brain",
+   "volume": "132",
+   "issue": "1",
+   "pages": "103-115",
+   "corrections": []
+  },
   "pmid:19051129": {
    "pmid": "19051129",
    "pmcid": "PMC2853018",
@@ -10127,6 +11735,52 @@
    "volume": "28",
    "issue": "50",
    "pages": "13696-13702",
+   "corrections": []
+  },
+  "pmid:19096142": {
+   "pmid": "19096142",
+   "pmcid": "PMC5452438",
+   "doi": "10.1155/2008/905187",
+   "doi_source": "pubmed",
+   "title": "Crossed aphasia and visuo-spatial neglect following a right thalamic stroke: a case study and review of the literature",
+   "authors": [
+    "De Witte L",
+    "Verhoeven J",
+    "Engelborghs S",
+    "De Deyn PP",
+    "Mariën P"
+   ],
+   "year": 2008,
+   "pubdate": "2008",
+   "journal": "Behavioural Neurology",
+   "volume": "19",
+   "issue": "4",
+   "pages": "177-194",
+   "corrections": []
+  },
+  "pmid:19100754": {
+   "pmid": "19100754",
+   "pmcid": null,
+   "doi": "10.1016/j.neuropsychologia.2008.11.027",
+   "doi_source": "pubmed",
+   "title": "Neglect dyslexia: frequency, association with other hemispatial neglects, and lesion localization",
+   "authors": [
+    "Lee BH",
+    "Suh MK",
+    "Kim EJ",
+    "Seo SW",
+    "Choi KM",
+    "Kim GM",
+    "Chung CS",
+    "Heilman KM",
+    "Na DL"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Feb",
+   "journal": "Neuropsychologia",
+   "volume": "47",
+   "issue": "3",
+   "pages": "704-710",
    "corrections": []
   },
   "pmid:19109545": {
@@ -10312,6 +11966,28 @@
    "pages": "223-230",
    "corrections": []
   },
+  "pmid:19255059": {
+   "pmid": "19255059",
+   "pmcid": null,
+   "doi": "10.1093/brain/awp013",
+   "doi_source": "pubmed",
+   "title": "Posterior cerebral artery infarcts and semantic category dissociations: a study of 28 patients",
+   "authors": [
+    "Capitani E",
+    "Laiacona M",
+    "Pagani R",
+    "Capasso R",
+    "Zampetti P",
+    "Miceli G"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Apr",
+   "journal": "Brain",
+   "volume": "132",
+   "issue": "4",
+   "pages": "965-981",
+   "corrections": []
+  },
   "pmid:19261891": {
    "pmid": "19261891",
    "pmcid": "PMC3407568",
@@ -10375,6 +12051,26 @@
    "volume": "106",
    "issue": "13",
    "pages": "5442-5447",
+   "corrections": []
+  },
+  "pmid:19297163": {
+   "pmid": "19297163",
+   "pmcid": null,
+   "doi": "10.1016/j.jocn.2008.08.038",
+   "doi_source": "pubmed",
+   "title": "Taste perception abnormalities after acute stroke in postmenopausal women",
+   "authors": [
+    "Kim JS",
+    "Choi-Kwon S",
+    "Kwon SU",
+    "Kwon JH"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Jun",
+   "journal": "Journal of Clinical Neuroscience",
+   "volume": "16",
+   "issue": "6",
+   "pages": "797-801",
    "corrections": []
   },
   "pmid:19297375": {
@@ -10580,6 +12276,26 @@
    "pages": "39-46",
    "corrections": []
   },
+  "pmid:19466680": {
+   "pmid": "19466680",
+   "pmcid": null,
+   "doi": "10.1080/17470910902934400",
+   "doi_source": "pubmed",
+   "title": "The effects of insula damage on decision-making for risky gains and losses",
+   "authors": [
+    "Weller JA",
+    "Levin IP",
+    "Shiv B",
+    "Bechara A"
+   ],
+   "year": 2009,
+   "pubdate": "2009",
+   "journal": "Social Neuroscience",
+   "volume": "4",
+   "issue": "4",
+   "pages": "347-358",
+   "corrections": []
+  },
   "pmid:19498088": {
    "pmid": "19498088",
    "pmcid": null,
@@ -10646,6 +12362,25 @@
    "pages": "161",
    "corrections": []
   },
+  "pmid:19521083": {
+   "pmid": "19521083",
+   "pmcid": null,
+   "doi": "10.1159/000222778",
+   "doi_source": "pubmed",
+   "title": "Central hyperthermia in acute stroke",
+   "authors": [
+    "Sung CY",
+    "Lee TH",
+    "Chu NS"
+   ],
+   "year": 2009,
+   "pubdate": "2009",
+   "journal": "European Neurology",
+   "volume": "62",
+   "issue": "2",
+   "pages": "86-92",
+   "corrections": []
+  },
   "pmid:19545580": {
    "pmid": "19545580",
    "pmcid": null,
@@ -10666,6 +12401,31 @@
    "volume": "47",
    "issue": "13",
    "pages": "2866-2875",
+   "corrections": []
+  },
+  "pmid:19557858": {
+   "pmid": "19557858",
+   "pmcid": null,
+   "doi": "10.1002/ana.21647",
+   "doi_source": "pubmed",
+   "title": "Seeing the phantom: a functional magnetic resonance imaging study of a supernumerary phantom limb",
+   "authors": [
+    "Khateb A",
+    "Simon SR",
+    "Dieguez S",
+    "Lazeyras F",
+    "Momjian-Mayor I",
+    "Blanke O",
+    "Landis T",
+    "Pegna AJ",
+    "Annoni JM"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Jun",
+   "journal": "Annals of Neurology",
+   "volume": "65",
+   "issue": "6",
+   "pages": "698-705",
    "corrections": []
   },
   "pmid:19567703": {
@@ -10768,6 +12528,27 @@
    "volume": "40",
    "issue": "10",
    "pages": "3221-3225",
+   "corrections": []
+  },
+  "pmid:19642880": {
+   "pmid": "19642880",
+   "pmcid": "PMC2862108",
+   "doi": "10.1162/jocn.2009.21316",
+   "doi_source": "pubmed",
+   "title": "Orbito-frontal cortex is necessary for temporal context memory",
+   "authors": [
+    "Duarte A",
+    "Henson RN",
+    "Knight RT",
+    "Emery T",
+    "Graham KS"
+   ],
+   "year": 2010,
+   "pubdate": "2010 Aug",
+   "journal": "Journal of Cognitive Neuroscience",
+   "volume": "22",
+   "issue": "8",
+   "pages": "1819-1831",
    "corrections": []
   },
   "pmid:19642889": {
@@ -11157,6 +12938,28 @@
    "pages": "242-248",
    "corrections": []
   },
+  "pmid:20011222": {
+   "pmid": "20011222",
+   "pmcid": "PMC2791036",
+   "doi": "10.3389/neuro.09.042.2009",
+   "doi_source": "pubmed",
+   "title": "Non-verbal auditory cognition in patients with temporal epilepsy before and after anterior temporal lobectomy",
+   "authors": [
+    "Bidet-Caulet A",
+    "Ye XL",
+    "Bouchet P",
+    "Guénot M",
+    "Fischer C",
+    "Bertrand O"
+   ],
+   "year": 2009,
+   "pubdate": "2009",
+   "journal": "Frontiers in Human Neuroscience",
+   "volume": "3",
+   "issue": null,
+   "pages": "42",
+   "corrections": []
+  },
   "pmid:20028714": {
    "pmid": "20028714",
    "pmcid": null,
@@ -11315,6 +13118,29 @@
    "volume": "4",
    "issue": null,
    "pages": "8",
+   "corrections": []
+  },
+  "pmid:20211049": {
+   "pmid": "20211049",
+   "pmcid": null,
+   "doi": "10.1017/s1355617709991469",
+   "doi_source": "pubmed",
+   "title": "Utilization behavior: clinical and theoretical approaches",
+   "authors": [
+    "Besnard J",
+    "Allain P",
+    "Aubin G",
+    "Osiurak F",
+    "Chauviré V",
+    "Etcharry-Bouyx F",
+    "LE Gall D"
+   ],
+   "year": 2010,
+   "pubdate": "2010 May",
+   "journal": "Journal of the International Neuropsychological Society",
+   "volume": "16",
+   "issue": "3",
+   "pages": "453-462",
    "corrections": []
   },
   "pmid:20219998": {
@@ -11568,6 +13394,48 @@
    "pages": "161-164",
    "corrections": []
   },
+  "pmid:20472278": {
+   "pmid": "20472278",
+   "pmcid": null,
+   "doi": "10.1016/j.bandl.2010.04.003",
+   "doi_source": "pubmed",
+   "title": "Persistent left unilateral mirror writing: A neuropsychological case study",
+   "authors": [
+    "Angelillo VG",
+    "De Lucia N",
+    "Trojano L",
+    "Grossi D"
+   ],
+   "year": 2010,
+   "pubdate": "2010 Sep",
+   "journal": "Brain and Language",
+   "volume": "114",
+   "issue": "3",
+   "pages": "157-163",
+   "corrections": []
+  },
+  "pmid:20487717": {
+   "pmid": "20487717",
+   "pmcid": null,
+   "doi": "10.1016/s0213-4853(10)70041-4",
+   "doi_source": "pubmed",
+   "title": "[Thalamic ischaemic stroke: an uncommon aetiology of \"startle syndrome\"]",
+   "authors": [
+    "Pérez-Sánchez S",
+    "Fernández-Recio M",
+    "López-Domínguez JM",
+    "Sánchez-Sánchez V",
+    "Alvarez-López M",
+    "Izquierdo-Ayuso G"
+   ],
+   "year": 2010,
+   "pubdate": "2010 Mar",
+   "journal": "Neurología",
+   "volume": "25",
+   "issue": "2",
+   "pages": "138-140",
+   "corrections": []
+  },
   "pmid:20542522": {
    "pmid": "20542522",
    "pmcid": null,
@@ -11809,6 +13677,33 @@
    "pages": "1454-1463",
    "corrections": []
   },
+  "pmid:20837401": {
+   "pmid": "20837401",
+   "pmcid": null,
+   "doi": "10.1016/j.yebeh.2010.08.008",
+   "doi_source": "pubmed",
+   "title": "Postictal hyperfamiliarity for unknown faces",
+   "authors": [
+    "Michelucci R",
+    "Riguzzi P",
+    "Rubboli G",
+    "Volpi L",
+    "Pasini E",
+    "Santoro F",
+    "Meletti S",
+    "Benuzzi F",
+    "Pittau F",
+    "Toni F",
+    "Marliani AF"
+   ],
+   "year": 2010,
+   "pubdate": "2010 Nov",
+   "journal": "Epilepsy & Behavior",
+   "volume": "19",
+   "issue": "3",
+   "pages": "518-521",
+   "corrections": []
+  },
   "pmid:20847925": {
    "pmid": "20847925",
    "pmcid": "PMC2940257",
@@ -12040,6 +13935,26 @@
    "pages": "773-784",
    "corrections": []
   },
+  "pmid:21038274": {
+   "pmid": "21038274",
+   "pmcid": null,
+   "doi": "10.1080/02643290442000266",
+   "doi_source": "pubmed",
+   "title": "Aphasia in a bilingual user of British signlanguage and english: Effects of cross-linguistic cues( )",
+   "authors": [
+    "Marshall J",
+    "Atkinson J",
+    "Woll B",
+    "Thacker A"
+   ],
+   "year": 2005,
+   "pubdate": "2005 Sep",
+   "journal": "Cognitive Neuropsychology",
+   "volume": "22",
+   "issue": "6",
+   "pages": "719-736",
+   "corrections": []
+  },
   "pmid:21049344": {
    "pmid": "21049344",
    "pmcid": null,
@@ -12257,6 +14172,29 @@
    "pages": "598-602",
    "corrections": []
   },
+  "pmid:21256582": {
+   "pmid": "21256582",
+   "pmcid": "PMC3090694",
+   "doi": "10.1016/j.bandl.2010.12.001",
+   "doi_source": "pubmed",
+   "title": "Conduction aphasia, sensory-motor integration, and phonological short-term memory - an aggregate analysis of lesion and fMRI data",
+   "authors": [
+    "Buchsbaum BR",
+    "Baldo J",
+    "Okada K",
+    "Berman KF",
+    "Dronkers N",
+    "D'Esposito M",
+    "Hickok G"
+   ],
+   "year": 2011,
+   "pubdate": "2011 Dec",
+   "journal": "Brain and Language",
+   "volume": "119",
+   "issue": "3",
+   "pages": "119-128",
+   "corrections": []
+  },
   "pmid:21263137": {
    "pmid": "21263137",
    "pmcid": null,
@@ -12359,6 +14297,47 @@
    "pages": "2185-2198",
    "corrections": []
   },
+  "pmid:21380791": {
+   "pmid": "21380791",
+   "pmcid": null,
+   "doi": "10.1007/s00415-011-5981-5",
+   "doi_source": "pubmed",
+   "title": "Isolated thalamic agraphia with impaired grapheme formation and micrographia",
+   "authors": [
+    "Sakurai Y",
+    "Yoshida Y",
+    "Sato K",
+    "Sugimoto I",
+    "Mannen T"
+   ],
+   "year": 2011,
+   "pubdate": "2011 Aug",
+   "journal": "Journal of Neurology",
+   "volume": "258",
+   "issue": "8",
+   "pages": "1528-1537",
+   "corrections": []
+  },
+  "pmid:21419788": {
+   "pmid": "21419788",
+   "pmcid": null,
+   "doi": "10.1016/j.neuropsychologia.2011.03.012",
+   "doi_source": "pubmed",
+   "title": "Selective familiarity deficits after left anterior temporal-lobe removal with hippocampal sparing are material specific",
+   "authors": [
+    "Martin CB",
+    "Bowles B",
+    "Mirsattari SM",
+    "Köhler S"
+   ],
+   "year": 2011,
+   "pubdate": "2011 Jun",
+   "journal": "Neuropsychologia",
+   "volume": "49",
+   "issue": "7",
+   "pages": "1870-1878",
+   "corrections": []
+  },
   "pmid:21426331": {
    "pmid": "21426331",
    "pmcid": null,
@@ -12426,6 +14405,47 @@
    "pages": "58-81",
    "corrections": []
   },
+  "pmid:21507544": {
+   "pmid": "21507544",
+   "pmcid": null,
+   "doi": "10.1016/j.bandc.2010.12.006",
+   "doi_source": "pubmed",
+   "title": "Cerebellar-induced apraxic agraphia: a review and three new cases",
+   "authors": [
+    "De Smet HJ",
+    "Engelborghs S",
+    "Paquier PF",
+    "De Deyn PP",
+    "Mariën P"
+   ],
+   "year": 2011,
+   "pubdate": "2011 Aug",
+   "journal": "Brain and Cognition",
+   "volume": "76",
+   "issue": "3",
+   "pages": "424-434",
+   "corrections": []
+  },
+  "pmid:21515557": {
+   "pmid": "21515557",
+   "pmcid": "PMC3188785",
+   "doi": "10.1136/jnnp.2010.236463",
+   "doi_source": "pubmed",
+   "title": "Neuroanatomy of a neurobehavioral disturbance in the left anterior thalamic infarction",
+   "authors": [
+    "Nishio Y",
+    "Hashimoto M",
+    "Ishii K",
+    "Mori E"
+   ],
+   "year": 2011,
+   "pubdate": "2011 Nov",
+   "journal": "Journal of Neurology, Neurosurgery & Psychiatry",
+   "volume": "82",
+   "issue": "11",
+   "pages": "1195-1200",
+   "corrections": []
+  },
   "pmid:21518145": {
    "pmid": "21518145",
    "pmcid": "PMC3144984",
@@ -12467,6 +14487,30 @@
    "volume": "48",
    "issue": "1",
    "pages": "97-119",
+   "corrections": []
+  },
+  "pmid:21554494": {
+   "pmid": "21554494",
+   "pmcid": null,
+   "doi": "10.1111/j.1468-1331.2011.03422.x",
+   "doi_source": "pubmed",
+   "title": "Aphasia in border-zone infarcts has a specific initial pattern and good long-term prognosis",
+   "authors": [
+    "Flamand-Roze C",
+    "Cauquil-Michon C",
+    "Roze E",
+    "Souillard-Scemama R",
+    "Maintigneux L",
+    "Ducreux D",
+    "Adams D",
+    "Denier C"
+   ],
+   "year": 2011,
+   "pubdate": "2011 Dec",
+   "journal": "European Journal of Neurology",
+   "volume": "18",
+   "issue": "12",
+   "pages": "1397-1401",
    "corrections": []
   },
   "pmid:21555732": {
@@ -12599,6 +14643,25 @@
    "pages": "665-670",
    "corrections": []
   },
+  "pmid:21706833": {
+   "pmid": "21706833",
+   "pmcid": null,
+   "doi": "10.5692/clinicalneurol.51.350",
+   "doi_source": "pubmed",
+   "title": "[Utilization and imitation behavior following right parietotemporal lesions]",
+   "authors": [
+    "Mizobuchi K",
+    "Takahasi N",
+    "Ajima A"
+   ],
+   "year": 2011,
+   "pubdate": "2011 May",
+   "journal": "Rinsho Shinkeigaku",
+   "volume": "51",
+   "issue": "5",
+   "pages": "350-353",
+   "corrections": []
+  },
   "pmid:21745637": {
    "pmid": "21745637",
    "pmcid": "PMC4896507",
@@ -12662,6 +14725,26 @@
    "volume": "49",
    "issue": "12",
    "pages": "3188-3200",
+   "corrections": []
+  },
+  "pmid:21827792": {
+   "pmid": "21827792",
+   "pmcid": "PMC3170503",
+   "doi": "10.1016/j.bbr.2011.07.043",
+   "doi_source": "pubmed",
+   "title": "Damage to the lateral prefrontal cortex impairs familiarity but not recollection",
+   "authors": [
+    "Aly M",
+    "Yonelinas AP",
+    "Kishiyama MM",
+    "Knight RT"
+   ],
+   "year": 2011,
+   "pubdate": "2011 Nov 20",
+   "journal": "Behavioural Brain Research",
+   "volume": "225",
+   "issue": "1",
+   "pages": "297-304",
    "corrections": []
   },
   "pmid:21830864": {
@@ -12826,6 +14909,25 @@
    "pages": "2860-2870",
    "corrections": []
   },
+  "pmid:21982696": {
+   "pmid": "21982696",
+   "pmcid": null,
+   "doi": "10.1016/j.neuropsychologia.2011.09.036",
+   "doi_source": "pubmed",
+   "title": "The neural correlates of object-centered processing in reading: a lesion study of neglect dyslexia",
+   "authors": [
+    "Ptak R",
+    "Di Pietro M",
+    "Schnider A"
+   ],
+   "year": 2012,
+   "pubdate": "2012 May",
+   "journal": "Neuropsychologia",
+   "volume": "50",
+   "issue": "6",
+   "pages": "1142-1150",
+   "corrections": []
+  },
   "pmid:21987814": {
    "pmid": "21987814",
    "pmcid": "PMC3198338",
@@ -12845,6 +14947,28 @@
    "volume": "108",
    "issue": "42",
    "pages": "17562-17567",
+   "corrections": []
+  },
+  "pmid:22004589": {
+   "pmid": "22004589",
+   "pmcid": null,
+   "doi": "10.1016/j.clineuro.2011.09.009",
+   "doi_source": "pubmed",
+   "title": "Crossed aphasia following an infarction in the right corpus callosum",
+   "authors": [
+    "Ishizaki M",
+    "Ueyama H",
+    "Nishida Y",
+    "Imamura S",
+    "Hirano T",
+    "Uchino M"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Feb",
+   "journal": "Clinical Neurology and Neurosurgery",
+   "volume": "114",
+   "issue": "2",
+   "pages": "161-165",
    "corrections": []
   },
   "pmid:22013418": {
@@ -12934,6 +15058,24 @@
    "pages": "131-136",
    "corrections": []
   },
+  "pmid:22054629": {
+   "pmid": "22054629",
+   "pmcid": "PMC3210438",
+   "doi": "10.1016/j.psym.2011.06.004",
+   "doi_source": "pubmed",
+   "title": "Cotard syndrome in semantic dementia",
+   "authors": [
+    "Mendez MF",
+    "Ramírez-Bermúdez J"
+   ],
+   "year": 2011,
+   "pubdate": "2011",
+   "journal": "Psychosomatics",
+   "volume": "52",
+   "issue": "6",
+   "pages": "571-574",
+   "corrections": []
+  },
   "pmid:22066584": {
    "pmid": "22066584",
    "pmcid": null,
@@ -13018,6 +15160,26 @@
    "volume": "33",
    "issue": "4",
    "pages": "801-809",
+   "corrections": []
+  },
+  "pmid:22089541": {
+   "pmid": "22089541",
+   "pmcid": null,
+   "doi": "10.1097/wno.0b013e3182359f4a",
+   "doi_source": "pubmed",
+   "title": "Bálint syndrome and visual allochiria in a patient with reversible cerebral vasoconstriction syndrome",
+   "authors": [
+    "Walsh RD",
+    "Floyd JP",
+    "Eidelman BH",
+    "Barrett KM"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Dec",
+   "journal": "Journal of Neuro-Ophthalmology",
+   "volume": "32",
+   "issue": "4",
+   "pages": "302-306",
    "corrections": []
   },
   "pmid:22111936": {
@@ -13186,6 +15348,29 @@
    "pages": "155-160",
    "corrections": []
   },
+  "pmid:22276198": {
+   "pmid": "22276198",
+   "pmcid": "PMC3262828",
+   "doi": "10.1371/journal.pone.0030433",
+   "doi_source": "pubmed",
+   "title": "Visual agnosia and posterior cerebral artery infarcts: an anatomical-clinical study",
+   "authors": [
+    "Martinaud O",
+    "Pouliquen D",
+    "Gérardin E",
+    "Loubeyre M",
+    "Hirsbein D",
+    "Hannequin D",
+    "Cohen L"
+   ],
+   "year": 2012,
+   "pubdate": "2012",
+   "journal": "PLoS ONE",
+   "volume": "7",
+   "issue": "1",
+   "pages": "e30433",
+   "corrections": []
+  },
   "pmid:22285276": {
    "pmid": "22285276",
    "pmcid": null,
@@ -13225,6 +15410,24 @@
    "volume": "135",
    "issue": "1",
    "pages": "242-258",
+   "corrections": []
+  },
+  "pmid:22292859": {
+   "pmid": "22292859",
+   "pmcid": null,
+   "doi": "10.1080/02643294.2012.656587",
+   "doi_source": "pubmed",
+   "title": "An impaired attentional dwell time after parietal and frontal lesions related to impaired selective attention not unilateral neglect",
+   "authors": [
+    "Correani A",
+    "Humphreys GW"
+   ],
+   "year": 2011,
+   "pubdate": "2011 Jul",
+   "journal": "Cognitive Neuropsychology",
+   "volume": "28",
+   "issue": "5",
+   "pages": "363-385",
    "corrections": []
   },
   "pmid:22330263": {
@@ -13573,6 +15776,28 @@
    "volume": "135",
    "issue": "7",
    "pages": "2202-2214",
+   "corrections": []
+  },
+  "pmid:22699024": {
+   "pmid": "22699024",
+   "pmcid": "PMC3443703",
+   "doi": "10.1016/j.cortex.2012.05.003",
+   "doi_source": "pubmed",
+   "title": "The role of the lateral prefrontal cortex in inhibitory motor control",
+   "authors": [
+    "Krämer UM",
+    "Solbakk AK",
+    "Funderud I",
+    "Løvstad M",
+    "Endestad T",
+    "Knight RT"
+   ],
+   "year": 2013,
+   "pubdate": "2013 Mar",
+   "journal": "Cortex",
+   "volume": "49",
+   "issue": "3",
+   "pages": "837-849",
    "corrections": []
   },
   "pmid:22713395": {
@@ -13971,6 +16196,28 @@
    "pages": "2726-2735",
    "corrections": []
   },
+  "pmid:22989899": {
+   "pmid": "22989899",
+   "pmcid": null,
+   "doi": "10.5692/clinicalneurol.52.651",
+   "doi_source": "pubmed",
+   "title": "[The medial temporal area and parietal lobe are involved in epileptic polyopia and palinopsia: A case report]",
+   "authors": [
+    "Toma K",
+    "Taguchi K",
+    "Ikeda A",
+    "Nishinaka K",
+    "Udaka F",
+    "Kameyama M"
+   ],
+   "year": 2012,
+   "pubdate": "2012",
+   "journal": "Rinsho Shinkeigaku",
+   "volume": "52",
+   "issue": "9",
+   "pages": "651-655",
+   "corrections": []
+  },
   "pmid:23030052": {
    "pmid": "23030052",
    "pmcid": null,
@@ -14076,6 +16323,24 @@
    "volume": "32",
    "issue": "43",
    "pages": "14854-14858",
+   "corrections": []
+  },
+  "pmid:23103861": {
+   "pmid": "23103861",
+   "pmcid": null,
+   "doi": "10.1097/wnn.0b013e31827504c7",
+   "doi_source": "pubmed",
+   "title": "Delusions of death in a patient with right hemisphere infarction",
+   "authors": [
+    "Nishio Y",
+    "Mori E"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Dec",
+   "journal": "Cognitive and Behavioral Neurology",
+   "volume": "25",
+   "issue": "4",
+   "pages": "216-223",
    "corrections": []
   },
   "pmid:23125861": {
@@ -14374,6 +16639,31 @@
    "volume": "51",
    "issue": "7",
    "pages": "1224-1233",
+   "corrections": []
+  },
+  "pmid:23572346": {
+   "pmid": "23572346",
+   "pmcid": "PMC3914666",
+   "doi": "10.1007/s00415-013-6898-y",
+   "doi_source": "pubmed",
+   "title": "The alien limb phenomenon",
+   "authors": [
+    "Graff-Radford J",
+    "Rubin MN",
+    "Jones DT",
+    "Aksamit AJ",
+    "Ahlskog JE",
+    "Knopman DS",
+    "Petersen RC",
+    "Boeve BF",
+    "Josephs KA"
+   ],
+   "year": 2013,
+   "pubdate": "2013 Jul",
+   "journal": "Journal of Neurology",
+   "volume": "260",
+   "issue": "7",
+   "pages": "1880-1888",
    "corrections": []
   },
   "pmid:23576763": {
@@ -14891,6 +17181,25 @@
    "pages": "1348-1355",
    "corrections": []
   },
+  "pmid:23983877": {
+   "pmid": "23983877",
+   "pmcid": "PMC3726109",
+   "doi": "10.1177/1941874412450715",
+   "doi_source": "pubmed",
+   "title": "Acute loss of bladder control in a stroke of the frontal cortex",
+   "authors": [
+    "Woessner H",
+    "Vibhute P",
+    "Barrett K"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Oct",
+   "journal": "The Neurohospitalist",
+   "volume": "2",
+   "issue": "4",
+   "pages": "129-131",
+   "corrections": []
+  },
   "pmid:23986298": {
    "pmid": "23986298",
    "pmcid": null,
@@ -15017,6 +17326,25 @@
    "pages": "291-296",
    "corrections": []
   },
+  "pmid:24055206": {
+   "pmid": "24055206",
+   "pmcid": null,
+   "doi": "10.1016/j.jocn.2013.01.022",
+   "doi_source": "pubmed",
+   "title": "The change of attentional blink and repetition blindness after cerebellar lesions",
+   "authors": [
+    "Jiang Y",
+    "Tian Y",
+    "Wang K"
+   ],
+   "year": 2013,
+   "pubdate": "2013 Dec",
+   "journal": "Journal of Clinical Neuroscience",
+   "volume": "20",
+   "issue": "12",
+   "pages": "1742-1746",
+   "corrections": []
+  },
   "pmid:24068813": {
    "pmid": "24068813",
    "pmcid": "PMC6618452",
@@ -15097,6 +17425,25 @@
    "volume": "9",
    "issue": null,
    "pages": "1495",
+   "corrections": []
+  },
+  "pmid:24133361": {
+   "pmid": "24133361",
+   "pmcid": "PMC3792610",
+   "doi": "10.3346/jkms.2013.28.10.1529",
+   "doi_source": "pubmed",
+   "title": "Neural substrate responsible for crossed aphasia",
+   "authors": [
+    "Kim WJ",
+    "Yang EJ",
+    "Paik NJ"
+   ],
+   "year": 2013,
+   "pubdate": "2013 Oct",
+   "journal": "Journal of Korean Medical Science",
+   "volume": "28",
+   "issue": "10",
+   "pages": "1529",
    "corrections": []
   },
   "pmid:24169814": {
@@ -15202,6 +17549,51 @@
    "volume": "3",
    "issue": "5",
    "pages": "519-524",
+   "corrections": []
+  },
+  "pmid:24412433": {
+   "pmid": "24412433",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2013.11.011",
+   "doi_source": "pubmed",
+   "title": "When a loved one feels unfamiliar: a case study on the neural basis of Capgras delusion",
+   "authors": [
+    "Thiel CM",
+    "Studte S",
+    "Hildebrandt H",
+    "Huster R",
+    "Weerda R"
+   ],
+   "year": 2014,
+   "pubdate": "2014 Mar",
+   "journal": "Cortex",
+   "volume": "52",
+   "issue": null,
+   "pages": "75-85",
+   "corrections": []
+  },
+  "pmid:24449063": {
+   "pmid": "24449063",
+   "pmcid": "PMC3948509",
+   "doi": "10.1007/s00415-014-7242-x",
+   "doi_source": "pubmed",
+   "title": "The role of the right inferior frontal gyrus in the pathogenesis of post-stroke psychosis",
+   "authors": [
+    "Devine MJ",
+    "Bentley P",
+    "Jones B",
+    "Hotton G",
+    "Greenwood RJ",
+    "Jenkins IH",
+    "Joyce EM",
+    "Malhotra PA"
+   ],
+   "year": 2014,
+   "pubdate": "2014 Mar",
+   "journal": "Journal of Neurology",
+   "volume": "261",
+   "issue": "3",
+   "pages": "600-603",
    "corrections": []
   },
   "pmid:24487810": {
@@ -15551,6 +17943,46 @@
    "volume": "134",
    "issue": null,
    "pages": "44-67",
+   "corrections": []
+  },
+  "pmid:24817791": {
+   "pmid": "24817791",
+   "pmcid": "PMC4006625",
+   "doi": "10.1155/2014/823591",
+   "doi_source": "pubmed",
+   "title": "Dyscalculia, dysgraphia, and left-right confusion from a left posterior peri-insular infarct",
+   "authors": [
+    "Bhattacharyya S",
+    "Cai X",
+    "Klein JP"
+   ],
+   "year": 2014,
+   "pubdate": "2014",
+   "journal": "Behavioural Neurology",
+   "volume": "2014",
+   "issue": null,
+   "pages": "1-4",
+   "corrections": []
+  },
+  "pmid:24855623": {
+   "pmid": "24855623",
+   "pmcid": "PMC4026615",
+   "doi": "10.5535/arm.2014.38.2.269",
+   "doi_source": "pubmed",
+   "title": "Central hyperthermia treated with baclofen for patient with pontine hemorrhage",
+   "authors": [
+    "Lee HC",
+    "Kim JM",
+    "Lim JK",
+    "Jo YS",
+    "Kim SK"
+   ],
+   "year": 2014,
+   "pubdate": "2014 Apr",
+   "journal": "Annals of Rehabilitation Medicine",
+   "volume": "38",
+   "issue": "2",
+   "pages": "269",
    "corrections": []
   },
   "pmid:24863251": {
@@ -16667,6 +19099,67 @@
    "pages": "726-733",
    "corrections": []
   },
+  "pmid:25637774": {
+   "pmid": "25637774",
+   "pmcid": "PMC4582809",
+   "doi": "10.1016/j.neuropsychologia.2015.01.041",
+   "doi_source": "pubmed",
+   "title": "The perirhinal cortex and conceptual processing: Effects of feature-based statistics following damage to the anterior temporal lobes",
+   "authors": [
+    "Wright P",
+    "Randall B",
+    "Clarke A",
+    "Tyler LK"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Sep",
+   "journal": "Neuropsychologia",
+   "volume": "76",
+   "issue": null,
+   "pages": "192-207",
+   "corrections": []
+  },
+  "pmid:25648165": {
+   "pmid": "25648165",
+   "pmcid": "PMC4324842",
+   "doi": "10.1186/s12883-015-0258-8",
+   "doi_source": "pubmed",
+   "title": "Central fever in patients with spontaneous intracerebral hemorrhage: predicting factors and impact on outcome",
+   "authors": [
+    "Honig A",
+    "Michael S",
+    "Eliahou R",
+    "Leker RR"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Feb 04",
+   "journal": "BMC Neurology",
+   "volume": "15",
+   "issue": "1",
+   "pages": "6",
+   "corrections": []
+  },
+  "pmid:25667893": {
+   "pmid": "25667893",
+   "pmcid": "PMC4307874",
+   "doi": "10.1016/j.ebcr.2014.07.002",
+   "doi_source": "pubmed",
+   "title": "Olfactory auras caused by a very focal isolated epileptic network in the amygdala",
+   "authors": [
+    "Hamasaki T",
+    "Otsubo H",
+    "Uchikawa H",
+    "Yamada K",
+    "Kuratsu J"
+   ],
+   "year": 2014,
+   "pubdate": "2014",
+   "journal": "Epilepsy & Behavior Case Reports",
+   "volume": "2",
+   "issue": null,
+   "pages": "142-144",
+   "corrections": []
+  },
   "pmid:25684729": {
    "pmid": "25684729",
    "pmcid": "PMC6869742",
@@ -16705,6 +19198,53 @@
    "volume": "25",
    "issue": "11",
    "pages": "4351-4373",
+   "corrections": []
+  },
+  "pmid:25721796": {
+   "pmid": "25721796",
+   "pmcid": null,
+   "doi": "10.1016/j.brainres.2015.02.030",
+   "doi_source": "pubmed",
+   "title": "Hyperacusis following unilateral damage to the insular cortex: a three-case report",
+   "authors": [
+    "Boucher O",
+    "Turgeon C",
+    "Champoux S",
+    "Ménard L",
+    "Rouleau I",
+    "Lassonde M",
+    "Lepore F",
+    "Nguyen DK"
+   ],
+   "year": 2015,
+   "pubdate": "2015 May 05",
+   "journal": "Brain Research",
+   "volume": "1606",
+   "issue": null,
+   "pages": "102-112",
+   "corrections": []
+  },
+  "pmid:25724237": {
+   "pmid": "25724237",
+   "pmcid": null,
+   "doi": "10.1016/j.jstrokecerebrovasdis.2015.01.001",
+   "doi_source": "pubmed",
+   "title": "Cotard and Capgras syndrome after ischemic stroke",
+   "authors": [
+    "Sottile F",
+    "Bonanno L",
+    "Finzi G",
+    "Ascenti G",
+    "Marino S",
+    "Bramanti P",
+    "Corallo F"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Apr",
+   "journal": "Journal of Stroke and Cerebrovascular Diseases",
+   "volume": "24",
+   "issue": "4",
+   "pages": "e103-e104",
    "corrections": []
   },
   "pmid:25726260": {
@@ -16789,6 +19329,24 @@
    "volume": "2015",
    "issue": null,
    "pages": "bcr2014208525",
+   "corrections": []
+  },
+  "pmid:25890926": {
+   "pmid": "25890926",
+   "pmcid": null,
+   "doi": "10.1016/j.pjnns.2015.03.004",
+   "doi_source": "pubmed",
+   "title": "Emotional prosody expression in acoustic analysis in patients with right hemisphere ischemic stroke",
+   "authors": [
+    "Guranski K",
+    "Podemski R"
+   ],
+   "year": 2015,
+   "pubdate": "2015",
+   "journal": "Neurologia i Neurochirurgia Polska",
+   "volume": "49",
+   "issue": "2",
+   "pages": "113-120",
    "corrections": []
   },
   "pmid:25911415": {
@@ -17001,6 +19559,28 @@
    "pages": "63-70",
    "corrections": []
   },
+  "pmid:26004257": {
+   "pmid": "26004257",
+   "pmcid": null,
+   "doi": "10.5692/clinicalneurol.cn-000666",
+   "doi_source": "pubmed",
+   "title": "[Left-sided metamorphopsia of the face and simple objects caused by an infarction at the right side of the splenium of the corpus callosum]",
+   "authors": [
+    "Nagaishi A",
+    "Narita T",
+    "Gondo Y",
+    "Nakane S",
+    "Fukudome T",
+    "Matsuo H"
+   ],
+   "year": 2015,
+   "pubdate": "2015",
+   "journal": "Rinsho Shinkeigaku",
+   "volume": "55",
+   "issue": "7",
+   "pages": "465-471",
+   "corrections": []
+  },
   "pmid:26025749": {
    "pmid": "26025749",
    "pmcid": null,
@@ -17102,6 +19682,24 @@
     }
    ]
   },
+  "pmid:26058605": {
+   "pmid": "26058605",
+   "pmcid": null,
+   "doi": "10.1162/jocn_a_00828",
+   "doi_source": "pubmed",
+   "title": "A Neural Decomposition of Visual Search Using Voxel-based Morphometry",
+   "authors": [
+    "Humphreys GW",
+    "Chechlacz M"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Sep",
+   "journal": "Journal of Cognitive Neuroscience",
+   "volume": "27",
+   "issue": "9",
+   "pages": "1854-1869",
+   "corrections": []
+  },
   "pmid:26099457": {
    "pmid": "26099457",
    "pmcid": null,
@@ -17122,6 +19720,28 @@
    "volume": "119",
    "issue": null,
    "pages": "262-271",
+   "corrections": []
+  },
+  "pmid:26106363": {
+   "pmid": "26106363",
+   "pmcid": "PMC4460811",
+   "doi": "10.3389/fneur.2015.00130",
+   "doi_source": "pubmed",
+   "title": "Loss of Autonoetic Awareness of Recent Autobiographical Episodes and Accelerated Long-Term Forgetting in a Patient with Previously Unrecognized Glutamic Acid Decarboxylase Antibody Related Limbic Encephalitis",
+   "authors": [
+    "Witt JA",
+    "Vogt VL",
+    "Widman G",
+    "Langen KJ",
+    "Elger CE",
+    "Helmstaedter C"
+   ],
+   "year": 2015,
+   "pubdate": "2015",
+   "journal": "Frontiers in Neurology",
+   "volume": "6",
+   "issue": null,
+   "pages": "130",
    "corrections": []
   },
   "pmid:26122586": {
@@ -17225,6 +19845,54 @@
    "pages": "768",
    "corrections": []
   },
+  "pmid:26154253": {
+   "pmid": "26154253",
+   "pmcid": "PMC4495981",
+   "doi": "10.1371/journal.pone.0129970",
+   "doi_source": "pubmed",
+   "title": "Neurofunctional Signature of Hyperfamiliarity for Unknown Faces",
+   "authors": [
+    "Negro E",
+    "D'Agata F",
+    "Caroppo P",
+    "Coriasco M",
+    "Ferrio F",
+    "Celeghin A",
+    "Diano M",
+    "Rubino E",
+    "de Gelder B",
+    "Rainero I",
+    "Pinessi L",
+    "Tamietto M"
+   ],
+   "year": 2015,
+   "pubdate": "2015",
+   "journal": "PLOS ONE",
+   "volume": "10",
+   "issue": "7",
+   "pages": "e0129970",
+   "corrections": []
+  },
+  "pmid:26179540": {
+   "pmid": "26179540",
+   "pmcid": null,
+   "doi": "10.2169/internalmedicine.54.4121",
+   "doi_source": "pubmed",
+   "title": "Claude's Syndrome without Ptosis Caused by a Midbrain Infarction",
+   "authors": [
+    "Tsuda H",
+    "Fujita T",
+    "Maruyama K",
+    "Ishihara M"
+   ],
+   "year": 2015,
+   "pubdate": "2015",
+   "journal": "Internal Medicine",
+   "volume": "54",
+   "issue": "14",
+   "pages": "1799-1801",
+   "corrections": []
+  },
   "pmid:26192538": {
    "pmid": "26192538",
    "pmcid": null,
@@ -17243,6 +19911,34 @@
    "volume": "30",
    "issue": "2",
    "pages": "213-224",
+   "corrections": []
+  },
+  "pmid:26194195": {
+   "pmid": "26194195",
+   "pmcid": "PMC5757514",
+   "doi": "10.1007/s00415-015-7845-x",
+   "doi_source": "pubmed",
+   "title": "A multimodal neuroimaging study of a case of crossed nonfluent/agrammatic primary progressive aphasia",
+   "authors": [
+    "Spinelli EG",
+    "Caso F",
+    "Agosta F",
+    "Gambina G",
+    "Magnani G",
+    "Canu E",
+    "Blasi V",
+    "Perani D",
+    "Comi G",
+    "Falini A",
+    "Gorno-Tempini ML",
+    "Filippi M"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Oct",
+   "journal": "Journal of Neurology",
+   "volume": "262",
+   "issue": "10",
+   "pages": "2336-2345",
    "corrections": []
   },
   "pmid:26264514": {
@@ -17409,6 +20105,68 @@
    "volume": "138",
    "issue": "12",
    "pages": "3793-3802",
+   "corrections": []
+  },
+  "pmid:26460984": {
+   "pmid": "26460984",
+   "pmcid": null,
+   "doi": "10.1016/j.bandl.2015.05.011",
+   "doi_source": "pubmed",
+   "title": "Apraxic agraphia following thalamic damage: Three new cases",
+   "authors": [
+    "Vandenborre D",
+    "van Dun K",
+    "Engelborghs S",
+    "Mariën P"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Nov",
+   "journal": "Brain and Language",
+   "volume": "150",
+   "issue": null,
+   "pages": "153-165",
+   "corrections": []
+  },
+  "pmid:26465238": {
+   "pmid": "26465238",
+   "pmcid": "PMC4689665",
+   "doi": "10.1016/j.cortex.2015.09.005",
+   "doi_source": "pubmed",
+   "title": "Predicting aphasia type from brain damage measured with structural MRI",
+   "authors": [
+    "Yourganov G",
+    "Smith KG",
+    "Fridriksson J",
+    "Rorden C"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Dec",
+   "journal": "Cortex",
+   "volume": "73",
+   "issue": null,
+   "pages": "203-215",
+   "corrections": []
+  },
+  "pmid:26475210": {
+   "pmid": "26475210",
+   "pmcid": null,
+   "doi": "10.1016/j.clinph.2015.07.041",
+   "doi_source": "pubmed",
+   "title": "Saccade abnormalities associated with focal cerebral lesions - How cortical and basal ganglia commands shape saccades in humans",
+   "authors": [
+    "Terao Y",
+    "Fukuda H",
+    "Tokushuge S",
+    "Nomura Y",
+    "Hanajima R",
+    "Ugawa Y"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Aug",
+   "journal": "Clinical Neurophysiology",
+   "volume": "127",
+   "issue": "8",
+   "pages": "2953-2967",
    "corrections": []
   },
   "pmid:26485034": {
@@ -17671,6 +20429,45 @@
    "pages": "158-170",
    "corrections": []
   },
+  "pmid:26613174": {
+   "pmid": "26613174",
+   "pmcid": "PMC5107741",
+   "doi": "10.3171/2015.5.jns142788",
+   "doi_source": "pubmed",
+   "title": "The cognitive and behavioral effects of meningioma lesions involving the ventromedial prefrontal cortex",
+   "authors": [
+    "Abel TJ",
+    "Manzel K",
+    "Bruss J",
+    "Belfi AM",
+    "Howard MA 3rd",
+    "Tranel D"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Jun",
+   "journal": "Journal of Neurosurgery",
+   "volume": "124",
+   "issue": "6",
+   "pages": "1568-1577",
+   "corrections": []
+  },
+  "pmid:26639402": {
+   "pmid": "26639402",
+   "pmcid": null,
+   "doi": "10.1016/j.jstrokecerebrovasdis.2015.10.027",
+   "doi_source": "pubmed",
+   "title": "Pure Hemiparkinsonism Secondary to Contralateral Lacunar Stroke in the Substantia Nigra",
+   "authors": [
+    "Robles LA"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Feb",
+   "journal": "Journal of Stroke and Cerebrovascular Diseases",
+   "volume": "25",
+   "issue": "2",
+   "pages": "e20-e21",
+   "corrections": []
+  },
   "pmid:26645260": {
    "pmid": "26645260",
    "pmcid": null,
@@ -17760,6 +20557,28 @@
    "volume": "139",
    "issue": "2",
    "pages": "588-604",
+   "corrections": []
+  },
+  "pmid:26707082": {
+   "pmid": "26707082",
+   "pmcid": "PMC4754140",
+   "doi": "10.1016/j.cortex.2015.10.020",
+   "doi_source": "pubmed",
+   "title": "Segregation of anterior temporal regions critical for retrieving names of unique and non-unique entities reflects underlying long-range connectivity",
+   "authors": [
+    "Mehta S",
+    "Inoue K",
+    "Rudrauf D",
+    "Damasio H",
+    "Tranel D",
+    "Grabowski T"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Feb",
+   "journal": "Cortex",
+   "volume": "75",
+   "issue": null,
+   "pages": "1-19",
    "corrections": []
   },
   "pmid:26715034": {
@@ -17883,6 +20702,30 @@
    "volume": "82",
    "issue": null,
    "pages": "142-148",
+   "corrections": []
+  },
+  "pmid:26803758": {
+   "pmid": "26803758",
+   "pmcid": null,
+   "doi": "10.1007/s10072-016-2486-0",
+   "doi_source": "pubmed",
+   "title": "Asterixis in the leg induced by anterior cerebral artery infarction",
+   "authors": [
+    "Sunwoo MK",
+    "Jang HS",
+    "Roh SY",
+    "Yoo HJ",
+    "Jeong EH",
+    "Kim BS",
+    "Choe YR",
+    "Lee KE"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Jun",
+   "journal": "Neurological Sciences",
+   "volume": "37",
+   "issue": "6",
+   "pages": "979-981",
    "corrections": []
   },
   "pmid:26855336": {
@@ -18051,6 +20894,36 @@
    "pages": "bhw010",
    "corrections": []
   },
+  "pmid:26876010": {
+   "pmid": "26876010",
+   "pmcid": null,
+   "doi": "10.1016/j.bbr.2016.02.004",
+   "doi_source": "pubmed",
+   "title": "The right hemisphere is dominant in organization of visual search-A study in stroke patients",
+   "authors": [
+    "Ten Brink AF",
+    "Biesbroek JM",
+    "Kuijf HJ",
+    "Van der Stigchel S",
+    "Oort Q",
+    "Visser-Meily JM",
+    "Nijboer TC"
+   ],
+   "year": 2016,
+   "pubdate": "2016 May 01",
+   "journal": "Behavioural Brain Research",
+   "volume": "304",
+   "issue": null,
+   "pages": "71-79",
+   "corrections": [
+    {
+     "type": "erratum",
+     "citation": "Behav Brain Res. 2017 Feb 15;319:234. doi: 10.1016/j.bbr.2016.11.034.",
+     "doi": "10.1016/j.bbr.2016.11.034",
+     "pmid": "27923509"
+    }
+   ]
+  },
   "pmid:26900565": {
    "pmid": "26900565",
    "pmcid": "PMC4724038",
@@ -18126,6 +20999,25 @@
    "volume": "46",
    "issue": "3",
    "pages": "193-199",
+   "corrections": []
+  },
+  "pmid:26928117": {
+   "pmid": "26928117",
+   "pmcid": null,
+   "doi": "10.1080/13554794.2016.1148743",
+   "doi_source": "pubmed",
+   "title": "Callosal apraxia: a 34-year follow-up study",
+   "authors": [
+    "Falchook AD",
+    "Watson RT",
+    "Heilman KM"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Jun",
+   "journal": "Neurocase",
+   "volume": "22",
+   "issue": "3",
+   "pages": "306-311",
    "corrections": []
   },
   "pmid:26945505": {
@@ -18234,6 +21126,44 @@
    "pages": "1517-1526",
    "corrections": []
   },
+  "pmid:26982342": {
+   "pmid": "26982342",
+   "pmcid": "PMC4926227",
+   "doi": "10.1089/ther.2016.0004",
+   "doi_source": "pubmed",
+   "title": "Intractable Central Hyperthermia in the Setting of Brainstem Hemorrhage",
+   "authors": [
+    "Samudra N",
+    "Figueroa S"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Jun",
+   "journal": "Therapeutic Hypothermia and Temperature Management",
+   "volume": "6",
+   "issue": "2",
+   "pages": "98-101",
+   "corrections": []
+  },
+  "pmid:26995360": {
+   "pmid": "26995360",
+   "pmcid": null,
+   "doi": "10.1007/s00415-016-8088-1",
+   "doi_source": "pubmed",
+   "title": "Internuclear ophthalmoplegia plus ataxia indicates a dorsomedial tegmental lesion at the pontomesencephalic junction",
+   "authors": [
+    "Lee SU",
+    "Kim HJ",
+    "Park JJ",
+    "Kim JS"
+   ],
+   "year": 2016,
+   "pubdate": "2016 May",
+   "journal": "Journal of Neurology",
+   "volume": "263",
+   "issue": "5",
+   "pages": "973-980",
+   "corrections": []
+  },
   "pmid:27035699": {
    "pmid": "27035699",
    "pmcid": null,
@@ -18275,6 +21205,27 @@
    "volume": "7",
    "issue": null,
    "pages": "340",
+   "corrections": []
+  },
+  "pmid:27067886": {
+   "pmid": "27067886",
+   "pmcid": null,
+   "doi": "10.1016/j.jstrokecerebrovasdis.2016.03.020",
+   "doi_source": "pubmed",
+   "title": "Clinical Study of Eleven Patients with Midbrain Infarction-Induced Oculomotor Nerve Palsy",
+   "authors": [
+    "Ogawa K",
+    "Suzuki Y",
+    "Takahashi K",
+    "Kamei S",
+    "Ishikawa H"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Jul",
+   "journal": "Journal of Stroke and Cerebrovascular Diseases",
+   "volume": "25",
+   "issue": "7",
+   "pages": "1631-1638",
    "corrections": []
   },
   "pmid:27069376": {
@@ -18675,6 +21626,45 @@
    "volume": "536",
    "issue": "7615",
    "pages": "171-178",
+   "corrections": []
+  },
+  "pmid:27444051": {
+   "pmid": "27444051",
+   "pmcid": null,
+   "doi": "10.1176/appi.neuropsych.15120418",
+   "doi_source": "pubmed",
+   "title": "Capgras Syndrome and Phantom Vest Following Traumatic Brain Injury",
+   "authors": [
+    "Jones M",
+    "Byars JA",
+    "Mas-Rodriguez M",
+    "Arciniegas DB"
+   ],
+   "year": 2016,
+   "pubdate": "2016",
+   "journal": "The Journal of Neuropsychiatry and Clinical Neurosciences",
+   "volume": "28",
+   "issue": "3",
+   "pages": "253-254",
+   "corrections": []
+  },
+  "pmid:27450929": {
+   "pmid": "27450929",
+   "pmcid": null,
+   "doi": "10.1016/j.brainres.2016.07.033",
+   "doi_source": "pubmed",
+   "title": "The role of parieto-temporal connectivity in pure neglect dyslexia",
+   "authors": [
+    "Ptak R",
+    "Di Pietro M",
+    "Pignat JM"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Oct 01",
+   "journal": "Brain Research",
+   "volume": "1648",
+   "issue": "Pt A",
+   "pages": "144-151",
    "corrections": []
   },
   "pmid:27469272": {
@@ -19111,6 +22101,26 @@
    "pages": "228",
    "corrections": []
   },
+  "pmid:27856533": {
+   "pmid": "27856533",
+   "pmcid": "PMC5129222",
+   "doi": "10.1136/bcr-2016-218205",
+   "doi_source": "pubmed",
+   "title": "Neurogenic fever in a patient with a chordoid glioma",
+   "authors": [
+    "García Carretero R",
+    "Romero Brugera M",
+    "Vazquez-Gomez O",
+    "Rebollo-Aparicio N"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Nov 17",
+   "journal": "BMJ Case Reports",
+   "volume": "2016",
+   "issue": null,
+   "pages": "bcr2016218205",
+   "corrections": []
+  },
   "pmid:27903725": {
    "pmid": "27903725",
    "pmcid": "PMC5148217",
@@ -19215,6 +22225,25 @@
    "volume": "140",
    "issue": "2",
    "pages": "497-507",
+   "corrections": []
+  },
+  "pmid:28129062": {
+   "pmid": "28129062",
+   "pmcid": "PMC11731523",
+   "doi": "10.1162/jocn_a_01101",
+   "doi_source": "pubmed",
+   "title": "\"Nonspatial\" Attentional Deficits Interact with Spatial Position in Neglect",
+   "authors": [
+    "Li D",
+    "Rorden C",
+    "Karnath HO"
+   ],
+   "year": 2017,
+   "pubdate": "2017 May",
+   "journal": "Journal of Cognitive Neuroscience",
+   "volume": "29",
+   "issue": "5",
+   "pages": "911-918",
    "corrections": []
   },
   "pmid:28168364": {
@@ -19420,6 +22449,28 @@
    "volume": "81",
    "issue": "4",
    "pages": "502-511",
+   "corrections": []
+  },
+  "pmid:28279670": {
+   "pmid": "28279670",
+   "pmcid": null,
+   "doi": "10.1016/j.neuropsychologia.2017.03.008",
+   "doi_source": "pubmed",
+   "title": "Normal voice processing after posterior superior temporal sulcus lesion",
+   "authors": [
+    "Jiahui G",
+    "Garrido L",
+    "Liu RR",
+    "Susilo T",
+    "Barton JJS",
+    "Duchaine B"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Oct",
+   "journal": "Neuropsychologia",
+   "volume": "105",
+   "issue": null,
+   "pages": "215-222",
    "corrections": []
   },
   "pmid:28293179": {
@@ -19958,6 +23009,28 @@
    "pages": "e0177474",
    "corrections": []
   },
+  "pmid:28552869": {
+   "pmid": "28552869",
+   "pmcid": null,
+   "doi": "10.5692/clinicalneurol.cn-000988",
+   "doi_source": "pubmed",
+   "title": "[Foreign accent syndrome caused by the left precentral infarction-a case report]",
+   "authors": [
+    "Tokida H",
+    "Shiga Y",
+    "Shimoe Y",
+    "Yamori S",
+    "Tanaka A",
+    "Kuriyama M"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Jun 28",
+   "journal": "Rinsho Shinkeigaku",
+   "volume": "57",
+   "issue": "6",
+   "pages": "293-297",
+   "corrections": []
+  },
   "pmid:28567027": {
    "pmid": "28567027",
    "pmcid": "PMC5434105",
@@ -20074,6 +23147,27 @@
    "pages": "68-72",
    "corrections": []
   },
+  "pmid:28711815": {
+   "pmid": "28711815",
+   "pmcid": "PMC5565695",
+   "doi": "10.1016/j.cortex.2017.06.003",
+   "doi_source": "pubmed",
+   "title": "Geschwind Syndrome in frontotemporal lobar degeneration: Neuroanatomical and neuropsychological features over 9 years",
+   "authors": [
+    "Veronelli L",
+    "Makaretz SJ",
+    "Quimby M",
+    "Dickerson BC",
+    "Collins JA"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Sep",
+   "journal": "Cortex",
+   "volume": "94",
+   "issue": null,
+   "pages": "27-38",
+   "corrections": []
+  },
   "pmid:28712994": {
    "pmid": "28712994",
    "pmcid": null,
@@ -20097,6 +23191,30 @@
    "volume": "170",
    "issue": null,
    "pages": "283-295",
+   "corrections": []
+  },
+  "pmid:28732749": {
+   "pmid": "28732749",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2017.05.025",
+   "doi_source": "pubmed",
+   "title": "Body representation disorders predict left right orientation impairments after stroke: A voxel-based lesion symptom mapping study",
+   "authors": [
+    "van Stralen HE",
+    "Dijkerman HC",
+    "Biesbroek JM",
+    "Kuijf HJ",
+    "van Gemert HMA",
+    "Sluiter D",
+    "Kappelle LJ",
+    "van Zandvoort MJE"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Jul",
+   "journal": "Cortex",
+   "volume": "104",
+   "issue": null,
+   "pages": "140-153",
    "corrections": []
   },
   "pmid:28740065": {
@@ -20360,6 +23478,28 @@
    "volume": "44",
    "issue": "5",
    "pages": "613-614",
+   "corrections": []
+  },
+  "pmid:28886692": {
+   "pmid": "28886692",
+   "pmcid": "PMC5591514",
+   "doi": "10.1186/s12883-017-0962-7",
+   "doi_source": "pubmed",
+   "title": "Supernumerary phantom limb in a patient with basal ganglia hemorrhage - a case report and review of the literature",
+   "authors": [
+    "Kim HR",
+    "Han JY",
+    "Park YH",
+    "Kim BJ",
+    "Yang W",
+    "Kim S"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Sep 08",
+   "journal": "BMC Neurology",
+   "volume": "17",
+   "issue": "1",
+   "pages": "180",
    "corrections": []
   },
   "pmid:28895445": {
@@ -20982,6 +24122,49 @@
    "pages": "234-247",
    "corrections": []
   },
+  "pmid:29238582": {
+   "pmid": "29238582",
+   "pmcid": "PMC5721957",
+   "doi": "10.1177/2050313x17745209",
+   "doi_source": "pubmed",
+   "title": "Inferior colliculus syndrome: Clinical magnetic resonance microscopy anatomic analysis on a 7 T system",
+   "authors": [
+    "Kwee IL",
+    "Matsuzawa H",
+    "Nakada K",
+    "Fujii Y",
+    "Nakada T"
+   ],
+   "year": 2017,
+   "pubdate": "2017",
+   "journal": "SAGE Open Medical Case Reports",
+   "volume": "5",
+   "issue": null,
+   "pages": "2050313X17745209",
+   "corrections": []
+  },
+  "pmid:29248158": {
+   "pmid": "29248158",
+   "pmcid": "PMC6181803",
+   "doi": "10.1016/j.cortex.2017.11.009",
+   "doi_source": "pubmed",
+   "title": "The role of left insula in executive set-switching: Lesion evidence from an acute stroke cohort",
+   "authors": [
+    "Varjačić A",
+    "Mantini D",
+    "Levenstein J",
+    "Slavkova ED",
+    "Demeyere N",
+    "Gillebert CR"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Oct",
+   "journal": "Cortex",
+   "volume": "107",
+   "issue": null,
+   "pages": "92-101",
+   "corrections": []
+  },
   "pmid:29250747": {
    "pmid": "29250747",
    "pmcid": "PMC6132648",
@@ -21572,6 +24755,24 @@
    "pages": "1184-1198",
    "corrections": []
   },
+  "pmid:29560622": {
+   "pmid": "29560622",
+   "pmcid": "PMC5906401",
+   "doi": "10.3341/kjo.2017.0065",
+   "doi_source": "pubmed",
+   "title": "Bilateral Vertical Gaze Palsy after Cerebral Digital Subtraction Angiography Due to Unilateral Midbrain Infarction",
+   "authors": [
+    "Kim JH",
+    "Kim WJ"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Apr",
+   "journal": "Korean Journal of Ophthalmology",
+   "volume": "32",
+   "issue": "2",
+   "pages": "154",
+   "corrections": []
+  },
   "pmid:29604176": {
    "pmid": "29604176",
    "pmcid": null,
@@ -21590,6 +24791,28 @@
    "volume": "13",
    "issue": "3",
    "pages": "398-416",
+   "corrections": []
+  },
+  "pmid:29606346": {
+   "pmid": "29606346",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2018.02.017",
+   "doi_source": "pubmed",
+   "title": "Accelerated long-term forgetting in resected and seizure-free temporal lobe epilepsy patients",
+   "authors": [
+    "Visser M",
+    "Forn C",
+    "Gómez-Ibáñez A",
+    "Rosell-Negre P",
+    "Villanueva V",
+    "Ávila C"
+   ],
+   "year": 2019,
+   "pubdate": "2019 Jan",
+   "journal": "Cortex",
+   "volume": "110",
+   "issue": null,
+   "pages": "80-91",
    "corrections": []
   },
   "pmid:29664465": {
@@ -21651,6 +24874,24 @@
    "volume": "9",
    "issue": null,
    "pages": "224",
+   "corrections": []
+  },
+  "pmid:29685912": {
+   "pmid": "29685912",
+   "pmcid": "PMC5915249",
+   "doi": "10.1503/cmaj.180023",
+   "doi_source": "pubmed",
+   "title": "Eight-and-a-half syndrome: one-and-a-half syndrome with peripheral facial nerve palsy",
+   "authors": [
+    "Almutlaq A",
+    "Richard A"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Apr 23",
+   "journal": "Canadian Medical Association Journal",
+   "volume": "190",
+   "issue": "16",
+   "pages": "E510-E510",
    "corrections": []
   },
   "pmid:29712567": {
@@ -22116,6 +25357,26 @@
    "pages": "644-654",
    "corrections": []
   },
+  "pmid:29982424": {
+   "pmid": "29982424",
+   "pmcid": "PMC6061866",
+   "doi": "10.1093/brain/awy161",
+   "doi_source": "pubmed",
+   "title": "Localizing parkinsonism based on focal brain lesions",
+   "authors": [
+    "Joutsa J",
+    "Horn A",
+    "Hsu J",
+    "Fox MD"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Aug 01",
+   "journal": "Brain",
+   "volume": "141",
+   "issue": "8",
+   "pages": "2445-2456",
+   "corrections": []
+  },
   "pmid:30011044": {
    "pmid": "30011044",
    "pmcid": "PMC6702412",
@@ -22334,6 +25595,28 @@
    "volume": "12",
    "issue": null,
    "pages": "68",
+   "corrections": []
+  },
+  "pmid:30175805": {
+   "pmid": "30175805",
+   "pmcid": null,
+   "doi": "10.5692/clinicalneurol.cn-001081",
+   "doi_source": "pubmed",
+   "title": "[A case of various illusion, and hallucination caused by occipital lobe infarction]",
+   "authors": [
+    "Tokida H",
+    "Takeshima S",
+    "Takeshita J",
+    "Shimoe Y",
+    "Yamori S",
+    "Kuriyama M"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Sep 28",
+   "journal": "Rinsho Shinkeigaku",
+   "volume": "58",
+   "issue": "9",
+   "pages": "556-559",
    "corrections": []
   },
   "pmid:30201770": {
@@ -22710,6 +25993,25 @@
    "volume": "18",
    "issue": "13",
    "pages": "23",
+   "corrections": []
+  },
+  "pmid:30604744": {
+   "pmid": "30604744",
+   "pmcid": "PMC6318292",
+   "doi": "10.1038/s41467-018-07912-5",
+   "doi_source": "pubmed",
+   "title": "Model-based lesion mapping of cognitive control using the Wisconsin Card Sorting Test",
+   "authors": [
+    "Gläscher J",
+    "Adolphs R",
+    "Tranel D"
+   ],
+   "year": 2019,
+   "pubdate": "2019 Jan 03",
+   "journal": "Nature Communications",
+   "volume": "10",
+   "issue": "1",
+   "pages": "20",
    "corrections": []
   },
   "pmid:30661737": {
@@ -23257,6 +26559,26 @@
    "pages": "249-265",
    "corrections": []
   },
+  "pmid:31147408": {
+   "pmid": "31147408",
+   "pmcid": "PMC6557407",
+   "doi": "10.1136/bcr-2018-228304",
+   "doi_source": "pubmed",
+   "title": "Releasing forced grasp reflex by use of concomitant imitation behaviour during rehabilitation of a stroke patient",
+   "authors": [
+    "Watanabe D",
+    "Matsunobe I",
+    "Okuma Y",
+    "Nagaoka M"
+   ],
+   "year": 2019,
+   "pubdate": "2019 May 29",
+   "journal": "BMJ Case Reports",
+   "volume": "12",
+   "issue": "5",
+   "pages": "e228304",
+   "corrections": []
+  },
   "pmid:31181393": {
    "pmid": "31181393",
    "pmcid": null,
@@ -23278,6 +26600,46 @@
    "volume": "117",
    "issue": null,
    "pages": "299-310",
+   "corrections": []
+  },
+  "pmid:31205125": {
+   "pmid": "31205125",
+   "pmcid": null,
+   "doi": "10.1097/wnn.0000000000000191",
+   "doi_source": "pubmed",
+   "title": "A Case of Capgras Syndrome With Frontotemporal Dementia",
+   "authors": [
+    "Metin B",
+    "Arikan MK",
+    "Kalem SA",
+    "Tarhan N"
+   ],
+   "year": 2019,
+   "pubdate": "2019 Jun",
+   "journal": "Cognitive and Behavioral Neurology",
+   "volume": "32",
+   "issue": "2",
+   "pages": "134-138",
+   "corrections": []
+  },
+  "pmid:31218228": {
+   "pmid": "31218228",
+   "pmcid": "PMC6537009",
+   "doi": "10.1155/2019/9458039",
+   "doi_source": "pubmed",
+   "title": "Clinical Features, Etiology, and 6-Month Prognosis of Isolated Corpus Callosum Infarction",
+   "authors": [
+    "Zhang Z",
+    "Meng X",
+    "Liu W",
+    "Liu Z"
+   ],
+   "year": 2019,
+   "pubdate": "2019",
+   "journal": "BioMed Research International",
+   "volume": "2019",
+   "issue": null,
+   "pages": "1-9",
    "corrections": []
   },
   "pmid:31219571": {
@@ -23340,6 +26702,30 @@
    "volume": "19",
    "issue": "5",
    "pages": "1286-1298",
+   "corrections": []
+  },
+  "pmid:31263512": {
+   "pmid": "31263512",
+   "pmcid": "PMC6556322",
+   "doi": "10.1155/2019/7835710",
+   "doi_source": "pubmed",
+   "title": "Attention Deficits in Stroke Patients: The Role of Lesion Characteristics, Time from Stroke, and Concomitant Neuropsychological Deficits",
+   "authors": [
+    "Spaccavento S",
+    "Marinelli CV",
+    "Nardulli R",
+    "Macchitella L",
+    "Bivona U",
+    "Piccardi L",
+    "Zoccolotti P",
+    "Angelelli P"
+   ],
+   "year": 2019,
+   "pubdate": "2019",
+   "journal": "Behavioural Neurology",
+   "volume": "2019",
+   "issue": null,
+   "pages": "1-12",
    "corrections": []
   },
   "pmid:31375081": {
@@ -23464,6 +26850,73 @@
    "volume": "202",
    "issue": null,
    "pages": "116137",
+   "corrections": []
+  },
+  "pmid:31480902": {
+   "pmid": "31480902",
+   "pmcid": null,
+   "doi": "10.1080/02643294.2019.1642861",
+   "doi_source": "pubmed",
+   "title": "When colours split from objects: The disconnection of colour perception from colour language and colour knowledge",
+   "authors": [
+    "Siuda-Krzywicka K",
+    "Witzel C",
+    "Taga M",
+    "Delanoe M",
+    "Cohen L",
+    "Bartolomeo P"
+   ],
+   "year": 2020,
+   "pubdate": "2020",
+   "journal": "Cognitive Neuropsychology",
+   "volume": "37",
+   "issue": "5-6",
+   "pages": "325-339",
+   "corrections": []
+  },
+  "pmid:31484060": {
+   "pmid": "31484060",
+   "pmcid": null,
+   "doi": "10.1016/j.celrep.2019.08.003",
+   "doi_source": "pubmed",
+   "title": "Color Categorization Independent of Color Naming",
+   "authors": [
+    "Siuda-Krzywicka K",
+    "Witzel C",
+    "Chabani E",
+    "Taga M",
+    "Coste C",
+    "Cools N",
+    "Ferrieux S",
+    "Cohen L",
+    "Seidel Malkinson T",
+    "Bartolomeo P"
+   ],
+   "year": 2019,
+   "pubdate": "2019 Sep 03",
+   "journal": "Cell Reports",
+   "volume": "28",
+   "issue": "10",
+   "pages": "2471-2479.e5",
+   "corrections": []
+  },
+  "pmid:31543808": {
+   "pmid": "31543808",
+   "pmcid": "PMC6738230",
+   "doi": "10.1159/000501794",
+   "doi_source": "pubmed",
+   "title": "Wall-Eyed Monocular Internuclear Ophthalmoplegia (WEMINO) and Millard-Gubler Syndromes in a Patient with Isolated Pontine Infarction: Topographic, Oculomotor, and Radiological Analysis of Two Very Uncommon Conditions",
+   "authors": [
+    "Ceballos-Lizarraga R",
+    "Palomino-Díaz C",
+    "Romero-Figueroa JÁ"
+   ],
+   "year": 2019,
+   "pubdate": "2019",
+   "journal": "Case Reports in Neurology",
+   "volume": "11",
+   "issue": "2",
+   "pages": "230-237",
    "corrections": []
   },
   "pmid:31607099": {
@@ -23667,6 +27120,28 @@
    "pages": "427-442",
    "corrections": []
   },
+  "pmid:31740940": {
+   "pmid": "31740940",
+   "pmcid": "PMC6906597",
+   "doi": "10.1093/brain/awz332",
+   "doi_source": "pubmed",
+   "title": "Looking beyond the face area: lesion network mapping of prosopagnosia",
+   "authors": [
+    "Cohen AL",
+    "Soussand L",
+    "Corrow SL",
+    "Martinaud O",
+    "Barton JJS",
+    "Fox MD"
+   ],
+   "year": 2019,
+   "pubdate": "2019 Dec 01",
+   "journal": "Brain",
+   "volume": "142",
+   "issue": "12",
+   "pages": "3975-3990",
+   "corrections": []
+  },
   "pmid:31783736": {
    "pmid": "31783736",
    "pmcid": "PMC6884807",
@@ -23724,6 +27199,30 @@
    "volume": "11",
    "issue": "3",
    "pages": "319-324",
+   "corrections": []
+  },
+  "pmid:31826823": {
+   "pmid": "31826823",
+   "pmcid": null,
+   "doi": "10.1016/j.neucli.2019.11.001",
+   "doi_source": "pubmed",
+   "title": "Precise finger somatotopy revealed by focal motor cortex injury",
+   "authors": [
+    "Ahdab R",
+    "Ayache SS",
+    "Hosseini H",
+    "Mansour AG",
+    "Kerschen P",
+    "Farhat WH",
+    "Chalah MA",
+    "Lefaucheur JP"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Feb",
+   "journal": "Neurophysiologie Clinique",
+   "volume": "50",
+   "issue": "1",
+   "pages": "27-31",
    "corrections": []
   },
   "pmid:31851027": {
@@ -23918,6 +27417,31 @@
    "pages": "881-907",
    "corrections": []
   },
+  "pmid:31956086": {
+   "pmid": "31956086",
+   "pmcid": null,
+   "doi": "10.1016/j.jocn.2020.01.038",
+   "doi_source": "pubmed",
+   "title": "Accelerated long-term forgetting after amygdalohippocampectomy in temporal lobe epilepsy",
+   "authors": [
+    "Polat B",
+    "Yılmaz NH",
+    "Mantar N",
+    "Cadirci F",
+    "Sitrava S",
+    "Ozmansur EN",
+    "Uzan M",
+    "Özkara C",
+    "Hanoglu L"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Feb",
+   "journal": "Journal of Clinical Neuroscience",
+   "volume": "72",
+   "issue": null,
+   "pages": "43-49",
+   "corrections": []
+  },
   "pmid:31965011": {
    "pmid": "31965011",
    "pmcid": "PMC6972933",
@@ -24034,6 +27558,26 @@
    "volume": "27",
    "issue": "4",
    "pages": "607-639",
+   "corrections": []
+  },
+  "pmid:31999167": {
+   "pmid": "31999167",
+   "pmcid": "PMC7249258",
+   "doi": "10.1037/neu0000619",
+   "doi_source": "pubmed",
+   "title": "Exploratory examination of lexical and neuroanatomic correlates of neglect dyslexia",
+   "authors": [
+    "Boukrina O",
+    "Chen P",
+    "Budinoska T",
+    "Barrett AM"
+   ],
+   "year": 2020,
+   "pubdate": "2020 May",
+   "journal": "Neuropsychology",
+   "volume": "34",
+   "issue": "4",
+   "pages": "404-419",
    "corrections": []
   },
   "pmid:32046535": {
@@ -24266,6 +27810,31 @@
    "volume": "94",
    "issue": "14",
    "pages": "e1557-e1558",
+   "corrections": []
+  },
+  "pmid:32155237": {
+   "pmid": "32155237",
+   "pmcid": "PMC7191302",
+   "doi": "10.1093/brain/awaa057",
+   "doi_source": "pubmed",
+   "title": "White matter basis for the hub-and-spoke semantic representation: evidence from semantic dementia",
+   "authors": [
+    "Chen Y",
+    "Huang L",
+    "Chen K",
+    "Ding J",
+    "Zhang Y",
+    "Yang Q",
+    "Lv Y",
+    "Han Z",
+    "Guo Q"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Apr 01",
+   "journal": "Brain",
+   "volume": "143",
+   "issue": "4",
+   "pages": "1206-1219",
    "corrections": []
   },
   "pmid:32155246": {
@@ -24900,6 +28469,27 @@
    "pages": "822",
    "corrections": []
   },
+  "pmid:32868577": {
+   "pmid": "32868577",
+   "pmcid": null,
+   "doi": "10.1097/wno.0000000000001035",
+   "doi_source": "pubmed",
+   "title": "Bedside Assessment of Vergence in Stroke Patients",
+   "authors": [
+    "Anagnostou E",
+    "Koutsoudaki P",
+    "Tountopoulou A",
+    "Spengos K",
+    "Vassilopoulou S"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Dec 01",
+   "journal": "Journal of Neuro-Ophthalmology",
+   "volume": "41",
+   "issue": "4",
+   "pages": "424-430",
+   "corrections": []
+  },
   "pmid:32893993": {
    "pmid": "32893993",
    "pmcid": "PMC7667346",
@@ -24965,6 +28555,26 @@
    "volume": "29",
    "issue": "10",
    "pages": "105183",
+   "corrections": []
+  },
+  "pmid:32930641": {
+   "pmid": "32930641",
+   "pmcid": null,
+   "doi": "10.1080/13554794.2020.1820529",
+   "doi_source": "pubmed",
+   "title": "Musical hallucinations with a right frontotemporal stroke",
+   "authors": [
+    "Buchwald N",
+    "Kelly A",
+    "Heilman KM",
+    "Simpkins AN"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Oct",
+   "journal": "Neurocase",
+   "volume": "26",
+   "issue": "5",
+   "pages": "313-316",
    "corrections": []
   },
   "pmid:32939401": {
@@ -25084,6 +28694,25 @@
    "volume": "12",
    "issue": "9",
    "pages": "e10292",
+   "corrections": []
+  },
+  "pmid:33063481": {
+   "pmid": "33063481",
+   "pmcid": null,
+   "doi": "10.4088/pcc.19l02584",
+   "doi_source": "pubmed",
+   "title": "A Case of Peduncular Hallucinosis Due to Right Pontine and Cerebral Peduncle Cerebrovascular Accident Treated Successfully With Risperidone: Insights Into an Uncommon Cause of Visual Hallucinations",
+   "authors": [
+    "Spiegel DR",
+    "Harsch C",
+    "Pattison A"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Oct 15",
+   "journal": "The Primary Care Companion For CNS Disorders",
+   "volume": "22",
+   "issue": "5",
+   "pages": null,
    "corrections": []
   },
   "pmid:33070531": {
@@ -25421,6 +29050,29 @@
    "pages": "875-881",
    "corrections": []
   },
+  "pmid:33443872": {
+   "pmid": "33443872",
+   "pmcid": null,
+   "doi": "10.1097/wad.0000000000000429",
+   "doi_source": "pubmed",
+   "title": "Parosmia in Right-lateralized Semantic Variant Primary Progressive Aphasia: A Case Report",
+   "authors": [
+    "Joo JY",
+    "Kim HG",
+    "Lee KM",
+    "Ko SH",
+    "Rhee HY",
+    "Park KC",
+    "Lee JS"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Apr-Jun 01",
+   "journal": "Alzheimer Disease & Associated Disorders",
+   "volume": "35",
+   "issue": "2",
+   "pages": "160-163",
+   "corrections": []
+  },
   "pmid:33460791": {
    "pmid": "33460791",
    "pmcid": null,
@@ -25462,6 +29114,29 @@
    "volume": "17",
    "issue": "1",
    "pages": "142",
+   "corrections": []
+  },
+  "pmid:33504343": {
+   "pmid": "33504343",
+   "pmcid": "PMC7839217",
+   "doi": "10.1186/s12886-020-01800-7",
+   "doi_source": "pubmed",
+   "title": "Cerebral trauma-induced dyschromatopsia in the left hemifield: case presentation",
+   "authors": [
+    "Mase Y",
+    "Matsui Y",
+    "Uchiyama E",
+    "Matsubara H",
+    "Sugimoto M",
+    "Kubo A",
+    "Kondo M"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Jan 27",
+   "journal": "BMC Ophthalmology",
+   "volume": "21",
+   "issue": "1",
+   "pages": "63",
    "corrections": []
   },
   "pmid:33517378": {
@@ -25790,6 +29465,28 @@
    "pages": "607273",
    "corrections": []
   },
+  "pmid:33647851": {
+   "pmid": "33647851",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2020.12.025",
+   "doi_source": "pubmed",
+   "title": "Auditory agnosia with anosognosia",
+   "authors": [
+    "Klarendić M",
+    "Gorišek VR",
+    "Granda G",
+    "Avsenik J",
+    "Zgonc V",
+    "Kojović M"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Apr",
+   "journal": "Cortex",
+   "volume": "137",
+   "issue": null,
+   "pages": "255-270",
+   "corrections": []
+  },
   "pmid:33657852": {
    "pmid": "33657852",
    "pmcid": null,
@@ -25929,6 +29626,48 @@
    "pages": "266-281",
    "corrections": []
   },
+  "pmid:33787568": {
+   "pmid": "33787568",
+   "pmcid": "PMC8021306",
+   "doi": "10.1097/md.0000000000024053",
+   "doi_source": "pubmed",
+   "title": "Neurogenic fever due to injury of the hypothalamus in a stroke patient: Case report",
+   "authors": [
+    "Jang SH",
+    "Seo YS"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Apr 02",
+   "journal": "Medicine",
+   "volume": "100",
+   "issue": "13",
+   "pages": "e24053",
+   "corrections": []
+  },
+  "pmid:33793026": {
+   "pmid": "33793026",
+   "pmcid": null,
+   "doi": "10.1111/jon.12847",
+   "doi_source": "pubmed",
+   "title": "MRI topography of lesions related to internuclear ophthalmoplegia in patients with multiple sclerosis or ischemic stroke",
+   "authors": [
+    "Kleinsorge MT",
+    "Ebert A",
+    "Förster A",
+    "Weber CE",
+    "Roßmanith C",
+    "Platten M",
+    "Gass A",
+    "Eisele P"
+   ],
+   "year": 2021,
+   "pubdate": "2021 May",
+   "journal": "Journal of Neuroimaging",
+   "volume": "31",
+   "issue": "3",
+   "pages": "471-474",
+   "corrections": []
+  },
   "pmid:33802116": {
    "pmid": "33802116",
    "pmcid": "PMC8000189",
@@ -25998,6 +29737,27 @@
    "volume": "89",
    "issue": "6",
    "pages": "1181-1194",
+   "corrections": []
+  },
+  "pmid:33819679": {
+   "pmid": "33819679",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2021.02.019",
+   "doi_source": "pubmed",
+   "title": "Cerebellar lesions disrupt spatial and temporal visual attention",
+   "authors": [
+    "Craig BT",
+    "Morrill A",
+    "Anderson B",
+    "Danckert J",
+    "Striemer CL"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Jun",
+   "journal": "Cortex",
+   "volume": "139",
+   "issue": null,
+   "pages": "27-42",
    "corrections": []
   },
   "pmid:33825880": {
@@ -26295,6 +30055,26 @@
    "pages": "e241652",
    "corrections": []
   },
+  "pmid:33987814": {
+   "pmid": "33987814",
+   "pmcid": null,
+   "doi": "10.1007/s13760-021-01675-5",
+   "doi_source": "pubmed",
+   "title": "The clinical and cognitive spectrum of locked-in syndrome: 1-year follow-up of 100 patients",
+   "authors": [
+    "Kumral E",
+    "Dorukoğlu M",
+    "Uzunoğlu C",
+    "Çetin FE"
+   ],
+   "year": 2022,
+   "pubdate": "2022 Feb",
+   "journal": "Acta Neurologica Belgica",
+   "volume": "122",
+   "issue": "1",
+   "pages": "113-121",
+   "corrections": []
+  },
   "pmid:34029857": {
    "pmid": "34029857",
    "pmcid": "PMC8489691",
@@ -26575,6 +30355,25 @@
    "pages": "1396-1403",
    "corrections": []
   },
+  "pmid:34249473": {
+   "pmid": "34249473",
+   "pmcid": "PMC8253164",
+   "doi": "10.5334/tohm.629",
+   "doi_source": "pubmed",
+   "title": "Negative Myoclonus Secondary to Thalamic Infarction: Case Report",
+   "authors": [
+    "Conte TA",
+    "Coutinho L",
+    "Teive HAG"
+   ],
+   "year": 2021,
+   "pubdate": "2021",
+   "journal": "Tremor and Other Hyperkinetic Movements",
+   "volume": "11",
+   "issue": "1",
+   "pages": "25",
+   "corrections": []
+  },
   "pmid:34258945": {
    "pmid": "34258945",
    "pmcid": null,
@@ -26800,6 +30599,25 @@
    "volume": "1",
    "issue": "2",
    "pages": "208-225",
+   "corrections": []
+  },
+  "pmid:34358731": {
+   "pmid": "34358731",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2021.06.009",
+   "doi_source": "pubmed",
+   "title": "Hemifield-specific color perception deficits after unilateral V4α lesions",
+   "authors": [
+    "Nestmann S",
+    "Karnath HO",
+    "Rennig J"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Sep",
+   "journal": "Cortex",
+   "volume": "142",
+   "issue": null,
+   "pages": "357-369",
    "corrections": []
   },
   "pmid:34365896": {
@@ -27281,6 +31099,25 @@
    "pages": "fcab232",
    "corrections": []
   },
+  "pmid:34711624": {
+   "pmid": "34711624",
+   "pmcid": "PMC8557275",
+   "doi": "10.1136/bcr-2021-245613",
+   "doi_source": "pubmed",
+   "title": "Rare case of pseudobulbar palsy: subopercular syndrome",
+   "authors": [
+    "Soe TT",
+    "Chattha N",
+    "Mahmood A"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Oct 28",
+   "journal": "BMJ Case Reports",
+   "volume": "14",
+   "issue": "10",
+   "pages": "e245613",
+   "corrections": []
+  },
   "pmid:34741484": {
    "pmid": "34741484",
    "pmcid": "PMC8916104",
@@ -27375,6 +31212,29 @@
    "pages": "106-115",
    "corrections": []
   },
+  "pmid:34872506": {
+   "pmid": "34872506",
+   "pmcid": "PMC8647471",
+   "doi": "10.1186/s12883-021-02503-2",
+   "doi_source": "pubmed",
+   "title": "Study on the pathogenesis of Holmes tremor by multimodal 3D medical imaging: case reports of three patients",
+   "authors": [
+    "Shi M",
+    "Wang A",
+    "Fang Y",
+    "Guo J",
+    "Li Z",
+    "Jin S",
+    "Zhao H"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Dec 06",
+   "journal": "BMC Neurology",
+   "volume": "21",
+   "issue": "1",
+   "pages": "473",
+   "corrections": []
+  },
   "pmid:34896587": {
    "pmid": "34896587",
    "pmcid": "PMC8830186",
@@ -27415,6 +31275,26 @@
    "volume": "145",
    "issue": "5",
    "pages": "1818-1829",
+   "corrections": []
+  },
+  "pmid:34923302": {
+   "pmid": "34923302",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2021.11.008",
+   "doi_source": "pubmed",
+   "title": "Mapping delusions of space onto a structural disconnectome that decouples familiarity and place networks",
+   "authors": [
+    "Alves PN",
+    "Silva DP",
+    "Fonseca AC",
+    "Martins IP"
+   ],
+   "year": 2022,
+   "pubdate": "2022 Jan",
+   "journal": "Cortex",
+   "volume": "146",
+   "issue": null,
+   "pages": "250-260",
    "corrections": []
   },
   "pmid:34942886": {
@@ -27539,6 +31419,28 @@
    "volume": "15",
    "issue": null,
    "pages": "762578",
+   "corrections": []
+  },
+  "pmid:35040661": {
+   "pmid": "35040661",
+   "pmcid": null,
+   "doi": "10.1176/appi.neuropsych.21030086",
+   "doi_source": "pubmed",
+   "title": "Exploring Cognitive Impairment in Patients With Bilateral Capsular Genu Lesions",
+   "authors": [
+    "Kumral E",
+    "Çetin FE",
+    "Özdemir HN",
+    "Cankaya S",
+    "Schäbitz WR",
+    "Yulug B"
+   ],
+   "year": 2022,
+   "pubdate": "2022",
+   "journal": "The Journal of Neuropsychiatry and Clinical Neurosciences",
+   "volume": "34",
+   "issue": "3",
+   "pages": "261-267",
    "corrections": []
   },
   "pmid:35041840": {
@@ -28186,6 +32088,27 @@
    "pages": "3121-3127",
    "corrections": []
   },
+  "pmid:35622159": {
+   "pmid": "35622159",
+   "pmcid": null,
+   "doi": "10.1007/s00429-022-02505-x",
+   "doi_source": "pubmed",
+   "title": "The connectional anatomy of visual mental imagery: evidence from a patient with left occipito-temporal damage",
+   "authors": [
+    "Hajhajate D",
+    "Kaufmann BC",
+    "Liu J",
+    "Siuda-Krzywicka K",
+    "Bartolomeo P"
+   ],
+   "year": 2022,
+   "pubdate": "2022 Dec",
+   "journal": "Brain Structure and Function",
+   "volume": "227",
+   "issue": "9",
+   "pages": "3075-3083",
+   "corrections": []
+  },
   "pmid:35625026": {
    "pmid": "35625026",
    "pmcid": "PMC9139425",
@@ -28532,6 +32455,61 @@
    "volume": "36",
    "issue": "6",
    "pages": "732-760",
+   "corrections": []
+  },
+  "pmid:35847675": {
+   "pmid": "35847675",
+   "pmcid": "PMC9277067",
+   "doi": "10.3389/fnagi.2022.902604",
+   "doi_source": "pubmed",
+   "title": "Association of Lesion Location and Fatigue Symptoms After Ischemic Stroke: A VLSM Study",
+   "authors": [
+    "Wang J",
+    "Gu M",
+    "Xiao L",
+    "Jiang S",
+    "Yin D",
+    "He Y",
+    "Wang P",
+    "Sun W",
+    "Liu X"
+   ],
+   "year": 2022,
+   "pubdate": "2022",
+   "journal": "Frontiers in Aging Neuroscience",
+   "volume": "14",
+   "issue": null,
+   "pages": "902604",
+   "corrections": []
+  },
+  "pmid:35849153": {
+   "pmid": "35849153",
+   "pmcid": "PMC9886594",
+   "doi": "10.1007/s00415-022-11202-y",
+   "doi_source": "pubmed",
+   "title": "Capturing nystagmus in the emergency room: posterior circulation stroke versus acute vestibular neuritis",
+   "authors": [
+    "Nham B",
+    "Akdal G",
+    "Young AS",
+    "Özçelik P",
+    "Tanrıverdizade T",
+    "Ala RT",
+    "Bradshaw AP",
+    "Wang C",
+    "Men S",
+    "Giarola BF",
+    "Black DA",
+    "Thompson EO",
+    "Halmagyi GM",
+    "Welgampola MS"
+   ],
+   "year": 2023,
+   "pubdate": "2023 Feb",
+   "journal": "Journal of Neurology",
+   "volume": "270",
+   "issue": "2",
+   "pages": "632-641",
    "corrections": []
   },
   "pmid:35872616": {
@@ -29187,6 +33165,25 @@
    "pages": "259-260",
    "corrections": []
   },
+  "pmid:36336090": {
+   "pmid": "36336090",
+   "pmcid": "PMC7614452",
+   "doi": "10.1016/j.neuropsychologia.2022.108413",
+   "doi_source": "pubmed",
+   "title": "Attention to attention in aphasia - elucidating impairment patterns, modality differences and neural correlates",
+   "authors": [
+    "Schumacher R",
+    "Halai AD",
+    "Lambon Ralph MA"
+   ],
+   "year": 2022,
+   "pubdate": "2022 Dec 15",
+   "journal": "Neuropsychologia",
+   "volume": "177",
+   "issue": null,
+   "pages": "108413",
+   "corrections": []
+  },
   "pmid:36349595": {
    "pmid": "36349595",
    "pmcid": "PMC9771831",
@@ -29681,6 +33678,31 @@
     }
    ]
   },
+  "pmid:36745966": {
+   "pmid": "36745966",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2022.12.012",
+   "doi_source": "pubmed",
+   "title": "Poststroke apathy: Major role of cognitive, depressive and neurological disorders over imaging determinants",
+   "authors": [
+    "Aubignat M",
+    "Roussel M",
+    "Aarabi A",
+    "Lamy C",
+    "Andriuta D",
+    "Tasseel-Ponche S",
+    "Makki M",
+    "Godefroy O",
+    "GRECogVASC study group"
+   ],
+   "year": 2023,
+   "pubdate": "2023 Mar",
+   "journal": "Cortex",
+   "volume": "160",
+   "issue": null,
+   "pages": "55-66",
+   "corrections": []
+  },
   "pmid:36757606": {
    "pmid": "36757606",
    "pmcid": null,
@@ -29967,6 +33989,30 @@
    "pages": "68-84",
    "corrections": []
   },
+  "pmid:37051699": {
+   "pmid": "37051699",
+   "pmcid": "PMC10171495",
+   "doi": "10.1002/hbm.26279",
+   "doi_source": "pubmed",
+   "title": "The central role of the left inferior longitudinal fasciculus in the face-name retrieval network",
+   "authors": [
+    "Burkhardt E",
+    "Zemmoura I",
+    "Hirsch F",
+    "Lemaitre AL",
+    "Deverdun J",
+    "Moritz-Gasser S",
+    "Duffau H",
+    "Herbet G"
+   ],
+   "year": 2023,
+   "pubdate": "2023 Jun 01",
+   "journal": "Human Brain Mapping",
+   "volume": "44",
+   "issue": "8",
+   "pages": "3254-3270",
+   "corrections": []
+  },
   "pmid:37082771": {
    "pmid": "37082771",
    "pmcid": "PMC9881628",
@@ -30112,6 +34158,27 @@
    "volume": "4",
    "issue": "2",
    "pages": "280-296",
+   "corrections": []
+  },
+  "pmid:37256346": {
+   "pmid": "37256346",
+   "pmcid": "PMC10250262",
+   "doi": "10.1007/s00429-023-02655-6",
+   "doi_source": "pubmed",
+   "title": "Brain structural and functional correlates of the heterogenous progression of mixed transcortical aphasia",
+   "authors": [
+    "López-Barroso D",
+    "Paredes-Pacheco J",
+    "Torres-Prioris MJ",
+    "Dávila G",
+    "Berthier ML"
+   ],
+   "year": 2023,
+   "pubdate": "2023 Jun",
+   "journal": "Brain Structure and Function",
+   "volume": "228",
+   "issue": "5",
+   "pages": "1347-1364",
    "corrections": []
   },
   "pmid:37258282": {
@@ -30277,6 +34344,27 @@
    "volume": "101",
    "issue": "10",
    "pages": "e1025-e1035",
+   "corrections": []
+  },
+  "pmid:37442871": {
+   "pmid": "37442871",
+   "pmcid": null,
+   "doi": "10.1007/s13760-023-02319-6",
+   "doi_source": "pubmed",
+   "title": "Post-stroke aggressive behavior in patients wıth first-ever ischemic stroke: underlying clinical and imaging factors",
+   "authors": [
+    "Kumral E",
+    "Çetin FE",
+    "Özdemir HN",
+    "Çelikay H",
+    "Özkan S"
+   ],
+   "year": 2024,
+   "pubdate": "2024 Feb",
+   "journal": "Acta Neurologica Belgica",
+   "volume": "124",
+   "issue": "1",
+   "pages": "55-63",
    "corrections": []
   },
   "pmid:37463748": {
@@ -30621,6 +34709,46 @@
    "pages": "7780-7798",
    "corrections": []
   },
+  "pmid:37769652": {
+   "pmid": "37769652",
+   "pmcid": "PMC10834255",
+   "doi": "10.1093/brain/awad327",
+   "doi_source": "pubmed",
+   "title": "Neural basis of speech and grammar symptoms in non-fluent variant primary progressive aphasia spectrum",
+   "authors": [
+    "Lorca-Puls DL",
+    "Gajardo-Vidal A",
+    "Mandelli ML",
+    "Illán-Gala I",
+    "Ezzes Z",
+    "Wauters LD",
+    "Battistella G",
+    "Bogley R",
+    "Ratnasiri B",
+    "Licata AE",
+    "Battista P",
+    "García AM",
+    "Tee BL",
+    "Lukic S",
+    "Boxer AL",
+    "Rosen HJ",
+    "Seeley WW",
+    "Grinberg LT",
+    "Spina S",
+    "Miller BL",
+    "Miller ZA",
+    "Henry ML",
+    "Dronkers NF",
+    "Gorno-Tempini ML"
+   ],
+   "year": 2024,
+   "pubdate": "2024 Feb 01",
+   "journal": "Brain",
+   "volume": "147",
+   "issue": "2",
+   "pages": "607-626",
+   "corrections": []
+  },
   "pmid:37779025": {
    "pmid": "37779025",
    "pmcid": null,
@@ -30843,6 +34971,27 @@
    "pages": "106102",
    "corrections": []
   },
+  "pmid:37922773": {
+   "pmid": "37922773",
+   "pmcid": null,
+   "doi": "10.1016/j.ejogrb.2023.10.026",
+   "doi_source": "pubmed",
+   "title": "Correlation between ischemic stroke topography and female urinary incontinence",
+   "authors": [
+    "Tonani LL",
+    "Bortolini MAT",
+    "Santos RGM",
+    "Fukujima MM",
+    "Castro RA"
+   ],
+   "year": 2023,
+   "pubdate": "2023 Dec",
+   "journal": "European Journal of Obstetrics & Gynecology and Reproductive Biology",
+   "volume": "291",
+   "issue": null,
+   "pages": "206-211",
+   "corrections": []
+  },
   "pmid:37946730": {
    "pmid": "37946730",
    "pmcid": "PMC10631800",
@@ -31036,6 +35185,32 @@
    "volume": "11",
    "issue": "2",
    "pages": "520-524",
+   "corrections": []
+  },
+  "pmid:38242066": {
+   "pmid": "38242066",
+   "pmcid": null,
+   "doi": "10.1016/j.yebeh.2024.109642",
+   "doi_source": "pubmed",
+   "title": "An \"epileptic scent\": Olfactory auras in tumor-related epilepsy",
+   "authors": [
+    "Florean I",
+    "Vergobbi P",
+    "Tomasino B",
+    "Nilo A",
+    "Guarracino I",
+    "Skrap M",
+    "Verriello L",
+    "Valente M",
+    "Ius T",
+    "Pauletto G"
+   ],
+   "year": 2024,
+   "pubdate": "2024 Feb",
+   "journal": "Epilepsy & Behavior",
+   "volume": "151",
+   "issue": null,
+   "pages": "109642",
    "corrections": []
   },
   "pmid:38244134": {
@@ -31372,6 +35547,29 @@
    "pages": "e54492",
    "corrections": []
   },
+  "pmid:38520766": {
+   "pmid": "38520766",
+   "pmcid": null,
+   "doi": "10.1016/j.cortex.2023.12.020",
+   "doi_source": "pubmed",
+   "title": "Acute right opercular stroke-associated polyopic heautoscopy and hallucinations caused by disconnection to the inferior parietal lobule through the superior longitudinal fasciculus III: A single case study",
+   "authors": [
+    "Obrenovic M",
+    "Mouthon M",
+    "Chavan C",
+    "Saj A",
+    "Dieguez S",
+    "Aellen J",
+    "Chabwine JN"
+   ],
+   "year": 2024,
+   "pubdate": "2024 May",
+   "journal": "Cortex",
+   "volume": "174",
+   "issue": null,
+   "pages": "125-136",
+   "corrections": []
+  },
   "pmid:38522912": {
    "pmid": "38522912",
    "pmcid": null,
@@ -31414,6 +35612,30 @@
    "volume": "18",
    "issue": null,
    "pages": "1331305",
+   "corrections": []
+  },
+  "pmid:38582265": {
+   "pmid": "38582265",
+   "pmcid": null,
+   "doi": "10.1016/j.jstrokecerebrovasdis.2024.107708",
+   "doi_source": "pubmed",
+   "title": "Clinical and neuroanatomical predictors of post-stroke fatigue",
+   "authors": [
+    "García-Bouyssou I",
+    "Laredo C",
+    "Massons M",
+    "Serrano M",
+    "Moreira F",
+    "Cabero-Arnold A",
+    "Urra X",
+    "Chamorro A"
+   ],
+   "year": 2024,
+   "pubdate": "2024 Jun",
+   "journal": "Journal of Stroke and Cerebrovascular Diseases",
+   "volume": "33",
+   "issue": "6",
+   "pages": "107708",
    "corrections": []
   },
   "pmid:38628560": {
@@ -31640,24 +35862,6 @@
    "pages": "308-309",
    "corrections": []
   },
-  "pmid:38854903": {
-   "pmid": "38854903",
-   "pmcid": "PMC11156471",
-   "doi": "10.14744/bej.2024.43765",
-   "doi_source": "pubmed",
-   "title": "Intracerebral Hemorrhage Manifesting as Optic Aphasia: A Case Report",
-   "authors": [
-    "Johansyah CAP",
-    "Bambang L"
-   ],
-   "year": 2024,
-   "pubdate": "2024",
-   "journal": "Beyoglu Eye Journal",
-   "volume": "9",
-   "issue": "2",
-   "pages": "109-113",
-   "corrections": []
-  },
   "pmid:38889230": {
    "pmid": "38889230",
    "pmcid": "PMC11706289",
@@ -31682,6 +35886,27 @@
    "volume": "148",
    "issue": "1",
    "pages": "291-312",
+   "corrections": []
+  },
+  "pmid:38906459": {
+   "pmid": "38906459",
+   "pmcid": null,
+   "doi": "10.1016/j.neuropsychologia.2024.108942",
+   "doi_source": "pubmed",
+   "title": "Post-stroke urinary incontinence is associated with behavior control deficits and overactive bladder",
+   "authors": [
+    "Funayama M",
+    "Koreki A",
+    "Takata T",
+    "Nakagawa Y",
+    "Mimura M"
+   ],
+   "year": 2024,
+   "pubdate": "2024 Aug 13",
+   "journal": "Neuropsychologia",
+   "volume": "201",
+   "issue": null,
+   "pages": "108942",
    "corrections": []
   },
   "pmid:38914895": {
@@ -32027,6 +36252,26 @@
    "volume": "142",
    "issue": "1",
    "pages": "1-12",
+   "corrections": []
+  },
+  "pmid:39214956": {
+   "pmid": "39214956",
+   "pmcid": "PMC12602653",
+   "doi": "10.1007/s11065-024-09648-0",
+   "doi_source": "pubmed",
+   "title": "The Neurofunctional Correlates of Morphosyntactic and Thematic Impairments in Aphasia: A Systematic Review and Meta-analysis",
+   "authors": [
+    "Beber S",
+    "Bontempi G",
+    "Miceli G",
+    "Tettamanti M"
+   ],
+   "year": 2025,
+   "pubdate": "2025 Sep",
+   "journal": "Neuropsychology Review",
+   "volume": "35",
+   "issue": "3",
+   "pages": "483-516",
    "corrections": []
   },
   "pmid:39220786": {
@@ -33064,6 +37309,32 @@
    "volume": "18",
    "issue": "2",
    "pages": "e263594",
+   "corrections": []
+  },
+  "pmid:39966190": {
+   "pmid": "39966190",
+   "pmcid": null,
+   "doi": "10.1007/s10072-025-08057-2",
+   "doi_source": "pubmed",
+   "title": "The clinical and neuroradiological features of hypertrophic olivary degeneration following brainstem stroke",
+   "authors": [
+    "Zhang Z",
+    "Jian W",
+    "Li N",
+    "Gao X",
+    "Chen L",
+    "Zhang X",
+    "Cai D",
+    "He J",
+    "Nie Y",
+    "Shen Y"
+   ],
+   "year": 2025,
+   "pubdate": "2025 Jun",
+   "journal": "Neurological Sciences",
+   "volume": "46",
+   "issue": "6",
+   "pages": "2697-2705",
    "corrections": []
   },
   "pmid:39994576": {
@@ -34368,6 +38639,34 @@
    "pages": "e88661",
    "corrections": []
   },
+  "pmid:40866080": {
+   "pmid": "40866080",
+   "pmcid": "PMC13728880",
+   "doi": "10.1136/svn-2025-004441",
+   "doi_source": "pubmed",
+   "title": "Differentiating central fever from infectious fever in intracerebral haemorrhage",
+   "authors": [
+    "Hess F",
+    "Baki E",
+    "McGinnis J",
+    "Wiltgen T",
+    "Scholz H",
+    "Bernkopf K",
+    "Schneider G",
+    "Kirschke JS",
+    "Sepp D",
+    "Hemmer B",
+    "Wunderlich S",
+    "Mühlau M"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Oct 28",
+   "journal": "Stroke and Vascular Neurology",
+   "volume": "11",
+   "issue": "5",
+   "pages": "629-636",
+   "corrections": []
+  },
   "pmid:40870900": {
    "pmid": "40870900",
    "pmcid": "PMC12385862",
@@ -34818,6 +39117,33 @@
    "pages": "1429-1442",
    "corrections": []
   },
+  "pmid:41144434": {
+   "pmid": "41144434",
+   "pmcid": "PMC12558459",
+   "doi": "10.1371/journal.pone.0323832",
+   "doi_source": "pubmed",
+   "title": "Validation of the Keen Eye computer-based method for diagnosing visual neglect using a dual-task paradigm",
+   "authors": [
+    "Vasyura E",
+    "Kovyazina M",
+    "Stepanov G",
+    "Russkikh O",
+    "Terentiy D",
+    "Propustina V",
+    "Skvortsov A",
+    "Varako N",
+    "Vasilyeva S",
+    "Daminov V",
+    "Zinchenko Y"
+   ],
+   "year": 2025,
+   "pubdate": "2025",
+   "journal": "PLOS One",
+   "volume": "20",
+   "issue": "10",
+   "pages": "e0323832",
+   "corrections": []
+  },
   "pmid:41179093": {
    "pmid": "41179093",
    "pmcid": "PMC12571697",
@@ -35034,6 +39360,25 @@
    "volume": "48",
    "issue": null,
    "pages": "103911",
+   "corrections": []
+  },
+  "pmid:41275484": {
+   "pmid": "41275484",
+   "pmcid": null,
+   "doi": "10.1080/13554794.2025.2587128",
+   "doi_source": "pubmed",
+   "title": "Visual form agnosia of line drawings and alexia and agraphia of Kanji after right fusiform gyrus and occipitotemporal lobe infarction",
+   "authors": [
+    "Kurosaki Y",
+    "Nomura M",
+    "Hashimoto R"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Feb",
+   "journal": "Neurocase",
+   "volume": "32",
+   "issue": "1",
+   "pages": "22-28",
    "corrections": []
   },
   "pmid:41311447": {
@@ -35324,6 +39669,24 @@
    "volume": "49",
    "issue": null,
    "pages": "103930",
+   "corrections": []
+  },
+  "pmid:41545972": {
+   "pmid": "41545972",
+   "pmcid": "PMC12892800",
+   "doi": "10.1186/s12883-025-04587-6",
+   "doi_source": "pubmed",
+   "title": "Alien hand syndrome as the initial presentation of posterior cerebral artery infarction: a case report",
+   "authors": [
+    "Alabandi F",
+    "Gaw Z"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Jan 16",
+   "journal": "BMC Neurology",
+   "volume": "26",
+   "issue": "1",
+   "pages": "88",
    "corrections": []
   },
   "pmid:41550624": {
@@ -35709,6 +40072,27 @@
    "pages": "e72005",
    "corrections": []
   },
+  "pmid:41871082": {
+   "pmid": "41871082",
+   "pmcid": "PMC13008045",
+   "doi": "10.1371/journal.pone.0345376",
+   "doi_source": "pubmed",
+   "title": "Identifying clinico-radiological determinants of post-stroke fatigue 3 months post-stroke in a French hospital-based cohort of non-severe stroke patients without psychiatric comorbidities",
+   "authors": [
+    "Duttagupta S",
+    "Castano L",
+    "Chanraud S",
+    "Sibon I",
+    "Berthoz S"
+   ],
+   "year": 2026,
+   "pubdate": "2026",
+   "journal": "PLOS One",
+   "volume": "21",
+   "issue": "3",
+   "pages": "e0345376",
+   "corrections": []
+  },
   "pmid:41952804": {
    "pmid": "41952804",
    "pmcid": "PMC13054309",
@@ -36001,29 +40385,6 @@
    "pages": "493",
    "corrections": []
   },
-  "pmid:42182185": {
-   "pmid": "42182185",
-   "pmcid": "PMC13192619",
-   "doi": "10.64898/2026.05.13.724881",
-   "doi_source": "pubmed",
-   "title": "Meaning for reading pseudowords: errors reveal semantic influences on pseudoword reading after stroke",
-   "authors": [
-    "Staples R",
-    "Anderson EJ",
-    "Dyslin SM",
-    "Laks AB",
-    "Friedman RB",
-    "DeMarco AT",
-    "Turkeltaub PE"
-   ],
-   "year": 2026,
-   "pubdate": "2026 May 28",
-   "journal": "bioRxiv",
-   "volume": null,
-   "issue": null,
-   "pages": null,
-   "corrections": []
-  },
   "pmid:42212221": {
    "pmid": "42212221",
    "pmcid": "PMC13214569",
@@ -36223,6 +40584,40 @@
    "volume": "11",
    "issue": "0",
    "pages": "n/a",
+   "corrections": []
+  },
+  "pmid:42335695": {
+   "pmid": "42335695",
+   "pmcid": null,
+   "doi": "10.1016/j.bandc.2026.106452",
+   "doi_source": "pubmed",
+   "title": "Gelastic dysarthria: Speech-triggered pathological laughter with evidence for a selective pontine gating mechanism",
+   "authors": [
+    "Ninan GA",
+    "Selvaganesan S",
+    "Mathew M",
+    "Reddy V",
+    "Jayaram H",
+    "Mohideen R",
+    "Kumar K",
+    "Jasper A",
+    "Arvind VH",
+    "Margabandhu K",
+    "Prasad TK",
+    "Sampathkumar S",
+    "Victoria MM",
+    "Bosco CJ",
+    "Sunderraj ES",
+    "Rafi R",
+    "Jepegnanam RT",
+    "Appaswamy PT"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Aug",
+   "journal": "Brain and Cognition",
+   "volume": "197",
+   "issue": null,
+   "pages": "106452",
    "corrections": []
   },
   "pmid:42344991": {
@@ -36491,6 +40886,25 @@
    "pages": "1875469",
    "corrections": []
   },
+  "pmid:42628042": {
+   "pmid": "42628042",
+   "pmcid": null,
+   "doi": "10.4088/pcc.26cr04179",
+   "doi_source": "pubmed",
+   "title": "Peduncular Hallucinosis With Right Thalamic Cavernous Angioma",
+   "authors": [
+    "Kudo M",
+    "Daa Y",
+    "Hirakawa H"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Aug 18",
+   "journal": "The Primary Care Companion For CNS Disorders",
+   "volume": "28",
+   "issue": "4",
+   "pages": null,
+   "corrections": []
+  },
   "pmid:42632809": {
    "pmid": "42632809",
    "pmcid": null,
@@ -36513,6 +40927,54 @@
    "volume": "203",
    "issue": null,
    "pages": "318-335",
+   "corrections": []
+  },
+  "pmid:42632833": {
+   "pmid": "42632833",
+   "pmcid": "PMC13812104",
+   "doi": "10.1007/s00415-026-14076-6",
+   "doi_source": "pubmed",
+   "title": "Beyond amnesia: neuropsychological deficits in acute unilateral posterior cerebral artery infarction involving the hippocampus",
+   "authors": [
+    "Ebert A",
+    "Arc S",
+    "Sandikci V",
+    "Conrad J",
+    "Hoyer C",
+    "Roßmanith C",
+    "Naulet D",
+    "Gass A",
+    "Platten M",
+    "Szabo K"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Aug 23",
+   "journal": "Journal of Neurology",
+   "volume": "273",
+   "issue": "9",
+   "pages": "542",
+   "corrections": []
+  },
+  "pmid:42669756": {
+   "pmid": "42669756",
+   "pmcid": null,
+   "doi": "10.1007/s10072-026-09356-y",
+   "doi_source": "pubmed",
+   "title": "Transient Acute-onset Holmes-like Tremor After Cortical Stroke",
+   "authors": [
+    "Scartezzini A",
+    "Squintani GM",
+    "Zivelonghi C",
+    "Bonetti B",
+    "Tinazzi M",
+    "Paio F"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Aug 31",
+   "journal": "Neurological Sciences",
+   "volume": "47",
+   "issue": "9",
+   "pages": "745",
    "corrections": []
   },
   "pmid:42683149": {
@@ -36560,6 +41022,34 @@
    "pages": "1867156",
    "corrections": []
   },
+  "pmid:42700691": {
+   "pmid": "42700691",
+   "pmcid": null,
+   "doi": "10.1016/j.bandc.2026.106479",
+   "doi_source": "pubmed",
+   "title": "Tactile restoration of familiarity in Capgras syndrome following right hemorrhagic stroke: Lesion mapping, Disconnectome analysis, and lesion network characterization of multisensory person recognition",
+   "authors": [
+    "Ponraj L",
+    "Suresh T",
+    "Ahmed SAI",
+    "Margabandhu K",
+    "Prasad TK",
+    "Bosco CJ",
+    "Sampathkumar S",
+    "Victoria MM",
+    "Sunderraj ES",
+    "Rafi R",
+    "Jepegnanam RT",
+    "Prabhakar AT"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Nov",
+   "journal": "Brain and Cognition",
+   "volume": "199",
+   "issue": null,
+   "pages": "106479",
+   "corrections": []
+  },
   "pmid:42712447": {
    "pmid": "42712447",
    "pmcid": "PMC13549893",
@@ -36579,6 +41069,26 @@
    "volume": "17",
    "issue": null,
    "pages": "1916451",
+   "corrections": []
+  },
+  "pmid:42735440": {
+   "pmid": "42735440",
+   "pmcid": "PMC13576435",
+   "doi": "10.3171/case26577",
+   "doi_source": "pubmed",
+   "title": "Progression of a pontine cavernous malformation and delayed bilateral hypertrophic olivary degeneration: illustrative case",
+   "authors": [
+    "Bektas D",
+    "Lanzino G",
+    "Graepel S",
+    "Flemming KD"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Sep 14",
+   "journal": "Journal of Neurosurgery: Case Lessons",
+   "volume": "12",
+   "issue": "11",
+   "pages": null,
    "corrections": []
   },
   "pmid:42767166": {
@@ -36638,6 +41148,25 @@
    "volume": "154",
    "issue": null,
    "pages": "112321",
+   "corrections": []
+  },
+  "pmid:42822505": {
+   "pmid": "42822505",
+   "pmcid": null,
+   "doi": "10.1080/13554794.2026.2735595",
+   "doi_source": "pubmed",
+   "title": "Progressive anterior opercular syndrome (Foix-Chavany-Marie syndrome) in neurodegenerative disease: a case series",
+   "authors": [
+    "Watanabe H",
+    "Mori E",
+    "Josephs KA"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Dec",
+   "journal": "Neurocase",
+   "volume": "32",
+   "issue": "6",
+   "pages": "233-239",
    "corrections": []
   },
   "pmid:42831114": {

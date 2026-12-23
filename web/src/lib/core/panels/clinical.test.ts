@@ -288,7 +288,7 @@ test('PANEL-13 the Functions tab brings its own busy and failure text', () => {
   );
 });
 
-test('PANEL-15 the fourteen published corrections are listed with their DOI, link and summary', () => {
+test('PANEL-15 the fifteen published corrections are listed with their DOI, link and summary', () => {
   const data = readRepoYaml<AuthoredClinicalData>('data/neuropsychology.yaml');
   const corrected = data.references.filter((reference) => reference.corrections);
   assert.deepEqual(
@@ -308,6 +308,7 @@ test('PANEL-15 the fourteen published corrections are listed with their DOI, lin
       'dede-2013-memory-recognition',
       'barojas-alvarez-2021',
       'kim-lee-2002',
+      'ten-brink-2016',
     ],
   );
   const reference = (id: string) => corrected.find((r) => r.id === id)!;
