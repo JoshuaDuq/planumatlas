@@ -63,12 +63,12 @@ function awaitTransfer(transfer: Transfer): void {
 }
 
 /**
- * The reader now waits for `file`, by the end of its path, if it is being fetched ahead. For a loader
- * that shares its own request, so the reader's never reaches `fetchAsset`.
+ * The reader now waits for `files`, by the end of their paths, if they are being fetched ahead. For a
+ * loader that shares its own request, so the reader's never reaches `fetchAsset`.
  */
-export function hasten(file: string): void {
+export function hasten(...files: string[]): void {
   for (const [key, transfer] of inflight) {
-    if (transfer.ahead && key.endsWith(`/${file}`)) awaitTransfer(transfer);
+    if (transfer.ahead && files.some((file) => key.endsWith(`/${file}`))) awaitTransfer(transfer);
   }
 }
 

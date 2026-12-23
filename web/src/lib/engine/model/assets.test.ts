@@ -12,8 +12,30 @@ import { anatomies } from '../../core/catalog/test-support.ts';
 import { BrainAtlas } from './brain-atlas.ts';
 import { modelDirectory, publishedLoader, readManifest } from './test-support.ts';
 import { compressGlb, modelLayers } from '../../../../build/meshopt-glb.ts';
+import { sharingLayers } from '../../../../build/shared-surface-glb.ts';
 
 const publicDirectory = fileURLToPath(new URL('../../../../../public/', import.meta.url));
+
+test('ASSET-22 a layer on the shared surface, asked for while it is fetched ahead, hastens the surface too', () => {
+  const manifest = readManifest('cdmd');
+  const atlas = new BrainAtlas(manifest, { loadAsync: () => new Promise(() => {}) });
+  const hasten = vi.spyOn(assetCache, 'hasten').mockImplementation(() => {});
+  const layer = (id: string, file: string, priority?: RequestPriority) =>
+    void atlas.loadLayer(id, file, undefined, priority);
+  layer('julich', 'cortex-julich.glb', 'low');
+  layer('aseg', 'structures.glb', 'low');
+  void atlas.ensureEnvelopes(undefined, 'low');
+  assert.equal(hasten.mock.calls.length, 0);
+  layer('julich', 'cortex-julich.glb');
+  layer('aseg', 'structures.glb');
+  void atlas.ensureEnvelopes();
+  assert.deepEqual(hasten.mock.calls, [
+    ['cortex-julich.glb', 'cortex-surface.glb'],
+    ['structures.glb'],
+    ['tissue-envelopes.glb', 'cortex-surface.glb'],
+  ]);
+  hasten.mockRestore();
+});
 
 for (const { id: published } of anatomies.anatomies) {
   test(
@@ -265,11 +287,18 @@ describe('the published CDMD model', () => {
     'ATLAS-11 loading from the published manifest reads its sidecars and the layers as the site serves them, reports progress and disposes a model that fails to open',
     { timeout: 120_000 },
     async () => {
-      const layers = new Set(modelLayers(publicDirectory));
+      const sharing = sharingLayers(publicDirectory).flatMap((each) => [
+        each.envelopes,
+        ...each.atlases,
+      ]);
+      const layers = new Set(
+        modelLayers(publicDirectory).filter((path) => !sharing.includes(path)),
+      );
       vi.spyOn(assetCache, 'fetchAsset').mockImplementation(async (url, options) => {
         const file = String(url).split('/').pop()!;
         let bytes: Uint8Array = await readFile(new URL(file, modelDirectory(published)));
-        // The built site serves each model layer meshopt-compressed (BUILD-14).
+        // The built site serves a layer meshopt-compressed (BUILD-14), except those of the shared
+        // surface, which `fetchLayer` gives back as published.
         if (layers.has(`models/${published}/${file}`)) bytes = await compressGlb(bytes);
         const buffer = bytes.buffer.slice(
           bytes.byteOffset,

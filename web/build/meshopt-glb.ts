@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MeshoptDecoder } from 'meshoptimizer/decoder';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
+import { glbChunks, parseJson, writeGlb } from '../src/lib/core/assets/glb.ts';
 import {
   MESH_NORMALS,
   normalCorrections,
@@ -10,9 +11,6 @@ import {
 } from '../src/lib/core/assets/mesh-normals.ts';
 
 const EXTENSION = 'EXT_meshopt_compression';
-const GLB_MAGIC = 0x46546c67;
-const JSON_CHUNK = 0x4e4f534a;
-const BIN_CHUNK = 0x004e4942;
 const FLOAT = 5126;
 const SHORT = 5122;
 const INDEX_SIZES: Readonly<Record<number, number>> = { 5123: 2, 5125: 4 };
@@ -43,45 +41,6 @@ interface Gltf {
   meshes?: { primitives: { attributes: Record<string, number>; indices?: number }[] }[];
   extensionsUsed?: string[];
   extensionsRequired?: string[];
-}
-
-function readGlb(glb: Uint8Array): { gltf: Gltf; bin: Uint8Array } {
-  const view = new DataView(glb.buffer, glb.byteOffset, glb.byteLength);
-  if (view.getUint32(0, true) !== GLB_MAGIC || view.getUint32(4, true) !== 2) {
-    throw new Error('Not a glTF 2.0 binary.');
-  }
-  let gltf: Gltf | null = null;
-  let bin: Uint8Array = new Uint8Array(0);
-  for (let at = 12; at < glb.byteLength;) {
-    const length = view.getUint32(at, true);
-    const chunk = glb.subarray(at + 8, at + 8 + length);
-    const type = view.getUint32(at + 4, true);
-    if (type === JSON_CHUNK) gltf = JSON.parse(new TextDecoder().decode(chunk)) as Gltf;
-    else if (type === BIN_CHUNK) bin = chunk;
-    at += 8 + length;
-  }
-  if (!gltf) throw new Error('The GLB has no JSON chunk.');
-  return { gltf, bin };
-}
-
-function writeGlb(gltf: Gltf, bin: Uint8Array): Uint8Array {
-  const text = new TextEncoder().encode(JSON.stringify(gltf));
-  const json = new Uint8Array(text.length + (-text.length & 3)).fill(0x20);
-  json.set(text);
-  const body = new Uint8Array(bin.length + (-bin.length & 3));
-  body.set(bin);
-  const glb = new Uint8Array(12 + 8 + json.length + 8 + body.length);
-  const view = new DataView(glb.buffer);
-  view.setUint32(0, GLB_MAGIC, true);
-  view.setUint32(4, 2, true);
-  view.setUint32(8, glb.length, true);
-  view.setUint32(12, json.length, true);
-  view.setUint32(16, JSON_CHUNK, true);
-  glb.set(json, 20);
-  view.setUint32(20 + json.length, body.length, true);
-  view.setUint32(24 + json.length, BIN_CHUNK, true);
-  glb.set(body, 28 + json.length);
-  return glb;
 }
 
 interface Compressible {
@@ -152,7 +111,8 @@ function compressible(gltf: Gltf): Compressible {
  */
 export async function compressGlb(glb: Uint8Array): Promise<Uint8Array> {
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
-  const { gltf, bin } = readGlb(glb);
+  const { json, bin } = glbChunks(glb);
+  const gltf = parseJson<Gltf>(json);
   if (gltf.buffers.length !== 1 || gltf.buffers[0]!.uri !== undefined) {
     throw new Error('Only a GLB whose one buffer is its binary chunk is compressed.');
   }

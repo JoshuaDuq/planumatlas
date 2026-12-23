@@ -11,6 +11,7 @@ import {
 import type { WorkerVersions } from '../src/lib/core/assets/published-files.ts';
 import { servedTract } from '../src/lib/core/assets/tract-layout.ts';
 import { compressGlb, modelLayers } from './meshopt-glb.ts';
+import { shareSurface, sharingLayers } from './shared-surface-glb.ts';
 import { ASSET_BASE } from './site.ts';
 import { compressTract, tractFiles } from './tract-files.ts';
 
@@ -78,7 +79,10 @@ export async function serviceWorkerCode(versions: WorkerVersions): Promise<strin
  */
 export function publishedAssets(): Plugin {
   const published = publishedFiles(publicDirectory);
-  /** What the site serves in place of each model layer `public/` holds (meshopt-glb.ts). */
+  /**
+   * What the site serves in place of each model layer `public/` holds (meshopt-glb.ts), with the
+   * surface each anatomy's cortical layers share (shared-surface-glb.ts).
+   */
   const compressed = new Map<string, Uint8Array>();
   /** What it serves in place of each published tract file, by the published path. */
   const tracts = new Map<string, Uint8Array>();
@@ -157,8 +161,19 @@ export function publishedAssets(): Plugin {
     // pipeline wrote and its validators read.
     async buildStart() {
       if (!building) return;
+      const read = (path: string) => readFileSync(resolve(publicDirectory, path));
+      for (const layers of sharingLayers(publicDirectory)) {
+        for (const [path, bytes] of await shareSurface(layers, read)) {
+          compressed.set(path, bytes);
+          published[path] = {
+            ...recordOf(bytes, path),
+            ...(path !== layers.surface && { onSurface: true }),
+          };
+        }
+      }
       for (const path of modelLayers(publicDirectory)) {
-        const bytes = await compressGlb(readFileSync(resolve(publicDirectory, path)));
+        if (compressed.has(path)) continue;
+        const bytes = await compressGlb(read(path));
         compressed.set(path, bytes);
         published[path] = recordOf(bytes, path);
       }

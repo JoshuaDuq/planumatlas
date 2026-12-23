@@ -10,12 +10,13 @@ const prefetched = [
   'models/anatomies.json',
   `models/${brain}/manifest.json`,
   `models/${brain}/cortex-destrieux.glb`,
+  `models/${brain}/cortex-surface.glb`,
   `models/${brain}/learning.glb`,
 ];
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, (char) => `\\${char}`);
 
-/** The built site served by e2e/serve-site.mjs: model layers are meshopt-compressed (BUILD-14). */
+/** The built site served by e2e/serve-site.mjs: model layers are in its own encoding (BUILD-14). */
 const servedRoot = `${repoRoot}web/dist`;
 
 /** The URL a published file is requested under: its path and its served content version. */

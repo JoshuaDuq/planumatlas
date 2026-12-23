@@ -280,6 +280,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A link or an embedded frame that names tracts downloads them two at a time, and no longer downloads the
   two opening bundles unless it names them. When a bundle of a link or a group fails to download, the
   others are drawn, and the alert names the missing one, which **Try again** downloads.
+- An anatomy's cortical atlases share one download of the cortical surface. A first visit downloads about
+  17% less, another atlas adds 0.2 to 0.4 MB on the CDMD subject instead of 8 to 12 MB, and the first cut
+  needs a third of its former surface download.
 - Turning the brain in **Focus** or with tracts drawn takes about a quarter less processor time, and
   turning it with a region selected draws less. The picture is unchanged.
 - The page carries its full description as plain HTML, with links to the methods page of each layer

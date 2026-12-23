@@ -41,9 +41,16 @@ window.__planumAssets = window.__planumAssets || {};
     // The cortex is drawn on its own as soon as it is in, so the internal anatomy does not share
     // its bandwidth: its request waits for the cortex's last byte (read from a copy; the app reads
     // the original). A failed cortex is the app's to report, and the internal anatomy still starts.
-    var cortex = start(models + atlas).then(function (response) {
-      return response.clone().body.pipeTo(new WritableStream());
-    });
+    // The built site serves the cortex in two files. The surface waits for the atlas's own, which is
+    // small, so the start leaves the page's styles and scripts as much bandwidth as with one file.
+    function whole(file, after) {
+      return start(file, after).then(function (response) {
+        return response.clone().body.pipeTo(new WritableStream());
+      });
+    }
+    var surface = models + 'cortex-surface.glb';
+    var cortex = whole(models + atlas);
+    if (surface in versions) cortex = whole(surface, cortex);
     start(models + detail, cortex);
   }
   var named = params.get('anatomy');

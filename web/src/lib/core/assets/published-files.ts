@@ -4,6 +4,8 @@ export interface PublishedRecord {
   size: number;
   /** A `.gz` file's contents: a server may send it with `Content-Encoding: gzip`, and the browser then hands those over. */
   gunzipped?: { sha256: string; size: number };
+  /** Served as what it adds to its anatomy's surface (`SURFACE_FILE`). */
+  onSurface?: true;
 }
 
 export interface WorkerVersions {

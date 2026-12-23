@@ -220,11 +220,12 @@ describe('a file fetched ahead of need', () => {
     one.send();
     expect((await first).byteLength).toBe(1);
     expect(fetch).toHaveBeenCalledTimes(2);
-    wanted.send();
-    await asked;
+    hasten('missing.glb', 'other.glb');
     await settle();
     other.send();
     expect((await second).byteLength).toBe(1);
+    wanted.send();
+    await asked;
   });
 
   it('does not give way during a load the reader waits for, whenever it is asked for', async () => {

@@ -177,7 +177,7 @@ describe('an embedded link', () => {
     expect(poster.alt).not.toBe('');
     expect(target.querySelector('#stage-message')).toBeNull();
     await userEvent.tab();
-    const load = page.getByRole('button', { name: /^Load the 3D brain \(about 16\sMB\)$/ });
+    const load = page.getByRole('button', { name: /^Load the 3D brain \(about 14\sMB\)$/ });
     expect(document.activeElement).toBe(load.element());
     await expectAxeClean();
     await userEvent.click(load);
@@ -192,7 +192,7 @@ describe('an embedded link', () => {
   test('SHELL-19 in French', async () => {
     open('atlas=hcp-mmp&lang=fr&embed=1');
     await expect
-      .element(page.getByRole('button', { name: /^Charger le cerveau en 3D \(environ 16\sMo\)$/ }))
+      .element(page.getByRole('button', { name: /^Charger le cerveau en 3D \(environ 14\sMo\)$/ }))
       .toBeVisible();
     await expect.element(page.getByText('Pas une anatomie clinique')).toBeVisible();
     // Named with the French words that say it opens a new tab.

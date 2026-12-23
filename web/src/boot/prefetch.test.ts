@@ -19,14 +19,19 @@ const versions = {
 };
 
 /** Runs the script as the browser would, against a stub window, location and fetch. */
-function run(hash: string, reply = '{}', body: (url: string) => BodyInit = () => reply) {
+function run(
+  hash: string,
+  reply = '{}',
+  body: (url: string) => BodyInit = () => reply,
+  published: Record<string, string> = versions,
+) {
   const requested: string[] = [];
   const window: { __planumAssets?: Record<string, Promise<Response>> } = {};
   const fetch = async (url: string) => {
     requested.push(url);
     return new Response(body(url));
   };
-  new Function('window', 'location', 'fetch', prefetchScript(versions))(
+  new Function('window', 'location', 'fetch', prefetchScript(published))(
     window,
     { hash, origin: ORIGIN },
     fetch,
@@ -148,6 +153,40 @@ describe('the head prefetch script', () => {
     await vi.waitFor(() => expect(named('learning.glb')).toBe(true));
     const response = await window.__planumAssets![`${ORIGIN}/models/bert/cortex-destrieux.glb`]!;
     expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([1, 2, 3]);
+  });
+
+  it('ASSET-16 asks for the surface the cortex shares, where the site serves one, once the atlas’s own file is in, then for the internal anatomy', async () => {
+    const surface = 'models/bert/cortex-surface.glb';
+    const finish: Record<string, () => void> = {};
+    const { requested, window } = run(
+      '#anatomy=bert&atlas=hcp-mmp',
+      '{}',
+      (url) =>
+        url.includes('cortex-')
+          ? new ReadableStream<Uint8Array>({
+              start(controller) {
+                controller.enqueue(new Uint8Array([1, 2]));
+                finish[pathOf(url)] = () => controller.close();
+              },
+            })
+          : '{}',
+      { ...versions, [surface]: 'surface000000000' },
+    );
+    const asked = (path: string) => requested.some((url) => pathOf(url) === path);
+    for (const [path, next] of [
+      ['models/bert/cortex-hcp-mmp.glb', surface],
+      [surface, 'models/bert/learning.glb'],
+    ] as const) {
+      await vi.waitFor(() => expect(finish[path]).toBeDefined());
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(asked(next)).toBe(false);
+      finish[path]!();
+      await vi.waitFor(() => expect(asked(next)).toBe(true));
+    }
+    expect(requested).toContain(`${ORIGIN}/${surface}?v=surface000000000`);
+    await vi.waitFor(() => expect(asked('models/bert/learning.glb')).toBe(true));
+    const response = await window.__planumAssets![`${ORIGIN}/${surface}`]!;
+    expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([1, 2]);
   });
 
   it('ASSET-18 hands the index to the app only once the brain it names has started', async () => {

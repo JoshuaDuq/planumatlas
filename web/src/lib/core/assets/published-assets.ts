@@ -27,6 +27,9 @@ export class AssetError extends Error {
  */
 const REVALIDATE = { cache: 'no-cache', priority: 'high' } as const;
 
+/** The surface an anatomy's cortical layers share on the built site, beside them (shared-surface.ts). */
+export const SURFACE_FILE = 'cortex-surface.glb';
+
 /**
  * The build's record of a published file, or null when there is no published
  * map or the file is the reader's own, measured or not (`local-anatomy.ts`). A file the map does

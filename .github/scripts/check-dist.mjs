@@ -9,8 +9,10 @@ import { relative, resolve, sep } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { modelLayers } from '../../web/build/meshopt-glb.ts';
+import { sharingLayers } from '../../web/build/shared-surface-glb.ts';
 import { tractFiles } from '../../web/build/tract-files.ts';
 import { MESH_NORMALS } from '../../web/src/lib/core/assets/mesh-normals.ts';
+import { readSurface, restoreGlb } from '../../web/src/lib/core/assets/shared-surface.ts';
 import { restoreTrk, servedTract } from '../../web/src/lib/core/assets/tract-layout.ts';
 import { PUBLISHED_TREES } from '../../scripts/published-version.mjs';
 
@@ -99,6 +101,9 @@ assert.deepEqual(
     .sort(),
   'the worker stores every build file at install',
 );
+// The surface each anatomy's cortical layers share is the build's own, not a published file.
+const sharing = sharingLayers(published);
+const surfaces = sharing.map(({ surface }) => surface);
 for (const [path, version] of Object.entries(map.files)) {
   assert.match(version, /^[0-9a-f]{16}$/, path);
   // BUILD-02: the site serves the published data itself.
@@ -117,11 +122,21 @@ const walk = (directory) =>
         `${directory}/${relative(resolve(published, directory), resolve(entry.parentPath, entry.name)).split(sep).join('/')}`,
     );
 const sources = new Map(PUBLISHED_TREES.flatMap(walk).map((path) => [servedTract(path), path]));
-assert.deepEqual(Object.keys(map.files).sort(), [...sources.keys()].sort());
+assert.deepEqual(Object.keys(map.files).sort(), [...surfaces, ...sources.keys()].sort());
 // BUILD-14: each version is that of the bytes the site serves: a model layer's compressed
-// GLB, which a reader without the decoders must refuse, a tract file in the served layout (BUILD-24),
-// and every other file as published.
-const layers = new Set(modelLayers(published));
+// GLB, which a reader without the decoders must refuse, a cortical layer as what it adds to the
+// surface it shares, from which the published GLB comes back, a tract file in the served layout
+// (BUILD-24), and every other file as published.
+const shared = new Set();
+for (const { surface, envelopes, atlases } of sharing) {
+  const decoded = await readSurface(readFileSync(resolve(dist, surface)));
+  for (const path of [envelopes, ...atlases]) {
+    const restored = await restoreGlb(readFileSync(resolve(dist, path)), decoded);
+    assert.ok(readFileSync(resolve(published, path)).equals(restored), `${path} comes back as published`);
+    shared.add(path);
+  }
+}
+const layers = new Set([...surfaces, ...modelLayers(published)].filter((path) => !shared.has(path)));
 assert.ok(layers.size > 0, 'the anatomies publish model layers');
 const tracts = new Set(tractFiles([...sources.values()]));
 assert.ok(tracts.size > 0, 'the anatomies publish tract files');
@@ -136,6 +151,7 @@ for (const [path, version] of Object.entries(map.files)) {
     }
     continue;
   }
+  if (shared.has(path)) continue;
   const source = sources.get(path);
   const original = readFileSync(resolve(published, source));
   if (tracts.has(source)) {

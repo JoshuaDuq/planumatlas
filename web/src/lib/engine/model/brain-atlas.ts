@@ -54,6 +54,7 @@ import type { UserMapUniforms } from '../user-map/overlay.ts';
 import type { NamedVisualArea, VisualFieldDot, VisualFieldReading } from '../api.ts';
 import { exposedWhiteMatter } from '../tissues/white-matter-surfaces.ts';
 import type { WhiteMatterSurfaces } from '../tissues/white-matter-surfaces.ts';
+import { fetchLayer } from './layer-file.ts';
 import { createLayerLoader } from './layer-loader.ts';
 import { ModelLayers, unknownLayer } from './layers.ts';
 import type { AtlasMesh, GlbLoader, Layer } from './layers.ts';
@@ -149,7 +150,7 @@ export class BrainAtlas extends EventTarget {
     const path = new URL('.', url).href;
     const loader: GlbLoader = {
       async loadAsync(file, onProgress, priority) {
-        const buffer = await fetchAsset(new URL(file, path), { onProgress, priority });
+        const buffer = await fetchLayer(new URL(file, path), { onProgress, priority });
         return gltf.parseAsync(buffer, path);
       },
     };

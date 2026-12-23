@@ -10,6 +10,7 @@ import type {
   Texture,
 } from 'three';
 import { hasten } from '../../core/assets/asset-cache.ts';
+import { SURFACE_FILE } from '../../core/assets/published-assets.ts';
 import type { Region } from '../../types/index.ts';
 import { loadRibbonSources } from '../tissues/solid-assets.ts';
 import { createWhiteMatterSurfaces } from '../tissues/white-matter-surfaces.ts';
@@ -144,7 +145,7 @@ export class ModelLayers {
     if (this.envelopes) return this.envelopes;
     if (this.pending.has(ENVELOPES)) {
       this.join(ENVELOPES, onProgress);
-      if (priority !== 'low') hasten(host.manifest.solid_envelopes.file);
+      if (priority !== 'low') hasten(host.manifest.solid_envelopes.file, SURFACE_FILE);
       return this.pending.get(ENVELOPES) as Promise<Mesh[]>;
     }
     const loading = Promise.all([
@@ -324,7 +325,8 @@ export class ModelLayers {
     // Pending first: a cortex is among the layers while its blend is still on its way.
     if (this.pending.has(id)) {
       this.join(id, onProgress);
-      if (priority !== 'low') hasten(file);
+      const cortical = host.manifest.atlases.some((atlas) => atlas.id === id);
+      if (priority !== 'low') hasten(file, ...(cortical ? [SURFACE_FILE] : []));
       return this.pending.get(id) as Promise<Layer>;
     }
     const loaded = this.layers.get(id);
