@@ -89,7 +89,7 @@ The tissue classes sum to 14,147 mm³, within 0.1% of the sphere's volume, $\tfr
 
 ## Limitations
 
-The lesion is a shape on one brain, measured against its labels. It is not a patient's lesion, and it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Membership follows the label grid: 1 mm, or 0.8 mm for NextBrain. The findings list requires overlap with a region named in the finding’s mappings. Of the 557 findings in `data/neuropsychology.yaml`, 193 have empty mappings and cannot appear in it, among them the findings on fornix injury (`amnesia-fornix`) and mammillary body atrophy (`recollection-mammillary`). The report gives this count from the catalogue under the list.
+The lesion is a shape on one brain, measured against its labels. It is not a patient's lesion, and it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Membership follows the label grid: 1 mm, or 0.8 mm for NextBrain. The findings list requires overlap with a region named in the finding’s mappings. Of the 597 findings in `data/neuropsychology.yaml`, 209 have empty mappings and cannot appear in it, among them the findings on fornix injury (`amnesia-fornix`) and mammillary body atrophy (`recollection-mammillary`). The report gives this count from the catalogue under the list.
 
 [Function territories](functions.md) summarize reported peaks across studies that may include clinical groups. They do not map the effects of lesions. Deficit findings are group-level associations mapped onto a reference anatomy ([deficits](deficits.md)). Arterial territories are typical territories registered onto this brain ([arterial territories](arterial-territories.md)).
 

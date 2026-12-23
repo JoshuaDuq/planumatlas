@@ -840,7 +840,8 @@ describe("a deficit's Linked MRI", () => {
     assert.deepEqual(scene.mri.show.mock.calls.at(-1), [{ instant: true }]);
 
     const findings = scene.clinical.paint(DEFICIT).findings;
-    const last = findings.at(-1)!.association.id;
+    const last = findings.findLast(({ association }) => association.mappings.length)!.association
+      .id;
     assert.notDeepEqual(
       first(last),
       first(null),

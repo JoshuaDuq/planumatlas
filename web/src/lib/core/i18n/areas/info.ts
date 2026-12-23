@@ -24,7 +24,7 @@ export const en = {
   deficits: {
     scope: 'Lesion evidence: where damage is linked to a deficit.',
     shows:
-      '206 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Most also cite studies that qualify the result.',
+      '222 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Most also cite studies that qualify the result.',
     source:
       'A curated selection of 1\u202f501 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 300 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.',
     caution:
@@ -115,7 +115,7 @@ export const fr: typeof en = {
   deficits: {
     scope: 'Données lésionnelles\u202f: là où une lésion est liée à un déficit.',
     shows:
-      '206 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit un à six constats. Seuls ceux associés à des régions de l’atlas peuvent colorer le cerveau. Chaque constat cite ses études, expose ses limites et explique sa cartographie. La plupart citent aussi des études qui les nuancent.',
+      '222 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit un à six constats. Seuls ceux associés à des régions de l’atlas peuvent colorer le cerveau. Chaque constat cite ses études, expose ses limites et explique sa cartographie. La plupart citent aussi des études qui les nuancent.',
     source:
       'Une sélection choisie de 1\u202f501 études indexées dans PubMed\u202f: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 300 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.',
     caution:

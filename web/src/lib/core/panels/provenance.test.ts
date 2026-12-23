@@ -336,7 +336,7 @@ test('PROV-05 each domain lists how much of every lesion-mapped parcel its areas
   );
   assert.equal(
     text('Pain: “pain”'),
-    'Lesion check, as the share of each parcel in the function’s areas: Central post-stroke pain (Kim et al. 2022, Sprenger et al. 2012, Karoam et al. 2025, Montes et al. 2005): caudal_division_of_ventral_posterior_lateral_nucleus (L), not measured, caudal_division_of_ventral_posterior_lateral_nucleus (R), not measured, anterior_nucleus_of_pulvinar (L), not measured, anterior_nucleus_of_pulvinar (R), not measured.',
+    'Lesion check, as the share of each parcel in the function’s areas: Central post-stroke pain (Kim et al. 2022, Sprenger et al. 2012, Karoam et al. 2025, Montes et al. 2005, Vartiainen et al. 2016): caudal_division_of_ventral_posterior_lateral_nucleus (L), not measured, caudal_division_of_ventral_posterior_lateral_nucleus (R), not measured, anterior_nucleus_of_pulvinar (L), not measured, anterior_nucleus_of_pulvinar (R), not measured.',
   );
   assert.equal(
     text('Working memory: “working memory”'),

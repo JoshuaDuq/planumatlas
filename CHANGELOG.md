@@ -163,11 +163,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   fourth callosal segment on the tour between supplementary motor areas. On the MNI template the uncinate
   tour draws HCP1065's bundle. The template has no callosal segments, and its SLF III and middle
   longitudinal fasciculus do not join their tours' landmarks, so those tours draw none there.
-- **Deficits** has 206 profiles, 557 findings and 1,501 references, up from 149, 271 and 472, among them
-  optic aphasia, heautoscopy, autotopagnosia, symptomatic palatal tremor, ocular bobbing, Foix–Chavany–Marie
-  syndrome, acquired central hypoventilation, internuclear ophthalmoplegia, conduction and transcortical
-  aphasia, deep and neglect dyslexia, Capgras and Cotard syndromes, and post-stroke apathy, fatigue and
-  psychosis.
+- **Deficits** has 222 profiles, 597 findings and 1,621 references, up from 149, 271 and 472, among them
+  upbeat, downbeat and seesaw nystagmus, tactile anomia, tactile apraxia, agraphesthesia, word-meaning
+  deafness, dystypia, representational neglect, crossmodal extinction, optic aphasia, heautoscopy,
+  autotopagnosia, symptomatic palatal tremor, ocular bobbing, Foix–Chavany–Marie syndrome, acquired
+  central hypoventilation, internuclear ophthalmoplegia, conduction and transcortical aphasia, deep and
+  neglect dyslexia, Capgras and Cotard syndromes, and post-stroke apathy, fatigue and psychosis.
 - **Feedback** can include device details: the browser, graphics card, WebGL 2 limits and window size.
   They are shown in the form before sending, and sent only when ticked.
 - Planum opens without a network after a first visit, with every view whose data was already
@@ -391,10 +392,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   notes of every function say that its map is not specific to it.
 - Choosing a region from a list responds sooner on a slow computer, and the outline of a hovered or
   chosen region takes less graphics memory.
-- **Deficits**: 207 findings are revised against their sources, with new qualifying studies, and 20 of them
-  colour different regions. Acquired asterixis and vertical gaze palsy now colour both sides, from separate
-  cases. Cortical deafness no longer colours the putamina, because its reports implicate the auditory
-  radiations. Olfactory recognition memory no longer colours the right orbital gyrus.
+- **Deficits**: 341 findings are revised against their sources, with new qualifying studies, and 39 of them
+  colour different regions. Acquired asterixis, vertical gaze palsy and impaired categorical and metric
+  spatial relations now colour both sides, from separate cases or groups. Cortical deafness no longer
+  colours the putamina, because its reports implicate the auditory radiations. Olfactory recognition memory
+  no longer colours the right orbital gyrus. Reasoning after damage to the multiple-demand network no longer
+  colours any region, because its regional tests pooled both hemispheres without correction.
 
 ### Removed
 
