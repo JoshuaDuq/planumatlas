@@ -48,6 +48,17 @@ def test_a_vertex_made_only_of_unmeasured_ones_stays_unmeasured():
     assert np.all(values == 0)
 
 
+def test_a_region_averages_its_measured_vertices_alone():
+    # Two vertices at 2 and 4 mm: mean 3, standard deviation 1. The unmeasured one adds nothing.
+    assert cortical_thickness.region_thickness(np.array([2.0, 0.0, 4.0])) == (3.0, 1.0)
+
+
+def test_a_region_under_half_measured_has_no_mean():
+    assert cortical_thickness.region_thickness(np.array([2.0, 4.0, 0.0, 0.0])) == (3.0, 1.0)
+    assert cortical_thickness.region_thickness(np.array([2.0, 0.0, 0.0])) is None
+    assert cortical_thickness.region_thickness(np.zeros(3)) is None
+
+
 def test_the_byte_keeps_unmeasured_apart_and_every_thickness_within_a_fiftieth_of_a_millimetre():
     values = np.array([0.0, 0.001, 1.0, 2.537, 5.0])
     codes = cortical_thickness.encode(values)
@@ -58,10 +69,6 @@ def test_the_byte_keeps_unmeasured_apart_and_every_thickness_within_a_fiftieth_o
     assert np.abs(decoded[2:] - values[2:]).max() <= cortical_thickness.MAXIMUM_MM / 510
 
 
-@pytest.mark.skipif(
-    not (CONFIG["output_directory"] / cortical_thickness.REGIONS_FILE).exists(),
-    reason="the CDMD model is not built",
-)
 def test_the_published_cdmd_thickness_is_freesurfers_own_on_the_cortex_files_vertices():
     manifest = json.loads((CONFIG["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     report = cortical_thickness.validate(CONFIG, manifest)
@@ -77,6 +84,9 @@ def test_the_published_cdmd_thickness_is_freesurfers_own_on_the_cortex_files_ver
     }
     assert regions["regions"][by_name["precentral"]] == pytest.approx([2.535, 0.512], abs=0.0005)
     assert regions["regions"][by_name["pericalcarine"]] == pytest.approx([1.627, 0.432], abs=0.0005)
+    # Left CA2 has no measured vertex; 391 of left entorhinal's 557 are measured.
+    assert "julich:left:23" not in regions["regions"]
+    assert regions["regions"]["hcp-mmp:left:118"] == [2.827, 1.002]
 
 
 def test_a_cortex_file_whose_vertices_moved_is_refused(monkeypatch):

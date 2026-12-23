@@ -3166,7 +3166,7 @@
   "cortical_thickness": {
     "label": "Cortical thickness",
     "source": "FreeSurfer recon-all (freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45) of this subject: surf/lh.thickness, surf/rh.thickness",
-    "method": "FreeSurfer's per-vertex distance between the white and pial surfaces, carried to each atlas's published cortex vertices: a vertex the parcel boundaries add takes the mean of the measured source vertices it is made from, and the unmeasured medial wall stays 0. Each cortical region's mean and standard deviation are over its source vertices, as FreeSurfer's statistics tables give them",
+    "method": "FreeSurfer's per-vertex distance between the white and pial surfaces, carried to each atlas's published cortex vertices: a vertex the parcel boundaries add takes the mean of the measured source vertices it is made from, and the unmeasured medial wall stays 0. Each cortical region's mean and standard deviation are over its measured source vertices, as FreeSurfer's statistics tables give them; a region with under half of its vertices measured has none",
     "file": "cortical-thickness.json",
     "files": {
       "destrieux": {
