@@ -1361,7 +1361,8 @@
         },
         "references": [
           "Verdon et al. 2010",
-          "Cojan et al. 2021"
+          "Cojan et al. 2021",
+          "Song et al. 2025"
         ],
         "mappings": [
           {
@@ -1404,7 +1405,8 @@
         },
         "references": [
           "Chechlacz et al. 2012",
-          "Moore et al. 2023"
+          "Moore et al. 2023",
+          "Span\u00f2 et al. 2022"
         ],
         "mappings": [
           {
@@ -1426,6 +1428,11 @@
             "region": "destrieux:right:34",
             "source_name": "G_temp_sup-Lateral",
             "coverage": 0.148
+          },
+          {
+            "region": "destrieux:right:4",
+            "source_name": "G_and_S_subcentral",
+            "coverage": 0.001
           }
         ]
       },
@@ -1438,7 +1445,9 @@
         },
         "references": [
           "Chechlacz et al. 2012",
-          "Moore et al. 2023"
+          "Moore et al. 2023",
+          "Span\u00f2 et al. 2022",
+          "Moore et al. 2024"
         ],
         "mappings": [
           {
@@ -1450,6 +1459,11 @@
             "region": "destrieux:right:38",
             "source_name": "G_temporal_middle",
             "coverage": 0.142
+          },
+          {
+            "region": "destrieux:right:26",
+            "source_name": "G_pariet_inf-Supramar",
+            "coverage": 0.328
           }
         ]
       },
@@ -1504,7 +1518,8 @@
         },
         "references": [
           "Verdon et al. 2010",
-          "Cojan et al. 2021"
+          "Cojan et al. 2021",
+          "Song et al. 2025"
         ],
         "mappings": [
           {
@@ -1967,7 +1982,8 @@
         },
         "references": [
           "Verdon et al. 2010",
-          "Cojan et al. 2021"
+          "Cojan et al. 2021",
+          "Song et al. 2025"
         ],
         "mappings": [
           {
@@ -2010,7 +2026,8 @@
         },
         "references": [
           "Chechlacz et al. 2012",
-          "Moore et al. 2023"
+          "Moore et al. 2023",
+          "Span\u00f2 et al. 2022"
         ],
         "mappings": [
           {
@@ -2032,6 +2049,11 @@
             "region": "destrieux:right:34",
             "source_name": "G_temp_sup-Lateral",
             "coverage": 0.059
+          },
+          {
+            "region": "destrieux:right:4",
+            "source_name": "G_and_S_subcentral",
+            "coverage": 0.0
           }
         ]
       },
@@ -2044,7 +2066,9 @@
         },
         "references": [
           "Chechlacz et al. 2012",
-          "Moore et al. 2023"
+          "Moore et al. 2023",
+          "Span\u00f2 et al. 2022",
+          "Moore et al. 2024"
         ],
         "mappings": [
           {
@@ -2056,6 +2080,11 @@
             "region": "destrieux:right:38",
             "source_name": "G_temporal_middle",
             "coverage": 0.0
+          },
+          {
+            "region": "destrieux:right:26",
+            "source_name": "G_pariet_inf-Supramar",
+            "coverage": 0.212
           }
         ]
       },
@@ -2160,18 +2189,14 @@
           "Hirshorn et al. 2016",
           "Epelbaum et al. 2008",
           "Rice et al. 2021",
-          "Cohen et al. 2016"
+          "Cohen et al. 2016",
+          "Robotham et al. 2023"
         ],
         "mappings": [
           {
             "region": "destrieux:left:21",
             "source_name": "G_oc-temp_lat-fusifor",
             "coverage": 0.691
-          },
-          {
-            "region": "destrieux:left:61",
-            "source_name": "S_oc-temp_lat",
-            "coverage": 0.975
           }
         ]
       }
@@ -2284,7 +2309,8 @@
         },
         "references": [
           "Baldo and Dronkers 2007",
-          "Moore and Demeyere 2022"
+          "Moore and Demeyere 2022",
+          "Smaczny et al. 2023"
         ],
         "mappings": [
           {
@@ -2435,13 +2461,14 @@
         },
         "references": [
           "H\u00f6mke et al. 2009",
-          "Esta\u00f1ol et al. 2008"
+          "Esta\u00f1ol et al. 2008",
+          "Aikawa et al. 2025"
         ],
         "mappings": [
           {
-            "region": "destrieux:left:68",
-            "source_name": "S_postcentral",
-            "coverage": 0.98
+            "region": "destrieux:left:28",
+            "source_name": "G_postcentral",
+            "coverage": 1.0
           },
           {
             "region": "destrieux:left:27",
@@ -2452,6 +2479,11 @@
             "region": "destrieux:left:57",
             "source_name": "S_intrapariet_and_P_trans",
             "coverage": 0.229
+          },
+          {
+            "region": "destrieux:left:68",
+            "source_name": "S_postcentral",
+            "coverage": 0.98
           }
         ]
       }
@@ -2468,7 +2500,8 @@
           "Kim et al. 2022",
           "Sprenger et al. 2012",
           "Karoam et al. 2025",
-          "Montes et al. 2005"
+          "Montes et al. 2005",
+          "Vartiainen et al. 2016"
         ],
         "mappings": [
           {
@@ -3004,7 +3037,8 @@
         },
         "references": [
           "Baldo and Dronkers 2007",
-          "Moore and Demeyere 2022"
+          "Moore and Demeyere 2022",
+          "Smaczny et al. 2023"
         ],
         "mappings": [
           {

@@ -416,14 +416,19 @@ describe('functionProfile', () => {
         'focal-retrograde-autobiographical-amnesia',
         'transient-global-amnesia',
       ],
-      imagery: ['aphantasia'],
+      imagery: ['aphantasia', 'representational-neglect'],
       empathy: ['emotional-empathy'],
       'sustained-attention': ['sustained-attention'],
       'verbal-fluency': ['verbal-fluency'],
       'object-recognition': ['agnosia'],
       'moral-reasoning': ['moral-judgement'],
     };
-    const eyes = ['central-positional-nystagmus', 'ocular-bobbing', 'saccadic-dysmetria'];
+    const eyes = [
+      'central-positional-nystagmus',
+      'ocular-bobbing',
+      'saccadic-dysmetria',
+      'seesaw-nystagmus',
+    ];
     expect(bridged('en')).toEqual({
       ...shared,
       'eye-movements': [...eyes, 'smooth-pursuit'],

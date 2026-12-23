@@ -108,7 +108,7 @@ The same reconstruction's NextBrain volume is the reference that [registration l
 
 **Subject**, in the data popover under the masthead, lists both brains. Choosing one reloads the viewer on it (`anatomy=mni152`). The template's note reads "An average of 152 young adults at mean adult size, with an averaged atlas's tracts and no spinal cord". The template's files, tract catalog and wording load only when it is opened, so CDMD's first visit downloads none of them. **About this data** and **Provenance** say that the brain is an average, that its tracts come from other people and that its own space is placed without registration.
 
-On the template, **Deficits** lists all 206 profiles. **Circuits** leaves out 4 of 43 tours, each with a landmark in the spinal cord, which the template lacks: corticospinal descent, the spinothalamic pathway, ventral spinocerebellar input and rubrospinal descent. Its coverage line says how many are on CDMD sub_013 only.
+On the template, **Deficits** lists all 222 profiles. **Circuits** leaves out 4 of 43 tours, each with a landmark in the spinal cord, which the template lacks: corticospinal descent, the spinothalamic pathway, ventral spinocerebellar input and rubrospinal descent. Its coverage line says how many are on CDMD sub_013 only.
 
 On this brain **Coordinate** and **Overlay** offer MNI152NLin2009cAsym, SPM12 (TPM), and MNI with no template stated, which is read as MNI152NLin2009cAsym. Nothing is downloaded to place the template's own space; SPM12's field is downloaded when first used. The coordinate report adds that the landing is a location on an average brain.
 

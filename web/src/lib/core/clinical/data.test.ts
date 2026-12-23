@@ -58,12 +58,14 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'acalculia',
       'accelerated-long-term-forgetting',
       'achromatopsia',
+      'acquired-antisocial-behaviour',
       'acquired-anxiety',
       'acquired-hypergraphia',
       'acquired-mania',
       'acquired-mirror-writing',
       'acquired-ocd',
       'acquired-parosmia',
+      'acquired-pathological-collecting',
       'acquired-pathological-startle',
       'acquired-pendular-nystagmus',
       'acquired-phantosmia',
@@ -71,6 +73,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'action-naming',
       'agnosia',
       'agrammatism',
+      'agraphesthesia',
       'agraphia',
       'akinetic-mutism',
       'akinetopsia',
@@ -119,18 +122,22 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'cotard-syndrome',
       'crossed-aphasia',
       'crossed-sensory-loss',
+      'crossmodal-extinction',
       'decision-making',
       'deep-dyslexia',
       'delusional-jealousy',
       'disinhibition',
       'divided-attention',
+      'downbeat-nystagmus',
       'dressing-apraxia',
       'dysarthria',
       'dysphagia',
       'dystonia',
+      'dystypia',
       'emotion-recognition',
       'emotional-empathy',
       'emotional-facial-paresis',
+      'episodic-future-thinking',
       'executive',
       'eyelid-opening-apraxia',
       'face-hyperfamiliarity',
@@ -173,11 +180,13 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'motor-adaptation',
       'motor-impersistence',
       'motor-neglect',
+      'motor-sequence-learning',
       'multitasking',
       'musical-alexia',
       'musical-hallucinations',
       'neglect',
       'neglect-dyslexia',
+      'number-transcoding',
       'object-colour-knowledge',
       'ocular-bobbing',
       'ocular-flutter',
@@ -195,6 +204,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'palinopsia',
       'parkinsonism',
       'pathological-grasping',
+      'pathological-joking',
       'pathological-laughter-crying',
       'peduncular-hallucinosis',
       'personal-neglect',
@@ -219,9 +229,11 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'receptive-linguistic-aprosodia',
       'recollection-familiarity',
       'reduplicative-paramnesia',
+      'representational-neglect',
       'reversal-learning',
       'room-tilt-illusion',
       'saccadic-dysmetria',
+      'seesaw-nystagmus',
       'semantic-memory',
       'sign-language-aphasia',
       'simultanagnosia',
@@ -243,6 +255,8 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'sustained-attention',
       'symptomatic-palatal-tremor',
       'tactile-agnosia',
+      'tactile-anomia',
+      'tactile-apraxia',
       'tactile-extinction',
       'taste-impairment',
       'temporal-disorientation',
@@ -250,6 +264,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'topographical-disorientation',
       'transcortical-aphasia',
       'transient-global-amnesia',
+      'upbeat-nystagmus',
       'utilization-behaviour',
       'verbal-fluency',
       'vertical-gaze-palsy',
@@ -259,6 +274,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'visual-verticality',
       'volitional-facial-paresis',
       'word-deafness',
+      'word-meaning-deafness',
       'working-memory',
     ],
   );
@@ -267,9 +283,8 @@ function checkAnatomy(catalog: ClinicalCatalog) {
   }
   assert.equal(catalog.forRegion('destrieux:left:38')[0].deficit, 'aphasia');
   assert.equal(catalog.forRegion('destrieux:right:21')[0].deficit, 'agnosia');
-  for (const id of ['aseg:left:17', 'aseg:right:53']) {
-    assert.equal(catalog.forRegion(id)[0].deficit, 'material-specific-memory');
-  }
+  assert.equal(catalog.forRegion('aseg:left:17')[0].deficit, 'working-memory');
+  assert.equal(catalog.forRegion('aseg:right:53')[0].deficit, 'material-specific-memory');
   assert.deepEqual(catalog.forRegion('destrieux:left:1'), []);
   // Two meta-analyses carve neglect and aphasia differently from the single
   // studies beside them, so a region can carry more than one association.
@@ -294,6 +309,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'extinction-temporoparietal',
       'line-orientation-right-hemisphere',
       'musical-alexia-right-inferior-parietal',
+      'neglect-allocentric',
       'neglect-egocentric',
       'neglect-perceptual',
       'optic-ataxia-left-field-misreaching',
@@ -301,6 +317,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'reduplicative-right-mca-case',
       'sign-aphasia-right-atypical',
       'sound-localization-right-network',
+      'spatial-relations-categorical',
       'stereopsis-impairment-right-inferior-parietal',
       'tactile-agnosia-persistence',
     ],
@@ -341,6 +358,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'dysphagia-insula',
       'fluency-letter',
       'gesture-recognition-correctness',
+      'post-stroke-depressive-symptoms-aphasia',
       'speech-apraxia-frontal',
     ],
   );
@@ -382,6 +400,8 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'acquired-anxiety',
       'palinacousis',
       'face-hyperfamiliarity',
+      'tactile-anomia',
+      'word-meaning-deafness',
     ],
   );
   // Lobules V and VI carry motor and speech claims; the cognitive claim sits on Crus II alone.
@@ -403,6 +423,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
     [
       'musical-alexia',
       'deep-dyslexia',
+      'number-transcoding',
       'neglect-dyslexia',
       'phonological-alexia',
       'alexia',
@@ -435,12 +456,12 @@ describe('published clinical content: fixed values', () => {
   const [, manifest] = manifests[0];
   const catalog = createClinicalCatalog(data, manifest, {});
 
-  test('CAT-50 · the published records are the revision of 2026-12-22: 6 groups, 206 deficits, 1501 references, 557 associations', () => {
-    assert.equal(catalog.revised, '2026-12-22');
+  test('CAT-50 · the published records are the revision of 2026-12-23: 6 groups, 222 deficits, 1621 references, 597 associations', () => {
+    assert.equal(catalog.revised, '2026-12-23');
     assert.equal(data.groups.length, 6);
-    assert.equal(data.deficits.length, 206);
-    assert.equal(data.references.length, 1501);
-    assert.equal(data.associations.length, 557);
+    assert.equal(data.deficits.length, 222);
+    assert.equal(data.references.length, 1621);
+    assert.equal(data.associations.length, 597);
   });
 
   test('reviewed motor-neglect and aprosodia findings preserve their mapping limits', () => {
@@ -500,7 +521,6 @@ describe('published clinical content: fixed values', () => {
         );
       });
     assert.deepEqual([...new Set(uncounted.map(({ reference }) => reference))].sort(), [
-      'chechlacz-2012',
       'de-renzi-1986-eyelid',
       'henry-2004-fluency',
       'janowsky-1989',
@@ -511,7 +531,6 @@ describe('published clinical content: fixed values', () => {
       'metaireau-2024',
       'na-2022',
       'rueckert-1996',
-      'sherman-2011',
     ]);
   });
 
@@ -602,15 +621,15 @@ describe('published clinical content: fixed values', () => {
     ]);
     assert.deepEqual(
       [...catalog.paint('interval-timing', 'interval-timing-inferior-frontal').paint.colors.keys()],
-      ['destrieux:right:12'],
+      ['destrieux:right:12', 'destrieux:right:29'],
     );
     assert.deepEqual(
       [...catalog.paint('interval-timing', 'interval-timing-middle-frontal').paint.colors.keys()],
-      ['destrieux:right:15'],
+      [],
     );
     assert.deepEqual(
       [...catalog.paint('interval-timing', 'interval-timing-insular-bias').paint.colors.keys()],
-      ['destrieux:right:18', 'destrieux:right:17'],
+      ['destrieux:right:17', 'destrieux:right:33'],
     );
     assert.deepEqual(
       catalog.forDeficit('gesture-recognition').map((finding) => finding.evidence.length),
@@ -630,16 +649,14 @@ describe('published clinical content: fixed values', () => {
       catalog.paint('source-memory', 'source-memory-context-stability').paint.colors.size,
       0,
     );
-    // The two temporal-order findings cite no study that narrows or opposes them.
-    assert.deepEqual(
-      ['visual-verticality', 'source-memory'].flatMap((deficit) =>
-        catalog
-          .forDeficit(deficit)
-          .filter((finding) => !finding.evidence.some((source) => source.role === 'qualifying'))
-          .map((finding) => finding.id),
-      ),
-      ['source-memory-temporal-order-thalamus', 'source-memory-temporal-context-frontal'],
-    );
+    for (const deficit of ['visual-verticality', 'source-memory']) {
+      for (const { id, evidence } of catalog.forDeficit(deficit)) {
+        assert.ok(
+          evidence.some((source) => source.role === 'qualifying'),
+          id,
+        );
+      }
+    }
   });
 
   test('November profiles resolve bilingual terms and only the reviewed cortical and thalamic landmarks', () => {
@@ -652,6 +669,7 @@ describe('published clinical content: fixed values', () => {
       'nextbrain:right:10424',
       'destrieux:left:17',
       'destrieux:left:18',
+      'learning:vermis-x',
     ]);
     assert.deepEqual(catalog.mappedRegions('source-memory'), [
       'destrieux:left:15',
@@ -749,6 +767,10 @@ describe('published clinical content: fixed values', () => {
       pontineNuclei('supernumerary-phantom-limb', 'supernumerary-phantom-limb-pontine'),
       [nuclei[0]],
     );
+    // The left infarct was tegmental. The report of the right one does not say which part it reached.
+    assert.deepEqual(pontineNuclei('ocular-tilt-reaction', 'ocular-tilt-reaction-pontine'), [
+      nuclei[1],
+    ]);
     // Tegmental lesions spare the basal pons.
     for (const [deficit, finding] of [
       ['gaze-evoked-nystagmus', 'gaze-evoked-nystagmus-pontine'],
@@ -757,7 +779,6 @@ describe('published clinical content: fixed values', () => {
       ['emotional-facial-paresis', 'emotional-facial-paresis-network'],
       ['musical-hallucinations', 'musical-hallucinations-left-pontine'],
       ['ocular-flutter', 'ocular-flutter-pontine-tegmentum'],
-      ['ocular-tilt-reaction', 'ocular-tilt-reaction-pontine'],
     ] as const) {
       assert.deepEqual(pontineNuclei(deficit, finding), [], finding);
     }
@@ -780,6 +801,12 @@ describe('published clinical content: fixed values', () => {
       'aseg:right:54',
       'aseg:right:52',
       'aseg:right:51',
+      'destrieux:left:14',
+      'destrieux:left:12',
+      'destrieux:left:13',
+      'destrieux:left:29',
+      'destrieux:left:28',
+      'destrieux:left:15',
     ]);
     assert.equal(
       catalog.paint('post-stroke-depressive-symptoms', 'post-stroke-depressive-symptoms-network')
@@ -929,7 +956,7 @@ describe('published clinical content: fixed values', () => {
           .paint('material-specific-memory', 'spatial-memory-right-hippocampus')
           .paint.colors.keys(),
       ],
-      ['aseg:right:53'],
+      ['aseg:right:53', 'aseg:left:17'],
     );
     assert.deepEqual(catalog.mappedRegions('semantic-memory'), [
       'destrieux:left:44',
@@ -1094,6 +1121,8 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(catalog.mappedRegions('ataxic-hemiparesis'), [
       'learning:left:pons',
       'learning:right:pons',
+      'aseg:left:10',
+      'aseg:right:49',
     ]);
   });
 
@@ -1195,8 +1224,15 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(keys('spatial-relations', 'spatial-relations-categorical'), [
       'destrieux:left:25',
       'destrieux:left:26',
+      'destrieux:right:25',
+      'destrieux:right:26',
+      'destrieux:left:15',
+      'destrieux:right:34',
     ]);
-    assert.deepEqual(keys('spatial-relations', 'spatial-relations-metric'), ['destrieux:right:38']);
+    assert.deepEqual(keys('spatial-relations', 'spatial-relations-metric'), [
+      'destrieux:right:38',
+      'destrieux:left:25',
+    ]);
     assert.deepEqual(keys('acquired-mania', 'mania-right-thalamus'), ['aseg:right:49']);
     assert.deepEqual(keys('acquired-mania', 'mania-connectivity'), []);
     assert.deepEqual(keys('visual-anosognosia', 'visual-anosognosia-occipital'), [
@@ -1393,9 +1429,11 @@ describe('published clinical content: fixed values', () => {
       'crossed-aphasia',
       'language-self-awareness',
       'optic-aphasia',
+      'post-stroke-depressive-symptoms',
       'semantic-memory',
       'sign-language-aphasia',
       'sustained-attention',
+      'tactile-anomia',
       'transcortical-aphasia',
     ]);
     assert.deepEqual(ids('AMNÉSIA', 'en'), [
@@ -1416,13 +1454,14 @@ describe('published clinical content: fixed values', () => {
       'olfactory-recognition',
       'prospective-memory',
       'recollection-familiarity',
+      'representational-neglect',
       'semantic-memory',
       'source-memory',
       'confabulation',
       'transient-global-amnesia',
       'working-memory',
     ]);
-    assert.equal(ids('', 'fr').length, 206);
+    assert.equal(ids('', 'fr').length, 222);
     assert.deepEqual(ids('unlisted', 'en'), []);
   });
 
@@ -1439,8 +1478,18 @@ describe('published clinical content: fixed values', () => {
       assert.deepEqual(rows.map((d) => d.id).sort(), matches.map((d) => d.id).sort());
     }
     const groups = (query: string) => catalog.grouped(query, 'en').map(({ group }) => group.id);
-    assert.deepEqual(groups('aphasia'), ['language-number', 'attention-executive', 'memory']);
-    assert.deepEqual(groups('aphas'), ['attention-executive', 'memory', 'language-number']);
+    assert.deepEqual(groups('aphasia'), [
+      'language-number',
+      'attention-executive',
+      'memory',
+      'social-emotional',
+    ]);
+    assert.deepEqual(groups('aphas'), [
+      'attention-executive',
+      'memory',
+      'language-number',
+      'social-emotional',
+    ]);
   });
 
   test('CAT-42 · a misspelt published deficit is offered the closest name', () => {
