@@ -3058,9 +3058,9 @@
   },
   "deficits": {
    "scope": "Données lésionnelles<NNBSP>: là où une lésion est liée à un déficit.",
-   "shows": "177 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit un à six constats. Seuls ceux associés à des régions de l’atlas peuvent colorer le cerveau. Chaque constat cite ses études, expose ses limites et explique sa cartographie. La plupart citent aussi des études qui les nuancent.",
-   "source": "Une sélection choisie de 1<NNBSP>286 études indexées dans PubMed<NNBSP>: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 217 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.",
-   "caution": "La littérature est sélectionnée, sans revue systématique, et le catalogue n’est ni diagnostique ni pronostique. Des associations de groupe tracées sur un seul cerveau de référence ne prédisent pas le déficit d’un patient individuel. Une parcelle peut être tracée entière là où une étude n’en impliquait qu’une partie<NNBSP>; la substance blanche reste sans couleur."
+   "shows": "206 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit un à six constats. Seuls ceux associés à des régions de l’atlas peuvent colorer le cerveau. Chaque constat cite ses études, expose ses limites et explique sa cartographie. La plupart citent aussi des études qui les nuancent.",
+   "source": "Une sélection choisie de 1<NNBSP>501 études indexées dans PubMed<NNBSP>: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 300 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.",
+   "caution": "La littérature est sélectionnée, sans revue systématique, et le catalogue n’est ni diagnostique ni pronostique. Des associations de groupe tracées sur un seul cerveau de référence ne prédisent pas le déficit d’un patient individuel. Une parcelle peut être tracée entière là où une étude n’en impliquait qu’une partie. La substance blanche reste sans couleur, sauf le corps calleux."
   },
   "circuits": {
    "scope": "Des parcours de voies décrites dans la littérature.",

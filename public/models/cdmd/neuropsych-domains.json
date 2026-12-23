@@ -1164,13 +1164,18 @@
           "Vuong and Martin 2011",
           "Nakajima et al. 2021",
           "Cipolotti et al. 2025",
-          "Godefroy et al. 2024"
+          "Stuss et al. 2001"
         ],
         "mappings": [
           {
             "region": "destrieux:left:15",
             "source_name": "G_front_middle",
             "coverage": 0.0
+          },
+          {
+            "region": "destrieux:left:14",
+            "source_name": "G_front_inf-Triangul",
+            "coverage": 0.585
           }
         ]
       }
@@ -1659,9 +1664,7 @@
           "Barton 2014",
           "Woods et al. 2025",
           "Bouvier and Engel 2006",
-          "Spang et al. 2021",
-          "Lugtmeijer et al. 2025",
-          "Munk et al. 2023"
+          "Kumral et al. 2026"
         ],
         "mappings": [
           {
@@ -1767,7 +1770,8 @@
           "Peters et al. 2009",
           "Zhang et al. 2022",
           "Chen et al. 2006",
-          "Finkelsteyn et al. 2019"
+          "Finkelsteyn et al. 2019",
+          "Ahdab et al. 2020"
         ],
         "mappings": [
           {
@@ -1874,7 +1878,9 @@
           "Xiao et al. 2013",
           "Bechara et al. 1994",
           "Gl\u00e4scher et al. 2012",
-          "Fellows and Farah 2005"
+          "Fellows and Farah 2005",
+          "Abel et al. 2016",
+          "Von Siebenthal et al. 2017"
         ],
         "mappings": [
           {
@@ -1903,12 +1909,17 @@
           "Vuong and Martin 2011",
           "Nakajima et al. 2021",
           "Cipolotti et al. 2025",
-          "Godefroy et al. 2024"
+          "Stuss et al. 2001"
         ],
         "mappings": [
           {
             "region": "destrieux:left:15",
             "source_name": "G_front_middle",
+            "coverage": 0.0
+          },
+          {
+            "region": "destrieux:left:14",
+            "source_name": "G_front_inf-Triangul",
             "coverage": 0.0
           }
         ]
@@ -1928,7 +1939,9 @@
           "Xiao et al. 2013",
           "Bechara et al. 1994",
           "Gl\u00e4scher et al. 2012",
-          "Fellows and Farah 2005"
+          "Fellows and Farah 2005",
+          "Abel et al. 2016",
+          "Von Siebenthal et al. 2017"
         ],
         "mappings": [
           {
@@ -2324,9 +2337,7 @@
           "Barton 2014",
           "Woods et al. 2025",
           "Bouvier and Engel 2006",
-          "Spang et al. 2021",
-          "Lugtmeijer et al. 2025",
-          "Munk et al. 2023"
+          "Kumral et al. 2026"
         ],
         "mappings": [
           {
@@ -2525,7 +2536,9 @@
           "Xiao et al. 2013",
           "Bechara et al. 1994",
           "Gl\u00e4scher et al. 2012",
-          "Fellows and Farah 2005"
+          "Fellows and Farah 2005",
+          "Abel et al. 2016",
+          "Von Siebenthal et al. 2017"
         ],
         "mappings": [
           {
@@ -2579,13 +2592,18 @@
           "Vuong and Martin 2011",
           "Nakajima et al. 2021",
           "Cipolotti et al. 2025",
-          "Godefroy et al. 2024"
+          "Stuss et al. 2001"
         ],
         "mappings": [
           {
             "region": "destrieux:left:15",
             "source_name": "G_front_middle",
             "coverage": 0.127
+          },
+          {
+            "region": "destrieux:left:14",
+            "source_name": "G_front_inf-Triangul",
+            "coverage": 0.272
           }
         ]
       }
@@ -2629,7 +2647,8 @@
           "Aggleton et al. 2000",
           "Bradshaw et al. 2024",
           "Koike et al. 2025",
-          "Mugikura and Mori 2026"
+          "Mugikura and Mori 2026",
+          "Fuentes et al. 2024"
         ],
         "mappings": []
       },
@@ -3088,8 +3107,10 @@
         "references": [
           "Pritchard et al. 1999",
           "Stevenson et al. 2013",
+          "Cereda et al. 2002",
           "Couto et al. 2015",
-          "Sch\u00f6n et al. 2025"
+          "Sch\u00f6n et al. 2025",
+          "Kim et al. 2009"
         ],
         "mappings": [
           {

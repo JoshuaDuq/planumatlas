@@ -56,6 +56,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
     [
       'abulia',
       'acalculia',
+      'accelerated-long-term-forgetting',
       'achromatopsia',
       'acquired-anxiety',
       'acquired-hypergraphia',
@@ -83,6 +84,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'aphantasia',
       'aphasia',
       'apraxia',
+      'apraxic-agraphia',
       'aprosodia',
       'astasia',
       'asterixis',
@@ -96,22 +98,33 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'biological-motion',
       'buccofacial-apraxia',
       'callosal-apraxia',
+      'capgras-syndrome',
+      'central-fever',
+      'central-horner-syndrome',
       'central-hypoventilation',
       'central-pain',
       'central-positional-nystagmus',
+      'central-tinnitus',
       'cerebellar-cognitive',
       'cerebellar-vertigo',
       'cerebral-polyopia',
       'cognitive-estimation',
+      'colour-anomia',
       'coma',
+      'conduction-aphasia',
       'confabulation',
       'conscious-hemiasomatognosia',
       'constructional-apraxia',
       'cortical-deafness',
+      'cotard-syndrome',
+      'crossed-aphasia',
       'crossed-sensory-loss',
       'decision-making',
+      'deep-dyslexia',
       'delusional-jealousy',
       'disinhibition',
+      'divided-attention',
+      'dressing-apraxia',
       'dysarthria',
       'dysphagia',
       'dystonia',
@@ -120,6 +133,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'emotional-facial-paresis',
       'executive',
       'eyelid-opening-apraxia',
+      'face-hyperfamiliarity',
       'fear-conditioning',
       'finger-agnosia',
       'fluid-intelligence',
@@ -138,8 +152,12 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'holmes-tremor',
       'horizontal-gaze-palsy',
       'hypersomnia',
+      'imitation-behaviour',
       'impaired-affective-touch',
+      'impaired-convergence',
+      'impaired-visual-search',
       'insular-cardiac-dysfunction',
+      'internuclear-ophthalmoplegia',
       'interval-timing',
       'kluver-bucy',
       'language-self-awareness',
@@ -149,6 +167,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'locked-in',
       'material-specific-memory',
       'micrographia',
+      'midbrain-ptosis',
       'mirror-image-discrimination',
       'moral-judgement',
       'motor-adaptation',
@@ -158,6 +177,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'musical-alexia',
       'musical-hallucinations',
       'neglect',
+      'neglect-dyslexia',
       'object-colour-knowledge',
       'ocular-bobbing',
       'ocular-flutter',
@@ -166,6 +186,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'oculomotor-apraxia',
       'olfactory-detection-loss',
       'olfactory-recognition',
+      'one-and-a-half-syndrome',
       'optic-aphasia',
       'optic-ataxia',
       'pain-asymbolia',
@@ -179,12 +200,19 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'personal-neglect',
       'phonagnosia',
       'phonological-alexia',
+      'post-stroke-aggression',
+      'post-stroke-apathy',
       'post-stroke-cognitive-impairment',
       'post-stroke-depressive-symptoms',
+      'post-stroke-fatigue',
       'post-stroke-hiccups',
+      'post-stroke-psychosis',
       'post-stroke-restless-legs',
       'post-stroke-sensory-hypersensitivity',
+      'post-stroke-urinary-incontinence',
       'post-stroke-urinary-retention',
+      'prolonged-attentional-blink',
+      'proper-name-anomia',
       'prosopometamorphopsia',
       'prospective-memory',
       'pure-sensory-stroke',
@@ -220,6 +248,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'temporal-disorientation',
       'theory-of-mind',
       'topographical-disorientation',
+      'transcortical-aphasia',
       'transient-global-amnesia',
       'utilization-behaviour',
       'verbal-fluency',
@@ -268,6 +297,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'neglect-egocentric',
       'neglect-perceptual',
       'optic-ataxia-left-field-misreaching',
+      'prolonged-attentional-blink-neglect',
       'reduplicative-right-mca-case',
       'sign-aphasia-right-atypical',
       'sound-localization-right-network',
@@ -303,6 +333,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
     [
       'action-naming-left-frontal',
       'agrammatism-inferior-frontal',
+      'agrammatism-progressive-frontal',
       'agraphia-orthographic-long-term',
       'anterior-opercular-syndrome-bilateral-opercula',
       'aphasia-production',
@@ -322,7 +353,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       .forRegion('nextbrain:left:458')
       .map((a) => a.deficit)
       .sort(),
-    ['central-pain', 'central-pain', 'pathological-laughter-crying'],
+    ['central-pain', 'central-pain', 'micrographia', 'pathological-laughter-crying'],
   );
   assert.deepEqual(
     catalog.forDeficit('amnesia').map((a) => a.id),
@@ -350,6 +381,7 @@ function checkAnatomy(catalog: ClinicalCatalog) {
       'agrammatism',
       'acquired-anxiety',
       'palinacousis',
+      'face-hyperfamiliarity',
     ],
   );
   // Lobules V and VI carry motor and speech claims; the cognitive claim sits on Crus II alone.
@@ -364,11 +396,18 @@ function checkAnatomy(catalog: ClinicalCatalog) {
   assert.deepEqual(cited('learning:crus-ii-right'), ['cerebellar-cognitive']);
   assert.deepEqual(
     catalog.search('champ visuel', 'fr').map((deficit) => deficit.id),
-    ['visual-allesthesia', 'hemifield-dysmetropsia', 'hemianopia'],
+    ['achromatopsia', 'visual-allesthesia', 'hemifield-dysmetropsia', 'hemianopia'],
   );
   assert.deepEqual(
     catalog.search('reading', 'en').map((deficit) => deficit.id),
-    ['musical-alexia', 'phonological-alexia', 'alexia', 'surface-alexia'],
+    [
+      'musical-alexia',
+      'deep-dyslexia',
+      'neglect-dyslexia',
+      'phonological-alexia',
+      'alexia',
+      'surface-alexia',
+    ],
   );
   // Every deficit sits in one group, and the groups are what the list is read by.
   assert.equal(
@@ -396,12 +435,12 @@ describe('published clinical content: fixed values', () => {
   const [, manifest] = manifests[0];
   const catalog = createClinicalCatalog(data, manifest, {});
 
-  test('CAT-50 · the published records are the revision of 2026-12-21: 6 groups, 177 deficits, 1286 references, 478 associations', () => {
-    assert.equal(catalog.revised, '2026-12-21');
+  test('CAT-50 · the published records are the revision of 2026-12-22: 6 groups, 206 deficits, 1501 references, 557 associations', () => {
+    assert.equal(catalog.revised, '2026-12-22');
     assert.equal(data.groups.length, 6);
-    assert.equal(data.deficits.length, 177);
-    assert.equal(data.references.length, 1286);
-    assert.equal(data.associations.length, 478);
+    assert.equal(data.deficits.length, 206);
+    assert.equal(data.references.length, 1501);
+    assert.equal(data.associations.length, 557);
   });
 
   test('reviewed motor-neglect and aprosodia findings preserve their mapping limits', () => {
@@ -505,8 +544,13 @@ describe('published clinical content: fixed values', () => {
       'aseg:right:49',
       'nextbrain:right:10385',
       'nextbrain:left:385',
+      'nextbrain:left:580',
     ]);
-    assert.deepEqual(catalog.mappedRegions('asterixis'), ['aseg:left:10', 'nextbrain:left:384']);
+    assert.deepEqual(catalog.mappedRegions('asterixis'), [
+      'aseg:left:10',
+      'aseg:right:49',
+      'learning:left:midbrain',
+    ]);
   });
 
   test('new profiles retain their distinct tasks and bilingual search terms', () => {
@@ -586,7 +630,7 @@ describe('published clinical content: fixed values', () => {
       catalog.paint('source-memory', 'source-memory-context-stability').paint.colors.size,
       0,
     );
-    // Every finding is qualified, the thalamic series by the adult observation the review added.
+    // The two temporal-order findings cite no study that narrows or opposes them.
     assert.deepEqual(
       ['visual-verticality', 'source-memory'].flatMap((deficit) =>
         catalog
@@ -594,7 +638,7 @@ describe('published clinical content: fixed values', () => {
           .filter((finding) => !finding.evidence.some((source) => source.role === 'qualifying'))
           .map((finding) => finding.id),
       ),
-      [],
+      ['source-memory-temporal-order-thalamus', 'source-memory-temporal-context-frontal'],
     );
   });
 
@@ -612,6 +656,7 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(catalog.mappedRegions('source-memory'), [
       'destrieux:left:15',
       'destrieux:right:15',
+      'nextbrain:right:10313',
     ]);
   });
 
@@ -621,6 +666,12 @@ describe('published clinical content: fixed values', () => {
       'nextbrain:left:79',
       'nextbrain:right:10384',
       'nextbrain:right:19001',
+      'nextbrain:left:394',
+      'nextbrain:left:458',
+      'nextbrain:left:314',
+      'nextbrain:left:350',
+      'nextbrain:left:381',
+      'nextbrain:left:382',
     ]);
     assert.deepEqual(catalog.mappedRegions('hypersomnia'), ['aseg:left:10', 'aseg:right:49']);
     assert.deepEqual(catalog.mappedRegions('saccadic-dysmetria'), [
@@ -777,7 +828,10 @@ describe('published clinical content: fixed values', () => {
       'learning:left:pons',
       'learning:right:pons',
     ]);
-    assert.deepEqual(catalog.mappedRegions('vertical-gaze-palsy'), ['learning:left:midbrain']);
+    assert.deepEqual(catalog.mappedRegions('vertical-gaze-palsy'), [
+      'learning:left:midbrain',
+      'learning:right:midbrain',
+    ]);
     assert.equal(
       catalog.paint('vertical-gaze-palsy', 'vertical-gaze-palsy-thalamic').paint.colors.size,
       0,
@@ -832,6 +886,8 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(catalog.mappedRegions('emotional-facial-paresis'), [
       'nextbrain:right:10580',
       'aseg:left:10',
+      'destrieux:left:17',
+      'destrieux:right:17',
     ]);
     assert.deepEqual(catalog.mappedRegions('post-stroke-urinary-retention'), [
       'learning:left:medulla',
@@ -1060,6 +1116,8 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(catalog.mappedRegions('recollection-familiarity'), [
       'aseg:left:17',
       'aseg:right:53',
+      'aseg:left:18',
+      'aseg:right:54',
       'destrieux:left:23',
     ]);
     assert.ok(
@@ -1111,7 +1169,12 @@ describe('published clinical content: fixed values', () => {
     ]);
     assert.deepEqual(qualifying('apraxia-tool-use'), ['stoll-2022']);
     assert.deepEqual(qualifying('apraxia-deep'), ['schmidt-2023']);
-    assert.deepEqual(qualifying('callosal-apraxia-anterior'), ['watson-1986', 'tanaka-1996']);
+    assert.deepEqual(qualifying('callosal-apraxia-anterior'), [
+      'watson-1983',
+      'falchook-2016',
+      'watson-1986',
+      'tanaka-1996',
+    ]);
   });
 
   test('limb and callosal apraxia have distinct bilingual search terms', () => {
@@ -1185,9 +1248,16 @@ describe('published clinical content: fixed values', () => {
     ];
     assert.deepEqual(keys('acquired-ocd', 'acquired-ocd-orbitofrontal'), ['destrieux:left:31']);
     assert.deepEqual(keys('acquired-ocd', 'acquired-ocd-connectivity'), []);
+    assert.deepEqual(keys('acquired-ocd', 'acquired-ocd-lesion-distribution'), [
+      'destrieux:left:31',
+      'destrieux:right:31',
+      'destrieux:right:44',
+    ]);
     assert.deepEqual(keys('kluver-bucy', 'kluver-bucy-amygdala'), [
-      'aseg:left:18',
-      'aseg:right:54',
+      'nextbrain:left:216',
+      'nextbrain:right:10216',
+      'nextbrain:left:377',
+      'nextbrain:right:10377',
     ]);
     assert.deepEqual(keys('kluver-bucy', 'kluver-bucy-hippocampus'), [
       'aseg:left:17',
@@ -1201,7 +1271,8 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(keys('fregoli-syndrome', 'fregoli-right-insula'), ['destrieux:right:18']);
     assert.deepEqual(keys('fregoli-syndrome', 'fregoli-connectivity'), []);
     assert.deepEqual(keys('kluver-bucy', 'kluver-bucy-bilateral-temporal'), []);
-    for (const id of ['acquired-ocd', 'cognitive-estimation', 'fregoli-syndrome'])
+    assert.equal(catalog.forDeficit('acquired-ocd').length, 3);
+    for (const id of ['cognitive-estimation', 'fregoli-syndrome'])
       assert.equal(catalog.forDeficit(id).length, 2);
     assert.equal(catalog.forDeficit('kluver-bucy').length, 3);
   });
@@ -1263,7 +1334,7 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(keys('semantic-memory', 'semantic-controlled-retrieval'), []);
     assert.equal(catalog.forDeficit('working-memory').length, 6);
     assert.equal(catalog.forDeficit('amnesia').length, 6);
-    assert.equal(catalog.forDeficit('semantic-memory').length, 3);
+    assert.equal(catalog.forDeficit('semantic-memory').length, 4);
     assert.equal(catalog.forDeficit('reduplicative-paramnesia').length, 4);
     assert.ok(
       catalog
@@ -1315,13 +1386,17 @@ describe('published clinical content: fixed values', () => {
       'transient-global-amnesia',
     ]);
     assert.deepEqual(ids('aphas', 'en'), [
+      'agrammatism',
       'aphasia',
       'speech-apraxia',
+      'conduction-aphasia',
+      'crossed-aphasia',
       'language-self-awareness',
       'optic-aphasia',
       'semantic-memory',
       'sign-language-aphasia',
       'sustained-attention',
+      'transcortical-aphasia',
     ]);
     assert.deepEqual(ids('AMNÉSIA', 'en'), [
       'amnesia',
@@ -1332,6 +1407,7 @@ describe('published clinical content: fixed values', () => {
       'transient-global-amnesia',
     ]);
     assert.deepEqual(ids('memory', 'en'), [
+      'accelerated-long-term-forgetting',
       'agraphia',
       'amnesia',
       'auditory-short-term-memory',
@@ -1346,7 +1422,7 @@ describe('published clinical content: fixed values', () => {
       'transient-global-amnesia',
       'working-memory',
     ]);
-    assert.equal(ids('', 'fr').length, 177);
+    assert.equal(ids('', 'fr').length, 206);
     assert.deepEqual(ids('unlisted', 'en'), []);
   });
 
@@ -1383,28 +1459,32 @@ describe('published clinical content: fixed values', () => {
       ['DIFFICULTE A TROUVER SES MOTS', 'fr'],
       ['difficulté à trouver les mots', 'fr'],
       ['difficulté à trouver des mots', 'fr'],
-      ['manque du mot', 'fr'],
     ] as const) {
       const groups = catalog
         .grouped(query, lang)
         .map(({ group, deficits }) => [group.id, deficits.map(({ id }) => id)]);
       assert.deepEqual(groups, [['language-number', ['aphasia']]], query);
     }
+    // Also the French name of the difficulty with proper names alone.
+    assert.deepEqual(
+      catalog.search('manque du mot', 'fr').map(({ id }) => id),
+      ['proper-name-anomia', 'aphasia'],
+    );
     assert.deepEqual(catalog.search('word finding', 'fr'), []);
     assert.deepEqual(catalog.search('manque du mot', 'en'), []);
   });
 
   test('a typo in everyday naming wording offers a searchable suggestion in the same language', () => {
-    for (const [query, lang, expected] of [
-      ['word fnding', 'en', 'word finding'],
-      ['manque du mto', 'fr', 'manque du mot'],
+    for (const [query, lang, expected, found] of [
+      ['word fnding', 'en', 'word finding', ['aphasia']],
+      ['manque du mto', 'fr', 'manque du mot', ['proper-name-anomia', 'aphasia']],
     ] as const) {
       assert.deepEqual(catalog.grouped(query, lang), []);
       const suggestion = catalog.nearest(query, lang);
       assert.equal(suggestion, expected);
       assert.deepEqual(
         catalog.search(suggestion, lang).map(({ id }) => id),
-        ['aphasia'],
+        found,
       );
     }
   });

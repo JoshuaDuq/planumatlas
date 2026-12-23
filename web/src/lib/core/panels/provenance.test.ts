@@ -332,7 +332,7 @@ test('PROV-05 each domain lists how much of every lesion-mapped parcel its areas
   const text = (label: string) => domainItems.find((item) => item.text === label)!.note;
   assert.equal(
     text('Executive functions: “executive function”'),
-    'Lesion check, as the share of each parcel in the function’s areas: Executive dysfunction (Gläscher et al. 2012, Vuong and Martin 2011, Nakajima et al. 2021, Cipolotti et al. 2025, Godefroy et al. 2024): G_front_middle (L) 0%.',
+    'Lesion check, as the share of each parcel in the function’s areas: Executive dysfunction (Gläscher et al. 2012, Vuong and Martin 2011, Nakajima et al. 2021, Cipolotti et al. 2025, Stuss et al. 2001): G_front_middle (L) 0%, G_front_inf-Triangul (L) 59%.',
   );
   assert.equal(
     text('Pain: “pain”'),

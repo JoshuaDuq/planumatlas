@@ -3058,9 +3058,9 @@
   },
   "deficits": {
    "scope": "Lesion evidence: where damage is linked to a deficit.",
-   "shows": "177 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Most also cite studies that qualify the result.",
-   "source": "A curated selection of 1<NNBSP>286 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 217 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.",
-   "caution": "The literature is selected, not systematically reviewed, and the catalogue is not diagnostic or prognostic. Group associations drawn on one reference brain do not predict an individual patient’s deficit. A whole parcel can be drawn where a study implicated part of it; white matter is left uncoloured."
+   "shows": "206 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Most also cite studies that qualify the result.",
+   "source": "A curated selection of 1<NNBSP>501 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 300 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.",
+   "caution": "The literature is selected, not systematically reviewed, and the catalogue is not diagnostic or prognostic. Group associations drawn on one reference brain do not predict an individual patient’s deficit. A whole parcel can be drawn where a study implicated part of it. White matter other than the corpus callosum is left uncoloured."
   },
   "circuits": {
    "scope": "Tours of pathways described in the literature.",

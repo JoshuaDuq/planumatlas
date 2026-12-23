@@ -295,7 +295,7 @@ export const FIGURES = [
     name: 'deficits-1', to: 'docs', columns: 5, aspect: 0.572, grid: SIDE,
     panels: [
       stage({ tab: 'deficits', deficit: 'aprosodia', view: 'right' }, { keys: true }),
-      stage({ tab: 'deficits', deficit: 'aprosodia', view: 'right' }, { steps: [['click', 'button', 'Show 2 deep structures']], keys: true, link: false }),
+      stage({ tab: 'deficits', deficit: 'aprosodia', view: 'right' }, { steps: [['click', 'button', 'Show 5 deep structures']], keys: true, link: false }),
       panel(stage({ tab: 'deficits', deficit: 'aprosodia', view: 'right' }), [['css', '#inspector summary:has-text("Chronic impairment of emotional")']], {
         shot: 'xpath=//*[@id="inspector"]//summary[contains(., "Chronic impairment of emotional")]/ancestor::details[1]/..', rows: [0, 884],
       }),
