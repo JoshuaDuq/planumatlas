@@ -3,7 +3,9 @@ import { render } from 'vitest-browser-svelte';
 import manifest from '../../../../public/models/cdmd/manifest.json';
 import type { Region } from '../../lib/types/index.ts';
 import type { DonorPlate } from '../../lib/core/catalog/donor-sections.ts';
+import { expectInkKept } from '../../lib/ui/a11y-test-support.ts';
 import DonorPair from './DonorPair.svelte';
+import DonorWindow from './DonorWindow.svelte';
 
 const PLATE: DonorPlate = {
   donor: 3,
@@ -49,4 +51,20 @@ test('an index that fails to load says so, and opening the dialog again retries'
   await expect.element(screen.getByText('Choose another section')).toBeVisible();
   expect(screen.container.querySelector('[role="alert"]')).toBeNull();
   logged.mockRestore();
+});
+
+test('forced colours keep the ink of the plate’s letters on their dark halo', async () => {
+  const screen = await render(DonorWindow, {
+    lang: 'en',
+    plate: PLATE,
+    code: 385,
+    name: 'Red nucleus',
+    picture: await createImageBitmap(new ImageData(720, 720)),
+    field: PLATE.field_mm,
+    outlines: true,
+    ruler: false,
+  });
+  const marks = screen.container.querySelectorAll('.frame span');
+  expect(marks).toHaveLength(4);
+  await expectInkKept(marks);
 });

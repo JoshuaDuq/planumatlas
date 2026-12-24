@@ -109,8 +109,11 @@ test('hemiparesis rests on case studies and aphasia on group studies in the prec
 
 test('area 4 says its evidence is on Destrieux and lists each region’s deficits under it with its share', async () => {
   mount(AREA_4);
+  // Named once each, though both regions list some of them.
+  const mapped = new Set([...deficitsOn(PRECENTRAL), ...deficitsOn(PARACENTRAL)]);
+  expect(mapped.size).toBeLessThan(deficitsOn(PRECENTRAL).size + deficitsOn(PARACENTRAL).size);
   expect(summary().textContent!.replace(/\s+/g, ' ').trim()).toBe(
-    `Linked deficits, Precentral gyrus · ${deficitsOn(PRECENTRAL).size} deficits`,
+    `Linked deficits, Post-stroke hemiparesis, Aphasia · ${mapped.size} (via Destrieux)`,
   );
   await userEvent.click(summary());
   expect(section().textContent).toContain('not on this region itself');

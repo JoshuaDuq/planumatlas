@@ -146,6 +146,20 @@ describe('what the stage region holds', () => {
     expect(document.getElementById('viewport')!.contains(linkedMri())).toBe(false);
   });
 
+  test('at 1280 × 720 the docked Linked MRI draws its three planes', async () => {
+    await page.viewport(1280, 720);
+    await boot();
+    await engine.sections.load();
+    app.ports.showMri({ instant: true });
+    // The planes shown follow the dock's measured width.
+    await vi.waitFor(() =>
+      expect(
+        Number(linkedMri()!.querySelector('[role="separator"]')!.ariaValueNow),
+      ).toBeGreaterThan(0),
+    );
+    expect(linkedMri()!.querySelectorAll('.plane:not([hidden])')).toHaveLength(3);
+  });
+
   test('the exit control is kept mounted and hidden outside full screen, named by its visible text', async () => {
     await boot();
     const exit = document.querySelector<HTMLButtonElement>('.exit-fullscreen')!;

@@ -68,3 +68,12 @@ export async function withMedia(
     });
   }
 }
+
+/** Forced colours leave haloed marks their ink: on the dark halo, the system's would fill them in. */
+export async function expectInkKept(marks: Iterable<Element>): Promise<void> {
+  const inks = [...marks].map((mark) => [mark, getComputedStyle(mark).color] as const);
+  await withMedia([{ name: 'forced-colors', value: 'active' }], () => {
+    for (const [mark, ink] of inks)
+      expect(getComputedStyle(mark).color, mark.textContent!).toBe(ink);
+  });
+}

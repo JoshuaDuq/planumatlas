@@ -155,15 +155,15 @@
   }
 </script>
 
-{#snippet label(id: string)}
+{#snippet label(id: string, via?: string)}
   {@const why = hidden(id)}
   <span class="identity">
-    {name(id)}<small>
+    {name(id)}{via ? ` (${t(lang, 'navigator').includes(via)})` : ''}<small>
       {atlasSwitchLabel(index.ids.get(id)!.source, lang)}{why ? ` · ${why}` : ''}
     </small>
   </span>
 {/snippet}
-{#snippet choice(id: string)}
+{#snippet choice(id: string, via?: string)}
   <button
     type="button"
     class="choice"
@@ -172,7 +172,7 @@
     onclick={() => toggle(id)}
   >
     <strong aria-hidden="true">{has(id) ? '✓' : '+'}</strong>
-    {@render label(id)}
+    {@render label(id, via)}
   </button>
 {/snippet}
 
@@ -231,7 +231,7 @@
             {/if}
             <div class="results" id={uid + '-list'} bind:this={results}>
               {#each hits.slice(0, limit) as e (e.r.id)}
-                {@render choice(e.r.id)}
+                {@render choice(e.r.id, e.via)}
               {:else}
                 <p>{copy.none}</p>
               {/each}

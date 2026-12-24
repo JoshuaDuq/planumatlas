@@ -24,7 +24,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   one has none. Three numbers, such as `-42, 22, 6`, offer to place them as a coordinate.
 - When no region has the name searched for, the search in **Anatomy** lists the regions whose
   definition contains it, with the sentence. "Wernicke's area" finds the planum temporale, and "premotor
-  cortex" the precentral gyrus. Common abbreviations such as STN, LGN, GPi and NAcc find their
+  cortex" the precentral gyrus. A search for a cortex, such as "visual cortex", puts the region of the
+  primary area first. Common abbreviations such as STN, LGN, GPi and NAcc find their
   structures.
 - With **Cortical thickness** or **Sulcal depth** drawn, the key has a marked scale and the pointer's
   label gives the value under it.
@@ -216,6 +217,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   a count; the shares are in the open list.
 - Sheets state the limits of right hOc5 (V5/MT) and right PF on Julich-Brain, and of the fastigial
   nucleus. The fourth ventricle's definition says that its label includes the cerebral aqueduct.
+- The **Circuits** list groups its 43 guided circuits under nine headings: vision; touch, pain and taste;
+  descending motor pathways; basal ganglia; cerebellum; hippocampal formation; amygdala and mediodorsal
+  thalamus; association pathways; and commissural pathways.
 - The **Centroid** of a region is followed by "surface RAS", so a copied position names its space. The
   search and **Add** › **Coordinate** refuse such a position instead of reading it as an MNI coordinate.
 - An abbreviation of up to three letters matches the start of a word, or any part of a name that has a
@@ -459,8 +463,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   thalamus, where the key had marked it as not coloured. A profile opens on the internal anatomy that
   draws the most cited structures, and turns to show them when none is cortical. A hatched finding now
   means that the view does not colour it.
-- A simulated lesion's report counts a finding as bilateral only when the lesion covers its regions on
-  both sides.
+- A simulated lesion's report notes that the lesion reaches a bilateral finding in one hemisphere only
+  when the finding cites regions in both.
 - Areas that HCP-MMP and Julich-Brain project over the hippocampus say so and point to the
   hippocampus. Their sheets no longer list an area, functions, a network or a territory.
 - Landmarks in **Circuits** that other anatomy covers in their view now show through it, such as the
@@ -468,8 +472,27 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Broca's area** names the left side only. The right side reads "Right homologue of Broca's area".
 - **About this data** in **Deficits** gives the present count: 1,621 studies, 67 of them read from the
   abstract only.
-- The **Donor tissue** section of the arcuate nucleus is withdrawn. Its outline appears to hold the pituitary stalk.
+- The **Donor tissue** section of the arcuate nucleus is withdrawn. Its outline appears to hold the
+  pituitary stalk.
 - The French text of a withheld receptor deviation says "écarté", not "retenu".
+- **Focus** on a deep structure after a cortical region shows the structure. The ventricles, basal ganglia
+  and cerebellum stayed opaque grey and hid most of it.
+- The **Visual field map** no longer draws specks of predicted response, or of the measured-field line,
+  along the border of V3.
+- **Tab** crosses the **Deficits** list in one press instead of one per deficit. The arrow keys,
+  **Home** and **End** move between deficits.
+- The search in **Highlight sets** lists the structure on screen first. "Hippocampus" finds the
+  hippocampal formation of the teaching set, which it left out.
+- **Your highlights** says when a structure lies beneath the brain's surface, where its colour does not
+  show.
+- On HCP-MMP, Julich-Brain and Schaefer, the closed **Linked deficits** row names two deficits and counts
+  all of them, with "via Destrieux". It named a gyrus and counted the deficits of that gyrus alone.
+- **Linked MRI** shows its three planes together in a 1280 × 720 window, instead of one above the fold.
+- In Windows contrast themes, the side letters of **Linked MRI** and of **Donor tissue** stay legible.
+- In a window 1280 px wide, a colour key of more than eight rows, such as **Lobes** or **Yeo 17
+  networks**, starts open where it fits. A saved image then names its colours.
+- The tour's step on **Focus** draws the brain as **Focus** does, with the cortex opaque grey around a
+  cortical region.
 - On the MNI template, the right **superior frontal sulcus** of the Destrieux atlas no longer covers a
   gyral crown near the frontal pole. FreeSurfer had labelled the crown as sulcus. It is now part of the
   right middle frontal gyrus, on the surface, on cuts and in the measurements.

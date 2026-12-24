@@ -895,7 +895,7 @@ describe('the reader’s highlights', () => {
     assert.deepEqual(legendFor({ ...anatomy, paint }, { ...sources, named }), {
       map: 'highlight',
       title: 'Your highlights',
-      note: 'Regions you highlighted, in the colours you chose: your own marks, not data. Tissue-coloured regions are not highlighted. An outlined region is not drawn in this view.',
+      note: 'Regions you highlighted, in the colours you chose: your own marks, not data. Tissue-coloured regions are not highlighted. A hatched region is not drawn in this view.',
       pickable: false,
       rows: [
         {

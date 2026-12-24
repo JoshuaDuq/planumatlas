@@ -41,11 +41,15 @@ const settings = asSettings({
   detail: 'learning',
   cutAtlas: 'hcp-mmp',
   hemisphere: 'both',
+  internalVisible: true,
+  internalConstituents: new Set(),
+  hiddenRegions: new Set(),
   cortexVisible: true,
   cortexOpacity: 1,
   isolatedRegion: null,
 });
-const catalog = createCatalog(cdmd);
+const { units } = readModel<{ units: Record<string, string> }>('cdmd/neuropsych-domains.json');
+const catalog = createCatalog(cdmd, 'en', null, units);
 const find = (query: string, side: Region['hemisphere'] | 'all' = 'all', lang: Language = 'en') =>
   findLabels(a, query, side, (q) => catalog.search(q, { ...settings, lang }, Infinity), settings);
 
@@ -53,6 +57,17 @@ it('ranks as the Anatomy search does: a name before the ID numbers and codes tha
   expect(find('area 4', 'left')[0]?.r.id).toBe('hcp-mmp:left:8');
   // A label ID number is no name: only regions named so are listed.
   expect(find('area 4').every((x) => x.r.source_name !== 'L_V2_ROI')).toBe(true);
+});
+
+it('offers the structure on screen that holds what is named, first and with the part it matched', () => {
+  const [left] = find('hippocampus', 'left');
+  expect(left).toMatchObject({ en: 'Hippocampal formation', via: 'Hippocampus' });
+  expect(left!.r.atlas).toBe('learning');
+  expect(find('amygdala')[0]!.r.atlas).toBe('learning');
+  // NextBrain's own source name for the whole is “thalamus”, but the teaching set is on screen.
+  expect(find('thalamus')[0]!.r.atlas).toBe('learning');
+  // Named itself, it matched through no part.
+  expect(find('hippocampal formation', 'left')[0]).not.toHaveProperty('via');
 });
 
 it('filters sides, reads accents and French names, and puts a complete ID or source name first', () => {

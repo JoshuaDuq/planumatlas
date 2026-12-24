@@ -2,7 +2,8 @@
   The region inspector's linked deficits: the deficits mapped on the selected
   region or on anatomy it shares (`involved`), those with the most supporting studies first, under one
   disclosure whose value names two and counts them. The cortical findings are mapped on one atlas: a region of another
-  has instead the mapped regions it overlaps, each with the share it holds and its own deficits under it.
+  has instead the mapped regions it overlaps, each with the share it holds and its own deficits under it;
+  its value then names that atlas.
 -->
 <script lang="ts">
   import { tick } from 'svelte';
@@ -47,6 +48,10 @@
   const evidence = $derived(
     regionId && !linked.length ? overlappingEvidence(explorer, overlaps, regionId, lang) : [],
   );
+  /** Each deficit under the overlapped regions once, in the order they list them. */
+  const mapped = $derived([
+    ...new Set(evidence.flatMap(({ linked: on }) => on.map(({ deficit }) => deficit.name[lang]))),
+  ]);
   /** Deficits first listed under each region a region of another atlas overlaps. */
   const OVERLAP_ROWS = 3;
   let unfolded = $state.raw<ReadonlySet<string>>(new Set());
@@ -106,7 +111,7 @@
       summary={inspector.lead.deficits}
       value={linked.length
         ? namesValue(linked.map(({ deficit }) => deficit.name[lang]))
-        : `${label(evidence[0]!.region)}\u00a0· ${copy.results(evidence[0]!.linked.length)}`}
+        : `${namesValue(mapped)} ${copy.viaAtlas(atlas)}`}
     >
       {#if evidence.length}<p class="mapped-note">{copy.mappedOnNote(atlas)}</p>{/if}
       {@render linkHeads([inspector.heads.group, inspector.heads.cases])}

@@ -1764,9 +1764,29 @@ references:
     citation: Spang et al. · Cortex · 2021
     pmid: '33291046'
     url: https://pubmed.ncbi.nlm.nih.gov/33291046/
+groups:
+  - id: vision
+    name: { en: Vision, fr: Vision }
+  - id: somatosensory-taste
+    name: { en: 'Touch, pain and taste', fr: 'Toucher, douleur et goût' }
+  - id: descending-motor
+    name: { en: Descending motor pathways, fr: Voies motrices descendantes }
+  - id: basal-ganglia
+    name: { en: Basal ganglia, fr: Ganglions de la base }
+  - id: cerebellum
+    name: { en: Cerebellum, fr: Cervelet }
+  - id: hippocampal-formation
+    name: { en: Hippocampal formation, fr: Formation hippocampique }
+  - id: amygdala-mediodorsal
+    name: { en: Amygdala and mediodorsal thalamus, fr: Amygdale et thalamus médiodorsal }
+  - id: association
+    name: { en: Association pathways, fr: Voies d’association }
+  - id: commissural
+    name: { en: Commissural pathways, fr: Voies commissurales }
 
 circuits:
   - id: vision
+    group: vision
     name: { en: Visual pathway, fr: Voie visuelle }
     summary:
       en: Follow the pathway that carries signals from the right visual hemifield to left primary visual cortex.
@@ -1839,6 +1859,7 @@ circuits:
         map: visual-field
 
   - id: memory
+    group: hippocampal-formation
     name: { en: Hippocampal–diencephalic pathway, fr: Voie hippocampo-diencéphalique }
     summary:
       en: Follow a branch from the left subiculum through the mammillary body to the anterior thalamus.
@@ -1923,6 +1944,7 @@ circuits:
         plane: coronal
 
   - id: motor
+    group: basal-ganglia
     name: { en: Basal ganglia motor loops, fr: Boucles motrices des ganglions de la base }
     summary:
       en: Follow cortical input and pallidal output on the left, then explore two relays of the indirect branch.
@@ -2037,6 +2059,7 @@ circuits:
         plane: axial
 
   - id: cerebellar
+    group: cerebellum
     name: { en: Cerebellar output and crossing, fr: Sortie cérébelleuse et croisement }
     summary:
       en: Follow a crossed output branch from the left cerebellum to the right thalamus and primary motor cortex.
@@ -2165,6 +2188,7 @@ circuits:
         plane: axial
 
   - id: corticospinal
+    group: descending-motor
     name: { en: Corticospinal descent and crossing, fr: Descente corticospinale et croisement }
     summary:
       en: Follow the main crossed branch from the left primary motor cortex through the brainstem to the right side of the cervical cord.
@@ -2239,6 +2263,7 @@ circuits:
         plane: axial
 
   - id: touch
+    group: somatosensory-taste
     name: { en: Dorsal column–medial lemniscus pathway, fr: Voie des colonnes dorsales et du lemnisque médial }
     summary:
       en: Follow touch signals from the right side of the body, carried by the dorsal columns and the medial lemniscus, along one branch through the left thalamus and cortex.
@@ -2309,6 +2334,7 @@ circuits:
         view: left
         plane: coronal
   - id: spinothalamic
+    group: somatosensory-taste
     name: { en: Spinothalamic pathway, fr: Voie spinothalamique }
     summary:
       en: Follow pain- and temperature-related signals across the spinal cord to the right thalamus, then explore a possible continuation to the right parietal operculum.
@@ -2379,6 +2405,7 @@ circuits:
         view: right
         plane: coronal
   - id: pontine-motor
+    group: cerebellum
     name: { en: Motor corticopontocerebellar pathway, fr: Voie corticopontocérébelleuse motrice }
     summary:
       en: Follow a branch from the left primary motor cortex through the pons to the right cerebellar cortex.
@@ -2450,6 +2477,7 @@ circuits:
         view: posterior
         plane: coronal
   - id: nigrostriatal
+    group: basal-ganglia
     name: { en: Nigrostriatal projection to the putamen, fr: Projection nigrostriée vers le putamen }
     summary:
       en: Follow the dopaminergic projection from the substantia nigra to a sensorimotor territory of the putamen.
@@ -2494,6 +2522,7 @@ circuits:
         view: anterior
         plane: coronal
   - id: vestibular
+    group: cerebellum
     name: { en: Direct vestibular input to the cerebellar nodulus, fr: Afférences vestibulaires directes vers le nodule cérébelleux }
     summary:
       en: Follow a branch carrying balance signals from the left inferior cerebellar peduncle to the nodulus of the cerebellar vermis.
@@ -2539,6 +2568,7 @@ circuits:
         view: left
         plane: sagittal
   - id: ventral-spinocerebellar
+    group: cerebellum
     name: { en: Ventral spinocerebellar input, fr: Afférences spinocérébelleuses ventrales }
     summary:
       en: Follow a branch traced in cats that ascends opposite its lumbar origin and reaches the anterior vermis on the side of origin after an inferred second crossing.
@@ -2597,6 +2627,7 @@ circuits:
         plane: coronal
 
   - id: entorhinal-ca1
+    group: hippocampal-formation
     name: { en: Direct entorhinal input to CA1, fr: Afférences entorhinales directes vers CA1 }
     summary:
       en: Follow fibres from the left entorhinal cortex through the subiculum to caudal hippocampal field CA1.
@@ -2655,6 +2686,7 @@ circuits:
         plane: coronal
 
   - id: stria-terminalis
+    group: amygdala-mediodorsal
     name: { en: Amygdalar output through the stria terminalis, fr: Efférences amygdaliennes par la strie terminale }
     summary:
       en: Follow the curved course of the stria terminalis from the left amygdala to the bed nucleus in the basal forebrain.
@@ -2713,6 +2745,7 @@ circuits:
         plane: coronal
 
   - id: motion-mt-mst
+    group: vision
     name: { en: Cortical visual motion pathway, fr: Voie corticale de la vision du mouvement }
     summary:
       en: Follow a branch for visual motion from primary visual cortex through areas MT and MST.
@@ -2771,6 +2804,7 @@ circuits:
         plane: axial
 
   - id: colour
+    group: vision
     name: { en: Ventral visual branch to V4, fr: Branche visuelle ventrale vers V4 }
     summary:
       en: Follow a branch of the ventral visual stream from V1 through V2 to V4 and see how tracer studies in macaques identify each projection.
@@ -2829,6 +2863,7 @@ circuits:
         plane: coronal
 
   - id: transcallosal-sma
+    group: commissural
     name: { en: Callosal pathway between supplementary motor areas, fr: Voie calleuse entre les aires motrices supplémentaires }
     summary:
       en: Follow the route from the left caudal supplementary motor area (SMA proper) across the corpus callosum to its right counterpart.
@@ -2890,6 +2925,7 @@ circuits:
         plane: coronal
 
   - id: schaffer-collaterals
+    group: hippocampal-formation
     name: { en: Schaffer collaterals from CA3 to CA1, fr: Collatérales de Schaffer de CA3 vers CA1 }
     summary:
       en: Follow the Schaffer collaterals from CA3 to CA1, the third connection in the hippocampal trisynaptic circuit.
@@ -2935,6 +2971,7 @@ circuits:
         plane: coronal
 
   - id: navigation
+    group: hippocampal-formation
     name: { en: Retrosplenial pathway to the presubiculum, fr: Voie rétrospléniale vers le présubiculum }
     summary:
       en: Follow two projections traced in macaques. One runs from posterior parahippocampal area TF to retrosplenial area 30 and the other from area 30 to the posterior presubiculum.
@@ -2993,6 +3030,7 @@ circuits:
         plane: coronal
 
   - id: slf3-opercular
+    group: association
     name: { en: SLF III to the frontal operculum, fr: Faisceau longitudinal supérieur III vers l’opercule frontal }
     summary:
       en: Follow a branch of the left superior longitudinal fasciculus III (SLF III) from the supramarginal gyrus to the frontal operculum.
@@ -3042,6 +3080,7 @@ circuits:
         plane: axial
 
   - id: gustatory-insulo-orbitofrontal
+    group: somatosensory-taste
     name: { en: Insulo-orbitofrontal gustatory pathway, fr: Voie gustative insulo-orbitofrontale }
     summary:
       en: Use two right-hemisphere landmarks to follow a direct projection traced in macaques from the insular and frontal opercular taste region to the caudolateral orbitofrontal taste region.
@@ -3087,6 +3126,7 @@ circuits:
         plane: coronal
 
   - id: uncinate-temporopolar
+    group: association
     name: { en: Orbitofrontal–temporopolar branch of the uncinate fasciculus, fr: Branche orbitofrontale–temporopolaire du faisceau unciné }
     summary:
       en: Follow a macaque projection from orbitofrontal cortex to the temporal pole through the uncinate fasciculus, using two human right-hemisphere landmarks.
@@ -3134,6 +3174,7 @@ circuits:
         plane: coronal
 
   - id: arcuate-dorsal-frontotemporal
+    group: association
     name: { en: Dorsal frontotemporal branch of the arcuate fasciculus, fr: Branche frontotemporale dorsale du faisceau arqué }
     summary:
       en: Follow a projection traced from dorsolateral prefrontal cortex to posterior superior temporal cortex in macaques, using two landmarks in the left hemisphere of the human atlas.
@@ -3179,6 +3220,7 @@ circuits:
         plane: coronal
 
   - id: basal-amygdala-mediodorsal
+    group: amygdala-mediodorsal
     name: { en: Amygdalar input to the mediodorsal thalamus, fr: Afférences amygdaliennes au thalamus médiodorsal }
     summary:
       en: Follow the projection from the basal nucleus of the amygdala to the magnocellular part of the mediodorsal thalamic nucleus.
@@ -3224,6 +3266,7 @@ circuits:
         plane: coronal
 
   - id: frontal-aslant-opercular
+    group: association
     name: { en: Frontal aslant tract · opercular branch, fr: Faisceau frontal oblique · branche operculaire }
     summary:
       en: Follow an association pathway through the left frontal lobe between the inferior frontal gyrus and the pre-supplementary motor region.
@@ -3269,6 +3312,7 @@ circuits:
         plane: coronal
 
   - id: motor-hyperdirect
+    group: basal-ganglia
     name: { en: Motor hyperdirect pathway, fr: Voie hyperdirecte motrice }
     summary:
       en: Follow the projection traced in macaques from the forelimb representation of primary motor cortex to the subthalamic nucleus on the same side.
@@ -3314,6 +3358,7 @@ circuits:
         plane: axial
 
   - id: anterior-commissure-temporal
+    group: commissural
     name: { en: Intertemporal projection through the anterior commissure, fr: Projection intertemporale par la commissure antérieure }
     summary:
       en: Follow a projection between corresponding regions of anterior auditory association cortex in the rhesus macaque. Locate its midline crossing on the human atlas.
@@ -3385,6 +3430,7 @@ circuits:
         plane: coronal
 
   - id: slf2-dorsal-frontoparietal
+    group: association
     name: { en: Dorsal frontoparietal branch · SLF II, fr: Branche frontopariétale dorsale · faisceau longitudinal supérieur II }
     summary:
       en: Follow a projection traced in macaques from caudal area 8Ad to area Opt in the posterior inferior parietal lobule. Use two parcels in the right human hemisphere as landmarks for this comparison.
@@ -3430,6 +3476,7 @@ circuits:
         plane: coronal
 
   - id: inferior-pulvinar-mt
+    group: vision
     name: { en: Inferior pulvinar projection to visual area MT, fr: Projection du pulvinar inférieur vers l’aire visuelle MT }
     summary:
       en: Follow a projection from the medial subdivision of the inferior pulvinar to visual area MT identified in macaques. Locate its two endpoints using right-sided landmarks in the human atlas.
@@ -3475,6 +3522,7 @@ circuits:
         plane: axial
 
   - id: rubrospinal-crossed
+    group: descending-motor
     name: { en: Rubrospinal descent and crossing, fr: Descente rubrospinale et décussation }
     summary:
       en: Follow the rubrospinal projection from the right red nucleus across the midline to the left upper cervical cord.
@@ -3520,6 +3568,7 @@ circuits:
         plane: axial
 
   - id: mediodorsal-prefrontal
+    group: amygdala-mediodorsal
     name: { en: Mediodorsal thalamic projection to dorsal prefrontal cortex, fr: Projection du thalamus médiodorsal vers le cortex préfrontal dorsal }
     summary:
       en: Follow a projection from the parvocellular part of the mediodorsal thalamic nucleus to dorsal area 46, identified by tracing in macaques.
@@ -3567,6 +3616,7 @@ circuits:
         plane: coronal
 
   - id: dorsal-spinocerebellar
+    group: cerebellum
     name: { en: Dorsal spinocerebellar entry into the cerebellum, fr: Entrée cérébelleuse du faisceau spinocérébelleux dorsal }
     summary:
       en: Follow the same-side branch of the dorsal spinocerebellar tract from the inferior cerebellar peduncle to the anterior vermis. The right-sided landmarks illustrate the course described in macaques.
@@ -3613,6 +3663,7 @@ circuits:
         plane: coronal
 
   - id: mdlf-parietotemporal
+    group: association
     name: { en: Parietotemporal branch · middle longitudinal fasciculus, fr: Branche pariétotemporale · faisceau longitudinal moyen }
     summary:
       en: Follow a projection traced in rhesus macaques from the caudal inferior parietal lobule to the upper bank of the superior temporal sulcus. Use two left-sided landmarks in the human atlas to locate the regions compared.
@@ -3662,6 +3713,7 @@ circuits:
         plane: coronal
 
   - id: septohippocampal-ca1-oriens
+    group: hippocampal-formation
     name:
       en: Septohippocampal projection to CA1
       fr: Projection septohippocampique vers CA1
@@ -3709,6 +3761,7 @@ circuits:
         plane: coronal
 
   - id: valuation
+    group: basal-ganglia
     name: { en: Comparing area 25 and the ventral pallidal relay, fr: Comparaison de l’aire 25 et du relais pallidal ventral }
     summary:
       en: Follow a cortical projection identified in macaques and a pallidal relay identified in mice, using corresponding landmarks in the human atlas.
@@ -3780,6 +3833,7 @@ circuits:
         plane: axial
 
   - id: associative-frontocaudate
+    group: basal-ganglia
     name: { en: Associative corticostriatal projection to the caudate head, fr: Projection corticostriatale associative vers la tête du noyau caudé }
     summary:
       en: Follow a focal projection from rostral prefrontal area 46 to the head of the caudate nucleus, mapped by tracing in macaques.
@@ -3825,6 +3879,7 @@ circuits:
         plane: coronal
 
   - id: olivocerebellar-flocculus
+    group: cerebellum
     name: { en: Olivocerebellar input to the flocculus, fr: Afférences olivocérébelleuses du flocculus }
     summary:
       en: Follow the final part of a climbing-fibre projection traced in rabbits. Two left-sided landmarks in the human atlas mark its course after the medullary crossing, from the inferior cerebellar peduncle to the flocculus.
@@ -3871,6 +3926,7 @@ circuits:
         plane: axial
 
   - id: basal-amygdala-area25
+    group: amygdala-mediodorsal
     name: { en: Basal amygdalar projection to subgenual area 25, fr: Projection du noyau basal de l’amygdale vers l’aire 25 sous-génuale }
     summary:
       en: Follow a direct projection from the basal nucleus of the amygdala to subgenual area 25, traced in macaques and illustrated with human atlas landmarks.
@@ -3916,6 +3972,7 @@ circuits:
         plane: sagittal
 
   - id: dentate-thalamo-putamen
+    group: cerebellum
     name: { en: Crossed dentate–putamen pathway, fr: Voie dentato-putaminale croisée }
     summary:
       en: Follow a cerebellar output branch from the left dentate nucleus through the right thalamus to the right putamen.
@@ -3974,6 +4031,7 @@ circuits:
         plane: coronal
 
   - id: ca1-subiculum
+    group: hippocampal-formation
     name: { en: Hippocampal CA1 projection to the subiculum, fr: Projection du champ CA1 de l’hippocampe vers le subiculum }
     summary:
       en: Follow one projection traced in rats from the pyramidal layer of ventral CA1 through the alveus to the subiculum on the same side.
@@ -4032,6 +4090,7 @@ circuits:
         plane: coronal
 
   - id: dorsal-geniculate-mt
+    group: vision
     name: { en: Direct geniculate input to visual area MT, fr: Afférences géniculées directes vers l’aire visuelle MT }
     summary:
       en: Follow a direct projection from the dorsal lateral geniculate nucleus to visual area MT identified by tracing in macaques. Locate both ends with right-sided landmarks in the human atlas.
@@ -4077,6 +4136,7 @@ circuits:
         plane: axial
 
   - id: subthalamic-crus-ii
+    group: cerebellum
     name: { en: Crossed subthalamic projection to Crus II, fr: Projection sous-thalamo-cérébelleuse croisée vers le Crus II }
     summary:
       en: Follow a crossed component of the subthalamic projection to the cerebellum. Retrograde transneuronal tracing in capuchins identified a two-synapse projection reaching posterior Crus II. Comparable human atlas regions mark the two ends.
@@ -4122,6 +4182,7 @@ circuits:
         plane: coronal
 
   - id: posterior-ilf-reading
+    group: association
     name: { en: Visual input for reading via the posterior inferior longitudinal fasciculus, fr: Afférences visuelles de la lecture par la partie postérieure du faisceau longitudinal inférieur }
     summary:
       en: Follow the proposed route from left occipital visual cortex to the left ventral occipitotemporal cortex involved in visual word recognition.
@@ -4168,6 +4229,7 @@ circuits:
         tract_misses: ilf-left
 
   - id: transcallosal-auditory-core
+    group: commissural
     name: { en: Callosal connection between primary auditory regions, fr: Connexion calleuse entre les régions auditives primaires }
     summary:
       en: Follow the connection between the two primary auditory regions through the corpus callosum.
