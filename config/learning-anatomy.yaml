@@ -84,8 +84,8 @@ nextbrain:
     color: [135, 166, 104]
     name: Claustrum
     name_fr: Claustrum
-    system: Basal forebrain
-    system_fr: Prosencéphale basal
+    system: Basal ganglia
+    system_fr: Ganglions de la base
     labels: [102, 174]
     notes:
       en: >-

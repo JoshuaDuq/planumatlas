@@ -3456,7 +3456,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "298b951bf9610d229951415566f1868e1bfa24a727f586c2a484c0de0f9c491b",
+    "sha256": "4f9f01d30c85fffb2cc195c8a6b284321e1faeadf13570c0259dbca6e5136e47",
     "regions": [
       {
         "id": "learning:left:caudate",

@@ -48,6 +48,8 @@ Entries are grouped by the layer they serve; the sentence after an entry states 
   Pauli, W. M., Nili, A. N., & Tyszka, J. M. (2018). A high-resolution probabilistic in vivo atlas of human subcortical brain nuclei. *Scientific Data*, 5, 180063. [doi:10.1038/sdata.2018.63](https://doi.org/10.1038/sdata.2018.63). PMID 29664465. CIT168 v1.1.0 (CC BY 4.0), not published by Planum. On the MNI template its nigral labels show NextBrain's pars compacta lying on the pars reticulata, so Planum draws the two as one. It also served as the check of the test that placed the template's [subthalamic nucleus](../features/mni-template.md#subthalamic-nucleus).
 
   Keuken, M. C., Bazin, P.-L., Backhouse, K., Beekhuizen, S., Himmer, L., Kandola, A., Lafeber, J. J., Prochazkova, L., Trutti, A., Schäfer, A., Turner, R., & Forstmann, B. U. (2017). Effects of aging on T₁, T₂*, and QSM MRI values in the subcortex. *Brain Structure & Function*, 222(6), 2487–2505. [doi:10.1007/s00429-016-1352-4](https://doi.org/10.1007/s00429-016-1352-4). PMID 28168364. The red nucleus and subthalamic nucleus volumes of young adults, from manual 7 T segmentations, that the CDMD notes compare NextBrain's with.
+- **Deep cerebellar nuclei.**
+  Tellmann, S., Bludau, S., Eickhoff, S., Mohlberg, H., Minnerop, M., & Amunts, K. (2015). Cytoarchitectonic mapping of the human brain cerebellar nuclei in stereotaxic space and delineation of their co-activation patterns. *Frontiers in Neuroanatomy*, 9, 54. [doi:10.3389/fnana.2015.00054](https://doi.org/10.3389/fnana.2015.00054). PMID 26029057. The volumes of the deep cerebellar nuclei in ten post mortem brains, compared with NextBrain's.
 
 ### Reference datasets and tools
 

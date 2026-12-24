@@ -1096,7 +1096,7 @@ export function defineEngineContract(
         const { model } = engine;
         model.setCortexVisible(false);
         model.setInternalSystem('Basal ganglia');
-        assert.equal(model.state.visibleMeshCount, 14);
+        assert.equal(model.state.visibleMeshCount, 16);
         const drawn = [...regions.values()].filter((region) => model.isRegionDrawn(region.id));
         assert.ok(drawn.every((region) => region.system_names?.en === 'Basal ganglia'));
         const caudate = regions.get('learning:left:caudate')!;

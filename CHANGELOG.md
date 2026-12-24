@@ -197,6 +197,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 - The note on a region's segmentation is in a closed row of the sheet, **Segmentation limits**, instead
   of above the commands.
+- The teaching set lists the claustrum under **Basal ganglia**, as the NextBrain level does.
 - NextBrain draws each hippocampal field as one structure on each side: CA1, CA2–CA3, CA4 and the
   dentate gyrus. Many of their layers are thinner than the scan's voxels, and some broke into pieces
   when drawn alone. A cut and **Linked MRI** still show the layers, and a field's sheet lists them. The
