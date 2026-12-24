@@ -57,6 +57,17 @@ def test_named_regions_keep_the_published_area_lists():
     assert named["pcc-3"] == ["DVT", "ProS"]
 
 
+def test_brocas_area_names_the_left_side_only(tmp_path):
+    named = {region["id"]: region for region in functional_regions.read_definition()["levels"]["named"]}
+    assert named["broca"]["name_right"] == "Right homologue of Broca’s area"
+    assert named["broca"]["name_right_fr"] == "Homologue droit de l’aire de Broca"
+
+    def untranslate(definition):
+        next(region for region in definition["levels"]["named"] if region["id"] == "broca").pop("name_right_fr")
+    with pytest.raises(ValueError, match="broca has a right-side name in one language"):
+        read_changed_definition(functional_regions, tmp_path / "d.yaml", untranslate)
+
+
 def test_an_area_in_two_sections_is_rejected(tmp_path):
     def duplicate(definition):
         definition["levels"]["sections"][1]["areas"].append("V1")

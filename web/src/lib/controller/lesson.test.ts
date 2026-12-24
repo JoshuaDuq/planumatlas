@@ -123,6 +123,19 @@ describe('opening a lesson', () => {
     assert.equal(model.settings.focused, false);
   });
 
+  test('a cortical landmark other anatomy covers in its view opens focused', async () => {
+    const scene = createScene();
+    const { model, camera } = scene.engine;
+    const v1 = vision(scene).steps[stepOf(scene, 'v1')]!;
+    const outOfSight = vi.spyOn(camera, 'outOfSight').mockReturnValue([v1.region]);
+    await scene.excursions.openCircuit('vision');
+    await scene.excursions.openLessonStep(stepOf(scene, 'v1'));
+    assert.deepEqual(outOfSight.mock.calls, [[[v1.region]]]);
+    const mark = scene.engine.calls.findLastIndex((call) => call.method === 'frameLandmark');
+    assert.ok(mark >= 0);
+    assert.equal(model.settings.focused, true);
+  });
+
   test('the whole route draws the internal anatomy that holds its deep landmarks', async () => {
     const scene = createScene();
     const { model } = scene.engine;

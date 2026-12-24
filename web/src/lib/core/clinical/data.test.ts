@@ -456,8 +456,8 @@ describe('published clinical content: fixed values', () => {
   const [, manifest] = manifests[0];
   const catalog = createClinicalCatalog(data, manifest, {});
 
-  test('CAT-50 · the published records are the revision of 2026-12-23: 6 groups, 222 deficits, 1621 references, 597 associations', () => {
-    assert.equal(catalog.revised, '2026-12-23');
+  test('CAT-50 · the published records are the revision of 2026-12-24: 6 groups, 222 deficits, 1621 references, 597 associations', () => {
+    assert.equal(catalog.revised, '2026-12-24');
     assert.equal(data.groups.length, 6);
     assert.equal(data.deficits.length, 222);
     assert.equal(data.references.length, 1621);
@@ -778,6 +778,7 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(painted('micrographia', 'micrographia-midbrain'), [
       'nextbrain:right:10384',
       'nextbrain:right:19001',
+      'learning:right:substantia-nigra',
     ]);
   });
 

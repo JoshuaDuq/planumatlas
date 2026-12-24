@@ -28,6 +28,28 @@ describe('an excursion into a deficit', () => {
     assert.notEqual(scene.session.state.notice, null);
   });
 
+  test('opens each deficit on the internal anatomy that draws most of the structures it cites', async () => {
+    const scene = createScene();
+    const { model } = scene.engine;
+    const fewer: string[] = [];
+    for (const { id } of scene.clinical.search('', 'en')) {
+      const structures = scene.clinical
+        .mappedRegions(id)
+        .filter((region) => model.regions.get(region)!.kind === 'structure');
+      const drawnOn = (level: string) =>
+        structures.filter((region) =>
+          scene.clinical
+            .drawnAs(region, level)
+            .some((drawn) => model.regions.get(drawn)!.atlas === level),
+        ).length;
+      await model.setDetail('learning');
+      await scene.excursions.openDeficit(id);
+      const most = Math.max(...['learning', 'aseg', 'nextbrain'].map(drawnOn));
+      if (drawnOn(model.settings.detail) < most) fewer.push(id);
+    }
+    assert.deepEqual(fewer, []);
+  });
+
   test('holds the scene it found, opens the profile at once, then draws and frames the regions', async () => {
     const scene = createScene();
     const mark = scene.engine.calls.length;
@@ -549,11 +571,12 @@ describe('a deficit’s FreeSurfer structures', () => {
     });
   }
 
-  test('a structure with no teaching-set stand-in is still drawn on FreeSurfer’s segmentation', async () => {
+  test('structures the teaching set does not draw as cited open on their own segmentation', async () => {
     const scene = createScene();
     await scene.engine.model.setDetail('learning');
-    await scene.excursions.openDeficit('callosal-apraxia');
-    assert.equal(scene.engine.model.settings.detail, 'aseg');
+    // Its lesions are cited on NextBrain's pontine nuclei.
+    await scene.excursions.openDeficit('locked-in');
+    assert.equal(scene.engine.model.settings.detail, 'nextbrain');
   });
 
   test('a deficit mapped on structures alone hides the cortex and offers nothing', async () => {

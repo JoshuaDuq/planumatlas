@@ -431,15 +431,15 @@ test('a finding none of whose regions is drawn coloured is keyed as absent, and 
     hidden.rows.map((row) => row.absent),
     [false, true],
   );
-  assert.match(hidden.note, /hatched finding has no region coloured/);
+  assert.match(hidden.note, /hatched finding cites a site that this view does not colour/);
   const picked = legendFor(
     { ...state, selectedFinding: 'naming', paint: clinical.paint('aphasia', 'naming').paint },
     sources,
   )!;
   assert.deepEqual(
     picked.rows.map((row) => row.absent),
-    [false, false],
-    'a finding not picked is muted, not absent',
+    [false, true],
+    'a finding not picked is still hatched where the view cannot colour it',
   );
   drawn.add('destrieux:left:2');
 });
@@ -667,6 +667,39 @@ describe('the published cdmd functions and deficits', () => {
       legend.rows.map((row) => row.absent),
       [false, true],
     );
+  });
+
+  test('a deficit colours a teaching-set structure that is the very one it cites', () => {
+    const state = { ...functionState('language'), explorer: 'deficits' as const };
+    for (const [deficit, ids] of [
+      ['parkinsonism', ['learning:left:substantia-nigra', 'learning:right:substantia-nigra']],
+      ['alien-hand', ['learning:corpus-callosum-mid-posterior']],
+    ] as const) {
+      const paint = paintFor({ ...state, selectedDeficit: deficit }, both)!;
+      for (const id of ids) assert.ok(paint.colors.has(id), id);
+    }
+  });
+
+  test('a finding the view does not colour is hatched whichever finding is open, and the note says so', () => {
+    const state = { ...functionState('language'), explorer: 'deficits' as const };
+    const open = { ...state, selectedDeficit: 'parkinsonism' };
+    const drawn = (id: string) => id.startsWith('learning:');
+    const unmapped = catalog
+      .forDeficit('parkinsonism')
+      .filter(({ mappings }) => !mappings.length)
+      .map(({ id }) => id);
+    assert.ok(unmapped.length);
+    const shown = catalog.forDeficit('parkinsonism').find(({ mappings }) => mappings.length)!.id;
+    for (const selectedFinding of [null, shown]) {
+      const at = { ...open, selectedFinding };
+      const legend = legendFor({ ...at, paint: paintFor(at, both)! }, { ...both, drawn })!;
+      assert.deepEqual(
+        legend.rows.filter((row) => row.absent).map((row) => row.id),
+        unmapped,
+      );
+      assert.match(legend.note!, /cites a site that this view does not colour/);
+      assert.doesNotMatch(legend.note!, /are not cited/);
+    }
   });
 
   test('STATE-56 every function, term, deficit and finding has a paint and a key in both languages', () => {

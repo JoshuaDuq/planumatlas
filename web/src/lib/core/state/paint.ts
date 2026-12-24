@@ -470,37 +470,46 @@ export function legendFor(
     const copy = t(lang, 'deficitKey');
     const { findings } = clinical.paint(state.selectedDeficit!);
     const { colors } = state.paint!;
+    // A FreeSurfer structure can be drawn through its teaching-set stand-ins.
+    const drawnAs = (region: string) =>
+      [region, ...clinical.standIns(region)].filter((id) => drawn(id, state));
     const rows = findings.map(({ association, color }): LegendRow => {
-      const pressed = association.id === state.selectedFinding;
-      const active = !state.selectedFinding || pressed;
-      // A FreeSurfer structure can be drawn through its teaching-set stand-ins.
-      const painted = active
-        ? association.mappings
-            .flatMap(({ region }) => [region, ...clinical.standIns(region)])
-            .filter((id) => drawn(id, state))
-            .map((id) => colors.get(id))
-        : [];
-      const shown = painted.some((actual) => actual?.join() === color.join());
-      const shared = !state.selectedFinding && !shown && painted.some(Boolean);
+      const shown = association.mappings.flatMap(({ region }) => drawnAs(region));
+      const shared =
+        !state.selectedFinding &&
+        shown.length > 0 &&
+        !shown.some((id) => colors.get(id)?.join() === color.join());
       return {
         id: association.id,
         color,
         label: association.title[lang]!,
-        pressed,
-        absent: active && !shown && !shared,
+        pressed: association.id === state.selectedFinding,
+        absent: !shown.length,
         ...(shared && { shared }),
       };
     });
-    const note =
-      findings.length === 1
-        ? copy.keyOne(ground)
-        : state.selectedFinding
+    // A cited structure can be drawn uncoloured, inside a larger one of this view.
+    const complete = findings.every(({ association }) =>
+      association.mappings.every(({ region }) => drawnAs(region).length),
+    );
+    const absent = rows.some((row) => row.absent);
+    const uncited = complete && !absent ? ground : null;
+    const note = [
+      findings.length > 1
+        ? state.selectedFinding
           ? copy.keyPicked
-          : copy.keyAll(ground);
+          : copy.keyAll(uncited)
+        : absent
+          ? null
+          : copy.keyOne(uncited),
+      absent ? copy.keyAbsent : null,
+    ]
+      .filter(Boolean)
+      .join(' ');
     return {
       map: 'deficit',
       title: clinical.get(state.selectedDeficit!).name[lang]!,
-      note: rows.some((row) => row.absent) ? `${note} ${copy.keyAbsent}` : note,
+      note,
       rows,
     };
   }

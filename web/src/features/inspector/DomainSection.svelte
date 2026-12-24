@@ -59,12 +59,12 @@
       .join(' '),
   );
   // Closed, a region listed by share names the functions that cover at least half of it, two at most,
-  // else the first, each with its share.
+  // else the first, and counts them all.
   const leading = $derived.by(() => {
     const most = found.filter(({ share }) => share! >= 0.5).slice(0, 2);
-    return (most.length ? most : found.slice(0, 1))
-      .map((record) => `${domainName(record, lang)} ${percent(record.share!, lang)}`)
-      .join(', ');
+    const named = most.length ? most : found.slice(0, 1);
+    const names = named.map((record) => domainName(record, lang)).join(', ');
+    return found.length > named.length ? `${names}\u00a0·\u00a0${found.length}` : names;
   });
   let unfolded = $state(false);
   let termsUnfolded = $state(false);
@@ -108,7 +108,8 @@
             ? copy.noteShare(atlasName(), source, threshold)
             : copy.noteStructure(source);
     const unit = region!.id in domains!.units && copy.noteUnit;
-    return [none, basis, unit].filter(Boolean).join(' ');
+    const spread = region!.kind === 'cortex' && copy.noteSpread;
+    return [none, basis, spread, unit].filter(Boolean).join(' ');
   });
 
   /** "Show all" leaves as it adds the rest: the first row it added takes focus in its place. */

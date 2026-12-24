@@ -46,11 +46,14 @@
     const { name, name_fr } = territory(id);
     return lang === 'fr' ? name_fr : name;
   }
+  const around = $derived(namesValue(near.map(territoryName), t(lang, 'inspector').nameBreak));
   // Both lists are published in order: the largest share, or the largest part of the neighbourhood, first.
   const value = $derived(
     shares[0]
       ? `${territoryName(shares[0].territory)} ${percent(shares[0].fraction, lang)}`
-      : namesValue(near.map(territoryName), t(lang, 'inspector').nameBreak),
+      : near.length > 1
+        ? copy.near(around!)
+        : around,
   );
 </script>
 
@@ -73,6 +76,7 @@
         {#if rest >= 0.005}{copy.unassigned(percent(rest, lang))}{/if}
       </p>
       <p class="detail-note">{copy.caveat}</p>
+      <p class="detail-note">{copy.differs}</p>
       <SourceLinks {lang} {sources} />
     </Disclosure>
   </div>
@@ -95,6 +99,7 @@
         {copy.small(withUnit(grouped(territories!.small!.under_mm3), 'mm³', lang), radius)}
       </p>
       <p class="detail-note">{copy.caveat}</p>
+      <p class="detail-note">{copy.differs}</p>
       <SourceLinks {lang} {sources} />
     </Disclosure>
   </div>

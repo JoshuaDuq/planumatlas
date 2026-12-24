@@ -28,7 +28,7 @@ Three donors are right hemispheres (P57-16, P41-16, P58-16) and two are left (P8
 
 The donors' labels follow NextBrain's full protocol. Planum segments with the simplified atlas, whose brainstem protocol redraws some labels under the same code. For each code, the Dice coefficient was computed between the full atlas's argmax and the argmax of the simplified atlas's priors on their shared grid. A label has a plate only when that Dice is at least 0.5 (`min_same_code_dice`).
 
-Of the 263 labels, 214 pass (median Dice 0.89). The 49 others name another region in the full protocol, among them the pons (0.01), the ventral tegmental area (0.02) and the periaqueductal grey (0.40). The substantia nigra, which Planum draws as one structure (label 9001), is compared as the union of the pars compacta and pars reticulata (0.54). The layers of a [hippocampal field](internal-anatomy.md#hippocampal-fields) are compared one by one, and the field itself has no plate.
+Of the 263 labels, 214 pass (median Dice 0.89). One of them, the arcuate nucleus of the hypothalamus (245, Dice 0.58), has no plate (`withheld` in `config/donor-sections.yaml`): on its widest section the donor's label appears to hold the pituitary stalk, not the grey matter beside the third ventricle. The 49 others name another region in the full protocol, among them the pons (0.01), the ventral tegmental area (0.02) and the periaqueductal grey (0.40). The substantia nigra, which Planum draws as one structure (label 9001), is compared as the union of the pars compacta and pars reticulata (0.54). The layers of a [hippocampal field](internal-anatomy.md#hippocampal-fields) are compared one by one, and the field itself has no plate.
 
 ### Section index
 
@@ -59,9 +59,9 @@ Three checks refuse a plate, and the next widest section is tried:
 
 The third check is there because the high-resolution label maps of some sections do not lie on their own tissue, while the 0.1 mm maps do. On donor 5's block 41, the label maps of several sections are shifted by about 3.5 mm. On donor 2, those of block 10, slice 3 and block 22, slice 14 are transposed. The offset is the 95th percentile of the distances between the label's borders on the two maps, the larger of the two directions. The limit is under the radius of the smallest label a section can qualify with (1 mm², a disc of radius 0.56 mm). `data/donor-sections.json` records the offset as `label_offset_mm`.
 
-Forty-five labels took a later section (`skipped` in `data/donor-sections.json`): 25 after the comparison with the neighbouring sections, 11 after one of these three checks (five of them for a displaced label map), the others after a section whose label did not fit its plate or whose high-resolution image and label map differ in size.
+Forty-four labels took a later section (`skipped` in `data/donor-sections.json`): 25 after the comparison with the neighbouring sections, 11 after one of these three checks (five of them for a displaced label map), the others after a section whose label did not fit its plate or whose high-resolution image and label map differ in size.
 
-The 214 plates are 206 coronal, 6 sagittal and 2 axial sections. Their fields run from 16 to 81 mm (median 34 mm). They hold 28.7 MB in all (median 124 KB).
+The 213 plates are 205 coronal, 6 sagittal and 2 axial sections. Their fields run from 16 to 81 mm (median 34 mm). They hold 28.6 MB in all (median 124 KB).
 
 ## Display
 
@@ -119,9 +119,9 @@ Only structures whose position was checked are drawn, 45 outlines in all. One wa
 | Tissue | A label off the stained tissue is refused | pass |
 | Neighbouring sections | A piece that both neighbours name otherwise is refused | pass |
 | Displaced label map | A section whose high-resolution label map is displaced by 1 mm is refused, and the next one drawn | pass |
-| Neighbour agreement of the built plates | ≥ 0.5 | 0.50 at least, median 0.93, 214 plates |
-| Label offset of the built plates | ≤ 0.5 mm from the 0.1 mm label map | 0.30 mm at most, median 0.20 mm, 214 plates |
-| Outline overlap of the built plates | Intersection over union ≥ 0.85 | 0.86 at least, 214 plates |
+| Neighbour agreement of the built plates | ≥ 0.5 | 0.50 at least, median 0.93, 213 plates |
+| Label offset of the built plates | ≤ 0.5 mm from the 0.1 mm label map | 0.30 mm at most, median 0.20 mm, 213 plates |
+| Outline overlap of the built plates | Intersection over union ≥ 0.85 | 0.86 at least, 213 plates |
 | Reader | A malformed index or plate is refused | pass (`donor-sections.test.ts`) |
 | Section | Caption, marks, zoom, drag, arrow keys and a failed load | pass (`DonorSection.svelte.test.ts`) |
 | Brainstem levels in the published order | At least six levels in one donor | 7 of 8 (donor 3) |

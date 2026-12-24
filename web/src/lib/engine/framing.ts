@@ -588,23 +588,23 @@ export function createFraming({
   }
 
   /**
-   * The framing along `direction`, unless it does not clearly show every one of `cortical`: then the
+   * The framing along `direction`, unless it does not clearly show every one of `cited`: then the
    * sight view's that clearly shows most. The camera's up is left as the chosen framing needs it.
    */
   function clearestFraming(
     direction: Vector3,
     plan: (heading: Vector3) => ReturnType<typeof planFraming>,
-    cortical: ReadonlyMap<string, readonly Mesh[]>,
+    cited: ReadonlyMap<string, readonly Mesh[]>,
   ) {
     let chosen = plan(direction);
-    let shares = sightFrom(chosen.position, cortical);
+    let shares = sightFrom(chosen.position, cited);
     let turned = false;
     const up = camera.up.clone();
     for (const name of SIGHT_VIEWS) {
-      if (clearlyShown(shares) === cortical.size) break;
+      if (clearlyShown(shares) === cited.size) break;
       camera.up.copy(upOf(name));
       const candidate = plan(directionOf(name));
-      const candidateShares = sightFrom(candidate.position, cortical);
+      const candidateShares = sightFrom(candidate.position, cited);
       if (clearlyShown(candidateShares) > clearlyShown(shares)) {
         chosen = candidate;
         shares = candidateShares;
@@ -649,7 +649,8 @@ export function createFraming({
 
   /**
    * Frame a deficit's regions together. When its own heading does not clearly show every coloured
-   * cortical region, the view that clearly shows most is taken instead; returns those wholly out of sight.
+   * cortical region, or every structure where no cortex is cited, the view that clearly shows most is
+   * taken instead; returns those wholly out of sight.
    */
   function frameRegions(ids: readonly string[]): string[] {
     const wanted = new Set(ids);
@@ -675,10 +676,11 @@ export function createFraming({
       direction.x *= -1;
     }
     const fit = framingFit();
+    const cortical = corticalMeshes(wanted);
     const { chosen, shares } = clearestFraming(
       direction,
       (heading) => planFraming(camera, controls, fitted, heading, frameTo, fit, points),
-      corticalMeshes(wanted),
+      cortical.size ? cortical : drawnMeshes(model, wanted),
     );
     held.release();
     moveCamera(chosen);

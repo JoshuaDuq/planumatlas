@@ -23,7 +23,7 @@ import { revealNotice, revealSettings as settingsOf } from '../core/panels/clini
 import type { RevealSettings } from '../core/panels/clinical.ts';
 import { createInvolvement } from '../core/panels/related.ts';
 import type { ReaderState } from '../core/state/reader-state.ts';
-import { clinicalLayers, showClinicalRegions } from '../core/state/clinical-navigation.ts';
+import { clinicalDetail, showClinicalRegions } from '../core/state/clinical-navigation.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import type { AppContext } from './context.ts';
 import { DEFAULT_DISPLAY } from '../state/display-state.ts';
@@ -418,17 +418,14 @@ export function createExcursions(
 
   /**
    * The profile opens at once; the mapped regions are then drawn together and framed once, on the
-   * internal anatomy drawing most of them, each FreeSurfer structure by its teaching-set stand-ins
-   * unless FreeSurfer's segmentation is that anatomy.
+   * internal anatomy drawing most of them, each structure by its own model there or its teaching-set
+   * stand-ins.
    */
   async function openDeficit(id: string): Promise<boolean> {
     const current = commands.begin();
     const mapped = clinical.mappedRegions(id);
-    const drawnOn = (detail: string) => [
-      ...new Set(mapped.flatMap((region) => clinical.drawnAs(region, detail))),
-    ];
-    const { detail } = clinicalLayers(model, drawnOn(model.settings.detail));
-    const regions = drawnOn(detail ?? model.settings.detail);
+    const detail = clinicalDetail(model, mapped, clinical.standIns);
+    const regions = [...new Set(mapped.flatMap((region) => clinical.drawnAs(region, detail)))];
     // Before the detail opens: on a phone, raising the sheet reframes the camera. A lesson it is
     // opened from ends here and hands over the scene from before it, for Restore to return to.
     leaveForPaint();

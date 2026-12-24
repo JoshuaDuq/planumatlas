@@ -19,6 +19,7 @@
 -->
 <script lang="ts">
   import { atlasEstimate } from '../../lib/core/assets/local-anatomy.ts';
+  import { HIPPOCAMPAL_PROJECTIONS } from '../../lib/core/catalog/hippocampal-projection.ts';
   import { tick, type Snippet } from 'svelte';
   import type {
     ArterialTerritories,
@@ -251,6 +252,16 @@
     region && !landmarkSelected ? (regionDefinitions.of?.(region.id) ?? null) : null,
   );
   const noteInParts = $derived(definition !== null && !definition.keepNote);
+  // A lesson says it in its own notes, but not that a position is estimated.
+  const limits = $derived.by(() => {
+    if (!region) return null;
+    const placement = landmarkSelected ? null : regionDefinitions.noteOf?.(region.id);
+    if (placement) return placement[lang];
+    const own = !landmarkSelected || atlasEstimate(manifest?.anatomy.id, region);
+    return !noteInParts && own ? region.notes?.[lang] : null;
+  });
+  // Nothing measured on the medial wall describes an area that lies in the hippocampus beneath it.
+  const measured = $derived(region && HIPPOCAMPAL_PROJECTIONS.has(region.id) ? null : region);
 
   // Donor tissue is a chunk of its own, fetched with the first region that may have some.
   let DonorSection = $state<typeof import('./DonorSection.svelte').default>();
@@ -516,10 +527,10 @@
   <!-- What is known about the region, then what was measured on it. -->
   <div class="region-index" data-index="about">
     <h3 class="index-caption">{copy.aboutIndex}</h3>
-    <DomainSection {region} {lang} {domains} {onfunction} />
+    <DomainSection region={measured} {lang} {domains} {onfunction} />
     {@render relatedDeficits?.()}
     <NetworkSection
-      {region}
+      region={measured}
       {lang}
       colors={networkColors}
       {cabNp}
@@ -544,12 +555,11 @@
     {#if CerebellarSection}
       <CerebellarSection {region} {lang} functions={cerebellarFunctions} />
     {/if}
-    <SupplySection {region} {lang} {territories} />
-    <!-- A lesson says it in its own notes, but not that a position is estimated. -->
-    {#if region?.notes && !noteInParts && (!landmarkSelected || atlasEstimate(manifest?.anatomy.id, region))}
+    <SupplySection region={measured} {lang} {territories} />
+    {#if limits}
       <div class="evidence-section">
         <Disclosure variant="section" summary={copy.segmentationLimits} bind:open={limitsOpen}>
-          <p class="detail-note">{region.notes[lang]}</p>
+          <p class="detail-note">{limits}</p>
         </Disclosure>
       </div>
     {/if}

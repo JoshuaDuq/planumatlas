@@ -2318,7 +2318,7 @@ circuits:
         mapping:
           en: The HCP-MMP OP1 parcel marks the proposed human homologue of macaque S2 on the cortical surface.
           fr: La parcelle HCP-MMP OP1 situe sur la surface corticale l’homologue humain proposé de S2 chez le macaque.
-        view: inferior
+        view: left
         plane: coronal
       - id: op4
         region: hcp-mmp:left:100
@@ -2331,7 +2331,7 @@ circuits:
         mapping:
           en: The HCP-MMP OP4 parcel marks the proposed human homologue of macaque PV on the cortical surface.
           fr: La parcelle HCP-MMP OP4 situe sur la surface corticale l’homologue humain proposé de PV chez le macaque.
-        view: inferior
+        view: left
         plane: coronal
   - id: spinothalamic
     group: somatosensory-taste
@@ -2402,7 +2402,7 @@ circuits:
         mapping:
           en: The HCP-MMP OP1 parcel marks the proposed human homologue of macaque S2 on the cortical surface.
           fr: La parcelle HCP-MMP OP1 situe sur la surface corticale l’homologue humain proposé de S2 chez le macaque.
-        view: inferior
+        view: right
         plane: coronal
   - id: pontine-motor
     group: cerebellum
@@ -2565,7 +2565,7 @@ circuits:
         mapping:
           en: A single midline CerebNet parcel marks the whole vermis X. The branch reaches its left side.
           fr: Une seule parcelle médiane de CerebNet représente l’ensemble du vermis X. La branche atteint sa partie gauche.
-        view: inferior
+        view: left
         plane: sagittal
   - id: ventral-spinocerebellar
     group: cerebellum

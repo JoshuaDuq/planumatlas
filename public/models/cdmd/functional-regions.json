@@ -210,6 +210,8 @@
         "short_fr": "Aire de Broca",
         "name": "Broca\u2019s area",
         "name_fr": "Aire de Broca",
+        "name_right": "Right homologue of Broca\u2019s area",
+        "name_right_fr": "Homologue droit de l\u2019aire de Broca",
         "areas": [
           "44",
           "45"

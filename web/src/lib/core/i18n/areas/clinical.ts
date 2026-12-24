@@ -96,7 +96,7 @@ export const en = {
   laterality: {
     left: 'Left hemisphere',
     right: 'Right hemisphere',
-    bilateral: 'Bilateral landmarks',
+    bilateral: 'Bilateral findings',
     either: 'Either side',
   },
   lateralityShort: { left: 'Left', right: 'Right', bilateral: 'Bilateral', either: 'Either side' },
@@ -193,7 +193,7 @@ export const fr: typeof en = {
   laterality: {
     left: 'Hémisphère gauche',
     right: 'Hémisphère droit',
-    bilateral: 'Repères bilatéraux',
+    bilateral: 'Constats bilatéraux',
     either: 'L’un ou l’autre côté',
   },
   lateralityShort: {

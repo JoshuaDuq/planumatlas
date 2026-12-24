@@ -31,11 +31,14 @@ Licence: Open Database License (ODbL) 1.0; derived scores are shared under the s
 
 A term's abstracts can depart from the function's name. "Error" named two things: mistakes, and prediction error, a quantity of reward learning. Of its 464 studies, 93 also use "prediction error", and with them the map marked the accumbens ($z$ 5.0 left, 4.9 right). Since 2026-12-21, error monitoring leaves those studies out (`without`). The other 371 reach 34 areas instead of 44 and no accumbens (1.7 and 1.8). The term "errors" is no substitute, since its map marks the accumbens too (5.2 and 4.4).
 
-Three more terms keep every study, and their profiles say what the abstracts concern (`studies_note`). The abstracts came from PubMed and were sorted by keyword on 2026-12-21, so the counts are approximate:
+Six more terms keep every study, and their profiles say what the abstracts concern (`studies_note`). The abstracts came from PubMed and were sorted by keyword on 2026-12-21 and 2026-12-24, so the counts are approximate:
 
 - Planning: 177 of 257 concern planning a movement, speech or surgery.
 - Skill learning ("skill"): 79 of 154 concern learning or practising a skill. Many of the others relate activation to reading skill.
 - Mental rotation ("rotation"): 64 of 102 concern mental rotation. The others concern rotating stimuli, viewpoints or movements.
+- Colour perception ("color"): about 50 of 236 concern colour perception and 59 use Stroop or colour words. Most of the others use colour as a cue or stimulus feature.
+- Scene processing ("scenes"): 91 of 228 concern emotional scenes. Of these, 40% report a peak within 8 mm of the amygdala, against 17% of the others.
+- Mental imagery ("imagery"): 128 of 312 concern motor imagery.
 
 ### Consistency maps
 
@@ -92,7 +95,7 @@ The same vertex values were also averaged over each parcel of Julich-Brain 3.1, 
 
 ### Shares on Destrieux and Desikan-Killiany
 
-Destrieux and Desikan-Killiany regions (`share_atlases`) list functions without a parcel mean of their own. Each function or searched term is listed with the share of the region's `fsaverage` mid-thickness area that lies in HCP-MMP areas reaching it at $z \ge 3$, and with the $z$ averaged over that share (`share_regions` in `neuropsych-domains.json`, `shares` in `neurosynth-terms.json`). Shares under 5% (`share_floor`) are not listed, so a sliver of a neighbouring area names nothing. Shares saturate in small regions: Heschl's gyrus lies wholly in areas that auditory perception, music, speech perception and language all reach. The list is therefore ordered by share times $z$, which is the region's mean $z$ with areas below the threshold counted as zero. On each atlas's nearest parcel to the five cortical test regions (area 44, p9-46v, area 4, FFC and V1; measured 2026-11-23), share times $z$ put the expected function first in 8 of 10 and in the first three in all 10. Share then $z$ managed 6 of 10, and $z$ alone 5, missing the first three twice. The median region lists 16 functions on Destrieux and 19 on Desikan-Killiany; 11 Destrieux and 3 Desikan-Killiany regions list none. Only HCP-MMP scores that passed the bar are read, and nothing is painted from these lists: a function opened from one of these regions paints on HCP-MMP.
+Destrieux and Desikan-Killiany regions (`share_atlases`) list functions without a parcel mean of their own. Each function or searched term is listed with the share of the region's `fsaverage` mid-thickness area that lies in HCP-MMP areas reaching it at $z \ge 3$, and with the $z$ averaged over that share (`share_regions` in `neuropsych-domains.json`, `shares` in `neurosynth-terms.json`). Shares under 5% (`share_floor`) are not listed, so a sliver of a neighbouring area names nothing. Shares saturate in small regions: Heschl's gyrus lies wholly in areas that auditory perception, music, speech perception and language all reach. The list is therefore ordered by share times $z$, which is the region's mean $z$ with areas below the threshold counted as zero. On each atlas's nearest parcel to the five cortical test regions (area 44, p9-46v, area 4, FFC and V1; measured 2026-11-23), share times $z$ put the expected function first in 8 of 10 and in the first three in all 10. Share then $z$ managed 6 of 10, and $z$ alone 5, missing the first three twice. The median region lists 16 functions on Destrieux and 19 on Desikan-Killiany; 11 Destrieux and 3 Desikan-Killiany regions list none. The closed row names up to two functions that cover at least half of the region, or the first one, and counts them all; the shares and $z$ are in the open list. Only HCP-MMP scores that passed the bar are read, and nothing is painted from these lists: a function opened from one of these regions paints on HCP-MMP.
 
 ### Teaching units
 

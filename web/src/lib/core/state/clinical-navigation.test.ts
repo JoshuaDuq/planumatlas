@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Region } from '../../types/index.ts';
-import { clinicalLayers, showClinicalRegions } from './clinical-navigation.ts';
+import { clinicalDetail, clinicalLayers, showClinicalRegions } from './clinical-navigation.ts';
 import type { ShowingModel } from './ports.ts';
 
 function scene(...regions: Pick<Region, 'id' | 'atlas' | 'kind'>[]) {
@@ -58,6 +58,28 @@ test('the loaded detail level is kept when it draws as many as any other', () =>
     settings.detail = detail;
     assert.equal(clinicalLayers(model, ids).detail, null, detail);
   }
+});
+
+test('a deficit counts a structure the teaching set draws as cited there too', () => {
+  const structure = (id: string, atlas: string) => ({ id, atlas, kind: 'structure' }) as const;
+  const cited = ['nextbrain:right:1', 'nextbrain:right:2', 'nextbrain:right:3', 'aseg:right:52'];
+  const { model, settings } = scene(
+    ...cited.map((id) => structure(id, id.split(':')[0]!)),
+    structure('learning:right:external', 'learning'),
+    structure('learning:right:internal', 'learning'),
+    structure('learning:right:nigra', 'learning'),
+  );
+  const standIns = (id: string) =>
+    ({
+      'aseg:right:52': ['learning:right:external', 'learning:right:internal'],
+      'nextbrain:right:1': ['learning:right:nigra'],
+    })[id] ?? [];
+  settings.detail = 'learning';
+  // The three pieces of the teaching set are two of the four structures; NextBrain draws three.
+  assert.equal(clinicalDetail(model, cited, standIns), 'nextbrain');
+  assert.equal(clinicalDetail(model, [cited[0]!, cited[3]!], standIns), 'learning');
+  settings.detail = 'nextbrain';
+  assert.equal(clinicalDetail(model, [cited[0]!], standIns), 'nextbrain');
 });
 
 test('a structure drawn on every level argues for none', () => {

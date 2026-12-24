@@ -1,4 +1,4 @@
-import type { Language, Manifest, Paint, Rgb } from '../../types/index.ts';
+import type { Language, Manifest, Paint, Region, Rgb } from '../../types/index.ts';
 import { nearest } from '../catalog/nearest.ts';
 import type { ClinicalAssociation, ClinicalData, ClinicalDeficit, ClinicalGroup } from './types.ts';
 import { validateClinicalData } from './validate.ts';
@@ -72,12 +72,24 @@ export function findingPaint<A extends Mapped & { id: string }>(
   return { findings, paint: { id: `deficit:${deficit}${finding ? `:${finding}` : ''}`, colors } };
 }
 
-/** The teaching-set units each cited FreeSurfer structure is drawn as there (neuropsych-domains.json `units`). */
+/**
+ * The teaching-set units each cited structure is drawn as there: those carrying its functions
+ * (neuropsych-domains.json `units`), and a unit that is the whole of that one structure.
+ */
 function teachingStandIns(
+  regions: readonly Region[],
   units: Readonly<Record<string, string>>,
 ): ReadonlyMap<string, readonly string[]> {
+  const byId = new Map(regions.map((region) => [region.id, region]));
+  const pairs = Object.entries(units);
+  for (const { id, atlas, constituent_regions: sources, segmentation_volume_mm3 } of regions) {
+    if (atlas !== 'learning' || sources?.length !== 1 || id in units) continue;
+    // The caudal medulla has one source too, but is only a part of FreeSurfer's brainstem.
+    if (segmentation_volume_mm3 !== byId.get(sources[0]!)?.segmentation_volume_mm3) continue;
+    pairs.push([id, sources[0]!]);
+  }
   const standIns = new Map<string, string[]>();
-  for (const [unit, structure] of Object.entries(units)) {
+  for (const [unit, structure] of pairs) {
     standIns.set(structure, [...(standIns.get(structure) ?? []), unit]);
   }
   return standIns;
@@ -108,7 +120,7 @@ export function createClinicalCatalog(
     manifest,
     complete,
   );
-  const standIns = teachingStandIns(units);
+  const standIns = teachingStandIns(manifest.regions, units);
   const atlasOf = new Map(manifest.regions.map((region) => [region.id, region.atlas]));
   const byDeficit = new Map<string, ClinicalAssociation[]>(
     [...deficits.keys()].map((id) => [id, []]),

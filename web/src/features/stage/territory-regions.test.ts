@@ -44,6 +44,13 @@ test('each cortical or internal row is drawn from the requested atlas or level, 
   assert.ok(single.cortex[0].a! > single.cortex.at(-1)!.a!);
 });
 
+test('an area projected over the hippocampus is listed under no territory', () => {
+  for (const choice of groups.flatMap(({ options }) => options)) {
+    const { cortex } = territoryRegions(cdmd, 'julich', 'learning', 'en', choice);
+    assert.ok(!cortex.some(({ region }) => /^CA[123] /.test(region.source_name!)), choice.value);
+  }
+});
+
 test('group shares add the listed branches without dividing by labelled tissue or absorbing the residue', () => {
   const row = pair.cortex.find((r) => r.region.id === 'destrieux:left:23')!;
   assert.equal(row.a, 0.38748137108792846);

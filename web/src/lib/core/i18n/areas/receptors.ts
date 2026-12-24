@@ -28,7 +28,7 @@ export const fr: typeof en = {
   notMeasured: (list: string) => `Non mesurés\u202f: ${list}.`,
   noSdPublished: (list: string) => `Aucun écart-type publié pour ${list}.`,
   withheld: (receptor: string, published: string, reason: string) =>
-    `Écart-type de ${receptor} retenu (publié à ${published})\u202f: ${reason}`,
+    `Écart-type de ${receptor} écarté (publié à ${published})\u202f: ${reason}`,
   note: (unit: string, hemispheres: number, donors: number, ages: string, count: number) =>
     `Moyenne ± écart-type en ${unit}, par autoradiographie quantitative in vitro des récepteurs de ${hemispheres} hémisphères issus de ${donors} cerveaux post mortem âgés de ${ages}\u202f; certains récepteurs ont pu être mesurés dans moins d’hémisphères. Chaque barre est la part de la moyenne la plus élevée de ce récepteur parmi les ${count} empreintes publiées.`,
   measuredIn: (name: string) =>

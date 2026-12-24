@@ -302,6 +302,9 @@ domains:
     group: perception
     name: Colour perception
     name_fr: Perception des couleurs
+    # 50 of 236 abstracts, and 59 with Stroop or colour words, by keyword (2026-12-24).
+    studies_note: Only about a fifth of these abstracts concern colour perception. A quarter use Stroop colour words, and most others use colour as a cue or stimulus feature.
+    studies_note_fr: Seul un cinquième environ de ces résumés portent sur la perception des couleurs. Un quart utilisent des mots de couleur (Stroop), et la plupart des autres utilisent la couleur comme indice ou caractéristique du stimulus.
     color: [102, 166, 30]
     lesion_checks: [achromatopsia-ventral]
   - id: music
@@ -429,6 +432,9 @@ domains:
     group: perception
     name: Scene processing
     name_fr: Traitement des scènes
+    # 91 of 228 abstracts, by keyword (2026-12-24).
+    studies_note: About 40% of these abstracts concern emotional scenes, which largely explains the amygdala.
+    studies_note_fr: Environ 40 % de ces résumés portent sur des scènes émotionnelles, ce qui explique en grande partie l’amygdale.
     color: [26, 152, 80]
     lesion_checks: [topographical-retrosplenial]
   - id: mental-rotation
@@ -445,6 +451,9 @@ domains:
     group: perception
     name: Mental imagery
     name_fr: Imagerie mentale
+    # 128 of 312 abstracts, by keyword (2026-12-24).
+    studies_note: About 40% of these abstracts concern motor imagery, which explains the motor areas at the top of the list.
+    studies_note_fr: Environ 40 % de ces résumés portent sur l’imagerie motrice, ce qui explique les aires motrices en tête de liste.
     color: [77, 146, 33]
   - id: multisensory
     term: multisensory

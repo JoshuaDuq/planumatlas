@@ -2,6 +2,7 @@ import type { CoordinateSpaces, Region } from '../../types/index.ts';
 import { atlasEstimate, NEXTBRAIN_LEVEL, SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { readoutOf, type Readout } from '../coordinates/readout.ts';
 import { encodeCsv } from '../csv.ts';
+import { HIPPOCAMPAL_PROJECTIONS } from './hippocampal-projection.ts';
 import { labelOf } from './labels.ts';
 import { regionVolume } from './region-volume.ts';
 import { belongsToDetail } from './visibility.ts';
@@ -44,8 +45,9 @@ function row(region: Region, { anatomy, detail }: RegionTableScope, readout: Rea
   const centroid = required(region.centroid_ras_mm, 'centroid', region);
   const anchor = required(region.anchor_ras_mm, 'anchor', region);
   // Cortical and striatal network shares are published separately, each largest first.
-  const network = region.networks?.[0] ?? region.striatal_networks?.[0];
-  const territory = region.territories?.[0];
+  const projected = HIPPOCAMPAL_PROJECTIONS.has(region.id);
+  const network = projected ? undefined : (region.networks?.[0] ?? region.striatal_networks?.[0]);
+  const territory = projected ? undefined : region.territories?.[0];
   return {
     id: region.id,
     atlas: required(region.atlas, 'atlas', region),
@@ -55,7 +57,8 @@ function row(region: Region, { anatomy, detail }: RegionTableScope, readout: Rea
     group_en: en.group,
     group_fr: fr.group,
     source_label: required(region.source_name, 'source label', region),
-    surface_area_mm2: cortex ? required(region.surface_area_mm2, 'surface area', region) : '',
+    surface_area_mm2:
+      cortex && !projected ? required(region.surface_area_mm2, 'surface area', region) : '',
     volume_mm3: cortex || estimated ? '' : required(regionVolume(region), 'volume', region),
     drawn_volume_mm3:
       cortex || estimated ? '' : required(region.segmentation_volume_mm3, 'drawn volume', region),

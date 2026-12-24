@@ -611,6 +611,9 @@ def build(definition, args):
         if dice[code] < floor:
             record["plate"] = None
             record["reason"] = "the donors' label under this code is another region in the full protocol"
+        elif code in definition["withheld"]:
+            record["plate"] = None
+            record["reason"] = definition["withheld"][code]
         elif not candidates:
             record["plate"] = None
             record["reason"] = "no section qualifies"

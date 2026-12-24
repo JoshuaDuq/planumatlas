@@ -81,6 +81,14 @@ test('marks a bilateral finding the lesion reaches on one side only', () => {
   assert.deepEqual(sides, { both: 'left', 'reached-both': null, left: null });
 });
 
+test('a bilateral finding that cites regions on one side only is not marked as missed on the other', () => {
+  const { shown } = rankFindings(
+    [finding('optic-aphasia', ['r:left:1', 'aseg:midline:251'], 'bilateral')],
+    inside([['r:left:1', 50, 100]]),
+  );
+  assert.equal(shown[0]!.oneSide, null);
+});
+
 test('a finding on injuries to either side is not marked as reached on one side only', () => {
   const { shown } = rankFindings(
     [finding('either', ['r:left:1', 'r:right:1'], 'either')],
@@ -147,7 +155,10 @@ test('a structure drawn over several labels is reached through them, its share o
   // The third layer is on no voxel of the cut; the other structure is not reached.
   assert.deepEqual(measured.get('n:left:9002'), { inside: 30, whole: 100 });
   assert.equal(measured.has('n:left:9003'), false);
-  const { shown } = rankFindings([finding('amnesia', ['n:left:9002'], 'bilateral')], measured);
+  const { shown } = rankFindings(
+    [finding('amnesia', ['n:left:9002', 'n:right:9002'], 'bilateral')],
+    measured,
+  );
   assert.deepEqual(
     shown.map((row) => [row.association.id, row.share, row.oneSide]),
     [['amnesia', 0.3, 'left']],

@@ -27,6 +27,9 @@ def check_level(level, regions, sources):
         for field in ("id", "name", "name_fr", "short", "short_fr", "source", "areas"):
             if not region.get(field):
                 raise ValueError(f"{level} region {region.get('id')} has no {field}")
+        # A name its source keeps for the left hemisphere.
+        if bool(region.get("name_right")) != bool(region.get("name_right_fr")):
+            raise ValueError(f"{region['id']} has a right-side name in one language")
         if region["source"] not in sources:
             raise ValueError(f"{region['id']}: unknown source {region['source']}")
         color = region.get("color")

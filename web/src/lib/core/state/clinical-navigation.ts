@@ -49,6 +49,25 @@ export function clinicalLayers(
   };
 }
 
+/**
+ * The detail level that draws most of the cited structures, by their own model or by teaching-set
+ * stand-ins; the loaded one on a tie.
+ */
+export function clinicalDetail(
+  model: NavigationModel,
+  ids: readonly string[],
+  standIns: (id: string) => readonly string[],
+): string {
+  const { detail: loaded } = model.settings;
+  const held = new Map([[loaded, 0]]);
+  for (const { id, kind, supplemental } of clinicalRegions(model, ids)) {
+    if (kind !== 'structure' || supplemental) continue;
+    const drawn = [...standIns(id), id].map((other) => model.regions.get(other)!.atlas!);
+    for (const level of new Set(drawn)) held.set(level, (held.get(level) ?? 0) + 1);
+  }
+  return [...held].reduce((best, level) => (level[1] > best[1] ? level : best))[0];
+}
+
 /** Show cited landmarks together on their loaded layers, with nothing isolating or hiding them. */
 export function showClinicalRegions(model: ShowingModel, ids: readonly string[]): void {
   const regions = clinicalRegions(model, ids);
