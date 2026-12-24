@@ -9,6 +9,7 @@
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { stillShown } from '../../lib/ui/still-shown.ts';
   import { sets } from './morphometry-atlases.ts';
+  import { HIPPOCAMPAL_PROJECTIONS } from '../../lib/core/catalog/hippocampal-projection.ts';
   import { partlyDrawnVolume, regionVolume } from '../../lib/core/catalog/region-volume.ts';
   import { decimal, formatRas, quantity, withUnit } from '../../lib/core/format.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
@@ -51,6 +52,7 @@
     if (shown() && region.id === id) comparing = true;
   }
   const copy = $derived(t(lang, 'inspector'));
+  const ABSENT = '—';
   // A structure or a cut region is measured by its volume; a cortical area by its surface.
   const byVolume = $derived(region.kind === 'structure' || region.kind === 'tissue-region');
   // A NextBrain region of the reader's scan states no volume (user-scan/nextbrain/build.ts).
@@ -58,13 +60,14 @@
   const metric = $derived(
     byVolume
       ? quantity(regionVolume(region), 'mm³', lang)
-      : quantity(region.surface_area_mm2, 'mm²', lang),
+      : HIPPOCAMPAL_PROJECTIONS.has(region.id)
+        ? ABSENT
+        : quantity(region.surface_area_mm2, 'mm²', lang),
   );
   const drawn = $derived(byVolume ? partlyDrawnVolume(region) : null);
   // The template is drawn scaled and shifted: its positions are given in its own millimetres.
   const readout = $derived(readoutOf(manifest?.coordinate_spaces));
   const place = $derived(centroid && readout.point([centroid[0]!, centroid[1]!, centroid[2]!]));
-  const ABSENT = '—';
   let open = $state(false);
   let thicknessCell = $state<HTMLElement>();
   const download = $derived(thickness?.state);

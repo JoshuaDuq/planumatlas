@@ -356,7 +356,7 @@
   "laterality": {
    "left": "Left hemisphere",
    "right": "Right hemisphere",
-   "bilateral": "Bilateral landmarks",
+   "bilateral": "Bilateral findings",
    "either": "Either side"
   },
   "lateralityShort": {
@@ -554,7 +554,7 @@
    "[\"scan\"] → \"The regions this finding cites; regions where the scan shows are not cited.\"",
    "[\"grey\"] → \"The regions this finding cites; grey regions are not cited.\""
   ],
-  "keyAbsent": "A hatched finding has no region coloured in this view.",
+  "keyAbsent": "A hatched finding cites a site that this view does not colour, or no mapped region.",
   "keyPicked": "Only this finding’s regions are coloured.",
   "allFindings": "All findings",
   "shared": "Shared regions"
@@ -856,6 +856,7 @@
    "[\"Alpha\",\"\",\"Alpha\"] → \"The share of this Alpha region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z<NBSP>Alpha for each term, on fsaverage, and the mean z over that share, from ; listed by share times z. z measures how much more often studies using the term report activation there than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.\"",
    "[\"\",\"Alpha\",\"\"] → \"The share of this  region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z<NBSP> for each term, on fsaverage, and the mean z over that share, from Alpha; listed by share times z. z measures how much more often studies using the term report activation there than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.\""
   ],
+  "noteSpread": "Each peak counts for 6<NNBSP>mm around it, so a small region can take the values of its neighbours.",
   "population": "Clinical group",
   "keyTitle": "Neuropsychological functions",
   "band": [
@@ -2206,6 +2207,10 @@
    "[\"Alpha\"] → \"Alpha lies in no territory the atlas draws.\"",
    "[\"\"] → \" lies in no territory the atlas draws.\""
   ],
+  "near": [
+   "[\"Alpha\"] → \"Near: Alpha\"",
+   "[\"\"] → \"Near: \""
+  ],
   "within": [
    "[\"Alpha\"] → \"Only this territory accounts for at least 1% of the labelled voxels within Alpha of this structure.\"",
    "[\"\"] → \"Only this territory accounts for at least 1% of the labelled voxels within  of this structure.\""
@@ -2218,7 +2223,8 @@
    "[\"Alpha\",\"\"] → \"A structure under Alpha is given no shares: registration lands one structure in ten more than  off.\"",
    "[\"\",\"Alpha\"] → \"A structure under  is given no shares: registration lands one structure in ten more than Alpha off.\""
   ],
-  "caveat": "Typical territories from the infarcts of 1<NNBSP>298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Infarcts outline six of the 15 branches; the others follow gyri or anatomical knowledge. Collateral flow and variant anatomy move real territories by centimetres."
+  "caveat": "Typical territories from the infarcts of 1<NNBSP>298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Infarcts outline six of the 15 branches; the others follow gyri or anatomical knowledge. Collateral flow and variant anatomy move real territories by centimetres.",
+  "differs": "Anatomical studies differ from this atlas in places. The anterior cerebral artery supplies the straight gyrus and medial orbital cortex. The superior cerebellar artery supplies much of the dentate nucleus and most of the superior cerebellar peduncle."
  },
  "cerebellarFunctions": {
   "heading": "Functional regions",
@@ -2952,7 +2958,7 @@
   "deficits": {
    "scope": "Lesion evidence: where damage is linked to a deficit.",
    "shows": "222 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Most also cite studies that qualify the result.",
-   "source": "A curated selection of 1<NNBSP>501 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 300 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.",
+   "source": "A curated selection of 1<NNBSP>621 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 67 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.",
    "caution": "The literature is selected, not systematically reviewed, and the catalogue is not diagnostic or prognostic. Group associations drawn on one reference brain do not predict an individual patient’s deficit. A whole parcel can be drawn where a study implicated part of it. White matter other than the corpus callosum is left uncoloured."
   },
   "circuits": {

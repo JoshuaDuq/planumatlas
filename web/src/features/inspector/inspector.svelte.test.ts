@@ -209,6 +209,31 @@ describe('selected region', () => {
     expect(section(row)).toBeUndefined();
   });
 
+  test('an area projected over the hippocampus says so and gives no size, function, network or territory', async () => {
+    await loadRegionDefinitions();
+    const screen = await render(Fixture, { regionId: 'hcp-mmp:left:120' });
+    expect(text(section('Segmentation limits'))).toContain('The hippocampus lies beneath');
+    expect(text(root().querySelectorAll('dl.facts dd')[0]!)).toBe('—');
+    for (const row of ['Functions', 'Network', 'Arterial territory'])
+      expect(section(row), row).toBeUndefined();
+    await screen.rerender({ regionId: V1 });
+    expect(section('Segmentation limits')).toBeUndefined();
+    for (const row of ['Functions', 'Network', 'Arterial territory'])
+      expect(section(row), row).toBeDefined();
+  });
+
+  test('a structure too small for shares says the territories it names are only near it', async () => {
+    const screen = await render(Fixture, { regionId: CHIASM });
+    const value = () =>
+      text(section(/Arterial territory|Territoire artériel/).querySelector('summary')!);
+    expect(value()).toMatch(/Near: Middle cerebral artery/);
+    expect(text(section('Arterial territory'))).toContain('supplies the straight gyrus');
+    await screen.rerender({ regionId: CHIASM, lang: 'fr' });
+    expect(value()).toMatch(/À proximité : /);
+    await screen.rerender({ regionId: V1, lang: 'en' });
+    expect(value()).not.toContain('Near');
+  });
+
   describe('definition', () => {
     beforeEach(() => loadRegionDefinitions());
     const definition = () => root().querySelector('.region-definition');
@@ -1084,15 +1109,15 @@ describe('evidence sections', () => {
     },
   );
 
-  // Destrieux regions list by share: 64% of the calcarine sulcus reaches vision and 11% memory.
+  // By share: vision reaches 64% of the calcarine sulcus, memory 11%, which the closed row leaves to the list.
   test.each([
-    ['destrieux:left:45', 'Visual perception 64%'],
-    ['destrieux:left:29', 'Motor functions 100%, Touch (somatosensation) 80%'],
+    ['destrieux:left:45', /^Functions, Visual perception · \d+$/],
+    ['destrieux:left:29', /^Functions, Motor functions, Touch \(somatosensation\) · \d+$/],
   ])(
-    'closed, %s names the functions over half of it with their shares',
+    'closed, %s names the functions over half of it and counts them all',
     async (regionId, value) => {
       render(Fixture, { regionId });
-      expect(text(section('Functions').querySelector('summary')!)).toBe(`Functions, ${value}`);
+      expect(text(section('Functions').querySelector('summary')!)).toMatch(value);
     },
   );
 
@@ -1976,12 +2001,12 @@ describe('arterial territory', () => {
     ]);
     expect(text(supply())).toContain('A territory border passes within 3 mm of this structure');
     expect(answer()).toBe(
-      'Arterial territory, Lateral lenticulostriate; Posterior choroidal and thalamoperforating',
+      'Arterial territory, Near: Lateral lenticulostriate; Posterior choroidal and thalamoperforating',
     );
     // Three territories near: two named, then how many.
     await screen.rerender({ regionId: 'nextbrain:right:10349' });
     expect(answer()).toBe(
-      'Arterial territory, Middle cerebral artery, temporal; Anterior choroidal and thalamoperforating · 3',
+      'Arterial territory, Near: Middle cerebral artery, temporal; Anterior choroidal and thalamoperforating · 3',
     );
     await screen.rerender({ regionId: 'nextbrain:left:103', lang: 'fr' });
     section('Territoire artériel').open = true;

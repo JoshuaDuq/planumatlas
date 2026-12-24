@@ -208,6 +208,14 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- **Arterial territory** says where anatomical studies differ from the atlas: the straight gyrus, the
+  medial orbital cortex, the dentate nucleus and the superior cerebellar peduncle. A structure too small
+  for shares lists the territories near it under "Near".
+- The profiles of **Colour perception**, **Scene processing** and **Mental imagery** say what their
+  abstracts concern. A Destrieux or Desikan-Killiany region's closed **Functions** row gives names and
+  a count; the shares are in the open list.
+- Sheets state the limits of right hOc5 (V5/MT) and right PF on Julich-Brain, and of the fastigial
+  nucleus. The fourth ventricle's definition says that its label includes the cerebral aqueduct.
 - The **Centroid** of a region is followed by "surface RAS", so a copied position names its space. The
   search and **Add** › **Coordinate** refuse such a position instead of reading it as an MNI coordinate.
 - An abbreviation of up to three letters matches the start of a word, or any part of a name that has a
@@ -447,6 +455,21 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- **Deficits** colour the teaching set's version of a cited structure, such as the corpus callosum or the
+  thalamus, where the key had marked it as not coloured. A profile opens on the internal anatomy that
+  draws the most cited structures, and turns to show them when none is cortical. A hatched finding now
+  means that the view does not colour it.
+- A simulated lesion's report counts a finding as bilateral only when the lesion covers its regions on
+  both sides.
+- Areas that HCP-MMP and Julich-Brain project over the hippocampus say so and point to the
+  hippocampus. Their sheets no longer list an area, functions, a network or a territory.
+- Landmarks in **Circuits** that other anatomy covers in their view now show through it, such as the
+  parietal operculum, area PHA2, the nodulus and the lateral occipitotemporal sulcus.
+- **Broca's area** names the left side only. The right side reads "Right homologue of Broca's area".
+- **About this data** in **Deficits** gives the present count: 1,621 studies, 67 of them read from the
+  abstract only.
+- The **Donor tissue** section of the arcuate nucleus is withdrawn. Its outline appears to hold the pituitary stalk.
+- The French text of a withheld receptor deviation says "écarté", not "retenu".
 - On the MNI template, the right **superior frontal sulcus** of the Destrieux atlas no longer covers a
   gyral crown near the frontal pole. FreeSurfer had labelled the crown as sulcus. It is now part of the
   right middle frontal gyrus, on the surface, on cuts and in the measurements.

@@ -7,6 +7,8 @@
 #
 # `keep_note: true` gives the region's own note its Segmentation limits row: a structure its atlas
 # misplaces or draws badly, or one whose sheet has no Parts section. Any other note moves into Parts.
+#
+# `notes`, at the end, are Segmentation limits rows for regions whose manifest record has no note.
 references:
   - {id: destrieux-2010, short: Destrieux et al. (2010), pmid: '20547229', doi: 10.1016/j.neuroimage.2010.06.010}
   - {id: rademacher-1993, short: Rademacher et al. (1993), pmid: '8400809', doi: 10.1093/cercor/3.4.313}
@@ -2333,11 +2335,13 @@ definitions:
       en: >-
         The cavity between the brainstem and the cerebellum, filled with cerebrospinal fluid. Its
         floor lies on the pons and medulla. The fluid arrives through the cerebral aqueduct and
-        flows out into the space around the brain and spinal cord.
+        flows out into the space around the brain and spinal cord. FreeSurfer’s label also includes
+        the cerebral aqueduct.
       fr: >-
         Cavité située entre le tronc cérébral et le cervelet, remplie de liquide cérébrospinal. Son
         plancher repose sur le pont et le bulbe. Le liquide y arrive par l’aqueduc cérébral et
-        s’écoule vers l’espace qui entoure le cerveau et la moelle épinière.
+        s’écoule vers l’espace qui entoure le cerveau et la moelle épinière. L’étiquette de
+        FreeSurfer comprend aussi l’aqueduc cérébral.
   # Hofer (abstract): order of the fibres from front to back, prefrontal first. Blaauw (full text):
   # the genu and rostrum at the front.
   # Fabri (full text): connects the hemispheres; its topography.
@@ -3507,13 +3511,14 @@ definitions:
     text:
       en: >-
         The frontal part of the middle cerebral artery’s territory: most of the outer face of the
-        frontal lobe and most of its lower face. A stroke here can disturb movement on the opposite
+        frontal lobe and, in this atlas, most of its lower face. A stroke here can disturb movement
+        on the opposite
         side of the body. On the left, a large stroke that includes this area can cause Broca’s
         aphasia, with long-lasting mutism, the same few words said over and over, and faulty
         grammar.
       fr: >-
-        Partie frontale du territoire de l’artère cérébrale moyenne : la plus grande partie des
-        faces externe et inférieure du lobe frontal. Un AVC à cet endroit peut perturber les
+        Partie frontale du territoire de l’artère cérébrale moyenne : la plus grande partie de la
+        face externe du lobe frontal et, dans cet atlas, de sa face inférieure. Un AVC à cet endroit peut perturber les
         mouvements du côté opposé du corps. À gauche, un AVC étendu qui comprend cette zone peut
         causer une aphasie de Broca, avec un mutisme prolongé, des stéréotypies verbales et un
         agrammatisme.
@@ -6115,3 +6120,50 @@ definitions:
         noyau globuleux, il forme le noyau interposé, qui s’active chez l’humain pendant les
         mouvements des doigts. Chez un singe, l’inactivation temporaire de la région correspondant
         au noyau emboliforme a rendu les gestes d’atteinte et de saisie tremblants et imprécis.
+
+notes:
+  # The ten areas over the hippocampus, where FreeSurfer measures no thickness
+  # (web/src/lib/core/catalog/hippocampal-projection.ts).
+  - regions:
+      - hcp-mmp:left:120
+      - hcp-mmp:right:120
+      - julich:left:23
+      - julich:left:24
+      - julich:left:27
+      - julich:right:23
+      - julich:right:24
+      - julich:right:26
+      - julich:right:27
+      - julich:right:64
+    text:
+      en: >-
+        The hippocampus lies beneath this surface. The atlas projects this area onto the medial wall,
+        so its outline here is not the hippocampus’s own. See Hippocampus under Internal anatomy.
+      fr: >-
+        L’hippocampe se trouve sous cette surface. L’atlas projette cette aire sur la paroi
+        médiale : son contour ici n’est pas celui de l’hippocampe. Voir Hippocampe dans l’anatomie
+        interne.
+  # Julich-Brain 3.1's own volume maps, sampled on each area. Malikovic et al. (2007, PMID 16603710)
+  # place hOc5 in the anterior occipital sulcus.
+  - regions: [julich:right:6, julich:right:65]
+    text:
+      en: >-
+        Drawn from Julich-Brain’s surface map. Its volume maps place some areas elsewhere: right hOc5
+        (V5/MT) farther back, and right PF higher, on the supramarginal gyrus.
+      fr: >-
+        Tracé d’après la carte de surface de Julich-Brain. Ses cartes volumiques placent certaines
+        aires ailleurs : hOc5 (V5/MT) droite plus en arrière, et PF droite plus haut, sur le gyrus
+        supramarginal.
+  # Tellmann et al. (2015), Table 2: mean fresh volume per side.
+  - regions:
+      - learning:left:fastigial
+      - learning:right:fastigial
+      - nextbrain:left:715
+      - nextbrain:right:10715
+    text:
+      en: >-
+        NextBrain draws this nucleus much smaller than it measures in post-mortem brains, about 45 mm³
+        per side (Tellmann et al. 2015).
+      fr: >-
+        NextBrain dessine ce noyau beaucoup plus petit que dans les cerveaux post mortem, où il mesure
+        environ 45 mm³ par côté (Tellmann et al. 2015).

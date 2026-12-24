@@ -356,7 +356,7 @@
   "laterality": {
    "left": "Hémisphère gauche",
    "right": "Hémisphère droit",
-   "bilateral": "Repères bilatéraux",
+   "bilateral": "Constats bilatéraux",
    "either": "L’un ou l’autre côté"
   },
   "lateralityShort": {
@@ -554,7 +554,7 @@
    "[\"scan\"] → \"Les régions que cite ce constat<NNBSP>; les régions où l’IRM reste visible ne sont pas citées.\"",
    "[\"grey\"] → \"Les régions que cite ce constat<NNBSP>; les régions grises ne sont pas citées.\""
   ],
-  "keyAbsent": "Un constat hachuré n’a aucune région colorée dans cette vue.",
+  "keyAbsent": "Un constat hachuré cite un site que cette vue ne colore pas, ou aucune région cartographiée.",
   "keyPicked": "Seules les régions de ce constat sont colorées.",
   "allFindings": "Tous les constats",
   "shared": "Régions partagées"
@@ -856,6 +856,7 @@
    "[\"Alpha\",\"\",\"Alpha\"] → \"La part de cette région Alpha située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z<NBSP>Alpha pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après <NNBSP>; classées par part multipliée par z. Le z mesure à quel point les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\"",
    "[\"\",\"Alpha\",\"\"] → \"La part de cette région  située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z<NBSP> pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après Alpha<NNBSP>; classées par part multipliée par z. Le z mesure à quel point les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\""
   ],
+  "noteSpread": "Chaque pic compte pour les 6<NNBSP>mm qui l’entourent<NNBSP>: une petite région peut donc prendre les valeurs de ses voisines.",
   "population": "Groupe clinique",
   "keyTitle": "Fonctions neuropsychologiques",
   "band": [
@@ -2206,6 +2207,10 @@
    "[\"Alpha\"] → \"Alpha ne se trouve dans aucun territoire de l’atlas.\"",
    "[\"\"] → \" ne se trouve dans aucun territoire de l’atlas.\""
   ],
+  "near": [
+   "[\"Alpha\"] → \"À proximité<NNBSP>: Alpha\"",
+   "[\"\"] → \"À proximité<NNBSP>: \""
+  ],
   "within": [
    "[\"Alpha\"] → \"Dans un rayon de Alpha autour de cette structure, seul ce territoire représente au moins 1<NNBSP>% des voxels étiquetés.\"",
    "[\"\"] → \"Dans un rayon de  autour de cette structure, seul ce territoire représente au moins 1<NNBSP>% des voxels étiquetés.\""
@@ -2218,7 +2223,8 @@
    "[\"Alpha\",\"\"] → \"Une structure de moins de Alpha ne reçoit aucune part<NNBSP>: le recalage place une structure sur dix à plus de  de sa position.\"",
    "[\"\",\"Alpha\"] → \"Une structure de moins de  ne reçoit aucune part<NNBSP>: le recalage place une structure sur dix à plus de Alpha de sa position.\""
   ],
-  "caveat": "Territoires typiques, d’après les infarctus de 1<NNBSP>298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau<NNBSP>: pas ses propres vaisseaux. Les infarctus délimitent six des 15 branches<NNBSP>; les autres suivent les gyrus ou les connaissances anatomiques. La circulation collatérale et les variantes anatomiques déplacent les territoires réels de plusieurs centimètres."
+  "caveat": "Territoires typiques, d’après les infarctus de 1<NNBSP>298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau<NNBSP>: pas ses propres vaisseaux. Les infarctus délimitent six des 15 branches<NNBSP>; les autres suivent les gyrus ou les connaissances anatomiques. La circulation collatérale et les variantes anatomiques déplacent les territoires réels de plusieurs centimètres.",
+  "differs": "Les études anatomiques diffèrent de cet atlas par endroits. L’artère cérébrale antérieure irrigue le gyrus droit (gyrus rectus) et le cortex orbitaire médial. L’artère cérébelleuse supérieure irrigue une grande partie du noyau dentelé et la majeure partie du pédoncule cérébelleux supérieur."
  },
  "cerebellarFunctions": {
   "heading": "Régions fonctionnelles",
@@ -2952,7 +2958,7 @@
   "deficits": {
    "scope": "Données lésionnelles<NNBSP>: là où une lésion est liée à un déficit.",
    "shows": "222 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit un à six constats. Seuls ceux associés à des régions de l’atlas peuvent colorer le cerveau. Chaque constat cite ses études, expose ses limites et explique sa cartographie. La plupart citent aussi des études qui les nuancent.",
-   "source": "Une sélection choisie de 1<NNBSP>501 études indexées dans PubMed<NNBSP>: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 300 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.",
+   "source": "Une sélection choisie de 1<NNBSP>621 études indexées dans PubMed<NNBSP>: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 67 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.",
    "caution": "La littérature est sélectionnée, sans revue systématique, et le catalogue n’est ni diagnostique ni pronostique. Des associations de groupe tracées sur un seul cerveau de référence ne prédisent pas le déficit d’un patient individuel. Une parcelle peut être tracée entière là où une étude n’en impliquait qu’une partie. La substance blanche reste sans couleur, sauf le corps calleux."
   },
   "circuits": {
@@ -4486,8 +4492,8 @@
    "[\"\"] → \"Aucun écart-type publié pour .\""
   ],
   "withheld": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Écart-type de Alpha retenu (publié à )<NNBSP>: Alpha\"",
-   "[\"\",\"Alpha\",\"\"] → \"Écart-type de  retenu (publié à Alpha)<NNBSP>: \""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Écart-type de Alpha écarté (publié à )<NNBSP>: Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \"Écart-type de  écarté (publié à Alpha)<NNBSP>: \""
   ],
   "note": [
    "[\"Alpha\",1,2,\"\",12345] → \"Moyenne ± écart-type en Alpha, par autoradiographie quantitative in vitro des récepteurs de 1 hémisphères issus de 2 cerveaux post mortem âgés de <NNBSP>; certains récepteurs ont pu être mesurés dans moins d’hémisphères. Chaque barre est la part de la moyenne la plus élevée de ce récepteur parmi les 12345 empreintes publiées.\"",

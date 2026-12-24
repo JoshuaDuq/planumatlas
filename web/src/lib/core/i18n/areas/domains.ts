@@ -30,6 +30,8 @@ export const en = {
   noneShare: (floor: string) => `No function’s areas cover ${floor} of this region.`,
   noteShare: (atlas: string, source: string, threshold: string) =>
     `The share of this ${atlas} region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z\u00a0${threshold} for each term, on fsaverage, and the mean z over that share, from ${source}; listed by share times z. z measures how much more often studies using the term report activation there than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.`,
+  noteSpread:
+    'Each peak counts for 6\u202fmm around it, so a small region can take the values of its neighbours.',
   population: 'Clinical group',
   keyTitle: 'Neuropsychological functions',
   // Numbers arrive formatted (format.ts `decimal`); `to` is null for the open top band.
@@ -76,6 +78,8 @@ export const fr: typeof en = {
   noneShare: (floor: string) => `Les aires d’aucune fonction ne couvrent ${floor} de cette région.`,
   noteShare: (atlas: string, source: string, threshold: string) =>
     `La part de cette région ${atlas} située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z\u00a0${threshold} pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après ${source}\u202f; classées par part multipliée par z. Le z mesure à quel point les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
+  noteSpread:
+    'Chaque pic compte pour les 6\u202fmm qui l’entourent\u202f: une petite région peut donc prendre les valeurs de ses voisines.',
   population: 'Groupe clinique',
   keyTitle: 'Fonctions neuropsychologiques',
   band: (from: string, to: string | null) =>

@@ -115,6 +115,10 @@ Schaefer parcels are a group resting-state estimate, not this brain's measured f
 
 Projected cut labels are ribbon-restricted nearest-vertex projections of surface labels, not published volumetric atlases. They may not coincide with the surfaces at voxel scale.
 
+Ten areas lie over the hippocampus, where FreeSurfer measures no cortical thickness: H on HCP-MMP, and CA1, CA2, CA3, the dentate gyrus and the medial subiculum on Julich-Brain. The atlases project them onto the medial wall, so the drawn outline is not the hippocampus's own. The sheet says so and gives no area, functions, network or territory for them. The region table and the territory browser leave these fields out too. Function maps and network colours still paint them.
+
+Julich-Brain is drawn from its surface maps, and its volume maps place some areas elsewhere. On the template, Julich-Brain's own probability of hOc5 (V5/MT) is 0 at 65% of the area drawn for it on the right, whose centre is at MNI (48, −58, 7). Malikovic et al. ([2007](https://pubmed.ncbi.nlm.nih.gov/16603710/)) give (49, −70, 11), in the anterior occipital sulcus. Right PF is drawn lower than in the volume maps. The sheets of both areas say so.
+
 Cut labels rest on one individual's 1 mm segmentation, with no claim of subvoxel accuracy.
 
 The atlases come under different licences. Julich-Brain is CC BY-NC-SA 4.0 (non-commercial, share-alike), HCP-MMP1.0 is under the HCP data use terms and Schaefer is MIT ([licences](../reference/references.md#licences)).

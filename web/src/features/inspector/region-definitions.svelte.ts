@@ -1,12 +1,18 @@
 import { createLazyComponent } from '../../lib/ui/lazy-component.svelte.ts';
 
 // The texts are a chunk of their own: fetched with the first selected region.
-const lazy = createLazyComponent(() => import('../../lib/core/catalog/region-definitions.ts'));
+const lazy = createLazyComponent(async () => ({
+  default: await import('../../lib/core/catalog/region-definitions.ts'),
+}));
 
 export const regionDefinitions = {
   /** Looks a region's definition up; null until the texts are here. */
   get of() {
-    return lazy.view.component;
+    return lazy.view.component?.default ?? null;
+  },
+  /** Looks up a region's placement note; null until the texts are here. */
+  get noteOf() {
+    return lazy.view.component?.noteOf ?? null;
   },
 };
 

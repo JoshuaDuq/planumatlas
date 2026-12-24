@@ -134,6 +134,12 @@ The first four rows are the acceptance checks, as measured on CDMD and recorded 
 
 The territories are typical, not this brain's vessels. Collateral flow and variants such as a fetal posterior communicating artery move real territories by centimetres.
 
+Anatomical studies differ from this atlas in three places, which the region sheet states under the shares:
+
+- The ACA supplies the straight gyrus and medial orbital cortex ([Perlmutter and Rhoton 1978](https://pubmed.ncbi.nlm.nih.gov/671075/); [Hoz et al. 2021](https://pubmed.ncbi.nlm.nih.gov/35350826/)). The atlas gives them to the frontal MCA territory: 93% and 99% of the left and right straight gyrus on CDMD, 94% and 99% on the template.
+- The superior cerebellar artery supplies much of the dentate nucleus ([Marinković et al. 1995](https://pubmed.ncbi.nlm.nih.gov/8629230/); [Kim et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31108077/)). The atlas gives the inferior cerebellar arteries 88% and 51% of the left and right nucleus on CDMD, 99% and 81% on the template.
+- The superior cerebellar artery supplies most of the superior cerebellar peduncle ([Serrato-Avila et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35948221/)). The atlas gives the basilar territory 97% and 95% of the left and right peduncle on CDMD, 92% and 87% on the template.
+
 The ACA territory rests on 29 cases. The lobar parts of the MCA and PCA follow gyri, and the callosal and anterior thalamoperforating territories rest on anatomical knowledge, rather than lesions ([Data](#data)).
 
 Borders between major territories are where one territory's lesions give way to another's, not watershed zones. The authors also publish probability maps and border-zone probability-ratio maps (Liu et al. 2023, Data Records); Planum uses only the hard-bordered atlas, so it shows no border-zone probability.

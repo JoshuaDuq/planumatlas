@@ -1,4 +1,5 @@
 import type { ArterialTerritories, Language, Manifest, Region } from '../../lib/types/index.ts';
+import { HIPPOCAMPAL_PROJECTIONS } from '../../lib/core/catalog/hippocampal-projection.ts';
 import { labelOf } from '../../lib/core/catalog/labels.ts';
 import { belongsToDetail } from '../../lib/core/catalog/visibility.ts';
 import { encodeCsv } from '../../lib/core/csv.ts';
@@ -65,6 +66,7 @@ export function territoryRegions(
   const sections: Record<Section, TerritoryRow[]> = { cortex: [], structures: [], near: [] };
   for (const region of manifest.regions) {
     const cortex = region.kind === 'cortex' && region.atlas === atlas;
+    if (HIPPOCAMPAL_PROJECTIONS.has(region.id)) continue;
     if (!cortex && !(region.kind === 'structure' && belongsToDetail(region, detail))) continue;
     if (region.territories?.length) {
       const a = reported(region, first);

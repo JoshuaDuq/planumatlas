@@ -160,6 +160,32 @@ test('an area’s row carries its measurements at full precision and its largest
   );
 });
 
+test('an area projected over the hippocampus gives no surface area, network or territory', () => {
+  const projected = {
+    ...area,
+    id: 'julich:right:23',
+    atlas: 'julich',
+    source_name: 'CA2 (Hippocampus)',
+  };
+  const [head, row] = regionTableCsv({
+    anatomy: 'cdmd',
+    atlas: 'julich',
+    detail: 'learning',
+    regions: [projected],
+  })
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => line.split(','));
+  const cells = Object.fromEntries(head!.map((name, index) => [name, row![index]]));
+  assert.deepEqual(
+    ['surface_area_mm2', 'largest_network', 'largest_network_share', 'largest_territory'].map(
+      (name) => cells[name],
+    ),
+    ['', '', '', ''],
+  );
+  assert.equal(cells['id'], projected.id);
+});
+
 test('a structure gives its volume, not its mesh area, and leaves unmeasured shares empty', () => {
   const [header, , row] = records(regionTableCsv(scope));
   const named = Object.fromEntries(header.map((key, index) => [key, row[index]]));

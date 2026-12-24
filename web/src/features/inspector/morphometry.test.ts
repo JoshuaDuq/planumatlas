@@ -36,7 +36,8 @@ test('only explicitly supported sets pair, with surface coverage accounted for s
   for (const m of [cdmd, mni]) {
     assert.deepEqual(measures(m, 'schaefer'), []);
     assert.throws(() => compareSides(m, 'schaefer', 'area', 'en'), RangeError);
-    const expected = [74, 34, 180, 138, 48, 12, m === cdmd ? 120 : 125];
+    // One HCP-MMP and five Julich-Brain pairs hold an area projected over the hippocampus.
+    const expected = [74, 34, 179, 133, 48, 12, m === cdmd ? 120 : 125];
     for (const [i, atlas] of sets.entries()) {
       const result = compareSides(m, atlas, i < 4 ? 'area' : 'volume', 'en');
       assert.equal(result.pairs.length, expected[i], atlas);
@@ -104,7 +105,9 @@ test('a repeated name, wrong source or even a punctuation mismatch is never reso
     compareSides(cdmd, 'julich', 'area', 'en')
       .omitted.map((r) => r.region.id)
       .sort(),
-    ['julich:left:145', 'julich:right:145'],
+    ['left', 'right']
+      .flatMap((side) => [23, 24, 26, 27, 64, 145].map((n) => `julich:${side}:${n}`))
+      .sort(),
   );
 });
 
@@ -243,4 +246,15 @@ test('filtered exports preserve both exact source IDs, precision, scale, method,
     morphometrySources(mni, 'desikan', 'area').some((url) => url.endsWith('s00429-025-02989-3')),
   );
   assert.ok(morphometrySources(mni, 'learning', 'volume').some((url) => url.endsWith('119703')));
+});
+
+test('surface areas of the parcels projected over the hippocampus are not compared', () => {
+  const { pairs, omitted } = compareSides(cdmd, 'hcp-mmp', 'area', 'en');
+  assert.ok(pairs.length > 170);
+  assert.deepEqual(
+    omitted
+      .filter(({ region }) => region.source_name!.endsWith('_H_ROI'))
+      .map(({ reason }) => reason),
+    ['invalid', 'invalid'],
+  );
 });

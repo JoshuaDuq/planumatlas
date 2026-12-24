@@ -4,9 +4,9 @@ import referenceFile from '../../../../../data/reference-records.json';
 import cdmd from '../../../../../public/models/cdmd/manifest.json';
 import mni152 from '../../../../../public/models/mni152/manifest.json';
 import type { Region } from '../../types/index.ts';
-import definitionOf, { type DefinitionData } from './region-definitions.ts';
+import definitionOf, { noteOf, type DefinitionData } from './region-definitions.ts';
 
-const { definitions, references } = records as DefinitionData;
+const { definitions, notes, references } = records as DefinitionData;
 const fetched = referenceFile.records as unknown as Record<
   string,
   { doi: string; authors: string[]; year: number }
@@ -73,6 +73,18 @@ describe('region definitions', () => {
         for (const region of drawnAs(regions, definition))
           if (region.notes && !definition.keep_note)
             expect(region.constituent_regions?.length, region.id).toBeGreaterThan(0);
+  });
+
+  test('a placement note names published regions, once each, that carry no note of their own', () => {
+    const ids = notes.flatMap(({ regions }) => regions);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const regions of anatomies) {
+      const byId = new Map(regions.map((region) => [region.id, region]));
+      for (const id of ids) expect([id, byId.get(id)?.notes ?? null]).toEqual([id, null]);
+      for (const id of ids) expect(byId.has(id), id).toBe(true);
+    }
+    for (const id of ids) expect(Object.keys(noteOf(id)!), id).toEqual(['en', 'fr']);
+    expect(noteOf('julich:left:6')).toBeNull();
   });
 
   test('every named region of the defined atlases has one', () => {

@@ -20,6 +20,8 @@ export interface DefinitionData {
     keep_note?: boolean;
     text: Localised;
   }[];
+  /** What a sheet says of where its atlas puts a region, under Segmentation limits. */
+  notes: { regions: string[]; text: Localised }[];
 }
 
 const data = records as DefinitionData;
@@ -45,3 +47,8 @@ export default function definitionOf(regionId: string): RegionDefinition | null 
   const id = regionId.replace(/:(left|right|midline):/, ':').replace(/-(left|right)$/, '');
   return definitions.get(regionId) ?? definitions.get(id) ?? null;
 }
+
+const notes = new Map(data.notes.flatMap(({ regions, text }) => regions.map((id) => [id, text])));
+
+/** Where an atlas draws this region away from the anatomy it names, or null. */
+export const noteOf = (regionId: string): Localised | null => notes.get(regionId) ?? null;
