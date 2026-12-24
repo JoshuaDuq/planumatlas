@@ -11,6 +11,8 @@ const chosen = (page: import('@playwright/test').Page, name: string) =>
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test('data bar, comparison CSV, saved PNG and full screen on one load', async ({ app }) => {
+  // An atlas switch, two downloads and full screen on one load, on software WebGL.
+  test.setTimeout(300_000);
   const { page } = app;
   await app.gotoHash();
   await app.ready();
