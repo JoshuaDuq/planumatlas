@@ -7,6 +7,7 @@ import {
   revealedRegions,
 } from '../core/catalog/neuropsych-domains.ts';
 import { createScene, sceneBefore } from './excursion-test-support.ts';
+import type { Scene } from './excursion-test-support.ts';
 
 const DEFICIT = 'acalculia';
 const OTHER_DEFICIT = 'amusia';
@@ -194,6 +195,45 @@ describe('an excursion into a deficit', () => {
       expect(scene.strokeCases.show).toHaveBeenCalledExactlyOnceWith(['M1', 'M2']);
     });
   }
+
+  // The deficit's colours are off while a case is drawn, and the region that shows it can stay selected.
+  for (const [name, leave] of [
+    ['a finding', (scene) => scene.excursions.pickPaint('acalculia-parietal')],
+    [
+      'the Linked MRI',
+      (scene) => scene.excursions.openDeficitMri(DEFICIT, null, { instant: true }),
+    ],
+    ['another deficit', (scene) => scene.excursions.openDeficit(OTHER_DEFICIT)],
+    ['closing the deficit', (scene) => scene.excursions.closeDeficit()],
+    ['Restore', (scene) => scene.excursions.restoreBeforeExcursion()],
+    ['Back to finding', (scene) => scene.excursions.restoreDeficitView(sceneBefore('finding'))],
+  ] as readonly (readonly [string, (scene: Scene) => unknown])[]) {
+    test(`${name} takes a case picked from an open deficit off, before a scene is put back`, async () => {
+      const scene = createScene();
+      await scene.excursions.openDeficit(DEFICIT);
+      scene.strokeCases.chosen = ['M1'];
+      scene.reader.apply.mockImplementation(async () => {
+        assert.deepEqual(scene.strokeCases.chosen, []);
+        return [];
+      });
+      await leave(scene);
+      expect(scene.strokeCases.clear).toHaveBeenCalledOnce();
+      expect(scene.strokeCases.show).not.toHaveBeenCalled();
+    });
+  }
+
+  test('a deficit’s view is held over the display its cases found, not the one they hold', () => {
+    const scene = createScene();
+    scene.reader.capture.mockReturnValueOnce({
+      ...sceneBefore('case'),
+      cortexOpacity: 0.15,
+      surfaceColor: 'tissue',
+    });
+    Object.assign(scene.strokeCases, { chosen: ['M1'], heldOpacity: 1, heldColor: 'atlas' });
+    const held = scene.excursions.captureDeficitView();
+    assert.equal(held.cortexOpacity, 1);
+    assert.equal(held.surfaceColor, 'atlas');
+  });
 
   test('a restore with no cases shown draws none', async () => {
     const scene = createScene();

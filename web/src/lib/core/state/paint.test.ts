@@ -124,6 +124,12 @@ test('a tab paints only while it is in front, on the atlas its map is defined on
   assert.equal(paintFor({ ...base, explorer: 'deficits', selectedDeficit: null }, sources), null);
 });
 
+test('a lesion on the stage takes the open deficit’s colours off, and no other tab’s', () => {
+  const drawn = { ...sources, caseDrawn: true };
+  assert.equal(paintFor({ ...base, explorer: 'deficits', atlas: 'destrieux' }, drawn), null);
+  assert.equal(paintFor(base, drawn)!.id, 'function:all');
+});
+
 test('FUNC-49 · a raised threshold paints fewer areas, and the key outlines the bands nothing then carries', () => {
   assert.equal(
     paintFor({ ...base, selectedFunction: 'memory', paintFrom: 5 }, sources)!.colors.size,

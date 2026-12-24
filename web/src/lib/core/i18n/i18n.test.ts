@@ -179,6 +179,7 @@ test('every area file is composed into both languages, once', () => {
           'peaks',
           'receptor-comparison',
           'sign-trace',
+          'stroke-case-types',
           'territory-browser',
           'tract-profile',
         ].includes(area),

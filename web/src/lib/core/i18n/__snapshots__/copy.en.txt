@@ -5189,6 +5189,17 @@
    "[\"\"] → \"Open  on the brain\""
   ]
  },
+ "stroke-case-types": {
+  "byType": "At least half of it damaged, by aphasia type",
+  "ofTested": [
+   "[\"Alpha\",\"\"] → \"Alpha of \"",
+   "[\"\",\"Alpha\"] → \" of Alpha\""
+  ],
+  "byTypeNote": [
+   "[\"Alpha\"] → \"Each count is out of everyone in the cohort with that type, tested Alpha.\"",
+   "[\"\"] → \"Each count is out of everyone in the cohort with that type, tested .\""
+  ]
+ },
  "territory-browser": {
   "first": "A · Territory",
   "second": "B · Also in",

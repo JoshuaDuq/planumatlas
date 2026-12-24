@@ -57,6 +57,7 @@ export function syncPaint(
     disorders?: DisorderEffects | null;
     /** The reader's maps; a function is painted against one drawn alone. */
     userMap?: { readonly drawnMaps: readonly unknown[] };
+    strokeCases?: { readonly chosen: readonly string[] };
     /** The reader's highlights, painted while nothing else is. */
     highlights?: { readonly list: readonly HighlightedRegion[] };
   },
@@ -67,6 +68,7 @@ export function syncPaint(
         ...sources,
         lesion: sources.lesion?.paint ?? null,
         mapsDrawn: sources.userMap?.drawnMaps.length ?? 0,
+        caseDrawn: Boolean(sources.strokeCases?.chosen.length),
         highlights: sources.highlights?.list ?? [],
       }),
     ),

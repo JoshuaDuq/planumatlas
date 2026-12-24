@@ -5189,6 +5189,17 @@
    "[\"\"] → \"Ouvrir «<NBSP><NBSP>» sur le cerveau\""
   ]
  },
+ "stroke-case-types": {
+  "byType": "Atteinte au moins à moitié, par type d’aphasie",
+  "ofTested": [
+   "[\"Alpha\",\"\"] → \"Alpha sur \"",
+   "[\"\",\"Alpha\"] → \" sur Alpha\""
+  ],
+  "byTypeNote": [
+   "[\"Alpha\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées Alpha.\"",
+   "[\"\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées .\""
+  ]
+ },
  "territory-browser": {
   "first": "A · Territoire",
   "second": "B · Aussi dans",

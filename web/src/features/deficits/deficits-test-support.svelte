@@ -36,6 +36,7 @@
     restoreFails = null,
     regionRow,
     showShortcut = true,
+    strokeCases = true,
     complete = true,
     readProse = async () => splitClinicalData(authoredRecords as AuthoredClinicalData).prose,
   }: {
@@ -56,6 +57,8 @@
     /** The region row the excursion was opened from. */
     regionRow?: () => Promise<boolean>;
     showShortcut?: boolean;
+    /** Whether the anatomy has a stroke cohort. */
+    strokeCases?: boolean;
     /** Stands in for the download of the findings' text. */
     readProse?: () => Promise<ClinicalProse>;
   } = $props();
@@ -173,6 +176,12 @@
     },
     excursions,
     openFunction: (id) => calls.push(`function:${id}`),
+    strokeCases: {
+      get available() {
+        return strokeCases;
+      },
+      reveal: () => calls.push('reveal cases'),
+    },
   });
 
   let announcer: HTMLElement;

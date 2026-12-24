@@ -44,6 +44,24 @@
   const text = $derived(t(lang, 'clinical'));
   const found = $derived(clinical.forDeficit(deficit.id));
   const maps = $derived(explorer.checkedMaps(deficit.id, lang));
+  /**
+   * The one deficit the stroke cohort scores, and the region its profile opens them on: two of its
+   * findings map it, and people with each main type of aphasia have it damaged.
+   */
+  const STROKE_CASES = { deficit: 'aphasia', region: 'destrieux:left:34' };
+  /** That region, named with its side; null for any other deficit and without a cohort. */
+  const casesRegion = $derived.by(() => {
+    // The catalog rebuilds its labels when the language changes.
+    void lang;
+    if (deficit.id !== STROKE_CASES.deficit || !explorer.deps.strokeCases.available) return null;
+    const entry = anatomy.get(STROKE_CASES.region);
+    if (!entry) throw new Error(`Unknown region: ${STROKE_CASES.region}`);
+    return `${entry.label.name} · ${t(lang, 'sides').capitalized[entry.region.hemisphere]}`;
+  });
+
+  async function openStrokeCases(trigger: HTMLButtonElement) {
+    if (await explorer.openRegion(STROKE_CASES.region, trigger)) explorer.deps.strokeCases.reveal();
+  }
 
   let Comparison = $state<typeof import('./EvidenceComparison.svelte').default>();
   let comparison = $state<{ launch: (event: MouseEvent) => void }>();
@@ -121,7 +139,7 @@
       {clinical}
       prose={explorer.deps.prose}
       {anatomy}
-      onregion={(id, trigger) => explorer.openRegion(id, trigger)}
+      onregion={(id, trigger) => void explorer.openRegion(id, trigger)}
     />
   {/each}
 </section>
@@ -139,6 +157,16 @@
         {/each}
       </ul>
     </Disclosure>
+  {/if}
+  {#if casesRegion}
+    <div class="cases" data-stroke-cases>
+      <LinkRow
+        name={t(lang, 'strokeCases').heading}
+        secondary={casesRegion}
+        unavailable={explorer.opening}
+        onclick={(event) => void openStrokeCases(event.currentTarget)}
+      />
+    </div>
   {/if}
 </div>
 <div class="profile-notes">
@@ -229,6 +257,9 @@
       min-height: var(--row-height);
       padding-block: var(--space-2);
       font-weight: 500;
+    }
+    .cases {
+      border-bottom: 1px solid var(--border-subtle);
     }
     .note {
       color: var(--text-secondary);

@@ -49,7 +49,7 @@ export interface StrokeCases {
   cases: readonly StrokeCase[];
 }
 
-const TYPES = new Set([
+const TYPES: ReadonlySet<WabType> = new Set([
   'Global',
   'Broca',
   'TranscorticalMotor',
@@ -146,6 +146,21 @@ export function exceptions(data: StrokeCases, cases: readonly StrokeCase[], regi
     .filter((entry) => shareOf(entry, region) >= share_min && entry.aq >= aq_min)
     .sort((p, q) => q.aq - p.aq || shareOf(q, region) - shareOf(p, region))
     .slice(0, shown);
+}
+
+/**
+ * For each aphasia type, how many people tested within `maxGap` days have at least half of the region
+ * covered, of everyone with that type tested then, whether or not their lesion reaches it.
+ */
+export function coveredByType(data: StrokeCases, region: string, maxGap: number) {
+  const tested = data.cases.filter((entry) => gapDays(entry) <= maxGap);
+  return [...TYPES]
+    .map((type) => {
+      const people = tested.filter((entry) => entry.type === type);
+      const covered = people.filter((entry) => shareOf(entry, region) >= 0.5).length;
+      return { type, covered, tested: people.length };
+    })
+    .filter((row) => row.tested > 0);
 }
 
 export function band(data: StrokeCases, aq: number): AqBand['id'] {

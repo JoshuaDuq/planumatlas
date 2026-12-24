@@ -71,6 +71,8 @@ export interface PaintSources {
   disorders?: DisorderEffects | null;
   /** How many of the reader's maps are drawn: a function is compared with one alone. */
   mapsDrawn?: number;
+  /** A stroke case is on the stage, which a deficit's opaque colours would partly cover. */
+  caseDrawn?: boolean;
   /** The reader's highlighted regions, in the order they were added. */
   highlights?: readonly HighlightedRegion[];
 }
@@ -121,7 +123,7 @@ export function comparesMap(
 /**
  * The tab's paint: the open function on its own atlas, the open deficit, or in Anatomy the resting
  * connectivity or the disorder a region's sheet asked for, a disorder on Desikan-Killiany only, else
- * the findings near a lesion, whose report is Anatomy's;
+ * the findings near a lesion, whose report is Anatomy's; a deficit's gives way to a drawn stroke case;
  * while that tab is in front and the reader has not chosen a masthead colour or atlas over it. Against
  * the reader's drawn map, a function's areas take one colour, so the map's two colours read against it.
  * Else the reader's highlights, while `highlightStatus` draws them.
@@ -166,6 +168,7 @@ function evidencePaint(
     connectivity = null,
     disorders = null,
     mapsDrawn = 0,
+    caseDrawn = false,
   }: PaintSources,
 ): Paint | null {
   if (
@@ -203,7 +206,7 @@ function evidencePaint(
       colors: new Map([...paint.colors.keys()].map((region) => [region, FUNCTION_OVERLAP_COLOR])),
     };
   }
-  if (state.explorer === 'deficits' && state.selectedDeficit) {
+  if (state.explorer === 'deficits' && state.selectedDeficit && !caseDrawn) {
     return clinical.paint(state.selectedDeficit, state.selectedFinding).paint;
   }
   return null;

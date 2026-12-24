@@ -16,6 +16,7 @@
     secondary,
     colour,
     figures = [],
+    unavailable = false,
     onclick,
   }: {
     name: string;
@@ -25,7 +26,9 @@
     colour?: string;
     /** Each figure under its column's head, which holds the unit. */
     figures?: { label: string; value: string }[];
-    onclick: () => void;
+    /** Says so and keeps focus; the caller ignores the press. */
+    unavailable?: boolean;
+    onclick: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void;
   } = $props();
 </script>
 
@@ -35,7 +38,13 @@
   </p>
 {/snippet}
 
-<button type="button" class="link-row" class:single={!secondary} {onclick}>
+<button
+  type="button"
+  class="link-row"
+  class:single={!secondary}
+  aria-disabled={unavailable ? 'true' : undefined}
+  {onclick}
+>
   {#if colour}<span class="mark"><Swatch {colour} /></span>{/if}
   <span class="text">
     <span class="name" lang={nameLang}>{name}</span>
@@ -71,6 +80,10 @@
     /* Figures stand on the name's first line, so a row of one line is centred by its padding. */
     .link-row.single {
       padding-block: max(var(--space-1), (var(--link-row-height) - var(--lh-ui)) / 2);
+    }
+    .link-row[aria-disabled='true'] {
+      color: var(--text-tertiary);
+      cursor: default;
     }
     .link-row:focus-visible {
       outline-offset: 0;
@@ -125,7 +138,7 @@
     }
     /* The chevron always shows, as on the circuit rows, so the row reads as a link. */
     @media (hover: hover) and (pointer: fine) {
-      .link-row:hover .name {
+      .link-row:hover:not([aria-disabled='true']) .name {
         color: var(--accent-hover);
         text-decoration: underline;
         text-underline-offset: 3px;

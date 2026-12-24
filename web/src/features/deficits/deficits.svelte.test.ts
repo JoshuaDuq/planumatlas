@@ -863,6 +863,60 @@ describe('opening a region from the profile', () => {
     ).toBeLessThan(2);
   });
 
+  test('Aphasia leads to the stroke cases of the region its row names, and only Aphasia does', async () => {
+    const { view, calls } = await mount();
+    const link = () => document.querySelector<HTMLButtonElement>('[data-stroke-cases] button');
+    await row('acalculia').click();
+    await expect.poll(() => heading().dataset.deficit).toBe('acalculia');
+    expect(link()).toBeNull();
+    await row('aphasia').click();
+    await expect.poll(link).not.toBeNull();
+    const region = manifest.regions.find(({ id }) => id === 'destrieux:left:34')!;
+    expect(region.source_name).toBe('G_temp_sup-Lateral');
+    await expect.poll(() => link()!.hasAttribute('aria-disabled')).toBe(false);
+    expect(link()!.textContent).toMatch(
+      /^\s*Stroke cases\s+Lateral aspect of the superior temporal gyrus · Left\s*$/,
+    );
+    view.lang = 'fr';
+    await expect.poll(() => link()!.textContent).toMatch(/^\s*Cas d’AVC\s.*temporal.* · Gauche/);
+    link()!.click();
+    // The section opens once the region is in front, not before.
+    await expect.poll(() => calls.slice(-2)).toEqual(['region:destrieux:left:34', 'reveal cases']);
+  });
+
+  test('while Aphasia opens, its stroke cases row says it is unavailable and does nothing', async () => {
+    let release!: (value: boolean) => void;
+    const { calls } = await mount({
+      hold: [{ id: 'aphasia', release: new Promise((resolve) => (release = resolve)) }],
+    });
+    await row('aphasia').click();
+    const link = document.querySelector<HTMLElement>('[data-stroke-cases] button')!;
+    expect(link.getAttribute('aria-disabled')).toBe('true');
+    link.click();
+    release(true);
+    await expect.poll(() => link.hasAttribute('aria-disabled')).toBe(false);
+    expect(calls.filter((call) => /^(region:|reveal)/.test(call))).toEqual([]);
+  });
+
+  test('a region that cannot be opened reveals no stroke cases', async () => {
+    const { calls } = await mount({ failWith: new Error('x') });
+    await row('aphasia').click();
+    const link = document.querySelector<HTMLElement>('[data-stroke-cases] button')!;
+    // Unavailable until the profile's own paint is ready.
+    await expect.poll(() => link.hasAttribute('aria-disabled')).toBe(false);
+    link.click();
+    await expect.poll(() => calls.some((call) => call.startsWith('failure:'))).toBe(true);
+    await settled();
+    expect(calls).not.toContain('reveal cases');
+  });
+
+  test('without a cohort, Aphasia has no link to the stroke cases', async () => {
+    await mount({ strokeCases: false });
+    await row('aphasia').click();
+    await expect.poll(() => heading().dataset.deficit).toBe('aphasia');
+    expect(document.querySelector('[data-stroke-cases]')).toBeNull();
+  });
+
   test('while a deficit opens, region buttons keep focus and say they are unavailable (x2-aria-disabled-while-opening)', async () => {
     let release!: (value: boolean) => void;
     const { calls } = await mount({

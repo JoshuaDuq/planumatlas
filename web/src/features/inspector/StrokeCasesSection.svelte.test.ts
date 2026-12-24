@@ -105,6 +105,47 @@ function mount(
 
 afterEach(() => cleanup());
 
+describe('by aphasia type', () => {
+  const typed: StrokeCases = {
+    ...cohort,
+    cases: [
+      person('A', 20, 50, 0.6),
+      person('B', 40, 60, 0.2),
+      { ...person('C', 10, 90, 0.7), type: 'Wernicke' },
+      { ...person('D', 95, 5, 0.1), type: 'None' },
+      // Tested 200 days after the scan: only in the wider windows.
+      { ...person('E', 5, 200, 0.9), type: 'Global', test_day: 600 },
+    ],
+  };
+  const counts = () =>
+    [...document.querySelectorAll('.type-list li')].map((li) =>
+      li.textContent!.replace(/\s+/g, ' ').trim(),
+    );
+
+  test('each type says how many of its people have half of the region covered, in the window chosen', async () => {
+    mount(IFG, [], { status: 'ready', data: typed });
+    expect(counts()).toEqual([
+      'Broca’s aphasia 1 of 2',
+      'Wernicke’s aphasia 1 of 1',
+      'No aphasia 0 of 1',
+    ]);
+    await page.getByRole('radio', { name: '1 year' }).click();
+    await expect.poll(() => counts()[0]).toBe('Global aphasia 1 of 1');
+  });
+
+  test('in French', () => {
+    mount(IFG, [], { status: 'ready', data: typed }, 'fr');
+    expect(counts()[0]).toBe('Aphasie de Broca 1 sur 2');
+  });
+
+  test('is left out where no one has half of the region covered', () => {
+    const slight = typed.cases.map((entry) => ({ ...entry, regions: { [IFG]: 0.3 } }));
+    mount(IFG, [], { status: 'ready', data: { ...typed, cases: slight } });
+    expect(document.querySelector('.case-plot')).not.toBeNull();
+    expect(document.querySelector('.type-list')).toBeNull();
+  });
+});
+
 test('Show a pair hands focus to Next pair, which takes its place', async () => {
   const store = mount(IFG, []);
   await page.getByRole('button', { name: 'Show a pair' }).click();

@@ -470,6 +470,46 @@ describe('clinical material in the Deficits list (4.2)', () => {
     await deficits();
     expect(links().map((row) => row.textContent!.trim())).toEqual(['Simulate a lesion']);
   });
+
+  test('DEF-39 · Aphasia opens the stroke cases of the superior temporal gyrus, counted by type', async () => {
+    engine = createFakeEngine({
+      manifest,
+      domains: domains as never,
+      strokeCases: strokeFile as never,
+    });
+    const world = await boot();
+    await deficits();
+    await app.ports.openDeficit('aphasia');
+    const row = () => detail().querySelector<HTMLButtonElement>('[data-stroke-cases] button');
+    await expect.poll(row).not.toBeNull();
+    await userEvent.click(row()!);
+    await expect.poll(() => world.view.current.selectedRegion?.id).toBe('destrieux:left:34');
+    const section = () => detail().querySelector<HTMLDetailsElement>('.stroke-cases details');
+    await expect.poll(() => section()?.open).toBe(true);
+    await expect.poll(() => document.activeElement).toBe(section()!.querySelector('summary'));
+    const wernicke = strokeFile.cases.filter(
+      ({ type, scan_day, test_day }) => type === 'Wernicke' && Math.abs(test_day - scan_day) <= 90,
+    );
+    const covered = wernicke.filter(
+      ({ regions }) => ((regions as Record<string, number>)['destrieux:left:34'] ?? 0) >= 0.5,
+    );
+    expect(detail().querySelector('.type-list')!.textContent).toMatch(
+      new RegExp(`Wernicke’s aphasia\\s*${covered.length} of ${wernicke.length}`),
+    );
+    // A lesion takes the deficit's colours off, which would cover part of it.
+    expect(world.view.current.paint?.id).toBe('deficit:aphasia');
+    detail()
+      .querySelector('[data-case="M2057"]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await expect.poll(() => world.view.current.paint).toBeNull();
+    expect(world.strokeCases.chosen).toEqual(['M2057']);
+    // The way back leaves the case and returns the colours.
+    await userEvent.click(page.getByRole('button', { name: 'Back to finding' }));
+    await expect.poll(() => world.view.current.paint?.id).toBe('deficit:aphasia');
+    expect(world.strokeCases.chosen).toEqual([]);
+    expect(world.view.current.selectedRegion).toBeNull();
+    await expect.poll(() => document.activeElement).toBe(row());
+  });
 });
 
 describe('a function on the reader’s own atlas (3.1)', () => {

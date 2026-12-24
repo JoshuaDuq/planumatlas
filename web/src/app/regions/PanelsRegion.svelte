@@ -47,6 +47,7 @@
     visualFieldMap,
     bodyMap,
     mapOverlap,
+    strokeCases,
   }: World) {
     const { domains, functionalRegions } = engine.model;
     if (!domains)
@@ -72,6 +73,7 @@
       view,
       excursions,
       openFunction: (id) => functions.openFunction(id),
+      strokeCases,
       clinicalLinks: {
         async simulateLesion() {
           // Back may have brought the list forward while a deficit's profile was still selected.
