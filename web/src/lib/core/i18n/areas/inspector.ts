@@ -72,6 +72,7 @@ export const en = {
       atlas: 'Not drawn on this atlas',
       detail: 'Not drawn in this internal anatomy',
       colour: 'Not drawn under this colour',
+      beneath: 'Beneath the brain’s surface',
     },
     aside: 'Not drawn while this tab shows its evidence; they come back when you leave it.',
     overlay: 'Not drawn while an overlay is shown.',
@@ -150,6 +151,7 @@ export const fr: typeof en = {
       atlas: 'Non affichée sur cet atlas',
       detail: 'Non affichée dans cette anatomie interne',
       colour: 'Non affichée sous cette couleur',
+      beneath: 'Sous la surface du cerveau',
     },
     aside:
       'Non affichés tant que cet onglet montre ses données publiées ; ils reviennent quand vous le quittez.',

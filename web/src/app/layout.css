@@ -151,10 +151,11 @@
     }
   }
   @media (min-width: 1280px) and (min-height: 481px) {
-    /* A 2 × 2 of slices as tall as the stage allows, at most half the stage's width. */
+    /* A 2 × 2 of slices as tall as the stage allows, at most half the stage's width. At least 448 px
+       within the border, where the slices stand two to a row (MULTI_PLANE_DOCK_MIN, MprDialog). */
     #app > .mpr-dock:not(.sized) {
       width: clamp(
-        min(400px, (100vw - var(--rail-width)) / 2),
+        min(449px, (100vw - var(--rail-width)) / 2),
         min(
           100dvh - var(--header-height) - var(--footer-height) - 236px,
           (100vw - var(--rail-width)) / 2

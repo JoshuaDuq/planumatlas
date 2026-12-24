@@ -521,4 +521,15 @@
       }
     }
   }
+
+  @layer a11y {
+    @media (forced-colors: active) {
+      /* The system's ink, black in a light scheme, would merge with the dark halo. */
+      .edge,
+      .convention,
+      .label {
+        forced-color-adjust: none;
+      }
+    }
+  }
 </style>

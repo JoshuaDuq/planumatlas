@@ -10,7 +10,7 @@ import type { FakeEngine } from '../../lib/engine/fake.ts';
 import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { CoordinateSpaces, Language, Manifest } from '../../lib/types/index.ts';
-import { expectAxeClean } from '../../lib/ui/a11y-test-support.ts';
+import { expectAxeClean, expectInkKept } from '../../lib/ui/a11y-test-support.ts';
 import { createMprDialog } from './mpr-dialog.svelte.ts';
 import type { MprDialogController } from './mpr-dialog.svelte.ts';
 import Fixture from './mpr-test-support.svelte';
@@ -130,6 +130,13 @@ describe('SECT-40 serial sections', () => {
       [84, 110],
       ...AXIAL.map(() => [64, 84]),
     ]);
+  });
+
+  test('keep the ink of their letters and positions in forced colours', async () => {
+    await series();
+    const marks = shell().querySelectorAll('.series :is(.edge, .convention, .label)');
+    expect(marks.length).toBeGreaterThan(AXIAL.length);
+    await expectInkKept(marks);
   });
 
   test('of the MNI template lie at whole MNI millimetres, the slices still cut in surface RAS', async () => {

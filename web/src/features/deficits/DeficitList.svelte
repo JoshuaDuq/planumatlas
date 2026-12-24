@@ -1,7 +1,7 @@
 <!--
   The Deficits list, for the workspace's list slot: a search field over deficits
-  grouped by domain. A list of buttons, not a listbox: rows open a profile, they are not options. Each
-  row stays a Tab stop and the arrow keys are a convenience (U6's `listNav`).
+  grouped by domain. A list of buttons, not a listbox: rows open a profile, they are not options. The
+  list is one Tab stop, walked with the arrow keys, Home and End (U6's `listNav`).
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
@@ -142,7 +142,7 @@
   });
   $effect(() => {
     if (!list || !field) return;
-    const nav = listNav(list, { field, rows: '.row, .search-bridge, .show-all' });
+    const nav = listNav(list, { field, rows: '.row, .search-bridge, .show-all', oneStop: true });
     return () => nav.destroy();
   });
 </script>

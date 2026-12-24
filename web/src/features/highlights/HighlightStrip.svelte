@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
   import { tick } from 'svelte';
+  import { beneathCortex } from '../../lib/core/catalog/labels.ts';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { visibilityOf } from '../../lib/core/catalog/visibility.ts';
   import type { VisibilitySettings } from '../../lib/core/catalog/visibility.ts';
@@ -39,6 +40,13 @@
   const sides = $derived(t(lang, 'sides'));
   let list = $state<HTMLUListElement>();
 
+  /** The opaque cortex of the whole brain is drawn, so a colour inside it does not show. */
+  const covered = $derived(
+    settings.cortexVisible &&
+      settings.cortexOpacity >= 1 &&
+      settings.hemisphere === 'both' &&
+      !settings.isolatedRegion,
+  );
   const rows = $derived(
     highlights.list.map(({ region: id, color }) => {
       const entry = regions.get(id);
@@ -52,7 +60,7 @@
         side: sides.glyphs[hemisphere],
         sideWord: sides.words[hemisphere],
         label: `${name(id)}, ${sides.words[hemisphere]}`,
-        // Drawn by another atlas, internal anatomy or colour than the one on screen.
+        // Drawn by another atlas, internal anatomy or colour than the one on screen, or hidden inside it.
         elsewhere:
           reason === 'other-atlas'
             ? ('atlas' as const)
@@ -60,7 +68,9 @@
               ? ('detail' as const)
               : reason === 'other-colour'
                 ? ('colour' as const)
-                : null,
+                : covered && !reason && beneathCortex(entry.region)
+                  ? ('beneath' as const)
+                  : null,
       };
     }),
   );

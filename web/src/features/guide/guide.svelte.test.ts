@@ -122,10 +122,14 @@ let sheetCalls: string[] = [];
 /** A direct choice from the brain, tree or search. Null while no tour listens. */
 let pick: ((region: string) => void) | null = null;
 /** The stand-in anatomy: a frontal region, an occipital one, and one with no listed function. */
-const REGIONS: Record<string, { name: string; leading: string | null; anchor: Vec3 }> = {
+const REGIONS: Record<
+  string,
+  { name: string; leading: string | null; anchor: Vec3; deep?: boolean }
+> = {
   'destrieux:left:29': { name: 'Precentral gyrus', leading: 'motor', anchor: [-44, 13, 28] },
   'destrieux:left:5': { name: 'Cuneus', leading: 'vision', anchor: [-6, -80, 20] },
   'destrieux:left:7': { name: 'Subcallosal gyrus', leading: null, anchor: [-5, 15, -10] },
+  'learning:left:putamen': { name: 'Putamen', leading: null, anchor: [-25, 5, 0], deep: true },
 };
 const start = (lang: 'en' | 'fr' = 'en', short = false) =>
   startGuide(lang, {
@@ -151,8 +155,12 @@ const start = (lang: 'en' | 'fr' = 'en', short = false) =>
     describe(region) {
       const found = REGIONS[region];
       if (!found) return null;
-      const { name, leading } = found;
-      return { name, leading: leading ? { id: leading, name: `${leading} function` } : null };
+      const { name, leading, deep = false } = found;
+      return {
+        name,
+        cortical: !deep,
+        leading: leading ? { id: leading, name: `${leading} function` } : null,
+      };
     },
   });
 const card = () => document.querySelector<HTMLElement>('.driver-popover')!;
@@ -322,7 +330,7 @@ test('each stop opens its feature, leaves the page undimmed, and closing puts th
     HOME,
     HOME,
     // A reader who chose no region is shown the left precentral gyrus.
-    `${precentral}&focus=1`,
+    `${precentral}&focus=1&keepcortex=1`,
     `${precentral}&colors=network`,
     `${precentral}&cut=coronal&pos=13`,
     // The stop's atlas replaces the reader's, as opening a function in the app does.
@@ -404,7 +412,7 @@ test('GUIDE-07 · Choose a region waits for a pick, and the basics follow that r
   expect(tryLine()!.textContent).toBe('Done');
   await expect.poll(title, { timeout: 3000 }).toBe('Cuneus');
   expect(highlighted()).toBe(document.getElementById('workspace-panel'));
-  expect(location.hash).toBe(`${chosen}${camera}&focus=1`);
+  expect(location.hash).toBe(`${chosen}${camera}&focus=1&keepcortex=1`);
   next().click();
   expect([title(), highlighted()]).toEqual([
     'Change what is drawn',
@@ -465,6 +473,22 @@ test('GUIDE-07 · the detail keeps the view that made a search result visible', 
     // A region the anatomy cannot name keeps the card's own title.
     expect(title()).toBe('The region in detail');
     back().click();
+  }
+});
+
+test('GUIDE-07 · Focus leaves the cortex see-through around a deep structure, or as the search left it', () => {
+  // A cortical region that no view shows is focused through a see-through cortex.
+  for (const [region, found, shown] of [
+    ['learning:left:putamen', '', '&focus=1'],
+    ['destrieux:left:7', '&focus=1', '&focus=1'],
+  ] as const) {
+    basicsAt(1);
+    const opened = `${HOME}&region=${region}`;
+    history.replaceState(history.state, '', opened + found);
+    pick!(region);
+    next().click();
+    expect(location.hash).toBe(opened + shown);
+    close();
   }
 });
 

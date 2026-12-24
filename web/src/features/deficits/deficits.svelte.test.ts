@@ -188,7 +188,7 @@ describe('the list', () => {
     expect(events).toEqual([false]);
   });
 
-  test('Down from the field and Enter reach the first row; Up from the first row returns; rows stay Tab stops', async () => {
+  test('Down from the field and Enter reach the first row; Up from the first row returns; the rows are one Tab stop', async () => {
     await mount();
     field().focus();
     await userEvent.keyboard('{ArrowDown}');
@@ -199,9 +199,10 @@ describe('the list', () => {
     expect(document.activeElement).toBe(field());
     await userEvent.keyboard('{Enter}');
     expect(document.activeElement).toBe(rows()[0]);
-    await userEvent.keyboard('{Tab}');
+    await userEvent.keyboard('{ArrowDown}{Tab}');
+    expect(rows()).not.toContain(document.activeElement);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
     expect(document.activeElement).toBe(rows()[1]);
-    expect(rows().every((button) => button.tabIndex === 0)).toBe(true);
   });
 
   test('typing an exact name brings its group first and Enter reaches that profile', async () => {
@@ -1286,7 +1287,7 @@ describe('quality', () => {
     });
   });
 
-  test('a focused row is never under its sticky group heading, walking down, up and back with Shift+Tab (WCAG 2.4.11)', async () => {
+  test('a focused row is never under its sticky group heading, walking down, up and coming back with Shift+Tab (WCAG 2.4.11)', async () => {
     await mount();
     const rail = document.querySelector<HTMLElement>('[data-testid="list"]')!;
     const expectClear = () => {
@@ -1319,11 +1320,19 @@ describe('quality', () => {
       await userEvent.keyboard('{ArrowUp}');
       expectClear();
     }
-    rows()[end].focus();
-    for (let step = 0; step < end; step += 1) {
-      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-      expectClear();
-    }
+    // Left, scrolled under its heading, and reached again.
+    const row = rows()[end];
+    row.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(rows()).not.toContain(document.activeElement);
+    const heading = groups[2]!.querySelector('h3')!;
+    rail.scrollTop += row.getBoundingClientRect().top - heading.getBoundingClientRect().top;
+    expect(row.getBoundingClientRect().top).toBeLessThan(
+      heading.getBoundingClientRect().bottom - 1,
+    );
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(document.activeElement).toBe(row);
+    expectClear();
   });
 });
 

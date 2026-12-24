@@ -854,13 +854,21 @@ const VISUAL_FRAGMENT = `
       if (visualMix > 0.5) {
         vec3 tone = vec3(${VISUAL_TONES.outside.toFixed(3)});
         float share = vVisualArea.y;
-        vec3 field = vVisualField / max(share, 0.5);
+        // A derivative is undefined beside a branch its neighbour skips, so each is taken before it.
+        vec3 field = vVisualField / max(share, 1e-3);
+        float eccentricity = length(field.xy);
+        float eccentricityStep = fwidth(eccentricity);
+        float s = max(field.z, 1e-3);
+        float q = visualProbe.z * visualProbe.z / (2.0 * s * s);
+        float centred = q < 1e-3 ? q * (1.0 - 0.5 * q) : 1.0 - exp(-q);
+        float response = visualProbe.z >= 0.0
+          ? visualCovered(distance(field.xy, visualProbe.xy), visualProbe.z, s) / centred : 0.0;
+        float responseStep = fwidth(response);
         if (share >= 0.5) {
           float area = floor(vVisualArea.x / share + 0.5);
           tone = vec3(area < 1.5 ? ${V1_TONE} : area < 2.5 ? ${V2_TONE} : ${V3_TONE});
-          float eccentricity = length(field.xy);
           if (eccentricity > visualMeasured) tone *= ${VISUAL_TONES.extrapolated.toFixed(3)};
-          float line = 1.0 - smoothstep(0.0, 1.5 * fwidth(eccentricity), abs(eccentricity - visualMeasured));
+          float line = 1.0 - smoothstep(0.0, 1.5 * eccentricityStep, abs(eccentricity - visualMeasured));
           tone = mix(tone, vec3(${VISUAL_TONES.line.toFixed(3)}), 0.7 * line);
         }
         if (visualAreasMix > 0.5) {
@@ -881,12 +889,8 @@ const VISUAL_FRAGMENT = `
           tone = mix(tone, vec3(${VISUAL_TONES.border.toFixed(3)}), border);
         }
         if (share >= 0.5 && visualProbe.z >= 0.0) {
-          float s = field.z;
-          float q = visualProbe.z * visualProbe.z / (2.0 * s * s);
-          float centred = q < 1e-3 ? q * (1.0 - 0.5 * q) : 1.0 - exp(-q);
-          float response = visualCovered(distance(field.xy, visualProbe.xy), visualProbe.z, s) / centred;
-          float edge = fwidth(response);
-          float drawn = smoothstep(${VISUAL_RESPONSE_THRESHOLD} - edge, ${VISUAL_RESPONSE_THRESHOLD} + edge, response);
+          float drawn = smoothstep(${VISUAL_RESPONSE_THRESHOLD} - responseStep,
+            ${VISUAL_RESPONSE_THRESHOLD} + responseStep, response);
           float share = clamp((response - ${VISUAL_RESPONSE_THRESHOLD}) / ${(1 - VISUAL_RESPONSE_THRESHOLD).toFixed(3)}, 0.0, 1.0);
           vec3 hot = mix(${rampEnd(POSITIVE_RAMP[0])}, ${rampEnd(POSITIVE_RAMP[1])}, share);
           tone = mix(tone, sRGBTransferEOTF(vec4(hot, 1.0)).rgb, drawn);

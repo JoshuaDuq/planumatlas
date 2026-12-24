@@ -526,6 +526,8 @@ export interface GuideOptions {
 
 export interface GuideRegion {
   name: string;
+  /** It lies on the cortex, which Focus then keeps opaque around it. */
+  cortical: boolean;
   leading: { id: string; name: string } | null;
 }
 
@@ -652,11 +654,16 @@ function drive(lang: Language, options: GuideOptions, visit: Visit, kind: Kind):
     }
     const kept = visit.scene.filter(([key]) => HOME_PARAMS.includes(key) || follows.includes(key));
     if (onRegion) kept.push(['region', followed()]);
-    if (id === 'regionDetail' && regionIn(visit.found) === followed()) {
+    if (id === 'regionDetail') {
+      const found = regionIn(visit.found) === followed() ? visit.found : [];
+      const has = (name: string) => found.some(([key]) => key === name);
+      // As the app's own Focus draws it; a search that focused the region has settled that already.
+      if (!has('focus') && options.describe(followed(), lang)?.cortical) {
+        own.push(['keepcortex', '1']);
+      }
       // A search result may have opened a cut or changed what is drawn to show itself: the detail
       // keeps that view. A region seen on its cut would lose it to the focus.
-      const cutOpen = visit.found.some(([key]) => key === 'cut');
-      return hashOf([...visit.found, ...kept, ...(cutOpen ? [] : own)]);
+      return hashOf([...found, ...kept, ...(has('cut') ? [] : own)]);
     }
     if (id === 'section') own.push(...parameters(cutThrough(anchorOf(followed()))));
     const leading = id === 'functions' && options.describe(followed(), lang)?.leading;

@@ -217,10 +217,10 @@ describe('folding', () => {
     await expect.element(toggle('Yeo 7 networks')).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('a key longer than eight rows folds when the stage first gets a width under 1000 px', async () => {
+  test('a key longer than eight rows folds when the stage first gets a width under 900 px', async () => {
     mount({ surfaceColor: 'cab-np' }, { sized: false });
     await expect.element(toggle('CAB-NP networks')).toHaveAttribute('aria-expanded', 'true');
-    stage.setViewport({ x: 0, y: 0, width: 900, height: 800 }, { width: 900, height: 800 });
+    stage.setViewport({ x: 0, y: 0, width: 880, height: 800 }, { width: 880, height: 800 });
     await expect.element(toggle('CAB-NP networks')).toHaveAttribute('aria-expanded', 'false');
   });
 
@@ -232,8 +232,8 @@ describe('folding', () => {
     await expect.element(toggle('Aphasia')).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('a key of more than eight rows starts folded on a stage under 1000 px, and open on a wide one', async () => {
-    mount({ surfaceColor: 'cab-np' }, { width: 900 });
+  test('a key of more than eight rows starts folded on a stage under 900 px, and open on a wide one', async () => {
+    mount({ surfaceColor: 'cab-np' }, { width: 880 });
     await expect.element(toggle('CAB-NP networks')).toHaveAttribute('aria-expanded', 'false');
     cleanup();
     mount({ surfaceColor: 'cab-np' }, { width: 1200 });
@@ -241,7 +241,7 @@ describe('folding', () => {
   });
 
   test('the reader’s own choice outranks the crowd default, through a change of language', async () => {
-    mount({ surfaceColor: 'cab-np' }, { width: 900 });
+    mount({ surfaceColor: 'cab-np' }, { width: 880 });
     await toggle('CAB-NP networks').click();
     await expect.element(toggle('CAB-NP networks')).toHaveAttribute('aria-expanded', 'true');
     live.lang = 'fr';
@@ -249,7 +249,7 @@ describe('folding', () => {
   });
 
   test('model() reports each plate’s fold, crowd-folded or reader-folded', async () => {
-    mount({ surfaceColor: 'cab-np' }, { width: 900 });
+    mount({ surfaceColor: 'cab-np' }, { width: 880 });
     const model = () => handle.model!();
     expect(model().map(({ name, open }) => [name, open])).toEqual([['network', false]]);
     await toggle('CAB-NP networks').click();

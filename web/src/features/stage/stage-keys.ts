@@ -23,7 +23,8 @@ import type {
 
 /** A key longer than this many rows starts folded where the stage is crowded. */
 const KEY_FOLD_ROWS = 8;
-const KEY_FOLD_WIDTH_PX = 1000;
+/** Narrower than the stage of a 1280 px window beside the panel, 920 px. */
+const KEY_FOLD_WIDTH_PX = 900;
 /** Stage room to keep for the anatomy before expanding a phone's legend. */
 const PHONE_ANATOMY_ROOM_PX = 240;
 const KEY_ROW_PX = 24;

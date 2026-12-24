@@ -1523,6 +1523,11 @@
       .save:focus-visible {
         outline: 2px solid Highlight;
       }
+      /* The system's ink, black in a light scheme, would merge with the dark halo. */
+      .edge,
+      .convention {
+        forced-color-adjust: none;
+      }
     }
   }
 </style>

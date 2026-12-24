@@ -24,7 +24,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   one has none. Three numbers, such as `-42, 22, 6`, offer to place them as a coordinate.
 - When no region has the name searched for, the search in **Anatomy** lists the regions whose
   definition contains it, with the sentence. "Wernicke's area" finds the planum temporale, and "premotor
-  cortex" the precentral gyrus. Common abbreviations such as STN, LGN, GPi and NAcc find their
+  cortex" the precentral gyrus. A search for a cortex, such as "visual cortex", puts the region of the
+  primary area first. Common abbreviations such as STN, LGN, GPi and NAcc find their
   structures.
 - With **Cortical thickness** or **Sulcal depth** drawn, the key has a marked scale and the pointer's
   label gives the value under it.
@@ -447,6 +448,24 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- **Focus** on a deep structure after a cortical region shows the structure. The ventricles, basal ganglia
+  and cerebellum stayed opaque grey and hid most of it.
+- The **Visual field map** no longer draws specks of predicted response, or of the measured-field line,
+  along the border of V3.
+- **Tab** crosses the **Deficits** list in one press instead of one per deficit. The arrow keys,
+  **Home** and **End** move between deficits.
+- The search in **Highlight sets** lists the structure on screen first. "Hippocampus" finds the
+  hippocampal formation of the teaching set, which it left out.
+- **Your highlights** says when a structure lies beneath the brain's surface, where its colour does not
+  show.
+- On HCP-MMP, Julich-Brain and Schaefer, the closed **Linked deficits** row names two deficits and counts
+  all of them, with "via Destrieux". It named a gyrus and counted the deficits of that gyrus alone.
+- **Linked MRI** shows its three planes together in a 1280 × 720 window, instead of one above the fold.
+- In Windows contrast themes, the side letters of **Linked MRI** and of **Donor tissue** stay legible.
+- In a window 1280 px wide, a colour key of more than eight rows, such as **Lobes** or **Yeo 17
+  networks**, starts open where it fits. A saved image then names its colours.
+- The tour's step on **Focus** draws the brain as **Focus** does, with the cortex opaque grey around a
+  cortical region.
 - On the MNI template, the right **superior frontal sulcus** of the Destrieux atlas no longer covers a
   gyral crown near the frontal pole. FreeSurfer had labelled the crown as sulcus. It is now part of the
   right middle frontal gyrus, on the surface, on cuts and in the measurements.

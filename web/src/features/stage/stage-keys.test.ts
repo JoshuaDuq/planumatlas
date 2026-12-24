@@ -374,8 +374,8 @@ describe('defaultOpen', () => {
 
   test('a longer key is open on a wide, tall stage and folded on a narrow one', () => {
     expect(defaultOpen(plate(9), desktop, room())).toBe(true);
-    expect(defaultOpen(plate(9), desktop, room({ width: 999 }))).toBe(false);
-    expect(defaultOpen(plate(9), desktop, room({ width: 1000 }))).toBe(true);
+    expect(defaultOpen(plate(9), desktop, room({ width: 899 }))).toBe(false);
+    expect(defaultOpen(plate(9), desktop, room({ width: 920 }))).toBe(true);
   });
 
   test('a longer key is folded where its rows would not fit above the dock', () => {

@@ -125,6 +125,11 @@ export function drawSidesApart(mesh: Mesh<BufferGeometry, SurfaceMaterial>, on: 
   const { material: side } = front!;
   side.color.copy(material.color);
   side.opacity = material.opacity;
+  // Opaque around a selection on the opaque cortex, translucent otherwise (visibility.ts).
+  if (side.transparent !== material.transparent) {
+    side.transparent = material.transparent;
+    side.needsUpdate = true;
+  }
   if (side.clippingPlanes !== material.clippingPlanes) {
     side.clippingPlanes = material.clippingPlanes;
     side.needsUpdate = true;

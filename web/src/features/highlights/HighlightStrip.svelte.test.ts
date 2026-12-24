@@ -32,11 +32,24 @@ const REGIONS: Record<string, Region> = {
     kind: 'structure',
     atlas: 'aseg',
   } as Region,
+  'learning:left:hippocampus': {
+    id: 'learning:left:hippocampus',
+    hemisphere: 'left',
+    kind: 'structure',
+    atlas: 'learning',
+    label: 'Hippocampal formation · left',
+    source_name: 'Hippocampal formation',
+    source_atlas: 'nextbrain',
+    source_label_ids: [326],
+    display_names: { en: 'Hippocampal formation', fr: 'Formation hippocampique' },
+    system_names: { en: 'Limbic', fr: 'Limbique' },
+  } as Region,
 };
 const NAMES: Record<string, string> = {
   'destrieux:left:30': 'Precentral gyrus',
   'hcp-mmp:right:1': 'V1',
   'aseg:left:17': 'Hippocampus',
+  'learning:left:hippocampus': 'Hippocampal formation',
 };
 // Destrieux on the cortex, the teaching set inside it.
 const settings: VisibilitySettings = {
@@ -77,7 +90,7 @@ afterEach(() => {
   tab.remove();
 });
 
-async function strip(ids: string[], initial: HighlightStatus = 'drawn') {
+async function strip(ids: string[], initial: HighlightStatus = 'drawn', shown = settings) {
   const status = $state({ current: initial });
   const showPaint = vi.fn();
   const highlights = createHighlights({ status: () => status.current, showPaint });
@@ -87,7 +100,7 @@ async function strip(ids: string[], initial: HighlightStatus = 'drawn') {
     highlights,
     regions: { get: (id: string) => ({ region: REGIONS[id]! }) },
     name: (id: string) => NAMES[id]!,
-    settings,
+    settings: shown,
   });
   return { highlights, status, showPaint };
 }
@@ -104,6 +117,25 @@ const rows = () =>
 test('WORK-32 nothing is listed while nothing is highlighted', async () => {
   await strip([]);
   expect(document.querySelector('.highlight-strip')).toBeNull();
+});
+
+test('a highlighted structure inside the opaque brain says why its colour does not show', async () => {
+  const deep = 'learning:left:hippocampus';
+  await strip(['destrieux:left:30', deep]);
+  expect(rows()).toEqual([
+    ['Precentral gyrus', 'L', null],
+    ['Hippocampal formation', 'L', 'Beneath the brain’s surface'],
+  ]);
+  for (const revealed of [
+    { cortexVisible: false },
+    { cortexOpacity: 0.4 },
+    { hemisphere: 'left' as const },
+    { isolatedRegion: deep },
+  ]) {
+    cleanup();
+    await strip([deep], 'drawn', { ...settings, ...revealed });
+    expect(rows(), JSON.stringify(revealed)).toEqual([['Hippocampal formation', 'L', null]]);
+  }
 });
 
 test('WORK-32 each highlight is named with its side and colour, and one another atlas or anatomy holds says so', async () => {
