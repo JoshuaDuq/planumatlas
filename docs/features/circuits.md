@@ -13,6 +13,8 @@ The **Circuits** tab steps through 43 anatomical pathway and loop-branch tours, 
 
 [`data/circuits.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/circuits.yaml), revision 2026-12-21, holds the tours, a 315-entry bibliography and the framing margin, `context_margin_mm: 12`.
 
+Each tour names its `group`, one of nine headings in the list. **Vision**, **Touch, pain and taste** and **Descending motor pathways** follow a system. **Basal ganglia**, **Cerebellum**, **Hippocampal formation** and **Amygdala and mediodorsal thalamus** hold the tours with a landmark in those structures. The hippocampal formation includes the subicular complex and the entorhinal cortex ([Schultz & Engelhardt 2014](https://pubmed.ncbi.nlm.nih.gov/24777126/)). **Association pathways** join cortical areas of one hemisphere ([Schmahmann et al. 2007](https://pubmed.ncbi.nlm.nih.gov/17293361/)), and **Commissural pathways** join an area to its counterpart in the other. A tour that fits several headings is under one: the subthalamic projection to Crus II is under **Cerebellum**.
+
 | Tour | Route | Landmarks | Linked deficit | Deficit evidence |
 | :--- | :--- | ---: | :--- | :--- |
 | `vision` | Optic chiasm → left optic tract → left dorsal lateral geniculate nucleus → left V1 | 4 | `hemianopia` | [Kedar et al. 2006](https://pubmed.ncbi.nlm.nih.gov/16814179/); [Chen et al. 2025](https://pubmed.ncbi.nlm.nih.gov/41030890/); [Lugtmeijer et al. 2025](https://pubmed.ncbi.nlm.nih.gov/39799961/); [Krolak-Salmon et al. 2000](https://pubmed.ncbi.nlm.nih.gov/10906097/) |

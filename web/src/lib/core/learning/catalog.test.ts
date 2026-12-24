@@ -8,7 +8,7 @@ import type { ClinicalData } from '../clinical/types.ts';
 import { ownTractIds } from '../diffusion/catalogs.ts';
 import type { TractCatalog } from '../diffusion/catalogs.ts';
 import { createCircuitCatalog } from './catalog.ts';
-import type { AuthoredCircuit, CircuitData } from './catalog.ts';
+import type { AuthoredCircuit, Circuit, CircuitData } from './catalog.ts';
 
 const data = readRepoYaml<CircuitData>('data/circuits.yaml');
 const archived = readRepoYaml<CircuitData & { withheld_pending_rework: string[] }>(
@@ -34,6 +34,13 @@ const create = (copy: object, manifest = published[0]!) =>
     ownTractIds(manifest.anatomy.id),
     complete(manifest),
   );
+
+// The archive is not listed, so it has no groups of its own.
+const archivedWithGroups = {
+  ...archived,
+  groups: [{ id: 'archived', name: { en: 'Archived', fr: 'Archivés' } }],
+  circuits: archived.circuits.map((circuit) => ({ ...circuit, group: 'archived' })),
+};
 
 const ACTIVE = [
   ['vision', 4, 'hemianopia'],
@@ -94,7 +101,7 @@ test('withdrawn tours remain source-checkable in the archive and cannot be opene
   );
   for (const manifest of published) {
     const catalog = create(data, manifest);
-    const archive = create(archived, manifest);
+    const archive = create(archivedWithGroups, manifest);
     for (const circuit of archive.all) {
       assert.ok(!activeIds.has(circuit.id), circuit.id);
       assert.throws(() => catalog.get(circuit.id), { message: `Unknown circuit: ${circuit.id}` });
@@ -125,7 +132,7 @@ test('the 43 active pathway tours resolve exact source landmarks on the default 
 
 test('archived hearing uses the dorsal geniculate label without substituting a ventral relay', () => {
   for (const manifest of published) {
-    const hearing = create(archived, manifest).get('hearing');
+    const hearing = create(archivedWithGroups, manifest).get('hearing');
     assert.equal(hearing.steps[1].source_name, 'Dorsal medial geniculate nucleus');
     assert.equal(hearing.steps.at(-1)!.region, 'hcp-mmp:left:24');
   }
@@ -168,7 +175,7 @@ test('cerebellar output crosses to the right red nucleus and thalamus after the 
 test('archived praxis visits the Grasp system, then the Use system, on the left hemisphere only', () => {
   for (const manifest of published) {
     const regions = new Map(manifest.regions.map((region) => [region.id, region]));
-    const circuit = create(archived, manifest).get('praxis');
+    const circuit = create(archivedWithGroups, manifest).get('praxis');
     assert.equal(circuit.deficit, 'apraxia');
     assert.ok(circuit.steps.every((step) => regions.get(step.region)!.hemisphere === 'left'));
     assert.deepEqual(
@@ -389,6 +396,14 @@ const rejections: [string, (d: Copy) => void, string, ErrorConstructor?][] = [
   ),
   ['no circuits', (d) => (d.circuits = []), 'Empty circuit'],
   ['circuits that are not a list', (d) => (d.circuits = null), 'Empty circuit'],
+  ['no groups', (d) => (d.groups = []), 'Empty circuit group'],
+  ['a circuit in no group', (d) => delete vision(d).group, 'Unknown circuit group: undefined'],
+  [
+    'a group without circuits',
+    (d) => d.groups.push({ id: 'spare', name: { en: 'Spare', fr: 'Libre' } }),
+    'Empty circuit group: spare',
+  ],
+  ['a group without French', (d) => delete d.groups[0].name.fr, 'Missing text: vision.name.fr'],
   ['no references', (d) => (d.references = []), 'Empty reference'],
   ['a blank circuit id', (d) => (vision(d).id = ''), 'Missing text: circuit.id'],
   ['a repeated circuit', (d) => d.circuits.push(vision(d)), 'Duplicate circuit: vision'],
@@ -655,6 +670,47 @@ test('CAT-53 · the published pathways: revision, margin, 315 references, 43 tou
     catalog.all.map((circuit) => [circuit.id, circuit.steps.length, circuit.deficit]),
     ACTIVE,
   );
+});
+
+test('every tour visits what the heading it is listed under names', () => {
+  const catalog = create(data);
+  const regions = new Map(published[0]!.regions.map((region) => [region.id, region]));
+  const names = (circuit: Circuit) => circuit.steps.map((step) => step.name.en);
+  const places = (circuit: Circuit) => circuit.steps.map((step) => regions.get(step.region)!);
+  const some = (pattern: RegExp) => (circuit: Circuit) =>
+    names(circuit).some((name) => pattern.test(name));
+  const rules: Record<string, (circuit: Circuit) => boolean> = {
+    vision: (circuit) =>
+      names(circuit).every((name) => /optic|visual|geniculate|pulvinar|\(MST\)/i.test(name)),
+    'somatosensory-taste': some(/somatosensory|spinal lemniscus|insular/),
+    // From the brain into the cord.
+    'descending-motor': (circuit) =>
+      places(circuit)[0]!.atlas !== 'pam50' && places(circuit).at(-1)!.atlas === 'pam50',
+    'basal-ganglia': some(/putamen|caudate|pallid|accumbens|subthalamic|nigra/),
+    cerebellum: some(/cerebell|dentate nucleus|Crus II/i),
+    'hippocampal-formation': some(/\bCA\d|subiculum|entorhinal/),
+    'amygdala-mediodorsal': some(/amygdal|mediodorsal/),
+    // Cortex to cortex within a hemisphere.
+    association: (circuit) =>
+      places(circuit).every(({ kind }) => kind === 'cortex') &&
+      new Set(places(circuit).map(({ hemisphere }) => hemisphere)).size === 1,
+    // One cortical area to its counterpart across the midline.
+    commissural: (circuit) => {
+      const [from, to] = [places(circuit)[0]!, places(circuit).at(-1)!];
+      return (
+        from.kind === 'cortex' &&
+        from.id.replace(from.hemisphere, to.hemisphere) === to.id &&
+        from.hemisphere !== to.hemisphere
+      );
+    },
+  };
+  assert.deepEqual(
+    catalog.groups.map(({ id }) => id),
+    Object.keys(rules),
+  );
+  for (const circuit of catalog.all) {
+    assert.ok(rules[circuit.group]!(circuit), `${circuit.id} under ${circuit.group}`);
+  }
 });
 
 // Archived landmarks whose patient evidence the clinical text describes but no finding paints: the
