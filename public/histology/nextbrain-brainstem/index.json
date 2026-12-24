@@ -1,0 +1,24 @@
+{
+  "levels": [
+    "superior-colliculus",
+    "rostral-pons",
+    "trigeminal",
+    "abducens-facial",
+    "pontomedullary",
+    "open-medulla",
+    "dorsal-column-nuclei"
+  ],
+  "regions": {
+    "aseg:midline:16": "superior-colliculus",
+    "learning:midbrain": "superior-colliculus",
+    "learning:pons": "trigeminal",
+    "learning:medulla": "open-medulla",
+    "learning:caudal-medulla": "dorsal-column-nuclei",
+    "nextbrain:384": "superior-colliculus",
+    "nextbrain:465": "superior-colliculus",
+    "nextbrain:580": "trigeminal",
+    "nextbrain:414": "trigeminal",
+    "nextbrain:662": "open-medulla",
+    "nextbrain:654": "open-medulla"
+  }
+}

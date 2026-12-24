@@ -50,6 +50,7 @@
   import { inspectorEmptyChrome } from '../../lib/core/panels/inspector.ts';
   import { vocabularyOf } from '../../lib/core/panels/navigator.ts';
   import { FOCUS_TARGETS, registerFocusTarget } from '../../lib/ui/focus.ts';
+  import { mayHaveDonorTissue } from '../../lib/core/catalog/donor-region.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import IconButton from '../../lib/ui/IconButton.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
@@ -251,10 +252,10 @@
   );
   const noteInParts = $derived(definition !== null && !definition.keepNote);
 
-  // Donor tissue is a chunk of its own, fetched with the first NextBrain region.
+  // Donor tissue is a chunk of its own, fetched with the first region that may have some.
   let DonorSection = $state<typeof import('./DonorSection.svelte').default>();
   $effect(() => {
-    if (region?.atlas === 'nextbrain')
+    if (mayHaveDonorTissue(region))
       void import('./DonorSection.svelte').then((module) => (DonorSection = module.default));
   });
 

@@ -1,0 +1,174 @@
+import { expect, test, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import manifest from '../../../../public/models/cdmd/manifest.json';
+import type { Region } from '../../lib/types/index.ts';
+import type { BrainstemLevel } from '../../lib/core/catalog/brainstem-sections.ts';
+import '../../app/layout.css';
+import DonorSection from './DonorSection.svelte';
+
+const reads = vi.hoisted(() => ({
+  levels: [] as string[],
+  fail: false,
+  gates: new Map<string, Promise<void>>(),
+  pictures: new Map<string, ImageBitmap>(),
+}));
+
+const level = (section: number, ...ids: string[]): BrainstemLevel => ({
+  donor: 3,
+  case: 'P58-16',
+  side: 'right',
+  block: 39,
+  section,
+  pixels: 720,
+  field_mm: 16.2,
+  structures: ids.map((id, index) => ({
+    id,
+    outline: `M${index * 100}.0,10.0L${index * 100 + 50}.0,10.0L${index * 100}.0,60.0Z`,
+    at: [index * 100 + 15, 25],
+  })),
+});
+const LEVELS: Record<string, BrainstemLevel> = {
+  'superior-colliculus': level(3, 'red_nucleus'),
+  trigeminal: level(33, 'motor_trigeminal'),
+  'open-medulla': level(6, 'hypoglossal', 'ambiguus'),
+};
+
+vi.mock('../../lib/core/catalog/brainstem-sections.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/core/catalog/brainstem-sections.ts')>()),
+  brainstemIndex: async () => ({
+    levels: ['superior-colliculus', 'trigeminal', 'open-medulla'],
+    regions: { 'learning:medulla': 'open-medulla', 'nextbrain:580': 'trigeminal' },
+  }),
+  readBrainstemLevel: async (id: string) => {
+    reads.levels.push(id);
+    await reads.gates.get(id);
+    if (reads.fail) throw new Error('offline');
+    const picture = await createImageBitmap(new ImageData(720, 720));
+    reads.pictures.set(id, picture);
+    return { level: LEVELS[id], picture };
+  },
+}));
+vi.mock('../../lib/core/catalog/donor-sections.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/core/catalog/donor-sections.ts')>()),
+  donorSectionCodes: async () => new Set([385]),
+}));
+
+const find = (id: string) => manifest.regions.find((entry) => entry.id === id) as unknown as Region;
+const MEDULLA = find('learning:left:medulla');
+const PONS = find('nextbrain:right:10580');
+
+async function openOn(region: Region) {
+  reads.levels.length = 0;
+  const screen = await render(DonorSection, { region, lang: 'en' });
+  await screen.getByText('Donor tissue').click();
+  return screen;
+}
+const marked = (container: HTMLElement) =>
+  [...container.querySelectorAll('path.marked')].map((path) => path.getAttribute('d'));
+
+test('the medulla opens on its own level and says first that it is another person’s brain', async () => {
+  const screen = await openOn(MEDULLA);
+  await expect
+    .element(screen.getByRole('img'))
+    .toHaveAccessibleName(
+      'Luxol fast blue axial section from donor 3: Open medulla. The structures listed below are outlined and numbered.',
+    );
+  await expect.element(screen.getByText('3 of 3')).toBeVisible();
+  expect(reads.levels).toEqual(['open-medulla']);
+  expect(screen.container.querySelector('figcaption')!.textContent!.trim()).toMatch(
+    /^Not this brain\.\s+Donor 3 of NextBrain’s five, a right hemisphere/,
+  );
+  expect(screen.container.textContent).toContain('UCL BrainAtlas P58‑16, block 39, slice 6');
+  await screen.rerender({ lang: 'fr' });
+  await expect.element(screen.getByText('Bulbe rachidien ouvert')).toBeVisible();
+  await expect.element(screen.getByRole('button', { name: '2 Noyau ambigu' })).toBeVisible();
+});
+
+test('the numbers on the picture are those of the list', async () => {
+  const screen = await openOn(MEDULLA);
+  await expect.element(screen.getByRole('button', { name: '1 Hypoglossal nucleus' })).toBeVisible();
+  const rows = [...screen.container.querySelectorAll('ol button')].map((row) =>
+    row.textContent!.replace(/\s+/g, ' ').trim(),
+  );
+  expect(rows).toEqual(['1 Hypoglossal nucleus', '2 Nucleus ambiguus']);
+  const numbers = [...screen.container.querySelectorAll('.plate-frame text')];
+  expect(numbers.map((text) => [text.textContent, text.getAttribute('x')])).toEqual([
+    ['1', '15'],
+    ['2', '115'],
+  ]);
+});
+
+test('pressing a structure marks its outline, and pressing it again clears it', async () => {
+  const screen = await openOn(MEDULLA);
+  const row = screen.getByRole('button', { name: '2 Nucleus ambiguus' });
+  await row.click();
+  await expect.element(row).toHaveAttribute('aria-pressed', 'true');
+  expect(marked(screen.container)).toEqual([LEVELS['open-medulla']!.structures[1]!.outline]);
+  await row.click();
+  await expect.element(row).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('the arrows step along the brainstem and stop at its ends', async () => {
+  const screen = await openOn(MEDULLA);
+  const next = screen.getByRole('button', { name: 'More caudal section' });
+  const previous = screen.getByRole('button', { name: 'More rostral section' });
+  await expect.element(next).toHaveAttribute('aria-disabled', 'true');
+  (next.element() as HTMLElement).click(); // Playwright does not click a control that is aria-disabled
+  await expect.element(screen.getByText('3 of 3')).toBeVisible();
+  await previous.click();
+  await expect.element(screen.getByText('Mid-pons, trigeminal nuclei')).toBeVisible();
+  await expect
+    .element(screen.getByRole('button', { name: '1 Motor trigeminal nucleus' }))
+    .toBeVisible();
+  // A closed ImageBitmap reports a width of 0.
+  expect(reads.pictures.get('open-medulla')!.width).toBe(0);
+  await previous.click();
+  await expect.element(screen.getByText('1 of 3')).toBeVisible();
+  await expect.element(previous).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('a level that arrives after the reader stepped on is not shown', async () => {
+  let release!: () => void;
+  reads.gates.set('trigeminal', new Promise((resolve) => (release = resolve)));
+  const screen = await openOn(MEDULLA);
+  const previous = screen.getByRole('button', { name: 'More rostral section' });
+  await expect.element(screen.getByRole('img')).toBeVisible();
+  await previous.click();
+  await previous.click();
+  await expect.element(screen.getByRole('button', { name: '1 Red nucleus' })).toBeVisible();
+  reads.pictures.delete('trigeminal');
+  release();
+  await expect.poll(() => reads.pictures.get('trigeminal')?.width).toBe(0);
+  // Shown even for a moment, it would have the level on the picture read a second time.
+  expect(reads.levels).toEqual(['open-medulla', 'trigeminal', 'superior-colliculus']);
+  await expect.element(screen.getByRole('button', { name: '1 Red nucleus' })).toBeVisible();
+  reads.gates.clear();
+});
+
+test('another region opens on its own level', async () => {
+  const screen = await openOn(MEDULLA);
+  await screen.rerender({ region: PONS });
+  await expect.element(screen.getByText('2 of 3')).toBeVisible();
+});
+
+test('a level that fails to load says so, and opening the section again retries', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  reads.fail = true;
+  const screen = await openOn(MEDULLA);
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('The donor section could not be loaded.');
+  reads.fail = false;
+  await screen.getByText('Donor tissue').click();
+  await screen.getByText('Donor tissue').click();
+  await expect.element(screen.getByRole('img')).toBeVisible();
+  logged.mockRestore();
+});
+
+test('a region with a plate of its own keeps it, and one outside the brainstem has neither', async () => {
+  const screen = await render(DonorSection, { region: find('nextbrain:right:10385'), lang: 'en' });
+  await expect.element(screen.getByText('Donor tissue')).toBeVisible();
+  expect(screen.container.querySelector('.level')).toBeNull();
+  await screen.rerender({ region: find('learning:left:thalamus') });
+  await expect.element(screen.getByText('Donor tissue')).not.toBeInTheDocument();
+});

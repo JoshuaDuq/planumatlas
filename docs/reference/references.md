@@ -272,7 +272,7 @@ Each fingerprint is its own EBRAINS dataset of receptor densities measured by Zi
 | `coordinates-mni152nlin2009casym.field` | MNI152NLin2009cAsym (McConnell Brain Imaging Centre, via TemplateFlow) | MNI template licence |
 | `coordinates-spm12.field` | SPM12 tissue probability maps, built from IXI | GPL-2.0-or-later; IXI under CC BY-SA 3.0 |
 | NextBrain-derived files | FreeSurfer 8.2 | None named beyond FreeSurfer's |
-| `public/histology/nextbrain-donors/` | NextBrain donor sections (UCL BrainAtlas repositories) | CC0 1.0 |
+| `public/histology/nextbrain-donors/`, `public/histology/nextbrain-brainstem/` | NextBrain donor sections (UCL BrainAtlas repositories) | CC0 1.0 |
 | `spinal-cord.glb` | PAM50 (Spinal Cord Toolbox) on CDMD's cord | MIT |
 | `mindsnap.bin` and Brainchop's runtime, in the viewer's bundle | `@brainchop/core` 1.1.7 | MIT; the package names no other terms for the weights |
 | dcm2niix's worker and WebAssembly, in the viewer's bundle | `@niivue/dcm2niix` 1.4.20261029 | BSD-2-Clause; OpenJPEG, CharLS, zlib, cJSON, NanoJPEG and the Emscripten runtime, compiled into it, under their own terms |

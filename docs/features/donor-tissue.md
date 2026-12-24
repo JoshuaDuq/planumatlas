@@ -1,6 +1,6 @@
 # Donor tissue
 
-The region detail of a NextBrain region shows a Luxol fast blue (LFB) section through that structure, with the structure outlined (Fig. 1). The section comes from one of the five donor hemispheres NextBrain was built from (Casamitjana et al. 2025), and the outline is that donor's own label. The tissue is another person's brain, not the brain shown, and the caption says so first. Of the 263 NextBrain labels Planum draws, 214 have a plate, and each plate's outline overlaps the donor's label at an intersection over union of at least 0.86 ([Validation](#validation)); the 49 others name a different region in the donors' labelling protocol and have none.
+The region detail of a NextBrain region shows a Luxol fast blue (LFB) section through that structure, with the structure outlined (Fig. 1). The section comes from one of the five donor hemispheres NextBrain was built from (Casamitjana et al. 2025), and the outline is that donor's own label. The tissue is another person's brain, not the brain shown, and the caption says so first. Of the 263 NextBrain labels Planum draws, 214 have a plate, and each plate's outline overlaps the donor's label at an intersection over union of at least 0.86 ([Validation](#validation)); the 49 others name a different region in the donors' labelling protocol and have none. The midbrain, pons, medulla and brainstem show [brainstem sections](#brainstem-sections) instead: seven levels of one donor, with cranial nerve nuclei and tracts outlined.
 
 ```{figure} figures/donor-tissue-1-light.webp
 :alt: Three panels. a, a coronal cut through the midbrain of the brain shown, NextBrain's labels in colour and the left red nucleus outlined. b, the Donor tissue section of the region detail: a blue-stained tissue section with a rounded structure outlined in white at its lower left, the letters S, L and R at its edges, a 10 mm scale bar, zoom buttons, and a caption that begins "Not this brain." c, the same section closer, the outlined structure filling a third of the picture, with a 5 mm scale bar.
@@ -73,6 +73,35 @@ Both square windows have the same width on screen and in millimetres. **Full pla
 
 Turn on **Ruler** and pick two points in one window. With that window focused, the arrow keys move the crosshair, Shift makes smaller steps and Enter places a point. Another pick starts a new pair. The ruler rejects the hatched margins. It stores points in plate coordinates, so the line follows the section through pan and zoom. The ruler gives the Euclidean distance between the two points in plate pixels multiplied by $f / p$, displayed to 0.1 mm. This is display precision. The approximate length applies only to the prepared section. The two crops have no spatial registration to one another, and plane, level and donor may differ.
 
+## Brainstem sections
+
+The labels of the midbrain, pons and medulla name other regions in the donors' protocol, so they have no plate. The donors' own labels carry the nuclei Planum does not draw in 3D. `scripts/build_brainstem_sections.py` publishes axial LFB sections of one donor's half brainstem, with those labels outlined under the donors' names.
+
+### Order check
+
+`config/brainstem-sections.yaml` defines eight levels from the superior colliculus to the dorsal column nuclei. Each names its structures and their expected arrangement, 37 relations in all, such as "the dorsal motor nucleus of the vagus is lateral to the hypoglossal nucleus". Every relation cites a page of [*Neuroanatomy Online*](https://nba.uth.tmc.edu/neuroanatomy/) (UTHealth). The levels, relations and thresholds were written before any position was measured.
+
+For each donor and level, the section with the largest anchor structures was taken, by the geometric mean of each area over its largest in that donor. Every listed structure had to cover at least 0.2 mm², lie at least 90% on stained tissue, and agree with a neighbouring section as [above](#selection). A level passes when every relation holds between the centroids by more than 0.3 mm. The donor that passes the most levels gives them all, and under six levels nothing is published.
+
+| Donor | Levels passed | Levels not passed |
+| :--- | ---: | :--- |
+| 2 (P41-16) | 4 of 8 | superior colliculus, inferior colliculus, open medulla; no section for the pontomedullary junction |
+| 3 (P58-16) | 7 of 8 | inferior colliculus |
+| 4 (P85-18) | 6 of 8 | no section for the pontomedullary junction or the dorsal column nuclei |
+| 5 (EX9-19) | 6 of 8 | no section for either colliculus |
+
+Donor 3, a right hemisphere, gives the seven sections. Its inferior colliculus level is left out: the colliculus lies 0.29 mm behind the periaqueductal grey, against a margin of 0.3 mm. Donor 1 was not measured, because its brainstem blocks carry labels of cerebral gyri.
+
+### Outlines
+
+The picture is the 7.9 µm section, anterior up, on a 1,440-pixel square. The outlines come from the 0.1 mm label maps, the ones the order check measured. On four of the seven sections, the structures of the high-resolution label map lie away from those of the 0.1 mm map, by a median of 0.5 mm on two sections and 3.7 and 3.8 mm on the two others, where a fifth of the labelled area falls off the tissue. Two checks run on each plate: the tissue of the two resolutions must overlap (Dice at least 0.95), and each outline must overlap its label (intersection over union at least 0.85) with at least 90% of the label on stained tissue. A structure that fails is not drawn. Islands and holes under 0.04 mm² are not outlined.
+
+Only structures whose position was checked are drawn, 45 outlines in all. One was refused: the hypoglossal nucleus at the level of the dorsal column nuclei, a 0.2 mm² strip with 82% of its label on tissue. The seven pictures hold 0.46 MB.
+
+### In the region detail
+
+**Donor tissue** opens on the level that suits the region: the superior colliculus for the midbrain and the brainstem, the trigeminal nuclei for the pons, the open medulla for the medulla. The arrows step to the more rostral or more caudal section. Structures are numbered from front to back, on the picture and in the list. Pressing a name marks its outline. Zoom and drag work as on the other plates. NextBrain regions with a plate of their own, such as the red nucleus, keep it.
+
 ## Validation
 
 | Test | Criterion | Result |
@@ -85,6 +114,10 @@ Turn on **Ruler** and pick two points in one window. With that window focused, t
 | Outline overlap of the built plates | Intersection over union ≥ 0.85 | 0.86 at least, 214 plates |
 | Reader | A malformed index or plate is refused | pass (`donor-sections.test.ts`) |
 | Section | Caption, marks, zoom, drag, arrow keys and a failed load | pass (`DonorSection.svelte.test.ts`) |
+| Brainstem levels in the published order | At least six levels in one donor | 7 of 8 (donor 3) |
+| Brainstem tissue at both resolutions | Dice ≥ 0.95 | 0.96 at least, 7 sections |
+| Brainstem outlines | Intersection over union ≥ 0.85 | 0.89 at least, median 0.96, 45 outlines |
+| Brainstem tests | Order check, outline placement, tissue, steps, marks and a failed load | pass (`tests/test_build_brainstem_sections.py`, `BrainstemSections.svelte.test.ts`) |
 
 ## Limitations
 
@@ -93,11 +126,15 @@ Turn on **Ruler** and pick two points in one window. With that window focused, t
 - A label that neighbouring sections share by mistake passes the comparison between them.
 - The outline is the donor's label under NextBrain's full protocol. It is not Planum's segmentation of the brain shown.
 - Forty-nine labels have no plate, most of them in the brainstem, the hypothalamus and the thalamus.
+- The brainstem sections come from one donor and one side. The order check tests how the nuclei are arranged, not where each border lies.
+- The brainstem sections are oblique: the rostral pons section also crosses the inferior colliculus.
 - The planes are those the blocks were cut in, which are close to the anatomical planes, not exact.
 
 ## Code availability
 
 - `scripts/build_donor_sections.py`, `config/donor-sections.yaml`
 - `data/donor-sections.json`: each label's Dice, its qualifying sections and its plate
-- `public/histology/nextbrain-donors/`
-- `web/src/lib/core/catalog/donor-sections.ts`, `web/src/features/inspector/DonorSection.svelte`
+- `scripts/build_brainstem_sections.py`, `config/brainstem-sections.yaml`, `data/brainstem-sections.json`
+- `public/histology/nextbrain-donors/`, `public/histology/nextbrain-brainstem/`
+- `web/src/lib/core/catalog/donor-sections.ts`, `web/src/lib/core/catalog/brainstem-sections.ts`
+- `web/src/features/inspector/DonorSection.svelte`, `BrainstemSections.svelte`, `PlateFrame.svelte`

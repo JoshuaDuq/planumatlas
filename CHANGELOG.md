@@ -8,6 +8,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- **Donor tissue** now covers the brainstem. The midbrain, pons and medulla, and the brainstem as a
+  whole, show seven Luxol fast blue sections of one NextBrain donor, from the superior colliculus to
+  the dorsal column nuclei. Cranial nerve nuclei, relay nuclei and tracts are outlined and numbered;
+  pressing a name in the list marks its outline.
 - Region sheets open with a short definition, in English and French, with links to the papers it rests
   on. The Destrieux and Desikan-Killiany atlases, the teaching set, the FreeSurfer segmentation, the
   arousal nuclei, the spinal cord and the arterial territories have one for every region. So do 131
