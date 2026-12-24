@@ -458,9 +458,9 @@ export interface EngineCamera {
   applyView(view: ViewName, options?: MoveOptions): void;
   /**
    * Frame a deficit's regions together, from the side they lie on, or from the view that
-   * clearly shows most of its coloured cortical regions when that side does not show them all. Releases
-   * the view. Returns the cortical regions wholly out of sight. A no-op returning none, leaving the held view
-   * alone, when none of the ids is drawn.
+   * clearly shows most of its coloured cortical regions (its structures, where it cites no cortex) when
+   * that side does not show them all. Releases the view. Returns those of them wholly out of sight. A
+   * no-op returning none, leaving the held view alone, when none of the ids is drawn.
    */
   frameRegions(ids: readonly string[]): readonly string[];
   /** Frame one drawn region from the current heading. Releases the view; false when it has no drawn mesh. */

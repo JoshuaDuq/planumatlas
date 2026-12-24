@@ -832,6 +832,35 @@ describe('framing parts of the anatomy', () => {
       assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.inferior) < 1e-9);
     });
 
+    it('turns to a deep structure when no cortex is cited, and names one no view shows', () => {
+      const region = (id: string, kind: Region['kind']) =>
+        [id, { id, kind, hemisphere: 'midline' } as Region] as const;
+      const meshes = [
+        part('deep', { kind: 'structure' }, [0.02, 0.005, 0.02], [0, -0.04, 0]),
+        part('enclosed', { kind: 'structure' }, [0.01, 0.01, 0.01], [0, 0.02, 0]),
+        part('cortex', { kind: 'cortex' }, [0.02, 0.02, 0.02], [0, 0.06, 0]),
+      ];
+      const stage = fixture({
+        meshes,
+        regions: new Map([
+          region('deep', 'structure'),
+          region('enclosed', 'structure'),
+          region('cortex', 'cortex'),
+        ]),
+        scale: FULL,
+        intersect: covered(
+          (direction, point) => point.y > 0.045 || (direction.y > 0.9 && point.y < 0),
+        ),
+      });
+      stage.camera.applyView('left', { immediate: true });
+      assert.deepEqual(stage.camera.frameRegions(['deep', 'enclosed']), ['enclosed']);
+      assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.inferior) < 1e-9);
+      // Under a cited cortex they have their own command, so they turn nothing.
+      stage.camera.applyView('left', { immediate: true });
+      assert.deepEqual(stage.camera.frameRegions(['cortex', 'deep', 'enclosed']), []);
+      assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.left) < 1e-9);
+    });
+
     it('does not turn for a sliver, and names only what no point of shows', () => {
       // 24 sampled points on the body, 2 on a tip that only the anterior view sees: under a tenth in sight.
       const tip = new Mesh(

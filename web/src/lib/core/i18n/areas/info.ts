@@ -26,7 +26,7 @@ export const en = {
     shows:
       '222 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Most also cite studies that qualify the result.',
     source:
-      'A curated selection of 1\u202f501 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 300 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.',
+      'A curated selection of 1\u202f621 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 67 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.',
     caution:
       'The literature is selected, not systematically reviewed, and the catalogue is not diagnostic or prognostic. Group associations drawn on one reference brain do not predict an individual patient’s deficit. A whole parcel can be drawn where a study implicated part of it. White matter other than the corpus callosum is left uncoloured.',
   },
@@ -117,7 +117,7 @@ export const fr: typeof en = {
     shows:
       '222 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit un à six constats. Seuls ceux associés à des régions de l’atlas peuvent colorer le cerveau. Chaque constat cite ses études, expose ses limites et explique sa cartographie. La plupart citent aussi des études qui les nuancent.',
     source:
-      'Une sélection choisie de 1\u202f501 études indexées dans PubMed\u202f: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 300 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.',
+      'Une sélection choisie de 1\u202f621 études indexées dans PubMed\u202f: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 67 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.',
     caution:
       'La littérature est sélectionnée, sans revue systématique, et le catalogue n’est ni diagnostique ni pronostique. Des associations de groupe tracées sur un seul cerveau de référence ne prédisent pas le déficit d’un patient individuel. Une parcelle peut être tracée entière là où une étude n’en impliquait qu’une partie. La substance blanche reste sans couleur, sauf le corps calleux.',
   },

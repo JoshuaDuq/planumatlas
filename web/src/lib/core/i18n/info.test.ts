@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { readRepoYaml } from '../../../../test/repo.ts';
 import { METHODS_PAGES } from '../methods.ts';
 import { en, fr } from './areas/info.ts';
 import { en as scanEn, fr as scanFr } from './areas/scan.ts';
@@ -30,4 +31,20 @@ test('I18N-31 · ten places say what they show, where it comes from and a cautio
   }
   expect(en.functions.scope).toBe('Where imaging studies of a function report activation.');
   expect(en.deficits.scope).toBe('Lesion evidence: where damage is linked to a deficit.');
+});
+
+test('the deficits note counts the studies in the catalogue, and those read from the abstract only', () => {
+  const { references } = readRepoYaml<{ references: { scope: string }[] }>(
+    'data/neuropsychology.yaml',
+  );
+  const abstracts = references.filter((reference) => reference.scope === 'abstract').length;
+  const grouped = String(references.length).replace(/(\d)(?=\d{3}$)/, '$1\u202f');
+  expect(en.deficits.source).toContain(`of ${grouped} PubMed-indexed studies`);
+  expect(en.deficits.source).toContain(
+    `${abstracts} of them were extracted from the abstract only`,
+  );
+  expect(fr.deficits.source).toContain(`${grouped} études indexées dans PubMed`);
+  expect(fr.deficits.source).toContain(
+    `${abstracts} d’entre elles ont été extraites du seul résumé`,
+  );
 });

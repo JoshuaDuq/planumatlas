@@ -74,9 +74,15 @@ export function rankFindings<F extends Finding>(
       .sort((a, b) => b.share - a.share);
     if (!reached.length) continue;
     // A midline region (the callosum) is on neither side.
-    const sides = new Set(reached.map((reach) => sideOf(reach.region)).filter(isSide));
+    const sidesOf = (ids: readonly { region: string }[]) =>
+      new Set(ids.map(({ region }) => sideOf(region)).filter(isSide));
+    const sides = sidesOf(reached);
     const oneSide =
-      association.laterality === 'bilateral' && sides.size === 1 ? [...sides][0]! : null;
+      association.laterality === 'bilateral' &&
+      sidesOf(association.mappings).size === 2 &&
+      sides.size === 1
+        ? [...sides][0]!
+        : null;
     ranked.push({
       association,
       reached,

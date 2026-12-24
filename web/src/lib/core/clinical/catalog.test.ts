@@ -106,6 +106,26 @@ test('both exploration routes resolve the same cited association', () => {
   assert.equal(catalog.get(association.deficit).name.fr, 'Amnésie');
 });
 
+test('a teaching-set unit stands in for a cited structure only when it is the whole of that structure', () => {
+  const unit = (id: string, sources: string[], volume: number) => ({
+    id: `learning:${id}`,
+    atlas: 'learning',
+    kind: 'structure',
+    constituent_regions: sources,
+    segmentation_volume_mm3: volume,
+  });
+  const cited = { ...manifest.regions[0], segmentation_volume_mm3: 900 };
+  const catalog = create(fixture(), [
+    cited,
+    unit('same', [cited.id], 900),
+    unit('part', [cited.id], 200),
+    unit('larger', [cited.id, 'aseg:left:18'], 1400),
+  ]);
+  assert.deepEqual(catalog.standIns(cited.id), ['learning:same']);
+  const { colors } = catalog.paint('amnesia').paint;
+  assert.deepEqual([...colors.keys()], [cited.id, 'learning:same']);
+});
+
 test('an uncovered region has empty coverage without inheriting another atlas mapping', () => {
   const extra = {
     id: 'hcp-mmp:left:1',

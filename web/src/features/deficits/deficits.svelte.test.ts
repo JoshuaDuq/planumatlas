@@ -996,9 +996,9 @@ describe('the meta line', () => {
     const node = meta();
     await expect.poll(() => node.textContent).toMatch(/^Left hemisphere/);
     await row('akinetopsia').click();
-    await expect.poll(() => node.textContent).toMatch(/^Bilateral landmarks/);
+    await expect.poll(() => node.textContent).toMatch(/^Bilateral findings/);
     view.lang = 'fr';
-    await expect.poll(() => node.textContent).toMatch(/^Repères bilatéraux/);
+    await expect.poll(() => node.textContent).toMatch(/^Constats bilatéraux/);
     expect(meta()).toBe(node);
     expect(node.isConnected).toBe(true);
   });
