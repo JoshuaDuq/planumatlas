@@ -86,7 +86,7 @@ def read_definition(path=DEFINITION):
     if not (0 < selection["min_on_tissue"] <= 1 and 0 < selection["min_section_on_tissue"] <= 1
             and 0 <= selection["bare_border_floor"] < 1 and selection["min_area_mm2"] > 0
             and 0 < selection["min_piece_share"] <= 1 and 0 < selection["min_neighbour_agreement"] <= 1
-            and selection["neighbour_margin_mm"] >= 0):
+            and selection["neighbour_margin_mm"] >= 0 and selection["max_label_offset_mm"] > 0):
         raise ValueError("Selection thresholds are out of range")
     if not 0 < definition["correspondence"]["min_same_code_dice"] <= 1:
         raise ValueError("The correspondence floor is a Dice")
@@ -344,6 +344,26 @@ def section_agreement(base, row, parts, selection):
                                [np.load(path)["data"] for path in beside if path.exists()], parts, selection)
 
 
+def label_offset(high, low, high_matrix, low_matrix, section):
+    """How far apart the two resolutions' label maps put one label on a section, in mm.
+
+    `high` is read at the pixels of `low`. The offset is the 95th percentile of the distances from
+    one mask's border to the other's, the larger of the two directions.
+    """
+    pixels = np.indices(low.shape).reshape(2, -1)
+    points = np.vstack([pixels, np.full(pixels.shape[1], section), np.ones(pixels.shape[1])])
+    rows, columns = np.round(np.linalg.solve(high_matrix, low_matrix @ points)[:2]).astype(int)
+    inside = (rows >= 0) & (columns >= 0) & (rows < high.shape[0]) & (columns < high.shape[1])
+    placed = np.zeros(low.size, bool)
+    placed[inside] = high[rows[inside], columns[inside]]
+    placed = placed.reshape(low.shape)
+    if not placed.any() or not low.any():
+        return np.inf
+    borders = [mask & ~ndimage.binary_erosion(mask) for mask in (placed, low)]
+    to_placed, to_low = (ndimage.distance_transform_edt(~border) for border in borders)
+    return LOW_RES_MM * float(max(np.percentile(to_low[borders[0]], 95), np.percentile(to_placed[borders[1]], 95)))
+
+
 # Plate -------------------------------------------------------------------------------------------
 
 def display_frame(matrix, affine, orientation):
@@ -481,7 +501,11 @@ def plate(image, labels, code, mm, D, plate_config):
 
 
 def render_label(code, parts, candidates, donors, bases, selection, plate_config):
-    """The plate of the first candidate section that its neighbours, and its own files, agree with."""
+    """The plate of the first candidate section that its neighbours, and its own files, agree with.
+
+    The donors' high-resolution label maps of some sections are shifted or transposed against their
+    own tissue; the 0.1 mm map of the same section is not, and tells them apart.
+    """
     found = {"plate": None, "skipped": []}
     for row in candidates:
         agreement = section_agreement(bases[row["case"]], row, parts, selection)
@@ -501,8 +525,14 @@ def render_label(code, parts, candidates, donors, bases, selection, plate_config
         image = image.crop((0, 0, labels.shape[1], labels.shape[0]))
         matrix = np.loadtxt(raw(case, commit, f"{stem}/matrix.txt"))
         mm, D = display_frame(matrix, mri_affine(case, commit), row["orientation"])
+        low = bases[case] / f"histology/{row['block']:02d}"
         try:
             picture, path, field, overlap = plate(image, labels, code, mm, D, plate_config)
+            offset = label_offset(
+                labels == code, np.isin(np.load(low / f"slices_labels_npz/slice_{row['section']:02d}.npz")["data"], parts),
+                matrix, np.loadtxt(low / "matrix.txt"), row["section"])
+            if offset > selection["max_label_offset_mm"]:
+                raise ValueError(f"label {code}: {offset:.1f} mm from its place on the 0.1 mm label map")
         except ValueError as refused:  # the plate's own checks: the next widest section is tried
             found["skipped"].append(f"{case} block {row['block']} section {row['section']}: {refused}")
             continue
@@ -519,7 +549,8 @@ def render_label(code, parts, candidates, donors, bases, selection, plate_config
         write_json(OUTPUT / f"{code}.json", record)
         found["plate"] = {"case": case, "block": row["block"], "block_name": row["block_name"],
                           "section": row["section"], "area_mm2": round(row["on"] * LOW_RES_MM ** 2, 2),
-                          "outline_iou": round(overlap, 3), "neighbour_agreement": round(agreement, 2)}
+                          "outline_iou": round(overlap, 3), "neighbour_agreement": round(agreement, 2),
+                          "label_offset_mm": round(offset, 2)}
         return record, found
     return None, found
 

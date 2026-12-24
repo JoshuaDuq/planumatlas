@@ -47,6 +47,11 @@ selection:
   min_piece_share: 0.1
   min_neighbour_agreement: 0.5
   neighbour_margin_mm: 0.3
+  # On some sections the donor's high-resolution label map, which gives the outline, is shifted or
+  # transposed against its own tissue. The label's border must lie this close to its border on the
+  # 0.1 mm map of the same section (95th percentile of the distances). The smallest label admitted,
+  # 1 mm², is a disc of radius 0.56 mm: under that, any outline still holds its structure's centre.
+  max_label_offset_mm: 0.5
 
 plate:
   # The viewer opens on the whole field, the label among its neighbours, and zooms up to 4×; at 2×
