@@ -310,7 +310,7 @@
     "hcp-mmp:right:147": 358.0787409425119,
     "destrieux:right:5": 1213.6771763995978,
     "hcp-mmp:right:72": 631.5121198224884,
-    "hcp-mmp:right:87": 623.9619767758229,
+    "hcp-mmp:right:87": 623.961976775823,
     "destrieux:right:6": 1926.3979858966106,
     "hcp-mmp:right:58": 200.48998321726083,
     "hcp-mmp:right:61": 328.1568025868378,
@@ -359,22 +359,22 @@
     "hcp-mmp:right:111": 225.93180901899825,
     "hcp-mmp:right:171": 436.07756490824386,
     "destrieux:right:14": 1092.644367515316,
-    "destrieux:right:15": 4637.473629307269,
+    "destrieux:right:15": 5227.510305995858,
     "hcp-mmp:right:10": 395.6760603282625,
     "hcp-mmp:right:67": 1176.9693706970354,
     "hcp-mmp:right:68": 501.1783285781022,
+    "hcp-mmp:right:71": 497.90411141633734,
     "hcp-mmp:right:73": 587.7103123160234,
     "hcp-mmp:right:83": 1039.2259179087748,
     "hcp-mmp:right:84": 960.2956337790423,
     "hcp-mmp:right:85": 704.6377130760491,
-    "hcp-mmp:right:86": 949.1029092027832,
+    "hcp-mmp:right:86": 949.1029092027833,
     "hcp-mmp:right:96": 629.9905494741724,
     "hcp-mmp:right:97": 433.5747527254347,
     "destrieux:right:16": 6011.30439110531,
     "hcp-mmp:right:26": 462.4250114631024,
     "hcp-mmp:right:44": 618.1783097451616,
     "hcp-mmp:right:70": 899.0852116791524,
-    "hcp-mmp:right:71": 497.90411141633774,
     "hcp-mmp:right:98": 361.8552053819523,
     "destrieux:right:17": 399.22971495086733,
     "hcp-mmp:right:106": 373.99333381908707,
@@ -499,7 +499,7 @@
     "destrieux:right:53": 969.8521267441108,
     "hcp-mmp:right:80": 83.61971788693407,
     "destrieux:right:54": 916.2637958943963,
-    "destrieux:right:55": 1707.583866242111,
+    "destrieux:right:55": 1117.547189553522,
     "destrieux:right:56": 267.9600769433819,
     "destrieux:right:57": 1695.8812686271806,
     "destrieux:right:58": 268.395045343809,
@@ -6318,6 +6318,14 @@
     {
       "region_ids": [
         "destrieux:right:15",
+        "hcp-mmp:right:71"
+      ],
+      "area_mm2": 312.99868899946165,
+      "mesh_id": "overlap:right:15:71"
+    },
+    {
+      "region_ids": [
+        "destrieux:right:15",
         "hcp-mmp:right:73"
       ],
       "area_mm2": 209.62250481661505,
@@ -6360,8 +6368,16 @@
         "destrieux:right:15",
         "hcp-mmp:right:86"
       ],
-      "area_mm2": 377.2589957724474,
+      "area_mm2": 475.80513965133696,
       "mesh_id": "overlap:right:15:86"
+    },
+    {
+      "region_ids": [
+        "destrieux:right:15",
+        "hcp-mmp:right:87"
+      ],
+      "area_mm2": 178.49184381023784,
+      "mesh_id": "overlap:right:15:87"
     },
     {
       "region_ids": [
@@ -9136,7 +9152,7 @@
         "destrieux:right:55",
         "hcp-mmp:right:71"
       ],
-      "area_mm2": 392.7690541349429,
+      "area_mm2": 79.77036513548086,
       "mesh_id": "overlap:right:55:71"
     },
     {
@@ -9152,7 +9168,7 @@
         "destrieux:right:55",
         "hcp-mmp:right:86"
       ],
-      "area_mm2": 129.05822305967126,
+      "area_mm2": 30.512079180781786,
       "mesh_id": "overlap:right:55:86"
     },
     {
@@ -9160,7 +9176,7 @@
         "destrieux:right:55",
         "hcp-mmp:right:87"
       ],
-      "area_mm2": 182.910154701348,
+      "area_mm2": 4.418310891110146,
       "mesh_id": "overlap:right:55:87"
     },
     {
@@ -10426,7 +10442,7 @@
         {
           "atlas": "destrieux",
           "file": "label/rh.aparc.a2009s.annot",
-          "sha256": "1503d056142a8a02a5128addad8764c6893ed200b2228bb63c54619b495a2cd4"
+          "sha256": "e805e3ccd943b58582aab3709241e73463e89ad61166eb39cef7b7ee1cc861ba"
         },
         {
           "atlas": "hcp-mmp",
@@ -10440,7 +10456,7 @@
     {
       "atlas": "destrieux",
       "file": "cortex-destrieux.glb",
-      "sha256": "326c1437fcd0b2c4354d7b9b28fd1ec0072e9091a26c4d33e4d3b6ca2e8cbd23",
+      "sha256": "b5c0f6ac0235ef3e8156e8d9b2375589a2bc0b279db8644d9e248f9974717f69",
       "citation": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
     },
     {
@@ -10452,6 +10468,6 @@
   ],
   "geometry": {
     "file": "atlas-overlaps.glb",
-    "sha256": "c193c90d76bdaf330b18fce99b4e8b828c541eeb596740e13d7d6a4a16a224c0"
+    "sha256": "190e970a74cb08b9c3dc9a87368ec88d4e4b0cd120cc6fd8459d8012c1a00f0b"
   }
 }

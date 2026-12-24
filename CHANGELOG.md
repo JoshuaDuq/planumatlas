@@ -430,6 +430,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- On the MNI template, the right **superior frontal sulcus** of the Destrieux atlas no longer covers a
+  gyral crown near the frontal pole. FreeSurfer had labelled the crown as sulcus. It is now part of the
+  right middle frontal gyrus, on the surface, on cuts and in the measurements.
 - Mean **cortical thickness** leaves out the points FreeSurfer did not measure, which had counted as
   0 mm. The means of 33 HCP-MMP, Julich-Brain and Schaefer regions rise, such as left entorhinal
   cortex on HCP-MMP, from 1.98 to 2.83 mm. Ten regions with under half of their surface measured,

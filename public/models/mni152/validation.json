@@ -5,7 +5,7 @@
   "atlases": [
     {
       "file": "cortex-destrieux.glb",
-      "sha256": "326c1437fcd0b2c4354d7b9b28fd1ec0072e9091a26c4d33e4d3b6ca2e8cbd23",
+      "sha256": "b5c0f6ac0235ef3e8156e8d9b2375589a2bc0b279db8644d9e248f9974717f69",
       "mesh_count": 150,
       "hemispheres": {
         "left": {
@@ -22,7 +22,7 @@
           "source_vertices": 127314,
           "source_triangles": 254624,
           "source_zero_area_triangles": 0,
-          "export_triangles": 333729,
+          "export_triangles": 334074,
           "maximum_parent_plane_error_mm": 5.190292640122607e-15,
           "maximum_parent_area_error_mm2": 4.440892098500626e-16,
           "source_surface_area_mm2": 97810.07467415484,
@@ -242,12 +242,12 @@
   "ribbon_labels": [
     {
       "file": "ribbon-destrieux.labels",
-      "sha256": "8953525be4a8c96a9a192fbfdf31d766c9f073c9ea646b27d29d68c2c1f9dc5b",
+      "sha256": "023cb8779e9477d59a8f7d638c0e318e7fe9fc4083629639bfa10d1f9e70b3cb",
       "vertex_count": 254344,
       "region_count": 150,
       "wedges": 150,
       "holes": 0,
-      "pinches": 75
+      "pinches": 76
     },
     {
       "file": "ribbon-hcp-mmp.labels",
@@ -3059,7 +3059,7 @@
   },
   "nextbrain_cut_labels": {
     "file": "tissues-nextbrain.volume",
-    "sha256": "f2781b0de4e08443ee50164518ac71df27d626fb1ba85fcb72e72e509b0d51d5",
+    "sha256": "18c4c7e2bccee644dcda93010eb7cb425dfe0c31873f9c1e3185dcfb95f91735",
     "block": 2,
     "voxel_spacing_mm": [
       0.800000011920929,
@@ -4271,7 +4271,7 @@
   },
   "networks_17": {
     "vertices": {
-      "destrieux": 411512,
+      "destrieux": 411859,
       "hcp-mmp": 507207,
       "julich": 475654,
       "schaefer": 496912,
@@ -4694,11 +4694,11 @@
     }
   },
   "tissue_volumes": {
-    "source_sha256": "95d62750c4f7e12ac682fe3c70f1acc94eb27d5b8e1fc98b298cfff645d98c4a",
+    "source_sha256": "890092ea49582c274b712e92e0f99314858b534b81a9f51eba177318ddb6dd85",
     "destrieux": {
       "file": "tissues-destrieux.volume",
-      "sha256": "5026294d788ad78ab9432ed20ad22a57c6b886b63d1939812ab96483d2946ad1",
-      "decoded_sha256": "b254c71db25ab4d2aee087b739b961e14184e389d64c79b0e26dd8cb4e6bb895",
+      "sha256": "939b4def56e7c9e4529c78605f8920b86d5db4983bb7faafe6eecb63a1022af7",
+      "decoded_sha256": "99dc6133a138e8088c97c740e3de8daf0750a7767ca291f3be67573d0c3e00c0",
       "identical_to_source_labels": true,
       "label_count": 185
     },
@@ -4870,8 +4870,8 @@
         },
         "right": {
           "parcels": 74,
-          "area_agreeing": 0.823,
-          "dice_median": 0.83,
+          "area_agreeing": 0.826,
+          "dice_median": 0.831,
           "dice_lowest": {
             "parcel": "G_subcallosal",
             "dice": 0.351

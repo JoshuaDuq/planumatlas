@@ -2265,16 +2265,6 @@
       "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
     },
     {
-      "path": "data/mni152/mri/aparc.a2009s+aseg.mgz",
-      "sha256": "95d62750c4f7e12ac682fe3c70f1acc94eb27d5b8e1fc98b298cfff645d98c4a",
-      "anatomy": "mni152",
-      "derived_from": [
-        "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
-      ],
-      "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); see reconstruction.json",
-      "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
-    },
-    {
       "path": "data/mni152/mri/ribbon.mgz",
       "sha256": "d0a67859011dab5e262f1d01493364cdd615982b03770f406afa4437f7fe30a1",
       "anatomy": "mni152",
@@ -2417,16 +2407,6 @@
     {
       "path": "data/mni152/surf/rh.sphere.reg",
       "sha256": "cc6ebe5993059e60286575a59b6581c788b8aeb1abbbb14e958456d3ca238f51",
-      "anatomy": "mni152",
-      "derived_from": [
-        "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
-      ],
-      "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); see reconstruction.json",
-      "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
-    },
-    {
-      "path": "data/mni152/label/rh.aparc.a2009s.annot",
-      "sha256": "1503d056142a8a02a5128addad8764c6893ed200b2228bb63c54619b495a2cd4",
       "anatomy": "mni152",
       "derived_from": [
         "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
@@ -4271,6 +4251,36 @@
       },
       "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
       "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
+    },
+    {
+      "path": "data/mni152/label/rh.aparc.a2009s.annot",
+      "sha256": "e805e3ccd943b58582aab3709241e73463e89ad61166eb39cef7b7ee1cc861ba",
+      "anatomy": "mni152",
+      "derived_from": [
+        "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
+      ],
+      "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); then scripts/correct_destrieux.py",
+      "destrieux_correction": {
+        "hemisphere": "rh",
+        "from": "S_front_sup",
+        "to": "G_front_middle"
+      },
+      "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all; https://doi.org/10.1016/j.neuroimage.2010.06.010"
+    },
+    {
+      "path": "data/mni152/mri/aparc.a2009s+aseg.mgz",
+      "sha256": "890092ea49582c274b712e92e0f99314858b534b81a9f51eba177318ddb6dd85",
+      "anatomy": "mni152",
+      "derived_from": [
+        "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
+      ],
+      "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); then scripts/correct_destrieux.py",
+      "destrieux_correction": {
+        "hemisphere": "rh",
+        "from": "S_front_sup",
+        "to": "G_front_middle"
+      },
+      "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all; https://doi.org/10.1016/j.neuroimage.2010.06.010"
     }
   ]
 }

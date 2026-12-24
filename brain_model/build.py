@@ -448,6 +448,8 @@ def anatomy_limitations(config):
             "An averaged reference template: it is nobody's anatomy, and no part of it is clinically validated.",
             "Destrieux labels are the template parcellation; no individual brain was measured to place them.",
         ]
+    if "destrieux_correction" in config["anatomy"]:
+        limitations.append(config["anatomy"]["destrieux_correction"]["limitation"])
     if config["anatomy"].get("project_hcp_from"):
         limitations.extend([
             "HCP-MMP is the published Mills fsaverage projection, resampled again onto this brain through FreeSurfer's registered spheres: two registrations, and native HCP space is neither of them.",

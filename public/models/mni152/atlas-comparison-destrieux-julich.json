@@ -245,7 +245,7 @@
     "julich:right:147": 1364.5176474355903,
     "julich:right:148": 2281.709769386495,
     "destrieux:right:1": 542.9463324038641,
-    "julich:right:68": 1798.354371497033,
+    "julich:right:68": 1798.3543714970328,
     "julich:right:99": 306.0139446877303,
     "julich:right:100": 308.7031261140674,
     "julich:right:140": 1252.1707956858465,
@@ -272,7 +272,7 @@
     "julich:right:120": 144.99595784319652,
     "destrieux:right:5": 1213.6771763995976,
     "julich:right:115": 1075.1506467890915,
-    "julich:right:142": 474.68940471786095,
+    "julich:right:142": 474.689404717861,
     "destrieux:right:6": 1926.3979858966106,
     "julich:right:19": 328.0320418407923,
     "julich:right:20": 760.5752271779819,
@@ -308,12 +308,13 @@
     "julich:right:101": 512.279804565367,
     "julich:right:138": 599.6791016471041,
     "destrieux:right:14": 1092.6443675153166,
-    "destrieux:right:15": 4637.473629307269,
+    "destrieux:right:15": 5227.510305995858,
     "julich:right:75": 192.19457581348894,
     "julich:right:77": 191.5654973113621,
     "julich:right:88": 849.4227492172508,
     "julich:right:105": 484.18463974135886,
     "julich:right:106": 480.534885165837,
+    "julich:right:112": 344.46565569751175,
     "julich:right:113": 117.60221583838464,
     "julich:right:114": 481.187140408333,
     "julich:right:117": 431.9592472057624,
@@ -433,8 +434,7 @@
     "julich:right:76": 23.365284610357595,
     "julich:right:78": 53.93777469197142,
     "destrieux:right:54": 916.2637958943965,
-    "julich:right:112": 344.4656556975117,
-    "destrieux:right:55": 1707.5838662421118,
+    "destrieux:right:55": 1117.5471895535225,
     "destrieux:right:56": 267.960076943382,
     "destrieux:right:57": 1695.8812686271801,
     "destrieux:right:58": 268.3950453438091,
@@ -5372,6 +5372,14 @@
     {
       "region_ids": [
         "destrieux:right:15",
+        "julich:right:68"
+      ],
+      "area_mm2": 8.177922928445863,
+      "mesh_id": "overlap:right:15:68"
+    },
+    {
+      "region_ids": [
+        "destrieux:right:15",
         "julich:right:75"
       ],
       "area_mm2": 93.37928058148299,
@@ -5420,6 +5428,14 @@
     {
       "region_ids": [
         "destrieux:right:15",
+        "julich:right:112"
+      ],
+      "area_mm2": 188.23917892717714,
+      "mesh_id": "overlap:right:15:112"
+    },
+    {
+      "region_ids": [
+        "destrieux:right:15",
         "julich:right:113"
       ],
       "area_mm2": 12.556340939407702,
@@ -5438,7 +5454,7 @@
         "destrieux:right:15",
         "julich:right:115"
       ],
-      "area_mm2": 260.0643342156543,
+      "area_mm2": 464.08331550488174,
       "mesh_id": "overlap:right:15:115"
     },
     {
@@ -5464,6 +5480,14 @@
       ],
       "area_mm2": 743.990403078161,
       "mesh_id": "overlap:right:15:140"
+    },
+    {
+      "region_ids": [
+        "destrieux:right:15",
+        "julich:right:142"
+      ],
+      "area_mm2": 189.6005935437389,
+      "mesh_id": "overlap:right:15:142"
     },
     {
       "region_ids": [
@@ -7820,14 +7844,6 @@
     {
       "region_ids": [
         "destrieux:right:55",
-        "julich:right:68"
-      ],
-      "area_mm2": 8.177922928445863,
-      "mesh_id": "overlap:right:55:68"
-    },
-    {
-      "region_ids": [
-        "destrieux:right:55",
         "julich:right:87"
       ],
       "area_mm2": 1.1073985158893036,
@@ -7878,16 +7894,8 @@
         "destrieux:right:55",
         "julich:right:112"
       ],
-      "area_mm2": 200.73785403055481,
+      "area_mm2": 12.498675103377705,
       "mesh_id": "overlap:right:55:112"
-    },
-    {
-      "region_ids": [
-        "destrieux:right:55",
-        "julich:right:115"
-      ],
-      "area_mm2": 204.01898128922747,
-      "mesh_id": "overlap:right:55:115"
     },
     {
       "region_ids": [
@@ -7902,7 +7910,7 @@
         "destrieux:right:55",
         "julich:right:142"
       ],
-      "area_mm2": 250.56420849202897,
+      "area_mm2": 60.96361494829011,
       "mesh_id": "overlap:right:55:142"
     },
     {
@@ -8960,7 +8968,7 @@
         {
           "atlas": "destrieux",
           "file": "label/rh.aparc.a2009s.annot",
-          "sha256": "1503d056142a8a02a5128addad8764c6893ed200b2228bb63c54619b495a2cd4"
+          "sha256": "e805e3ccd943b58582aab3709241e73463e89ad61166eb39cef7b7ee1cc861ba"
         },
         {
           "atlas": "julich",
@@ -8974,7 +8982,7 @@
     {
       "atlas": "destrieux",
       "file": "cortex-destrieux.glb",
-      "sha256": "326c1437fcd0b2c4354d7b9b28fd1ec0072e9091a26c4d33e4d3b6ca2e8cbd23",
+      "sha256": "b5c0f6ac0235ef3e8156e8d9b2375589a2bc0b279db8644d9e248f9974717f69",
       "citation": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
     },
     {
@@ -8986,6 +8994,6 @@
   ],
   "geometry": {
     "file": "atlas-overlaps-destrieux-julich.glb",
-    "sha256": "08fa09ad508b3bacc0a0f0dc2ed4daab31231c1e270d6bd056eba6c1195f8bb2"
+    "sha256": "0c567f1ede11bce8bc2b9fb0fc631d033cfe1aef4fb8043f91ad6a97f5e09a7e"
   }
 }

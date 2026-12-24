@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_sha256": "95d62750c4f7e12ac682fe3c70f1acc94eb27d5b8e1fc98b298cfff645d98c4a",
+  "source_sha256": "890092ea49582c274b712e92e0f99314858b534b81a9f51eba177318ddb6dd85",
   "atlases": {
     "destrieux": {
       "file": "tissues-destrieux.volume",
@@ -13,8 +13,8 @@
       "order": "F",
       "compression": "gzip",
       "byte_length": 6793800,
-      "sha256": "5026294d788ad78ab9432ed20ad22a57c6b886b63d1939812ab96483d2946ad1",
-      "decoded_sha256": "b254c71db25ab4d2aee087b739b961e14184e389d64c79b0e26dd8cb4e6bb895",
+      "sha256": "939b4def56e7c9e4529c78605f8920b86d5db4983bb7faafe6eecb63a1022af7",
+      "decoded_sha256": "99dc6133a138e8088c97c740e3de8daf0750a7767ca291f3be67573d0c3e00c0",
       "voxel_to_surface_ras_mm": [
         [
           -1.0,
@@ -25011,7 +25011,7 @@
       "order": "F",
       "compression": "gzip",
       "byte_length": 11158560,
-      "sha256": "f2781b0de4e08443ee50164518ac71df27d626fb1ba85fcb72e72e509b0d51d5",
+      "sha256": "18c4c7e2bccee644dcda93010eb7cb425dfe0c31873f9c1e3185dcfb95f91735",
       "decoded_sha256": "d58b7f691c88cdbc424242f0444a84a702726174f57006e8d34acb4c7e3d6e01",
       "voxel_to_surface_ras_mm": [
         [
@@ -33630,8 +33630,8 @@
       "order": "F",
       "compression": "gzip",
       "byte_length": 6793800,
-      "sha256": "16c2a5d3983e2028d10853c053ba9d6136d70ea7bd77a7640317d36638ae4805",
-      "decoded_sha256": "17edbe6da9211bc4657d345c5a37aa9b9b833344c1603c0cb6a4d6a8a85d110b",
+      "sha256": "ace22f74c1496ea0bb83d7ddc95b3a5c00bfa73d86981bddb18eecb8e6753c27",
+      "decoded_sha256": "1e47fd7ffda2c5cc3eceb650e2b1d091dbe88d43c1597af665ece2894258d869",
       "voxel_to_surface_ras_mm": [
         [
           -1.0,
@@ -36292,8 +36292,8 @@
       "order": "F",
       "compression": "gzip",
       "byte_length": 6793800,
-      "sha256": "502799686da4f98d6a1392a6fe0503334aaeb4e1af03767a9874b751b159cf4b",
-      "decoded_sha256": "314007428aecd2fad0fbda2b88b81a5219e5ca96e495bccc018fecde273bd90c",
+      "sha256": "391a664053e998b2e54bc7692cfc7cde56ddebb81078892c93bb26b7dcdea1e3",
+      "decoded_sha256": "1bdeb88a9fc7159b0e5d5833f5a1411ca6437bd1fd89de7ced5cb4775e91213d",
       "voxel_to_surface_ras_mm": [
         [
           -1.0,
