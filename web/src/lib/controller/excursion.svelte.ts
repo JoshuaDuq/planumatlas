@@ -218,25 +218,34 @@ export function createExcursions(
     });
   }
 
+  /** The scene in front, over the display its cases found rather than the see-through one they hold. */
+  function sceneUnderCases(): ReaderState {
+    const scene = reader.capture();
+    if (!strokeCases.chosen.length) return scene;
+    return {
+      ...scene,
+      cortexOpacity: strokeCases.heldOpacity ?? scene.cortexOpacity,
+      surfaceColor: strokeCases.heldColor ?? scene.surfaceColor,
+    };
+  }
+
+  /** Before a command draws a deficit's paint or a held scene, which a drawn case would keep off or hide. */
+  function clearCases() {
+    if (strokeCases.chosen.length) strokeCases.clear();
+  }
+
   /** The scene an excursion leaves, and its tab, held once: later steps of the excursion keep the first. */
   function holdBeforeExcursion(
     fromLesson: ReaderState | null = null,
     restoreRow?: () => Promise<boolean>,
   ) {
     if (beforeExcursion) return;
-    const scene = fromLesson ?? reader.capture();
     excursionOrigin = fromLesson ? 'circuits' : session.state.explorer;
     casesBefore = fromLesson ? [] : [...strokeCases.chosen];
     // Restore draws the cases again over the display they found, not the one they hold.
     beforeExcursion = {
       restoreRow: fromLesson ? undefined : restoreRow,
-      scene: casesBefore.length
-        ? {
-            ...scene,
-            cortexOpacity: strokeCases.heldOpacity ?? scene.cortexOpacity,
-            surfaceColor: strokeCases.heldColor ?? scene.surfaceColor,
-          }
-        : scene,
+      scene: fromLesson ?? sceneUnderCases(),
     };
     // Not left to the selection's clearing: an excursion that keeps the selection would keep them.
     if (casesBefore.length) strokeCases.clear();
@@ -245,6 +254,7 @@ export function createExcursions(
   /** A function or deficit ends Focus, once the scene Restore returns to has it. */
   function leaveForPaint(restoreRow?: () => Promise<boolean>) {
     holdBeforeExcursion(lessons.takeBeforeLesson(), restoreRow);
+    clearCases();
     lesson.close();
     if (model.settings.focused) model.setFocused(false);
   }
@@ -256,6 +266,7 @@ export function createExcursions(
   async function restoreBeforeExcursion(): Promise<boolean> {
     if (!beforeExcursion) throw new Error('There is no scene from before an excursion to restore.');
     const current = commands.begin();
+    clearCases();
     const excursion = session.state.explorer;
     // The tab first, so one that holds a display of its own (Tracts' cortex) holds the reader's.
     if (excursionOrigin && excursionOrigin !== excursion) chooseExplorer(excursionOrigin);
@@ -298,6 +309,7 @@ export function createExcursions(
    */
   async function putBack({ confirm }: { confirm: boolean }): Promise<void> {
     const current = commands.begin();
+    clearCases();
     const failures = await reader.apply(beforeExcursion!.scene, current);
     if (!current()) return;
     beforeExcursion = null;
@@ -536,6 +548,7 @@ export function createExcursions(
     finding: string | null,
     options: PaintMriOptions,
   ): Promise<void> {
+    clearCases();
     const { colors } = clinical.paint(id, finding).paint;
     const detail = model.settings.detail;
     return openPaintMri(
@@ -571,6 +584,7 @@ export function createExcursions(
   /** Return from a region to the map as it was read, keeping the earlier excursion available. */
   async function restoreDeficitView(scene: ReaderState): Promise<boolean> {
     const current = commands.begin();
+    clearCases();
     const failures = await reader.apply(scene, current);
     if (!current()) return false;
     if (failures.length) {
@@ -602,6 +616,7 @@ export function createExcursions(
       panels.openFunction(id ?? ALL_DOMAINS);
       return;
     }
+    clearCases();
     const turned = cortexBeforeFinding !== null;
     if (turned) model.setCortexVisible(cortexBeforeFinding!);
     cortexBeforeFinding = null;
@@ -705,7 +720,7 @@ export function createExcursions(
     openFunctionMri,
     openDeficitMri,
     openListedRegion,
-    captureDeficitView: () => reader.capture(),
+    captureDeficitView: sceneUnderCases,
     restoreDeficitView,
     resumeDeficit: () => shell.showDetail(),
     focusListedRegion,

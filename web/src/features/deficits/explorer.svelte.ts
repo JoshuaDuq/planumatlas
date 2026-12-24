@@ -6,6 +6,7 @@ import type { ReaderState } from '../../lib/core/state/reader-state.ts';
 import type { Excursions } from '../../lib/controller/excursion.svelte.ts';
 import type { ClinicalProseStore } from '../../lib/state/clinical-prose.svelte.ts';
 import type { SessionStore } from '../../lib/state/session.svelte.ts';
+import type { StrokeCasesStore } from '../../lib/state/stroke-cases.svelte.ts';
 import type { ViewStore } from '../../lib/state/view.svelte.ts';
 import { FOCUS_TARGETS, focusHeading, requestFocus } from '../../lib/ui/focus.ts';
 import { scrollToTop } from '../../lib/ui/scroll.ts';
@@ -41,6 +42,8 @@ export interface DeficitsDeps {
     Partial<Pick<Excursions, 'regionRow'>>;
   /** X1's entry point, which opens a function under its own runner. */
   openFunction: (id: string) => unknown;
+  /** The stroke cases on a region's sheet. */
+  strokeCases: Pick<StrokeCasesStore, 'available' | 'reveal'>;
   /** The clinical material kept in reach of the list; absent where it is not published. */
   clinicalLinks?: {
     /** Opens the stage's Lesion tool. */
@@ -160,12 +163,13 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
   }
 
   /** Open a mapped region at the top of the inspector and hold the profile's reading position. */
-  async function openRegion(id: string, trigger: HTMLButtonElement): Promise<void> {
-    if (opening) return;
+  async function openRegion(id: string, trigger: HTMLButtonElement): Promise<boolean> {
+    if (opening) return false;
     const deficit = deps.session.state.selectedDeficit;
     const scene = canReturnToFinding ? regionReturn!.scene : deps.excursions.captureDeficitView();
     const scrollTop = refs.scroller?.scrollTop ?? 0;
-    if (!(await run(() => deps.excursions.openListedRegion(id), { failed: 'region' }))) return;
+    if (!(await run(() => deps.excursions.openListedRegion(id), { failed: 'region' })))
+      return false;
     const { selectedRegion, selectedDeficit, explorer } = deps.view.current;
     if (deficit && selectedRegion && selectedDeficit === deficit && explorer === 'deficits') {
       regionReturn = { deficit, region: selectedRegion.id, trigger, scene, scrollTop };
@@ -177,6 +181,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
     } else if (focused) {
       document.activeElement!.scrollIntoView({ block: 'start' });
     }
+    return true;
   }
 
   /** Restore the map behind the inspector, then focus the matching link in its original finding. */

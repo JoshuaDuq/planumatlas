@@ -3,6 +3,7 @@ import { test } from 'vitest';
 import type { Region } from '../../types/index.ts';
 import {
   band,
+  coveredByType,
   differences,
   discordantPairs,
   exceptions,
@@ -119,6 +120,27 @@ test('exceptions are much of the region lesioned with a mild aphasia or none, be
     exceptions(cohort(cases), cases, IFG).map((entry) => entry.id),
     ['b', 'a'],
   );
+});
+
+test('by type: of everyone with it tested in the window, how many have half of the region covered', () => {
+  at = 0;
+  const data = cohort([
+    person('half', 20, 80, { [IFG]: 0.5 }),
+    person('less', 20, 80, { [IFG]: 0.49 }),
+    person('elsewhere', 20, 80, { 'destrieux:left:40': 0.9 }),
+    { ...person('wernicke', 20, 80, { [IFG]: 0.9 }), type: 'Wernicke' },
+    { ...person('late', 20, 80, { [IFG]: 0.9 }, 91), type: 'Global' },
+    { ...person('unrecorded', 20, 80, { [IFG]: 0.9 }), type: null },
+  ]);
+  assert.deepEqual(coveredByType(data, IFG, 90), [
+    { type: 'Broca', covered: 1, tested: 3 },
+    { type: 'Wernicke', covered: 1, tested: 1 },
+  ]);
+  assert.deepEqual(coveredByType(data, IFG, Infinity)[0], {
+    type: 'Global',
+    covered: 1,
+    tested: 1,
+  });
 });
 
 test('a score takes the band whose floor it reaches', () => {

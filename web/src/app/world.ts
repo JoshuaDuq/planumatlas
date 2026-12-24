@@ -303,6 +303,7 @@ export async function composeWorld(
       connectivity: model.connectivity,
       disorders: model.disorders,
       userMap,
+      strokeCases,
       highlights,
     });
     const mapOverlap = createMapOverlap({ engine: engine.userMap, view, userMap, domains });

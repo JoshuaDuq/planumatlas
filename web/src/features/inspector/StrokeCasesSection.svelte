@@ -13,6 +13,7 @@
   import { COMPARE_COLORS } from '../../lib/core/catalog/neuropsych-domains.ts';
   import {
     band,
+    coveredByType,
     differences,
     discordantPairs,
     exceptions,
@@ -23,6 +24,7 @@
   } from '../../lib/core/catalog/stroke-cases.ts';
   import { decimal, grouped, percent } from '../../lib/core/format.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import * as typeWords from '../../lib/core/i18n/areas/stroke-case-types.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { StrokeCasesStore } from '../../lib/state/stroke-cases.svelte.ts';
@@ -102,6 +104,7 @@
   const maxGap = $derived(windows[Number(window)] ?? Infinity);
   const everyone = $derived(data && region ? reaching(data, region.id, Infinity) : []);
   const list = $derived(data && region ? reaching(data, region.id, maxGap) : []);
+  const byType = $derived(data && region ? coveredByType(data, region.id, maxGap) : []);
   const pairs = $derived(data ? discordantPairs(data, list) : []);
   const unusual = $derived(data && region ? exceptions(data, list, region.id) : []);
   // A chosen id was checked against the cohort when it was picked or linked.
@@ -538,6 +541,19 @@
           </table>
         </Disclosure>
 
+        {#if byType.some(({ covered }) => covered)}
+          <p class="cases-sub">{typeWords[lang].byType}</p>
+          <ul class="type-list">
+            {#each byType as { type, covered, tested } (type)}
+              <li>
+                <span>{copy.types[type]}</span>
+                <span>{typeWords[lang].ofTested(covered, tested)}</span>
+              </li>
+            {/each}
+          </ul>
+          <p class="detail-note">{typeWords[lang].byTypeNote(windowPhrase)}</p>
+        {/if}
+
         {#if unusual.length}
           <p class="cases-sub">{copy.exceptions}</p>
           <ul class="case-picks">
@@ -811,6 +827,25 @@
       font-size: var(--text-ui);
       font-weight: 500;
       color: var(--text-primary);
+    }
+    .type-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--text-primary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      font-variant-numeric: tabular-nums;
+    }
+    .type-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-1) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .type-list span:last-child {
+      flex: none;
     }
     .pair-row {
       display: flex;

@@ -54,6 +54,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   by region**, each cortical region's share that reaches a chosen agreement.
 - **Tracts** has **Find tracts by cortical region**: the bundles whose streamlines end in up to three
   chosen regions, drawn on the brain from the list.
+- **Deficits** › **Aphasia** links to the **Stroke cases** of the left superior temporal gyrus. In every
+  region's **Stroke cases**, a list gives how many of the people with each aphasia type have at least
+  half of the region damaged. While a case is drawn, the deficit's colours no longer cover part of the
+  lesion.
 - **Deficits** has **Compare deficits**: the regions and publications two profiles share and those
   only one cites.
 - **Add** › **Coordinate** has **Table of peaks**: up to 100 MNI coordinates pasted from a paper, each

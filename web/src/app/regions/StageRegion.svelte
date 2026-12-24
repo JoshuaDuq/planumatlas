@@ -819,6 +819,7 @@
                 connectivity: model.connectivity,
                 disorders: model.disorders,
                 mapsDrawn: mapsDrawn.length,
+                caseDrawn: world.strokeCases.chosen.length > 0,
                 highlights: world.highlights.list,
               }),
             },
