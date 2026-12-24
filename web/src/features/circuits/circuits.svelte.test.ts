@@ -6,7 +6,9 @@ import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import circuitRecords from '../../../../data/circuits.yaml';
 import { en as visualFieldEn } from '../../lib/core/i18n/areas/visualFieldPanel.ts';
+import type { CircuitData } from '../../lib/core/learning/catalog.ts';
 import { loadTemplateCopy, t } from '../../lib/core/i18n/index.ts';
 import { currentItem } from '../../lib/core/workspace.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
@@ -247,51 +249,53 @@ describe('the whole route', () => {
 describe('the list', () => {
   test('offers the 43 active pathway tours and no archived landmark or deferred circuit tours', () => {
     mount();
-    expect(rows().map((row) => row.dataset.circuit)).toEqual([
-      'vision',
-      'memory',
-      'motor',
-      'cerebellar',
-      'corticospinal',
-      'touch',
-      'spinothalamic',
-      'pontine-motor',
-      'nigrostriatal',
-      'vestibular',
-      'ventral-spinocerebellar',
-      'entorhinal-ca1',
-      'stria-terminalis',
-      'motion-mt-mst',
-      'colour',
-      'transcallosal-sma',
-      'schaffer-collaterals',
-      'navigation',
-      'slf3-opercular',
-      'gustatory-insulo-orbitofrontal',
-      'uncinate-temporopolar',
-      'arcuate-dorsal-frontotemporal',
-      'basal-amygdala-mediodorsal',
-      'frontal-aslant-opercular',
-      'motor-hyperdirect',
-      'anterior-commissure-temporal',
-      'slf2-dorsal-frontoparietal',
-      'inferior-pulvinar-mt',
-      'rubrospinal-crossed',
-      'mediodorsal-prefrontal',
-      'dorsal-spinocerebellar',
-      'mdlf-parietotemporal',
-      'septohippocampal-ca1-oriens',
-      'valuation',
-      'associative-frontocaudate',
-      'olivocerebellar-flocculus',
-      'basal-amygdala-area25',
-      'dentate-thalamo-putamen',
-      'ca1-subiculum',
-      'dorsal-geniculate-mt',
-      'subthalamic-crus-ii',
-      'posterior-ilf-reading',
-      'transcallosal-auditory-core',
-    ]);
+    expect(new Set(rows().map((row) => row.dataset.circuit))).toEqual(
+      new Set([
+        'vision',
+        'memory',
+        'motor',
+        'cerebellar',
+        'corticospinal',
+        'touch',
+        'spinothalamic',
+        'pontine-motor',
+        'nigrostriatal',
+        'vestibular',
+        'ventral-spinocerebellar',
+        'entorhinal-ca1',
+        'stria-terminalis',
+        'motion-mt-mst',
+        'colour',
+        'transcallosal-sma',
+        'schaffer-collaterals',
+        'navigation',
+        'slf3-opercular',
+        'gustatory-insulo-orbitofrontal',
+        'uncinate-temporopolar',
+        'arcuate-dorsal-frontotemporal',
+        'basal-amygdala-mediodorsal',
+        'frontal-aslant-opercular',
+        'motor-hyperdirect',
+        'anterior-commissure-temporal',
+        'slf2-dorsal-frontoparietal',
+        'inferior-pulvinar-mt',
+        'rubrospinal-crossed',
+        'mediodorsal-prefrontal',
+        'dorsal-spinocerebellar',
+        'mdlf-parietotemporal',
+        'septohippocampal-ca1-oriens',
+        'valuation',
+        'associative-frontocaudate',
+        'olivocerebellar-flocculus',
+        'basal-amygdala-area25',
+        'dentate-thalamo-putamen',
+        'ca1-subiculum',
+        'dorsal-geniculate-mt',
+        'subthalamic-crus-ii',
+        'posterior-ilf-reading',
+        'transcallosal-auditory-core',
+      ]),
+    );
   });
 
   test('is a labelled group of rows named with the landmark count, the count and chevron hidden', async () => {
@@ -318,9 +322,30 @@ describe('the list', () => {
     );
   });
 
+  test('lists the circuits under their groups, in the order of the file, and a search keeps the groups it reaches', async () => {
+    mount();
+    const listed = () =>
+      [...document.querySelectorAll<HTMLElement>('.group:has([data-circuit])')].map((group) => [
+        document.getElementById(group.getAttribute('aria-labelledby')!)!.firstElementChild!
+          .textContent,
+        [...group.querySelectorAll<HTMLElement>('[data-circuit]')].map(
+          (row) => row.dataset.circuit,
+        ),
+      ]);
+    const { groups, circuits } = circuitRecords as unknown as CircuitData;
+    const under = (id: string) =>
+      circuits.filter(({ group }) => group === id).map((circuit) => circuit.id);
+    expect(listed()).toEqual(groups.map(({ id, name }) => [name.en, under(id)]));
+    await userEvent.fill(search(), 'spinocerebellar');
+    await expect
+      .poll(listed)
+      .toEqual([['Cerebellum', ['ventral-spinocerebellar', 'dorsal-spinocerebellar']]]);
+  });
+
   test('is French in French', async () => {
     mount('fr');
     await expect.element(page.getByRole('group', { name: 'Apprentissage guidé' })).toBeVisible();
+    await expect.element(page.getByRole('group', { name: 'Voies d’association' })).toBeVisible();
     await expect
       .element(
         page.getByRole('button', {

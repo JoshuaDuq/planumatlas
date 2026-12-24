@@ -209,6 +209,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The **Circuits** list groups its 43 guided circuits under nine headings: vision; touch, pain and taste;
+  descending motor pathways; basal ganglia; cerebellum; hippocampal formation; amygdala and mediodorsal
+  thalamus; association pathways; and commissural pathways.
 - The **Centroid** of a region is followed by "surface RAS", so a copied position names its space. The
   search and **Add** › **Coordinate** refuse such a position instead of reading it as an MNI coordinate.
 - An abbreviation of up to three letters matches the start of a word, or any part of a name that has a

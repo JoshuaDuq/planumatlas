@@ -2506,7 +2506,6 @@
   "inferior": "Inferior"
  },
  "visualField": {
-  "guided": "Guided circuits",
   "maps": "Maps",
   "name": "Visual field map",
   "summary": "Visual field ↔ V1, V2, V3, predicted",

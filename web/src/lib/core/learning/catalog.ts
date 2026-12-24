@@ -52,6 +52,8 @@ export interface CircuitDiagram {
 
 export interface AuthoredCircuit {
   id: string;
+  /** The heading it is listed under, from the file's `groups`. */
+  group: string;
   deficit: string;
   name: Translated;
   summary: Translated;
@@ -69,6 +71,8 @@ export interface AuthoredCircuit {
 export interface CircuitData {
   revised: string;
   context_margin_mm: number;
+  /** The list's headings, in the order shown. */
+  groups: readonly { id: string; name: Translated }[];
   circuits: readonly AuthoredCircuit[];
   references: readonly CircuitReference[];
 }
@@ -244,6 +248,13 @@ export function createCircuitCatalog(
     throw new RangeError('Circuit context margin must be positive millimetres.');
   }
   const authored = indexRecords(data.circuits, 'circuit');
+  const groups = indexRecords(data.groups, 'circuit group');
+  for (const group of groups.values()) {
+    requireTranslation(group.name, `${group.id}.name`);
+    if (!data.circuits.some((circuit) => circuit.group === group.id)) {
+      throw new Error(`Empty circuit group: ${group.id}`);
+    }
+  }
   const circuits = new Map<string, Circuit>();
   const references = indexRecords(data.references, 'reference');
   const regions = new Map(manifest.regions.map((region) => [region.id, region]));
@@ -279,6 +290,7 @@ export function createCircuitCatalog(
     }
   }
   for (const circuit of authored.values()) {
+    requireRecord(groups, circuit.group, 'circuit group');
     for (const key of ['name', 'summary', 'route', 'scope', 'clinical'] as const) {
       requireTranslation(circuit[key], `${circuit.id}.${key}`);
     }
@@ -326,6 +338,7 @@ export function createCircuitCatalog(
   }
   return {
     all: [...circuits.values()],
+    groups: [...groups.values()],
     /** Lessons this anatomy cannot show: they name a region or deficit it does not have. */
     unavailable,
     revised: data.revised,

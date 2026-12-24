@@ -1,6 +1,6 @@
 <!--
   The Circuits tab's list: the
-  search, maps and guided circuits, and the list's scope. Each row is a Tab stop, and the arrow keys
+  search, maps, guided circuits by group, and the list's scope. Each row is a Tab stop, and the arrow keys
   move between the field and the rows.
   - the open circuit is `aria-current="true"`: a row opens a lesson, it does not toggle
     (deviations/x3-current-circuit.md);
@@ -50,6 +50,14 @@
     words
       ? circuitsMatching(model.circuits, words, lang)
       : model.circuits.map((circuit) => ({ circuit, match: null })),
+  );
+  const groups = $derived(
+    model.groups
+      .map((group) => ({
+        group,
+        rows: circuits.filter(({ circuit }) => circuit.group === group.id),
+      }))
+      .filter(({ rows }) => rows.length),
   );
   const count = $derived(circuits.length);
   const others = $derived(elsewhere(words));
@@ -156,14 +164,16 @@
         </ul>
       </div>
     {/if}
-    {#if circuits.length}
-      <div class="group" role="group" aria-labelledby="{uid}-guided">
-        <h3 id="{uid}-guided" class="group-heading group-heading-counts">
-          <span>{maps.guided}</span>
-          <span class="column-head" aria-hidden="true">{copy.landmarks}</span>
+    {#each groups as { group, rows }, index (group.id)}
+      <div class="group" role="group" aria-labelledby="{uid}-{group.id}">
+        <h3 id="{uid}-{group.id}" class="group-heading group-heading-counts">
+          <span>{group.name[lang]}</span>
+          {#if index === 0}
+            <span class="column-head" aria-hidden="true">{copy.landmarks}</span>
+          {/if}
         </h3>
         <ul class="rows" role="list">
-          {#each circuits as { circuit, match } (circuit.id)}
+          {#each rows as { circuit, match } (circuit.id)}
             {@const current = circuit.id === model.lesson.circuit}
             <li>
               <button
@@ -206,7 +216,7 @@
           {/each}
         </ul>
       </div>
-    {/if}
+    {/each}
     <SearchAlternatives
       {lang}
       mode="circuits"
@@ -258,9 +268,10 @@
     }
     .group-heading-counts {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: var(--space-3);
+      column-gap: var(--space-3);
     }
     .column-head {
       flex: none;

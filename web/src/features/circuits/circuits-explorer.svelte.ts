@@ -24,7 +24,10 @@ import type { LanguageNetworkExplorer } from './language-network-explorer.svelte
 
 export interface CircuitExplorerDeps {
   view: Pick<ViewStore, 'current'>;
-  circuits: Pick<CircuitCatalog, 'all' | 'unavailable' | 'get' | 'reference' | 'revised'>;
+  circuits: Pick<
+    CircuitCatalog,
+    'all' | 'groups' | 'unavailable' | 'get' | 'reference' | 'revised'
+  >;
   /** The S3 controller's members the tab calls (`createExcursions`). */
   excursions: Pick<
     Excursions,
@@ -172,6 +175,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     get exploring() {
       return exploring;
     },
+    groups: circuits.groups,
     get circuits() {
       return circuits.all;
     },

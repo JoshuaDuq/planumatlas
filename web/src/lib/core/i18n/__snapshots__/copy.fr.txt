@@ -2506,7 +2506,6 @@
   "inferior": "Inférieure"
  },
  "visualField": {
-  "guided": "Parcours guidés",
   "maps": "Cartes",
   "name": "Carte du champ visuel",
   "summary": "Champ visuel ↔ V1, V2, V3, prédits",
