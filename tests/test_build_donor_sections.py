@@ -1,8 +1,10 @@
+import gzip
 import io
 import json
 import sys
 from pathlib import Path
 
+import nibabel as nib
 import numpy as np
 import pytest
 import yaml
@@ -16,6 +18,7 @@ from build_donor_sections import (
     cross_tabulation,
     display_frame,
     group_dice,
+    label_offset,
     label_stats,
     neighbour_agreement,
     path_fill,
@@ -34,7 +37,7 @@ PLATE = {"pixels": 120, "webp_quality": 80, "field_factor": 1.9, "min_field_mm":
          "label_margin": 0.1}
 SELECTION = {"min_area_mm2": 1.0, "min_on_tissue": 0.98, "bare_border_floor": 0.02,
              "min_section_on_tissue": 0.9, "min_piece_share": 0.1, "min_neighbour_agreement": 0.5,
-             "neighbour_margin_mm": 0.3}
+             "neighbour_margin_mm": 0.3, "max_label_offset_mm": 0.5}
 BLUE, LABEL_BLUE = (120, 150, 230), (40, 60, 200)
 
 
@@ -187,6 +190,90 @@ def test_every_published_plate_agrees_with_a_neighbouring_section():
     assert facts["selection"] == selection
     plates = [label["plate"] for label in facts["labels"].values() if label["plate"]]
     assert plates and min(p["neighbour_agreement"] for p in plates) >= selection["min_neighbour_agreement"]
+
+
+def two_resolutions():
+    """A block's 0.1 mm label map, the same map at 0.025 mm, and the matrix of each.
+
+    Label 5 is an L of 2 x 2 mm inside label 7.
+    """
+    low = np.zeros((60, 80), np.uint16)
+    low[4:56, 4:76] = 7
+    low[20:40, 30:38] = 5
+    low[32:40, 38:50] = 5
+    coronal, _ = coronal_frame()
+    low_matrix = coronal @ np.diag([0.1, 0.1, 0.3, 1])
+    # A 0.1 mm pixel's centre is the centre of the 4 x 4 fine pixels under it.
+    fine = np.diag([0.25, 0.25, 1, 1])
+    fine[:2, 3] = -0.375
+    return low, low.repeat(4, 0).repeat(4, 1), low_matrix, low_matrix @ fine
+
+
+def test_a_label_map_is_measured_against_the_section_s_own_0_1_mm_map():
+    low, high, low_matrix, high_matrix = two_resolutions()
+
+    def offset(moved, code=5):
+        return label_offset(moved == code, low == code, high_matrix, low_matrix, 2)
+
+    assert offset(high) == 0
+    # 60 fine pixels are 1.5 mm: the L's long straight sides move by that much.
+    assert offset(np.roll(high, 60, axis=1)) == pytest.approx(1.5, abs=0.1)
+    assert offset(high, code=9) == np.inf
+
+
+def test_a_label_map_turned_about_the_label_s_centre_is_off():
+    low, _, low_matrix, high_matrix = two_resolutions()
+    bar = np.zeros(low.shape, bool)
+    bar[28:32, 20:60] = True  # 4 mm by 0.4 mm, centred at (30, 40)
+    turned = np.zeros(low.shape, bool)
+    turned[10:50, 38:42] = True
+    fine = turned.repeat(4, 0).repeat(4, 1)
+    assert np.allclose(np.argwhere(bar).mean(0), np.argwhere(turned).mean(0))
+    assert label_offset(fine, bar, high_matrix, low_matrix, 0) > 1.5
+
+
+def test_a_section_whose_label_map_is_displaced_gives_way_to_the_next(tmp_path, monkeypatch):
+    low, high, low_matrix, high_matrix = two_resolutions()
+    commit, base = "a" * 40, tmp_path / "checkout"
+    raw = tmp_path / "raw/P1" / commit
+    for folder in (base / "histology/03/slices_labels_npz", raw / "histology_hr/03/slices_labels_npz",
+                   raw / "histology_hr/03/slices_LFB", raw / "mri_rotated", tmp_path / "plates"):
+        folder.mkdir(parents=True)
+    np.savetxt(base / "histology/03/matrix.txt", low_matrix)
+    np.savetxt(raw / "histology_hr/03/matrix.txt", high_matrix)
+    header = nib.Nifti1Header()
+    header.set_sform(np.eye(4), 1)
+    (raw / "mri_rotated/mri.nii.gz.head").write_bytes(gzip.compress(header.binaryblock))
+    stained = np.zeros((*high.shape, 3), np.uint8)
+    stained[high > 0] = BLUE
+    stained[high == 5] = LABEL_BLUE
+    # Section 1's high-resolution labels sit 1 mm from their tissue, still on stained tissue.
+    for section, drawn in ((1, np.roll(high, 40, axis=1)), (2, high)):
+        np.savez(base / f"histology/03/slices_labels_npz/slice_{section:02d}.npz", data=low)
+        np.savez(raw / f"histology_hr/03/slices_labels_npz/slice_{section:02d}.npz", data=drawn)
+        Image.fromarray(stained).save(raw / f"histology_hr/03/slices_LFB/slice_{section:02d}.webp", lossless=True)
+    monkeypatch.setattr(build_donor_sections, "CACHE", tmp_path)
+    monkeypatch.setattr(build_donor_sections, "OUTPUT", tmp_path / "plates")
+    candidates = [{"case": "P1", "block": 3, "block_name": "A1", "section": section, "on": 256,
+                   "orientation": "coronal"} for section in (1, 2)]
+    donors = {"P1": {"number": 1, "side": "right", "commit": commit}}
+    record, found = render_label(5, (5,), candidates, donors, {"P1": base}, SELECTION, PLATE)
+    assert record["section"] == found["plate"]["section"] == 2
+    assert found["plate"]["label_offset_mm"] == 0
+    assert len(found["skipped"]) == 1 and found["skipped"][0].startswith("P1 block 3 section 1: label 5: 1.0 mm")
+    shown = np.abs(np.asarray(Image.open(tmp_path / "plates/5.webp").convert("RGB")).astype(int) - LABEL_BLUE).sum(2) < 60
+    filled = path_fill(record["outline"], PLATE["pixels"])
+    assert (shown & filled).sum() / (shown | filled).sum() > 0.8
+
+
+def test_every_published_outline_lies_where_the_0_1_mm_map_puts_its_label():
+    facts = json.loads((ROOT / "data/donor-sections.json").read_text(encoding="utf-8"))
+    plates = {code: label["plate"] for code, label in facts["labels"].items() if label["plate"]}
+    limit = read_definition()["selection"]["max_label_offset_mm"]
+    assert plates and {code: p["label_offset_mm"] for code, p in plates.items() if p["label_offset_mm"] > limit} == {}
+    for code, plate_facts in plates.items():
+        shown = json.loads((ROOT / f"public/histology/nextbrain-donors/{code}.json").read_text(encoding="utf-8"))
+        assert [shown[k] for k in ("case", "block", "section")] == [plate_facts[k] for k in ("case", "block", "section")]
 
 
 def test_a_label_and_a_merge_take_their_dice_from_one_cross_tabulation():

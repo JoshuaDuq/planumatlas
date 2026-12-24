@@ -51,9 +51,17 @@ The plate is the qualifying section with the widest cut of the label that passes
 
 The high-resolution section was cropped around the label and turned so that superior is up, or anterior on axial blocks. The turn comes from the block's `matrix.txt` and the donor MRI's header. The field is 3.8 times the label's extent and at least 16 mm. It shrinks to the tissue around the label, keeps the label a tenth of the field from each edge, and moves to hold the most tissue. Each plate is a 1,440-pixel WebP with the label's contour as an SVG path.
 
-Two checks refuse a plate, and the next widest section is tried: the path must overlap the label placed by the same transform (intersection over union at least 0.85), and at least 90% of the label must lie on stained tissue in the plate. Forty labels took a later section (`skipped` in `data/donor-sections.json`): 25 after the comparison with the neighbouring sections, six after one of these two checks, the others after a section whose label did not fit its plate or whose high-resolution image and label map differ in size.
+Three checks refuse a plate, and the next widest section is tried:
 
-The 214 plates are 206 coronal, 6 sagittal and 2 axial sections. Their fields run from 16 to 81 mm (median 34 mm). They hold 28.6 MB in all (median 124 KB).
+- the path must overlap the label placed by the same transform (intersection over union at least 0.85);
+- at least 90% of the label must lie on stained tissue in the plate;
+- the label must lie where the 0.1 mm label map of the same section puts it, within 0.5 mm (`max_label_offset_mm`).
+
+The third check is there because the high-resolution label maps of some sections do not lie on their own tissue, while the 0.1 mm maps do. On donor 5's block 41, the label maps of several sections are shifted by about 3.5 mm. On donor 2, those of block 10, slice 3 and block 22, slice 14 are transposed. The offset is the 95th percentile of the distances between the label's borders on the two maps, the larger of the two directions. The limit is under the radius of the smallest label a section can qualify with (1 mm², a disc of radius 0.56 mm). `data/donor-sections.json` records the offset as `label_offset_mm`.
+
+Forty-five labels took a later section (`skipped` in `data/donor-sections.json`): 25 after the comparison with the neighbouring sections, 11 after one of these three checks (five of them for a displaced label map), the others after a section whose label did not fit its plate or whose high-resolution image and label map differ in size.
+
+The 214 plates are 206 coronal, 6 sagittal and 2 axial sections. Their fields run from 16 to 81 mm (median 34 mm). They hold 28.7 MB in all (median 124 KB).
 
 ## Display
 
@@ -110,7 +118,9 @@ Only structures whose position was checked are drawn, 45 outlines in all. One wa
 | Outline placement | An asymmetric label is outlined where the picture shows it | pass |
 | Tissue | A label off the stained tissue is refused | pass |
 | Neighbouring sections | A piece that both neighbours name otherwise is refused | pass |
+| Displaced label map | A section whose high-resolution label map is displaced by 1 mm is refused, and the next one drawn | pass |
 | Neighbour agreement of the built plates | ≥ 0.5 | 0.50 at least, median 0.93, 214 plates |
+| Label offset of the built plates | ≤ 0.5 mm from the 0.1 mm label map | 0.30 mm at most, median 0.20 mm, 214 plates |
 | Outline overlap of the built plates | Intersection over union ≥ 0.85 | 0.86 at least, 214 plates |
 | Reader | A malformed index or plate is refused | pass (`donor-sections.test.ts`) |
 | Section | Caption, marks, zoom, drag, arrow keys and a failed load | pass (`DonorSection.svelte.test.ts`) |

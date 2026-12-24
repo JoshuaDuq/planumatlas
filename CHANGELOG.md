@@ -505,6 +505,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   links to material-specific memory loss instead of amnesia.
 - **Donor tissue** shows another section for 25 structures whose section was mislabelled or not
   confirmed by its neighbours.
+- **Donor tissue** outlined five structures 3 to 25 mm from their place: the amygdalostriatal transition
+  area, the lateral part of the central nucleus of the amygdala, the stratum lacunosum-moleculare of
+  rostral CA1, the precuneus and the rostral anterior cingulate cortex. Each now shows another section.
 - The arousal nuclei are credited to FreeSurfer's SegmentAAN, with its published accuracy for the
   three least reliable. **Receptor densities** credits Ruland et al. for the areas of the inferior
   frontal sulcus. **Provenance** gives the licences of the arterial, cerebellar and striatal maps.
