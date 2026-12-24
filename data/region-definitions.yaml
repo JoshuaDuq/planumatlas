@@ -404,6 +404,11 @@ references:
   - {id: harting-1977, short: Harting (1977), pmid: '404340', doi: 10.1002/cne.901730311}
   - {id: kerr-1975, short: Kerr (1975), pmid: '1112915', doi: 10.1002/cne.901590304}
   - {id: grace-2015, short: Grace & Horner (2015), pmid: '26388832', doi: 10.3389/fneur.2015.00190}
+  - {id: eickhoff-2007, short: Eickhoff et al. (2007), pmid: '17032710', doi: 10.1093/cercor/bhl090}
+  - {id: yeo-2011, short: Yeo et al. (2011), pmid: '21653723', doi: 10.1152/jn.00338.2011}
+  - {id: bouhali-2014, short: Bouhali et al. (2014), pmid: '25392507', doi: 10.1523/jneurosci.4918-13.2014}
+  - {id: grant-1988, short: Grant & Xu (1988), pmid: '2466681', doi: 10.1007/bf00250600}
+  - {id: nettekoven-2024, short: Nettekoven et al. (2024), pmid: '39333089', doi: 10.1038/s41467-024-52371-w}
 definitions:
   # Destrieux (full text): course of the sulcus, the gyrus just below it, the orbital gyri, the
   # grouping.
@@ -460,19 +465,23 @@ definitions:
         somatosensoriel primaires s’y trouvent, surtout celles de la jambe et du pied du côté
         opposé.
   # Destrieux (full text): course, the name central operculum, and the grouping with both sulci.
+  # Eickhoff (abstract): touch on the face, hands, trunk and legs mapped in area OP4, which covers 64%
+  # of this region on the left and 31% on the right (Julich-Brain on fsaverage).
   # Eichert (full text): laryngeal control in speech.
   - id: destrieux:4
     source_name: G_and_S_subcentral
-    sources: [destrieux-2010, eichert-2021]
+    sources: [destrieux-2010, eickhoff-2007, eichert-2021]
     text:
       en: >-
         The fold below the central sulcus that joins the lower ends of the precentral and postcentral
         gyri, also called the central operculum. The region includes the small sulci in front of it and
-        behind it. Activity in this region is related to control of the larynx during speech.
+        behind it. Part of it belongs to the secondary somatosensory cortex, which responds to touch.
+        Activity here is also related to control of the larynx during speech.
       fr: >-
         Pli situé sous le sillon central, qui relie les extrémités inférieures des gyri précentral et
         postcentral ; on l’appelle aussi opercule central. La région comprend les petits sillons qui
-        le bordent en avant et en arrière. L’activité de cette région est liée à la commande du larynx
+        le bordent en avant et en arrière. Une partie appartient au cortex somatosensoriel secondaire,
+        qui répond au toucher. L’activité de cette région est aussi liée à la commande du larynx
         pendant la parole.
   # Destrieux (full text): number, place, variability, the grouping, the gyri they interrupt.
   # Bludau (full text): the functions of Fp1, the outer area of the frontal pole. Measured on both
@@ -825,21 +834,25 @@ definitions:
         participe à l’émotion et à la prise de décision.
   # Destrieux (full text): limits. Seghier (full text): BA 39; semantics and reading, mainly on the
   # left; number, attention, default mode. Caspers (abstract): two areas in the region of BA 39.
+  # Yeo, measured on fsaverage: default 70% on the left; control 51% and default 42% on the right.
   - id: destrieux:25
     source_name: G_pariet_inf-Angular
-    sources: [destrieux-2010, seghier-2013, caspers-2006]
+    sources: [destrieux-2010, seghier-2013, caspers-2006, yeo-2011]
     text:
       en: >-
         The back part of the inferior parietal lobule, below the intraparietal sulcus and behind the
         supramarginal gyrus. It corresponds roughly to Brodmann area 39. It takes part in many
         functions, among them number processing, attention and, mainly in the left hemisphere,
-        understanding meaning and reading. It also belongs to the default mode network.
+        understanding meaning and reading. Most of it belongs to the default mode network in the
+        left hemisphere. In the right hemisphere, the frontoparietal control network has the largest
+        share.
       fr: >-
         Partie postérieure du lobule pariétal inférieur, sous le sillon intrapariétal et derrière le
         gyrus supramarginal. Elle correspond à peu près à l’aire 39 de Brodmann. Elle participe à de
         nombreuses fonctions, dont le traitement des nombres, l’attention et, surtout dans
-        l’hémisphère gauche, la compréhension du sens et la lecture. Elle appartient aussi au réseau
-        du mode par défaut.
+        l’hémisphère gauche, la compréhension du sens et la lecture. À gauche, elle appartient en
+        majeure partie au réseau du mode par défaut. À droite, le réseau de contrôle frontopariétal y
+        occupe la plus grande part.
   # Destrieux (full text): course around the end of the lateral sulcus.
   # Caspers (abstract): five areas in the region of BA 40. Oberhuber (full text): speech and
   # auditory short-term memory on the left.
@@ -1374,18 +1387,23 @@ definitions:
         de la limite entre les deux lobes, et sa forme varie. Sa profondeur contient une partie de
         l’aire visuelle V5 (MT), sensible au mouvement.
   # Destrieux (full text): course, discontinuity, the gyri it separates.
+  # Bouhali (abstract): the visual word form area in the left occipitotemporal sulcus.
   - id: destrieux:61
     source_name: S_oc-temp_lat
-    sources: [destrieux-2010]
+    sources: [destrieux-2010, bouhali-2014]
     text:
       en: >-
         A sulcus on the lower face of the temporal and occipital lobes, also called the
         occipitotemporal sulcus. It separates the inferior temporal gyrus, on the outer side, from
-        the fusiform gyrus. It is often broken into pieces and does not reach the temporal pole.
+        the fusiform gyrus. It is often broken into pieces and does not reach the temporal pole. In
+        the left hemisphere, it contains the visual word form area, which takes part in recognizing
+        written words.
       fr: >-
         Sillon de la face inférieure des lobes temporal et occipital, aussi appelé sillon
         occipito-temporal. Il sépare le gyrus temporal inférieur, du côté externe, du gyrus
-        fusiforme. Il est souvent interrompu et n’atteint pas le pôle temporal.
+        fusiforme. Il est souvent interrompu et n’atteint pas le pôle temporal. Dans l’hémisphère
+        gauche, il contient l’aire de la forme visuelle des mots, qui participe à la reconnaissance
+        des mots écrits.
   # Destrieux (full text): the two sulci and the gyri on each side.
   # Rottschy (abstract): hOc3v and hOc4v in the collateral sulcus, putative ventral V3 and V4.
   # Beauchamp (abstract): colour-selective areas in the sulcus and on the fusiform gyrus.
@@ -1436,19 +1454,20 @@ definitions:
         sillon olfactif. Le bulbe et le tractus olfactifs se trouvent juste au-dessous. Il sépare le
         gyrus droit des gyri orbitaires.
   # Destrieux (full text): the four gyri between its branches.
-  # Chiavaras (abstract): medial, lateral and transverse orbital sulci in an H, X or K.
+  # Chiavaras (abstract): an H, X or K. That paper's lateral orbital sulcus is one of these, not
+  # destrieux:63, so the sulci are not named here.
   - id: destrieux:65
     source_name: S_orbital-H_Shaped
     sources: [destrieux-2010, chiavaras-2000]
     text:
       en: >-
-        The group of sulci between the orbital gyri, on the lower face of the frontal lobe. The
-        medial, lateral and transverse orbital sulci often form a pattern like an H, an X or a K.
-        They separate the anterior, posterior, medial and lateral orbital gyri.
+        The group of sulci between the orbital gyri, on the lower face of the frontal lobe. They
+        often form a pattern like an H, an X or a K, and they separate the anterior, posterior,
+        medial and lateral orbital gyri.
       fr: >-
         Groupe de sillons situés entre les gyri orbitaires, à la face inférieure du lobe frontal.
-        Les sillons orbitaires médial, latéral et transverse forment souvent un motif en H, en X ou
-        en K. Ils séparent les gyri orbitaires antérieur, postérieur, médial et latéral.
+        Ils forment souvent un motif en H, en X ou en K et séparent les gyri orbitaires antérieur,
+        postérieur, médial et latéral.
   # Destrieux (full text): course and the lobes and gyri it separates. Pitzalis (abstract): V6 and
   # V6A in the sulcus; motion and pointing. Measured on both brains: the region holds 64 to 80% of
   # V6 and 5 to 15% of V6A.
@@ -2061,21 +2080,26 @@ definitions:
         Faisceau de fibres qui va des corps mamillaires aux noyaux antérieurs du thalamus. Il fait
         partie d’un réseau de la mémoire qui comprend aussi l’hippocampe et le gyrus cingulaire. Une
         lésion de ce faisceau altère la mémoire des événements.
-  # Perrini (abstract): ascent from the cerebellum into the midbrain.
+  # Perrini (abstract): ascent from the cerebellum into the midbrain, the outgoing bundle.
   # Palesi (full text): the cerebello-thalamo-cortical pathway to the opposite side.
+  # Grant (abstract): spinal fibres that enter through it, traced in cats.
   - id: learning:superior-cerebellar-peduncle
     also: [nextbrain:left:531, nextbrain:right:10531]
     source_name: Superior cerebellar peduncle
-    sources: [perrini-2013, palesi-2017]
+    sources: [perrini-2013, palesi-2017, grant-1988]
     text:
       en: >-
-        The bundle that carries fibres from the cerebellum up to the midbrain. Many of them go on to
-        the thalamus of the opposite side, which relays their signals to the cortex. Through it,
-        each half of the cerebellum influences the opposite cerebral hemisphere.
+        The bundle that joins the cerebellum to the midbrain. It carries mainly outgoing fibres.
+        Many of them go on to the thalamus of the opposite side, which relays their signals to the
+        cortex. In this way, each half of the cerebellum influences the opposite cerebral
+        hemisphere. In cats, some fibres from the spinal cord also enter the cerebellum through this
+        bundle.
       fr: >-
-        Faisceau qui transporte des fibres du cervelet vers le mésencéphale. Beaucoup se rendent
-        ensuite au thalamus du côté opposé, qui relaie leurs signaux vers le cortex. Par cette voie,
-        chaque moitié du cervelet influence l’hémisphère cérébral opposé.
+        Faisceau qui relie le cervelet au mésencéphale. Il transporte surtout des fibres efférentes.
+        Beaucoup se rendent ensuite au thalamus du côté opposé, qui relaie leurs signaux vers le
+        cortex. Par cette voie, chaque moitié du cervelet influence l’hémisphère cérébral opposé.
+        Chez le chat, des fibres de la moelle épinière entrent aussi dans le cervelet par ce
+        faisceau.
   # Paracuellos-Ayala (full text): joins the medulla to the cerebellum; the larger part only
   # incoming, the smaller one mixed. Perrini (abstract): incoming fibres to the cortex of the
   # vermis. Eggers (abstract): lesions in the medulla cause lateropulsion.
@@ -2525,19 +2549,20 @@ definitions:
         Les études d’activité cérébrale y trouvent aussi des réponses à des tâches émotionnelles.
   # Bogovic (full text): behind lobule VIIb, first of the caudal group.
   # Stoodley 2009 (abstract): motor activity in VIIIa and VIIIb. Buckner (abstract): second body map
-  # in the posterior lobe.
+  # in the posterior lobe. Nettekoven (full text and atlas): the inferior parts of the multiple-demand
+  # regions, active for executive control, about half of the lobule in SUIT space.
   - id: learning:lobule-viiia
     source_name: Lobule VIIIa
-    sources: [bogovic-2013, stoodley-2009, buckner-2011]
+    sources: [bogovic-2013, stoodley-2009, buckner-2011, nettekoven-2024]
     text:
       en: >-
         The lobule of the cerebellum behind the prebiventer fissure, between lobules VIIb and VIIIb.
-        It is active during movement. Lobule VIII contains the second map of the body in the
-        cerebellum, after the one in the anterior lobe.
+        It is active during movement, and part of it during executive tasks. Lobule VIII contains the
+        second map of the body in the cerebellum, after the one in the anterior lobe.
       fr: >-
         Lobule du cervelet situé derrière la fissure prébiventrale, entre les lobules VIIb et VIIIb.
-        Il s’active pendant le mouvement. Le lobule VIII contient la deuxième carte du corps du
-        cervelet, après celle du lobe antérieur.
+        Il s’active pendant le mouvement et, en partie, lors de tâches exécutives. Le lobule VIII
+        contient la deuxième carte du corps du cervelet, après celle du lobe antérieur.
   # Bogovic (full text): between lobules VIIIa and IX.
   # Stoodley 2009 (abstract): motor activity, and the somatosensory focus. Buckner (abstract):
   # second body map in the posterior lobe.
@@ -6054,8 +6079,8 @@ definitions:
         rachidien. L’olive inférieure est la seule source des fibres grimpantes du cervelet, qui
         aideraient à régler le moment des mouvements et à les apprendre. Une atteinte de sa liaison
         avec le noyau denté peut causer un tremblement du voile du palais.
-  # Tellmann (full text, human tissue): place, and the smallest of the four nuclei in ten brains.
-  # In NextBrain, the fastigial nucleus is smaller. Dimitrova (abstract, functional imaging in
+  # Tellmann (full text, human tissue): place. Its size is left out: the smallest of the four nuclei in
+  # ten brains, but not as NextBrain draws them. Dimitrova (abstract, functional imaging in
   # humans): the interposed nuclei active in finger movements, not in foot movements.
   - id: nextbrain:751
     also: [nextbrain:right:10751]
@@ -6064,12 +6089,10 @@ definitions:
     text:
       en: >-
         A small deep nucleus of the cerebellum, between the emboliform nucleus and the fastigial
-        nucleus. It was the smallest of the four deep nuclei in a study of ten human brains. With
-        the emboliform nucleus, it forms the interposed nucleus. In humans, the interposed nucleus
-        is active during finger movements.
+        nucleus. With the emboliform nucleus, it forms the interposed nucleus. In humans, the
+        interposed nucleus is active during finger movements.
       fr: >-
-        Petit noyau profond du cervelet, entre le noyau emboliforme et le noyau fastigial. C’était
-        le plus petit des quatre noyaux profonds dans une étude de dix cerveaux humains. Avec le
+        Petit noyau profond du cervelet, entre le noyau emboliforme et le noyau fastigial. Avec le
         noyau emboliforme, il forme le noyau interposé. Chez l’humain, le noyau interposé s’active
         pendant les mouvements des doigts.
   # Tellmann (full text, human tissue): place and shape. Dimitrova (abstract, functional imaging in

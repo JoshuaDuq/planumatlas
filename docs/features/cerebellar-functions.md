@@ -111,6 +111,8 @@ The atlas is a group map, not this brain's measured function. Nettekoven et al. 
 
 Registration from a group template places lobule borders a few millimetres off (mean lobule Dice 0.65). A region's border on a cut is therefore approximate. A lobule's shares, summed over its whole volume, are steadier. On the surface, the map follows the folia of this brain's segmentation, not those of the group template, and many patches are smaller than the registration error.
 
+The atlas has no vestibular region. It gives 56–59% of lobule X (the flocculus) and 52% of vermis X (the nodulus) to multiple-demand regions in its own SUIT space, before any registration. Their lobule sheets therefore list executive regions, although these lobules belong to the vestibulocerebellum and take part in eye movements ([Kheradmand & Zee 2011](https://doi.org/10.3389/fneur.2011.00053)).
+
 Regions are named only for what holds on both sides, and lateralised findings stay in the descriptions. Shares under 1% are omitted from a lobule's list but are not counted as unassigned.
 
 The atlas is under CC BY-NC 3.0, which allows non-commercial use only.
