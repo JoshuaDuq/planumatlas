@@ -1,0 +1,518 @@
+{
+  "order": {
+    "margin_mm": 0.3,
+    "min_levels": 6,
+    "source": "https://nba.uth.tmc.edu/neuroanatomy/"
+  },
+  "donor": "P58-16",
+  "plates": {
+    "superior-colliculus": {
+      "tissue_dice": 0.975,
+      "structures": {
+        "oculomotor": {
+          "area_mm2": 0.57,
+          "outline_iou": 0.929,
+          "on_tissue": 0.999
+        },
+        "red_nucleus": {
+          "area_mm2": 2.14,
+          "outline_iou": 0.946,
+          "on_tissue": 1.0
+        },
+        "superior_colliculus": {
+          "area_mm2": 9.23,
+          "outline_iou": 0.976,
+          "on_tissue": 0.932
+        },
+        "periaqueductal_gray": {
+          "area_mm2": 9.82,
+          "outline_iou": 0.976,
+          "on_tissue": 0.993
+        },
+        "substantia_nigra": {
+          "area_mm2": 11.31,
+          "outline_iou": 0.98,
+          "on_tissue": 0.999
+        },
+        "crus_cerebri": {
+          "area_mm2": 34.07,
+          "outline_iou": 0.986,
+          "on_tissue": 0.982
+        },
+        "medial_lemniscus": {
+          "area_mm2": 3.35,
+          "outline_iou": 0.968,
+          "on_tissue": 1.0
+        }
+      },
+      "not_drawn": {}
+    },
+    "rostral-pons": {
+      "tissue_dice": 0.98,
+      "structures": {
+        "mesencephalic_trigeminal": {
+          "area_mm2": 0.44,
+          "outline_iou": 0.912,
+          "on_tissue": 1.002
+        },
+        "superior_cerebellar_peduncle": {
+          "area_mm2": 7.56,
+          "outline_iou": 0.961,
+          "on_tissue": 1.0
+        },
+        "lateral_lemniscus": {
+          "area_mm2": 7.04,
+          "outline_iou": 0.968,
+          "on_tissue": 0.988
+        },
+        "mlf": {
+          "area_mm2": 3.86,
+          "outline_iou": 0.961,
+          "on_tissue": 0.949
+        },
+        "medial_lemniscus": {
+          "area_mm2": 3.57,
+          "outline_iou": 0.945,
+          "on_tissue": 1.0
+        },
+        "central_tegmental_tract": {
+          "area_mm2": 5.44,
+          "outline_iou": 0.974,
+          "on_tissue": 1.0
+        },
+        "pontine_nuclei": {
+          "area_mm2": 14.54,
+          "outline_iou": 0.92,
+          "on_tissue": 0.997
+        }
+      },
+      "not_drawn": {}
+    },
+    "trigeminal": {
+      "tissue_dice": 0.981,
+      "structures": {
+        "motor_trigeminal": {
+          "area_mm2": 1.75,
+          "outline_iou": 0.935,
+          "on_tissue": 0.999
+        },
+        "principal_trigeminal": {
+          "area_mm2": 1.61,
+          "outline_iou": 0.941,
+          "on_tissue": 1.0
+        },
+        "medial_lemniscus": {
+          "area_mm2": 3.01,
+          "outline_iou": 0.958,
+          "on_tissue": 0.999
+        },
+        "central_tegmental_tract": {
+          "area_mm2": 2.56,
+          "outline_iou": 0.963,
+          "on_tissue": 1.0
+        },
+        "pontine_nuclei": {
+          "area_mm2": 70.34,
+          "outline_iou": 0.959,
+          "on_tissue": 0.997
+        }
+      },
+      "not_drawn": {}
+    },
+    "abducens-facial": {
+      "tissue_dice": 0.983,
+      "structures": {
+        "abducens": {
+          "area_mm2": 1.6,
+          "outline_iou": 0.968,
+          "on_tissue": 1.001
+        },
+        "facial": {
+          "area_mm2": 4.64,
+          "outline_iou": 0.974,
+          "on_tissue": 1.0
+        },
+        "superior_olive": {
+          "area_mm2": 1.82,
+          "outline_iou": 0.938,
+          "on_tissue": 1.0
+        },
+        "central_tegmental_tract": {
+          "area_mm2": 6.34,
+          "outline_iou": 0.98,
+          "on_tissue": 1.001
+        },
+        "spinal_trigeminal": {
+          "area_mm2": 4.03,
+          "outline_iou": 0.975,
+          "on_tissue": 0.999
+        },
+        "lateral_vestibular": {
+          "area_mm2": 2.23,
+          "outline_iou": 0.963,
+          "on_tissue": 1.002
+        }
+      },
+      "not_drawn": {}
+    },
+    "pontomedullary": {
+      "tissue_dice": 0.982,
+      "structures": {
+        "ventral_cochlear": {
+          "area_mm2": 5.72,
+          "outline_iou": 0.978,
+          "on_tissue": 0.999
+        },
+        "inferior_cerebellar_peduncle": {
+          "area_mm2": 17.69,
+          "outline_iou": 0.985,
+          "on_tissue": 1.0
+        },
+        "inferior_olive": {
+          "area_mm2": 6.27,
+          "outline_iou": 0.961,
+          "on_tissue": 1.0
+        },
+        "medial_vestibular": {
+          "area_mm2": 2.22,
+          "outline_iou": 0.963,
+          "on_tissue": 1.0
+        },
+        "inferior_vestibular": {
+          "area_mm2": 3.38,
+          "outline_iou": 0.966,
+          "on_tissue": 1.0
+        },
+        "spinal_trigeminal": {
+          "area_mm2": 3.12,
+          "outline_iou": 0.965,
+          "on_tissue": 1.0
+        },
+        "central_tegmental_tract": {
+          "area_mm2": 8.26,
+          "outline_iou": 0.971,
+          "on_tissue": 1.0
+        }
+      },
+      "not_drawn": {}
+    },
+    "open-medulla": {
+      "tissue_dice": 0.982,
+      "structures": {
+        "hypoglossal": {
+          "area_mm2": 2.37,
+          "outline_iou": 0.964,
+          "on_tissue": 1.0
+        },
+        "dorsal_vagal": {
+          "area_mm2": 1.03,
+          "outline_iou": 0.949,
+          "on_tissue": 1.001
+        },
+        "solitary": {
+          "area_mm2": 1.28,
+          "outline_iou": 0.891,
+          "on_tissue": 1.0
+        },
+        "ambiguus": {
+          "area_mm2": 1.14,
+          "outline_iou": 0.936,
+          "on_tissue": 1.0
+        },
+        "inferior_olive": {
+          "area_mm2": 8.4,
+          "outline_iou": 0.907,
+          "on_tissue": 1.0
+        },
+        "medial_vestibular": {
+          "area_mm2": 1.3,
+          "outline_iou": 0.943,
+          "on_tissue": 1.0
+        },
+        "spinal_trigeminal": {
+          "area_mm2": 1.49,
+          "outline_iou": 0.946,
+          "on_tissue": 1.0
+        },
+        "inferior_cerebellar_peduncle": {
+          "area_mm2": 8.41,
+          "outline_iou": 0.978,
+          "on_tissue": 0.942
+        },
+        "medial_lemniscus": {
+          "area_mm2": 9.66,
+          "outline_iou": 0.983,
+          "on_tissue": 1.0
+        }
+      },
+      "not_drawn": {}
+    },
+    "dorsal-column-nuclei": {
+      "tissue_dice": 0.963,
+      "structures": {
+        "gracile": {
+          "area_mm2": 2.23,
+          "outline_iou": 0.97,
+          "on_tissue": 0.972
+        },
+        "cuneate": {
+          "area_mm2": 4.46,
+          "outline_iou": 0.972,
+          "on_tissue": 1.0
+        },
+        "external_cuneate": {
+          "area_mm2": 1.79,
+          "outline_iou": 0.96,
+          "on_tissue": 1.0
+        },
+        "spinal_trigeminal": {
+          "area_mm2": 1.75,
+          "outline_iou": 0.95,
+          "on_tissue": 1.0
+        }
+      },
+      "not_drawn": {
+        "hypoglossal": "outline IoU 0.89, on tissue 0.82"
+      }
+    }
+  },
+  "donors": {
+    "P41-16": {
+      "superior-colliculus": {
+        "block": 7,
+        "section": 4,
+        "score": 0.906,
+        "candidates": 2,
+        "neighbour_agreement": 0.65,
+        "failed": [
+          "substantia_nigra posterior crus_cerebri: -0.15 mm"
+        ]
+      },
+      "inferior-colliculus": {
+        "block": 7,
+        "section": 21,
+        "score": 0.834,
+        "candidates": 11,
+        "neighbour_agreement": 0.91,
+        "failed": [
+          "trochlear posterior mlf: -0.23 mm"
+        ]
+      },
+      "rostral-pons": {
+        "block": 7,
+        "section": 31,
+        "score": 0.712,
+        "candidates": 13,
+        "neighbour_agreement": 0.92,
+        "failed": []
+      },
+      "trigeminal": {
+        "block": 6,
+        "section": 31,
+        "score": 0.649,
+        "candidates": 7,
+        "neighbour_agreement": 0.62,
+        "failed": []
+      },
+      "abducens-facial": {
+        "block": 16,
+        "section": 9,
+        "score": 0.818,
+        "candidates": 11,
+        "neighbour_agreement": 0.83,
+        "failed": []
+      },
+      "pontomedullary": null,
+      "open-medulla": {
+        "block": 16,
+        "section": 25,
+        "score": 0.614,
+        "candidates": 5,
+        "neighbour_agreement": 0.88,
+        "failed": [
+          "dorsal_vagal lateral hypoglossal: 0.13 mm"
+        ]
+      },
+      "dorsal-column-nuclei": {
+        "block": 38,
+        "section": 1,
+        "score": 0.849,
+        "candidates": 13,
+        "neighbour_agreement": 0.55,
+        "failed": []
+      }
+    },
+    "P58-16": {
+      "superior-colliculus": {
+        "block": 21,
+        "section": 3,
+        "score": 0.714,
+        "candidates": 5,
+        "neighbour_agreement": 0.96,
+        "failed": []
+      },
+      "inferior-colliculus": {
+        "block": 21,
+        "section": 9,
+        "score": 0.55,
+        "candidates": 9,
+        "neighbour_agreement": 0.55,
+        "failed": [
+          "inferior_colliculus posterior periaqueductal_gray: 0.29 mm"
+        ]
+      },
+      "rostral-pons": {
+        "block": 21,
+        "section": 19,
+        "score": 0.692,
+        "candidates": 15,
+        "neighbour_agreement": 0.93,
+        "failed": []
+      },
+      "trigeminal": {
+        "block": 17,
+        "section": 33,
+        "score": 0.761,
+        "candidates": 4,
+        "neighbour_agreement": 0.85,
+        "failed": []
+      },
+      "abducens-facial": {
+        "block": 26,
+        "section": 19,
+        "score": 0.774,
+        "candidates": 10,
+        "neighbour_agreement": 0.97,
+        "failed": []
+      },
+      "pontomedullary": {
+        "block": 26,
+        "section": 28,
+        "score": 0.74,
+        "candidates": 12,
+        "neighbour_agreement": 0.84,
+        "failed": []
+      },
+      "open-medulla": {
+        "block": 39,
+        "section": 6,
+        "score": 0.741,
+        "candidates": 13,
+        "neighbour_agreement": 0.75,
+        "failed": []
+      },
+      "dorsal-column-nuclei": {
+        "block": 39,
+        "section": 32,
+        "score": 0.682,
+        "candidates": 8,
+        "neighbour_agreement": 0.55,
+        "failed": []
+      }
+    },
+    "P85-18": {
+      "superior-colliculus": {
+        "block": 28,
+        "section": 8,
+        "score": 0.882,
+        "candidates": 6,
+        "neighbour_agreement": 0.61,
+        "failed": []
+      },
+      "inferior-colliculus": {
+        "block": 28,
+        "section": 22,
+        "score": 0.757,
+        "candidates": 11,
+        "neighbour_agreement": 0.78,
+        "failed": []
+      },
+      "rostral-pons": {
+        "block": 28,
+        "section": 34,
+        "score": 0.837,
+        "candidates": 21,
+        "neighbour_agreement": 0.74,
+        "failed": []
+      },
+      "trigeminal": {
+        "block": 36,
+        "section": 4,
+        "score": 0.912,
+        "candidates": 8,
+        "neighbour_agreement": 0.84,
+        "failed": []
+      },
+      "abducens-facial": {
+        "block": 36,
+        "section": 24,
+        "score": 0.735,
+        "candidates": 14,
+        "neighbour_agreement": 0.85,
+        "failed": []
+      },
+      "pontomedullary": null,
+      "open-medulla": {
+        "block": 7,
+        "section": 10,
+        "score": 0.677,
+        "candidates": 3,
+        "neighbour_agreement": 0.53,
+        "failed": []
+      },
+      "dorsal-column-nuclei": null
+    },
+    "EX9-19": {
+      "superior-colliculus": null,
+      "inferior-colliculus": null,
+      "rostral-pons": {
+        "block": 18,
+        "section": 5,
+        "score": 0.917,
+        "candidates": 25,
+        "neighbour_agreement": 0.83,
+        "failed": []
+      },
+      "trigeminal": {
+        "block": 37,
+        "section": 7,
+        "score": 0.924,
+        "candidates": 8,
+        "neighbour_agreement": 0.84,
+        "failed": []
+      },
+      "abducens-facial": {
+        "block": 37,
+        "section": 28,
+        "score": 0.783,
+        "candidates": 5,
+        "neighbour_agreement": 0.79,
+        "failed": []
+      },
+      "pontomedullary": {
+        "block": 15,
+        "section": 2,
+        "score": 0.571,
+        "candidates": 5,
+        "neighbour_agreement": 0.93,
+        "failed": []
+      },
+      "open-medulla": {
+        "block": 15,
+        "section": 12,
+        "score": 0.806,
+        "candidates": 4,
+        "neighbour_agreement": 0.95,
+        "failed": []
+      },
+      "dorsal-column-nuclei": {
+        "block": 15,
+        "section": 28,
+        "score": 0.936,
+        "candidates": 2,
+        "neighbour_agreement": 0.5,
+        "failed": []
+      }
+    }
+  }
+}

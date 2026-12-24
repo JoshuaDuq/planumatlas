@@ -1,0 +1,169 @@
+# Brainstem sections: Luxol fast blue sections of one donor's half brainstem, midbrain to medulla,
+# with that donor's own labels outlined (scripts/build_brainstem_sections.py). The donors, their
+# pinned commits and their licence are those of config/donor-sections.yaml.
+
+# Donor 1 (P57-16) is left out: its brainstem blocks carry cerebral gyri among their labels and have
+# no inferior olive or pontine nuclei.
+cases: [P41-16, P58-16, P85-18, EX9-19]
+
+# Which section stands for a level. The choice looks only at size and quality, never at position: a
+# section needs every structure in `needs`, each at least `min_area_mm2`, `min_on_tissue` of it on
+# stained tissue, and confirmed by a neighbouring section as in config/donor-sections.yaml. The
+# section with the largest `anchors` is taken: the geometric mean of each anchor's area over its
+# largest area in that donor.
+selection:
+  min_area_mm2: 0.2
+  min_on_tissue: 0.9
+  min_section_on_tissue: 0.9
+  min_neighbour_agreement: 0.5
+  min_piece_share: 0.1
+  neighbour_margin_mm: 0.3
+
+# The donor whose sections pass the most levels gives them all. A level passes when every relation in
+# `order` holds between the structures' centroids by more than `margin_mm`. Under `min_levels`,
+# nothing is published. Written on 2026-12-24, before any position was measured.
+order:
+  margin_mm: 0.3
+  min_levels: 6
+  source: https://nba.uth.tmc.edu/neuroanatomy/
+
+# NextBrain's full-protocol codes.
+structures:
+  oculomotor: [464]
+  red_nucleus: [385]
+  superior_colliculus: [507]
+  periaqueductal_gray: [465]
+  substantia_nigra: [310, 352]
+  crus_cerebri: [779, 827, 828, 829]
+  medial_lemniscus: [499]
+  trochlear: [520]
+  inferior_colliculus: [541]
+  scp_decussation: [471]
+  mlf: [528]
+  mesencephalic_trigeminal: [645]
+  superior_cerebellar_peduncle: [531]
+  lateral_lemniscus: [515]
+  central_tegmental_tract: [591]
+  pontine_nuclei: [414]
+  motor_trigeminal: [630]
+  principal_trigeminal: [659]
+  abducens: [682]
+  facial: [666]
+  superior_olive: [649, 660]
+  spinal_trigeminal: [669]
+  lateral_vestibular: [690]
+  medial_vestibular: [694]
+  inferior_vestibular: [703]
+  ventral_cochlear: [689]
+  inferior_cerebellar_peduncle: [697]
+  inferior_olive: [654]
+  hypoglossal: [724]
+  dorsal_vagal: [725]
+  solitary: [717]
+  ambiguus: [693]
+  gracile: [756]
+  cuneate: [755]
+  external_cuneate: [726]
+
+# [structure, relation, structure, page of `order.source`]. `between` takes two structures: the
+# centroid falls between theirs along the line that joins them.
+levels:
+  - id: superior-colliculus
+    anchors: [oculomotor, red_nucleus, superior_colliculus]
+    needs: [periaqueductal_gray, substantia_nigra, crus_cerebri, medial_lemniscus]
+    order:
+      - [oculomotor, anterior, periaqueductal_gray, L9/Lab09p31]
+      - [superior_colliculus, posterior, periaqueductal_gray, L9/Lab09p01]
+      - [medial_lemniscus, lateral, red_nucleus, L3/Lab03p10]
+      - [substantia_nigra, posterior, crus_cerebri, L7/Lab07p17]
+  - id: inferior-colliculus
+    anchors: [trochlear, inferior_colliculus, scp_decussation]
+    needs: [periaqueductal_gray, mlf, medial_lemniscus]
+    order:
+      - [trochlear, posterior, mlf, L9/Lab09p27]
+      - [inferior_colliculus, posterior, periaqueductal_gray, L9/Lab09p01]
+      - [medial_lemniscus, lateral, scp_decussation, L2/Lab02p21]
+  - id: rostral-pons
+    anchors: [mesencephalic_trigeminal, superior_cerebellar_peduncle, lateral_lemniscus]
+    needs: [mlf, medial_lemniscus, central_tegmental_tract, pontine_nuclei]
+    order:
+      - [mesencephalic_trigeminal, lateral, mlf, L9/Lab09p27]
+      - [superior_cerebellar_peduncle, lateral, mlf, L7/Lab07p14]
+      - [lateral_lemniscus, lateral, medial_lemniscus, L7/Lab07p14]
+      - [central_tegmental_tract, posterior, medial_lemniscus, L3/Lab03p13]
+      - [medial_lemniscus, posterior, pontine_nuclei, L2/Lab02p21]
+  - id: trigeminal
+    anchors: [motor_trigeminal, principal_trigeminal]
+    needs: [medial_lemniscus, central_tegmental_tract, pontine_nuclei]
+    order:
+      - [motor_trigeminal, medial, principal_trigeminal, L9/Lab09p27]
+      - [central_tegmental_tract, posterior, medial_lemniscus, L3/Lab03p13]
+      - [medial_lemniscus, posterior, pontine_nuclei, L2/Lab02p21]
+  - id: abducens-facial
+    anchors: [abducens, facial, superior_olive]
+    needs: [central_tegmental_tract, spinal_trigeminal, lateral_vestibular]
+    order:
+      - [abducens, medial, facial, L3/Lab03p07]
+      - [abducens, posterior, facial, L9/Lab09p17]
+      - [facial, lateral, central_tegmental_tract, L9/Lab09p17]
+      - [facial, posterior, superior_olive, L9/Lab09p17]
+      - [spinal_trigeminal, anterior, lateral_vestibular, L9/Lab09p17]
+  - id: pontomedullary
+    anchors: [ventral_cochlear, inferior_cerebellar_peduncle, inferior_olive]
+    needs: [medial_vestibular, inferior_vestibular, spinal_trigeminal, central_tegmental_tract]
+    order:
+      - [ventral_cochlear, lateral, inferior_cerebellar_peduncle, L7/Lab07p12]
+      - [inferior_vestibular, lateral, medial_vestibular, L7/Lab07p19]
+      - [inferior_vestibular, medial, inferior_cerebellar_peduncle, L7/Lab07p19]
+      - [spinal_trigeminal, anterior, inferior_vestibular, L9/Lab09p13]
+      - [central_tegmental_tract, posterior, inferior_olive, L3/Lab03p13]
+  - id: open-medulla
+    anchors: [hypoglossal, dorsal_vagal, solitary, ambiguus, inferior_olive]
+    needs: [medial_vestibular, spinal_trigeminal, inferior_cerebellar_peduncle, medial_lemniscus]
+    order:
+      - [dorsal_vagal, lateral, hypoglossal, L9/Lab09p09]
+      - [solitary, lateral, dorsal_vagal, L9/Lab09p09]
+      - [medial_vestibular, lateral, hypoglossal, L9/Lab09p09]
+      - [solitary, anterior, medial_vestibular, L9/Lab09p09]
+      - [spinal_trigeminal, anterior, medial_vestibular, L9/Lab09p09]
+      - [spinal_trigeminal, medial, inferior_cerebellar_peduncle, L9/Lab09p09]
+      - [ambiguus, between, [spinal_trigeminal, inferior_olive], L9/Lab09p09]
+      - [medial_lemniscus, medial, inferior_olive, L2/Lab02p21]
+  - id: dorsal-column-nuclei
+    anchors: [gracile, cuneate]
+    needs: [external_cuneate, spinal_trigeminal, hypoglossal]
+    order:
+      - [gracile, medial, cuneate, L2/Lab02p21]
+      - [external_cuneate, lateral, cuneate, L3/Lab03p16]
+      - [spinal_trigeminal, anterior, cuneate, L9/Lab09p06]
+      - [hypoglossal, anterior, gracile, L9/Lab09p06]
+
+# The sections are drawn whole, on a square `field_factor` times the tissue's extent.
+plate:
+  pixels: 1440
+  webp_quality: 80
+  field_factor: 1.06
+  # The outlines come from 0.1 mm label maps; this blur, in their pixels, takes their steps away.
+  outline_blur_px: 0.5
+  # Islands and holes under this many of those pixels (0.04 mm²) are not outlined.
+  min_piece_px: 4
+  # A structure that fails either check is not drawn. The build stops when it is one of `anchors`.
+  min_outline_iou: 0.85
+  min_on_tissue: 0.9
+  # The 0.1 mm and the high-resolution image must show the same tissue in the same place.
+  min_tissue_dice: 0.95
+
+# The regions whose detail shows the sections, and the level each opens on. A NextBrain region with a
+# plate of its own (config/donor-sections.yaml) is not listed: it shows that plate.
+regions:
+  aseg:midline:16: superior-colliculus
+  learning:midbrain: superior-colliculus
+  learning:pons: trigeminal
+  learning:medulla: open-medulla
+  learning:caudal-medulla: dorsal-column-nuclei
+  nextbrain:384: superior-colliculus
+  nextbrain:465: superior-colliculus
+  nextbrain:580: trigeminal
+  nextbrain:414: trigeminal
+  nextbrain:662: open-medulla
+  nextbrain:654: open-medulla

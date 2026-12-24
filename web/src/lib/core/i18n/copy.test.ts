@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import * as brainstemSections from './areas/brainstem-sections.ts';
 import * as bodyMapPanel from './areas/bodyMapPanel.ts';
 import * as donor from './areas/donor.ts';
 import * as ftract from './areas/ftract.ts';
@@ -59,6 +60,7 @@ const TABLES = {
     visualFieldPanel: visualFieldPanel.en,
     julichProbabilities: julichProbabilities.en,
     donor: donor.en,
+    'brainstem-sections': brainstemSections.en,
     ftract: ftract.en,
     statistics: statistics.en,
     scan: scan.en,
@@ -102,6 +104,7 @@ const TABLES = {
     visualFieldPanel: visualFieldPanel.fr,
     julichProbabilities: julichProbabilities.fr,
     donor: donor.fr,
+    'brainstem-sections': brainstemSections.fr,
     ftract: ftract.fr,
     statistics: statistics.fr,
     scan: scan.fr,
@@ -160,6 +163,8 @@ const POOLS = {
 
 /** Parameter kinds of every function that takes anything but strings, by `area.leaf`. */
 const KINDS: Record<string, string> = {
+  'brainstem-sections.progress': 'nn',
+  'brainstem-sections.picture': 'sn',
   'dissection.hiddenCount': 'n',
   'functional.section': 'n',
   'functional.contested': 'nn',

@@ -151,6 +151,7 @@ test('every area file is composed into both languages, once', () => {
           'visualFieldPanel',
           'julichProbabilities',
           'donor',
+          'brainstem-sections',
           'ftract',
           'statistics',
           'scan',

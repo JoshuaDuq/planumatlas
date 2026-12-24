@@ -1,0 +1,302 @@
+<!--
+  The brainstem in one NextBrain donor: Luxol fast blue sections from midbrain to medulla, with the
+  donor's own labels outlined and numbered as in the list under the picture. It opens on the level
+  that suits the region (`start`); pointing at a row, or pressing it, marks that structure's outline.
+  The last picture stays until the next one is read.
+-->
+<script lang="ts">
+  import type { Language } from '../../lib/types/index.ts';
+  import {
+    readBrainstemLevel,
+    type BrainstemLevel,
+  } from '../../lib/core/catalog/brainstem-sections.ts';
+  import * as sectionCopy from '../../lib/core/i18n/areas/brainstem-sections.ts';
+  import * as donorCopy from '../../lib/core/i18n/areas/donor.ts';
+  import IconButton from '../../lib/ui/IconButton.svelte';
+  import PlateFrame from './PlateFrame.svelte';
+
+  let {
+    lang,
+    open,
+    start,
+    levels,
+  }: { lang: Language; open: boolean; start: string; levels: readonly string[] } = $props();
+
+  const copy = $derived(lang === 'fr' ? sectionCopy.fr : sectionCopy.en);
+  const donor = $derived(lang === 'fr' ? donorCopy.fr : donorCopy.en);
+
+  // The reader's level, until a region that opens on another one is selected.
+  let wanted = $derived(start);
+  let shown = $state.raw<{ id: string; level: BrainstemLevel; picture: ImageBitmap } | null>(null);
+  let failed = $state<string | null>(null);
+  let pressed = $state<string | null>(null);
+  let pointed = $state<string | null>(null);
+  let live = true;
+
+  const position = $derived(levels.indexOf(wanted));
+  const level = $derived(shown?.level);
+  const marked = $derived(pointed ?? pressed);
+
+  $effect(() => {
+    const id = wanted;
+    if (!open || shown?.id === id || failed === id) return;
+    readBrainstemLevel(id).then(
+      (result) => {
+        // The reader may have stepped on, or the section unmounted, meanwhile.
+        if (!live || id !== wanted) return result.picture.close();
+        shown?.picture.close();
+        shown = { id, ...result };
+        pressed = null;
+        pointed = null;
+      },
+      (error: unknown) => {
+        failed = id;
+        console.error(error);
+      },
+    );
+  });
+
+  $effect(() => () => {
+    live = false;
+    shown?.picture.close();
+  });
+
+  // Closing the section forgets a failed read, so opening it again retries.
+  $effect(() => {
+    if (!open) failed = null;
+  });
+
+  function step(by: number) {
+    const next = levels[position + by];
+    if (!next) return;
+    failed = null;
+    wanted = next;
+  }
+</script>
+
+<div class="level" role="group" aria-label={copy.level}>
+  <IconButton
+    icon="previous"
+    label={copy.previous}
+    data-tooltip={copy.previous}
+    aria-disabled={position === 0 ? 'true' : undefined}
+    onclick={() => step(-1)}
+  />
+  <p aria-live="polite">
+    <strong>{copy.levels[wanted]}</strong>
+    <span>{copy.progress(position + 1, levels.length)}</span>
+  </p>
+  <IconButton
+    icon="next"
+    label={copy.next}
+    data-tooltip={copy.next}
+    aria-disabled={position === levels.length - 1 ? 'true' : undefined}
+    onclick={() => step(1)}
+  />
+</div>
+{#if failed === wanted}
+  <p class="detail-note" role="alert">{donor.failed}</p>
+{:else if shown && level}
+  <figure aria-busy={shown.id !== wanted}>
+    {#key shown}
+      <PlateFrame
+        {lang}
+        label={copy.picture(copy.levels[shown.id]!, level.donor)}
+        picture={shown.picture}
+        plate={{ pixels: level.pixels, field_mm: level.field_mm, up: 'A', right: 'R' }}
+        target={{ x: level.pixels / 2, y: level.pixels / 2 }}
+      >
+        {#snippet outlines(unit)}
+          {#each level.structures as { id, outline } (id)}
+            <g class={[marked && marked !== id && 'faint']}>
+              <path class="outline-halo" d={outline} />
+              <path class="outline" d={outline} />
+            </g>
+          {/each}
+          {#each level.structures.filter(({ id }) => id === marked) as { id, outline } (id)}
+            <path class="outline marked" d={outline} />
+          {/each}
+          {#each level.structures as { id, at }, index (id)}
+            <text
+              class={[marked && marked !== id && 'faint']}
+              x={at[0]}
+              y={at[1]}
+              font-size={12 * unit}
+              stroke-width={3 * unit}
+            >
+              {index + 1}
+            </text>
+          {/each}
+        {/snippet}
+      </PlateFrame>
+    {/key}
+    <figcaption>
+      <p>
+        <strong>{donor.notThisBrain}</strong>
+        {donor.donor(level.donor, level.side)}
+        {copy.outlines}
+      </p>
+      <p class="plate-meta">{donor.stain} · {donor.plane.axial}</p>
+    </figcaption>
+    <ol aria-label={copy.outlined}>
+      {#each level.structures as { id }, index (id)}
+        <li>
+          <button
+            type="button"
+            aria-pressed={pressed === id}
+            onclick={() => (pressed = pressed === id ? null : id)}
+            onpointerenter={(event) => event.pointerType === 'mouse' && (pointed = id)}
+            onpointerleave={() => (pointed = null)}
+          >
+            <span class="number">{index + 1}</span>
+            {copy.structures[id]}
+          </button>
+        </li>
+      {/each}
+    </ol>
+  </figure>
+  <p class="detail-note">
+    {donor.source(level.case.replace('-', '‑'), level.block, level.section)}
+  </p>
+{:else}
+  <div class="plate-wait" aria-hidden="true"></div>
+{/if}
+
+<style>
+  @layer features {
+    .level {
+      display: grid;
+      grid-template-columns: var(--control-height) 1fr var(--control-height);
+      align-items: center;
+      margin-top: var(--space-1);
+    }
+    .level p {
+      margin: 0;
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      text-align: center;
+      color: var(--text-secondary);
+    }
+    .level strong {
+      display: block;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .level span {
+      font-variant-numeric: tabular-nums;
+    }
+    .level :global(.icon-button) {
+      height: var(--control-height);
+    }
+    /* A step past either end turns away without leaving the Tab order (CircuitStepper.svelte). */
+    .level :global(.icon-button[aria-disabled='true']) {
+      background: none;
+      color: color-mix(in srgb, var(--text-tertiary) 55%, transparent);
+      cursor: default;
+    }
+    figure {
+      margin: var(--space-1) 0 0;
+    }
+    .plate-wait {
+      aspect-ratio: 1;
+      margin-top: var(--space-1);
+      border-radius: var(--radius-control);
+      background: var(--mpr-canvas);
+    }
+    .outline,
+    .outline-halo {
+      fill: none;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+    .outline {
+      stroke: var(--scene-outline);
+      stroke-width: 1px;
+    }
+    .outline-halo {
+      stroke: color-mix(in srgb, var(--overlay-halo-core) 55%, transparent);
+      stroke-width: 2.5px;
+    }
+    .outline.marked {
+      fill: color-mix(in srgb, var(--overlay-accent) 30%, transparent);
+      stroke-width: 2px;
+    }
+    .faint {
+      opacity: 0.45;
+    }
+    text {
+      fill: var(--overlay-ink);
+      stroke: var(--overlay-halo-core);
+      paint-order: stroke fill;
+      stroke-linejoin: round;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+      user-select: none;
+    }
+    ol {
+      margin: var(--space-2) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    li button {
+      display: flex;
+      gap: var(--space-2);
+      width: 100%;
+      min-height: 28px;
+      padding: var(--space-1) var(--space-2);
+      border: 0;
+      border-radius: var(--radius-control);
+      background: none;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      text-align: left;
+      cursor: pointer;
+    }
+    li button[aria-pressed='true'] {
+      background: var(--surface-tonal);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .number {
+      flex: none;
+      min-width: 1.25em;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      li button:hover:not([aria-pressed='true']) {
+        background: var(--surface-hover);
+      }
+    }
+    @media (pointer: coarse) {
+      li button {
+        align-items: center;
+        min-height: 44px;
+      }
+    }
+    figcaption {
+      margin-top: var(--space-2);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
+    figcaption strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .plate-meta {
+      margin-top: var(--space-1);
+    }
+  }
+
+  @layer a11y {
+    @media (forced-colors: active) {
+      .level :global(.icon-button[aria-disabled='true']) {
+        color: GrayText;
+      }
+    }
+  }
+</style>
