@@ -9,8 +9,8 @@ const PHONE_SMOKE = '**/phone-smoke.spec.ts';
 export default defineConfig({
   testDir: './e2e/journeys',
   testMatch: '**/*.spec.ts',
-  // Software WebGL makes the first frame slow to settle.
-  timeout: 180_000,
+  // Software WebGL makes the first frame slow to settle, and GitHub's runners vary twofold in speed.
+  timeout: 300_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,

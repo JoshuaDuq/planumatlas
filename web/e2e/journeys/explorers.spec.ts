@@ -9,7 +9,7 @@ test('open a function and Restore, open a deficit, then search and step a circui
   app,
 }) => {
   // Three explorers on one load, each downloading what it opens, on software WebGL.
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   const { page } = app;
   await app.gotoHash({ tab: 'functions' });
   await app.ready();

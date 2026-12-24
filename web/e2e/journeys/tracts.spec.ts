@@ -9,7 +9,6 @@ const AF_LEFT = 'Arcuate fasciculus L, left';
 test('the first check of a bundle downloads and draws it, the lengths CSV downloads, and the Linked MRI shows FA', async ({
   app,
 }) => {
-  test.setTimeout(300_000);
   const { page } = app;
   await page.setViewportSize({ width: 1280, height: 800 });
   await app.gotoHash({ tab: 'diffusion' });
