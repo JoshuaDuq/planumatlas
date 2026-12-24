@@ -290,6 +290,7 @@
         const [first] = model.domains ? functionsAt(model.domains, id) : [];
         return {
           name: labelOf(region, language)?.name ?? region.label,
+          cortical: region.kind === 'cortex',
           leading: first ? { id: first.id, name: domainName(first, language) } : null,
         };
       },

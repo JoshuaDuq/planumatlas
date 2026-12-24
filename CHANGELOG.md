@@ -452,6 +452,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   and cerebellum stayed opaque grey and hid most of it.
 - The **Visual field map** no longer draws specks of predicted response, or of the measured-field line,
   along the border of V3.
+- The tour's step on **Focus** draws the brain as **Focus** does, with the cortex opaque grey around a
+  cortical region.
 - On the MNI template, the right **superior frontal sulcus** of the Destrieux atlas no longer covers a
   gyral crown near the frontal pole. FreeSurfer had labelled the crown as sulcus. It is now part of the
   right middle frontal gyrus, on the surface, on cuts and in the measurements.
