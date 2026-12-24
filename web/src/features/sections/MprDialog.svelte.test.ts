@@ -12,7 +12,7 @@ import type { FakeEngine } from '../../lib/engine/fake.ts';
 import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { CoordinateSpaces, Language, Manifest } from '../../lib/types/index.ts';
-import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
+import { expectAxeClean, expectInkKept, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { createMprDialog } from './mpr-dialog.svelte.ts';
 import { VIRIDIS, drawOutlines, pointOnPlane } from './mpr-draw.ts';
 import type { MprDialogController } from './mpr-dialog.svelte.ts';
@@ -1641,6 +1641,13 @@ describe('contrast and colour modes', () => {
         resolve('CanvasText'),
       );
     });
+  });
+
+  test('forced colours keep the ink of the side letters and of the convention on their dark halo', async () => {
+    await opened();
+    const marks = shell().querySelectorAll('.edge, .convention');
+    expect(marks.length).toBeGreaterThan(4);
+    await expectInkKept(marks);
   });
 
   test('more contrast gives the dialog the stronger text and border colours', async () => {

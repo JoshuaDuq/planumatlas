@@ -452,6 +452,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   and cerebellum stayed opaque grey and hid most of it.
 - The **Visual field map** no longer draws specks of predicted response, or of the measured-field line,
   along the border of V3.
+- **Linked MRI** shows its three planes together in a 1280 × 720 window, instead of one above the fold.
+- In Windows contrast themes, the side letters of **Linked MRI** and of **Donor tissue** stay legible.
 - In a window 1280 px wide, a colour key of more than eight rows, such as **Lobes** or **Yeo 17
   networks**, starts open where it fits. A saved image then names its colours.
 - The tour's step on **Focus** draws the brain as **Focus** does, with the cortex opaque grey around a
