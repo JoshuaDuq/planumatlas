@@ -247,6 +247,10 @@
    "[183] → \"183 deficits\"",
    "[12345] → \"12345 deficits\""
   ],
+  "viaAtlas": [
+   "[\"Alpha\"] → \"(via Alpha)\"",
+   "[\"\"] → \"(via )\""
+  ],
   "atRegion": "Involving this region",
   "studyDesigns": "Supporting studies. Group: lesion mapping and meta-analyses. Cases: case reports and series.",
   "mappedOnNote": [

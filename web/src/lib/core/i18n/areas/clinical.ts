@@ -14,6 +14,8 @@ export const en = {
     `Functions: ${count} activation ${count === 1 ? 'map matches' : 'maps match'} “${query}”`,
   results: (count: number) =>
     count ? `${count} ${count === 1 ? 'deficit' : 'deficits'}` : 'No match',
+  // After the deficits of a region whose evidence is mapped on another atlas.
+  viaAtlas: (atlas: string) => `(via ${atlas})`,
   // The Deficits list's first group while a region is selected.
   atRegion: 'Involving this region',
   // Under a cortical region of another atlas than the one the findings are mapped on.
@@ -115,6 +117,7 @@ export const fr: typeof en = {
     `Fonctions\u202f: ${count} ${count === 1 ? 'carte d’activation correspond' : 'cartes d’activation correspondent'} à «\u00a0${query}\u00a0»`,
   results: (count: number) =>
     count ? `${count} ${count === 1 ? 'déficit' : 'déficits'}` : 'Aucun résultat',
+  viaAtlas: (atlas: string) => `(via ${atlas})`,
   atRegion: 'Touchant cette région',
   studyDesigns:
     'Études à l’appui. Groupe\u202f: cartographie lésion–symptôme et méta-analyses. Cas\u202f: études et séries de cas.',
