@@ -60,7 +60,7 @@ function report(lang: 'en' | 'fr', spaces?: CoordinateSpaces) {
 test('the centre is in MNI millimetres on the template, in surface RAS on a person', async () => {
   await loadTemplateCopy('mni152');
   const spaces = mni152.coordinate_spaces as unknown as CoordinateSpaces;
-  expect(report('en')).toMatch(/Centre −20\.0, −41\.0, −48\.0.mm.* surface RAS/s);
+  expect(report('en')).toMatch(/Centre −20\.0, −41\.0, −48\.0.mm.* surface\u00a0RAS/s);
   expect(report('en', spaces)).toMatch(/Centre −21\.7, −63\.1, −34\.8.mm.* MNI/s);
   // The radius and the volume above it stay at the drawn size, and a person's need no such line.
   expect(report('en', spaces)).toContain(

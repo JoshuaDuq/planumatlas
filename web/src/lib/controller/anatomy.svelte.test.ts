@@ -105,11 +105,11 @@ function build() {
 }
 
 const cameraCalls = () => engine.calls.filter((call) => call.domain === 'camera');
-/** The camera's moves: `clearestView` only looks. */
+/** The camera's moves: `clearestView` and `outOfSight` only look. */
 const cameraMethods = () =>
   cameraCalls()
     .map((call) => call.method)
-    .filter((method) => method !== 'clearestView');
+    .filter((method) => method !== 'clearestView' && method !== 'outOfSight');
 
 beforeEach(() => {
   engine = createFakeEngine({ manifest: published });
@@ -1071,6 +1071,27 @@ describe('revealing a region', () => {
     await anatomy.openConstituent(constituent.id);
     expect(engine.model.state.selectedRegion?.id).toBe(constituent.id);
     expect(cameraMethods()).toEqual(['frameRegion']);
+  });
+
+  test('a cortical region another one’s sheet opens is turned to where the heading hides it', async () => {
+    const { anatomy, session } = build();
+    vi.spyOn(engine.camera, 'clearestView').mockReturnValue({ view: 'right', medial: false });
+    await anatomy.openConstituent('destrieux:right:30');
+    expect(engine.model.state.selectedRegion?.id).toBe('destrieux:right:30');
+    expect(session.state.view).toBe('right');
+    expect(cameraMethods()).toEqual(['applyView']);
+  });
+
+  test('a part of the cerebellum out of sight is framed from its own side; one in sight from where the reader is', async () => {
+    const { anatomy, session } = build();
+    const lobule = 'aseg:right:47';
+    const outOfSight = vi.spyOn(engine.camera, 'outOfSight');
+    await anatomy.openConstituent(lobule);
+    expect(session.state.view).toBe('oblique');
+    outOfSight.mockImplementation((ids) => ids.filter((id) => id === lobule));
+    await anatomy.openConstituent(lobule);
+    expect(session.state.view).toBe('right');
+    expect(cameraMethods()).toEqual(['frameRegion', 'applyView', 'frameRegion']);
   });
 
   test.each(['openConstituent', 'showRegion'] as const)(

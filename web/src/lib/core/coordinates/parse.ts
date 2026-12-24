@@ -23,3 +23,9 @@ export function parseCoordinate(text: string): Coordinate | null {
   if (tokens.length !== 3 || !tokens.every((token) => NUMBER.test(token))) return null;
   return tokens.map(Number) as Coordinate;
 }
+
+/** Whether a copied position names surface RAS (i18n `framed`): this brain's own millimetres, not MNI. */
+export const isSurfaceRas = (text: string): boolean => {
+  const position = text.replace(/,?\s*(?:surface\s+RAS|RAS\s+de\s+surface)\s*$/i, '');
+  return position !== text && parseCoordinate(position) !== null;
+};

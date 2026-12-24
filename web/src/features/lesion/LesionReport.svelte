@@ -12,7 +12,7 @@
   import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { count, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import * as words from '../../lib/core/i18n/areas/lesion.ts';
-  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { framed, t, templateCopy } from '../../lib/core/i18n/index.ts';
   import {
     lesionSides,
     measuredTenth,
@@ -264,7 +264,7 @@
   </p>
   <p class="coordinate-fact">
     {centred[0]}<CopyValue
-      value={formatRas(readout.point([...sphere.centre]), lang)}
+      value={framed(formatRas(readout.point([...sphere.centre]), lang), lang, readout.mni)}
       words={t(lang, 'inspector').copyValue}
     />{centred[1]}
   </p>

@@ -27,7 +27,7 @@
   } from '../../lib/core/coordinates/spaces.ts';
   import { decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import * as words from '../../lib/core/i18n/areas/lesion.ts';
-  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { framed, t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { regionWithSide, sharePercent } from '../../lib/core/lesion/report.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
   import type { CoordinateSpaces, JulichProbabilities, Language } from '../../lib/types/index.ts';
@@ -301,7 +301,7 @@
   <p class="selection-context">{copy.entered(entered, spaceLabel)}</p>
   <p class="coordinate-fact">
     {landed[0]}<CopyValue
-      value={formatRas(readout.point([...sphere.centre]), lang)}
+      value={framed(formatRas(readout.point([...sphere.centre]), lang), lang, readout.mni)}
       words={t(lang, 'inspector').copyValue}
     />{landed[1]}
   </p>

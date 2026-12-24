@@ -46,7 +46,7 @@ test('Destrieux regions carry a French lobe as their navigation group', () => {
 test('French aliases and common abbreviations are searchable', () => {
   const gfi = labelOf(region({ atlas: 'destrieux', source_name: 'G_front_inf-Opercular' }), 'fr');
   assert.ok(gfi.aliases.includes('GFI'));
-  assert.ok(gfi.aliases.includes('Broca'));
+  assert.ok(gfi.aliases.includes('aire de Broca'));
 
   const fusiforme = labelOf(
     region({ atlas: 'destrieux', source_name: 'G_oc-temp_lat-fusifor' }),

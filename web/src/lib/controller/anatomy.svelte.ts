@@ -184,6 +184,14 @@ export function createAnatomyCommands(
     const hidden = beneathCortex(region) && cortexVisible && cortexOpacity >= 1;
     const lost = named && region.kind === 'cortex';
     if ((hidden || lost) && !isolatedRegion) model.setFocused(true);
+    // A cerebellar lobule behind the brainstem or the other side is seen from its own.
+    const side = region.hemisphere;
+    if (named && region.kind === 'structure' && !hidden && !sections.active) {
+      if ((side === 'left' || side === 'right') && camera.outOfSight([id]).length) {
+        session.setView(side, { keepNotice: true });
+        camera.applyView(side, { immediate });
+      }
+    }
     camera.frameRegion(id, { immediate, context: hidden });
   }
 
@@ -547,7 +555,7 @@ export function createAnatomyCommands(
       model.setInternalSystem(null);
       if (await commands.openRegion(id, current)) {
         commands.succeeded('region');
-        focusSelection();
+        focusSelection({ named: true });
       }
     } catch (error) {
       commands.failIfCurrent(current, 'region', error, undefined, () => {

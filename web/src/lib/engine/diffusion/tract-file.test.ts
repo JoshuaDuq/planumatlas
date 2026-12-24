@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 // First, before any job has started the module's one worker.
-test('DIFF-05 a tract worker script that does not load rejects as asset-updated', async () => {
+test('DIFF-05 a tract worker script that does not load rejects as a failed download, and the page hears of it', async () => {
   const preload = vi.fn();
   vi.stubGlobal('dispatchEvent', preload);
   vi.stubGlobal(
@@ -84,7 +84,7 @@ test('DIFF-05 a tract worker script that does not load rejects as asset-updated'
     file: 'never.trk',
   }).catch((caught: unknown) => caught);
   assert.ok(error instanceof AssetError, String(error));
-  assert.equal(error.code, 'asset-updated');
+  assert.equal(error.code, 'asset-fetch');
   assert.deepEqual(
     preload.mock.calls.map(([event]) => [event.type, event.payload]),
     [['vite:preloadError', error]],

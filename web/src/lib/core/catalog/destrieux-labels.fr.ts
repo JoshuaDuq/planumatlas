@@ -28,7 +28,7 @@ export const DESTRIEUX_LABELS_FR: Record<string, DestrieuxLabel> = {
   'G_front_inf-Opercular': {
     name: 'Partie operculaire du gyrus frontal inférieur',
     lobe: 'Frontal',
-    aliases: ['GFI', 'pars opercularis', 'Broca', 'IFG'],
+    aliases: ['GFI', 'pars opercularis', 'aire de Broca', 'IFG'],
   },
   'G_front_inf-Orbital': {
     name: 'Partie orbitaire du gyrus frontal inférieur',
@@ -38,7 +38,7 @@ export const DESTRIEUX_LABELS_FR: Record<string, DestrieuxLabel> = {
   'G_front_inf-Triangul': {
     name: 'Partie triangulaire du gyrus frontal inférieur',
     lobe: 'Frontal',
-    aliases: ['GFI', 'pars triangularis', 'Broca', 'IFG'],
+    aliases: ['GFI', 'pars triangularis', 'aire de Broca', 'IFG'],
   },
   G_front_middle: { name: 'Gyrus frontal moyen', lobe: 'Frontal', aliases: ['GFM', 'MFG'] },
   G_front_sup: { name: 'Gyrus frontal supérieur', lobe: 'Frontal', aliases: ['GFS', 'SFG'] },

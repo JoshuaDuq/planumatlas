@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { readModel } from '../../lib/core/catalog/test-support.ts';
-import type { Manifest } from '../../lib/types/index.ts';
+import { asSettings, readModel } from '../../lib/core/catalog/test-support.ts';
+import { createCatalog } from '../../lib/core/catalog/catalog.ts';
+import type { Language, Manifest, Region } from '../../lib/types/index.ts';
 import { indexLabels, findLabels, appendMark, parseSet, setText, type Marks } from './sets.ts';
 
 const cdmd = readModel<Manifest>('cdmd/manifest.json'),
@@ -35,17 +36,40 @@ it('offers only real labels and a DOI for every source including cuts and supple
   expect(b.sources.has('pam50')).toBe(false);
 });
 
-it('searches both languages ignoring accents, filters sides and prefers a complete ID', () => {
-  const hits = findLabels(a, 'noyau caude', 'left');
+const settings = asSettings({
+  atlas: 'hcp-mmp',
+  detail: 'learning',
+  cutAtlas: 'hcp-mmp',
+  hemisphere: 'both',
+  cortexVisible: true,
+  cortexOpacity: 1,
+  isolatedRegion: null,
+});
+const catalog = createCatalog(cdmd);
+const find = (query: string, side: Region['hemisphere'] | 'all' = 'all', lang: Language = 'en') =>
+  findLabels(a, query, side, (q) => catalog.search(q, { ...settings, lang }, Infinity), settings);
+
+it('ranks as the Anatomy search does: a name before the ID numbers and codes that hold it', () => {
+  expect(find('area 4', 'left')[0]?.r.id).toBe('hcp-mmp:left:8');
+  // A label ID number is no name: only regions named so are listed.
+  expect(find('area 4').every((x) => x.r.source_name !== 'L_V2_ROI')).toBe(true);
+});
+
+it('filters sides, reads accents and French names, and puts a complete ID or source name first', () => {
+  const hits = find('noyau caude', 'left', 'fr');
   expect(hits.some((x) => x.r.id === 'learning:left:caudate')).toBe(true);
   expect(hits.every((x) => x.r.hemisphere === 'left')).toBe(true);
-  expect(findLabels(a, 'Caudate', 'right').some((x) => x.r.id === 'learning:right:caudate')).toBe(
-    true,
-  );
   // French names carry a typographic apostrophe; a keyboard types a plain one.
-  expect(findLabels(a, "l'insula", 'left').length).toBeGreaterThan(0);
-  expect(findLabels(a, 'aseg:left:4', 'all')[0]?.r.id).toBe('aseg:left:4');
-  expect(findLabels(a, left, 'right')).toEqual([]);
+  expect(find("l'insula", 'left', 'fr').length).toBeGreaterThan(0);
+  expect(find('aseg:left:4')[0]?.r.id).toBe('aseg:left:4');
+  expect(find('L_V1_ROI')[0]?.r.id).toBe(left);
+  expect(find(left, 'right')).toEqual([]);
+});
+
+it('lists every region with no query, those drawn now first', () => {
+  const all = find('');
+  expect(all).toHaveLength(a.entries.length);
+  expect(all[0]!.r.atlas).toBe('hcp-mmp');
 });
 
 it('uses the least held ink in palette order, preserving supplied colours and the original draft', () => {

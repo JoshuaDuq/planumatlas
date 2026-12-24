@@ -23,7 +23,10 @@ function page() {
   vi.stubGlobal('dispatchEvent', (event: Event) => window.dispatchEvent(event));
   const notices: Notice[] = [];
   offerReloadAfterDeploy(
-    { session: { notify: (notice) => notices.push(notice) }, language: { current: 'en' } },
+    {
+      session: { notify: (notice) => void notices.push(notice), state: { notice: null } },
+      language: { current: 'en' },
+    },
     window,
   );
   return notices;
@@ -40,10 +43,11 @@ test('a worker script that did not load fails the job as asset-updated and offer
     failingWorker(() => new Event('error')),
   );
   const jobs = new GeometryJobs();
-  await expect(jobs.feather([new Mesh(new BoxGeometry())])).rejects.toMatchObject({
-    code: 'asset-updated',
-  });
+  const error: unknown = await jobs
+    .feather([new Mesh(new BoxGeometry())])
+    .catch((reason: unknown) => reason);
   await vi.waitFor(() => expect(notices).toHaveLength(1));
+  expect(error).toHaveProperty('code', 'asset-updated');
   expect(notices).toEqual([
     {
       kind: 'error',

@@ -1,4 +1,5 @@
 import { untrack } from 'svelte';
+import { onceJudged } from '../core/assets/lost-file.svelte.ts';
 import type { createCatalog } from '../core/catalog/catalog.ts';
 import {
   ALL_DOMAINS,
@@ -210,9 +211,11 @@ export function createExcursions(
 
   /** A failure a newer deploy causes also needs the notice's Reload; panels word their own. */
   function offerReload(error: unknown) {
-    if ((error as { code?: string } | null)?.code === 'asset-updated') {
-      commands.fail('landmark', error);
-    }
+    onceJudged(error, () => {
+      if ((error as { code?: string } | null)?.code === 'asset-updated') {
+        commands.fail('landmark', error);
+      }
+    });
   }
 
   /** The scene an excursion leaves, and its tab, held once: later steps of the excursion keep the first. */

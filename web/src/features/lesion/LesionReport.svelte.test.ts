@@ -262,8 +262,8 @@ test('the centre on this brain is given and copied as shown, in the reader’s n
   const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
   try {
     await mount('fr');
-    const centre = '\u221250,0\u202f; \u221220,0\u202f; +5,0\u202fmm';
-    expect(paragraph(/^Centre /).textContent!.trim()).toBe(`Centre ${centre}, RAS de surface`);
+    const centre = '\u221250,0\u202f; \u221220,0\u202f; +5,0\u202fmm, RAS\u00a0de\u00a0surface';
+    expect(paragraph(/^Centre /).textContent!.trim()).toBe(`Centre ${centre}`);
     await page.getByRole('button', { name: `${centre}, Copier`, exact: true }).click();
     expect(write).toHaveBeenCalledExactlyOnceWith(centre);
     await expect.poll(() => region.textContent).toBe('Copié');

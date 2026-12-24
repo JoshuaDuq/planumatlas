@@ -1,8 +1,5 @@
-/** Keep one component and one import promise. Panels that offer Retry release a failed promise. */
-export function createLazyComponent<T>(
-  read: () => Promise<{ default: T }>,
-  { retry = false } = {},
-) {
+/** Keep one component and one import promise. A failed import is released, so the next load asks again. */
+export function createLazyComponent<T>(read: () => Promise<{ default: T }>) {
   let component = $state<T | null>(null);
   let loading: Promise<void> | null = null;
 
@@ -13,16 +10,15 @@ export function createLazyComponent<T>(
   };
 
   function load(): Promise<void> {
-    if (loading) return loading;
-    const pending = read().then((module) => {
-      component = module.default;
-    });
-    loading = retry
-      ? pending.catch((error: unknown) => {
-          loading = null;
-          throw error;
-        })
-      : pending;
+    loading ??= read().then(
+      (module) => {
+        component = module.default;
+      },
+      (error: unknown) => {
+        loading = null;
+        throw error;
+      },
+    );
     return loading;
   }
 

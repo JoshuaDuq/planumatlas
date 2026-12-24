@@ -3,7 +3,7 @@ import type { Coordinate } from '../coordinates/parse.ts';
 import { readoutOf } from '../coordinates/readout.ts';
 import { enteredPoint, enteredSpace } from '../coordinates/space-wording.ts';
 import { formatRas, grouped, withUnit } from '../format.ts';
-import { t, templateCopy } from '../i18n/index.ts';
+import { framed, t, templateCopy } from '../i18n/index.ts';
 import type { Circuit } from '../learning/catalog.ts';
 import { bundleName } from '../tracts.ts';
 
@@ -66,7 +66,7 @@ export function onStage(lang: Language, facts: StageFacts): OnStage[] {
       });
     } else {
       const centre = (readout.mni ? templateCopy(lang) : t(lang, 'lesionTool')).centre(
-        formatRas(readout.point([...sphere.centre]), lang),
+        framed(formatRas(readout.point([...sphere.centre]), lang), lang, readout.mni),
       );
       shown.push({ title: copy.lesion, details: [centre, radius] });
     }

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { parseCoordinate } from './parse.ts';
+import { formatRas } from '../format.ts';
+import { framed } from '../i18n/index.ts';
+import { isSurfaceRas, parseCoordinate } from './parse.ts';
 
 test('reads a coordinate however a paper or its table prints it', () => {
   for (const text of [
@@ -61,4 +63,17 @@ test('refuses anything but exactly three finite numbers', () => {
   ]) {
     assert.equal(parseCoordinate(text), null, text);
   }
+});
+
+test('a position copied from this brain names surface RAS and is not read as a coordinate', () => {
+  for (const [lang, position] of [
+    ['en', [-45.2, 22.1, 6]],
+    ['fr', [-45.2, 22.1, 6]],
+  ] as const) {
+    const copied = framed(formatRas(position, lang), lang, false);
+    assert.equal(isSurfaceRas(copied), true, copied);
+    assert.equal(parseCoordinate(copied), null, copied);
+    assert.equal(isSurfaceRas(formatRas(position, lang)), false);
+  }
+  assert.equal(isSurfaceRas('surface RAS'), false);
 });

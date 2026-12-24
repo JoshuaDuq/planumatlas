@@ -42,7 +42,9 @@ function tierOf(text: string, query: string): number {
   if (text === query) return EXACT;
   if (text.startsWith(query)) return PREFIX;
   if (!text.includes(query)) return NO_MATCH;
-  return startsAWord(text, query) ? WORD : SUBSTRING;
+  if (startsAWord(text, query)) return WORD;
+  // Three letters fall inside many words (SMA, suprachiasmatic); inside a numbered code they are its own.
+  return query.length > 3 || /\d/.test(text) ? SUBSTRING : NO_MATCH;
 }
 
 /** The edits a query word of this length may be from a name's word: none under five letters. */

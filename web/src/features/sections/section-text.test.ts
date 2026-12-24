@@ -59,7 +59,7 @@ test('angles are whole degrees, the azimuth signed', () => {
 describe('the status sentence', () => {
   test('says the position, grid and labels; the shown line leaves the position to the slider', () => {
     expect(sectionSentences(input())).toEqual({
-      said: 'Tissue cut at −12.5\u202fmm surface RAS, 1\u202fmm grid, native Destrieux labels',
+      said: 'Tissue cut at −12.5\u202fmm surface\u00a0RAS, 1\u202fmm grid, native Destrieux labels',
       shown: '1\u202fmm grid, native Destrieux labels, surface RAS coordinates',
     });
   });
@@ -67,7 +67,7 @@ describe('the status sentence', () => {
   test('is French in French, with the decimal comma', () => {
     const { said } = sectionSentences(input({ lang: 'fr', offset: 3.25, spacing: 0.8 }));
     expect(said).toBe(
-      'Coupe tissulaire à +3,25\u202fmm, RAS de surface, grille de 0,8\u202fmm, étiquettes Destrieux natives',
+      'Coupe tissulaire à +3,25\u202fmm, RAS\u00a0de\u00a0surface, grille de 0,8\u202fmm, étiquettes Destrieux natives',
     );
   });
 
@@ -84,7 +84,7 @@ describe('the status sentence', () => {
 
   test('over the MRI colouring it is an MRI cut on its 1 mm grid', () => {
     expect(sectionSentences(input({ surfaceColor: 'mri' }))).toEqual({
-      said: 'MRI cut at −12.5\u202fmm surface RAS, 1\u202fmm source grid, native Destrieux labels',
+      said: 'MRI cut at −12.5\u202fmm surface\u00a0RAS, 1\u202fmm source grid, native Destrieux labels',
       shown: 'MRI, 1\u202fmm source grid, native Destrieux labels, surface RAS coordinates',
     });
   });

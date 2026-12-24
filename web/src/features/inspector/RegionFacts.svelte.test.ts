@@ -146,7 +146,7 @@ describe('THICK-05 the measurements of a cortical region', () => {
       [...document.querySelectorAll('.measurements dt')].map((term) => term.textContent);
     await render(RegionFacts, { region: nucleus, lang: 'en', centroid: [1, 2, 3] });
     await open();
-    expect(terms()).toContain('Centroid (surface RAS)');
+    expect(terms()).toContain('Centroid');
     expect(terms()).not.toContain('Volume');
     expect(document.querySelector('.measurements')!.textContent).not.toContain('mm³');
     cleanup();
@@ -169,7 +169,7 @@ test('the centroid is in surface RAS on a person, and in MNI millimetres on the 
   const centroid = [-38.25, 35.55, -11.25];
   await render(RegionFacts, { region: precentral, lang: 'en', centroid });
   await open();
-  expect(facts()).toContainEqual(['Centroid (surface RAS)', '−38.3, +35.5, −11.3 mm']);
+  expect(facts()).toContainEqual(['Centroid', '−38.3, +35.5, −11.3 mm surface RAS']);
   expect(facts()).toContainEqual(['Pial surface area', '4 185 mm²']);
   cleanup();
   await loadTemplateCopy('mni152');

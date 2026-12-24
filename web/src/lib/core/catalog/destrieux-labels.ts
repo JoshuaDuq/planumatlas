@@ -37,7 +37,7 @@ export const DESTRIEUX_LABELS: Record<string, DestrieuxLabel> = {
   'G_front_inf-Opercular': {
     name: 'Opercular part of the inferior frontal gyrus',
     lobe: 'Frontal',
-    aliases: ['IFG', 'pars opercularis', 'Broca'],
+    aliases: ['IFG', 'pars opercularis', 'Broca’s area'],
   },
   'G_front_inf-Orbital': {
     name: 'Orbital part of the inferior frontal gyrus',
@@ -47,7 +47,7 @@ export const DESTRIEUX_LABELS: Record<string, DestrieuxLabel> = {
   'G_front_inf-Triangul': {
     name: 'Triangular part of the inferior frontal gyrus',
     lobe: 'Frontal',
-    aliases: ['IFG', 'pars triangularis', 'Broca'],
+    aliases: ['IFG', 'pars triangularis', 'Broca’s area'],
   },
   G_front_middle: { name: 'Middle frontal gyrus', lobe: 'Frontal', aliases: ['MFG'] },
   G_front_sup: { name: 'Superior frontal gyrus', lobe: 'Frontal', aliases: ['SFG'] },
@@ -99,7 +99,7 @@ export const DESTRIEUX_LABELS: Record<string, DestrieuxLabel> = {
   'Lat_Fis-post': {
     name: 'Posterior ramus of the lateral fissure',
     lobe: 'Lateral fissure',
-    aliases: ['Sylvian'],
+    aliases: ['Sylvian fissure'],
   },
   Pole_occipital: { name: 'Occipital pole', lobe: 'Occipital' },
   Pole_temporal: { name: 'Temporal pole', lobe: 'Temporal' },

@@ -13,7 +13,7 @@
   import { decimal, formatRas, quantity, withUnit } from '../../lib/core/format.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
   import { readoutOf } from '../../lib/core/coordinates/readout.ts';
-  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { framed, t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import CopyValue from '../../lib/ui/CopyValue.svelte';
@@ -133,7 +133,7 @@
       {/if}
       <dt>{readout.mni ? templateCopy(lang).centroid : copy.centroid}</dt>
       <dd class="measure">
-        {@render value(place ? formatRas(place, lang) : ABSENT)}
+        {@render value(place ? framed(formatRas(place, lang), lang, readout.mni) : ABSENT)}
       </dd>
       {#key `${region.id}:${lang}`}
         <SourceLabel {region} {lang} />

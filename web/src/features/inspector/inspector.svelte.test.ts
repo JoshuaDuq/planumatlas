@@ -141,10 +141,10 @@ describe('selected region', () => {
     const facts = root().querySelector('dl.facts')!;
     expect([...facts.querySelectorAll('dt')].map(text)).toEqual([
       'Pial surface area',
-      'Centroid (surface RAS)',
+      'Centroid',
       'Source label',
     ]);
-    expect(text(facts.querySelectorAll('dd')[1]!)).toBe('−12.3, +56.8, −9.0 mm');
+    expect(text(facts.querySelectorAll('dd')[1]!)).toBe('−12.3, +56.8, −9.0 mm surface RAS');
     expect(text(facts.querySelectorAll('dd')[2]!)).toContain('· 1');
     // Order of the DOM is the order on screen (WCAG 1.3.2): name, context, commands, facts.
     const order = [...root().querySelectorAll('h2, dl.selection-context, .actions, dl.facts')];
@@ -665,13 +665,17 @@ describe('copying facts', () => {
       const dd = (index: number) => facts().querySelectorAll('dd')[index]!;
       expect(copies()).toEqual([
         '2\u202f783\u202fmm², Copy',
-        '\u221212.3, +56.8, \u22129.0\u202fmm, Copy',
+        '\u221212.3, +56.8, \u22129.0\u202fmm surface\u00a0RAS, Copy',
         '1, Copy',
       ]);
       await page
-        .getByRole('button', { name: '\u221212.3, +56.8, \u22129.0\u202fmm, Copy' })
+        .getByRole('button', {
+          name: '\u221212.3, +56.8, \u22129.0\u202fmm surface\u00a0RAS, Copy',
+        })
         .click();
-      expect(write).toHaveBeenCalledExactlyOnceWith('\u221212.3, +56.8, \u22129.0\u202fmm');
+      expect(write).toHaveBeenCalledExactlyOnceWith(
+        '\u221212.3, +56.8, \u22129.0\u202fmm surface\u00a0RAS',
+      );
       await expect.poll(() => region.textContent).toBe('Copied');
 
       // No centroid: the dash stays plain text.

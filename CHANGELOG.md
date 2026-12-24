@@ -18,6 +18,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   face the other hemisphere is hidden until **Focus** ends.
 - The search in **Anatomy** lists matches of the other atlases under each atlas's name when the shown
   one has none. Three numbers, such as `-42, 22, 6`, offer to place them as a coordinate.
+- When no region has the name searched for, the search in **Anatomy** lists the regions whose
+  definition contains it, with the sentence. "Wernicke's area" finds the planum temporale, and "premotor
+  cortex" the precentral gyrus. Common abbreviations such as STN, LGN, GPi and NAcc find their
+  structures.
 - With **Cortical thickness** or **Sulcal depth** drawn, the key has a marked scale and the pointer's
   label gives the value under it.
 - Saved images and embedded frames name the circuit, tracts, coordinate or simulated lesion they show.
@@ -51,7 +55,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Add** › **Coordinate** has **Table of peaks**: up to 100 MNI coordinates pasted from a paper, each
   named by its Julich-Brain probabilities, with a CSV.
 - **Display** has **Highlight sets**: build up to twelve highlights by search or a pasted list, choose
-  their colours and apply them together. The list downloads as text and pastes back.
+  their colours and apply them together. The list downloads as text and pastes back. The search ranks
+  regions as the one in **Anatomy** does.
 - **Theme** in the ⋯ menu has two more choices. **Grey** puts the panels on light grey, with less glare
   beside the black stage than white. **Black** gives the panels the stage's black, for a dark room.
   The brain and the controls on it look the same in every theme.
@@ -195,6 +200,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The **Centroid** of a region is followed by "surface RAS", so a copied position names its space. The
+  search and **Add** › **Coordinate** refuse such a position instead of reading it as an MNI coordinate.
+- An abbreviation of up to three letters matches the start of a word, or any part of a name that has a
+  number. "SMA" no longer finds the suprachiasmatic nucleus.
 - The note on a region's segmentation is in a closed row of the sheet, **Segmentation limits**, instead
   of above the commands.
 - The teaching set lists the claustrum under **Basal ganglia**, as the NextBrain level does.
@@ -433,6 +442,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - On the MNI template, the right **superior frontal sulcus** of the Destrieux atlas no longer covers a
   gyral crown near the frontal pole. FreeSurfer had labelled the crown as sulcus. It is now part of the
   right middle frontal gyrus, on the surface, on cuts and in the measurements.
+- A region opened from **Compare left and right** or from **Parts** turns the brain when the region is on
+  the side away from the viewer.
+- A panel or list that failed to download loads on the next try, without reloading the page. A lost
+  connection is reported as such, not as a new version of Planum.
+- The note on **Your highlights** says when an overlay hides them.
 - Mean **cortical thickness** leaves out the points FreeSurfer did not measure, which had counted as
   0 mm. The means of 33 HCP-MMP, Julich-Brain and Schaefer regions rise, such as left entorhinal
   cortex on HCP-MMP, from 1.98 to 2.83 mm. Ten regions with under half of their surface measured,

@@ -1,7 +1,7 @@
 import { createLazyComponent } from '../../lib/ui/lazy-component.svelte.ts';
 
 // The profile is a chunk of its own: fetched when a function first opens, and kept after.
-const lazy = createLazyComponent(() => import('./FunctionProfile.svelte'), { retry: true });
+const lazy = createLazyComponent(() => import('./FunctionProfile.svelte'));
 
 export const functionProfilePanel = lazy.view;
 

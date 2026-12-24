@@ -826,6 +826,8 @@ describe('the reader’s highlights', () => {
     assert.equal(highlightStatus(anatomy, { ...withMarks, lesion }), 'aside');
     assert.equal(paintFor(anatomy, { ...withMarks, mapsDrawn: 1 }), null);
     assert.equal(paintFor(anatomy, { ...withMarks, mapsDrawn: 2 }), null);
+    // No tab is the cause, so none is named: leaving it would not bring them back.
+    assert.equal(highlightStatus(anatomy, { ...withMarks, mapsDrawn: 1 }), 'overlay');
   });
 
   test('STATE-68 · a masthead choice lifts them as it lifts any paint; behind evidence they are aside', () => {
