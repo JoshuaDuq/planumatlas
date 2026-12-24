@@ -2,8 +2,8 @@
   The reader's highlighted regions, listed above the panel while there are any: each region's
   colour, which a press opens the six colours to change, its name and side, and a remove. A region
   the layers on screen do not hold stays listed and says so. While the tab in front shows evidence,
-  or a masthead colour was chosen over them, the strip says the highlights are not drawn, and for
-  the second offers to draw them again. The chrome is the panel's; the swatches are its only colour.
+  an overlay is drawn or a masthead colour was chosen over them, the strip says the highlights are not drawn, and for
+  the last offers to draw them again. The chrome is the panel's; the swatches are its only colour.
 -->
 <script lang="ts">
   import { tick } from 'svelte';
@@ -88,7 +88,7 @@
       {/if}
     </div>
     {#if highlights.status !== 'drawn'}
-      <p class="highlight-status">{highlights.status === 'aside' ? strip.aside : strip.lifted}</p>
+      <p class="highlight-status">{strip[highlights.status]}</p>
     {/if}
     <!-- svelte-ignore a11y_no_redundant_roles: list-style: none drops the list in Safari and VoiceOver. -->
     <ul class="highlight-list" role="list" bind:this={list}>

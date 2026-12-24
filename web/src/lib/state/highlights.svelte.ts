@@ -3,8 +3,8 @@ import type { HighlightColor, HighlightedRegion } from '../types/index.ts';
 import type { LesionStore } from './lesion.svelte.ts';
 import type { SessionStore } from './session.svelte.ts';
 
-/** Drawn, set aside by what the tab in front shows, or lifted by a masthead choice (`highlightStatus`). */
-export type HighlightStatus = 'drawn' | 'aside' | 'lifted';
+/** Drawn, set aside by what the tab in front shows or by an overlay, or lifted by a masthead choice (`highlightStatus`). */
+export type HighlightStatus = 'drawn' | 'aside' | 'overlay' | 'lifted';
 
 /**
  * The reader's highlighted regions, in the order they were added, each in one of the deficits' six

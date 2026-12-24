@@ -109,6 +109,15 @@ test('says what it could not read, and does not place it', async () => {
   expect(spy).not.toHaveBeenCalled();
 });
 
+test('refuses a position copied from this brain, which is not MNI', async () => {
+  const { spy, field, button } = mount(async () => true);
+  await userEvent.fill(field, '−44.0, +22.0, +18.0\u202fmm surface RAS');
+  await userEvent.click(button);
+  expect(alert()).toBe('This position is in surface RAS, not an MNI coordinate.');
+  expect(field.getAttribute('aria-invalid')).toBe('true');
+  expect(spy).not.toHaveBeenCalled();
+});
+
 test('says when the coordinate lies beyond the template’s brain', async () => {
   const { field, button } = mount(async () => false);
   await userEvent.fill(field, '90, 0, 0');
@@ -147,7 +156,7 @@ test('the landing names its millimetres: surface RAS on a person, MNI on the tem
     });
   const centre = () => document.querySelector('.centre')!.textContent!.trim();
   show(metadata);
-  expect(centre()).toMatch(/^Lands at −38\.0, \+44\.0, \+26\.0.mm surface RAS$/);
+  expect(centre()).toMatch(/^Lands at −38\.0, \+44\.0, \+26\.0.mm surface\u00a0RAS$/);
   cleanup();
   await loadTemplateCopy('mni152');
   const native = {

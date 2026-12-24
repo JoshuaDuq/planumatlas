@@ -376,6 +376,7 @@
   "placing": "Placement…",
   "note": "Coordonnées MNI152 seulement<NNBSP>; Talairach et les autres espaces ne sont pas acceptés.",
   "unreadable": "Entrez trois nombres, x, y, z, en millimètres.",
+  "surfaceRas": "Cette position est en RAS de surface, pas en coordonnées MNI.",
   "outside": "Cette coordonnée se trouve hors du cerveau du gabarit<NNBSP>; elle n’est pas placée.",
   "failed": "La coordonnée n’a pas pu être placée.",
   "replacedLesion": "Lésion remplacée par la sphère de la coordonnée.",
@@ -391,8 +392,8 @@
    "[\"\",\"Alpha\"] → \" dans Alpha\""
   ],
   "landed": [
-   "[\"Alpha\"] → \"Placée en Alpha, RAS de surface\"",
-   "[\"\"] → \"Placée en , RAS de surface\""
+   "[\"Alpha\"] → \"Placée en Alpha\"",
+   "[\"\"] → \"Placée en \""
   ],
   "at": [
    "[\"Alpha\"] → \"À ce point<NNBSP>: Alpha\"",
@@ -481,8 +482,8 @@
   "unit": "mm",
   "frame": "coordonnées RAS de surface",
   "at": [
-   "[\"Alpha\"] → \"Alpha, RAS de surface\"",
-   "[\"\"] → \", RAS de surface\""
+   "[\"Alpha\"] → \"Alpha, RAS<NBSP>de<NBSP>surface\"",
+   "[\"\"] → \", RAS<NBSP>de<NBSP>surface\""
   ],
   "positionRange": [
    "[\"Alpha\",\"\"] → \"Saisissez une position de Alpha à <NNBSP>mm.\"",
@@ -1343,7 +1344,7 @@
    "[\"Alpha\"] → \"Alpha représentés\"",
    "[\"\"] → \" représentés\""
   ],
-  "centroid": "Centroïde (RAS de surface)",
+  "centroid": "Centroïde",
   "sourceLabel": "Étiquette source",
   "measurements": "Mesures",
   "compareSides": "Comparer gauche et droite",
@@ -1423,6 +1424,7 @@
     "colour": "Non affichée sous cette couleur"
    },
    "aside": "Non affichés tant que cet onglet montre ses données publiées<NNBSP>; ils reviennent quand vous le quittez.",
+   "overlay": "Non affichés pendant qu’une superposition est affichée.",
    "lifted": "Non affichés sous la couleur choisie.",
    "show": "Afficher sur le cerveau"
   },
@@ -1458,8 +1460,8 @@
   "showReport": "Afficher le rapport",
   "remove": "Retirer",
   "centre": [
-   "[\"Alpha\"] → \"Centre Alpha, RAS de surface\"",
-   "[\"\"] → \"Centre , RAS de surface\""
+   "[\"Alpha\"] → \"Centre Alpha\"",
+   "[\"\"] → \"Centre \""
   ],
   "keyFunctionsTitle": "Fonctions atteintes par la lésion",
   "keyFunctionsNote": "Le territoire entier de chaque fonction, une couleur par fonction dans l’ordre du classement<NNBSP>; une aire partagée par plusieurs fonctions prend la couleur de la première.",
@@ -1620,11 +1622,12 @@
    "[\"Alpha\"] → \"Dans Alpha\"",
    "[\"\"] → \"Dans \""
   ],
+  "namedInDefinition": "Cité dans la définition de",
   "placeCoordinate": [
    "[\"Alpha\"] → \"Placer Alpha\"",
    "[\"\"] → \"Placer \""
   ],
-  "placeCoordinateNote": "Comme coordonnée, dans le gabarit de votre choix",
+  "placeCoordinateNote": "Comme coordonnée MNI, dans le gabarit de votre choix",
   "rowHiddenAria": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha, <NNBSP>: Alpha. Activer pour afficher.\"",
    "[\"\",\"Alpha\",\"\"] → \", Alpha<NNBSP>: . Activer pour afficher.\""
@@ -4778,7 +4781,6 @@
   "clearSearch": "Effacer la recherche",
   "all": "Tous les côtés",
   "side": "Côté",
-  "available": "Couches actuelles uniquement",
   "matches": "Résultats",
   "current": "Région sélectionnée",
   "more": "Afficher la suite",

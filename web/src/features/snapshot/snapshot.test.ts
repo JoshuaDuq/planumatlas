@@ -64,7 +64,7 @@ test('a cut replaces the view with the section and its signed position, kept wit
     section: { plane: 'coronal', offset: -12.34, tilt: 30, azimuth: 30 },
   });
   expect(lines).toHaveLength(3);
-  expect(words(lines)[2]).toBe('Coupe coronale · −12,3\u202fmm, RAS de surface');
+  expect(words(lines)[2]).toBe('Coupe coronale · −12,3\u202fmm, RAS\u00a0de\u00a0surface');
   // One numeric voice: the caption's figures are set in the UI face, as on screen.
   expect(lines.flat(2).some((run) => 'mono' in run)).toBe(false);
 });
@@ -77,9 +77,9 @@ test('FIG-4: an applied exact entry keeps its digits; a position from the geomet
         section: { plane: 'coronal', offset: 18.75, tilt: 0, azimuth: 0, exactOffset },
       }),
     )[1];
-  expect(caption('en', 18.75)).toBe('Coronal section · +18.75\u202fmm surface RAS');
-  expect(caption('fr', 18.75)).toBe('Coupe coronale · +18,75\u202fmm, RAS de surface');
-  expect(caption('en')).toBe('Coronal section · +18.8\u202fmm surface RAS');
+  expect(caption('en', 18.75)).toBe('Coronal section · +18.75\u202fmm surface\u00a0RAS');
+  expect(caption('fr', 18.75)).toBe('Coupe coronale · +18,75\u202fmm, RAS\u00a0de\u00a0surface');
+  expect(caption('en')).toBe('Coronal section · +18.8\u202fmm surface\u00a0RAS');
 });
 
 test('a section of the MNI template gives its position in MNI millimetres', async () => {
@@ -103,7 +103,7 @@ test('an oblique section carries its tilt and azimuth', () => {
     section: { plane: 'oblique', offset: 0, tilt: 30, azimuth: -45 },
   });
   expect(words([section!])[0]).toBe(
-    'Oblique section · 0.0\u202fmm surface RAS · Tilt 30° · Azimuth −45°',
+    'Oblique section · 0.0\u202fmm surface\u00a0RAS · Tilt 30° · Azimuth −45°',
   );
 });
 
@@ -172,7 +172,7 @@ test('SNAP-03: an axial section at +4 reads its plane and signed position', () =
   });
   expect(section!.map((runs) => runs.map((run) => run.text).join(''))).toEqual([
     'Axial section',
-    '+4.0 mm surface RAS',
+    '+4.0 mm surface\u00a0RAS',
   ]);
 });
 
@@ -289,21 +289,26 @@ test('SNAP-05: every plane has its words and signed position in English and Fren
     [
       'sagittal',
       12.34,
-      'Sagittal section · +12.3 mm surface RAS',
-      'Coupe sagittale · +12,3 mm, RAS de surface',
+      'Sagittal section · +12.3 mm surface\u00a0RAS',
+      'Coupe sagittale · +12,3 mm, RAS\u00a0de\u00a0surface',
     ],
     [
       'coronal',
       -0.04,
-      'Coronal section · 0.0 mm surface RAS',
-      'Coupe coronale · 0,0 mm, RAS de surface',
+      'Coronal section · 0.0 mm surface\u00a0RAS',
+      'Coupe coronale · 0,0 mm, RAS\u00a0de\u00a0surface',
     ],
-    ['axial', 5, 'Axial section · +5.0 mm surface RAS', 'Coupe axiale · +5,0 mm, RAS de surface'],
+    [
+      'axial',
+      5,
+      'Axial section · +5.0 mm surface\u00a0RAS',
+      'Coupe axiale · +5,0 mm, RAS\u00a0de\u00a0surface',
+    ],
     [
       'oblique',
       -7.5,
-      'Oblique section · −7.5 mm surface RAS · Tilt 30° · Azimuth −45°',
-      'Coupe oblique · −7,5 mm, RAS de surface · Inclinaison 30° · Azimut −45°',
+      'Oblique section · −7.5 mm surface\u00a0RAS · Tilt 30° · Azimuth −45°',
+      'Coupe oblique · −7,5 mm, RAS\u00a0de\u00a0surface · Inclinaison 30° · Azimut −45°',
     ],
   ] as const;
   for (const [plane, offset, en, fr] of planes) {

@@ -136,17 +136,17 @@ export function paintFor(state: HighlightState, sources: PaintSources): Paint | 
 
 /**
  * Where the reader's highlights stand: set aside while the tab in front shows evidence (an open
- * function, deficit, lesson or map, or one of Anatomy's paints while it is drawn) or the reader's own
- * map, so they never mix with it, and back once it closes; lifted by a masthead choice over them,
+ * function, deficit, lesson or map, or one of Anatomy's paints while it is drawn) or, as `overlay`, by
+ * the reader's own map, so they never mix with it, and back once it closes; lifted by a masthead choice over them,
  * with any Anatomy paint that choice lifted too; else drawn.
  */
 export function highlightStatus(
   state: HighlightState,
   sources: PaintSources,
-): 'drawn' | 'aside' | 'lifted' {
+): 'drawn' | 'aside' | 'overlay' | 'lifted' {
+  if (sources.mapsDrawn) return 'overlay';
   const { explorer, lesson } = state;
   const aside =
-    Boolean(sources.mapsDrawn) ||
     (explorer === 'functions' && state.selectedFunction !== null) ||
     (explorer === 'deficits' && state.selectedDeficit !== null) ||
     (explorer === 'circuits' && (lesson.circuit !== null || Boolean(lesson.map))) ||

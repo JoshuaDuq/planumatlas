@@ -284,11 +284,12 @@
       z-index: 2;
       background: var(--surface-base);
     }
-    .explorer[data-searching] :global(.search-under:has(.other-tabs)) {
+    .explorer[data-searching] :global(.search-under:has(.other-tabs, .none-here)) {
       padding: 0 var(--panel-inset) var(--space-2);
       border-bottom: 1px solid var(--border-subtle);
     }
-    .explorer[data-searching] :global(.search-box:has(+ .search-under > .other-tabs))::before {
+    .explorer[data-searching]
+      :global(.search-box:has(+ .search-under > :is(.other-tabs, .none-here)))::before {
       border-bottom-width: 0;
     }
     .explorer :global(.search-shortcut) {
@@ -421,10 +422,11 @@
       .explorer[data-searching] :global(.search-under) {
         position: static;
       }
-      .explorer[data-searching] :global(.search-under:has(.other-tabs)) {
+      .explorer[data-searching] :global(.search-under:has(.other-tabs, .none-here)) {
         border-bottom: 0;
       }
-      .explorer[data-searching] :global(.search-box:has(+ .search-under > .other-tabs))::before {
+      .explorer[data-searching]
+        :global(.search-box:has(+ .search-under > :is(.other-tabs, .none-here)))::before {
         border-bottom-width: 1px;
       }
     }
@@ -479,7 +481,7 @@
         scroll-timeline: --tree-scroll block;
       }
       .tree-head,
-      .explorer[data-searching] :global(.search-under:has(.other-tabs)),
+      .explorer[data-searching] :global(.search-under:has(.other-tabs, .none-here)),
       .explorer[data-searching] :global(.search-box)::before {
         border-bottom-color: transparent;
         animation: scroll-rule linear both;
@@ -488,7 +490,7 @@
       .tree-head {
         animation-timeline: --tree-scroll;
       }
-      .explorer[data-searching] :global(.search-under:has(.other-tabs)),
+      .explorer[data-searching] :global(.search-under:has(.other-tabs, .none-here)),
       .explorer[data-searching] :global(.search-box)::before {
         animation-timeline: scroll(nearest block);
       }

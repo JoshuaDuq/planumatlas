@@ -177,16 +177,16 @@ describe('the published cdmd anatomy', () => {
   test('CAT-22: the published search totals are fixed', () => {
     const total = (query: string, lang: Language) =>
       catalogs[lang].search(query, settings({ lang })).total;
-    assert.equal(total('s', 'en'), 1464);
+    assert.equal(total('s', 'en'), 951);
     assert.equal(total('noyau', 'fr'), 249);
     assert.equal(total('zzz', 'en'), 0);
     assert.equal(total('', 'en'), 0);
   });
 
-  test('CAT-24: a search for "s" is capped at 50 rows of 1464', () => {
+  test('CAT-24: a search for "s" is capped at 50 rows of 951', () => {
     const found = catalogs.en.search('s', settings());
     assert.equal(found.rows.length, 50);
-    assert.equal(found.total, 1464);
+    assert.equal(found.total, 951);
     assert.equal(catalogs.en.search('s', settings(), 5).rows.length, 5);
   });
 
@@ -234,6 +234,37 @@ describe('the published cdmd anatomy', () => {
       assert.deepEqual(areas(english, 'en'), expected, english);
       assert.deepEqual(areas(french, 'fr'), expected, french);
     }
+  });
+
+  test('CAT-23: common abbreviations and other names find the structures the atlases draw', () => {
+    const first = (query: string, lang: 'en' | 'fr' = 'en') =>
+      catalogs[lang].search(query, { ...settings({ detail: 'learning' }), lang }).rows[0]?.region
+        .id;
+    assert.equal(first('STN'), 'learning:left:subthalamic');
+    assert.equal(first('NST', 'fr'), 'learning:left:subthalamic');
+    assert.equal(first('LGN'), 'learning:left:lateral-geniculate');
+    assert.equal(first('CGL', 'fr'), 'learning:left:lateral-geniculate');
+    assert.equal(first('MGN'), 'learning:left:medial-geniculate');
+    assert.equal(first('GPe'), 'learning:left:pallidum-external');
+    assert.equal(first('SNc'), 'learning:left:substantia-nigra');
+    assert.equal(first('NAcc'), 'learning:left:accumbens');
+    assert.equal(first('Sylvian fissure'), 'destrieux:left:41');
+    // Destrieux's opercular part, the first of the two that form it.
+    for (const query of ["Broca's area", "Broca's", 'broca']) {
+      assert.equal(first(query), 'destrieux:left:12', query);
+    }
+    assert.equal(first('aire de Broca', 'fr'), 'destrieux:left:12');
+    for (const query of ['VPL', 'VMH', 'brain stem']) assert.ok(first(query), query);
+  });
+
+  test('CAT-22: three letters match no word’s inside, but a numbered code’s', () => {
+    const found = (query: string) =>
+      catalogs.en.search(query, settings({ detail: 'learning' }), Infinity).rows;
+    // SMA is Julich-Brain's Area 6mp, not the hypothalamus's suprachiasmatic nucleus.
+    const sma = found('SMA');
+    assert.ok(sma.length);
+    assert.ok(sma.every(({ region }) => region.atlas === 'julich'));
+    assert.ok(found('MV1').some(({ region }) => region.source_name === 'L_VMV1_ROI'));
   });
 
   test('CAT-25: the destrieux list holds the published groups and row counts', () => {

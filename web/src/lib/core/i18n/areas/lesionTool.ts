@@ -8,7 +8,7 @@ export const en = {
   moveHint: 'Click the brain or a cut face to move its centre.',
   showReport: 'Show the report',
   remove: 'Remove',
-  centre: (point: string) => `Centre ${point} surface RAS`,
+  centre: (point: string) => `Centre ${point}`,
   keyFunctionsTitle: 'Functions the lesion reaches',
   keyFunctionsNote:
     'Each function’s whole territory, one colour per function in rank order; an area several functions share takes the first one’s colour.',
@@ -25,7 +25,7 @@ export const fr: typeof en = {
   moveHint: 'Cliquez sur le cerveau ou une face de coupe pour déplacer son centre.',
   showReport: 'Afficher le rapport',
   remove: 'Retirer',
-  centre: (point: string) => `Centre ${point}, RAS de surface`,
+  centre: (point: string) => `Centre ${point}`,
   keyFunctionsTitle: 'Fonctions atteintes par la lésion',
   keyFunctionsNote:
     'Le territoire entier de chaque fonction, une couleur par fonction dans l’ordre du classement\u202f; une aire partagée par plusieurs fonctions prend la couleur de la première.',

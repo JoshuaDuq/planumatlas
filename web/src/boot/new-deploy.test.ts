@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Notice } from '../lib/types/index.ts';
+import { onceJudged } from '../lib/core/assets/lost-file.svelte.ts';
 import { reloadWithoutStoredModels } from '../lib/core/assets/published-assets.ts';
 import { offerReloadAfterDeploy } from './new-deploy.ts';
 
@@ -15,10 +16,13 @@ afterEach(() => vi.unstubAllGlobals());
 function listening(lang: string) {
   const events = new EventTarget();
   const notices: Notice[] = [];
-  offerReloadAfterDeploy(
-    { session: { notify: (notice) => notices.push(notice) }, language: { current: lang } },
-    events,
-  );
+  const session = {
+    notify: (notice: Notice) => void notices.push(notice),
+    get state() {
+      return { notice: notices.at(-1) ?? null };
+    },
+  };
+  offerReloadAfterDeploy({ session, language: { current: lang } }, events);
   return { events, notices };
 }
 
@@ -60,13 +64,28 @@ test('the notice is in the reader’s language', async () => {
 
 const CONNECTION = 'A file could not be downloaded. Check the connection and try again.';
 
-test('offline, a lost chunk is a failed download, not an update', () => {
+test('offline, a lost chunk is a failed download, not an update', async () => {
   vi.stubGlobal('navigator', { onLine: false });
   const { events, notices } = listening('en');
   const error = new TypeError('Failed to fetch dynamically imported module');
   events.dispatchEvent(lostChunk(error));
   expect(error).toHaveProperty('code', 'asset-fetch');
-  expect(notices.map(({ text }) => text)).toEqual([CONNECTION]);
+  await vi.waitFor(() => expect(notices.map(({ text }) => text)).toEqual([CONNECTION]));
+  expect(error).toHaveProperty('code', 'asset-fetch');
+});
+
+test('a lost connection the failed command has reported is not reported again', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('navigator', { onLine: false });
+  const { events, notices } = listening('en');
+  const error = new TypeError('Failed to fetch dynamically imported module');
+  events.dispatchEvent(lostChunk(error));
+  onceJudged(error, () => {
+    notices.push({ kind: 'error', key: 'cord', text: `Could not open it. ${CONNECTION}` });
+  });
+  await vi.runAllTimersAsync();
+  vi.useRealTimers();
+  expect(notices.map(({ key }) => key)).toEqual(['cord']);
 });
 
 test('a server that does not answer is not called updated', async () => {

@@ -2,7 +2,7 @@ import { createLazyComponent } from '../../lib/ui/lazy-component.svelte.ts';
 
 // What follows a profile's heading and status is a chunk of its own: fetched when the
 // Deficits tab first opens, and kept after.
-const lazy = createLazyComponent(() => import('./ProfileBody.svelte'), { retry: true });
+const lazy = createLazyComponent(() => import('./ProfileBody.svelte'));
 
 export const profileBodyPanel = lazy.view;
 

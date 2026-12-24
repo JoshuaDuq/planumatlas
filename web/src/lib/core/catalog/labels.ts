@@ -13,6 +13,7 @@ import { WHITE_MATTER_LABELS } from './white-matter-labels.ts';
 import { WHITE_MATTER_LABELS_FR } from './white-matter-labels.fr.ts';
 import { canonicalSourceName } from './source-names.ts';
 import { classicalNames } from './classical-names.ts';
+import { abbreviationsOf } from './structure-abbreviations.ts';
 
 /** A region's display name, short code, navigation group and search aliases. */
 export interface RegionLabel {
@@ -155,9 +156,11 @@ export function labelOf(region: Region, lang: Language = 'en'): RegionLabel | nu
       code: null,
       group: region.system_names![lang],
       subgroup: region.family_names?.[lang] ?? region.family ?? null,
-      aliases: [region.source_name, ...(region.aliases?.[lang] ?? [])].filter(
-        (alias): alias is string => Boolean(alias),
-      ),
+      aliases: [
+        region.source_name,
+        ...(region.aliases?.[lang] ?? []),
+        ...abbreviationsOf(region.source_name, lang),
+      ].filter((alias): alias is string => Boolean(alias)),
     };
   }
 
@@ -172,7 +175,10 @@ export function labelOf(region: Region, lang: Language = 'en'): RegionLabel | nu
       name,
       code: null,
       group: nextbrainSystem(region, lang),
-      aliases: entry?.aliases ?? (isFr ? [] : desikanCortexAliases(sourceName)),
+      aliases: [
+        ...(entry?.aliases ?? (isFr ? [] : desikanCortexAliases(sourceName))),
+        ...abbreviationsOf(sourceName, lang),
+      ],
     };
   }
 
@@ -187,7 +193,12 @@ export function labelOf(region: Region, lang: Language = 'en'): RegionLabel | nu
     const table = isFr ? STRUCTURE_LABELS_FR : STRUCTURE_LABELS;
     const entry = table[sourceName] ?? STRUCTURE_LABELS[sourceName];
     if (!entry) return null;
-    return { name: entry.name, code: null, group: entry.system, aliases: [] };
+    return {
+      name: entry.name,
+      code: null,
+      group: entry.system,
+      aliases: abbreviationsOf(sourceName, lang),
+    };
   }
 
   if (region.atlas === 'hcp-mmp') {

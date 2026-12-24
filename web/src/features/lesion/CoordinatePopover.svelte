@@ -5,11 +5,11 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import type { CoordinatePlacement } from '../../lib/controller/coordinates.ts';
-  import { parseCoordinate } from '../../lib/core/coordinates/parse.ts';
+  import { isSurfaceRas, parseCoordinate } from '../../lib/core/coordinates/parse.ts';
   import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { UNSTATED } from '../../lib/core/coordinates/spaces.ts';
   import { formatRas } from '../../lib/core/format.ts';
-  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { framed, t, templateCopy } from '../../lib/core/i18n/index.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
   import Select from '../../lib/ui/Select.svelte';
@@ -51,14 +51,16 @@
   let text = $state(untrack(() => typed ?? lesion.coordinate?.entered.join(', ') ?? ''));
   let space = $state(untrack(() => lesion.coordinate?.space ?? UNSTATED));
   const copy = $derived(coordinateWording(lang, placement.metadata, space));
-  let error = $state<'unreadable' | 'outside' | 'failed' | null>(null);
+  let error = $state<'unreadable' | 'surfaceRas' | 'outside' | 'failed' | null>(null);
+  /** The entry itself is at fault: its words sit under the field until it reads. */
+  const misread = $derived(error === 'unreadable' || error === 'surfaceRas');
   let busy = $state(false);
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     const entered = parseCoordinate(text);
     if (!entered) {
-      error = 'unreadable';
+      error = isSurfaceRas(text) ? 'surfaceRas' : 'unreadable';
       await tick();
       document.getElementById(fieldId)?.focus();
       return;
@@ -98,15 +100,15 @@
     autocomplete="off"
     spellcheck="false"
     placeholder={copy.example}
-    aria-invalid={error === 'unreadable'}
+    aria-invalid={misread}
     aria-describedby={error ? `${errorId} ${noteId}` : noteId}
     bind:value={text}
     oninput={(event) => {
-      if (error !== 'unreadable' || parseCoordinate(event.currentTarget.value)) error = null;
+      if (!misread || parseCoordinate(event.currentTarget.value)) error = null;
     }}
   />
-  {#if error === 'unreadable'}
-    <p id={errorId} class="error" role="alert">{copy.unreadable}</p>
+  {#if error && misread}
+    <p id={errorId} class="error" role="alert">{copy[error]}</p>
   {/if}
   {#if options.length > 1}
     <div class="stage-field">
@@ -116,13 +118,13 @@
         {options}
         bind:value={space}
         onchange={() => {
-          if (error !== 'unreadable') error = null;
+          if (!misread) error = null;
         }}
       />
     </div>
   {/if}
   <p id={noteId} class="hint">{copy.note}</p>
-  {#if error && error !== 'unreadable'}
+  {#if error && !misread}
     <p id={errorId} class="error" role="alert">{copy[error]}</p>
   {/if}
   <div class="place">
@@ -144,7 +146,7 @@
   {#if placed}
     <p class="centre">
       {(readout.mni ? templateCopy(lang) : copy).landed(
-        formatRas(readout.point([...placed.centre]), lang),
+        framed(formatRas(readout.point([...placed.centre]), lang), lang, readout.mni),
       )}
     </p>
     {#if !reportShown()}

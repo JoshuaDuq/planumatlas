@@ -20,7 +20,7 @@ export const en = {
   volume: 'Volume',
   // Under NextBrain's own volume, where the drawn label holds under half of it.
   drawnVolume: (volume: string) => `${volume} drawn`,
-  centroid: 'Centroid (surface RAS)',
+  centroid: 'Centroid',
   sourceLabel: 'Source label',
   // The datasheet's one closed row, its summary hinting at the area or volume.
   measurements: 'Measurements',
@@ -74,6 +74,7 @@ export const en = {
       colour: 'Not drawn under this colour',
     },
     aside: 'Not drawn while this tab shows its evidence; they come back when you leave it.',
+    overlay: 'Not drawn while an overlay is shown.',
     lifted: 'Not drawn under the colour you chose.',
     show: 'Show on the brain',
   },
@@ -101,7 +102,7 @@ export const fr: typeof en = {
   thicknessFailed: 'Impossible de charger la mesure d’épaisseur.',
   volume: 'Volume',
   drawnVolume: (volume: string) => `${volume} représentés`,
-  centroid: 'Centroïde (RAS de surface)',
+  centroid: 'Centroïde',
   sourceLabel: 'Étiquette source',
   measurements: 'Mesures',
   compareSides: 'Comparer gauche et droite',
@@ -152,6 +153,7 @@ export const fr: typeof en = {
     },
     aside:
       'Non affichés tant que cet onglet montre ses données publiées ; ils reviennent quand vous le quittez.',
+    overlay: 'Non affichés pendant qu’une superposition est affichée.',
     lifted: 'Non affichés sous la couleur choisie.',
     show: 'Afficher sur le cerveau',
   },

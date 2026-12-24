@@ -63,7 +63,7 @@ test('a coordinate keeps its digits and names its template or that none was stat
 test('a sphere without a coordinate is a simulated lesion, with its centre and radius', () => {
   const sphere = { centre: [-40, 12.5, 8] as [number, number, number], radius: 12 };
   expect(words('en', { sphere })).toEqual([
-    ['Simulated lesion', 'Centre −40.0, +12.5, +8.0\u202fmm surface RAS', '12\u202fmm radius'],
+    ['Simulated lesion', 'Centre −40.0, +12.5, +8.0\u202fmm surface\u00a0RAS', '12\u202fmm radius'],
   ]);
 });
 

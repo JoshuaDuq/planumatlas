@@ -27,9 +27,11 @@
     selectedId: string | null;
     /** Under a structure set's heading, which already says why it is not on screen. */
     underSet: boolean;
+    /** The sentence of its definition that names the query, in place of the second line. */
+    sentence?: string | undefined;
   }
 
-  let { sides, query, lang, place, selectedId, underSet }: Props = $props();
+  let { sides, query, lang, place, selectedId, underSet, sentence }: Props = $props();
 
   const copy = $derived(t(lang, 'navigator'));
   const first = $derived(sides[0]!);
@@ -87,9 +89,13 @@
         </span>
       {/each}
     </span>
-    <span class="second">{mixedHidden ? `${caption} · ${said(available)}` : caption}</span>
+    <span class="second">
+      {#if sentence}<QueryMatch text={sentence} {query} />{:else}{mixedHidden
+          ? `${caption} · ${said(available)}`
+          : caption}{/if}
+    </span>
   </span>
-  <span class="visually-hidden">{spoken}</span>
+  <span class="visually-hidden">{sentence ? `${spoken}. ${sentence}` : spoken}</span>
 </span>
 
 <style>

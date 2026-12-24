@@ -18,6 +18,7 @@
     selected = null,
     crowd = 0,
     area44 = false,
+    planum = false,
     shownAtlas = crowd > 0 ? 'hcp-mmp' : 'destrieux',
     elsewhere = [],
   }: {
@@ -36,6 +37,8 @@
     crowd?: number;
     /** HCP-MMP's area 44 too, which “broca” finds beside Destrieux's opercular part. */
     area44?: boolean;
+    /** Destrieux's planum temporale under its published id, whose definition names Wernicke's area. */
+    planum?: boolean;
     shownAtlas?: 'destrieux' | 'hcp-mmp';
     /** What the other tabs find, whatever the words. */
     elsewhere?: Elsewhere[];
@@ -81,6 +84,9 @@
     }),
     ...(untrack(() => area44)
       ? [region('h:left:44', 'left', 'cortex', 'hcp-mmp', 'L_44_ROI')]
+      : []),
+    ...(untrack(() => planum)
+      ? [region('destrieux:left:36', 'left', 'cortex', 'destrieux', 'G_temp_sup-Plan_tempo')]
       : []),
     ...Array.from({ length: untrack(() => crowd) }, (_, index) =>
       region(`h:left:${index}`, 'left', 'cortex', 'hcp-mmp', `L_V1${index}_ROI`),

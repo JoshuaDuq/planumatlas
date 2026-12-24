@@ -456,7 +456,7 @@ test('spinal cord structures answer to the clinical aliases of each language', (
   );
 });
 
-test('an accented letter is not a word start: French "ra" ranks a word start above a mid-word match', () => {
+test('an accented letter is not a word start: French "ra" finds “raphé”, not “latérale”', () => {
   const rows = (name: string, id: string) =>
     asRegion({
       id,
@@ -480,7 +480,6 @@ test('an accented letter is not a word start: French "ra" ranks a word start abo
   );
   assert.deepEqual(names(catalog.search('ra', settings({ lang: 'fr' }))), [
     'Noyau dorsal du raphé',
-    'Aire hypothalamique latérale (partie postérieure)',
   ]);
 });
 

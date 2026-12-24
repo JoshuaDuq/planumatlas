@@ -1,7 +1,7 @@
 import { createLazyComponent } from '../../lib/ui/lazy-component.svelte.ts';
 
 // The panel is a chunk of its own: fetched when the map first opens, and kept after.
-const lazy = createLazyComponent(() => import('./BodyMap.svelte'), { retry: true });
+const lazy = createLazyComponent(() => import('./BodyMap.svelte'));
 
 export const bodyMapPanel = lazy.view;
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test, vi } from 'vitest';
 import { deferred } from '../../../../test/deferred.ts';
+import { judgeLostFile } from '../assets/lost-file.svelte.ts';
 import type { OnProgress, SpinalCordLoad, SurfaceColor } from '../../types/index.ts';
 import type { ModelPort, SectionsPort } from './ports.ts';
 import { createSceneCommands, requiredAtlas } from './scene-commands.ts';
@@ -365,6 +366,38 @@ test('a failed atlas switch leaves one translated notice; an overtaken one says 
   await quiet.fail('destrieux', new Error('HTTP 503'));
   await overtaken;
   assert.equal(quiet.session.assemble({}).notice, null);
+});
+
+test('a lost chunk is reported once the server has said whether the site was updated', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.stubGlobal('navigator', { onLine: true });
+  vi.stubGlobal('location', { pathname: '/' });
+  for (const [answers, action, text] of [
+    [true, 'reload', /probably been updated/],
+    [false, 'retry', /^Could not load Destrieux\. A file could not be downloaded/],
+  ] as const) {
+    let settle!: () => void;
+    vi.stubGlobal(
+      'fetch',
+      () =>
+        new Promise((resolve, reject) => {
+          settle = () => (answers ? resolve(new Response(null)) : reject(new TypeError('Failed')));
+        }),
+    );
+    const scene = fixture();
+    const choosing = scene.commands.chooseAtlas('destrieux');
+    await scene.settle();
+    const error = new TypeError('Failed to fetch dynamically imported module');
+    void judgeLostFile(error);
+    await scene.fail('destrieux', error);
+    await choosing;
+    assert.equal(scene.session.assemble({}).notice, null);
+    settle();
+    await scene.settle();
+    const { notice } = scene.session.assemble({});
+    assert.equal(notice!.action, action);
+    assert.match(notice!.text, text);
+  }
 });
 
 test('STATE-49 a failed download offers Retry, which asks for the same atlas, detail or colour again', async () => {

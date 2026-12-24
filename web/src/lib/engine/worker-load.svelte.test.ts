@@ -13,13 +13,13 @@ function firstError(url: string): Promise<Event> {
   });
 }
 
-test('a worker script that is gone is asset-updated, and the page hears of it', async () => {
+test('a worker script that is gone is a failed download, and the page hears of it', async () => {
   const heard: unknown[] = [];
   const listen = (event: Event) => heard.push((event as VitePreloadErrorEvent).payload);
   addEventListener('vite:preloadError', listen);
   const error = workerLoadFailure(await firstError('/assets/gone-worker-0000.js'), 'test');
   removeEventListener('vite:preloadError', listen);
-  expect(error).toMatchObject({ code: 'asset-updated' });
+  expect(error).toMatchObject({ code: 'asset-fetch' });
   expect(heard).toEqual([error]);
 });
 

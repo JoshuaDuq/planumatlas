@@ -368,12 +368,38 @@ describe('the sentences after the list', () => {
     const calls = mount();
     await search('-44, 22, 18');
     await expect
-      .element(optionNamed(/^Place -44, 22, 18 As a coordinate, in the template you choose$/))
+      .element(optionNamed(/^Place -44, 22, 18 As an MNI coordinate, in the template you choose$/))
       .toBeInTheDocument();
     expect(document.querySelector('.empty, .empty-title')).toBeNull();
     await expect.poll(() => announced()).toBe('Place -44, 22, 18.');
     await userEvent.keyboard('{Enter}');
     expect(calls).toEqual(['coordinate -44, 22, 18']);
+  });
+
+  test('a term only a definition holds lists the region under its own heading, with the sentence', async () => {
+    const calls = mount({ planum: true });
+    await search("wernicke's area");
+    const group = page.getByRole('group', { name: 'Named in the definition of' });
+    const planum = group.getByRole('option');
+    await expect.element(planum).toBeInTheDocument();
+    expect(planum.element().querySelector('.title')!.textContent).toContain('Planum temporale');
+    expect(planum.element().querySelector('.second mark')!.textContent).toBe('Wernicke’s area');
+    expect(document.querySelector('.none-here')!.textContent).toBe(
+      "No region matches “wernicke's area” in Destrieux",
+    );
+    expect(document.querySelector('.empty')).toBeNull();
+    await expect.poll(() => announced()).toContain('Named in the definition of Planum temporale.');
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual(['select destrieux:left:36']);
+  });
+
+  test('a position copied from this brain is not offered as an MNI coordinate', async () => {
+    mount();
+    await search('−44.0, +22.0, +18.0\u202fmm surface RAS');
+    const said = 'This position is in surface RAS, not an MNI coordinate.';
+    await expect.poll(() => document.querySelector('.empty-title')?.textContent).toBe(said);
+    expect(page.getByRole('option').elements()).toEqual([]);
+    await expect.poll(() => announced()).toBe(said);
   });
 
   test('a region another internal anatomy puts on the cut is listed, and revealed by that anatomy', async () => {

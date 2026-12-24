@@ -1,9 +1,10 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { ASSET_BASE } from '../../../build/site.ts';
+  import type { CatalogRow } from '../../lib/core/catalog/catalog.ts';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { visibilityOf, type VisibilitySettings } from '../../lib/core/catalog/visibility.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import * as words from '../../lib/core/i18n/areas/highlight-sets.ts';
   import { fetchReferenceLibrary } from '../../lib/core/panels/citations.ts';
   import { reasonText } from '../../lib/core/panels/navigator.ts';
@@ -23,6 +24,7 @@
     manifest,
     lang,
     settings,
+    search,
     highlights,
     selected,
     open = $bindable(false),
@@ -31,6 +33,8 @@
     manifest: Manifest;
     lang: Language;
     settings: VisibilitySettings;
+    /** The Anatomy search (`createCatalogStore`). */
+    search: (query: string) => { rows: CatalogRow[] };
     highlights: HighlightsStore;
     selected?: string;
     open?: boolean;
@@ -47,7 +51,6 @@
   let tab = $state<'find' | 'paste'>('find'),
     query = $state(''),
     side = $state<'all' | Region['hemisphere']>('all'),
-    activeOnly = $state(false),
     limit = $state(20);
   let input = $state(''),
     replace = $state(false);
@@ -68,11 +71,7 @@
   );
   const current = $derived(selected && index.ids.has(selected) ? selected : null);
   const hits = $derived(
-    open && tab === 'find'
-      ? findLabels(index, query, side).filter(
-          (e) => !activeOnly || visibilityOf(e.r, settings).visible,
-        )
-      : [],
+    open && tab === 'find' ? findLabels(index, query, side, search, settings) : [],
   );
   const preview = $derived(parseSet(index, input, replace ? [] : draft));
   const changed = $derived(
@@ -98,7 +97,6 @@
     tab = 'find';
     query = '';
     side = 'all';
-    activeOnly = false;
     limit = 20;
     history = [];
     input = '';
@@ -158,7 +156,12 @@
 </script>
 
 {#snippet label(id: string)}
-  <span class="identity">{name(id)}<small>{id}</small></span>
+  {@const why = hidden(id)}
+  <span class="identity">
+    {name(id)}<small>
+      {atlasSwitchLabel(index.ids.get(id)!.source, lang)}{why ? ` · ${why}` : ''}
+    </small>
+  </span>
 {/snippet}
 {#snippet choice(id: string)}
   <button
@@ -221,16 +224,9 @@
                 />
               </div>
             </div>
-            <label class="row check">
-              <input
-                type="checkbox"
-                bind:checked={activeOnly}
-                onchange={resetResults}
-              />{copy.available}
-            </label>
             <small role="status">{copy.matches} · {hits.length}</small>
             {#if full}<p role="status">{copy.full}</p>{/if}
-            {#if current && !query && side === 'all' && (!activeOnly || !hidden(current))}
+            {#if current && !query && side === 'all'}
               <small>{copy.current}</small>{@render choice(current)}
             {/if}
             <div class="results" id={uid + '-list'} bind:this={results}>
@@ -305,10 +301,9 @@
           <button type="button" class="jump" onclick={() => jump(choices)}>↑ {copy.back}</button>
           <div class="roster">
             {#each draft as mark, i (mark.region)}
-              {@const why = hidden(mark.region)}
               <div class="member">
                 <div>
-                  {@render label(mark.region)}{#if why}<small class="why">{why}</small>{/if}
+                  {@render label(mark.region)}
                 </div>
                 <div class="row actions">
                   <span class="dot" style:background={networkCss(HIGHLIGHT_RGB[mark.color])}></span>
@@ -340,8 +335,8 @@
               <p>{copy.unused}</p>
             {/each}
           </div>
-          {#if highlights.status === 'aside'}<p class="note">
-              {inspector.highlightStrip.aside}
+          {#if highlights.status === 'aside' || highlights.status === 'overlay'}<p class="note">
+              {inspector.highlightStrip[highlights.status]}
             </p>{/if}
           <div class="row">
             <button
@@ -428,7 +423,7 @@
       gap: var(--space-2);
     }
     .filters {
-      margin-top: var(--space-3);
+      margin-block: var(--space-3) var(--space-2);
     }
     .row,
     .choice {
@@ -464,10 +459,6 @@
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
-    }
-    .why {
-      color: var(--text-primary);
-      margin-top: var(--space-1);
     }
     button {
       font: inherit;

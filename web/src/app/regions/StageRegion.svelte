@@ -979,6 +979,7 @@
         bind:instant={setsInstant}
         {manifest}
         settings={current}
+        search={(query) => world.catalog.search(query, Infinity)}
         lang={current.lang}
         selected={current.selectedRegion?.id}
         highlights={world.highlights}

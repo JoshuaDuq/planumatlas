@@ -209,7 +209,7 @@ test('two layers asked for at once share one download of the surface', async () 
 });
 
 test.each([
-  { event: () => new Event('error'), expected: { code: 'asset-updated' } },
+  { event: () => new Event('error'), expected: { code: 'asset-fetch' } },
   {
     event: () => Object.assign(new Event('error'), { message: 'boom' }),
     expected: { message: 'boom' },

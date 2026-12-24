@@ -20,7 +20,7 @@ export const en = {
   unit: 'mm',
   // The space the positions are in. The MNI template's words replace these (areas/template.ts).
   frame: 'surface RAS coordinates',
-  at: (position: string) => `${position} surface RAS`,
+  at: (position: string) => `${position} surface\u00a0RAS`,
   positionRange: (min: string, max: string) => `Enter a position from ${min} to ${max}\u202fmm.`,
   tilt: 'Tilt from axial',
   azimuth: 'Rotation around superior axis',
@@ -91,7 +91,7 @@ export const fr: typeof en = {
   exactPositionAria: 'Position exacte de coupe en millimètres',
   unit: 'mm',
   frame: 'coordonnées RAS de surface',
-  at: (position: string) => `${position}, RAS de surface`,
+  at: (position: string) => `${position}, RAS\u00a0de\u00a0surface`,
   positionRange: (min: string, max: string) => `Saisissez une position de ${min} à ${max}\u202fmm.`,
   tilt: 'Inclinaison depuis l’axe axial',
   azimuth: 'Rotation autour de l’axe supérieur',

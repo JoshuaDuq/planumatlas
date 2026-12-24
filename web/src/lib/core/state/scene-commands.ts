@@ -1,6 +1,7 @@
 import type { LoadProgress, Manifest, OnProgress, SurfaceColor } from '../../types/index.ts';
 import { FAMILY_ATLAS } from '../catalog/lobe-families.ts';
 import { LOBE_ATLAS, groupsByLobe } from '../catalog/lobes.ts';
+import { onceJudged } from '../assets/lost-file.svelte.ts';
 import { failureKey, failureNotice } from '../i18n/errors.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
 import { clinicalLayers, showClinicalRegions } from './clinical-navigation.ts';
@@ -72,8 +73,10 @@ export function createSceneCommands({
   /** A failure as an error notice; `retry` runs the command again, offered for a failed download. */
   function fail(operation: string, error: unknown, subject?: string, retry?: () => void) {
     console.error(error);
-    session.notify(failureNotice(error, lang(), operation, subject, retry));
-    render();
+    onceJudged(error, () => {
+      session.notify(failureNotice(error, lang(), operation, subject, retry));
+      render();
+    });
   }
 
   /** The command a failure named has now done what it failed to: its error goes, by whichever route. */
@@ -106,8 +109,11 @@ export function createSceneCommands({
   ) {
     console.error(error);
     if (!current()) return;
-    session.notify({ ...failureNotice(error, lang(), operation, subject, retry), key: field });
-    render();
+    onceJudged(error, () => {
+      if (!current()) return;
+      session.notify({ ...failureNotice(error, lang(), operation, subject, retry), key: field });
+      render();
+    });
   }
 
   function showProgress() {

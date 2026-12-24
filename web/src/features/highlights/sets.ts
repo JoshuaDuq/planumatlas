@@ -1,12 +1,12 @@
+import type { CatalogRow } from '../../lib/core/catalog/catalog.ts';
 import { labelOf } from '../../lib/core/catalog/labels.ts';
+import { visibilityOf, type VisibilitySettings } from '../../lib/core/catalog/visibility.ts';
 import { decodeState, encodeState } from '../../lib/core/state/url-state.ts';
-import { foldForSearch } from '../../lib/core/tracts.ts';
 import { HIGHLIGHT_COLORS, MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
 import type { HighlightedRegion, HighlightColor, Manifest, Region } from '../../lib/types/index.ts';
 import { labelSources } from '../../lib/core/catalog/label-sources.ts';
 
 export type Marks = readonly HighlightedRegion[];
-const fold = (s: string) => foldForSearch(s, 'en').trim();
 
 // Additional label sources from docs/reference/references.md, outside the surface and cut menus.
 const extra = {
@@ -36,19 +36,7 @@ export function indexLabels(manifest: Manifest) {
         fr = labelOf(r, 'fr')!;
       const source = r.atlas === 'learning' ? r.source_atlas! : r.atlas!;
       if (!sources.has(source)) sources.set(source, references(manifest, r));
-      const terms = fold(
-        [
-          r.id,
-          r.source_name,
-          en.name,
-          en.code,
-          ...en.aliases,
-          fr.name,
-          fr.code,
-          ...fr.aliases,
-        ].join(' '),
-      );
-      return { r, en: en.name, fr: fr.name, terms, source };
+      return { r, en: en.name, fr: fr.name, source };
     });
   const ids = new Map(entries.map((e) => [e.r.id, e]));
   const names = new Map<string, string | null>();
@@ -59,15 +47,29 @@ export function indexLabels(manifest: Manifest) {
 }
 type Index = ReturnType<typeof indexLabels>;
 
-export function findLabels(index: Index, input: string, side: Region['hemisphere'] | 'all') {
-  const q = fold(input);
-  const words = q.split(/\s+/);
-  const exact = index.ids.get(input.trim());
-  const hits = index.entries.filter(
-    (e) => (side === 'all' || e.r.hemisphere === side) && words.every((w) => e.terms.includes(w)),
-  );
-  if (exact && hits.includes(exact)) return [exact, ...hits.filter((e) => e !== exact)];
-  return hits;
+/**
+ * The regions a query names, as the Anatomy search ranks them, after any whose ID or source name it is.
+ * With no query, every region, those drawn now first.
+ */
+export function findLabels(
+  index: Index,
+  input: string,
+  side: Region['hemisphere'] | 'all',
+  search: (query: string) => { rows: CatalogRow[] },
+  settings: VisibilitySettings,
+) {
+  const key = input.trim();
+  const onSide = index.entries.filter((e) => side === 'all' || e.r.hemisphere === side);
+  if (!key) {
+    const drawn = (e: (typeof onSide)[number]) => Number(visibilityOf(e.r, settings).visible);
+    return onSide.toSorted((a, b) => drawn(b) - drawn(a));
+  }
+  const given = onSide.filter(({ r }) => r.id === key || r.source_name === key);
+  const ranked = search(key)
+    // A region found only through a part it holds would list a name the query does not match.
+    .rows.filter((row) => !row.via && (side === 'all' || row.region.hemisphere === side))
+    .map((row) => index.ids.get(row.region.id)!);
+  return [...new Set([...given, ...ranked])];
 }
 
 export function appendMark(list: Marks, region: string, color?: HighlightColor): Marks {

@@ -5,7 +5,8 @@
   row does, and the matches another structure set holds follow under its name (2026-11-20 review).
   Matches that another atlas draws are counted after the list, with a button that switches to it.
   Where this atlas has none, the list is the first few of each other atlas, under its name: choosing
-  one shows that atlas and the region. The other tabs that find the same words are on the line under
+  one shows that atlas and the region. Before them come the regions whose definition names the words,
+  each with the sentence that does. The other tabs that find the same words are on the line under
   the field (U1). A region the colour or the internal anatomy keeps off the cut is listed, and
   revealed by changing that. Selection clears the originating query once the region is available.
 -->
@@ -16,7 +17,7 @@
     type CatalogGroup,
     type CatalogRow,
   } from '../../lib/core/catalog/catalog.ts';
-  import { parseCoordinate } from '../../lib/core/coordinates/parse.ts';
+  import { isSurfaceRas, parseCoordinate } from '../../lib/core/coordinates/parse.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
   import type { Elsewhere } from '../../lib/core/elsewhere.ts';
   import { count } from '../../lib/core/format.ts';
@@ -34,6 +35,7 @@
   import EmptyState from '../../lib/ui/EmptyState.svelte';
   import OtherTabs from '../../lib/ui/OtherTabs.svelte';
   import SearchCombobox, { type SearchGroup } from '../../lib/ui/SearchCombobox.svelte';
+  import { definitionSearch, loadDefinitionSearch } from './definition-search.svelte.ts';
   import GroupResult from './GroupResult.svelte';
   import SearchResults from './SearchResults.svelte';
 
@@ -96,6 +98,8 @@
   const RESULT_CAP = 50;
   /** How many of each other atlas's structures the list shows, where the shown atlas has none. */
   const OTHER_ATLAS_CAP = 4;
+  /** How many regions the list shows for a term only their definitions hold. */
+  const NAMED_CAP = 4;
 
   const copy = $derived(t(lang, 'navigator'));
   const trimmed = $derived(query.trim());
@@ -144,10 +148,28 @@
       };
     }),
   );
+  /** Where no name here has the words, the structures of the tree whose definition does. */
+  const named = $derived(
+    trimmed && total === 0
+      ? (definitionSearch
+          .component?.(searchStructures(groups.flatMap((group) => group.rows)), trimmed, lang)
+          .slice(0, NAMED_CAP) ?? [])
+      : [],
+  );
+  const sentenceOf = $derived(
+    new Map(named.map(({ sides, sentence }) => [sides[0]!.region.id, sentence])),
+  );
+  $effect(() => {
+    if (trimmed && total === 0) void loadDefinitionSearch();
+  });
   /** Each listed structure by its option's value, its first side's region. */
   const here = $derived(
     new Map(
-      [...sections, ...inOtherAtlases].flatMap(({ set, structures }) =>
+      [
+        ...sections,
+        { set: null, structures: named.map(({ sides }) => sides) },
+        ...inOtherAtlases,
+      ].flatMap(({ set, structures }) =>
         structures.map((sides) => [sides[0]!.region.id, { set, sides }] as const),
       ),
     ),
@@ -183,10 +205,12 @@
     );
   /** Only another atlas or tab has the words: said above what they found, or after the empty list. */
   const noneHere = $derived(
-    trimmed && total === 0 && (inOtherAtlases.length || others.length)
+    trimmed && total === 0 && (named.length || inOtherAtlases.length || others.length)
       ? copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang))
       : null,
   );
+
+  const listedElsewhere = $derived(noneHere && (named.length || inOtherAtlases.length));
 
   const sentences = $derived.by((): Note[] => {
     // Nothing is being searched for: the notes are not shown.
@@ -205,22 +229,29 @@
         },
       });
     }
-    if (total === 0 && !inOtherAtlases.length && !coordinate) {
-      if (noneHere) result.push({ title: noneHere, text: '' });
+    if (total === 0 && !named.length && !inOtherAtlases.length && !coordinate) {
+      if (isSurfaceRas(trimmed)) {
+        result.push({ title: t(lang, 'coordinate').surfaceRas, text: '' });
+      } else if (noneHere) result.push({ title: noneHere, text: '' });
       else result.push({ title: copy.noMatch(trimmed), text: copy.noMatchHint });
     }
     return result;
   });
+
+  const sentence = (title: string) => (title.endsWith('.') ? title : `${title}.`);
 
   // Said once typing pauses: the count, or what was not found and where to look instead.
   const status = $derived(
     [
       total > 0 && total === listed ? `${matches}.` : '',
       coordinate ? `${copy.placeCoordinate(trimmed)}.` : '',
-      noneHere && inOtherAtlases.length ? `${noneHere}.` : '',
+      listedElsewhere ? `${noneHere}.` : '',
+      named.length
+        ? `${copy.namedInDefinition} ${named.map(({ sides }) => sides[0]!.label.name).join(', ')}.`
+        : '',
       ...sentences
         .filter((note) => !note.action)
-        .flatMap((note) => [note.title ? `${note.title}.` : '', note.text.trim()]),
+        .flatMap((note) => [note.title ? sentence(note.title) : '', note.text.trim()]),
       ...inOtherAtlases.map((other) => atlasCount(other).trim()),
       ...others.map(({ mode, count: found }) =>
         copy.matchesInTab(count(found, 'match', lang), t(lang, 'workspace').modes[mode]).trim(),
@@ -235,6 +266,9 @@
     { options: [...groupsHere.keys()].map((value) => ({ value })) },
     ...[
       ...sections.map((section) => ({ ...section, heading: heading(section.set) })),
+      ...(named.length
+        ? [{ heading: copy.namedInDefinition, structures: named.map(({ sides }) => sides) }]
+        : []),
       ...inOtherAtlases
         .filter((other) => other.structures.length)
         .map((other) => ({ ...other, heading: copy.inAtlas(atlasSwitchLabel(other.set, lang)) })),
@@ -325,12 +359,13 @@
           place={place(sides[0]!)}
           {selectedId}
           underSet={set !== null}
+          sentence={sentenceOf.get(value)}
         />
       {/if}
     {/snippet}
     {#snippet under()}
       <OtherTabs {lang} {others} onchoose={(mode) => run(() => onElsewhere(mode))} />
-      {#if noneHere && inOtherAtlases.length}<p class="none-here">{noneHere}</p>{/if}
+      {#if listedElsewhere}<p class="none-here">{noneHere}</p>{/if}
     {/snippet}
     {#snippet notes()}
       {#each sentences as note (note.text)}

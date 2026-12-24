@@ -376,6 +376,7 @@
   "placing": "Placing…",
   "note": "MNI152 coordinates only; Talairach and other spaces are not accepted.",
   "unreadable": "Enter three numbers, x, y, z, in millimetres.",
+  "surfaceRas": "This position is in surface RAS, not an MNI coordinate.",
   "outside": "This coordinate lies beyond the template’s brain, so it is not placed.",
   "failed": "The coordinate could not be placed.",
   "replacedLesion": "Lesion replaced by the coordinate’s sphere.",
@@ -391,8 +392,8 @@
    "[\"\",\"Alpha\"] → \" in Alpha\""
   ],
   "landed": [
-   "[\"Alpha\"] → \"Lands at Alpha surface RAS\"",
-   "[\"\"] → \"Lands at  surface RAS\""
+   "[\"Alpha\"] → \"Lands at Alpha\"",
+   "[\"\"] → \"Lands at \""
   ],
   "at": [
    "[\"Alpha\"] → \"At that point: Alpha\"",
@@ -481,8 +482,8 @@
   "unit": "mm",
   "frame": "surface RAS coordinates",
   "at": [
-   "[\"Alpha\"] → \"Alpha surface RAS\"",
-   "[\"\"] → \" surface RAS\""
+   "[\"Alpha\"] → \"Alpha surface<NBSP>RAS\"",
+   "[\"\"] → \" surface<NBSP>RAS\""
   ],
   "positionRange": [
    "[\"Alpha\",\"\"] → \"Enter a position from Alpha to <NNBSP>mm.\"",
@@ -1343,7 +1344,7 @@
    "[\"Alpha\"] → \"Alpha drawn\"",
    "[\"\"] → \" drawn\""
   ],
-  "centroid": "Centroid (surface RAS)",
+  "centroid": "Centroid",
   "sourceLabel": "Source label",
   "measurements": "Measurements",
   "compareSides": "Compare left and right",
@@ -1423,6 +1424,7 @@
     "colour": "Not drawn under this colour"
    },
    "aside": "Not drawn while this tab shows its evidence; they come back when you leave it.",
+   "overlay": "Not drawn while an overlay is shown.",
    "lifted": "Not drawn under the colour you chose.",
    "show": "Show on the brain"
   },
@@ -1458,8 +1460,8 @@
   "showReport": "Show the report",
   "remove": "Remove",
   "centre": [
-   "[\"Alpha\"] → \"Centre Alpha surface RAS\"",
-   "[\"\"] → \"Centre  surface RAS\""
+   "[\"Alpha\"] → \"Centre Alpha\"",
+   "[\"\"] → \"Centre \""
   ],
   "keyFunctionsTitle": "Functions the lesion reaches",
   "keyFunctionsNote": "Each function’s whole territory, one colour per function in rank order; an area several functions share takes the first one’s colour.",
@@ -1620,11 +1622,12 @@
    "[\"Alpha\"] → \"In Alpha\"",
    "[\"\"] → \"In \""
   ],
+  "namedInDefinition": "Named in the definition of",
   "placeCoordinate": [
    "[\"Alpha\"] → \"Place Alpha\"",
    "[\"\"] → \"Place \""
   ],
-  "placeCoordinateNote": "As a coordinate, in the template you choose",
+  "placeCoordinateNote": "As an MNI coordinate, in the template you choose",
   "rowHiddenAria": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha, : Alpha. Activate to reveal.\"",
    "[\"\",\"Alpha\",\"\"] → \", Alpha: . Activate to reveal.\""
@@ -4778,7 +4781,6 @@
   "clearSearch": "Clear search",
   "all": "All sides",
   "side": "Side",
-  "available": "Only in current layers",
   "matches": "Matches",
   "current": "Selected region",
   "more": "Show more",

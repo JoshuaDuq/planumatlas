@@ -43,9 +43,11 @@ export const en = {
   // The heading over the matches another structure set holds, after those on screen.
   alsoIn: (set: string) => `Also in ${set}`,
   inAtlas: (atlas: string) => `In ${atlas}`,
+  // The heading over regions whose definition, not name, holds the words searched for.
+  namedInDefinition: 'Named in the definition of',
   // Three numbers typed in the search open Add › Coordinate with them.
   placeCoordinate: (entry: string) => `Place ${entry}`,
-  placeCoordinateNote: 'As a coordinate, in the template you choose',
+  placeCoordinateNote: 'As an MNI coordinate, in the template you choose',
   rowHiddenAria: (name: string, side: string, reason: string) =>
     `${name}, ${side}: ${reason}. Activate to reveal.`,
   rowUnavailableAria: (name: string, side: string, reason: string) =>
@@ -92,8 +94,9 @@ export const fr: typeof en = {
   includes: (name: string) => `comprend ${name}`,
   alsoIn: (set: string) => `Aussi dans ${set}`,
   inAtlas: (atlas: string) => `Dans ${atlas}`,
+  namedInDefinition: 'Cité dans la définition de',
   placeCoordinate: (entry: string) => `Placer ${entry}`,
-  placeCoordinateNote: 'Comme coordonnée, dans le gabarit de votre choix',
+  placeCoordinateNote: 'Comme coordonnée MNI, dans le gabarit de votre choix',
   rowHiddenAria: (name: string, side: string, reason: string) =>
     `${name}, ${side} : ${reason}. Activer pour afficher.`,
   rowUnavailableAria: (name: string, side: string, reason: string) =>

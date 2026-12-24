@@ -15,20 +15,14 @@ test('opening a chunk twice shares its import and keeps its component', async ()
   expect(read).toHaveBeenCalledOnce();
 });
 
-test.each([false, true])('a failed chunk is retried only on request, retry=%s', async (retry) => {
+test('a failed import is reported once and asked for again at the next load', async () => {
   const error = new Error('offline');
   const component = () => {};
   const read = vi.fn(async () => ({ default: component })).mockRejectedValueOnce(error);
-  const lazy = createLazyComponent(read, { retry });
-  const first = lazy.load();
-  await expect(first).rejects.toBe(error);
+  const lazy = createLazyComponent(read);
+  await expect(lazy.load()).rejects.toBe(error);
   expect(lazy.view.component).toBeNull();
-  if (retry) {
-    await lazy.load();
-    expect(lazy.view.component).toBe(component);
-    expect(read).toHaveBeenCalledTimes(2);
-  } else {
-    expect(lazy.load()).toBe(first);
-    expect(read).toHaveBeenCalledOnce();
-  }
+  await lazy.load();
+  expect(lazy.view.component).toBe(component);
+  expect(read).toHaveBeenCalledTimes(2);
 });

@@ -180,6 +180,10 @@ export function templateCopy(lang: string): typeof templateArea.en {
 export const cutCopy = (lang: Language, mni: boolean) =>
   mni ? { ...t(lang, 'cuts'), ...templateCopy(lang).cuts } : t(lang, 'cuts');
 
+/** A person's position with its frame, so a copied one is not taken for MNI. The template's own words give MNI. */
+export const framed = (position: string, lang: Language, mni: boolean) =>
+  mni ? position : t(lang, 'cuts').at(position);
+
 /** What the open brain lacks that the default has, in its own wording (`loadTemplateCopy`). */
 export function elsewhereCopy(
   lang: string,

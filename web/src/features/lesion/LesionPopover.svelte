@@ -7,7 +7,7 @@
   import { tick } from 'svelte';
   import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { formatRas, withUnit } from '../../lib/core/format.ts';
-  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { framed, t, templateCopy } from '../../lib/core/i18n/index.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
   import { LESION_RADIUS } from '../../lib/types/constants.ts';
   import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
@@ -83,7 +83,7 @@
 {#if placed}
   <p class="centre">
     {(readout.mni ? templateCopy(lang) : copy).centre(
-      formatRas(readout.point([...placed.centre]), lang),
+      framed(formatRas(readout.point([...placed.centre]), lang), lang, readout.mni),
     )}
   </p>
   {#if readout.mni}<p class="hint">{templateCopy(lang).lengths}</p>{/if}

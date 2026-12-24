@@ -357,14 +357,14 @@ test('a file the worker refused rejects with its code, for the overlay to word',
   assert.equal(refused.code, 'zeros');
 });
 
-test('a worker script a newer deploy removed rejects as updated, and the next load tries a new worker', async () => {
+test('a worker script that did not load rejects as a failed download, and the next load tries a new worker', async () => {
   const { first } = setup();
   vi.stubGlobal('dispatchEvent', () => true);
   FakeWorker.unloaded = true;
   for (const attempt of [1, 2]) {
     const failed = await first.load(new ArrayBuffer(4), 'mni', 0).catch((error: unknown) => error);
     assert.ok(failed instanceof AssetError);
-    assert.equal(failed.code, 'asset-updated');
+    assert.equal(failed.code, 'asset-fetch');
     assert.equal(FakeWorker.created, attempt);
   }
 });
