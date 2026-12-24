@@ -5,7 +5,7 @@ import { familyColor } from '../../core/catalog/lobe-families.ts';
 import {
   createAnatomicalMaterial,
   greyed,
-  refreshPhoneLayers,
+  refreshLayers,
   stageLegible,
 } from '../render/materials.ts';
 import type {
@@ -304,7 +304,7 @@ export class SurfaceMaterials {
     for (const [source, meshes] of sources) {
       for (const mesh of meshes) {
         const { material } = mesh;
-        refreshPhoneLayers(material);
+        refreshLayers(material);
         const kind = [
           source,
           material.type,

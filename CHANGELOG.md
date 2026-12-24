@@ -459,6 +459,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- On some Android tablets the cortex was not drawn while the deep structures were. Tablets now compile
+  only the colour maps in use into its shader, as phones do.
 - **Deficits** colour the teaching set's version of a cited structure, such as the corpus callosum or the
   thalamus, where the key had marked it as not coloured. A profile opens on the internal anatomy that
   draws the most cited structures, and turns to show them when none is cortical. A hatched finding now

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test, vi } from 'vitest';
 import type { Material } from 'three';
+import { COARSE_POINTER_QUERY, PHONE_DEVICE_QUERY } from '../../types/constants.ts';
 import type { Region } from '../../types/index.ts';
 import { appearance, corticalMesh, publishedCortex } from '../render/test-support.ts';
 import { setUserMapDisplay } from '../user-map/overlay.ts';
@@ -10,10 +11,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test.each([false, true])(
-  'the programs compiled ahead keep the surface defines (phone %s)',
-  (phone) => {
-    vi.stubGlobal('matchMedia', () => ({ matches: phone }));
+test.each([
+  { device: 'a computer', queries: [], reduced: false },
+  { device: 'a phone', queries: [PHONE_DEVICE_QUERY, COARSE_POINTER_QUERY], reduced: true },
+  { device: 'a tablet', queries: [COARSE_POINTER_QUERY], reduced: true },
+])(
+  'on $device the cortex, and the programs compiled ahead, take only the active maps: $reduced',
+  ({ queries, reduced }) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: queries.includes(query) }));
     const region = { id: 'r', kind: 'cortex' } as Region;
     const materials = new SurfaceMaterials({ appearance } as never, new Map([['r', region]]));
     const shown = materials.dress(corticalMesh(false) as never, region, true);
@@ -27,7 +32,7 @@ test.each([false, true])(
     assert.deepEqual(shown.material.defines, {
       STANDARD: '',
       PHYSICAL: '',
-      ...(phone ? { PLANUM_LAYERS: 0 } : {}),
+      ...(reduced ? { PLANUM_LAYERS: 0 } : {}),
     });
     for (const { material } of samples) {
       assert.deepEqual((material as Material).defines, shown.material.defines);

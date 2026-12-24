@@ -22,7 +22,7 @@ import {
   stackUserMaps,
 } from '../user-map/overlay.ts';
 import type { UserMapUniforms } from '../user-map/overlay.ts';
-import { isPhone } from './device.ts';
+import { isCoarse, isPhone } from './device.ts';
 
 /** The tissue-class display colours (`appearance.tissue` in the manifest). */
 export interface TissuePalette {
@@ -323,7 +323,7 @@ const SULC_FRAGMENT = `
 /** The sulcal depth ramp's sRGB stops, 0–1, as the shader's `sulcRamp` array reads them. */
 const SULC_STOPS = new Float32Array(SULC_RAMP.flat().map((channel) => channel / 255));
 
-// A phone can fail to link the combined cortex program even with all its optional maps turned off.
+// Some phones and tablets fail to link the combined cortex program even with all its maps turned off.
 // The outline uses another program, so a missing cortex can still be picked and outlined.
 const LAYER = {
   network: 1 << 0,
@@ -337,13 +337,13 @@ const LAYER = {
 };
 
 // Detached precompile samples are made before onBeforeRender has necessarily run.
-const phoneSelections = new WeakMap<Material, () => void>();
-export function refreshPhoneLayers(material: Material): void {
-  phoneSelections.get(material)?.();
+const layerSelections = new WeakMap<Material, () => void>();
+export function refreshLayers(material: Material): void {
+  layerSelections.get(material)?.();
 }
 
 /** Three includes defines in the program key. Switch programs only when the layers in use change. */
-function selectPhoneLayers(
+function selectLayers(
   material: MeshPhysicalMaterial,
   data: AnatomicalUserData,
   circuit: CircuitMapShared | null,
@@ -371,7 +371,7 @@ function selectPhoneLayers(
     defines['PLANUM_LAYERS'] = next;
     material.needsUpdate = true;
   };
-  phoneSelections.set(material, refresh);
+  layerSelections.set(material, refresh);
   material.onBeforeRender = refresh;
 }
 
@@ -421,7 +421,7 @@ function addFoldShading(
   circuitMap: CircuitMapShared | null,
   visual: VisualFieldUniforms | null,
   userMap: UserMapUniforms,
-  phone: boolean,
+  activeOnly: boolean,
 ): void {
   // A looked-up colour can change completely across one thin triangle at a border. Under MSAA a pixel
   // whose centre lies outside that triangle would extrapolate it past both colours, into a bright speck:
@@ -464,7 +464,7 @@ function addFoldShading(
     circuitMap: circuitMap ? mapCodes : null,
   };
   Object.assign(material.userData, userData);
-  if (phone) selectPhoneLayers(material, userData, circuitMap, visual, userMap);
+  if (activeOnly) selectLayers(material, userData, circuitMap, visual, userMap);
   const painted = addUserMapPainted(material);
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     // Three reuses the material's uniforms when returning to a cached program. Register every
@@ -960,7 +960,7 @@ export function createAnatomicalMaterial(
       palettes.circuitMap,
       visual,
       userMap,
-      isPhone(),
+      isPhone() || isCoarse(),
     );
   } else {
     if (mesh.geometry.getAttribute('_openness')) {
