@@ -166,7 +166,7 @@ MNI152NLin6Asym's field is not published, because TemplateFlow publishes no lice
 
 A single Schaefer parcel from an MNI-space lookup agreed with this brain's projection at 47% of points in template cortex. The point landed outside this brain's cortical ribbon at 27%; where it landed in a parcel, 65% agreed. Over all the points that missed, the landing lay a median of 1.6 mm (90th percentile 5.4 mm) from the nearest voxel of the parcel named. The median was 2.3 mm (6.1 mm) where it landed in another parcel and 1.2 mm (4.2 mm) outside the ribbon. These figures were measured on CDMD on 2026-12-21, at every 1 mm voxel of the template's Schaefer parcellation. `config/coordinate-spaces.yaml` records them; no published file or test repeats them.
 
-The landing is a template location carried onto one brain. It is not where this person's peak would be and not what this brain does there. The registrations were measured on CDMD only. A subject folder's is FreeSurfer's own, checked on three folders ([Your scan](your-scan.md#mni152nlin2009casym-from-the-folders-warp)).
+The landing is a template location carried onto one brain. It is not where this person's peak would be and not what this brain does there. The registrations were measured on CDMD and, for SPM12, on the MNI template. A subject folder's is FreeSurfer's own, checked on three folders ([Your scan](your-scan.md#mni152nlin2009casym-from-the-folders-warp)).
 
 On the MNI template the landing of a coordinate in its own space is exact, but it lies on an average brain. The template's smoothed folds are nobody's. SPM12's space reaches it through a registration, and coordinates in any other template are not placed on it.
 

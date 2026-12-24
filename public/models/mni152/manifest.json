@@ -102324,7 +102324,7 @@
     "This brain is the MNI152NLin2009cAsym template at 0.9 of its size, so a coordinate in that space is placed by scaling alone, with no registration. SPM12 (TPM) is placed by registering its template to this brain (SynthMorph, joint affine and deformable); coordinates and maps in any other template are not placed on it.",
     "Cortical coordinates are reported as the regions within 5 mm, as on an individual brain.",
     "An MNI coordinate whose template is not stated is read as MNI152NLin2009cAsym; the report gives the measured offset of its reading in SPM12's space.",
-    "Julich-Brain probabilities belong to the MNI152NLin2009cAsym coordinate, not to this brain: each is the share of the post-mortem brains mapped for an area in which the area covered that point after their registration to the template. They are read at the nearest 1 mm voxel and stored to 1/255. Julich-Brain's surface map on this brain, which the sphere's shares count, was made from the same brains by another route, so the area it gives the largest share can differ from the most probable one. A coordinate in SPM12's space has none. Version 3.1.",
+    "Julich-Brain probabilities belong to the MNI152NLin2009cAsym coordinate, not to this brain: each estimates how probable the area is at that point, from post-mortem brains registered to the template and smoothed. They are read at the nearest 1 mm voxel and stored to 1/255. Julich-Brain's surface map on this brain, which the sphere's shares count, was made from the same brains by another route, so the area it gives the largest share can differ from the most probable one. A coordinate in SPM12's space has none. Version 3.1.",
     "Layer cell densities are one brain's: BigBrain, a man of 65 examined post mortem. They count every cell body a network detected in 5 to 11 patches per area, not neurons alone, and reach a region only by the name of the Julich-Brain area the patches were cut from; both hemispheres show the same values.",
     "The BigBrain cell datasets are CC BY-NC-SA 4.0: non-commercial use only, and derived work is shared alike.",
     "The body map is a group average, the HCP motor task maps of 486 adults carried onto this brain through registered spheres, not movements measured in this brain. It is drawn on the central strip only, which hides activity elsewhere: most of the foot map's above-floor area lies off the strip. At 2 mm and averaged over people, the maps cannot separate motor from sensory cortex, so the territories span both banks of the central sulcus. Five movements were mapped, each foot, each hand and the tongue: the trunk, the individual digits and the face beyond the tongue have no territory.",
@@ -103585,7 +103585,7 @@
       },
       {
         "path": "data/donor-sections.json",
-        "sha256": "fe39080e96b67a4360f3f1ff34ee0345168bcce1565c036a21a25bf32dad59ea",
+        "sha256": "5d256e81ca2e352a6086de40d0a0506b9c48ea4d6d51320f4847b68b3b719809",
         "derived_from": [
           {
             "url": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2"
@@ -103609,6 +103609,27 @@
           }
         ],
         "procedure": "scripts/build_donor_sections.py: one Luxol fast blue section per NextBrain label from the five donors' registered sections, cropped around the donor's own label; a label is kept when its code names the same region in the full and simplified atlases (Dice at least 0.5)",
+        "citation": "https://doi.org/10.1038/s41586-025-09708-2, https://doi.org/10.5522/04/24243835",
+        "license": "CC0 1.0"
+      },
+      {
+        "path": "data/brainstem-sections.json",
+        "sha256": "b6ccb54881ffac12ab0f4b2c9e183a011cec7b87b6332d48ceb48ec879237c18",
+        "derived_from": [
+          {
+            "url": "https://github.com/UCL/BrainAtlas-P41-16/tree/9c29e15e2eef6db902296f53de636d57fc5aa6a1"
+          },
+          {
+            "url": "https://github.com/UCL/BrainAtlas-P58-16/tree/a74f3a7a679df49a2cc62a15268724b4492ad9cd"
+          },
+          {
+            "url": "https://github.com/UCL/BrainAtlas-P85-18/tree/7cac312e766d603e82928845538f2a2996ec38cb"
+          },
+          {
+            "url": "https://github.com/UCL/BrainAtlas-EX9-19/tree/91c191c3deddca9ef5393349dc1d55f058599b0e"
+          }
+        ],
+        "procedure": "scripts/build_brainstem_sections.py: one Luxol fast blue section per brainstem level, from the donor whose structures stand in the published order at the most levels, with that donor's own labels outlined",
         "citation": "https://doi.org/10.1038/s41586-025-09708-2, https://doi.org/10.5522/04/24243835",
         "license": "CC0 1.0"
       },

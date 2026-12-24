@@ -2956,7 +2956,7 @@
     },
     {
       "path": "data/donor-sections.json",
-      "sha256": "bf3c8df90e6833ab15bd6b82474f996059ec6e0c50dd4018d093fc9bdbab3e97",
+      "sha256": "5d256e81ca2e352a6086de40d0a0506b9c48ea4d6d51320f4847b68b3b719809",
       "derived_from": [
         {
           "url": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2"

@@ -12,6 +12,9 @@ export interface FunctionalRegion {
   id: string;
   name: string;
   name_fr: string;
+  /** What the right side is called, where the name is the left side's alone. */
+  name_right?: string;
+  name_right_fr?: string;
   short: string;
   short_fr: string;
   color: Rgb;
@@ -69,14 +72,17 @@ export function validateFunctionalRegions(
   return partition;
 }
 
-/** The region an area belongs to at a level, or null where no source names one. */
+/** The region an area belongs to at a level, named for its side, or null where no source names one. */
 export function functionalRegionOf(
   partition: FunctionalRegions | null | undefined,
   level: FunctionalLevel,
   regionId: string,
 ): FunctionalRegion | null | undefined {
   const id = partition?.regions[level]?.[regionId];
-  return id ? partition.levels[level].find((record) => record.id === id) : null;
+  if (!id) return null;
+  const record = partition.levels[level].find((entry) => entry.id === id);
+  if (!record?.name_right || !regionId.includes(':right:')) return record;
+  return { ...record, name: record.name_right, name_fr: record.name_right_fr! };
 }
 
 export const functionalName = (record: FunctionalRegion, lang: Language = 'en') =>

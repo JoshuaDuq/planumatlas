@@ -53,6 +53,12 @@ selection:
   # 1 mm², is a disc of radius 0.56 mm: under that, any outline still holds its structure's centre.
   max_label_offset_mm: 0.5
 
+# Labels whose best section passes every check above but shows another structure.
+withheld:
+  # Donor 3, block 22, section 5: the outline appears to hold the pituitary stalk, not the grey matter beside
+  # the third ventricle.
+  245: the donor's label on the widest section appears to hold the pituitary stalk
+
 plate:
   # The viewer opens on the whole field, the label among its neighbours, and zooms up to 4×; at 2×
   # it shows the label as the earlier 720-pixel plates at 1.9× did, at the same detail.

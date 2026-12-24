@@ -1354,19 +1354,8 @@
       ],
       "qualifying_sections": 9,
       "donors": 3,
-      "plate": {
-        "case": "P58-16",
-        "block": 22,
-        "block_name": "A1.2",
-        "section": 5,
-        "area_mm2": 10.47,
-        "outline_iou": 0.986,
-        "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
-      },
-      "skipped": [
-        "P58-16 block 22 section 10: label 245: outline IoU 0.98, on tissue 0.88"
-      ]
+      "plate": null,
+      "reason": "the donor's label on the widest section appears to hold the pituitary stalk"
     },
     "246": {
       "same_code_dice": 0.885,

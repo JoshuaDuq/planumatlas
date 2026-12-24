@@ -248,8 +248,8 @@ def limitations():
     return [
         (
             "Julich-Brain probabilities belong to the MNI152NLin2009cAsym coordinate, not to this brain: each "
-            "is the share of the post-mortem brains mapped for an area in which the area covered that point "
-            "after their registration to the template. They are read at the nearest 1 mm voxel and stored to "
+            "estimates how probable the area is at that point, from post-mortem brains registered to the template "
+            "and smoothed. They are read at the nearest 1 mm voxel and stored to "
             f"1/{STEPS}. Julich-Brain's surface map on this brain, which the sphere's shares count, was made from "
             "the same brains by another route, so the area it gives the largest share can differ from the most "
             f"probable one. A coordinate in SPM12's space has none. Version {definition['version']}."

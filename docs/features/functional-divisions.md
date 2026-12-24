@@ -59,7 +59,7 @@ The 21 named regions hold 57 areas per hemisphere (Fig. 1c). The other 123 areas
 | Supplementary motor area, SMA (`sma`) | Glasser | 6mp, 6ma, SCEF |
 | Frontal eye fields, FEF (`fef`) | Glasser | FEF |
 | Premotor eye field, PEF (`pef`) | Glasser | PEF |
-| Broca's area (`broca`) | Glasser | 44, 45 |
+| Broca's area (`broca`); on the right, right homologue of Broca's area | Glasser | 44, 45 |
 | Primary auditory cortex, A1 (`a1`) | Glasser | A1 |
 | Lateral orbitofrontal cortex (`lateral-ofc`) | Rolls 2022 | 47s, 47l, a47r, p47r, 47m |
 | Medial orbitofrontal cortex (`medial-ofc`) | Rolls 2022 | 11l, 13l, OFC, pOFC |

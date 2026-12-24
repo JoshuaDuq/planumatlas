@@ -460,6 +460,11 @@ describe('the published cdmd anatomy', () => {
     assert.equal(m1.id, 'm1');
     assert.equal(functionalName(m1, 'fr'), 'Cortex moteur primaire (M1)');
     assert.equal(functionalRegionOf(functional, 'sections', 'hcp-mmp:left:8')!.id, 'section-6');
+    const broca = ['left:74', 'left:75', 'right:74', 'right:75'].map((id) =>
+      functionalName(functionalRegionOf(functional, 'named', `hcp-mmp:${id}`)!),
+    );
+    const homologue = 'Right homologue of Broca’s area';
+    assert.deepEqual(broca, ['Broca’s area', 'Broca’s area', homologue, homologue]);
     assert.equal(functionalRegionOf(functional, 'named', 'hcp-mmp:left:84'), null);
     const section = functionalRegionOf(functional, 'sections', 'hcp-mmp:left:84')!;
     assert.equal(section.id, 'section-22');

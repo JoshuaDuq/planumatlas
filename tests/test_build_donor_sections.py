@@ -192,6 +192,17 @@ def test_every_published_plate_agrees_with_a_neighbouring_section():
     assert plates and min(p["neighbour_agreement"] for p in plates) >= selection["min_neighbour_agreement"]
 
 
+def test_a_withheld_label_has_no_plate():
+    withheld = read_definition()["withheld"]
+    assert 245 in withheld
+    facts = json.loads((ROOT / "data/donor-sections.json").read_text(encoding="utf-8"))["labels"]
+    published = ROOT / "public/histology/nextbrain-donors"
+    index = json.loads((published / "index.json").read_text(encoding="utf-8"))["plates"]
+    for code, reason in withheld.items():
+        assert facts[str(code)]["plate"] is None and facts[str(code)]["reason"] == reason
+        assert str(code) not in index and not list(published.glob(f"{code}.*"))
+
+
 def two_resolutions():
     """A block's 0.1 mm label map, the same map at 0.025 mm, and the matrix of each.
 

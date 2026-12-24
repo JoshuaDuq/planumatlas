@@ -85,6 +85,25 @@ test("names are read in the reader's language", () => {
   assert.equal(functionalName(record, 'fr'), 'Cortex moteur primaire (M1)');
 });
 
+test('a name its source gives one side only is not carried to the other', () => {
+  const lateral = partition();
+  Object.assign(lateral.levels.named[0]!, {
+    name_right: 'Right homologue',
+    name_right_fr: 'Homologue droit',
+  });
+  lateral.regions.named['hcp-mmp:right:8'] = 'm1';
+  const names = (id: string) => {
+    const record = functionalRegionOf(lateral, 'named', id)!;
+    return [record.id, functionalName(record), functionalName(record, 'fr')];
+  };
+  assert.deepEqual(names('hcp-mmp:left:8'), [
+    'm1',
+    'Primary motor cortex (M1)',
+    'Cortex moteur primaire (M1)',
+  ]);
+  assert.deepEqual(names('hcp-mmp:right:8'), ['m1', 'Right homologue', 'Homologue droit']);
+});
+
 test('an assignment to another atlas or to an undefined region is rejected', () => {
   const foreign = partition();
   foreign.regions.sections['destrieux:left:1'] = 'section-6';

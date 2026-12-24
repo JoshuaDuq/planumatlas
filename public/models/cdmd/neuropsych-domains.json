@@ -556,7 +556,9 @@
         166,
         30
       ],
-      "overview": false
+      "overview": false,
+      "studies_note": "Only about a fifth of these abstracts concern colour perception. A quarter use Stroop colour words, and most others use colour as a cue or stimulus feature.",
+      "studies_note_fr": "Seul un cinqui\u00e8me environ de ces r\u00e9sum\u00e9s portent sur la perception des couleurs. Un quart utilisent des mots de couleur (Stroop), et la plupart des autres utilisent la couleur comme indice ou caract\u00e9ristique du stimulus."
     },
     {
       "id": "music",
@@ -794,7 +796,9 @@
         152,
         80
       ],
-      "overview": false
+      "overview": false,
+      "studies_note": "About 40% of these abstracts concern emotional scenes, which largely explains the amygdala.",
+      "studies_note_fr": "Environ 40\u202f% de ces r\u00e9sum\u00e9s portent sur des sc\u00e8nes \u00e9motionnelles, ce qui explique en grande partie l\u2019amygdale."
     },
     {
       "id": "mental-rotation",
@@ -822,7 +826,9 @@
         146,
         33
       ],
-      "overview": false
+      "overview": false,
+      "studies_note": "About 40% of these abstracts concern motor imagery, which explains the motor areas at the top of the list.",
+      "studies_note_fr": "Environ 40\u202f% de ces r\u00e9sum\u00e9s portent sur l\u2019imagerie motrice, ce qui explique les aires motrices en t\u00eate de liste."
     },
     {
       "id": "multisensory",
