@@ -796,7 +796,7 @@
     "[\"Alpha\"] → \"Les régions que vous avez surlignées, dans les couleurs choisies<NNBSP>: vos marques personnelles, pas des données. undefined ne sont pas surlignées.\"",
     "[\"\"] → \"Les régions que vous avez surlignées, dans les couleurs choisies<NNBSP>: vos marques personnelles, pas des données. undefined ne sont pas surlignées.\""
    ],
-   "absent": "Une région cernée n’est pas affichée dans cette vue.",
+   "absent": "Une région hachurée n’est pas affichée dans cette vue.",
    "marks": "marques personnelles, pas des données"
   }
  },
@@ -1425,7 +1425,8 @@
    "elsewhere": {
     "atlas": "Non affichée sur cet atlas",
     "detail": "Non affichée dans cette anatomie interne",
-    "colour": "Non affichée sous cette couleur"
+    "colour": "Non affichée sous cette couleur",
+    "beneath": "Sous la surface du cerveau"
    },
    "aside": "Non affichés tant que cet onglet montre ses données publiées<NNBSP>; ils reviennent quand vous le quittez.",
    "overlay": "Non affichés pendant qu’une superposition est affichée.",

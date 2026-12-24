@@ -452,6 +452,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   and cerebellum stayed opaque grey and hid most of it.
 - The **Visual field map** no longer draws specks of predicted response, or of the measured-field line,
   along the border of V3.
+- The search in **Highlight sets** lists the structure on screen first. "Hippocampus" finds the
+  hippocampal formation of the teaching set, which it left out.
+- **Your highlights** says when a structure lies beneath the brain's surface, where its colour does not
+  show.
 - On HCP-MMP, Julich-Brain and Schaefer, the closed **Linked deficits** row names two deficits and counts
   all of them, with "via Destrieux". It named a gyrus and counted the deficits of that gyrus alone.
 - **Linked MRI** shows its three planes together in a 1280 × 720 window, instead of one above the fold.

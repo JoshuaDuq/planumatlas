@@ -48,8 +48,9 @@ export function indexLabels(manifest: Manifest) {
 type Index = ReturnType<typeof indexLabels>;
 
 /**
- * The regions a query names, as the Anatomy search ranks them, after any whose ID or source name it is.
- * With no query, every region, those drawn now first.
+ * The regions a query names, as the Anatomy search ranks them: those drawn now first, then any whose ID
+ * or source name it is, then the others. One found through a part it holds comes with the part's name
+ * (`via`). With no query, every region, those drawn now first.
  */
 export function findLabels(
   index: Index,
@@ -57,19 +58,26 @@ export function findLabels(
   side: Region['hemisphere'] | 'all',
   search: (query: string) => { rows: CatalogRow[] },
   settings: VisibilitySettings,
-) {
+): (Index['entries'][number] & { via?: string })[] {
   const key = input.trim();
   const onSide = index.entries.filter((e) => side === 'all' || e.r.hemisphere === side);
   if (!key) {
     const drawn = (e: (typeof onSide)[number]) => Number(visibilityOf(e.r, settings).visible);
     return onSide.toSorted((a, b) => drawn(b) - drawn(a));
   }
-  const given = onSide.filter(({ r }) => r.id === key || r.source_name === key);
-  const ranked = search(key)
-    // A region found only through a part it holds would list a name the query does not match.
-    .rows.filter((row) => !row.via && (side === 'all' || row.region.hemisphere === side))
-    .map((row) => index.ids.get(row.region.id)!);
-  return [...new Set([...given, ...ranked])];
+  const rows = search(key).rows.filter(
+    ({ region }) => side === 'all' || region.hemisphere === side,
+  );
+  const entryOf = ({ region, via }: CatalogRow) => {
+    const entry = index.ids.get(region.id)!;
+    return via ? { ...entry, via: via.name } : entry;
+  };
+  const ranked = [
+    ...rows.filter((row) => row.visible).map(entryOf),
+    ...onSide.filter(({ r }) => r.id === key || r.source_name === key),
+    ...rows.filter((row) => !row.visible).map(entryOf),
+  ];
+  return ranked.filter(({ r }, at) => ranked.findIndex((other) => other.r.id === r.id) === at);
 }
 
 export function appendMark(list: Marks, region: string, color?: HighlightColor): Marks {

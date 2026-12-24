@@ -144,7 +144,7 @@ export const en = {
     title: 'Your highlights',
     note: (ground: KeyGround) =>
       `Regions you highlighted, in the colours you chose: your own marks, not data. ${EN_GROUND[ground]} are not highlighted.`,
-    absent: 'An outlined region is not drawn in this view.',
+    absent: 'A hatched region is not drawn in this view.',
     marks: 'the reader’s own marks, not data',
   },
 };
@@ -266,7 +266,7 @@ export const fr: typeof en = {
     title: 'Vos surlignages',
     note: (ground: KeyGround) =>
       `Les régions que vous avez surlignées, dans les couleurs choisies : vos marques personnelles, pas des données. ${FR_GROUND[ground]} ne sont pas surlignées.`,
-    absent: 'Une région cernée n’est pas affichée dans cette vue.',
+    absent: 'Une région hachurée n’est pas affichée dans cette vue.',
     marks: 'marques personnelles, pas des données',
   },
 };

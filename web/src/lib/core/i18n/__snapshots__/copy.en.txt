@@ -796,7 +796,7 @@
     "[\"Alpha\"] → \"Regions you highlighted, in the colours you chose: your own marks, not data. undefined are not highlighted.\"",
     "[\"\"] → \"Regions you highlighted, in the colours you chose: your own marks, not data. undefined are not highlighted.\""
    ],
-   "absent": "An outlined region is not drawn in this view.",
+   "absent": "A hatched region is not drawn in this view.",
    "marks": "the reader’s own marks, not data"
   }
  },
@@ -1425,7 +1425,8 @@
    "elsewhere": {
     "atlas": "Not drawn on this atlas",
     "detail": "Not drawn in this internal anatomy",
-    "colour": "Not drawn under this colour"
+    "colour": "Not drawn under this colour",
+    "beneath": "Beneath the brain’s surface"
    },
    "aside": "Not drawn while this tab shows its evidence; they come back when you leave it.",
    "overlay": "Not drawn while an overlay is shown.",
