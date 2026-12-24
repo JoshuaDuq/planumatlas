@@ -21,6 +21,8 @@ const find = (query: string, lang: Language = 'en') =>
     lang,
   ).map(({ sides, sentence }) => ({ id: sides[0]!.region.id, sentence }));
 
+const sourceName = (id: string) => catalog.get(id)!.region.source_name;
+
 test.each([
   ["wernicke's area", 'en'],
   ['Wernicke', 'en'],
@@ -39,10 +41,25 @@ test('a term is found as whole words only', () => {
   expect(find('a')).toEqual([]);
 });
 
-test('the regions whose sentence opens with the words come first', () => {
-  const sentences = find('visual cortex').map(({ sentence }) => sentence);
-  // The lateral geniculate nucleus only projects to it.
-  const projection = sentences.findIndex((sentence) => /projects to/.test(sentence));
-  expect(sentences[0]).toMatch(/^Visual cortex lies in this region/);
-  expect(projection).toBeGreaterThan(0);
+test.each([
+  ['visual cortex', 'en', 'calcarine'],
+  ['auditory cortex', 'en', 'G_temp_sup-G_T_transv'],
+  ['somatosensory cortex', 'en', 'G_postcentral'],
+  ['cortex visuel', 'fr', 'calcarine'],
+  ['cortex moteur', 'fr', 'G_precentral'],
+] as const)('%s finds the region of the primary area first', (query, lang, source) => {
+  expect(sourceName(find(query, lang)[0]!.id)).toContain(source);
+});
+
+test('a cortex is looked for in the cortex before the structures connected with it', () => {
+  const kinds = find('prefrontal cortex').map(({ id }) => catalog.get(id)!.region.kind);
+  // Crus II and the corpus callosum only connect with it.
+  expect(kinds).toContain('structure');
+  expect(kinds.lastIndexOf('cortex')).toBeLessThan(kinds.indexOf('structure'));
+});
+
+test('a term that names no cortex keeps the order in which the sentences name it', () => {
+  const found = find('reward');
+  // The nucleus accumbens before the cingulate gyrus, which names reward later.
+  expect(catalog.get(found[0]!.id)!.region.kind).toBe('structure');
 });

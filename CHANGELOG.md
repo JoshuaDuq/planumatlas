@@ -24,7 +24,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   one has none. Three numbers, such as `-42, 22, 6`, offer to place them as a coordinate.
 - When no region has the name searched for, the search in **Anatomy** lists the regions whose
   definition contains it, with the sentence. "Wernicke's area" finds the planum temporale, and "premotor
-  cortex" the precentral gyrus. Common abbreviations such as STN, LGN, GPi and NAcc find their
+  cortex" the precentral gyrus. A search for a cortex, such as "visual cortex", puts the region of the
+  primary area first. Common abbreviations such as STN, LGN, GPi and NAcc find their
   structures.
 - With **Cortical thickness** or **Sulcal depth** drawn, the key has a marked scale and the pointer's
   label gives the value under it.
