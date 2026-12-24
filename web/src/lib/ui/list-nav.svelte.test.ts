@@ -112,4 +112,57 @@ describe('listNav', () => {
     await userEvent.keyboard('{ArrowDown}');
     expect(document.activeElement).toBe(other);
   });
+
+  describe('oneStop', () => {
+    const stops = () => rows.filter((row) => row.tabIndex === 0).map((row) => row.textContent);
+    const list = () => host.querySelector('.list')!;
+    beforeEach(() => {
+      action.destroy();
+      action = listNav(host.querySelector('.list')!, {
+        field,
+        rows: '.row, .bridge',
+        oneStop: true,
+      });
+    });
+
+    test('Tab enters the list on one row and leaves it with the next press', async () => {
+      const after = host.appendChild(document.createElement('button'));
+      field.focus();
+      await userEvent.keyboard('{Tab}');
+      expect(document.activeElement).toBe(rows[0]);
+      await userEvent.keyboard('{ArrowDown}{Tab}');
+      expect(document.activeElement).toBe(after);
+      // Back on the row the reader left.
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+      expect(document.activeElement).toBe(rows[1]);
+    });
+
+    test('Home and End reach the ends', async () => {
+      rows[1].focus();
+      await userEvent.keyboard('{End}');
+      expect(document.activeElement).toBe(rows[2]);
+      await userEvent.keyboard('{Home}');
+      expect(document.activeElement).toBe(rows[0]);
+    });
+
+    test('the stop follows the current row, and moves on when its row leaves', async () => {
+      rows[2].setAttribute('aria-current', 'true');
+      await expect.poll(stops).toEqual(['Three']);
+      rows[2].remove();
+      rows = [...list().querySelectorAll('button')];
+      await expect.poll(stops).toEqual(['One']);
+      // Rows a search adds are no stops of their own.
+      list().insertAdjacentHTML('beforeend', '<button type="button" class="row">Four</button>');
+      rows = [...list().querySelectorAll('button')];
+      await expect.poll(() => rows[2]!.tabIndex).toBe(-1);
+      expect(stops()).toEqual(['One']);
+    });
+
+    test('a row opened elsewhere does not take the stop from the row in focus', async () => {
+      rows[1].focus();
+      rows[2].setAttribute('aria-current', 'true');
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(stops()).toEqual(['Two']);
+    });
+  });
 });

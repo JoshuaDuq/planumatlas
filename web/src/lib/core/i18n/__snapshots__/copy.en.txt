@@ -2265,7 +2265,7 @@
      ],
      [
       "Home End",
-      "First or last row of the tree"
+      "First or last row of the tree or of the deficits"
      ],
      [
       "Enter",

@@ -2265,7 +2265,7 @@
      ],
      [
       "Début Fin",
-      "Première ou dernière ligne de l’arbre"
+      "Première ou dernière ligne de l’arbre ou des déficits"
      ],
      [
       "Entrée",

@@ -452,6 +452,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   and cerebellum stayed opaque grey and hid most of it.
 - The **Visual field map** no longer draws specks of predicted response, or of the measured-field line,
   along the border of V3.
+- **Tab** crosses the **Deficits** list in one press instead of one per deficit. The arrow keys,
+  **Home** and **End** move between deficits.
 - The search in **Highlight sets** lists the structure on screen first. "Hippocampus" finds the
   hippocampal formation of the teaching set, which it left out.
 - **Your highlights** says when a structure lies beneath the brain's surface, where its colour does not
