@@ -186,6 +186,21 @@ test("a deep ghost's front takes its material's colour, opacity, cut and patches
   assert.equal(front.material.clippingPlanes, planes);
 });
 
+test("a deep ghost's front turns translucent and back with its material", () => {
+  // Focus on a cortical region draws the deep ghosts opaque; the next one, on a deep structure, does not.
+  const material = new MeshStandardMaterial({ side: DoubleSide, transparent: false });
+  const mesh = new Mesh(new SphereGeometry(1), material);
+  drawSidesApart(mesh, true);
+  const front = mesh.children[0] as typeof mesh;
+  for (const transparent of [true, false]) {
+    const { version } = front.material;
+    material.transparent = transparent;
+    drawSidesApart(mesh, true);
+    assert.equal(front.material.transparent, transparent);
+    assert.ok(front.material.version > version);
+  }
+});
+
 const opaque = (name: string, material: number, cortical?: true, renderOrder = 0) =>
   ({
     id: id++,
