@@ -74,8 +74,9 @@ test('data bar, comparison CSV, saved PNG and full screen on one load', async ({
     page.locator('#viewport').getByRole('button', { name: 'Exit full screen' }),
   ).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect.poll(fullscreenElement).toBeNull();
-  await expect(enter).toBeFocused();
+  // Full screen closes on the next drawn frame, which software WebGL can take seconds to reach.
+  await expect.poll(fullscreenElement, { timeout: 60_000 }).toBeNull();
+  await expect(enter).toBeFocused({ timeout: 60_000 });
 });
 
 test('SHORT-13: the settings menu opens the shortcuts, and ? does nothing once single keys are off', async ({

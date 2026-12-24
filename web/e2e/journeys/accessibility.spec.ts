@@ -12,7 +12,6 @@ for (const [colorScheme, selected] of [
   test(`the loaded app passes axe in ${colorScheme} mode ${view} at desktop and phone widths`, async ({
     app,
   }) => {
-    test.setTimeout(240_000);
     const { page } = app;
     await test.step('Load the anatomy and wait for the theme', async () => {
       await page.emulateMedia({ colorScheme });

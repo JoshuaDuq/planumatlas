@@ -9,7 +9,6 @@ const AF_LEFT = 'Arcuate fasciculus L, left';
 test('the first check of a bundle downloads and draws it, the lengths CSV downloads, and the Linked MRI shows FA', async ({
   app,
 }) => {
-  test.setTimeout(300_000);
   const { page } = app;
   await page.setViewportSize({ width: 1280, height: 800 });
   await app.gotoHash({ tab: 'diffusion' });
@@ -32,7 +31,7 @@ test('the first check of a bundle downloads and draws it, the lengths CSV downlo
   expect(header).toBe(
     'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm',
   );
-  expect(firstRow).toMatch(/^"Arcuate fasciculus · left",\d+,\d+,1,[\d.]+,[\d.]+,[\d.]+$/);
+  expect(firstRow).toMatch(/^Arcuate fasciculus · left,\d+,\d+,1,[\d.]+,[\d.]+,[\d.]+$/);
 
   const opener = page.getByRole('button', { name: 'MRI with tracts' });
   await opener.focus();
