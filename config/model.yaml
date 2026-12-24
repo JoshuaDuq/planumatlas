@@ -148,6 +148,16 @@ anatomies:
       threads: 4
       provenance: reconstruction.json
       completion_marker: scripts/recon-all.done
+    # FreeSurfer's classifier put a whole gyral crown in the right superior frontal sulcus
+    # (scripts/correct_destrieux.py, docs/features/mni-template.md).
+    destrieux_correction:
+      hemisphere: rh
+      from: S_front_sup
+      to: G_front_middle
+      limitation: >-
+        FreeSurfer labelled an exposed gyral crown near the right frontal pole as superior frontal
+        sulcus. It is relabelled middle frontal gyrus, by the convexity rule the Destrieux atlas was
+        drawn with. Its other labels are FreeSurfer's.
     statistics: stats/aseg.stats
     project_hcp_from: fsaverage
     template_space:

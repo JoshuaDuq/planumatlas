@@ -328,7 +328,7 @@
     "schaefer:right:148": 457.1089221210716,
     "schaefer:right:180": 632.016416748114,
     "schaefer:right:183": 572.0426678525592,
-    "schaefer:right:186": 426.971539458121,
+    "schaefer:right:186": 426.9715394581212,
     "destrieux:right:6": 1926.3979858966102,
     "schaefer:right:160": 466.2167441898093,
     "schaefer:right:161": 277.50508562992405,
@@ -374,7 +374,7 @@
     "schaefer:right:175": 637.0100773610727,
     "schaefer:right:177": 876.935709954525,
     "destrieux:right:14": 1092.6443675153153,
-    "destrieux:right:15": 4637.47362930727,
+    "destrieux:right:15": 5227.510305995858,
     "schaefer:right:90": 434.69051676488596,
     "schaefer:right:91": 230.3653720707881,
     "schaefer:right:110": 962.0486416702645,
@@ -533,7 +533,7 @@
     "destrieux:right:53": 969.8521267441108,
     "schaefer:right:150": 125.81057502199693,
     "destrieux:right:54": 916.2637958943967,
-    "destrieux:right:55": 1707.5838662421118,
+    "destrieux:right:55": 1117.5471895535225,
     "destrieux:right:56": 267.96007694338186,
     "destrieux:right:57": 1695.8812686271804,
     "schaefer:right:75": 165.43597732644577,
@@ -6382,6 +6382,14 @@
     {
       "region_ids": [
         "destrieux:right:15",
+        "schaefer:right:148"
+      ],
+      "area_mm2": 226.81958363197148,
+      "mesh_id": "overlap:right:15:148"
+    },
+    {
+      "region_ids": [
+        "destrieux:right:15",
         "schaefer:right:149"
       ],
       "area_mm2": 440.230646824237,
@@ -6430,9 +6438,25 @@
     {
       "region_ids": [
         "destrieux:right:15",
+        "schaefer:right:183"
+      ],
+      "area_mm2": 59.934136814144466,
+      "mesh_id": "overlap:right:15:183"
+    },
+    {
+      "region_ids": [
+        "destrieux:right:15",
+        "schaefer:right:186"
+      ],
+      "area_mm2": 251.74602863306114,
+      "mesh_id": "overlap:right:15:186"
+    },
+    {
+      "region_ids": [
+        "destrieux:right:15",
         "schaefer:right:188"
       ],
-      "area_mm2": 334.32196029805135,
+      "area_mm2": 385.8588879074636,
       "mesh_id": "overlap:right:15:188"
     },
     {
@@ -9182,14 +9206,6 @@
     {
       "region_ids": [
         "destrieux:right:55",
-        "schaefer:right:148"
-      ],
-      "area_mm2": 226.81958363197148,
-      "mesh_id": "overlap:right:55:148"
-    },
-    {
-      "region_ids": [
-        "destrieux:right:55",
         "schaefer:right:154"
       ],
       "area_mm2": 76.60974758017423,
@@ -9206,17 +9222,9 @@
     {
       "region_ids": [
         "destrieux:right:55",
-        "schaefer:right:183"
-      ],
-      "area_mm2": 59.934136814144466,
-      "mesh_id": "overlap:right:55:183"
-    },
-    {
-      "region_ids": [
-        "destrieux:right:55",
         "schaefer:right:186"
       ],
-      "area_mm2": 314.152054616461,
+      "area_mm2": 62.40602598340001,
       "mesh_id": "overlap:right:55:186"
     },
     {
@@ -9224,7 +9232,7 @@
         "destrieux:right:55",
         "schaefer:right:188"
       ],
-      "area_mm2": 379.35944081760795,
+      "area_mm2": 327.8225132081957,
       "mesh_id": "overlap:right:55:188"
     },
     {
@@ -10530,7 +10538,7 @@
         {
           "atlas": "destrieux",
           "file": "label/rh.aparc.a2009s.annot",
-          "sha256": "1503d056142a8a02a5128addad8764c6893ed200b2228bb63c54619b495a2cd4"
+          "sha256": "e805e3ccd943b58582aab3709241e73463e89ad61166eb39cef7b7ee1cc861ba"
         },
         {
           "atlas": "schaefer",
@@ -10544,7 +10552,7 @@
     {
       "atlas": "destrieux",
       "file": "cortex-destrieux.glb",
-      "sha256": "326c1437fcd0b2c4354d7b9b28fd1ec0072e9091a26c4d33e4d3b6ca2e8cbd23",
+      "sha256": "b5c0f6ac0235ef3e8156e8d9b2375589a2bc0b279db8644d9e248f9974717f69",
       "citation": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
     },
     {
@@ -10556,6 +10564,6 @@
   ],
   "geometry": {
     "file": "atlas-overlaps-destrieux-schaefer.glb",
-    "sha256": "3ad51da0a5215bdb2585cb3f9a2789444e12243c2517275ab66054c96442c604"
+    "sha256": "2c3ea7162e0fb2269f18005cb900fe8c62c5afd8139d625b0dd1d1bfc7c72c15"
   }
 }

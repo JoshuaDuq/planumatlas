@@ -202,7 +202,7 @@
       },
       "ribbon_labels": {
         "file": "ribbon-destrieux.labels",
-        "sha256": "8953525be4a8c96a9a192fbfdf31d766c9f073c9ea646b27d29d68c2c1f9dc5b",
+        "sha256": "023cb8779e9477d59a8f7d638c0e318e7fe9fc4083629639bfa10d1f9e70b3cb",
         "vertex_counts": {
           "left": 127030,
           "right": 127314
@@ -1782,7 +1782,7 @@
     "files": {
       "destrieux": {
         "file": "networks-17-destrieux.field",
-        "vertex_count": 411512
+        "vertex_count": 411859
       },
       "hcp-mmp": {
         "file": "networks-17-hcp-mmp.field",
@@ -2749,7 +2749,7 @@
     "files": {
       "destrieux": {
         "file": "body-map-destrieux.field",
-        "vertex_count": 411512
+        "vertex_count": 411859
       },
       "hcp-mmp": {
         "file": "body-map-hcp-mmp.field",
@@ -2894,7 +2894,7 @@
     "files": {
       "destrieux": {
         "file": "language-destrieux.field",
-        "vertex_count": 411512
+        "vertex_count": 411859
       },
       "hcp-mmp": {
         "file": "language-hcp-mmp.field",
@@ -3032,19 +3032,19 @@
       "destrieux": {
         "hcp-mmp": {
           "file": "borders-destrieux-hcp-mmp.field",
-          "vertex_count": 411512
+          "vertex_count": 411859
         },
         "julich": {
           "file": "borders-destrieux-julich.field",
-          "vertex_count": 411512
+          "vertex_count": 411859
         },
         "schaefer": {
           "file": "borders-destrieux-schaefer.field",
-          "vertex_count": 411512
+          "vertex_count": 411859
         },
         "desikan": {
           "file": "borders-destrieux-desikan.field",
-          "vertex_count": 411512
+          "vertex_count": 411859
         }
       },
       "hcp-mmp": {
@@ -8078,49 +8078,53 @@
       "source_label_id": 15,
       "kind": "cortex",
       "source_annotation_value": 11822220,
-      "source_vertex_count": 3631,
+      "source_vertex_count": 4017,
       "networks": [
         {
           "network": "Cont",
-          "fraction": 0.7882126136050674
-        },
-        {
-          "network": "SalVentAttn",
-          "fraction": 0.12613605067474526
+          "fraction": 0.7458302215583769
         },
         {
           "network": "Default",
-          "fraction": 0.058936931974662626
+          "fraction": 0.11600697037590242
+        },
+        {
+          "network": "SalVentAttn",
+          "fraction": 0.11401543440378392
         },
         {
           "network": "DorsAttn",
-          "fraction": 0.02671440374552465
+          "fraction": 0.02414737366193677
         }
       ],
       "territories": [
         {
           "territory": "mca-frontal",
-          "fraction": 1.0
+          "fraction": 0.9564351506099079
+        },
+        {
+          "territory": "aca",
+          "fraction": 0.04356484939009211
         }
       ],
       "territory_unassigned": 0.0,
-      "vertex_count": 5849,
-      "triangle_count": 9478,
-      "surface_area_mm2": 4637.473558703123,
+      "vertex_count": 6611,
+      "triangle_count": 10624,
+      "surface_area_mm2": 5227.5102334862195,
       "centroid_ras_mm": [
-        35.50359223300971,
-        45.71990291262136,
-        13.494271844660194
+        33.74311377245509,
+        48.07228400342173,
+        13.261676646706587
       ],
       "anchor_ras_mm": [
-        36.0,
-        47.0,
-        13.0
+        34.0,
+        48.0,
+        14.0
       ],
       "label_point_ras_mm": [
-        42.35311508178711,
-        44.1346549987793,
-        19.854799270629883
+        35.67686080932617,
+        52.9099006652832,
+        18.936826705932617
       ]
     },
     {
@@ -10132,49 +10136,49 @@
       "source_label_id": 55,
       "kind": "cortex",
       "source_annotation_value": 6609981,
-      "source_vertex_count": 2732,
+      "source_vertex_count": 2346,
       "networks": [
         {
           "network": "Default",
-          "fraction": 0.6522693997071742
+          "fraction": 0.6521739130434783
         },
         {
           "network": "Cont",
-          "fraction": 0.2562225475841874
+          "fraction": 0.2412617220801364
         },
         {
           "network": "DorsAttn",
-          "fraction": 0.09150805270863836
+          "fraction": 0.10656436487638533
         }
       ],
       "territories": [
         {
           "territory": "mca-frontal",
-          "fraction": 0.612371888726208
+          "fraction": 0.6231884057971014
         },
         {
           "territory": "aca",
-          "fraction": 0.3876281112737921
+          "fraction": 0.37681159420289856
         }
       ],
       "territory_unassigned": 0.0,
-      "vertex_count": 4035,
-      "triangle_count": 6765,
-      "surface_area_mm2": 1707.5838914293402,
+      "vertex_count": 3620,
+      "triangle_count": 5964,
+      "surface_area_mm2": 1117.5472135925759,
       "centroid_ras_mm": [
-        20.628441316497618,
-        44.19478368867729,
-        21.0262885530946
+        20.600406858471374,
+        35.58703865155478,
+        24.859052600988086
       ],
       "anchor_ras_mm": [
         21.0,
-        44.0,
-        21.0
+        36.0,
+        25.0
       ],
       "label_point_ras_mm": [
-        24.062515258789062,
-        62.89665222167969,
-        19.172922134399414
+        19.6561222076416,
+        17.427221298217773,
+        29.387353897094727
       ]
     },
     {
@@ -102241,6 +102245,7 @@
   "limitations": [
     "An averaged reference template: it is nobody's anatomy, and no part of it is clinically validated.",
     "Destrieux labels are the template parcellation; no individual brain was measured to place them.",
+    "FreeSurfer labelled an exposed gyral crown near the right frontal pole as superior frontal sulcus. It is relabelled middle frontal gyrus, by the convexity rule the Destrieux atlas was drawn with. Its other labels are FreeSurfer's.",
     "HCP-MMP is the published Mills fsaverage projection, resampled again onto this brain through FreeSurfer's registered spheres: two registrations, and native HCP space is neither of them.",
     "Labels projected between brains are bounded by that registration, not by the accuracy of the published parcellation.",
     "Destrieux labels identify gyri and sulci; HCP labels identify multimodal areas.",
@@ -102909,16 +102914,6 @@
         "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
       },
       {
-        "path": "data/mni152/mri/aparc.a2009s+aseg.mgz",
-        "sha256": "95d62750c4f7e12ac682fe3c70f1acc94eb27d5b8e1fc98b298cfff645d98c4a",
-        "anatomy": "mni152",
-        "derived_from": [
-          "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
-        ],
-        "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); see reconstruction.json",
-        "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
-      },
-      {
         "path": "data/mni152/mri/ribbon.mgz",
         "sha256": "d0a67859011dab5e262f1d01493364cdd615982b03770f406afa4437f7fe30a1",
         "anatomy": "mni152",
@@ -103061,16 +103056,6 @@
       {
         "path": "data/mni152/surf/rh.sphere.reg",
         "sha256": "cc6ebe5993059e60286575a59b6581c788b8aeb1abbbb14e958456d3ca238f51",
-        "anatomy": "mni152",
-        "derived_from": [
-          "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
-        ],
-        "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); see reconstruction.json",
-        "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
-      },
-      {
-        "path": "data/mni152/label/rh.aparc.a2009s.annot",
-        "sha256": "1503d056142a8a02a5128addad8764c6893ed200b2228bb63c54619b495a2cd4",
         "anatomy": "mni152",
         "derived_from": [
           "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
@@ -104738,6 +104723,36 @@
         },
         "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
         "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
+      },
+      {
+        "path": "data/mni152/label/rh.aparc.a2009s.annot",
+        "sha256": "e805e3ccd943b58582aab3709241e73463e89ad61166eb39cef7b7ee1cc861ba",
+        "anatomy": "mni152",
+        "derived_from": [
+          "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
+        ],
+        "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); then scripts/correct_destrieux.py",
+        "destrieux_correction": {
+          "hemisphere": "rh",
+          "from": "S_front_sup",
+          "to": "G_front_middle"
+        },
+        "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all; https://doi.org/10.1016/j.neuroimage.2010.06.010"
+      },
+      {
+        "path": "data/mni152/mri/aparc.a2009s+aseg.mgz",
+        "sha256": "890092ea49582c274b712e92e0f99314858b534b81a9f51eba177318ddb6dd85",
+        "anatomy": "mni152",
+        "derived_from": [
+          "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz"
+        ],
+        "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); then scripts/correct_destrieux.py",
+        "destrieux_correction": {
+          "hemisphere": "rh",
+          "from": "S_front_sup",
+          "to": "G_front_middle"
+        },
+        "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all; https://doi.org/10.1016/j.neuroimage.2010.06.010"
       }
     ]
   },
@@ -104759,7 +104774,7 @@
         "hcp-mmp"
       ],
       "file": "atlas-comparison.json",
-      "sha256": "0b6b8aab41be5e3ef4f2e8fce6aa00128c37aa822eb829862c57a13c83b21d37"
+      "sha256": "6d4791745b6310eda34e547b67625c2b6e197883414dd5e88e2a442f49f32a76"
     },
     {
       "atlases": [
@@ -104767,7 +104782,7 @@
         "julich"
       ],
       "file": "atlas-comparison-destrieux-julich.json",
-      "sha256": "e9d8cc40147782ea24efd4233b81a4cb40b7e6762f5230bb97176622747d08da"
+      "sha256": "5bcfadc9d0d2d75fa56eeb35bb2e99779fbc53cafb32240e27c2b4cf4b692e0e"
     },
     {
       "atlases": [
@@ -104775,7 +104790,7 @@
         "schaefer"
       ],
       "file": "atlas-comparison-destrieux-schaefer.json",
-      "sha256": "40bd6219ac612644c4b3278efbe72df277d74fc4ff9bef263547b02e779dac0c"
+      "sha256": "2be3d4dec2ea72e17a285f25a2db191fabb85c2dc31994d7e161d499705d0523"
     },
     {
       "atlases": [
@@ -104804,6 +104819,6 @@
   ],
   "atlas_comparison": {
     "file": "atlas-comparison.json",
-    "sha256": "0b6b8aab41be5e3ef4f2e8fce6aa00128c37aa822eb829862c57a13c83b21d37"
+    "sha256": "6d4791745b6310eda34e547b67625c2b6e197883414dd5e88e2a442f49f32a76"
   }
 }
