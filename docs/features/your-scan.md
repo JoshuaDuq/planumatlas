@@ -293,7 +293,7 @@ The archive reopens through the subject-folder pipeline using `provenance.json` 
 
 Selecting a FreeSurfer `SUBJECTS_DIR` measures all valid subject folders sequentially into one CSV (`batch.ts`), dropping each subject's 3D assets after computing its sheet and continuing past individual failures. Archives must be opened individually, nested ZIPs are ignored, and raw volumes alongside subjects (or multiple T1 volumes) are refused because T1 figures are estimates. Non-finite intensities/contrast, invalid codes, or invalid `talairach.xfm` fail only the affected subject.
 
-`planum-statistics-<n>-scans.csv` uses one header, prefixing each measured subject with a `cortex` row (`source_name = subject`), each failure with a `failed` row, and each cancelled subject with a `cancelled` row (all with empty `value` so pandas and R parse numeric columns cleanly). Nothing from a batch is kept in the browser.
+`planum-statistics-<n>-scans.csv` uses one header, prefixing each measured subject with a `cortex` row (`source_name = subject`), each failure with a `failed` row, and each cancelled subject with a `cancelled` row. A `software` row gives the FreeSurfer or FastSurfer version that made a measured subject, and a `review` row marks one that **Statistics…** flags for a check. These rows leave `value` empty, so that pandas and R read the column as numbers. Nothing from a batch is kept in the browser.
 
 ## Display
 

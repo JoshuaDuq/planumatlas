@@ -17,8 +17,8 @@ export const en = {
     `A structure under ${floor} is given no shares: registration lands one structure in ten more than ${radius} off.`,
   caveat:
     'Typical territories from the infarcts of 1\u202f298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Infarcts outline six of the 15 branches; the others follow gyri or anatomical knowledge. Collateral flow and variant anatomy move real territories by centimetres.',
-  differs:
-    'Anatomical studies differ from this atlas in places. The anterior cerebral artery supplies the straight gyrus and medial orbital cortex. The superior cerebellar artery supplies much of the dentate nucleus and most of the superior cerebellar peduncle. The posterior cerebral artery contributes much more to the hippocampus than the anterior choroidal artery.',
+  // The region's own sentence follows (data/region-definitions.yaml, `supply`).
+  differs: 'Anatomical studies differ from this atlas here.',
 };
 
 export const fr: typeof en = {
@@ -39,6 +39,5 @@ export const fr: typeof en = {
     `Une structure de moins de ${floor} ne reçoit aucune part\u202f: le recalage place une structure sur dix à plus de ${radius} de sa position.`,
   caveat:
     'Territoires typiques, d’après les infarctus de 1\u202f298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau\u202f: pas ses propres vaisseaux. Les infarctus délimitent six des 15 branches\u202f; les autres suivent les gyrus ou les connaissances anatomiques. La circulation collatérale et les variantes anatomiques déplacent les territoires réels de plusieurs centimètres.',
-  differs:
-    'Les études anatomiques diffèrent de cet atlas par endroits. L’artère cérébrale antérieure irrigue le gyrus droit (gyrus rectus) et le cortex orbitaire médial. L’artère cérébelleuse supérieure irrigue une grande partie du noyau dentelé et la majeure partie du pédoncule cérébelleux supérieur. L’artère cérébrale postérieure contribue bien plus à l’hippocampe que l’artère choroïdienne antérieure.',
+  differs: 'Les études anatomiques diffèrent ici de cet atlas.',
 };

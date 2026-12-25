@@ -345,6 +345,24 @@ describe('functionProfile', () => {
     expect(text).toContain('the whole structure’s mean');
   });
 
+  test('a lesion check has the map’s share of the whole cortex to compare with, on the sides it checks', () => {
+    const baseline = (id: string, lang: 'en' | 'fr' = 'en') =>
+      functionProfile(deps(), id, lang).lesionBaseline;
+    const { left, right } = domains.cortex_coverage['language']!;
+    // Language's findings are all on the left; neglect's are on the right.
+    expect(baseline('language')).toBe(
+      `For comparison, the map covers ${Math.round(left * 100)}% of the left hemisphere’s cortex.`,
+    );
+    expect(left).toBeGreaterThan(right);
+    expect(baseline('language', 'fr')).toBe(
+      `À titre de comparaison, la carte couvre ${Math.round(left * 100)}\u202f% du cortex de l’hémisphère gauche.`,
+    );
+    expect(baseline('spatial-attention')).toContain('right hemisphere’s cortex');
+    // Fear's one check is the amygdala: no cortical share to compare.
+    expect(baseline('fear')).toBeNull();
+    expect(baseline('working-memory')).toBeNull();
+  });
+
   test('FUNC-21 · a lesion check is named by its finding, and its parcels as the regions they are, not by source name', () => {
     const anatomy = createCatalog(manifest);
     const [first, , third] = functionProfile({ ...deps(), anatomy }, 'language', 'en').lesions!;

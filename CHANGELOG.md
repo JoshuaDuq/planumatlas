@@ -209,9 +209,20 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
-- **Arterial territory** says where anatomical studies differ from the atlas: the straight gyrus, the
-  medial orbital cortex, the dentate nucleus and the superior cerebellar peduncle. A structure too small
-  for shares lists the territories near it under "Near".
+- **Arterial territory** says where anatomical studies differ from the atlas, on the regions concerned
+  only: the straight gyrus and medial orbital cortex, the accumbens, the hippocampus, the dentate nucleus,
+  the superior cerebellar peduncle and the medulla. A structure too small for shares lists the territories
+  near it under "Near".
+- **Overlap with lesion findings** in a function's profile gives the map's share of the whole cortex on the
+  side of the findings, for comparison with the share of each region.
+- The lesion report says that functions with small territories reach high shares more easily. **Stroke
+  cases** says that its counts by aphasia type can reflect lesion size.
+- The thalamus, pulvinar, amygdaloid and centromedian labels that hold what NextBrain's named nuclei leave
+  over say that their volume is not that of the whole structure. **Segmentation limits** also covers the
+  subthalamic and red nuclei on CDMD, the ventral tegmental area on the MNI template and area FEF.
+- The middle cerebellar peduncle's sheet and the pontine motor tour say that its streamlines run between
+  the cerebellar hemispheres and do not show where pontocerebellar fibres start.
+- The batch statistics CSV gives each subject's reconstruction software and marks those to review.
 - The profiles of **Colour perception**, **Scene processing** and **Mental imagery** say what their
   abstracts concern. A Destrieux or Desikan-Killiany region's closed **Functions** row gives names and
   a count; the shares are in the open list.
@@ -461,7 +472,13 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 - A simulated lesion near the midline keeps its side. Arterial territories cross the midline by a voxel or
   two, and the lesion's report counted them: a lesion of one side could read "Both hemispheres", with
-  lower shares for the functions.
+  lower shares for the functions. A side that holds under 1% of the lesion's largest region is ignored too.
+- Seven profiles of **Deficits** name lesion sites that their colours leave out: sustained attention,
+  post-stroke aggression, Capgras syndrome, crossed aphasia, cognitive impairment after stroke, urinary
+  incontinence and mirror writing. Where a finding
+  names a site that is not drawn, the colour key no longer says that no finding cites the plain regions.
+- The vestibular and olivocerebellar tours no longer draw the left inferior cerebellar peduncle's
+  streamlines, almost none of which end at the nodulus or the flocculus.
 - A simulated lesion's report measures the hippocampal fields and teaching-set structures that findings
   cite. It left out the findings that cite nothing else, and now says which findings it cannot reach.
 - A finding on injuries to either side is no longer marked as reached in one hemisphere only.

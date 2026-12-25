@@ -1,5 +1,6 @@
 import type { Paint, Rgb } from '../../types/index.ts';
 import { FINDING_COLORS } from '../clinical/catalog.ts';
+import { reachedSides } from './findings.ts';
 
 /** `neuropsych-domains.json`, as far as the lesion reads it: each function's group, each area's functions. */
 interface Domains {
@@ -32,11 +33,7 @@ export function functionReach(
   regions: Shares,
   sizes: ReadonlyMap<string, number>,
 ): FunctionReach[] {
-  // The arterial atlas crosses the midline by a voxel or two.
-  const sides = new Set(
-    [...regions.keys()].filter((id) => !id.startsWith('arterial:')).map(sideOf),
-  );
-  sides.add('midline');
+  const sides = new Set<string>([...reachedSides(regions), 'midline']);
   const territories = new Map<string, string[]>();
   for (const [area, members] of Object.entries(domains.regions)) {
     if (!sides.has(sideOf(area))) continue;

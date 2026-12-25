@@ -36,7 +36,8 @@ test('lists an atlas’s regions by the share inside, folding those under 1%', (
 });
 
 test('names the hemispheres the lesion reaches', () => {
-  assert.equal(lesionSides(regions), 'both');
+  // One mm³ on the right against 1,700 on the left.
+  assert.equal(lesionSides(regions), 'left');
   assert.equal(lesionSides(new Map([['destrieux:left:1', { inside: 1, whole: 2 }]])), 'left');
   assert.equal(lesionSides(new Map([['aseg:right:49', { inside: 1, whole: 2 }]])), 'right');
   assert.equal(lesionSides(new Map()), null);
@@ -50,6 +51,16 @@ test('names the hemispheres the lesion reaches', () => {
     ),
     'left',
   );
+  // A left thalamic lesion that takes one voxel of the right thalamus stays a left lesion.
+  const grazing = (right: number) =>
+    lesionSides(
+      new Map([
+        ['aseg:left:10', { inside: 1000, whole: 7000 }],
+        ['aseg:right:49', { inside: right, whole: 7000 }],
+      ]),
+    );
+  assert.equal(grazing(9), 'left');
+  assert.equal(grazing(10), 'both');
 });
 
 test('lists the bundles the lesion crosses by share, and the ones it misses apart', () => {

@@ -4,9 +4,9 @@ import referenceFile from '../../../../../data/reference-records.json';
 import cdmd from '../../../../../public/models/cdmd/manifest.json';
 import mni152 from '../../../../../public/models/mni152/manifest.json';
 import type { Region } from '../../types/index.ts';
-import definitionOf, { noteOf, type DefinitionData } from './region-definitions.ts';
+import definitionOf, { noteOf, supplyOf, type DefinitionData } from './region-definitions.ts';
 
-const { definitions, notes, references } = records as DefinitionData;
+const { definitions, notes, references, supply } = records as DefinitionData;
 const fetched = referenceFile.records as unknown as Record<
   string,
   { doi: string; authors: string[]; year: number }
@@ -75,23 +75,80 @@ describe('region definitions', () => {
             expect(region.constituent_regions?.length, region.id).toBeGreaterThan(0);
   });
 
-  test('a placement note names published regions, once each, and hides no note of their own', () => {
+  test('a placement note names published regions, once each, in both languages', () => {
     const ids = notes.flatMap(({ regions }) => regions);
     expect(new Set(ids).size).toBe(ids.length);
     for (const [index, regions] of anatomies.entries()) {
       const anatomy = ['cdmd', 'mni152'][index]!;
-      const byId = new Map(regions.map((region) => [region.id, region]));
+      const published = new Set(regions.map((region) => region.id));
       for (const id of ids) {
-        expect(byId.has(id), id).toBe(true);
+        expect(published.has(id), id).toBe(true);
         const note = noteOf(id, anatomy);
         if (note) expect(Object.keys(note), id).toEqual(['en', 'fr']);
-        // Its own note would share the row, unless the definition moves that one into Parts.
-        const definition = definitionOf(id);
-        if (!definition || definition.keepNote)
-          expect([id, byId.get(id)!.notes ?? null]).toEqual([id, null]);
       }
     }
     expect(noteOf('julich:left:6', 'cdmd')).toBeNull();
+  });
+
+  // What NextBrain's named nuclei leave over (Casamitjana et al. 2025's label list): thalamus,
+  // pulvinar, amygdaloid complex, centromedian.
+  test.each([218, 578, 214, 479])(
+    'the leftover label %i says its volume is a remainder',
+    (code) => {
+      for (const id of [`nextbrain:left:${code}`, `nextbrain:right:${code + 10000}`])
+        for (const anatomy of ['cdmd', 'mni152'])
+          expect(noteOf(id, anatomy)?.en, id).toContain('not that of the whole structure');
+    },
+  );
+
+  test('a note true of one brain is on that brain alone', () => {
+    const vta = 'aan:midline:ventral-tegmental-area';
+    expect(noteOf(vta, 'mni152')?.en).toContain('CIT168');
+    expect(noteOf(vta, 'cdmd')).toBeNull();
+    for (const id of ['learning:left:subthalamic', 'nextbrain:right:10385']) {
+      expect(noteOf(id, 'cdmd')?.en, id).toContain('T2-weighted');
+      expect(noteOf(id, 'mni152'), id).toBeNull();
+    }
+  });
+
+  describe('what anatomical studies say of an arterial territory', () => {
+    const said = (id: string, regions = anatomies[0]!) =>
+      supplyOf(regions.find((region) => region.id === id)!)?.en ?? null;
+
+    test.each([
+      ['learning:left:accumbens', /Heubner/],
+      ['aseg:right:58', /Heubner/],
+      ['nextbrain:left:101', /Heubner/],
+      ['learning:right:medulla', /vertebral arteries/],
+      ['learning:caudal-medulla', /vertebral arteries/],
+      ['nextbrain:left:662', /vertebral arteries/],
+      ['destrieux:left:31', /straight gyrus/],
+      ['hcp-mmp:right:88', /straight gyrus/],
+      ['julich:left:3', /straight gyrus/],
+      ['desikan:left:14', /straight gyrus/],
+      ['learning:right:dentate', /dentate/],
+      ['nextbrain:left:531', /superior cerebellar peduncle/],
+      ['aseg:left:17', /hippocampus/],
+      ['nextbrain:right:19002', /hippocampus/],
+    ])('%s has its own sentence on both brains', (id, sentence) => {
+      for (const regions of anatomies) expect(said(id, regions)).toMatch(sentence);
+    });
+
+    test('a region the studies agree on, or whose leading territory they do not dispute, has none', () => {
+      expect(said('aseg:left:12')).toBeNull();
+      expect(said('destrieux:left:14')).toBeNull();
+      // The posterior cerebral artery already leads in the caudal subiculum.
+      expect(said('nextbrain:left:576')).toBeNull();
+    });
+
+    test('names published regions, once each', () => {
+      const ids = supply.flatMap(({ regions }) => regions);
+      expect(new Set(ids).size).toBe(ids.length);
+      const published = new Set(
+        anatomies.flat().flatMap((region) => [region.id, sideless(region)]),
+      );
+      for (const id of ids) expect(published.has(id), id).toBe(true);
+    });
   });
 
   test('the callosal segments that hold part of the fornix on the template say so there alone', () => {

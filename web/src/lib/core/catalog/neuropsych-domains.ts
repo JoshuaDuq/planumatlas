@@ -121,6 +121,8 @@ export interface NeuropsychDomains {
   share_regions: Record<string, Record<string, DomainMember[]>>;
   derivation: { studies: Record<string, number>; [field: string]: unknown };
   lesion_checks: Record<string, unknown>;
+  /** Each function's share of the cortex on each side, counted as its lesion checks' shares are. */
+  cortex_coverage: Record<string, { left: number; right: number }>;
   /** The curated functions' terms neurosynth.org has no analysis page for. */
   neurosynth_org_missing: string[];
   search?: TermSearch | null;

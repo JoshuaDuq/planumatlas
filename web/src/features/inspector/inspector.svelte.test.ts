@@ -227,7 +227,6 @@ describe('selected region', () => {
     const value = () =>
       text(section(/Arterial territory|Territoire artériel/).querySelector('summary')!);
     expect(value()).toMatch(/Near: Middle cerebral artery/);
-    expect(text(section('Arterial territory'))).toContain('supplies the straight gyrus');
     await screen.rerender({ regionId: CHIASM, lang: 'fr' });
     expect(value()).toMatch(/À proximité : /);
     await screen.rerender({ regionId: V1, lang: 'en' });
@@ -252,6 +251,13 @@ describe('selected region', () => {
         'https://doi.org/10.1038/s41586-023-05964-2',
         'https://doi.org/10.1002/dneu.22455',
       ]);
+    });
+
+    test('what anatomical studies say of its supply stands on the regions concerned only', async () => {
+      const screen = await render(Fixture, { regionId: 'learning:left:accumbens' });
+      expect(text(section('Arterial territory'))).toContain('The recurrent artery of Heubner');
+      await screen.rerender({ regionId: CHIASM });
+      expect(text(section('Arterial territory'))).not.toContain('Anatomical studies');
     });
 
     test('takes the place of the note on what the unit gathers, which opens with its parts', async () => {

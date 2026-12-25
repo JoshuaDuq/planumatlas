@@ -1040,8 +1040,8 @@ deficits:
     domain: {en: Maintaining attention over time, fr: Maintien de l’attention dans le temps}
     group: attention-executive
     summary:
-      en: Sustained-attention impairment makes it difficult to maintain attention during a prolonged task after focal brain injury. Target detection may be poor throughout the task or decline as the task continues, depending on what the person is asked to monitor.
-      fr: Après une lésion cérébrale focale, un trouble de l’attention soutenue se manifeste par une difficulté à maintenir son attention au cours d’une tâche prolongée. Selon ce que la personne doit surveiller, la détection des cibles peut être faible pendant toute la tâche ou se dégrader au fil du temps.
+      en: Sustained-attention impairment makes it difficult to maintain attention during a prolonged task after focal brain injury. Target detection may be poor throughout the task or decline as the task continues, depending on what the person is asked to monitor. Group studies link it mainly to right frontal and parietal injury, which is not coloured here.
+      fr: Après une lésion cérébrale focale, un trouble de l’attention soutenue se manifeste par une difficulté à maintenir son attention au cours d’une tâche prolongée. Selon ce que la personne doit surveiller, la détection des cibles peut être faible pendant toute la tâche ou se dégrader au fil du temps. Les études de groupe l’associent surtout à des lésions frontales et pariétales droites, non colorées ici.
     aliases:
       en: [sustained attention, vigilance, vigilance decrement, maintaining concentration, time on task]
       fr: [attention soutenue, vigilance, déclin de vigilance, maintien de la concentration, durée de la tâche]
@@ -1843,8 +1843,8 @@ deficits:
     domain: {en: Handwriting orientation, fr: Orientation de l’écriture manuscrite}
     group: language-number
     summary:
-      en: After a brain injury, a person may unintentionally write characters or strings as left–right mirror images, often with the left hand. Isolated letter reversals also occur in healthy older adults writing with the left hand.
-      fr: Après une lésion cérébrale, une personne peut écrire involontairement des caractères ou des suites de signes dont la forme est inversée de gauche à droite, souvent de la main gauche. Des inversions isolées de lettres s’observent aussi chez des adultes âgés en bonne santé qui écrivent de la main gauche.
+      en: After a brain injury, a person may unintentionally write characters or strings as left–right mirror images, often with the left hand. Isolated letter reversals also occur in healthy older adults writing with the left hand. Most reported focal lesions are in the left hemisphere.
+      fr: Après une lésion cérébrale, une personne peut écrire involontairement des caractères ou des suites de signes dont la forme est inversée de gauche à droite, souvent de la main gauche. Des inversions isolées de lettres s’observent aussi chez des adultes âgés en bonne santé qui écrivent de la main gauche. La plupart des lésions focales rapportées touchent l’hémisphère gauche.
     aliases:
       en: [mirror writing, mirrored handwriting, mirror script, specular writing]
       fr: [écriture miroir, écriture en miroir, écriture spéculaire, écriture manuscrite en miroir]
@@ -2129,8 +2129,8 @@ deficits:
     domain: {en: Aggressive behaviour, fr: Comportement agressif}
     group: social-emotional
     summary:
-      en: After a stroke, a person may start shouting insults or trying to hit others, sometimes during routine care. Assessment distinguishes these actions from feeling angry and considers whether confusion or difficulty communicating could explain them.
-      fr: Après un AVC, une personne peut se mettre à proférer des insultes ou tenter de frapper son entourage, parfois lors des soins courants. L’évaluation distingue ces actes du sentiment de colère et recherche une éventuelle confusion ou des difficultés de communication susceptibles de les expliquer.
+      en: After a stroke, a person may start shouting insults or trying to hit others, sometimes during routine care. Assessment distinguishes these actions from feeling angry and considers whether confusion or difficulty communicating could explain them. Its lesion sites remain uncertain. A review of post-stroke anger points mainly to frontal, lenticulocapsular and pontine lesions.
+      fr: Après un AVC, une personne peut se mettre à proférer des insultes ou tenter de frapper son entourage, parfois lors des soins courants. L’évaluation distingue ces actes du sentiment de colère et recherche une éventuelle confusion ou des difficultés de communication susceptibles de les expliquer. Le siège des lésions en cause reste incertain. Une revue sur la colère après AVC désigne surtout des lésions frontales, lenticulocapsulaires et pontiques.
     aliases:
       en: [poststroke aggression, aggression after stroke, post-stroke aggressive behavior, post-stroke aggressive behaviour]
       fr: [agressivité post-AVC, comportement agressif après AVC, agressivité après accident vasculaire cérébral]
@@ -2151,8 +2151,8 @@ deficits:
     domain: {en: Identification of familiar people, fr: Identification des personnes familières}
     group: social-emotional
     summary:
-      en: A person becomes convinced that someone close to them has been replaced by an identical impostor. They may recognise the resemblance and still deny the person’s identity. After brain injury, this belief can arise during face-to-face contact and be absent on the telephone.
-      fr: La personne est convaincue qu’un sosie a pris la place d’un proche. Elle peut reconnaître la ressemblance tout en niant l’identité de ce proche. Après une lésion cérébrale, cette conviction peut se manifester en présence du proche et être absente au téléphone.
+      en: A person becomes convinced that someone close to them has been replaced by an identical impostor. They may recognise the resemblance and still deny the person’s identity. After brain injury, this belief can arise during face-to-face contact and be absent on the telephone. When a focal lesion causes a delusional misidentification, it usually involves the right hemisphere.
+      fr: La personne est convaincue qu’un sosie a pris la place d’un proche. Elle peut reconnaître la ressemblance tout en niant l’identité de ce proche. Après une lésion cérébrale, cette conviction peut se manifester en présence du proche et être absente au téléphone. Lorsqu’un délire d’identification est dû à une lésion focale, celle-ci touche le plus souvent l’hémisphère droit.
     aliases:
       en: [Capgras delusion, Capgras’ syndrome, delusion of doubles, impostor delusion, imposter delusion]
       fr: [illusion des sosies, délire des sosies, délire de Capgras, illusion de Capgras]
@@ -29978,8 +29978,8 @@ associations:
       en: After right-hemisphere stroke with neglect, errors increased and target sensitivity fell over time when patients monitored predefined locations on the vertical meridian. Performance stayed stable when they monitored letter or pattern identity. An exploratory lesion analysis linked the spatial decline to the right inferior parietal region from the intraparietal sulcus to the temporoparietal junction, including underlying white matter.
       fr: Après un AVC de l’hémisphère droit avec négligence, les erreurs augmentaient et la sensibilité aux cibles diminuait au fil du temps lorsque les patients surveillaient des positions prédéfinies sur le méridien vertical. Les performances restaient stables lorsqu’ils surveillaient l’identité des lettres ou des motifs. Une analyse lésionnelle exploratoire associait le déclin spatial à la région pariétale inférieure droite, du sillon intrapariétal à la jonction temporopariétale, avec atteinte de la substance blanche sous-jacente.
     limitation:
-      en: The first spatial experiment compared eight patients with neglect, eight right-stroke patients without neglect and eight healthy adults. Stroke timing varied from days to years and lesions were larger in the neglect group. Two of the eight patients in the pattern experiment also took part in the first spatial experiment. The voxelwise permuted Brunner–Munzel analysis reports no correction across the map or adjustment for lesion volume. A separate study of 44 adults after ischaemic stroke found no inferior parietal association with changes in commission or omission errors across five epochs during a nonspatial digit go/no-go task.
-      fr: La première expérience spatiale comparait huit patients avec négligence, huit patients après AVC droit sans négligence et huit témoins sains. Le délai depuis l’AVC allait de quelques jours à plusieurs années et les lésions étaient plus volumineuses dans le groupe avec négligence. Deux des huit patients de l’expérience avec les motifs avaient aussi participé à la première expérience spatiale. L’analyse de Brunner–Munzel par permutations voxel par voxel ne rapporte ni correction à l’échelle de la carte ni ajustement sur le volume lésionnel. Une étude distincte auprès de 44 adultes ayant eu un AVC ischémique n’a retrouvé aucune association pariétale inférieure pour l’évolution des erreurs de commission ou d’omission au cours de cinq périodes d’une tâche non spatiale go/no-go avec des chiffres.
+      en: The first spatial experiment compared eight patients with neglect, eight right-stroke patients without neglect and eight healthy adults. Stroke timing varied from days to years and lesions were larger in the neglect group. Two of the eight patients in the pattern experiment also took part in the first spatial experiment. The voxelwise permuted Brunner–Munzel analysis reports no correction across the map or adjustment for lesion volume. A separate study of 44 adults after ischaemic stroke found no inferior parietal association with changes in commission or omission errors across five epochs during a nonspatial digit go/no-go task. It did link right inferior frontal lesions to more commission errors.
+      fr: La première expérience spatiale comparait huit patients avec négligence, huit patients après AVC droit sans négligence et huit témoins sains. Le délai depuis l’AVC allait de quelques jours à plusieurs années et les lésions étaient plus volumineuses dans le groupe avec négligence. Deux des huit patients de l’expérience avec les motifs avaient aussi participé à la première expérience spatiale. L’analyse de Brunner–Munzel par permutations voxel par voxel ne rapporte ni correction à l’échelle de la carte ni ajustement sur le volume lésionnel. Une étude distincte auprès de 44 adultes ayant eu un AVC ischémique n’a retrouvé aucune association pariétale inférieure pour l’évolution des erreurs de commission ou d’omission au cours de cinq périodes d’une tâche non spatiale go/no-go avec des chiffres. Elle associait en revanche les lésions frontales inférieures droites à davantage d’erreurs de commission.
     mapping_note:
       en: The analysis does not report correction across voxels, and the cluster extends into white matter. The reported dorsal MNI x-coordinate of −51 conflicts with the right-sided anatomical description.
       fr: L’analyse ne rapporte pas de correction entre voxels et l’amas s’étend à la substance blanche. La coordonnée MNI dorsale x = −51 est en discordance avec la localisation droite décrite.
@@ -32942,6 +32942,7 @@ associations:
     title: {en: Left thalamic infarcts and cognitive impairment, fr: Infarctus du thalamus gauche et trouble cognitif}
     network: {en: Distributed strategic locations for cognition, fr: Localisations stratégiques distribuées pour la cognition}
     laterality: left
+    undrawn: {en: 'left frontotemporal and right parietal regions', fr: 'régions frontotemporales gauches et pariétales droites'}
     finding:
       en: In 12 pooled acute ischaemic stroke cohorts, 1,286 of 2,950 patients met a cognitive impairment threshold. Corrected voxel analyses implicated the left thalamus, left frontotemporal regions and right parietal regions. A separate Bordeaux cohort also linked left thalamic injury to lower three-month Montreal Cognitive Assessment scores. Adding its whole-lesion location score to age, stroke severity and lesion volume improved discrimination for low cognitive scores.
       fr: Dans 12 cohortes regroupées d’AVC ischémiques aigus, 1 286 patients sur 2 950 atteignaient le seuil de trouble cognitif. Les analyses par voxel après correction mettaient en cause le thalamus gauche, les régions frontotemporales gauches et les régions pariétales droites. Dans une cohorte indépendante à Bordeaux, les lésions du thalamus gauche étaient aussi associées à des scores plus faibles au Montreal Cognitive Assessment à trois mois. L’ajout d’un score de localisation portant sur l’ensemble de la lésion améliorait la capacité à distinguer les scores cognitifs faibles, au-delà de l’âge, de la gravité de l’AVC et du volume lésionnel.
@@ -36004,6 +36005,7 @@ associations:
     title: {en: Different language patterns after right hemisphere infarction, fr: Diversité des tableaux aphasiques après infarctus de l’hémisphère droit}
     network: {en: Right lobar and subcortical lesions, fr: Lésions lobaires et sous-corticales droites}
     laterality: right
+    undrawn: {en: 'right frontal, temporal and parietal lobes and basal ganglia', fr: 'lobes frontal, temporal et pariétal droits et noyaux gris centraux droits'}
     finding:
       en: Seven right-handed adults had different forms of aphasia after right hemisphere infarcts. Lesions involved frontal, temporal or parietal lobes, basal ganglia or thalamus. The series showed no consistent relation between site and aphasia type. In a separate patient with a right thalamic infarct, speech was fluent and repetition intact despite impaired comprehension and naming.
       fr: Sept adultes droitiers présentaient diverses formes d’aphasie après un infarctus de l’hémisphère droit. Les lésions touchaient les lobes frontal, temporal ou pariétal, les noyaux gris centraux ou le thalamus. La série ne retrouvait pas de relation constante entre le siège et le type d’aphasie. Chez un autre patient présentant un infarctus thalamique droit, le langage était fluent et la répétition préservée malgré des troubles de compréhension et de dénomination.
@@ -36363,6 +36365,7 @@ associations:
     title: {en: Urinary incontinence after frontal infarction, fr: Incontinence urinaire après infarctus frontal}
     network: {en: Frontal contributions to continence, fr: Rôle du lobe frontal dans la continence}
     laterality: bilateral
+    undrawn: {en: 'other frontal sites and small infarcts in both hemispheres', fr: 'autres sites frontaux et petits infarctus des deux hémisphères'}
     finding:
       en: In a prospective study of women examined six months after ischaemic stroke, frontal injury was more frequent in women with urinary incontinence. In a separate case, a 65-year-old man suddenly developed urinary incontinence and right leg weakness. MRI showed several small infarcts in both hemispheres, including one on the medial surface of the left frontal lobe.
       fr: Dans une étude prospective menée chez des femmes examinées six mois après un AVC ischémique, les lésions frontales étaient plus fréquentes chez celles qui avaient des fuites urinaires. Dans une autre observation, un homme de 65 ans a présenté brutalement une incontinence urinaire et une faiblesse de la jambe droite. L’IRM montrait plusieurs petits infarctus bilatéraux, dont un à la face médiale du lobe frontal gauche.
@@ -36578,8 +36581,8 @@ associations:
       en: The series illustrated handwriting two weeks to one month after stroke. The first case history and Figure 1 identify a haemorrhage despite the abstract describing all three strokes as ischaemic. The third patient also had small left cerebellar lacunes. Early weakness or incoordination and old right parietal lesions in two patients complicate interpretation. The descriptive analysis used no statistical correction or lesion-volume adjustment. The 25 earlier cases reviewed separately include patients in the parietal and thalamic findings and are excluded here.
       fr: Cette série illustre l’écriture entre deux semaines et un mois après l’AVC. L’observation du premier patient et la figure 1 indiquent une hémorragie, alors que le résumé décrit trois AVC ischémiques. Le troisième patient avait aussi de petites lacunes cérébelleuses gauches. La faiblesse ou l’incoordination initiale et les anciennes lésions pariétales droites chez deux patients compliquent l’interprétation. L’analyse descriptive ne comportait ni correction statistique ni ajustement sur le volume lésionnel. Les 25 cas antérieurs recensés séparément incluent des patients des observations pariétales et thalamiques et sont exclus ici.
     mapping_note:
-      en: The atlas lacks the reported cerebellar arterial territories. An entire cerebellar hemisphere would overstate the extent of injury.
-      fr: L’atlas ne distingue pas les territoires artériels cérébelleux décrits. Représenter tout un hémisphère cérébelleux exagérerait l’étendue de la lésion.
+      en: The atlas’s arterial territories do not separate the posterior from the anterior inferior cerebellar artery and are not used as lesion sites. An entire cerebellar hemisphere would overstate the extent of injury.
+      fr: Les territoires artériels de l’atlas ne séparent pas les artères cérébelleuses postéro-inférieure et antéro-inférieure et ne servent pas de sites lésionnels. Représenter tout un hémisphère cérébelleux exagérerait l’étendue de la lésion.
     mappings: []
     evidence:
       - {reference: de-smet-2011, role: supporting}

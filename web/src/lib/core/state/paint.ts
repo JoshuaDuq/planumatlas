@@ -488,9 +488,11 @@ export function legendFor(
         ...(shared && { shared }),
       };
     });
-    // A cited structure can be drawn uncoloured, inside a larger one of this view.
-    const complete = findings.every(({ association }) =>
-      association.mappings.every(({ region }) => drawnAs(region).length),
+    // A cited structure can be drawn uncoloured, inside a larger one of this view, and a finding can
+    // name a site no region maps.
+    const complete = findings.every(
+      ({ association }) =>
+        !association.undrawn && association.mappings.every(({ region }) => drawnAs(region).length),
     );
     const absent = rows.some((row) => row.absent);
     const uncited = complete && !absent ? ground : null;

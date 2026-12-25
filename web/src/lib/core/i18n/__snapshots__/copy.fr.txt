@@ -1074,6 +1074,20 @@
    "[\"Alpha\"] → \"La part de chaque région située dans les aires de cette carte à z<NBSP>≥<NBSP>Alpha.\"",
    "[\"\"] → \"La part de chaque région située dans les aires de cette carte à z<NBSP>≥<NBSP>.\""
   ],
+  "lesionBaseline": {
+   "left": [
+    "[\"Alpha\"] → \"À titre de comparaison, la carte couvre Alpha du cortex de l’hémisphère gauche.\"",
+    "[\"\"] → \"À titre de comparaison, la carte couvre  du cortex de l’hémisphère gauche.\""
+   ],
+   "right": [
+    "[\"Alpha\"] → \"À titre de comparaison, la carte couvre Alpha du cortex de l’hémisphère droit.\"",
+    "[\"\"] → \"À titre de comparaison, la carte couvre  du cortex de l’hémisphère droit.\""
+   ],
+   "both": [
+    "[\"Alpha\",\"\"] → \"À titre de comparaison, la carte couvre Alpha du cortex de l’hémisphère gauche et  de celui de l’hémisphère droit.\"",
+    "[\"\",\"Alpha\"] → \"À titre de comparaison, la carte couvre  du cortex de l’hémisphère gauche et Alpha de celui de l’hémisphère droit.\""
+   ]
+  },
   "lesionNote": [
    "[\"Alpha\"] → \"Le recouvrement avec les constats lésionnels utilise toujours z<NBSP>≥<NBSP>Alpha. Une part corticale compte les sommets de la parcelle sur fsaverage. Pour une structure de FreeSurfer, 100<NNBSP>% ou 0<NNBSP>% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour correspondre à ces constats.\"",
    "[\"\"] → \"Le recouvrement avec les constats lésionnels utilise toujours z<NBSP>≥<NBSP>. Une part corticale compte les sommets de la parcelle sur fsaverage. Pour une structure de FreeSurfer, 100<NNBSP>% ou 0<NNBSP>% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour correspondre à ces constats.\""
@@ -2152,7 +2166,7 @@
    "[\"\",\"Alpha\"] → \"Une structure de moins de  ne reçoit aucune part<NNBSP>: le recalage place une structure sur dix à plus de Alpha de sa position.\""
   ],
   "caveat": "Territoires typiques, d’après les infarctus de 1<NNBSP>298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau<NNBSP>: pas ses propres vaisseaux. Les infarctus délimitent six des 15 branches<NNBSP>; les autres suivent les gyrus ou les connaissances anatomiques. La circulation collatérale et les variantes anatomiques déplacent les territoires réels de plusieurs centimètres.",
-  "differs": "Les études anatomiques diffèrent de cet atlas par endroits. L’artère cérébrale antérieure irrigue le gyrus droit (gyrus rectus) et le cortex orbitaire médial. L’artère cérébelleuse supérieure irrigue une grande partie du noyau dentelé et la majeure partie du pédoncule cérébelleux supérieur. L’artère cérébrale postérieure contribue bien plus à l’hippocampe que l’artère choroïdienne antérieure."
+  "differs": "Les études anatomiques diffèrent ici de cet atlas."
  },
  "cerebellarFunctions": {
   "heading": "Régions fonctionnelles",
@@ -2895,7 +2909,7 @@
   "circuits": {
    "scope": "Des parcours de voies décrites dans la littérature.",
    "shows": "Les parcours guidés suivent les voies anatomiques et les branches de boucles des systèmes sensoriels, moteurs, cérébelleux, hippocampiques, limbiques, d’association et commissuraux. Chaque repère est une région étiquetée des atlas de ce cerveau, cadrée avec 12<NBSP>mm d’anatomie environnante.",
-   "source": "Le catalogue complet compte 43 parcours et 121 repères. Chaque parcours cite le contexte du circuit à part des études cliniques de son déficit. Ses 315 références sont 301 articles PubMed et 14 chapitres, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau publié dans l’onglet Faisceaux pour ce cerveau le trace et en nomme la source.",
+   "source": "Le catalogue complet compte 43 parcours et 121 repères. Chaque parcours cite le contexte du circuit à part des études cliniques de son déficit. Ses 317 références sont 303 articles PubMed et 14 chapitres, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau publié dans l’onglet Faisceaux pour ce cerveau le trace et en nomme la source.",
    "caution": "Hormis les trajectoires tracées, les parcours enseignent des connexions décrites dans la littérature et ne mesurent rien dans ce cerveau. Les étiquettes d’atlas approchent les structures, et certaines projections ne sont connues que par traçage chez le singe, le chat, le lapin ou les rongeurs. Une étude de déficit appuie une association région–déficit, et non les connexions de la voie."
   },
   "tracts": {
@@ -4327,7 +4341,7 @@
   "nothingReached": "Aucune fonction cartographiée ni aucun constat n’est atteint.",
   "onlySlight": "Tous les chevauchements mesurés avec les territoires fonctionnels ou les régions citées sont inférieurs à 1<NNBSP>%.",
   "functionsLabel": "Fonctions",
-  "functionsNote": "Part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de constance Neurosynth, z<NBSP>≥<NBSP>3)",
+  "functionsNote": "Part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de constance Neurosynth, z<NBSP>≥<NBSP>3). Un petit territoire atteint plus facilement une part élevée qu’un grand, comme celui du langage ou de la motricité.",
   "deficitsLabel": "Déficits",
   "deficitsNote": "D’après les constats dont elle atteint les régions citées",
   "deficitReach": [
@@ -5210,8 +5224,8 @@
    "[\"\",\"Alpha\"] → \" sur Alpha\""
   ],
   "byTypeNote": [
-   "[\"Alpha\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées Alpha.\"",
-   "[\"\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées .\""
+   "[\"Alpha\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées Alpha. Les lésions sont plus étendues dans les aphasies sévères<NNBSP>: un nombre élevé peut donc refléter la taille des lésions plutôt que cette région.\"",
+   "[\"\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées . Les lésions sont plus étendues dans les aphasies sévères<NNBSP>: un nombre élevé peut donc refléter la taille des lésions plutôt que cette région.\""
   ]
  },
  "territory-browser": {
@@ -5275,7 +5289,8 @@
   },
   "notes": {
    "cst": "Sur la bande motrice, la plupart des trajectoires se terminent dans l’aire de la jambe, peu dans l’aire de la main et presque aucune dans l’aire du visage. La tractographie résout mal les fibres corticospinales latérales là où elles croisent d’autres faisceaux.",
-   "cg": "Presque uniquement la partie dorsale du cingulum<NNBSP>: peu de trajectoires atteignent le gyrus parahippocampique. Le faisceau du gabarit MNI comprend les parties parahippocampiques."
+   "cg": "Presque uniquement la partie dorsale du cingulum<NNBSP>: peu de trajectoires atteignent le gyrus parahippocampique. Le faisceau du gabarit MNI comprend les parties parahippocampiques.",
+   "mcp": "Ses trajectoires vont d’un hémisphère cérébelleux à l’autre en passant par le pont. Les fibres pontocérébelleuses partent des noyaux du pont, et la plupart croisent vers l’hémisphère opposé. Les trajectoires ne montrent pas ce point de départ."
   }
  }
 }

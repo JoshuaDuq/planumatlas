@@ -59,6 +59,20 @@ test('an arterial territory across the midline does not bring in the other side'
   assert.equal(language.whole, 400);
 });
 
+test('a side the lesion only grazes does not bring in the other side’s territory', () => {
+  const language = (right: number) =>
+    functionReach(
+      domains,
+      new Map([
+        ['hcp-mmp:left:1', { inside: 100, whole: 100 }],
+        ['hcp-mmp:right:2', { inside: right, whole: 300 }],
+      ]),
+      sizes,
+    ).find((row) => row.id === 'language')!;
+  assert.deepEqual([language(0.9).inside, language(0.9).whole], [100, 400]);
+  assert.deepEqual([language(1).inside, language(1).whole], [101, 700]);
+});
+
 test('a function the lesion does not reach is not listed', () => {
   const reach = functionReach(
     domains,

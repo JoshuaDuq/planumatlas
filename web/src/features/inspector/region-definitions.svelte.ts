@@ -14,6 +14,10 @@ export const regionDefinitions = {
   get noteOf() {
     return lazy.view.component?.noteOf ?? null;
   },
+  /** Looks up what anatomical studies say of a region's supply; null until the texts are here. */
+  get supplyOf() {
+    return lazy.view.component?.supplyOf ?? null;
+  },
 };
 
 export function loadRegionDefinitions(): Promise<void> {

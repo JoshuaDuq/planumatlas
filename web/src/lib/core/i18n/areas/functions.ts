@@ -31,6 +31,15 @@ export const en = {
   lesionHeading: 'Overlap with lesion findings',
   lesionShare: (threshold: string) =>
     `The share of each region in this map’s areas at z\u00a0≥\u00a0${threshold}.`,
+  // The map's share of the cortex on each side its findings' cortical regions lie on.
+  lesionBaseline: {
+    left: (share: string) =>
+      `For comparison, the map covers ${share} of the left hemisphere’s cortex.`,
+    right: (share: string) =>
+      `For comparison, the map covers ${share} of the right hemisphere’s cortex.`,
+    both: (left: string, right: string) =>
+      `For comparison, the map covers ${left} of the left hemisphere’s cortex and ${right} of the right’s.`,
+  },
   lesionNote: (threshold: string) =>
     `The overlap with lesion findings always uses z\u00a0≥\u00a0${threshold}. A cortical share counts the parcel’s vertices on fsaverage. For a FreeSurfer structure, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to match these findings.`,
   loading: (atlas: string) => `Preparing the ${atlas} areas…`,
@@ -149,6 +158,14 @@ export const fr: typeof en = {
   lesionHeading: 'Recouvrement avec les constats lésionnels',
   lesionShare: (threshold: string) =>
     `La part de chaque région située dans les aires de cette carte à z\u00a0≥\u00a0${threshold}.`,
+  lesionBaseline: {
+    left: (share: string) =>
+      `À titre de comparaison, la carte couvre ${share} du cortex de l’hémisphère gauche.`,
+    right: (share: string) =>
+      `À titre de comparaison, la carte couvre ${share} du cortex de l’hémisphère droit.`,
+    both: (left: string, right: string) =>
+      `À titre de comparaison, la carte couvre ${left} du cortex de l’hémisphère gauche et ${right} de celui de l’hémisphère droit.`,
+  },
   lesionNote: (threshold: string) =>
     `Le recouvrement avec les constats lésionnels utilise toujours z\u00a0≥\u00a0${threshold}. Une part corticale compte les sommets de la parcelle sur fsaverage. Pour une structure de FreeSurfer, 100\u202f% ou 0\u202f% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour correspondre à ces constats.`,
   loading: (atlas: string) => `Préparation des aires ${atlas}…`,

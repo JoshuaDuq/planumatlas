@@ -130,6 +130,8 @@ The colour test takes ΔE as 100 times the Euclidean distance between two colour
 
 ## Limitations
 
+The FEF area is Glasser et al.'s. In a meta-analysis of eye-movement studies, the peaks of the frontal eye field lay beside it, in areas 6a and i6-8 ([Bedini et al. 2023](https://pubmed.ncbi.nlm.nih.gov/37093304/)). The sheets of the two HCP-MMP areas say so.
+
 The divisions are published groupings of whole HCP-MMP1.0 areas. They reach this brain through its HCP-MMP projection ([cortical atlases](cortical-atlases.md#limitations)) and are not measured in it.
 
 A division's borders are HCP-MMP area borders.

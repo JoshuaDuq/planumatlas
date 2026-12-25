@@ -93,6 +93,8 @@ Each person has one WAB-R score. The scan–test gap exceeds 90 days for 78 of 2
 
 The types are unevenly represented. In the 90-day window 48 people have Broca's aphasia and 5 Wernicke's, so a type's number of people with a region damaged depends first on how many of them were recruited. The counts are therefore given within each type, and one out of 5 people is imprecise. They describe the cohort and test no association.
 
+Lesion size confounds the counts by type. In the 90-day window the median lesion is 209 cm³ in global, 157 cm³ in Broca's, 147 cm³ in Wernicke's, 73 cm³ in conduction and 60 cm³ in anomic aphasia, and 4.5 cm³ in people without aphasia. Volume and WAB-AQ correlate at Spearman ρ = −0.75. A large lesion covers half of many regions, so a severe type can have a high count in a region that has no part in it. Lesion–symptom mapping controls for volume for this reason ([DeMarco and Turkeltaub 2018](https://pubmed.ncbi.nlm.nih.gov/29972618/)); these counts do not.
+
 WAB-AQ measures aphasia severity, not one region's function.
 
 Registration is scored on segmentation overlap and round trip, not on the lesions. The left pallidum (Dice 0.739) is the weakest structure.

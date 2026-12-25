@@ -134,12 +134,14 @@ The first four rows are the acceptance checks, as measured on CDMD and recorded 
 
 The territories are typical, not this brain's vessels. Collateral flow and variants such as a fetal posterior communicating artery move real territories by centimetres.
 
-Anatomical studies differ from this atlas in four places, which the region sheet states under the shares:
+Anatomical studies differ from this atlas in six places. The sheet of each region concerned says so under its shares, where the disputed territory is the largest (`supply` in `data/region-definitions.yaml`). In the atlases without a straight gyrus, the regions concerned by the first are those with at least 40% of their pial surface on Destrieux's straight gyrus, medial orbital sulcus or suborbital sulcus, on either brain.
 
 - The ACA supplies the straight gyrus and medial orbital cortex ([Perlmutter and Rhoton 1978](https://pubmed.ncbi.nlm.nih.gov/671075/); [Hoz et al. 2021](https://pubmed.ncbi.nlm.nih.gov/35350826/)). The atlas gives them to the frontal MCA territory: 93% and 99% of the left and right straight gyrus on CDMD, 94% and 99% on the template.
 - The superior cerebellar artery supplies much of the dentate nucleus ([Marinković et al. 1995](https://pubmed.ncbi.nlm.nih.gov/8629230/); [Kim et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31108077/)). The atlas gives the inferior cerebellar arteries 88% and 51% of the left and right nucleus on CDMD, 99% and 81% on the template.
 - The superior cerebellar artery supplies most of the superior cerebellar peduncle ([Serrato-Avila et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35948221/)). The atlas gives the basilar territory 97% and 95% of the left and right peduncle on CDMD, 92% and 87% on the template.
 - The posterior cerebral artery contributes much more to the hippocampus than the anterior choroidal artery ([Erdem et al. 1993](https://pubmed.ncbi.nlm.nih.gov/8331410/); [Marinković et al. 1992](https://pubmed.ncbi.nlm.nih.gov/1631758/)). The atlas gives the anterior choroidal and thalamoperforating territory 65% and 71% of the teaching set's left and right hippocampus on CDMD, 62% and 72% on the template.
+- The recurrent artery of Heubner, a branch of the ACA, supplies the nucleus accumbens ([Feekes and Cassell 2006](https://pubmed.ncbi.nlm.nih.gov/16815876/)). The atlas gives the frontal MCA territory 40% and 49% of the left and right nucleus on CDMD, 42% and 58% on the template, more than any other.
+- The vertebral arteries and their branches supply most of the medulla ([Salerno et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34581223/)). The atlas has no vertebral territory, and gives the basilar territory over 99% and 89% of the left and right medulla on CDMD, 99% and 83% on the template.
 
 The ACA territory rests on 29 cases. The lobar parts of the MCA and PCA follow gyri, and the callosal and anterior thalamoperforating territories rest on anatomical knowledge, rather than lesions ([Data](#data)).
 

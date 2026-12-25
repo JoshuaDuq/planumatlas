@@ -95,6 +95,19 @@ test('a bilateral finding that cites regions on one side only is not marked as m
   assert.equal(shown[0]!.oneSide, null);
 });
 
+test('a bilateral finding is marked as one-sided when the lesion only grazes the other side', () => {
+  const oneSide = (right: number) =>
+    rankFindings(
+      [finding('both', ['r:left:1', 'r:right:1'], 'bilateral')],
+      inside([
+        ['r:left:1', 100, 200],
+        ['r:right:1', right, 200],
+      ]),
+    ).shown[0]!.oneSide;
+  assert.equal(oneSide(0.9), 'left');
+  assert.equal(oneSide(1), null);
+});
+
 test('a finding on injuries to either side is not marked as reached on one side only', () => {
   const { shown } = rankFindings(
     [finding('either', ['r:left:1', 'r:right:1'], 'either')],

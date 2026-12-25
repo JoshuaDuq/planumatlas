@@ -63,6 +63,26 @@ export function withStructures(
   return measured;
 }
 
+/**
+ * The hemispheres the lesion's labelled regions lie in. A side whose largest region inside is under 1%
+ * of the lesion's largest is only grazed, and left out. The arterial atlas does not count: it crosses
+ * the midline by a voxel or two.
+ */
+export function reachedSides(
+  regions: ReadonlyMap<string, { inside: number }>,
+): Set<'left' | 'right'> {
+  const largest = { left: 0, right: 0 };
+  for (const [id, { inside }] of regions) {
+    const side = sideOf(id);
+    if (!id.startsWith('arterial:') && isSide(side))
+      largest[side] = Math.max(largest[side], inside);
+  }
+  const floor = SLIGHT_SHARE * Math.max(largest.left, largest.right);
+  return new Set(
+    (['left', 'right'] as const).filter((side) => largest[side] > 0 && largest[side] >= floor),
+  );
+}
+
 /** The findings no lesion can reach: they cite no region, or none the label volumes hold. */
 export function unreachable<F extends Pick<Finding, 'mappings'>>(
   associations: readonly F[],
@@ -83,6 +103,7 @@ export function rankFindings<F extends Finding>(
   regions: ReadonlyMap<string, { inside: number; whole: number }>,
 ): { shown: RankedFinding<F>[]; slight: RankedFinding<F>[] } {
   const ranked: RankedFinding<F>[] = [];
+  const lesioned = reachedSides(regions);
   for (const association of associations) {
     const reached = association.mappings
       .flatMap(({ region }) => {
@@ -94,7 +115,7 @@ export function rankFindings<F extends Finding>(
     // A midline region (the callosum) is on neither side.
     const sidesOf = (ids: readonly { region: string }[]) =>
       new Set(ids.map(({ region }) => sideOf(region)).filter(isSide));
-    const sides = sidesOf(reached);
+    const sides = new Set([...sidesOf(reached)].filter((side) => lesioned.has(side)));
     const oneSide =
       association.laterality === 'bilateral' &&
       sidesOf(association.mappings).size === 2 &&

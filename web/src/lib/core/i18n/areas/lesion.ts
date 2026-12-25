@@ -54,7 +54,7 @@ export const en = {
   onlySlight: 'All measured overlaps with functional territories or cited regions are under 1%.',
   functionsLabel: 'Functions',
   functionsNote:
-    'Share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z\u00a0≥\u00a03)',
+    'Share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z\u00a0≥\u00a03). A small territory reaches a high share more easily than a large one, such as language or motor.',
   deficitsLabel: 'Deficits',
   deficitsNote: 'From findings whose cited regions it reaches',
   // `share` is the most of any one cited region inside the lesion, not a chance of the deficit.
@@ -139,7 +139,7 @@ export const fr: typeof en = {
     'Tous les chevauchements mesurés avec les territoires fonctionnels ou les régions citées sont inférieurs à 1 %.',
   functionsLabel: 'Fonctions',
   functionsNote:
-    'Part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de constance Neurosynth, z\u00a0≥\u00a03)',
+    'Part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de constance Neurosynth, z\u00a0≥\u00a03). Un petit territoire atteint plus facilement une part élevée qu’un grand, comme celui du langage ou de la motricité.',
   deficitsLabel: 'Déficits',
   deficitsNote: 'D’après les constats dont elle atteint les régions citées',
   deficitReach: (findings: string, share: string) =>

@@ -1074,6 +1074,20 @@
    "[\"Alpha\"] → \"The share of each region in this map’s areas at z<NBSP>≥<NBSP>Alpha.\"",
    "[\"\"] → \"The share of each region in this map’s areas at z<NBSP>≥<NBSP>.\""
   ],
+  "lesionBaseline": {
+   "left": [
+    "[\"Alpha\"] → \"For comparison, the map covers Alpha of the left hemisphere’s cortex.\"",
+    "[\"\"] → \"For comparison, the map covers  of the left hemisphere’s cortex.\""
+   ],
+   "right": [
+    "[\"Alpha\"] → \"For comparison, the map covers Alpha of the right hemisphere’s cortex.\"",
+    "[\"\"] → \"For comparison, the map covers  of the right hemisphere’s cortex.\""
+   ],
+   "both": [
+    "[\"Alpha\",\"\"] → \"For comparison, the map covers Alpha of the left hemisphere’s cortex and  of the right’s.\"",
+    "[\"\",\"Alpha\"] → \"For comparison, the map covers  of the left hemisphere’s cortex and Alpha of the right’s.\""
+   ]
+  },
   "lesionNote": [
    "[\"Alpha\"] → \"The overlap with lesion findings always uses z<NBSP>≥<NBSP>Alpha. A cortical share counts the parcel’s vertices on fsaverage. For a FreeSurfer structure, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to match these findings.\"",
    "[\"\"] → \"The overlap with lesion findings always uses z<NBSP>≥<NBSP>. A cortical share counts the parcel’s vertices on fsaverage. For a FreeSurfer structure, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to match these findings.\""
@@ -2152,7 +2166,7 @@
    "[\"\",\"Alpha\"] → \"A structure under  is given no shares: registration lands one structure in ten more than Alpha off.\""
   ],
   "caveat": "Typical territories from the infarcts of 1<NNBSP>298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Infarcts outline six of the 15 branches; the others follow gyri or anatomical knowledge. Collateral flow and variant anatomy move real territories by centimetres.",
-  "differs": "Anatomical studies differ from this atlas in places. The anterior cerebral artery supplies the straight gyrus and medial orbital cortex. The superior cerebellar artery supplies much of the dentate nucleus and most of the superior cerebellar peduncle. The posterior cerebral artery contributes much more to the hippocampus than the anterior choroidal artery."
+  "differs": "Anatomical studies differ from this atlas here."
  },
  "cerebellarFunctions": {
   "heading": "Functional regions",
@@ -2895,7 +2909,7 @@
   "circuits": {
    "scope": "Tours of pathways described in the literature.",
    "shows": "Guided tours follow anatomical pathways and loop branches through sensory, motor, cerebellar, hippocampal, limbic, association and commissural systems. Each landmark is a labelled region of this brain’s atlases, framed with 12<NNBSP>mm of surrounding anatomy.",
-   "source": "The full catalogue has 43 tours and 121 landmarks. Each tour cites circuit background apart from the patient studies behind its deficit. Its 315 references are 301 PubMed articles and 14 book chapters, 10 from Purves et al., Neuroscience. A landmark on a bundle the Tracts tab publishes for this brain draws it and names its source.",
+   "source": "The full catalogue has 43 tours and 121 landmarks. Each tour cites circuit background apart from the patient studies behind its deficit. Its 317 references are 303 PubMed articles and 14 book chapters, 10 from Purves et al., Neuroscience. A landmark on a bundle the Tracts tab publishes for this brain draws it and names its source.",
    "caution": "Apart from the streamlines drawn, the tours teach connections described in the literature and measure nothing in this brain. Atlas labels approximate the structures, and some projections are known from tracing in monkeys, cats, rabbits or rodents. A deficit study supports a region–deficit association, not the pathway’s connections."
   },
   "tracts": {
@@ -4327,7 +4341,7 @@
   "nothingReached": "No mapped function or finding is reached.",
   "onlySlight": "All measured overlaps with functional territories or cited regions are under 1%.",
   "functionsLabel": "Functions",
-  "functionsNote": "Share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z<NBSP>≥<NBSP>3)",
+  "functionsNote": "Share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z<NBSP>≥<NBSP>3). A small territory reaches a high share more easily than a large one, such as language or motor.",
   "deficitsLabel": "Deficits",
   "deficitsNote": "From findings whose cited regions it reaches",
   "deficitReach": [
@@ -5210,8 +5224,8 @@
    "[\"\",\"Alpha\"] → \" of Alpha\""
   ],
   "byTypeNote": [
-   "[\"Alpha\"] → \"Each count is out of everyone in the cohort with that type, tested Alpha.\"",
-   "[\"\"] → \"Each count is out of everyone in the cohort with that type, tested .\""
+   "[\"Alpha\"] → \"Each count is out of everyone in the cohort with that type, tested Alpha. Lesions are larger in severe aphasia, so a high count can reflect lesion size rather than this region.\"",
+   "[\"\"] → \"Each count is out of everyone in the cohort with that type, tested . Lesions are larger in severe aphasia, so a high count can reflect lesion size rather than this region.\""
   ]
  },
  "territory-browser": {
@@ -5275,7 +5289,8 @@
   },
   "notes": {
    "cst": "On the motor strip, most streamlines end in the leg area, few in the hand area and almost none in the face area. Tractography resolves the lateral corticospinal fibres poorly where they cross other bundles.",
-   "cg": "Almost only the dorsal cingulum: few streamlines reach the parahippocampal gyrus. The MNI template’s bundle includes the parahippocampal parts."
+   "cg": "Almost only the dorsal cingulum: few streamlines reach the parahippocampal gyrus. The MNI template’s bundle includes the parahippocampal parts.",
+   "mcp": "Its streamlines run from one cerebellar hemisphere to the other through the pons. Pontocerebellar fibres start in the pontine nuclei, and most cross to the opposite hemisphere. The streamlines do not show where they start."
   }
  }
 }

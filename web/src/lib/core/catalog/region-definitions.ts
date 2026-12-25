@@ -1,5 +1,5 @@
 import records from '../../../../../data/region-definitions.yaml';
-import type { Localised } from '../../types/index.ts';
+import type { Localised, Region } from '../../types/index.ts';
 
 export interface RegionDefinition {
   text: Localised;
@@ -27,6 +27,14 @@ export interface DefinitionData {
     anatomy?: string;
     text: Localised;
   }[];
+  /** What anatomical studies say against the territory the arterial atlas puts first. */
+  supply: {
+    /** Region ids, without their side where both sides are meant. */
+    regions: string[];
+    /** The territory disputed: said only where it leads. */
+    territory: string;
+    text: Localised;
+  }[];
 }
 
 const data = records as DefinitionData;
@@ -46,11 +54,13 @@ for (const { id, also = [], text, sources, keep_note = false } of data.definitio
   for (const same of also) definitions.set(same, { ...definition, keepNote: true });
 }
 
+// Some teaching units carry their side at the end of the id: `learning:crus-i-left`.
+const sideless = (regionId: string) =>
+  regionId.replace(/:(left|right|midline):/, ':').replace(/-(left|right)$/, '');
+
 /** What a region is and where it sits, or null for one without a definition. */
 export default function definitionOf(regionId: string): RegionDefinition | null {
-  // Some teaching units carry their side at the end of the id: `learning:crus-i-left`.
-  const id = regionId.replace(/:(left|right|midline):/, ':').replace(/-(left|right)$/, '');
-  return definitions.get(regionId) ?? definitions.get(id) ?? null;
+  return definitions.get(regionId) ?? definitions.get(sideless(regionId)) ?? null;
 }
 
 const notes = new Map(
@@ -61,4 +71,15 @@ const notes = new Map(
 export function noteOf(regionId: string, anatomy: string | undefined): Localised | null {
   const note = notes.get(regionId);
   return note && (!note.anatomy || note.anatomy === anatomy) ? note.text : null;
+}
+
+const supply = new Map(
+  data.supply.flatMap(({ regions, ...entry }) => regions.map((id) => [id, entry] as const)),
+);
+
+/** What anatomical studies say of a region's arterial supply where the atlas differs, or null. */
+export function supplyOf(region: Region): Localised | null {
+  const entry = supply.get(region.id) ?? supply.get(sideless(region.id));
+  const leading = region.territories?.[0]?.territory ?? region.territories_near?.[0];
+  return entry && entry.territory === leading ? entry.text : null;
 }

@@ -6190,3 +6190,275 @@ notes:
       fr: >-
         NextBrain dessine ce noyau beaucoup plus petit que dans les cerveaux post mortem, où il mesure
         environ 45 mm³ par côté (Tellmann et al. 2015).
+  # What the named nuclei leave of each structure (shares in docs/features/internal-anatomy.md).
+  - regions:
+      - nextbrain:left:218
+      - nextbrain:right:10218
+      - nextbrain:left:578
+      - nextbrain:right:10578
+      - nextbrain:left:214
+      - nextbrain:right:10214
+      - nextbrain:left:479
+      - nextbrain:right:10479
+    text:
+      en: >-
+        NextBrain gives this label only the tissue its named nuclei leave over. Its volume
+        is not that of the whole structure.
+      fr: >-
+        NextBrain ne donne à cette étiquette que le tissu laissé par les noyaux nommés. Son
+        volume n’est pas celui de la structure entière.
+  # CDMD's b = 0 images, 2 mm voxels, where both nuclei are dark.
+  - regions:
+      - learning:left:subthalamic
+      - learning:right:subthalamic
+      - learning:left:red-nucleus
+      - learning:right:red-nucleus
+      - nextbrain:left:315
+      - nextbrain:right:10315
+      - nextbrain:left:316
+      - nextbrain:right:10316
+      - nextbrain:left:321
+      - nextbrain:right:10321
+      - nextbrain:left:385
+      - nextbrain:right:10385
+    anatomy: cdmd
+    text:
+      en: >-
+        On this person’s T2-weighted diffusion images, the subthalamic label extends above
+        the visible nucleus, and the red nucleus label covers less than half of the visible
+        nucleus.
+      fr: >-
+        Sur les images de diffusion pondérées en T2 de cette personne, l’étiquette du noyau
+        sous-thalamique dépasse vers le haut le noyau visible, et celle du noyau rouge
+        couvre moins de la moitié du noyau visible.
+  # Bedini et al. (2023), PMID 37093304.
+  - regions: [hcp-mmp:left:10, hcp-mmp:right:10]
+    text:
+      en: >-
+        In a meta-analysis of eye-movement studies, the frontal eye field peaks lay beside
+        this area, in 6a and i6-8 (Bedini et al. 2023).
+      fr: >-
+        Dans une méta-analyse d’études sur les mouvements oculaires, les pics du champ
+        oculomoteur frontal se situaient à côté de cette aire, dans 6a et i6-8 (Bedini et
+        al. 2023).
+  # Centroids 3.2 mm apart (docs/features/arousal-nuclei.md, The VTA against CIT168).
+  - regions: [aan:midline:ventral-tegmental-area]
+    anatomy: mni152
+    text:
+      en: >-
+        On this template, it lies about 3 mm from its place in the CIT168 atlas.
+      fr: >-
+        Sur ce gabarit, elle se trouve à environ 3 mm de sa place dans l’atlas CIT168.
+# Where anatomical studies differ from the arterial atlas (docs/features/arterial-territories.md).
+# `territory` is the one they dispute: the sentence stands only where it leads.
+supply:
+  # Feekes and Cassell (2006), PMID 16815876.
+  - regions:
+      - learning:accumbens
+      - aseg:left:26
+      - aseg:right:58
+      - nextbrain:left:101
+      - nextbrain:right:10101
+    territory: mca-frontal
+    text:
+      en: >-
+        The recurrent artery of Heubner, a branch of the anterior cerebral artery, supplies
+        the nucleus accumbens.
+      fr: >-
+        L’artère récurrente de Heubner, branche de l’artère cérébrale antérieure, irrigue le
+        noyau accumbens.
+  # Salerno et al. (2022), PMID 34581223.
+  - regions:
+      - learning:medulla
+      - learning:caudal-medulla
+      - aseg:midline:16
+      - nextbrain:left:654
+      - nextbrain:right:10654
+      - nextbrain:left:662
+      - nextbrain:right:10662
+      - nextbrain:left:765
+      - nextbrain:right:10765
+    territory: basilar
+    text:
+      en: >-
+        The vertebral arteries and their branches supply most of the medulla.
+      fr: >-
+        Les artères vertébrales et leurs branches irriguent la majeure partie du bulbe
+        rachidien.
+  # Perlmutter and Rhoton (1978), PMID 671075; Hoz et al. (2021), PMID 35350826. Of the atlases without a
+  # straight gyrus, the areas with at least 40% of their pial surface on Destrieux's straight gyrus,
+  # medial orbital sulcus or suborbital sulcus on either brain.
+  - regions:
+      - destrieux:31
+      - destrieux:64
+      - destrieux:71
+      - desikan:14
+      - hcp-mmp:65
+      - hcp-mmp:88
+      - hcp-mmp:93
+      - hcp-mmp:164
+      - hcp-mmp:165
+      - hcp-mmp:166
+      - julich:3
+      - julich:4
+      - julich:19
+      - schaefer:left:116
+      - schaefer:left:117
+      - schaefer:left:168
+      - schaefer:right:121
+      - schaefer:right:123
+      - nextbrain:left:2014
+      - nextbrain:right:12014
+    territory: mca-frontal
+    text:
+      en: >-
+        The anterior cerebral artery supplies the straight gyrus and medial orbital cortex.
+      fr: >-
+        L’artère cérébrale antérieure irrigue le gyrus droit (gyrus rectus) et le cortex
+        orbitaire médial.
+  # Marinković et al. (1995), PMID 8629230; Kim et al. (2019), PMID 31108077.
+  - regions:
+      - learning:dentate
+      - nextbrain:left:721
+      - nextbrain:right:10721
+    territory: inferior-cerebellar
+    text:
+      en: >-
+        The superior cerebellar artery supplies much of the dentate nucleus.
+      fr: >-
+        L’artère cérébelleuse supérieure irrigue une grande partie du noyau dentelé.
+  # Serrato-Avila et al. (2022), PMID 35948221.
+  - regions:
+      - learning:superior-cerebellar-peduncle
+      - nextbrain:left:531
+      - nextbrain:right:10531
+    territory: basilar
+    text:
+      en: >-
+        The superior cerebellar artery supplies most of the superior cerebellar peduncle.
+      fr: >-
+        L’artère cérébelleuse supérieure irrigue la majeure partie du pédoncule cérébelleux
+        supérieur.
+  # Erdem et al. (1993), PMID 8331410; Marinković et al. (1992), PMID 1631758.
+  - regions:
+      - learning:hippocampus
+      - aseg:left:17
+      - aseg:right:53
+      - nextbrain:left:9002
+      - nextbrain:right:19002
+      - nextbrain:left:9003
+      - nextbrain:right:19003
+      - nextbrain:left:9004
+      - nextbrain:right:19004
+      - nextbrain:left:9005
+      - nextbrain:right:19005
+      - nextbrain:left:326
+      - nextbrain:right:10326
+      - nextbrain:left:347
+      - nextbrain:right:10347
+      - nextbrain:left:576
+      - nextbrain:right:10576
+      - nextbrain:left:339
+      - nextbrain:right:10339
+      - nextbrain:left:340
+      - nextbrain:right:10340
+      - nextbrain:left:341
+      - nextbrain:right:10341
+      - nextbrain:left:342
+      - nextbrain:right:10342
+      - nextbrain:left:343
+      - nextbrain:right:10343
+      - nextbrain:left:344
+      - nextbrain:right:10344
+      - nextbrain:left:345
+      - nextbrain:right:10345
+      - nextbrain:left:346
+      - nextbrain:right:10346
+      - nextbrain:left:364
+      - nextbrain:right:10364
+      - nextbrain:left:365
+      - nextbrain:right:10365
+      - nextbrain:left:367
+      - nextbrain:right:10367
+      - nextbrain:left:368
+      - nextbrain:right:10368
+      - nextbrain:left:369
+      - nextbrain:right:10369
+      - nextbrain:left:370
+      - nextbrain:right:10370
+      - nextbrain:left:371
+      - nextbrain:right:10371
+      - nextbrain:left:372
+      - nextbrain:right:10372
+      - nextbrain:left:373
+      - nextbrain:right:10373
+      - nextbrain:left:374
+      - nextbrain:right:10374
+      - nextbrain:left:375
+      - nextbrain:right:10375
+      - nextbrain:left:404
+      - nextbrain:right:10404
+      - nextbrain:left:405
+      - nextbrain:right:10405
+      - nextbrain:left:407
+      - nextbrain:right:10407
+      - nextbrain:left:408
+      - nextbrain:right:10408
+      - nextbrain:left:409
+      - nextbrain:right:10409
+      - nextbrain:left:410
+      - nextbrain:right:10410
+      - nextbrain:left:411
+      - nextbrain:right:10411
+      - nextbrain:left:418
+      - nextbrain:right:10418
+      - nextbrain:left:419
+      - nextbrain:right:10419
+      - nextbrain:left:420
+      - nextbrain:right:10420
+      - nextbrain:left:421
+      - nextbrain:right:10421
+      - nextbrain:left:422
+      - nextbrain:right:10422
+      - nextbrain:left:432
+      - nextbrain:right:10432
+      - nextbrain:left:558
+      - nextbrain:right:10558
+      - nextbrain:left:559
+      - nextbrain:right:10559
+      - nextbrain:left:561
+      - nextbrain:right:10561
+      - nextbrain:left:562
+      - nextbrain:right:10562
+      - nextbrain:left:563
+      - nextbrain:right:10563
+      - nextbrain:left:564
+      - nextbrain:right:10564
+      - nextbrain:left:565
+      - nextbrain:right:10565
+      - nextbrain:left:566
+      - nextbrain:right:10566
+      - nextbrain:left:567
+      - nextbrain:right:10567
+      - nextbrain:left:568
+      - nextbrain:right:10568
+      - nextbrain:left:569
+      - nextbrain:right:10569
+      - nextbrain:left:571
+      - nextbrain:right:10571
+      - nextbrain:left:572
+      - nextbrain:right:10572
+      - nextbrain:left:573
+      - nextbrain:right:10573
+      - nextbrain:left:574
+      - nextbrain:right:10574
+      - nextbrain:left:575
+      - nextbrain:right:10575
+    territory: anterior-choroidal-thalamoperforating
+    text:
+      en: >-
+        The posterior cerebral artery contributes much more to the hippocampus than the
+        anterior choroidal artery.
+      fr: >-
+        L’artère cérébrale postérieure contribue bien plus à l’hippocampe que l’artère
+        choroïdienne antérieure.

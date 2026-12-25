@@ -6,7 +6,7 @@
   open state survives from one selection to the next.
 -->
 <script lang="ts">
-  import type { ArterialTerritories, Language, Region } from '../../lib/types/index.ts';
+  import type { ArterialTerritories, Language, Localised, Region } from '../../lib/types/index.ts';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
@@ -19,10 +19,13 @@
     region,
     lang,
     territories,
+    studies,
   }: {
     region: Region | null;
     lang: Language;
     territories: ArterialTerritories | null;
+    /** What anatomical studies say where the atlas differs from them. */
+    studies: Localised | null;
   } = $props();
 
   let open = $state(false);
@@ -76,7 +79,7 @@
         {#if rest >= 0.005}{copy.unassigned(percent(rest, lang))}{/if}
       </p>
       <p class="detail-note">{copy.caveat}</p>
-      <p class="detail-note">{copy.differs}</p>
+      {#if studies}<p class="detail-note">{copy.differs} {studies[lang]}</p>{/if}
       <SourceLinks {lang} {sources} />
     </Disclosure>
   </div>
@@ -99,7 +102,7 @@
         {copy.small(withUnit(grouped(territories!.small!.under_mm3), 'mm³', lang), radius)}
       </p>
       <p class="detail-note">{copy.caveat}</p>
-      <p class="detail-note">{copy.differs}</p>
+      {#if studies}<p class="detail-note">{copy.differs} {studies[lang]}</p>{/if}
       <SourceLinks {lang} {sources} />
     </Disclosure>
   </div>
