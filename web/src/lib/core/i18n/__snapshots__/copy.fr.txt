@@ -4327,7 +4327,7 @@
   "nothingReached": "Aucune fonction cartographiée ni aucun constat n’est atteint.",
   "onlySlight": "Tous les chevauchements mesurés avec les territoires fonctionnels ou les régions citées sont inférieurs à 1<NNBSP>%.",
   "functionsLabel": "Fonctions",
-  "functionsNote": "Part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de constance Neurosynth, z<NBSP>≥<NBSP>3)",
+  "functionsNote": "Part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de constance Neurosynth, z<NBSP>≥<NBSP>3). Un petit territoire atteint plus facilement une part élevée qu’un grand, comme celui du langage ou de la motricité.",
   "deficitsLabel": "Déficits",
   "deficitsNote": "D’après les constats dont elle atteint les régions citées",
   "deficitReach": [

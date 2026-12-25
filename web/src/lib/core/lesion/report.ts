@@ -1,7 +1,7 @@
 import type { Language } from '../../types/index.ts';
 import { decimal, percent, withUnit } from '../format.ts';
 import { t } from '../i18n/index.ts';
-import { SLIGHT_SHARE } from './findings.ts';
+import { SLIGHT_SHARE, reachedSides } from './findings.ts';
 
 type Shares = ReadonlyMap<string, { inside: number; whole: number }>;
 
@@ -66,8 +66,7 @@ export function territoryRows(regions: Shares): { shown: RegionRow[]; slight: Re
 
 /** The hemispheres the lesion's labelled regions lie in, or null before it reaches any. */
 export function lesionSides(regions: Shares): 'left' | 'right' | 'both' | null {
-  // The arterial atlas crosses the midline by a voxel or two.
-  const sides = new Set([...regions.keys()].filter((id) => atlasOf(id) !== 'arterial').map(sideOf));
+  const sides = reachedSides(regions);
   const left = sides.has('left');
   const right = sides.has('right');
   return left && right ? 'both' : left ? 'left' : right ? 'right' : null;

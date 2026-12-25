@@ -4327,7 +4327,7 @@
   "nothingReached": "No mapped function or finding is reached.",
   "onlySlight": "All measured overlaps with functional territories or cited regions are under 1%.",
   "functionsLabel": "Functions",
-  "functionsNote": "Share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z<NBSP>≥<NBSP>3)",
+  "functionsNote": "Share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z<NBSP>≥<NBSP>3). A small territory reaches a high share more easily than a large one, such as language or motor.",
   "deficitsLabel": "Deficits",
   "deficitsNote": "From findings whose cited regions it reaches",
   "deficitReach": [
