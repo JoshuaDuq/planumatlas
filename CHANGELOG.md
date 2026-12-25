@@ -505,6 +505,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- The white matter of a selected gyrus is marked on a section in the accent colour, with or without
+  **Focus**. It looked the same as the white matter around it.
 - A link to a view turned from **Superior** or **Inferior** reopens at the same angle.
 - When an atlas, colour or subject fails to download, the list closes and shows the message with **Retry**.
 - With **Display** or **Add** open in a small or zoomed window, the brain is drawn larger: the orientation

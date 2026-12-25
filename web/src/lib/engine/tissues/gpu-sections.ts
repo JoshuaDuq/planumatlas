@@ -338,6 +338,7 @@ export class TissueSections {
       if (this.disposed) throw new Error('Tissue sections disposed during MRI loading.');
       const anatomy = this.anatomy!;
       this.whiteMatter = parcelVolume && parcels ? createWhiteMatter(parcels, parcelVolume) : null;
+      this.markWith();
       addSolidSources(
         this.solids,
         envelopes.map((mesh) => solidSource(mesh)),
@@ -434,13 +435,15 @@ export class TissueSections {
   /**
    * Which colour marks a pointed-at or chosen cut face.
    *
-   * The scan is achromatic, so the mark is the theme's one accent rather than
-   * a lift toward white, which bright tissue would drown. Called again when
-   * the theme changes, because the two palettes name different accents.
+   * The scan is achromatic and white matter nearly white, so there the mark is the
+   * theme's one accent rather than a lift toward white, which bright tissue would drown.
+   * Called again when the theme changes, because the two palettes name different accents.
    */
   markWith(uniforms: MriUniforms | undefined = this.anatomy?.mriUniforms): void {
     const accent = token('--accent');
-    if (uniforms && accent) setMriHighlight(uniforms, accent);
+    if (!accent) return;
+    if (uniforms) setMriHighlight(uniforms, accent);
+    this.whiteMatter?.markWith(accent);
   }
 
   setWindow(center: number, width: number): void {

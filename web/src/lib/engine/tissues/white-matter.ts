@@ -1,4 +1,4 @@
-import { DataTexture, RedFormat, UnsignedByteType, Vector2, Vector3 } from 'three';
+import { Color, DataTexture, RedFormat, UnsignedByteType, Vector2, Vector3 } from 'three';
 import type { Data3DTexture, IUniform, Matrix4 } from 'three';
 import { worldToVoxelMatrix } from '../slices/coordinates.ts';
 import { codeIndex, liftFor } from './highlight.ts';
@@ -13,20 +13,32 @@ export const WHITE_MATTER_UNIFORMS = `
       uniform vec2 whiteMatterCodes;
       uniform vec2 whiteMatterLifts;
       uniform sampler2D whiteMatterVisibility;
+      uniform vec3 whiteMatterMark;
       ${LABEL_AT}`;
 
+/** How much of the chosen parcel's hue is the accent's. */
+const CHOSEN_TINT = 0.8;
+
 /**
- * Lights the pointed-at or chosen parcel and, while one is isolated, discards the
- * rest. Reads the label `regionAt` reads, by the rule every label cut draws with.
+ * Lights the pointed-at parcel, tints the chosen one with the accent at the tissue's own
+ * luminance (a lift toward white hardly shows on white matter) and, while one is isolated,
+ * discards the rest. Reads the label `regionAt` reads, by the rule every label cut draws with.
  */
 export const WHITE_MATTER_LIFT = `
+        bool whiteMatterChosen = false;
         if (whiteMatterActive) {
           float code = float(labelAt(whiteMatterVolume, whiteMatterShape,
             (whiteMatterToVoxel * vec4(sourceWorld, 1.0)).xyz));
           if (whiteMatterIsolated >= 0.0 && code != whiteMatterIsolated) discard;
           if (texelFetch(whiteMatterVisibility, ivec2(int(code), 0), 0).r < 0.5) discard;
-          if (code > 0.0 && code == whiteMatterCodes.y) capLift = whiteMatterLifts.y;
-          else if (code > 0.0 && code == whiteMatterCodes.x) capLift = whiteMatterLifts.x;
+          if (code > 0.0 && code == whiteMatterCodes.y) {
+            capLift = whiteMatterLifts.y;
+            whiteMatterChosen = true;
+            const vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+            diffuseColor.rgb = mix(diffuseColor.rgb,
+              dot(diffuseColor.rgb, luma) * whiteMatterMark / dot(whiteMatterMark, luma),
+              ${CHOSEN_TINT});
+          } else if (code > 0.0 && code == whiteMatterCodes.x) capLift = whiteMatterLifts.x;
         }`;
 
 /** The published `white-matter` record: its label table and the atlases it is published for. */
@@ -53,6 +65,7 @@ export interface WhiteMatterUniforms {
   whiteMatterCodes: IUniform<Vector2>;
   whiteMatterLifts: IUniform<Vector2>;
   whiteMatterVisibility: IUniform<DataTexture>;
+  whiteMatterMark: IUniform<Color>;
 }
 
 export interface WhiteMatter {
@@ -66,6 +79,8 @@ export interface WhiteMatter {
     hiddenRegions?: ReadonlySet<string>;
   }): void;
   setHighlight(highlight?: { hovered?: string | null; selected?: string | null }): void;
+  /** The accent the chosen parcel is tinted with, a CSS colour. */
+  markWith(accent: string): void;
   dispose(): void;
 }
 
@@ -102,6 +117,7 @@ export function createWhiteMatter(
     whiteMatterCodes: { value: new Vector2(-1, -1) },
     whiteMatterLifts: { value: new Vector2(0, 0) },
     whiteMatterVisibility: { value: visibility },
+    whiteMatterMark: { value: new Color('#4fb6e0') },
   };
 
   return {
@@ -130,6 +146,9 @@ export function createWhiteMatter(
         liftFor(highlight.hovered, highlight),
         liftFor(highlight.selected, highlight),
       );
+    },
+    markWith(accent) {
+      uniforms.whiteMatterMark.value.set(accent);
     },
     dispose() {
       texture.dispose();

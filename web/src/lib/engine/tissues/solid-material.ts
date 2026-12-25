@@ -91,7 +91,7 @@ export function createSolidMaterial(
         float intensity = intensityAt(mriVoxel);
         diffuseColor.rgb *= 1.0 + tissueVariation * (2.0 * intensity - 1.0);
         float capLift = highlightLift;${whiteMatter ? WHITE_MATTER_LIFT : ''}
-        diffuseColor.rgb = liftHighlight(diffuseColor.rgb, capLift);
+        ${whiteMatter ? 'if (!whiteMatterChosen) ' : ''}diffuseColor.rgb = liftHighlight(diffuseColor.rgb, capLift);
       `,
       )
       .replace(
@@ -105,6 +105,6 @@ export function createSolidMaterial(
       );
   };
   material.customProgramCacheKey = () =>
-    `native-solid-tissue-v2${whiteMatter ? '-white-matter' : ''}`;
+    `native-solid-tissue-v3${whiteMatter ? '-white-matter' : ''}`;
   return material;
 }
