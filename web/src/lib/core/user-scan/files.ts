@@ -121,6 +121,8 @@ export interface ScanSources {
   archive?: { name: string; provenance: ScanProvenance };
   /** A subject folder's CerebNet lobules, as a level of their own. */
   subregions?: SubregionLevel;
+  /** `scanVolume` of the same `t1`, for a scan written more than once. */
+  mri?: ReturnType<typeof scanVolume>;
   /** Nothing is drawn, as of a batch's subject: no mesh, scan or cut volume is written. */
   measuredOnly?: boolean;
 }
@@ -393,6 +395,9 @@ export interface ScanBuild {
 export const wholeFiles = (build: ScanBuild, measures: ScanMeasures): Map<string, ArrayBuffer> =>
   new Map([...build.files, ...build.measure(measures)]);
 
+/** The scan's bytes on the conformed grid, as the reader's anatomy publishes them. */
+export const scanVolume = (t1: Uint8Array) => volumeFile('mri.volume', t1, GRID, [0, 0, 0]);
+
 /** Every file of the reader's anatomy by name, its manifest among them. */
 export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
   const { codes, t1, anatomy, subregions: level } = sources;
@@ -448,7 +453,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
 
     const tissues = tissueLabels(drawn);
     const [mri, segmentation, ...cuts] = await Promise.all([
-      volumeFile('mri.volume', t1, GRID, [0, 0, 0]),
+      sources.mri ?? scanVolume(t1),
       volumeFile('aseg.volume', cropped.take(codes), cropped.shape, cropped.corner),
       ...anatomy.atlases.map(async (atlas) => {
         const { labels, cut } = atlasCut(atlas, codes, tissues, drawn);
@@ -457,7 +462,8 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
         return { id: atlas.entry.id, file, ...volume, labels: [...tissues, ...labels] };
       }),
     ]);
-    files.set('mri.volume', mri.compressed);
+    // A copy: the files are handed over, and the scan may be written again.
+    files.set('mri.volume', mri.compressed.slice(0));
     files.set('aseg.volume', segmentation.compressed);
     if (level) {
       // The Desikan-Killiany cut, and the lobules' labels where they lie.

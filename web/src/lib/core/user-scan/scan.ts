@@ -4,6 +4,7 @@ import {
   buildAnatomy,
   GRID,
   meshArea,
+  scanCortices,
   shadedAnatomy,
   VOXEL_TO_SURFACE,
   type AtlasRecords,
@@ -16,7 +17,7 @@ import {
   type RegistrationFailure,
 } from './scan-error.ts';
 import { scanBytes, targetToSource } from './conform.ts';
-import { scanFiles, wholeFiles, type ScanSources } from './files.ts';
+import { scanFiles, scanVolume, wholeFiles, type ScanSources } from './files.ts';
 import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
 import { occlusionOf } from './occlusion.ts';
 import { contrastFiles, scanContrast, scanQuality } from './quality.ts';
@@ -406,6 +407,9 @@ export async function buildScanFiles(
   }
   const surfacesSeconds = fitted ? seconds(fitting) : null;
   const occlusion = occlusionOf(companions.appearance);
+  // Neither depends on the registration, so the builds before and after it share them.
+  let cortices: ReturnType<typeof scanCortices> | undefined;
+  let mri: ReturnType<typeof scanVolume> | undefined;
   /** The anatomy built once, and a writer of its files, which adds the lobules once they are labelled. */
   const build = async (
     registered?: Awaited<ReturnType<typeof import('./register/register.ts').registeredLayers>> & {
@@ -421,9 +425,10 @@ export async function buildScanFiles(
             rh: { ...fitted.rh, sulc: registered.sulc.rh, sphere: registered.sphere.rh },
           }
         : fitted;
+    cortices ??= scanCortices(codes, t1, surfaces);
     const anatomy = shaded
-      ? await shadedAnatomy(codes, t1, occlusion, surfaces, registered?.layers)
-      : buildAnatomy(codes, t1, surfaces);
+      ? await shadedAnatomy(codes, t1, occlusion, surfaces, registered?.layers, cortices)
+      : buildAnatomy(codes, t1, surfaces, undefined, cortices);
     const conformed = { dims: GRID, voxelToWorld };
     const grayWhite = scanContrast({
       scan: {
@@ -451,6 +456,7 @@ export async function buildScanFiles(
         await scanFiles({
           codes,
           t1,
+          mri: (mri ??= scanVolume(t1)),
           voxelToWorld,
           anatomy,
           surfaces,

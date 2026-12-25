@@ -1311,8 +1311,8 @@ export async function shadedAnatomy(
   occlusion: Occlusion,
   surfaces?: TopoFitSurfaces,
   layers?: AtlasLayers,
+  cortices = scanCortices(codes, t1, surfaces),
 ): Promise<ScanAnatomy> {
-  const cortices = scanCortices(codes, t1, surfaces);
   const { started, openness } = castSurfaces(
     cortices.map(({ pial }) => pial),
     occlusion,
