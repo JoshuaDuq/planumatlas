@@ -30,6 +30,9 @@ const REVALIDATE = { cache: 'no-cache', priority: 'high' } as const;
 /** The surface an anatomy's cortical layers share on the built site, beside them (shared-surface.ts). */
 export const SURFACE_FILE = 'cortex-surface.glb';
 
+/** What an anatomy's teaching set and NextBrain level both hold on the built site, beside them (spliced.ts). */
+export const STRUCTURES_FILE = 'shared-structures.bin';
+
 /**
  * The build's record of a published file, or null when there is no published
  * map or the file is the reader's own, measured or not (`local-anatomy.ts`). A file the map does

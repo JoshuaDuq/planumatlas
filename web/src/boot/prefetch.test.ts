@@ -228,6 +228,20 @@ describe('the head prefetch script', () => {
     expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([1, 2]);
   });
 
+  it.each([
+    { hash: '#anatomy=bert', detail: 'learning.glb', shares: true },
+    { hash: '#anatomy=bert&detail=nextbrain', detail: 'nextbrain.glb', shares: true },
+    { hash: '#anatomy=bert&detail=aseg', detail: 'structures.glb', shares: false },
+  ])(
+    'ASSET-16 on the built site $hash asks for the structures $detail shares: $shares',
+    async ({ hash, detail, shares }) => {
+      const structures = 'models/bert/shared-structures.bin';
+      const { requested } = run(hash, '{}', undefined, { ...versions, [structures]: 'shared' });
+      await vi.waitFor(() => expect(requested.map(pathOf)).toContain(`models/bert/${detail}`));
+      expect(requested.map(pathOf).includes(structures)).toBe(shares);
+    },
+  );
+
   it('ASSET-18 hands the index to the app only once the brain it names has started', async () => {
     const { requested, window } = run('', '{"default":"bert"}');
     expect(requested).toHaveLength(1);

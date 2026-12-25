@@ -1,13 +1,18 @@
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
-import { publishedRecord, SURFACE_FILE } from '../../core/assets/published-assets.ts';
+import {
+  publishedRecord,
+  STRUCTURES_FILE,
+  SURFACE_FILE,
+} from '../../core/assets/published-assets.ts';
 import type { LoadProgress } from '../../types/index.ts';
 import { workerLoadFailure } from '../worker-load.ts';
 import type { ProgressCallback } from './progress.ts';
 import type { SurfaceJob, SurfaceReply } from './surface-worker.ts';
 
 /**
- * A model layer's GLB. One the site serves as what it adds to its anatomy's surface is put back
- * together in a worker of its own, which leaves with the surface it decoded.
+ * A model layer's GLB. One the site serves as what it adds to its anatomy's surface, or without the
+ * structures another level holds too, is put back together in a worker of its own, which leaves with
+ * the surface it decoded.
  */
 export async function fetchLayer(
   url: URL,
@@ -17,10 +22,11 @@ export async function fetchLayer(
   }: { onProgress?: ProgressCallback | undefined; priority?: RequestPriority | undefined } = {},
 ): Promise<ArrayBuffer> {
   const record = publishedRecord(url);
-  if (!record?.onSurface) return fetchAsset(url, { onProgress, priority });
-  const surfaceUrl = new URL(SURFACE_FILE, url);
-  const total = record.size + publishedRecord(surfaceUrl)!.size;
-  const loaded = { surface: 0, part: 0 };
+  if (!record?.onSurface && !record?.onStructures) return fetchAsset(url, { onProgress, priority });
+  const shares = record.onSurface ? 'surface' : 'structures';
+  const sharedUrl = new URL(record.onSurface ? SURFACE_FILE : STRUCTURES_FILE, url);
+  const total = record.size + publishedRecord(sharedUrl)!.size;
+  const loaded = { shared: 0, part: 0 };
   let settled = false;
   const download = (file: URL, name: keyof typeof loaded) =>
     fetchAsset(file, {
@@ -28,7 +34,7 @@ export async function fetchLayer(
       onProgress: (event: LoadProgress) => {
         loaded[name] = event.loaded;
         // One file may go on arriving after the other has failed the layer.
-        if (!settled) onProgress?.({ loaded: loaded.surface + loaded.part, total });
+        if (!settled) onProgress?.({ loaded: loaded.shared + loaded.part, total });
       },
     });
   // Started with the downloads, so that it waits for them and not they for it.
@@ -43,9 +49,9 @@ export async function fetchLayer(
             new Error(event.message || 'The surface worker failed.', { cause: event }),
         );
     });
-    const sent = Promise.all([download(surfaceUrl, 'surface'), download(url, 'part')]).then(
-      // Copied, not transferred: another layer may be waiting for the same surface.
-      ([surface, part]) => worker.postMessage({ surface, part } satisfies SurfaceJob),
+    const sent = Promise.all([download(sharedUrl, 'shared'), download(url, 'part')]).then(
+      // Copied, not transferred: another layer may be waiting for the same shared file.
+      ([shared, part]) => worker.postMessage({ shares, shared, part } satisfies SurfaceJob),
     );
     return (await Promise.all([restored, sent]))[0];
   } finally {

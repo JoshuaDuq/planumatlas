@@ -9,13 +9,15 @@ import { relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { modelLayers } from '../../web/build/meshopt-glb.ts';
+import { compressGlb, modelLayers } from '../../web/build/meshopt-glb.ts';
+import { sharingLevels } from '../../web/build/shared-structures.ts';
 import { sharingLayers } from '../../web/build/shared-surface-glb.ts';
 import { maskFiles } from '../../web/build/stroke-masks.ts';
 import { tractFiles } from '../../web/build/tract-files.ts';
 import { MESH_NORMALS } from '../../web/src/lib/core/assets/mesh-normals.ts';
 import { restoreRuns } from '../../web/src/lib/core/assets/runs-layout.ts';
 import { readSurface, restoreGlb } from '../../web/src/lib/core/assets/shared-surface.ts';
+import { spliced } from '../../web/src/lib/core/assets/spliced.ts';
 import { restoreTrk, servedTract } from '../../web/src/lib/core/assets/tract-layout.ts';
 import { PUBLISHED_TREES } from '../../scripts/published-version.mjs';
 
@@ -104,9 +106,12 @@ assert.deepEqual(
     .sort(),
   'the worker stores every build file at install',
 );
-// The surface each anatomy's cortical layers share is the build's own, not a published file.
+// The surface each anatomy's cortical layers share is the build's own, not a published file, and so is
+// the file of the structures two of its detail levels hold.
 const sharing = sharingLayers(published);
 const surfaces = sharing.map(({ surface }) => surface);
+const sharingDetail = sharingLevels(published);
+const structures = new Set(sharingDetail.map(({ shared }) => shared));
 for (const [path, version] of Object.entries(map.files)) {
   assert.match(version, /^[0-9a-f]{16}$/, path);
   // The site serves the published data itself.
@@ -125,7 +130,7 @@ const walk = (directory) =>
         `${directory}/${relative(resolve(published, directory), resolve(entry.parentPath, entry.name)).split(sep).join('/')}`,
     );
 const sources = new Map(PUBLISHED_TREES.flatMap(walk).map((path) => [servedTract(path), path]));
-assert.deepEqual(Object.keys(map.files).sort(), [...surfaces, ...sources.keys()].sort());
+assert.deepEqual(Object.keys(map.files).sort(), [...surfaces, ...structures, ...sources.keys()].sort());
 // Each version is that of the bytes the site serves: a model layer's compressed
 // GLB, which a reader without the decoders must refuse, a cortical layer or an overlap of two atlases
 // as what it adds to the surface it shares, from which the published GLB comes back, the stroke-case
@@ -139,6 +144,17 @@ for (const { surface, envelopes, atlases, overlaps } of sharing) {
     const restored = await restoreGlb(readFileSync(resolve(dist, path)), decoded);
     assert.ok(readFileSync(resolve(published, path)).equals(restored), `${path} comes back as published`);
     shared.add(path);
+  }
+}
+// A detail level that shares its structures comes back as the compressed GLB of the published one.
+const whole = new Map();
+for (const { shared: file, levels } of sharingDetail) {
+  const held = readFileSync(resolve(dist, file));
+  for (const path of levels) {
+    const layer = Buffer.from(spliced(readFileSync(resolve(dist, path)), held));
+    const expected = await compressGlb(readFileSync(resolve(published, path)));
+    assert.ok(layer.equals(expected), `${path} comes back compressed as published`);
+    whole.set(path, layer);
   }
 }
 const layers = new Set([...surfaces, ...modelLayers(published)].filter((path) => !shared.has(path)));
@@ -166,13 +182,14 @@ for (const [path, version] of Object.entries(map.files)) {
   assert.equal(sha256.slice(0, 16), version, `${path} is served as its version names`);
   assert.ok(code.includes(sha256), `the app's own map holds the SHA-256 of ${path}`);
   if (layers.has(path)) {
-    const gltf = JSON.parse(served.subarray(20, 20 + served.readUInt32LE(12)).toString('utf8'));
+    const glb = whole.get(path) ?? served;
+    const gltf = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
     for (const extension of ['EXT_meshopt_compression', MESH_NORMALS]) {
       assert.ok(gltf.extensionsRequired.includes(extension), `${path} is served under ${extension}`);
     }
     continue;
   }
-  if (shared.has(path)) continue;
+  if (shared.has(path) || structures.has(path)) continue;
   const source = sources.get(path);
   const original = readFileSync(resolve(published, source));
   if (tracts.has(source)) {

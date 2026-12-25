@@ -10,6 +10,7 @@ const prefetched = [
   `models/${brain}/manifest.json`,
   `models/${brain}/cortex-destrieux.glb`,
   `models/${brain}/cortex-surface.glb`,
+  `models/${brain}/shared-structures.bin`,
   `models/${brain}/learning.glb`,
 ];
 

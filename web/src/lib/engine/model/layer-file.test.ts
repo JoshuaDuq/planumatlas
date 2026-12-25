@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, test, vi } from 'vitest';
 import { shareSurface } from '../../../../build/shared-surface-glb.ts';
+import { splitLevels } from '../../../../build/shared-structures.ts';
+import { compressGlb } from '../../../../build/meshopt-glb.ts';
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
 import { publish, recordOf } from '../../core/assets/published-test-support.ts';
 import { readOverlaps } from '../comparison/geometry.ts';
@@ -23,6 +25,15 @@ const served = await shareSurface(
   read,
 );
 served.set(PLAIN, read(PLAIN));
+
+const STRUCTURES = 'models/cdmd/shared-structures.bin';
+const LEARNING = 'models/cdmd/learning.glb';
+const NEXTBRAIN = 'models/cdmd/nextbrain.glb';
+const levels = await Promise.all([LEARNING, NEXTBRAIN].map((path) => compressGlb(read(path))));
+const split = splitLevels(levels);
+served.set(STRUCTURES, split.shared);
+served.set(LEARNING, split.parts[0]!);
+served.set(NEXTBRAIN, split.parts[1]!);
 
 const urlOf = (path: string) => new URL(`https://planum.test/neuroatlas/${path}`);
 const pathOf = (url: unknown) => new URL(String(url)).pathname.slice('/neuroatlas/'.length);
@@ -49,6 +60,7 @@ beforeEach(() => {
         {
           ...recordOf(bytes),
           ...([CORTEX, ENVELOPES, OVERLAPS].includes(path) && { onSurface: true as const }),
+          ...([LEARNING, NEXTBRAIN].includes(path) && { onStructures: true as const }),
         },
       ]),
     ),
@@ -137,6 +149,34 @@ test.each([OVERLAPS, SURFACE])(
     });
     answers.clear();
     same(await readOverlaps(urlOf(OVERLAPS), STATED.sha256), OVERLAPS);
+  },
+);
+
+test('BUILD-14 the teaching set and NextBrain come back whole, each from its own file and the one they share', async () => {
+  const workers = await installWorkerShim();
+  for (const [index, path] of [LEARNING, NEXTBRAIN].entries()) {
+    asked = [];
+    const heard: { loaded: number; total: number }[] = [];
+    const layer = await fetchLayer(urlOf(path), { onProgress: (event) => heard.push(event) });
+    assert.ok(Buffer.from(layer).equals(levels[index]!), path);
+    assert.deepEqual(asked, [
+      { path: STRUCTURES, priority: 'high' },
+      { path, priority: 'high' },
+    ]);
+    const total = served.get(path)!.length + split.shared.length;
+    assert.deepEqual(heard.at(-1), { loaded: total, total });
+  }
+  assert.deepEqual(workers, { started: 2, stopped: 2 });
+});
+
+test.each([NEXTBRAIN, STRUCTURES])(
+  'ASSET-06 NextBrain without %s fails, and the next try succeeds',
+  async (missing) => {
+    await installWorkerShim();
+    answers.set(missing, () => new Response(null, { status: 503 }));
+    await assert.rejects(fetchLayer(urlOf(NEXTBRAIN)), { code: 'asset-fetch', status: 503 });
+    answers.clear();
+    assert.ok(Buffer.from(await fetchLayer(urlOf(NEXTBRAIN))).equals(levels[1]!));
   },
 );
 

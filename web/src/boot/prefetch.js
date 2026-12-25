@@ -51,6 +51,9 @@ window.__planumAssets = window.__planumAssets || {};
     var surface = models + 'cortex-surface.glb';
     var cortex = whole(models + atlas);
     if (surface in versions) cortex = whole(surface, cortex);
+    // The teaching set and NextBrain share some of their meshes, in a file of its own on the built site.
+    var structures = models + 'shared-structures.bin';
+    if (detail !== 'structures.glb' && structures in versions) start(structures, cortex);
     start(models + detail, cortex);
     // The records the panels are built from wait for it too (core/assets/after-cortex.ts).
     window.__planumCortex = cortex.catch(function () {});

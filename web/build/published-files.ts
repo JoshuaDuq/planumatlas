@@ -11,6 +11,7 @@ import {
 import type { WorkerVersions } from '../src/lib/core/assets/published-files.ts';
 import { servedTract } from '../src/lib/core/assets/tract-layout.ts';
 import { compressGlb, modelLayers } from './meshopt-glb.ts';
+import { sharingLevels, splitLevels } from './shared-structures.ts';
 import { shareSurface, sharingLayers } from './shared-surface-glb.ts';
 import { ASSET_BASE } from './site.ts';
 import { layRuns, maskFiles } from './stroke-masks.ts';
@@ -210,6 +211,15 @@ export function publishedAssets(): Plugin {
         const bytes = await compressGlb(read(path));
         compressed.set(path, bytes);
         files[path] = recordOf(bytes, path);
+      }
+      for (const { shared, levels } of sharingLevels(publicDirectory)) {
+        const split = splitLevels(levels.map((path) => compressed.get(path)!));
+        compressed.set(shared, split.shared);
+        files[shared] = recordOf(split.shared, shared);
+        levels.forEach((path, index) => {
+          compressed.set(path, split.parts[index]!);
+          files[path] = { ...recordOf(split.parts[index]!, path), onStructures: true };
+        });
       }
       for (const path of maskFiles(publicDirectory)) {
         const bytes = layRuns(read(path));
