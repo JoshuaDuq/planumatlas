@@ -39,7 +39,7 @@ const NAMED = [
   ['julich:left:3', 'Area Fo1 (OFC) · left', 'cortex'],
   ['julich:left:65', 'Area PF (IPL) · left', 'cortex'],
   ['julich:left:75', 'Area IFS1 (IFS) · left', 'cortex'],
-  ['learning:left:accumbens', 'Nucleus accumbens core · left', 'structure'],
+  ['learning:left:accumbens', 'Nucleus accumbens · left', 'structure'],
   ['learning:left:amygdala', 'Amygdala and transition areas · left', 'structure'],
   ['learning:left:caudate', 'Caudate nucleus · left', 'structure'],
   ['learning:left:hippocampus', 'Hippocampal formation · left', 'structure'],

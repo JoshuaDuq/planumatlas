@@ -58,6 +58,8 @@ const cell = () =>
     (term) => term.textContent === 'Mean thickness',
   )?.nextElementSibling;
 const row = () => cell()?.textContent?.trim();
+/** What the thickness was measured with, under its value. */
+const method = () => cell()?.querySelector('.fact-drawn')?.textContent?.trim();
 /** What the cell's live status says. */
 const status = () => cell()?.querySelector('[role="status"]')?.textContent?.trim();
 
@@ -67,10 +69,39 @@ describe('THICK-05 the measurements of a cortical region', () => {
     await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, thickness });
     expect(fetch).not.toHaveBeenCalled();
     await open();
-    await expect.poll(row).toBe('2.535 ± 0.512 mm');
+    await expect.poll(status).toBe('2.535 ± 0.512 mm');
     await open();
     await open();
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ['cdmd', undefined, 'Measured on this scan by FreeSurfer.'],
+    ['your-scan', 'subject', 'Measured on this scan by FreeSurfer.'],
+    [
+      'your-scan',
+      'fitted',
+      'Measured between the white and pial surfaces TopoFit fitted to this scan.',
+    ],
+  ])('name the method of the thickness of %s (%s) and its bias', async (id, cortex, source) => {
+    const { thickness } = store(async () => json(published));
+    const manifest = {
+      anatomy: { id },
+      ...(cortex && { scan_statistics: { cortex } }),
+    } as unknown as Manifest;
+    await render(RegionFacts, {
+      region: precentral,
+      lang: 'en',
+      centroid: null,
+      thickness,
+      manifest,
+    });
+    await open();
+    await expect
+      .poll(method)
+      .toBe(
+        `${source} Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.`,
+      );
   });
 
   test('say nothing of thickness where none is published, and a dash where this region has none', async () => {
@@ -215,6 +246,21 @@ test('the centroid is in surface RAS on a person, and in MNI millimetres on the 
     'Volume',
     '1 500 mm³ À la taille dessinée, soit 0,73 du volume du gabarit.',
   ]);
+});
+
+test('CDMD’s areas and volumes say how small the brain is, and those of a reader’s scan do not', async () => {
+  const small = () => document.querySelector('.fact-metric .fact-drawn')?.textContent;
+  for (const [id, said] of [
+    ['cdmd', 'This person’s brain is small'],
+    ['your-scan', undefined],
+  ] as const) {
+    const manifest = { anatomy: { id } } as unknown as Manifest;
+    await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, manifest });
+    await open();
+    if (said) expect(small()).toContain(said);
+    else expect(small()).toBeUndefined();
+    cleanup();
+  }
 });
 
 describe('the volume of a structure', () => {

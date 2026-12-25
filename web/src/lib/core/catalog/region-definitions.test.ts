@@ -132,8 +132,8 @@ describe('region definitions', () => {
   });
 
   test('a placement note names published regions, once each, in both languages', () => {
+    for (const { regions } of notes) expect(new Set(regions).size).toBe(regions.length);
     const ids = notes.flatMap(({ regions }) => regions);
-    expect(new Set(ids).size).toBe(ids.length);
     for (const [index, regions] of anatomies.entries()) {
       const anatomy = ['cdmd', 'mni152'][index]!;
       const published = new Set(regions.map((region) => region.id));
@@ -161,10 +161,39 @@ describe('region definitions', () => {
     const vta = 'aan:midline:ventral-tegmental-area';
     expect(noteOf(vta, 'mni152')?.en).toContain('CIT168');
     expect(noteOf(vta, 'cdmd')).toBeNull();
-    for (const id of ['learning:left:subthalamic', 'nextbrain:right:10385']) {
-      expect(noteOf(id, 'cdmd')?.en, id).toContain('T2-weighted');
-      expect(noteOf(id, 'mni152'), id).toBeNull();
-    }
+    const subthalamic = 'learning:left:subthalamic';
+    expect(noteOf(subthalamic, 'cdmd')?.en).toContain('T2-weighted');
+    expect(noteOf(subthalamic, 'mni152')).toBeNull();
+  });
+
+  test.each(['learning:left:red-nucleus', 'nextbrain:right:10385'])(
+    '%s has a note of its own on each brain',
+    (id) => {
+      expect(noteOf(id, 'cdmd')?.en).toMatch(/^On this person’s T2-weighted.*visible nucleus\.$/);
+      expect(noteOf(id, 'mni152')?.en).toMatch(
+        /^On this template.*CIT168.*Keuken et al\. 2017\)\.$/,
+      );
+      expect(noteOf(id, 'your-scan')).toBeNull();
+    },
+  );
+
+  test.each(['cdmd', 'mni152'])('labels far from the published size say so on %s', (anatomy) => {
+    for (const [id, size] of [
+      ['learning:midline:optic-chiasm', '160 mm³'],
+      ['nextbrain:left:161', '160 mm³'],
+      ['learning:right:ventral-pallidum', '70 mm³'],
+      ['nextbrain:left:120', '70 mm³'],
+      ['nextbrain:right:10108', '30 to 75 mm³'],
+    ] as const)
+      expect(noteOf(id, anatomy)?.en, id).toContain(size);
+  });
+
+  test('the accumbens label is said to cover the shell, under NextBrain’s name and the teaching one', () => {
+    const accumbens = ['learning:left:accumbens', 'learning:right:accumbens'];
+    for (const regions of anatomies)
+      for (const region of regions.filter(({ id }) => accumbens.includes(id)))
+        expect(region.notes).toEqual(noteOf('nextbrain:left:101', undefined));
+    expect(noteOf('nextbrain:right:10101', 'cdmd')?.en).toContain('where the shell lies');
   });
 
   describe('what anatomical studies say of an arterial territory', () => {
@@ -207,18 +236,22 @@ describe('region definitions', () => {
     });
   });
 
-  test('the callosal segments that hold part of the fornix on the template say so there alone', () => {
-    for (const id of [
-      'learning:corpus-callosum-central',
-      'learning:corpus-callosum-mid-anterior',
-      'aseg:midline:253',
-      'aseg:midline:254',
-    ]) {
-      expect(noteOf(id, 'mni152')?.en, id).toContain('fornix');
-      expect(noteOf(id, 'cdmd'), id).toBeNull();
-      expect(noteOf(id, 'your-scan'), id).toBeNull();
-    }
-    expect(noteOf('learning:corpus-callosum-posterior', 'mni152')).toBeNull();
+  // Fornix below a gap in the label's own column (docs/features/mni-template.md): both segments on
+  // the template, the central one alone on CDMD.
+  test.each([
+    ['learning:corpus-callosum-central', 'aseg:midline:253', ['cdmd', 'mni152']],
+    ['learning:corpus-callosum-mid-anterior', 'aseg:midline:254', ['mni152']],
+    ['learning:corpus-callosum-posterior', 'aseg:midline:251', []],
+  ])('%s and %s give the slab’s thickness, and the fornix where they hold it', (...row) => {
+    const [unit, label, withFornix] = row;
+    for (const id of [unit, label])
+      for (const anatomy of ['cdmd', 'mni152', 'your-scan']) {
+        const note = noteOf(id, anatomy)!;
+        expect(note.en, anatomy).toContain('about 5 mm thick');
+        expect(note.fr, anatomy).toContain('environ 5 mm d’épaisseur');
+        expect(note.en.includes('fornix'), anatomy).toBe(withFornix.includes(anatomy));
+        expect(note.fr.includes('fornix'), anatomy).toBe(withFornix.includes(anatomy));
+      }
   });
 
   test('every named region of the defined atlases has one', () => {

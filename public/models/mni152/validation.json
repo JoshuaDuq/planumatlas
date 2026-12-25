@@ -988,7 +988,7 @@
   },
   "nextbrain_structures": {
     "file": "nextbrain.glb",
-    "sha256": "5c724205fd0ead75ef4270afd9f17f23eb33f7a8a01641e87887114b5b41afc5",
+    "sha256": "be3b646ff96d05739bef940c7ee9fbbb9d974175d43e6b9f18cb441a8669e8df",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
       {
@@ -3097,7 +3097,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "289830450d6831fcc79889f601f1d8b467311e8c69777440b4845d567b48b71f",
+    "sha256": "85adb901c257bcb053c6a1f3f09bfe1a13c1e55b9d0214d3b31583d567cf21d2",
     "regions": [
       {
         "id": "learning:left:caudate",

@@ -3776,11 +3776,11 @@ circuits:
       en: Follow a cortical projection identified in macaques and a pallidal relay identified in mice, using corresponding landmarks in the human atlas.
       fr: Suivez une projection corticale décrite chez le macaque et un relais pallidal décrit chez la souris, à l’aide des repères correspondants dans l’atlas humain.
     route:
-      en: Left area 25 → left accumbens core → left ventral pallidum → left ventral tegmental area
-      fr: Aire 25 gauche → cœur du noyau accumbens gauche → pallidum ventral gauche → aire tegmentale ventrale gauche
+      en: Left area 25 → left nucleus accumbens → left ventral pallidum → left ventral tegmental area
+      fr: Aire 25 gauche → noyau accumbens gauche → pallidum ventral gauche → aire tegmentale ventrale gauche
     scope:
-      en: The human atlas shows four left-sided regional landmarks. Macaque tracing identified the connection from area 25 to the accumbens core. Mouse tracing identified the relay from the core through the ventral pallidum to the ipsilateral ventral tegmental area. The continuity of the full sequence within one species and its presence in humans remain unresolved by these studies. The displayed route ends at the ventral tegmental area and leaves out the accumbens shell and the pallidal projection to the lateral habenula.
-      fr: L’atlas humain montre quatre repères régionaux du côté gauche. Le traçage chez le macaque a mis en évidence la connexion entre l’aire 25 et le cœur du noyau accumbens. Le traçage chez la souris a mis en évidence un relais du cœur du noyau accumbens vers l’aire tegmentale ventrale ipsilatérale par le pallidum ventral. Ces études laissent ouverte la question de la continuité du parcours complet au sein d’une même espèce et de sa présence chez l’humain. Le parcours présenté s’arrête à l’aire tegmentale ventrale et laisse de côté la coquille du noyau accumbens et la projection pallidale vers l’habénula latérale.
+      en: The human atlas shows four left-sided regional landmarks. Macaque tracing identified the connection from area 25 to the accumbens core. Mouse tracing identified the relay from the core through the ventral pallidum to the ipsilateral ventral tegmental area. The continuity of the full sequence within one species and its presence in humans remain unresolved by these studies. The accumbens landmark covers the core and the shell, while the tracing results are those of the core. The displayed route ends at the ventral tegmental area and leaves out the pallidal projection to the lateral habenula.
+      fr: L’atlas humain montre quatre repères régionaux du côté gauche. Le traçage chez le macaque a mis en évidence la connexion entre l’aire 25 et le cœur du noyau accumbens. Le traçage chez la souris a mis en évidence un relais du cœur du noyau accumbens vers l’aire tegmentale ventrale ipsilatérale par le pallidum ventral. Ces études laissent ouverte la question de la continuité du parcours complet au sein d’une même espèce et de sa présence chez l’humain. Le repère du noyau accumbens couvre le cœur et la coquille, alors que les résultats de traçage concernent le cœur. Le parcours présenté s’arrête à l’aire tegmentale ventrale et laisse de côté la projection pallidale vers l’habénula latérale.
     clinical:
       en: Adults with bilateral ventromedial prefrontal lesions scored lower in a comparison pooled across three versions of the Iowa Gambling Task. Another analysis of the same Iowa registry associated lower scores with predominantly left ventromedial prefrontal injury, and a Philadelphia series found poorer performance after ventromedial or dorsolateral frontal damage. The contribution of area 25 and the remaining landmarks to the task remains unresolved.
       fr: Des adultes ayant des lésions préfrontales ventromédianes bilatérales obtenaient des scores plus faibles dans une comparaison groupant trois versions de la tâche de jeu de l’Iowa. Une autre analyse du même registre de l’Iowa a associé de moins bons scores à une atteinte préfrontale ventromédiane prédominant à gauche, et une série de Philadelphie a montré des résultats plus faibles après une atteinte frontale ventromédiane ou dorsolatérale. La contribution de l’aire 25 et des autres repères à l’épreuve reste indéterminée.
@@ -3804,14 +3804,14 @@ circuits:
       - id: accumbens
         region: nextbrain:left:101
         source_name: core_of_nucleus_accumbens
-        name: { en: Left nucleus accumbens core, fr: Cœur du noyau accumbens gauche }
+        name: { en: Left nucleus accumbens, fr: Noyau accumbens gauche }
         role: { en: Ventral striatal relay, fr: Relais striatal ventral }
         explanation:
           en: In mice, some neurons in the accumbens core directly innervate ventral pallidal neurons that project to the ventral tegmental area.
           fr: Chez la souris, des neurones du cœur du noyau accumbens innervent directement des neurones du pallidum ventral qui se projettent vers l’aire tegmentale ventrale.
         mapping:
-          en: The NextBrain label shows the human accumbens core as an anatomical compartment.
-          fr: La parcelle NextBrain représente le cœur du noyau accumbens humain comme un compartiment anatomique.
+          en: NextBrain names this label the accumbens core, but it also covers the medial and lower sides of the nucleus, where the shell lies.
+          fr: NextBrain nomme cette étiquette le cœur du noyau accumbens, mais elle couvre aussi les côtés médial et inférieur du noyau, où se trouve la coquille.
         view: anterior
         plane: coronal
       - id: ventral-pallidum

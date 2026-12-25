@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import asegStats from '../../../../../data/cdmd/stats/aseg.stats?raw';
 import { count } from '../format.ts';
 import * as landmarkSections from './areas/landmark-sections.ts';
 import * as languageParcels from './areas/language-parcels.ts';
@@ -495,4 +496,12 @@ test('MAST-36 · every atlas and level says what it is in both languages, and th
   }
   assert.equal(TRANSLATIONS.en.header.subject, 'Subject');
   assert.equal(TRANSLATIONS.fr.header.subject, 'Sujet');
+});
+
+// Not among the browser tests: their CI checkout leaves out the folders of data/.
+test('CDMD’s brain size is the one FreeSurfer measured, in both languages', () => {
+  const measured = /BrainSegVolNotVent,[^,]+, ([\d.]+), mm\^3/.exec(asegStats)!;
+  const size = `: ${Math.round(Number(measured[1]) / 1000)}\u202fcm³`;
+  for (const lang of ['en', 'fr'] as const)
+    assert.ok(TRANSLATIONS[lang].inspector.smallBrain.includes(size), lang);
 });

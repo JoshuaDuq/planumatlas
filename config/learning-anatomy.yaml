@@ -39,18 +39,18 @@ nextbrain:
   - {id: pallidum-internal, color: [180, 91, 131], name: Globus pallidus — internal, name_fr: Globus pallidus interne, system: Basal ganglia, system_fr: Ganglions de la base, labels: [206]}
   - id: accumbens
     color: [96, 159, 105]
-    name: Nucleus accumbens core
-    name_fr: Cœur du noyau accumbens
+    name: Nucleus accumbens
+    name_fr: Noyau accumbens
     system: Basal ganglia
     system_fr: Ganglions de la base
     labels: [101]
     notes:
       en: >-
-        Represents the labelled core of the nucleus accumbens, not the entire nucleus. The
-        shell is not included in this unit.
+        NextBrain names this label the core of the nucleus. It also covers the medial and lower
+        sides, where the shell lies.
       fr: >-
-        Représente le cœur étiqueté du noyau accumbens, et non le noyau entier. La coquille
-        n’est pas incluse dans cette unité.
+        NextBrain nomme cette étiquette le cœur du noyau. Elle couvre aussi les côtés médial et
+        inférieur, où se trouve la coquille.
   - id: subthalamic
     color: [209, 112, 65]
     name: Subthalamic nucleus

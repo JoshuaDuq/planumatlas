@@ -56,7 +56,7 @@ const ABBREVIATIONS: [sources: string[], en: string[], fr: string[]][] = [
     ['Ventral lateral nucleus'],
     ['Noyau ventral latéral'],
   ],
-  [['Accumbens-area', 'Nucleus accumbens core', 'core_of_nucleus_accumbens'], ['NAcc'], ['NAcc']],
+  [['Accumbens-area', 'Nucleus accumbens', 'core_of_nucleus_accumbens'], ['NAcc'], ['NAcc']],
   [
     [
       'central_part_of_ventromedial_hypothalamic_nucleus',

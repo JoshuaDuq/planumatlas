@@ -111,6 +111,9 @@
           {#if readout.mni && metric !== ABSENT}
             <div class="fact-drawn">{templateCopy(lang)[byVolume ? 'volume' : 'area']}</div>
           {/if}
+          {#if manifest?.anatomy.id === 'cdmd' && metric !== ABSENT}
+            <div class="fact-drawn">{copy.smallBrain}</div>
+          {/if}
         </dd>
       {/if}
       {#if thickness}
@@ -123,6 +126,15 @@
                 : copy.thicknessFailed}
             {:else}{copy.thicknessLoading}{/if}
           </span>
+          {#if thicknessText !== ABSENT}
+            <div class="fact-drawn">
+              {t(lang, 'display')[
+                manifest?.scan_statistics?.cortex === 'fitted'
+                  ? 'thicknessFittedNote'
+                  : 'thicknessNote'
+              ]}
+            </div>
+          {/if}
           {#if errorCode === 'asset-fetch' || errorCode === 'asset-updated'}
             <div class="actions">
               <button type="button" onclick={recover}>

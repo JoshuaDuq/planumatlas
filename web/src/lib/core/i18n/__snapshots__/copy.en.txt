@@ -1340,6 +1340,7 @@
    "[\"Alpha\"] → \"Alpha drawn\"",
    "[\"\"] → \" drawn\""
   ],
+  "smallBrain": "This person’s brain is small: 888<NNBSP>cm³, against a mean of 1,133<NNBSP>cm³ in this dataset’s 26 adults.",
   "centroid": "Centroid",
   "sourceLabel": "Source label",
   "measurements": "Measurements",
