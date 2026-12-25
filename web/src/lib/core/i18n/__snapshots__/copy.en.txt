@@ -2152,7 +2152,7 @@
    "[\"\",\"Alpha\"] → \"A structure under  is given no shares: registration lands one structure in ten more than Alpha off.\""
   ],
   "caveat": "Typical territories from the infarcts of 1<NNBSP>298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Infarcts outline six of the 15 branches; the others follow gyri or anatomical knowledge. Collateral flow and variant anatomy move real territories by centimetres.",
-  "differs": "Anatomical studies differ from this atlas in places. The anterior cerebral artery supplies the straight gyrus and medial orbital cortex. The superior cerebellar artery supplies much of the dentate nucleus and most of the superior cerebellar peduncle. The posterior cerebral artery contributes much more to the hippocampus than the anterior choroidal artery."
+  "differs": "Anatomical studies differ from this atlas here."
  },
  "cerebellarFunctions": {
   "heading": "Functional regions",

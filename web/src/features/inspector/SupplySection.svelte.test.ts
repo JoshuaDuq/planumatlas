@@ -16,6 +16,7 @@ test('on the template a region lists its territories, and a structure under 100 
     region: region('destrieux:left:14'),
     lang: 'en',
     territories,
+    studies: null,
   });
   const supply = screen.container.querySelector('details')!;
   supply.open = true;
@@ -25,4 +26,16 @@ test('on the template a region lists its territories, and a structure under 100 
   expect(small.segmentation_volume_mm3).toBeLessThan(100);
   await screen.rerender({ region: small });
   expect(screen.container.querySelector('details')).toBeNull();
+});
+
+test('what anatomical studies say of the region stands under its shares, and only where given', async () => {
+  const props = { region: region('learning:left:accumbens'), lang: 'en' as const, territories };
+  const screen = await render(SupplySection, { ...props, studies: null });
+  const supply = screen.container.querySelector('details')!;
+  supply.open = true;
+  expect(supply.textContent).not.toContain('Anatomical studies');
+  await screen.rerender({ studies: { en: 'Heubner supplies it.', fr: 'Heubner l’irrigue.' } });
+  expect(supply.textContent).toContain(
+    'Anatomical studies differ from this atlas here. Heubner supplies it.',
+  );
 });

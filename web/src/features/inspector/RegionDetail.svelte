@@ -258,9 +258,9 @@
     const placement = landmarkSelected
       ? null
       : regionDefinitions.noteOf?.(region.id, manifest?.anatomy.id);
-    if (placement) return placement[lang];
     const own = !landmarkSelected || atlasEstimate(manifest?.anatomy.id, region);
-    return !noteInParts && own ? region.notes?.[lang] : null;
+    const notes = [placement?.[lang], !noteInParts && own && region.notes?.[lang]];
+    return notes.filter(Boolean).join(' ') || null;
   });
   // Nothing measured on the medial wall describes an area that lies in the hippocampus beneath it.
   const measured = $derived(region && HIPPOCAMPAL_PROJECTIONS.has(region.id) ? null : region);
@@ -557,7 +557,12 @@
     {#if CerebellarSection}
       <CerebellarSection {region} {lang} functions={cerebellarFunctions} />
     {/if}
-    <SupplySection region={measured} {lang} {territories} />
+    <SupplySection
+      region={measured}
+      {lang}
+      {territories}
+      studies={measured && (regionDefinitions.supplyOf?.(measured) ?? null)}
+    />
     {#if limits}
       <div class="evidence-section">
         <Disclosure variant="section" summary={copy.segmentationLimits} bind:open={limitsOpen}>
