@@ -702,6 +702,24 @@ describe('the published cdmd functions and deficits', () => {
     }
   });
 
+  test('the key claims nothing of the uncoloured regions when a finding names a site that is not drawn', () => {
+    const state = { ...functionState('language'), explorer: 'deficits' as const };
+    const note = (selectedDeficit: string) => {
+      const at = { ...state, selectedDeficit };
+      return legendFor({ ...at, paint: paintFor(at, both)! }, { ...both, drawn: () => true })!
+        .note!;
+    };
+    const mapped = data.deficits
+      .map(({ id }) => ({ id, findings: catalog.forDeficit(id) }))
+      .filter(({ findings }) => findings.every(({ mappings }) => mappings.length));
+    const [undrawn, drawn] = [true, false].map((some) =>
+      mapped.filter(({ findings }) => findings.some((finding) => finding.undrawn) === some),
+    );
+    assert.ok(undrawn!.length && drawn!.length);
+    for (const { id } of undrawn!) assert.doesNotMatch(note(id), /are not cited/, id);
+    for (const { id } of drawn!) assert.match(note(id), /are not cited/, id);
+  });
+
   test('STATE-56 every function, term, deficit and finding has a paint and a key in both languages', () => {
     assert.equal(published.domains.length, 70);
     const terms = [...published.search!.terms.keys()];
