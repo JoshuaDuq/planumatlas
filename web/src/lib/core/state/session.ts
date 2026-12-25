@@ -133,6 +133,7 @@ export function createSession({ views, theme = 'dark', lang = 'en' }: SessionOpt
     clinicalQuery: '',
     selectedDeficit: null,
     selectedTract: null,
+    tractInFront: false,
     keepTracts: false,
     // Off by default: a standing name is read, not recalled.
     namesShown: false,
@@ -181,6 +182,7 @@ export function createSession({ views, theme = 'dark', lang = 'en' }: SessionOpt
         paintLifted: false,
         connectivitySeed: same ? state.connectivitySeed : null,
         disorderShown: same ? state.disorderShown : null,
+        tractInFront: same && state.tractInFront,
       });
     },
 
@@ -193,7 +195,11 @@ export function createSession({ views, theme = 'dark', lang = 'en' }: SessionOpt
     setDeficit: (selectedDeficit: string | null) =>
       act({ selectedDeficit, selectedFinding: null, paintLifted: false }),
     setFinding: (selectedFinding: string | null) => act({ selectedFinding, paintLifted: false }),
-    setTract: (selectedTract: string | null) => act({ selectedTract }),
+    setTract: (selectedTract: string) => act({ selectedTract, tractInFront: true }),
+    /** Not an action of its own, so standing information stays. */
+    leaveTract() {
+      state = { ...state, tractInFront: false };
+    },
     setKeepTracts: (keepTracts: boolean) => act({ keepTracts }),
     setNamesShown: (namesShown: boolean) => act({ namesShown }),
     // Painting shows a lifted paint again and replaces Anatomy's other paint; clearing leaves the

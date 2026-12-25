@@ -492,6 +492,16 @@ describe('stroke cases in the link', () => {
   });
 });
 
+it('a link to a region shows it in place of an open tract; one without leaves the tract', async () => {
+  const { links, session } = setup({ explorer: 'diffusion' });
+  session.setExplorer('diffusion');
+  session.setTract('af');
+  await links.restore(decodeState('tab=diffusion'), {});
+  expect(session.state.tractInFront).toBe(true);
+  await links.restore(decodeState('region=destrieux:left:12&tab=diffusion'), {});
+  expect(session.state.tractInFront).toBe(false);
+});
+
 describe('the ticked tracts in the link', () => {
   const name = { en: 'n', fr: 'n' };
   // CDMD's own initial pair, and one more.

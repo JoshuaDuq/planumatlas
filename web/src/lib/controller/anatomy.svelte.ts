@@ -291,6 +291,7 @@ export function createAnatomyCommands(
       return;
     }
     commands.succeeded('region');
+    session.leaveTract();
     if (fromQuery && session.state.query === fromQuery) session.setQuery('');
     revealInTree(id);
     if (picked && !same) ui.showDetailInPlace();
@@ -313,7 +314,8 @@ export function createAnatomyCommands(
    */
   function pickRegion(id: string) {
     const previous = engineState.model.selectedRegion?.id ?? null;
-    const place = previous !== null && previous !== id ? ui.readingPlace() : null;
+    const reading = previous !== null && previous !== id && !session.state.tractInFront;
+    const place = reading ? ui.readingPlace() : null;
     // The last click's offer goes with this action.
     if (replaced) {
       replaced = null;

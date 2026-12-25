@@ -42,6 +42,8 @@ export interface SessionState {
   disorderShown: string | null;
   /** The Tracts tab's open profile: a tract row's key, or null for the list. Not written to links. */
   selectedTract: string | null;
+  /** That tract holds the detail over the selected region, until a region is chosen or the list is shown. */
+  tractInFront: boolean;
   /** The Tracts tab's streamlines stay drawn on the other tabs, over their own anatomy. */
   keepTracts: boolean;
   /** Display › Names on the brain: the regions facing the reader are named on the stage. */

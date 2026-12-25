@@ -685,6 +685,77 @@ describe('a tract’s profile (4.3)', () => {
       .element(page.getByRole('heading', { level: 2, name: nameOf(REGION) }))
       .toBeVisible();
   });
+
+  describe('opened with a region selected', () => {
+    const selected = () => app.world!.view.current.selectedRegion?.id ?? null;
+    const regionTitle = () => page.getByRole('heading', { level: 2, name: nameOf(REGION) });
+    const back = () => page.getByRole('button', { name: 'Back to Tracts', exact: true });
+    const openArcuate = async () => {
+      await userEvent.click(list().querySelector<HTMLButtonElement>('#native-tract-row-af')!);
+      await expect.poll(profile).not.toBeNull();
+    };
+    beforeEach(async () => {
+      await boot(`#region=${REGION}&tab=diffusion`);
+      if (!list().checkVisibility()) await userEvent.click(back());
+    });
+
+    test('the tract takes the detail and the region stays selected in every tab', async () => {
+      await openArcuate();
+      expect(selected()).toBe(REGION);
+      await userEvent.click(back());
+      const strip = list().parentElement!.querySelector<HTMLElement>('.workspace-selection')!;
+      expect(strip.checkVisibility()).toBe(true);
+      expect(strip.textContent).toContain(nameOf(REGION));
+      // The strip leads to the region it names, not to the tract just left.
+      await userEvent.click(strip);
+      await expect.element(regionTitle()).toBeVisible();
+      expect(profile()).toBeNull();
+      await userEvent.click(page.getByRole('tab', { name: 'Anatomy' }));
+      expect(selected()).toBe(REGION);
+    });
+
+    test('the same region picked again takes the detail back', async () => {
+      await openArcuate();
+      engine.emit('pick', { id: REGION, point: null });
+      flushSync();
+      expect(profile()).toBeNull();
+      await expect.element(regionTitle()).toBeVisible();
+    });
+
+    test('clearing the region leaves the tract’s profile open', async () => {
+      await openArcuate();
+      app.world!.anatomy.selectRegion(null);
+      flushSync();
+      expect(detail().checkVisibility()).toBe(true);
+      expect(profile()).not.toBeNull();
+    });
+
+    test('a pick from a scrolled profile offers no Undo: no region was being read', async () => {
+      await openArcuate();
+      const body = detail().querySelector<HTMLElement>('.detail-body')!;
+      body.scrollTop = body.scrollHeight;
+      expect(body.scrollTop).toBeGreaterThan(60);
+      engine.emit('pick', { id: 'destrieux:left:12', point: null });
+      flushSync();
+      expect(selected()).toBe('destrieux:left:12');
+      expect(document.querySelector('.notice')).toBeNull();
+    });
+
+    test('on a phone the name in the grip opens the region', async () => {
+      await page.viewport(390, 844);
+      await expect.poll(() => app.media.phone).toBe(true);
+      app.ports.showList();
+      await expect.poll(() => sheet().dataset.panel).toBe('shown');
+      await openArcuate();
+      app.ports.lowerSheet();
+      await expect.poll(() => sheet().dataset.panel).toBe('hidden');
+      const name = document.querySelector<HTMLElement>('.sheet-selection')!;
+      await expect.poll(() => name.checkVisibility()).toBe(true);
+      await userEvent.click(name);
+      await expect.element(regionTitle()).toBeVisible();
+      expect(profile()).toBeNull();
+    });
+  });
 });
 
 test('a different region opened from the anatomy list starts at its heading', async () => {

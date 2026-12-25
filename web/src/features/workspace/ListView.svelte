@@ -71,9 +71,8 @@
   const brain = $derived(current.anatomy);
   const bundles = $derived(tractRows(tractCatalog(brain).bundles));
 
-  /** A tract's profile in the detail, under "‹ Tracts"; a region selected meanwhile is let go. */
+  /** A tract's profile in the detail, under "‹ Tracts"; the selected region stays on the stage. */
   function openTract(key: string) {
-    anatomy.selectRegion(null);
     session.setTract(key);
     app.ports.showDetail();
     flushSync();

@@ -240,9 +240,8 @@
   const bundles = $derived(tractCatalog(manifest.anatomy.id).bundles);
   // The Tracts tab's open tract; a region selected since takes the detail.
   const tract = $derived.by(() => {
-    if (current.explorer !== 'diffusion' || !current.selectedTract || current.selectedRegion) {
-      return null;
-    }
+    if (current.explorer !== 'diffusion' || !current.selectedTract) return null;
+    if (current.selectedRegion && !current.tractInFront) return null;
     const catalog = tractCatalog(manifest.anatomy.id);
     const ends = tractEnds(catalog);
     const row = tractRows(catalog.bundles).find((entry) => entry.key === current.selectedTract);

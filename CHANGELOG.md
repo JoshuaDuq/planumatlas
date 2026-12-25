@@ -223,6 +223,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- Opening a tract in **Tracts** keeps the selected region. It stays outlined on the brain beside the
+  tract, and selected in the other tabs.
 - The **Overlay** CSVs of peaks and of regions replace the `template` column with `space`, the template
   chosen (`unstated` where it is not stated), and `read_as`, the one the map was read in. The region
   table adds `statistic`.

@@ -373,11 +373,14 @@ export function createLessons({
     render();
   }
 
-  /** What the Linked MRI opens on: the selected region, in Tracts the tract drawn, or the placed sphere. */
+  /**
+   * What the Linked MRI opens on: the selected region unless a tract's profile is in front, in Tracts
+   * the tract drawn, or the placed sphere.
+   */
   function mriSubject(): Vec3 | null {
     const region = model.state.selectedRegion;
     // The anchor, not the centroid: a curved region's centroid can lie in its neighbour.
-    if (region) return model.anchorOf(region.id) ?? null;
+    if (region && !session.state.tractInFront) return model.anchorOf(region.id) ?? null;
     if (session.state.explorer === 'diffusion') return tracts.centre(session.state.selectedTract);
     return lesion.sphere?.centre ?? null;
   }

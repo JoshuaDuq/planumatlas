@@ -527,6 +527,7 @@ export function createLinks({
       // A link is a whole scene: one without names takes them off.
       session.setNamesShown(valid.namesShown ?? false);
       hooks.chooseExplorer(valid.explorer ?? 'anatomy');
+      if (valid.selectedRegion) session.leaveTract();
       session.setFunction(valid.selectedFunction ?? null);
       session.setPaintFrom(valid.selectedFunction ? (valid.paintFrom ?? null) : null);
       session.setDeficit(valid.selectedDeficit ?? null);

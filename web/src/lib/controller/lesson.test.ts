@@ -407,6 +407,15 @@ describe('the Linked MRI', () => {
     tracts.setOverlay(true);
     await scene.excursions.openLinkedMri();
     assert.deepEqual(sections.state.crosshair, tracts.centre(null));
+    // A region stays selected under an open tract's profile, whose MRI is the tract's.
+    const region = scene.engine.model.manifest.regions.find((entry) => entry.kind === 'cortex')!;
+    scene.engine.model.select(region.id);
+    scene.session.setTract('af');
+    await scene.excursions.openLinkedMri();
+    assert.deepEqual(sections.state.crosshair, tracts.centre('af'));
+    scene.session.leaveTract();
+    await scene.excursions.openLinkedMri();
+    assert.deepEqual(sections.state.crosshair, scene.engine.model.anchorOf(region.id));
     // The reader's own position stands.
     sections.setCrosshair([1, 2, 3]);
     await scene.excursions.openLinkedMri();

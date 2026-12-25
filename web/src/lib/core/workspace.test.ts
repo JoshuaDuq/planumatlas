@@ -44,6 +44,12 @@ test('a function, a deficit or a lesson is detail only in its own mode', () => {
   assert.equal(detailAvailable({ explorer: 'anatomy', lesson: { circuit: 'motor' } }), false);
 });
 
+test('an open tract is detail in Tracts alone', () => {
+  assert.equal(detailAvailable({ ...tracts, tractInFront: true }), true);
+  assert.equal(detailAvailable({ ...tracts, tractInFront: false }), false);
+  assert.equal(detailAvailable({ explorer: 'anatomy', tractInFront: true }), false);
+});
+
 test('a placed lesion is detail in Anatomy and Deficits, where its report is; a coordinate in Anatomy alone', () => {
   assert.equal(detailAvailable({ explorer: 'anatomy', lesion: true }), true);
   assert.equal(detailAvailable({ explorer: 'anatomy', lesion: true, coordinate: true }), true);

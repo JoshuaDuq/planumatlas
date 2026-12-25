@@ -342,7 +342,10 @@
     {viewport}
     {onInsets}
     {onDetent}
-    onSelection={() => workspace!.showDetail()}
+    onSelection={() => {
+      world!.session.leaveTract();
+      workspace!.showDetail();
+    }}
     onClear={clearContext}
     search={label
       ? {
@@ -405,6 +408,7 @@
         onViewChange={(next) => {
           shown = next;
           if (next === 'list') {
+            world.session.leaveTract();
             const restoring = panels.circuits.cancelPendingStep();
             if (restoring) void workspace?.keepListDuringRestore(restoring);
           }

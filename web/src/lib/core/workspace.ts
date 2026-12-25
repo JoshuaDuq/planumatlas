@@ -12,6 +12,7 @@ export interface DetailState {
   selectedRegion?: Pick<Region, 'id'> | null;
   selectedFunction?: SessionState['selectedFunction'];
   selectedDeficit?: SessionState['selectedDeficit'];
+  tractInFront?: SessionState['tractInFront'];
   /** The Deficits search: a profile opened from its results goes back to them. */
   clinicalQuery?: SessionState['clinicalQuery'];
   lesson?: { circuit: string | null };
@@ -47,7 +48,7 @@ export function detailAvailable(state: DetailState): boolean {
     return Boolean(state.selectedDeficit) || (Boolean(state.lesion) && !state.coordinate);
   }
   if (state.explorer === 'circuits') return Boolean(state.lesson?.circuit);
-  return false;
+  return Boolean(state.tractInFront);
 }
 
 /**
