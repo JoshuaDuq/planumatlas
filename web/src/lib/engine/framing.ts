@@ -589,12 +589,14 @@ export function createFraming({
 
   /**
    * The framing along `direction`, unless it does not clearly show every one of `cited`: then the
-   * sight view's that clearly shows most. The camera's up is left as the chosen framing needs it.
+   * sight view's that clearly shows most, `barred` aside. The camera's up is left as the chosen framing
+   * needs it.
    */
   function clearestFraming(
     direction: Vector3,
     plan: (heading: Vector3) => ReturnType<typeof planFraming>,
     cited: ReadonlyMap<string, readonly Mesh[]>,
+    barred: ViewName | null = null,
   ) {
     let chosen = plan(direction);
     let shares = sightFrom(chosen.position, cited);
@@ -602,6 +604,7 @@ export function createFraming({
     const up = camera.up.clone();
     for (const name of SIGHT_VIEWS) {
       if (clearlyShown(shares) === cited.size) break;
+      if (name === barred) continue;
       camera.up.copy(upOf(name));
       const candidate = plan(directionOf(name));
       const candidateShares = sightFrom(candidate.position, cited);
@@ -650,7 +653,7 @@ export function createFraming({
   /**
    * Frame a deficit's regions together. When its own heading does not clearly show every coloured
    * cortical region, or every structure where no cortex is cited, the view that clearly shows most is
-   * taken instead; returns those wholly out of sight.
+   * taken instead; returns those not clearly shown.
    */
   function frameRegions(ids: readonly string[]): string[] {
     const wanted = new Set(ids);
@@ -672,20 +675,21 @@ export function createFraming({
         .filter((side) => side === 'left' || side === 'right'),
     );
     // Seen from the other side, a one-sided mapping is framed through the hemisphere in front of it.
-    if (sides.size === 1 && Math.sign(direction.x) === (sides.has('left') ? 1 : -1)) {
-      direction.x *= -1;
-    }
+    const far = sides.size === 1 ? (sides.has('left') ? 'right' : 'left') : null;
+    if (far && Math.sign(direction.x) === (far === 'right' ? 1 : -1)) direction.x *= -1;
     const fit = framingFit();
     const cortical = corticalMeshes(wanted);
     const { chosen, shares } = clearestFraming(
       direction,
       (heading) => planFraming(camera, controls, fitted, heading, frameTo, fit, points),
       cortical.size ? cortical : drawnMeshes(model, wanted),
+      // From the far side a deep structure shows only past its uncited twin.
+      model.state.hemisphere === 'both' ? far : null,
     );
     held.release();
     moveCamera(chosen);
     rememberZoom();
-    return [...shares].filter(([, share]) => share === 0).map(([id]) => id);
+    return [...shares].filter(([, share]) => share < SIGHT_SHOWN).map(([id]) => id);
   }
 
   function frameRegion(

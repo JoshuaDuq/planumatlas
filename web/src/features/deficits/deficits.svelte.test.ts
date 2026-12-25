@@ -385,6 +385,19 @@ describe('opening a deficit', () => {
     );
   });
 
+  test('a finding whose regions another level draws has a hatched swatch until that level is shown', async () => {
+    const { view } = await mount();
+    await row('holmes-tremor').click();
+    const swatch = () =>
+      document.querySelector<HTMLElement>(
+        '[data-association="holmes-tremor-pontine"] .network-swatch',
+      )!;
+    await expect.poll(swatch).not.toBeNull();
+    expect(getComputedStyle(swatch()).backgroundImage).toContain('repeating-linear-gradient');
+    view.detail = 'nextbrain';
+    await expect.poll(() => getComputedStyle(swatch()).backgroundImage).toBe('none');
+  });
+
   test('the heading takes focus once the profile for that deficit is in the page (x2-focus-after-render)', async () => {
     const { calls } = await mount();
     await row('aphasia').click();

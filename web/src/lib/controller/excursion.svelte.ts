@@ -71,6 +71,7 @@ export interface ExcursionDeps {
     | 'cut'
     | 'showSpinalCord'
     | 'chooseAtlas'
+    | 'chooseDetail'
     | 'chooseSurfaceColor'
   >;
   reader: SceneReader;
@@ -429,7 +430,7 @@ export function createExcursions(
     // Before the detail opens: on a phone, raising the sheet reframes the camera. A lesson it is
     // opened from ends here and hands over the scene from before it, for Restore to return to.
     leaveForPaint();
-    cortexBeforeFinding = null;
+    beforeFinding = null;
     session.setDeficit(id);
     chooseExplorer('deficits');
     render();
@@ -614,39 +615,76 @@ export function createExcursions(
       return;
     }
     clearCases();
-    const turned = cortexBeforeFinding !== null;
-    if (turned) model.setCortexVisible(cortexBeforeFinding!);
-    cortexBeforeFinding = null;
+    const before = beforeFinding;
+    beforeFinding = null;
+    if (before) model.setCortexVisible(before.cortex);
     session.setFinding(id);
     render();
-    if (id) showFinding(id);
-    else if (turned) frameFindings(clinical.mappedRegions(session.state.selectedDeficit!));
+    void turnToFinding(session.state.selectedDeficit!, id, before);
   }
 
-  // Whether the cortex was shown before a finding turned the stage to itself; null when none has.
-  let cortexBeforeFinding: boolean | null = null;
+  /** The cortex and the internal anatomy a finding shown alone turned the stage from, and the level it turned to. */
+  type BeforeFinding = { cortex: boolean; detail: string; turnedTo: string };
+  let beforeFinding: BeforeFinding | null = null;
+
+  /** Show `level` for `finding`. False when it failed, or the reader has moved on meanwhile. */
+  async function levelFor(level: string, deficit: string, finding: string | null) {
+    if (!(await commands.chooseDetail(level))) return false;
+    const { selectedDeficit, selectedFinding } = session.state;
+    return selectedDeficit === deficit && selectedFinding === finding;
+  }
+
+  async function turnToFinding(deficit: string, id: string | null, before: BeforeFinding | null) {
+    let changed: RevealSettings | undefined;
+    // Unless the reader has chosen another level since.
+    if (
+      before &&
+      before.turnedTo !== before.detail &&
+      [before.detail, before.turnedTo].includes(model.settings.detail)
+    ) {
+      changed = revealSettings();
+      if (!(await levelFor(before.detail, deficit, id))) return;
+    }
+    if (id) await showFinding(deficit, id);
+    else if (before) frameFindings(clinical.mappedRegions(deficit), changed);
+  }
 
   /**
    * A finding shown alone with none of its regions in sight is shown as a deficit of those regions
-   * alone would be: framed, with the cortex hidden over deep structures. One in sight moves nothing.
+   * alone would be: framed, on the internal anatomy that draws them when this one draws none, with the
+   * cortex hidden over deep structures. One in sight moves nothing.
    */
-  function showFinding(id: string) {
-    const painted = [...clinical.paint(session.state.selectedDeficit!, id).paint.colors.keys()];
+  async function showFinding(deficit: string, id: string) {
+    const painted = [...clinical.paint(deficit, id).paint.colors.keys()];
     const drawn = painted.filter(
       (region) => visibilityOf(model.regions.get(region)!, model.settings).visible,
     );
     if (!painted.length || camera.outOfSight(drawn).length < drawn.length) return;
-    cortexBeforeFinding = model.settings.cortexVisible;
+    const { cortexVisible: cortex, detail } = model.settings;
+    const cited = clinical.forDeficit(deficit).find((finding) => finding.id === id)!.mappings;
+    const turnedTo = drawn.length
+      ? detail
+      : clinicalDetail(
+          model,
+          cited.map(({ region }) => region),
+          clinical.standIns,
+        );
+    beforeFinding = { cortex, detail, turnedTo };
+    const settings = revealSettings();
+    if (turnedTo !== detail && !(await levelFor(turnedTo, deficit, id))) return;
     showClinicalRegions(model, painted);
-    frameFindings(painted);
+    frameFindings(painted, turnedTo === detail ? undefined : settings);
   }
 
-  function frameFindings(ids: readonly string[]) {
+  /** Frame what is shown, saying what of it is out of sight, and what changed since `before` when given. */
+  function frameFindings(ids: readonly string[], before?: RevealSettings) {
     // Drawn first, so the framing measures what is shown.
     render();
-    sayUnseen(
-      camera.frameRegions(ids.flatMap((id) => clinical.drawnAs(id, model.settings.detail))),
+    const unseen = camera.frameRegions(
+      ids.flatMap((id) => clinical.drawnAs(id, model.settings.detail)),
     );
+    if (before) sayRevealed(before, unseen);
+    else sayUnseen(unseen);
     render();
   }
 

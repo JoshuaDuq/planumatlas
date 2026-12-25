@@ -861,7 +861,21 @@ describe('framing parts of the anatomy', () => {
       assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.left) < 1e-9);
     });
 
-    it('does not turn for a sliver, and names only what no point of shows', () => {
+    it('does not turn a one-sided mapping to the opposite side while both hemispheres are drawn', () => {
+      const right = { id: 'nucleus', kind: 'structure', hemisphere: 'right' } as Region;
+      const stage = fixture({
+        meshes: [part('nucleus', { kind: 'structure' }, [0.01, 0.01, 0.01], [0.01, 0.02, 0])],
+        regions: new Map([['nucleus', right]]),
+        scale: FULL,
+        // Clear along +x alone: only the view from the left shows it.
+        intersect: covered((direction) => direction.x > 0.9),
+      });
+      stage.camera.applyView('anterior', { immediate: true });
+      assert.deepEqual(stage.camera.frameRegions(['nucleus']), ['nucleus']);
+      assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.anterior) < 1e-9);
+    });
+
+    it('does not turn for a sliver, and names what is under a tenth in sight', () => {
       // 24 sampled points on the body, 2 on a tip that only the anterior view sees: under a tenth in sight.
       const tip = new Mesh(
         new BufferGeometry().setAttribute(
@@ -880,6 +894,9 @@ describe('framing parts of the anatomy', () => {
       stage.camera.applyView('left', { immediate: true });
       assert.deepEqual(stage.camera.frameRegions(['sliver']), ['sliver']);
       assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.left) < 1e-9);
+      // Once framed along that view, the tip is in sight and the region is still named.
+      stage.camera.applyView('anterior', { immediate: true });
+      assert.deepEqual(stage.camera.frameRegions(['sliver']), ['sliver']);
     });
 
     it('pulls back to the whole brain from the view that shows a function’s area, letting go of the view', () => {
