@@ -296,6 +296,30 @@ test('each finding takes the next colour, a region shared by two the first, and 
   );
 });
 
+test('an eponym matches with or without its possessive, and with either dash', () => {
+  const data = fixture();
+  data.deficits[0].aliases = {
+    en: ['Dejerine–Roussy syndrome', 'Capgras’ syndrome'],
+    fr: ['syndrome d’Anton'],
+  };
+  const catalog = create(data);
+  for (const [query, lang] of [
+    ['Dejerine-Roussy', 'en'],
+    ['Dejerine–Roussy’s syndrome', 'en'],
+    ["Dejerine-Roussy's", 'en'],
+    ["Dejerine-Roussy'", 'en'],
+    ['Capgras syndrome', 'en'],
+    ["syndrome d'", 'fr'],
+    ["d'Anton", 'fr'],
+  ] as const) {
+    assert.equal(catalog.search(query, lang).length, 1, query);
+  }
+  assert.deepEqual(catalog.searchContext('amnesia', "Dejerine-Roussy's", 'en'), {
+    source: 'keyword',
+    text: 'Dejerine–Roussy syndrome',
+  });
+});
+
 test('search context retains the matching words only when the name and domain cannot explain a hit', () => {
   const data = fixture();
   data.associations[0].title = { en: 'Memory study', fr: 'Étude de la mémoire' };

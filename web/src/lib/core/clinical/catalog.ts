@@ -3,13 +3,16 @@ import { nearest } from '../catalog/nearest.ts';
 import type { ClinicalAssociation, ClinicalData, ClinicalDeficit, ClinicalGroup } from './types.ts';
 import { validateClinicalData } from './validate.ts';
 
+/** An eponym matches with or without its possessive: "Weber's syndrome", "Weber syndrome". */
 const normalize = (value: string) =>
   value
     .trim()
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[‘’]/g, "'");
+    .replace(/[‘’]/g, "'")
+    .replace(/'s?(?=\s|$)/g, '')
+    .replace(/–/g, '-');
 
 function required<T>(index: ReadonlyMap<string, T>, id: string, kind: string): T {
   const record = index.get(id);

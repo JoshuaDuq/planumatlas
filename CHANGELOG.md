@@ -29,6 +29,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   cortex" the precentral gyrus. A search for a cortex, such as "visual cortex", puts the region of the
   primary area first. Common abbreviations such as STN, LGN, GPi and NAcc find their
   structures.
+- The search in **Deficits** finds deficits by the syndromes they define: Weber, Benedikt, Claude,
+  Parinaud, Foville, Dejerine, Dejerine–Roussy, Gerstmann, Korsakoff, pure motor stroke and
+  dysarthria–clumsy hand. Bálint and Wallenberg syndromes, which each found one deficit, now
+  find three and five. "Weber's syndrome" and "Weber syndrome" both match.
 - With **Cortical thickness** or **Sulcal depth** drawn, the key has a marked scale and the pointer's
   label gives the value under it.
 - Saved images and embedded frames name the circuit, tracts, coordinate or simulated lesion they show.

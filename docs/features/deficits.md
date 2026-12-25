@@ -55,7 +55,27 @@ A profile shows its regions in 3D with the cut off, so a mapped region drawn onl
 
 ### Search
 
-Queries and texts are lower-cased and stripped of accents. A deficit matches when the query is a substring of its name, domain, an alias, or the title or network of one of its findings, in the interface language. A deficit whose name equals the query ranks first. The rest follow in alphabetical order. A query that matches nothing is offered the nearest deficit name or alias. The other tabs that find the same words are listed under the field, each with its count.
+Queries and texts are lower-cased and stripped of accents and of a possessive *'s*, and an en dash counts as a hyphen. A deficit matches when the query is a substring of its name, domain, an alias, or the title or network of one of its findings, in the interface language. A deficit whose name equals the query ranks first. The rest follow in alphabetical order. A query that matches nothing is offered the nearest deficit name or alias. The other tabs that find the same words are listed under the field, each with its count.
+
+The name of a syndrome is an alias of each deficit that is one of its defining signs and that has a finding at its lesion site (Table 1). Weber syndrome therefore finds midbrain ptosis and not hemiparesis, which has no midbrain finding. Millard-Gubler syndrome is not listed: its abducens and facial palsies have no profile.
+
+**Table 1. Syndromes found by name.**
+
+| Syndrome | Deficits found | Source |
+| :--- | :--- | :--- |
+| Weber | Midbrain ptosis | [Schmidt 2000](https://doi.org/10.1007/s003470070090) |
+| Benedikt | Midbrain ptosis, Holmes tremor | [Schmidt 2000](https://doi.org/10.1007/s003470070090) |
+| Claude | Midbrain ptosis | [Broadley et al. 2001](https://doi.org/10.1007/s004150170030) |
+| Parinaud, dorsal midbrain | Vertical gaze palsy, impaired ocular convergence | [Schmidt 2000](https://doi.org/10.1007/s003470070090) |
+| Foville | Horizontal gaze palsy | [Schmidt 2000](https://doi.org/10.1007/s003470070090) |
+| Wallenberg, lateral medullary | Crossed sensory loss, central Horner syndrome, cerebellar ataxia, dysphagia, ocular lateropulsion | [Schmidt 2000](https://doi.org/10.1007/s003470070090); ocular lateropulsion, [Kim et al. 2004](https://doi.org/10.1212/wnl.62.12.2287) |
+| Dejerine, medial medullary | Post-stroke hemiparesis | [Rousslang et al. 2020](https://doi.org/10.25259/JCIS_172_2019) |
+| Dejerine–Roussy, thalamic pain | Central post-stroke pain | [Patel et al. 2017](https://doi.org/10.1016/j.jocn.2017.06.025) |
+| Gerstmann | Finger agnosia, left–right disorientation, acalculia, acquired dysgraphia | [Ardila 2020](https://doi.org/10.1007/s11910-020-01069-9) |
+| Bálint | Simultanagnosia, optic ataxia, acquired oculomotor apraxia | [Rizzo & Vecera 2002](https://doi.org/10.1136/jnnp.72.2.162) |
+| Korsakoff | Amnesia | [Arts et al. 2017](https://doi.org/10.2147/NDT.S130078) |
+| Pure motor stroke | Post-stroke hemiparesis | [Arboix et al. 2001](https://doi.org/10.1136/jnnp.71.2.239) |
+| Dysarthria–clumsy hand | Dysarthria | [Arboix et al. 2004](https://pubmed.ncbi.nlm.nih.gov/14742595/) |
 
 ### Compare deficits
 
@@ -99,6 +119,7 @@ On the Montreal Neurological Institute (MNI) [template](mni-template.md) a profi
 | `data.test.ts` | Every group study that supports a finding records its patients, except 10 named studies; an evidence entry repeats no count of its reference | passes |
 | `evidence-basis.test.ts` | A row's studies by design, their patients as one count or a range, the finding's own count before the study's, and none where a study gives none | passes |
 | `validate.test.ts` CAT-44 | Each refusal under Record validation, and acceptance of boundary values | passes |
+| `data.test.ts`, `catalog.test.ts` | Each syndrome of Table 1 finds its deficits and no other, in English and French; an eponym matches with or without its possessive, and with either dash | passes |
 | `catalog.test.ts`, `data.test.ts` CAT-45, CAT-42 | Case- and accent-insensitive search with the named deficit first; "aphasai" → Aphasia, "amnesie" → Amnésie, "abc" → none | passes |
 | `references.test.ts` | Each cited work matches its fetched record; no retraction or expression of concern; the records file holds exactly the cited works | passes |
 | `tests/test_neuropsych_domains.py` | A Functions lesion check must name an existing finding; deficit groups equal the Functions groups in order and wording | passes |

@@ -15,6 +15,8 @@ groups:
     name: {en: Social and emotional functions, fr: Fonctions sociales et émotionnelles}
 
 deficits:
+  # A syndrome is an alias of the deficits that define it and have a finding at its lesion site.
+  # Sources: docs/features/deficits.md, Search.
   - id: aphasia
     name: {en: Aphasia, fr: Aphasie}
     domain: {en: Language, fr: Langage}
@@ -53,8 +55,8 @@ deficits:
       en: Acquired anterograde amnesia impairs the ability to learn and retain events or other new information beyond the immediate interval. Retrograde amnesia affects access to information learned before onset and can accompany this new-learning difficulty.
       fr: L’amnésie antérograde acquise altère la capacité d’apprendre et de retenir durablement de nouveaux événements ou d’autres informations. L’amnésie rétrograde touche l’accès aux souvenirs et connaissances acquis avant le début du trouble et peut accompagner cette difficulté d’apprentissage.
     aliases:
-      en: [memory loss, forgetfulness, anterograde amnesia, learning, hippocampus]
-      fr: [perte de mémoire, oubli, amnésie antérograde, apprentissage, hippocampe]
+      en: [memory loss, forgetfulness, anterograde amnesia, learning, hippocampus, Korsakoff syndrome]
+      fr: [perte de mémoire, oubli, amnésie antérograde, apprentissage, hippocampe, syndrome de Korsakoff]
 
   - id: neglect
     name: {en: Hemispatial neglect, fr: Négligence spatiale}
@@ -130,8 +132,8 @@ deficits:
       en: Cerebellar ataxia impairs coordination of limb movement, gait, balance or speech. It can follow damage to the cerebellum or its connections in the brainstem.
       fr: L’ataxie cérébelleuse perturbe la coordination des mouvements des membres, la marche, l’équilibre ou la parole. Elle peut faire suite à une lésion du cervelet ou de ses connexions dans le tronc cérébral.
     aliases:
-      en: [ataxia, cerebellar dysmetria, cerebellar incoordination, cerebellar gait ataxia, cerebellar limb ataxia]
-      fr: [ataxie, dysmétrie cérébelleuse, incoordination cérébelleuse, ataxie cérébelleuse de la marche, ataxie cérébelleuse des membres]
+      en: [ataxia, cerebellar dysmetria, cerebellar incoordination, cerebellar gait ataxia, cerebellar limb ataxia, Wallenberg syndrome, lateral medullary syndrome]
+      fr: [ataxie, dysmétrie cérébelleuse, incoordination cérébelleuse, ataxie cérébelleuse de la marche, ataxie cérébelleuse des membres, syndrome de Wallenberg, syndrome bulbaire latéral]
 
   - id: speech-apraxia
     name: {en: Apraxia of speech, fr: Apraxie de la parole}
@@ -163,8 +165,8 @@ deficits:
       en: Optic ataxia is inaccurate reaching toward a visible target after focal brain injury despite enough vision and movement to attempt the reach. Errors are often larger for peripheral targets than for targets the person is looking at.
       fr: L’ataxie optique est un trouble de la précision du geste vers une cible visible après une lésion cérébrale focale, malgré une vision et une motricité suffisantes pour tenter de l’atteindre. Les erreurs sont souvent plus marquées pour les cibles périphériques que pour celles que la personne fixe.
     aliases:
-      en: [optic misreaching, peripheral misreaching]
-      fr: [erreurs de pointage visuel, erreurs de pointage en vision périphérique]
+      en: [optic misreaching, peripheral misreaching, Bálint syndrome]
+      fr: [erreurs de pointage visuel, erreurs de pointage en vision périphérique, syndrome de Bálint]
 
   - id: post-stroke-sensory-hypersensitivity
     name: {en: Post-stroke sensory hypersensitivity, fr: Hypersensibilité sensorielle après AVC}
@@ -295,8 +297,8 @@ deficits:
       en: Neuropathic pain can develop after a stroke affecting central somatosensory pathways. It occurs in a body region corresponding to the lesion and may be spontaneous or provoked by otherwise innocuous stimulation.
       fr: Une douleur neuropathique peut apparaître après un AVC touchant les voies somatosensorielles centrales. Elle survient dans une région du corps correspondant à la lésion et peut être spontanée ou déclenchée par une stimulation habituellement indolore.
     aliases:
-      en: [CPSP, central poststroke pain, central neuropathic pain after stroke, post-stroke central neuropathic pain]
-      fr: [CPSP, douleur centrale après AVC, douleur neuropathique centrale post-AVC]
+      en: [CPSP, central poststroke pain, central neuropathic pain after stroke, post-stroke central neuropathic pain, Dejerine–Roussy syndrome, thalamic syndrome, thalamic pain syndrome]
+      fr: [CPSP, douleur centrale après AVC, douleur neuropathique centrale post-AVC, syndrome de Dejerine–Roussy, syndrome thalamique]
 
   - id: coma
     name: {en: Coma, fr: Coma}
@@ -317,8 +319,8 @@ deficits:
       en: Acquired oropharyngeal dysphagia makes it harder to move food or liquid from the mouth into the oesophagus. Swallowing can take longer, leave residue or allow material to enter the airway.
       fr: La dysphagie oropharyngée acquise gêne le passage des aliments ou des liquides de la bouche vers l’œsophage. La déglutition peut être ralentie, laisser des résidus ou entraîner des fausses routes.
     aliases:
-      en: [difficulty swallowing, oropharyngeal dysphagia, neurogenic dysphagia, post-stroke dysphagia]
-      fr: [difficulté à avaler, dysphagie oropharyngée, dysphagie neurogène, dysphagie après AVC]
+      en: [difficulty swallowing, oropharyngeal dysphagia, neurogenic dysphagia, post-stroke dysphagia, Wallenberg syndrome, lateral medullary syndrome]
+      fr: [difficulté à avaler, dysphagie oropharyngée, dysphagie neurogène, dysphagie après AVC, syndrome de Wallenberg, syndrome bulbaire latéral]
 
   - id: achromatopsia
     name: {en: Cerebral achromatopsia, fr: Achromatopsie cérébrale}
@@ -372,8 +374,8 @@ deficits:
       en: Dysarthria is an acquired difficulty executing the movements of speech. Impaired strength, speed or coordination can affect articulation, voice and speech rhythm.
       fr: La dysarthrie est une difficulté acquise à exécuter les mouvements de la parole. Une atteinte de la force, de la vitesse ou de la coordination peut modifier l’articulation, la voix et le rythme de la parole.
     aliases:
-      en: [slurred speech, motor speech execution disorder, acquired dysarthria, post-stroke dysarthria]
-      fr: [parole empâtée, trouble de l’exécution motrice de la parole, dysarthrie acquise, dysarthrie après AVC]
+      en: [slurred speech, motor speech execution disorder, acquired dysarthria, post-stroke dysarthria, dysarthria–clumsy hand syndrome]
+      fr: [parole empâtée, trouble de l’exécution motrice de la parole, dysarthrie acquise, dysarthrie après AVC, syndrome dysarthrie–main malhabile]
 
   - id: acalculia
     name: {en: Acalculia, fr: Acalculie}
@@ -383,8 +385,8 @@ deficits:
       en: Acalculia is a loss or decline in previously acquired calculation skills after brain injury. It can accompany aphasia or visuospatial difficulties, and approximate quantity judgments can dissociate from exact arithmetic.
       fr: L’acalculie est la perte ou l’altération de capacités de calcul acquises avant une lésion cérébrale. Elle peut s’accompagner d’une aphasie ou de difficultés visuospatiales, et les jugements approximatifs de quantité peuvent être dissociés du calcul exact.
     aliases:
-      en: [arithmetic, calculation, acquired dyscalculia, numerical cognition, acquired calculation disorder]
-      fr: [arithmétique, calcul, dyscalculie acquise, cognition numérique, trouble acquis du calcul]
+      en: [arithmetic, calculation, acquired dyscalculia, numerical cognition, acquired calculation disorder, Gerstmann syndrome]
+      fr: [arithmétique, calcul, dyscalculie acquise, cognition numérique, trouble acquis du calcul, syndrome de Gerstmann]
 
   - id: acquired-hypergraphia
     name: {en: Hypergraphia after focal brain injury, fr: Hypergraphie après lésion cérébrale focale}
@@ -405,8 +407,8 @@ deficits:
       en: Acquired dysgraphia can affect retrieval of learned spellings, conversion of sounds into letters, or maintenance of the order of letters during spelling. These spelling processes can be impaired even when handwriting remains well formed.
       fr: La dysgraphie acquise peut perturber la récupération des formes orthographiques apprises, la conversion des sons en lettres ou le maintien de l’ordre des lettres. Ces processus orthographiques peuvent être atteints même si le tracé des lettres reste bien formé.
     aliases:
-      en: [agraphia, dysgraphia, spelling, orthographic working memory, orthographic long-term memory, graphemic buffer, central agraphia, phonological agraphia, pseudoword spelling]
-      fr: [agraphie, dysgraphie, orthographe, mémoire de travail orthographique, mémoire orthographique à long terme, buffer graphémique, agraphie centrale, agraphie phonologique, orthographe des pseudomots]
+      en: [agraphia, dysgraphia, spelling, orthographic working memory, orthographic long-term memory, graphemic buffer, central agraphia, phonological agraphia, pseudoword spelling, Gerstmann syndrome]
+      fr: [agraphie, dysgraphie, orthographe, mémoire de travail orthographique, mémoire orthographique à long terme, buffer graphémique, agraphie centrale, agraphie phonologique, orthographe des pseudomots, syndrome de Gerstmann]
 
   - id: amusia
     name: {en: Acquired amusia, fr: Amusie acquise}
@@ -658,8 +660,8 @@ deficits:
       en: After an acquired brain lesion, a person may have difficulty identifying individual fingers despite being able to feel a touch. The difficulty can affect both nonverbal identification and naming and may occur alone or as part of Gerstmann’s syndrome.
       fr: Après une lésion cérébrale acquise, une personne peut avoir du mal à identifier ses doigts alors qu’elle perçoit le contact. Le trouble peut toucher aussi bien l’identification non verbale que la dénomination et survenir isolément ou dans le cadre d’un syndrome de Gerstmann.
     aliases:
-      en: [finger agnosia, impaired finger identification, impaired finger recognition, finger gnosis]
-      fr: [agnosie digitale, agnosie des doigts, trouble de l’identification des doigts, gnosies digitales]
+      en: [finger agnosia, impaired finger identification, impaired finger recognition, finger gnosis, Gerstmann syndrome]
+      fr: [agnosie digitale, agnosie des doigts, trouble de l’identification des doigts, gnosies digitales, syndrome de Gerstmann]
 
   - id: motor-neglect
     name: {en: Motor neglect, fr: Négligence motrice}
@@ -746,8 +748,8 @@ deficits:
       en: Hemiparesis is weakness on one side of the body after stroke. The arm, leg and lower face may be affected to different degrees.
       fr: L’hémiparésie est une faiblesse d’un côté du corps après un AVC. Le bras, la jambe et le bas du visage peuvent être atteints à des degrés différents.
     aliases:
-      en: [hemiparesis, hemiplegia, post-stroke unilateral weakness, vascular hemiparesis]
-      fr: [hémiparésie, hémiplégie, faiblesse unilatérale après AVC, hémiparésie vasculaire]
+      en: [hemiparesis, hemiplegia, post-stroke unilateral weakness, vascular hemiparesis, Dejerine syndrome, medial medullary syndrome, pure motor stroke, pure motor hemiparesis]
+      fr: [hémiparésie, hémiplégie, faiblesse unilatérale après AVC, hémiparésie vasculaire, syndrome de Dejerine, syndrome bulbaire médial, AVC moteur pur, hémiparésie motrice pure]
 
   - id: spasticity
     name: {en: Post-stroke spasticity, fr: Spasticité après AVC}
@@ -889,8 +891,8 @@ deficits:
       en: Acquired difficulty distinguishing left from right on one’s own body or on another person’s body. It can occur as part of Gerstmann’s syndrome alongside finger agnosia, acalculia and agraphia.
       fr: Difficulté acquise à distinguer la droite de la gauche sur son propre corps ou sur celui d’autrui. Ce trouble peut s’inscrire dans le syndrome de Gerstmann, avec une agnosie digitale, une acalculie et une agraphie.
     aliases:
-      en: [left-right disorientation, right-left disorientation, left-right confusion, right-left confusion]
-      fr: [désorientation droite-gauche, désorientation gauche-droite, confusion droite-gauche, confusion gauche-droite]
+      en: [left-right disorientation, right-left disorientation, left-right confusion, right-left confusion, Gerstmann syndrome]
+      fr: [désorientation droite-gauche, désorientation gauche-droite, confusion droite-gauche, confusion gauche-droite, syndrome de Gerstmann]
 
   - id: aphantasia
     name: {en: Acquired aphantasia, fr: Aphantasie acquise}
@@ -977,8 +979,8 @@ deficits:
       en: Holmes tremor is a slow, large-amplitude acquired tremor observed at rest, while maintaining posture and with a movement toward a target. It can appear weeks or months after a neurological lesion.
       fr: Le tremblement de Holmes est un tremblement acquis lent et de grande amplitude, observé au repos, au maintien d’une posture et lors d’un mouvement dirigé vers une cible. Il peut apparaître plusieurs semaines ou mois après la lésion neurologique.
     aliases:
-      en: [Holmes tremor, rubral tremor, midbrain tremor, mesencephalic tremor]
-      fr: [tremblement de Holmes, tremblement rubral, tremblement mésencéphalique]
+      en: [Holmes tremor, rubral tremor, midbrain tremor, mesencephalic tremor, Benedikt syndrome]
+      fr: [tremblement de Holmes, tremblement rubral, tremblement mésencéphalique, syndrome de Benedikt]
 
   - id: asterixis
     name: {en: Asterixis, fr: Astérixis}
@@ -1208,8 +1210,8 @@ deficits:
       en: Acquired oculomotor apraxia makes it difficult to initiate rapid eye movements, called saccades, on command after brain injury. Spontaneous movements or vestibulo-ocular responses can be preserved, while saccades evoked by sights or sounds and smooth pursuit may also be impaired.
       fr: L’apraxie oculomotrice acquise rend difficile le déclenchement sur commande des mouvements rapides des yeux appelés saccades après une lésion cérébrale. Les mouvements spontanés ou les réponses vestibulo-oculaires peuvent être préservés, alors que les saccades déclenchées par des stimuli visuels ou auditifs et la poursuite oculaire peuvent aussi être altérées.
     aliases:
-      en: [acquired ocular motor apraxia, gaze apraxia, impaired voluntary saccade initiation]
-      fr: [apraxie du regard, apraxie du regard acquise, difficulté d’initiation des saccades volontaires]
+      en: [acquired ocular motor apraxia, gaze apraxia, impaired voluntary saccade initiation, Bálint syndrome]
+      fr: [apraxie du regard, apraxie du regard acquise, difficulté d’initiation des saccades volontaires, syndrome de Bálint]
 
   - id: horizontal-gaze-palsy
     name: {en: Horizontal gaze palsy, fr: Paralysie du regard horizontal}
@@ -1219,8 +1221,8 @@ deficits:
       en: After acquired brain injury, both eyes have difficulty looking together to one side or to both sides. The deficit may chiefly affect quick shifts of gaze or also impair tracking and the reflex movements that stabilize gaze when the head turns.
       fr: Après une lésion cérébrale acquise, les mouvements conjugués des yeux sont limités vers la droite, vers la gauche ou dans les deux directions. L’atteinte peut prédominer sur les saccades ou toucher aussi la poursuite et les mouvements réflexes qui stabilisent le regard quand la tête tourne.
     aliases:
-      en: [horizontal gaze palsy, horizontal gaze paresis, conjugate horizontal gaze paralysis, pontine gaze palsy, lateral gaze palsy]
-      fr: [paralysie du regard horizontal, parésie du regard horizontal, paralysie conjuguée horizontale, paralysie pontique du regard, paralysie du regard latéral]
+      en: [horizontal gaze palsy, horizontal gaze paresis, conjugate horizontal gaze paralysis, pontine gaze palsy, lateral gaze palsy, Foville syndrome]
+      fr: [paralysie du regard horizontal, parésie du regard horizontal, paralysie conjuguée horizontale, paralysie pontique du regard, paralysie du regard latéral, syndrome de Foville]
 
   - id: vertical-gaze-palsy
     name: {en: Vertical gaze palsy, fr: Paralysie du regard vertical}
@@ -1230,8 +1232,8 @@ deficits:
       en: After an acquired brain lesion, both eyes have difficulty moving together upward, downward or in both directions. The pattern can differ between voluntary saccades, smooth pursuit and eye movements evoked by the vestibulo-ocular reflex.
       fr: Après une lésion cérébrale acquise, les mouvements conjugués des yeux sont limités vers le haut, vers le bas ou dans les deux directions. L’atteinte peut différer entre les saccades volontaires, la poursuite oculaire et les mouvements déclenchés par le réflexe vestibulo-oculaire.
     aliases:
-      en: [vertical gaze palsy, vertical gaze paresis, upgaze palsy, downgaze palsy, vertical gaze paralysis]
-      fr: [paralysie du regard vertical, parésie du regard vertical, paralysie de l’élévation du regard, paralysie de l’abaissement du regard]
+      en: [vertical gaze palsy, vertical gaze paresis, upgaze palsy, downgaze palsy, vertical gaze paralysis, Parinaud syndrome, dorsal midbrain syndrome]
+      fr: [paralysie du regard vertical, parésie du regard vertical, paralysie de l’élévation du regard, paralysie de l’abaissement du regard, syndrome de Parinaud, syndrome mésencéphalique dorsal]
 
   - id: ocular-bobbing
     name: {en: Ocular bobbing, fr: Bobbing oculaire}
@@ -1505,8 +1507,8 @@ deficits:
       en: Tonic ocular lateropulsion is a horizontal deviation of both eyes to one side that becomes more apparent when visual fixation is briefly interrupted. The eyes can retain their full range of movement and may return to centre in several corrective saccades. Ipsipulsion describes deviation towards the side of the lesion.
       fr: La latéropulsion oculaire tonique est une déviation horizontale conjuguée des yeux vers un côté, particulièrement visible après une brève interruption de la fixation visuelle. L’amplitude des mouvements oculaires peut rester entière, et le retour vers le centre peut nécessiter plusieurs saccades correctrices. L’ipsipulsion désigne une déviation du côté de la lésion.
     aliases:
-      en: [ocular laterodeviation, tonic ocular lateropulsion, ocular ipsipulsion, lateral eye deviation after eye closure]
-      fr: [latérodéviation oculaire, latéropulsion oculaire tonique, ipsipulsion oculaire, déviation des yeux après une brève fermeture des paupières]
+      en: [ocular laterodeviation, tonic ocular lateropulsion, ocular ipsipulsion, lateral eye deviation after eye closure, Wallenberg syndrome, lateral medullary syndrome]
+      fr: [latérodéviation oculaire, latéropulsion oculaire tonique, ipsipulsion oculaire, déviation des yeux après une brève fermeture des paupières, syndrome de Wallenberg, syndrome bulbaire latéral]
 
   - id: crossed-sensory-loss
     name: {en: Crossed sensory loss, fr: Perte sensitive croisée}
@@ -2011,8 +2013,8 @@ deficits:
       en: The pupil on the side of the lesion is smaller but still reacts to light. The upper eyelid on that side often droops slightly and sweating may decrease on the same side of the face. The central form follows damage to the sympathetic pathway from the hypothalamus through the brainstem to the spinal cord.
       fr: La pupille du côté de la lésion est plus petite mais reste réactive à la lumière. La paupière supérieure du même côté est souvent légèrement tombante et la sudation peut diminuer sur cette moitié du visage. La forme centrale résulte d’une atteinte de la voie sympathique qui relie l’hypothalamus à la moelle épinière en traversant le tronc cérébral.
     aliases:
-      en: [first-order Horner syndrome, central oculosympathetic palsy]
-      fr: [syndrome de Horner central, paralysie oculosympathique centrale]
+      en: [first-order Horner syndrome, central oculosympathetic palsy, Wallenberg syndrome, lateral medullary syndrome]
+      fr: [syndrome de Horner central, paralysie oculosympathique centrale, syndrome de Wallenberg, syndrome bulbaire latéral]
 
   - id: midbrain-ptosis
     name: {en: Midbrain ptosis, fr: Ptosis d’origine mésencéphalique}
@@ -2022,8 +2024,8 @@ deficits:
       en: One or both upper eyelids droop because a midbrain lesion weakens the muscles that lift them. A single group of nerve cells near the midline controls both eyelids. Injury to the fibres leaving this group on one side may affect only the eyelid on that side.
       fr: Une ou les deux paupières supérieures tombent car une lésion mésencéphalique affaiblit les muscles releveurs. Un même groupe de neurones situé près de la ligne médiane commande les deux paupières. Une atteinte unilatérale des fibres issues de ces neurones peut ne toucher que la paupière du même côté.
     aliases:
-      en: [mesencephalic ptosis, midbrain blepharoptosis]
-      fr: [ptosis mésencéphalique, blépharoptose d’origine mésencéphalique]
+      en: [mesencephalic ptosis, midbrain blepharoptosis, Weber syndrome, Benedikt syndrome, Claude syndrome]
+      fr: [ptosis mésencéphalique, blépharoptose d’origine mésencéphalique, syndrome de Weber, syndrome de Benedikt, syndrome de Claude]
 
   - id: impaired-convergence
     name: {en: Impaired ocular convergence, fr: Trouble de la convergence oculaire}
@@ -2033,8 +2035,8 @@ deficits:
       en: When a target comes closer, the eyes do not turn inwards together as they should. Reading or looking at a nearby object may cause double vision. The difficulty can differ between following a slowly approaching target and shifting gaze abruptly from far to near.
       fr: À l’approche d’une cible, les deux yeux ne se tournent pas correctement ensemble vers le nez. Une diplopie peut gêner la lecture ou la vision de près. Le trouble peut varier selon que la cible se rapproche lentement ou que le regard passe brusquement de loin à près.
     aliases:
-      en: [acquired convergence insufficiency, convergence palsy, convergence paralysis, convergence paresis]
-      fr: [insuffisance de convergence acquise, paralysie de la convergence, parésie de la convergence]
+      en: [acquired convergence insufficiency, convergence palsy, convergence paralysis, convergence paresis, Parinaud syndrome, dorsal midbrain syndrome]
+      fr: [insuffisance de convergence acquise, paralysie de la convergence, parésie de la convergence, syndrome de Parinaud, syndrome mésencéphalique dorsal]
 
   - id: proper-name-anomia
     name: {en: Proper-name anomia, fr: Anomie des noms propres}

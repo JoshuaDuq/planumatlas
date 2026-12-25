@@ -464,6 +464,58 @@ describe('published clinical content: fixed values', () => {
     assert.equal(data.associations.length, 597);
   });
 
+  // The signs that define each syndrome, from the sources cited in docs/features/deficits.md.
+  test.each([
+    ['Weber', ['midbrain-ptosis']],
+    ['Benedikt', ['holmes-tremor', 'midbrain-ptosis']],
+    ['Parinaud', ['impaired-convergence', 'vertical-gaze-palsy']],
+    ['Foville', ['horizontal-gaze-palsy']],
+    [
+      'Wallenberg',
+      [
+        'ataxia',
+        'central-horner-syndrome',
+        'crossed-sensory-loss',
+        'dysphagia',
+        'ocular-lateropulsion',
+      ],
+    ],
+    ['Dejerine', ['central-pain', 'hemiparesis']],
+    ['Dejerine-Roussy', ['central-pain']],
+    ['Gerstmann', ['acalculia', 'agraphia', 'finger-agnosia', 'left-right-disorientation']],
+    ['Balint', ['oculomotor-apraxia', 'optic-ataxia', 'simultanagnosia']],
+    ['syndrome de Korsakoff', ['amnesia']],
+  ])('%s finds the deficits that define the syndrome', (query, deficits) => {
+    const english = query.replace(/^syndrome de (.+)$/, '$1 syndrome');
+    for (const [lang, typed] of [
+      ['en', english],
+      ['fr', query],
+    ] as const) {
+      const found = catalog.search(typed, lang).map(({ id }) => id);
+      assert.deepEqual(found.sort(), deficits);
+    }
+  });
+
+  test('Claude and the lacunar syndromes find their deficits', () => {
+    for (const [query, lang, deficit] of [
+      ['Claude syndrome', 'en', 'midbrain-ptosis'],
+      ['pure motor stroke', 'en', 'hemiparesis'],
+      ['AVC moteur pur', 'fr', 'hemiparesis'],
+      ['dysarthria-clumsy hand', 'en', 'dysarthria'],
+      ['dysarthrie-main malhabile', 'fr', 'dysarthria'],
+    ] as const) {
+      assert.deepEqual(
+        catalog.search(query, lang).map(({ id }) => id),
+        [deficit],
+      );
+    }
+    // The French name of central Horner syndrome begins with the same words.
+    assert.deepEqual(
+      catalog.search('syndrome de Claude', 'fr').map(({ id }) => id),
+      ['midbrain-ptosis', 'central-horner-syndrome'],
+    );
+  });
+
   test('reviewed motor-neglect and aprosodia findings preserve their mapping limits', () => {
     assert.equal(catalog.paint('motor-neglect', 'motor-neglect-parietal').paint.colors.size, 0);
     assert.deepEqual(catalog.mappedRegions('motor-neglect'), ['aseg:right:51']);
@@ -1038,7 +1090,7 @@ describe('published clinical content: fixed values', () => {
   test('line orientation, grammar, medullary sensory and smoking profiles have distinct bilingual search terms', () => {
     assert.equal(catalog.search('Benton line orientation', 'en')[0].id, 'line-orientation');
     assert.equal(catalog.search('discours télégraphique', 'fr')[0].id, 'agrammatism');
-    assert.equal(catalog.search('Wallenberg syndrome', 'en')[0].id, 'crossed-sensory-loss');
+    assert.equal(catalog.search('hypalgesia', 'en')[0].id, 'crossed-sensory-loss');
     assert.equal(catalog.search('envie de fumer', 'fr')[0].id, 'smoking-addiction-disruption');
   });
 
