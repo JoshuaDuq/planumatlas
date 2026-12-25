@@ -124,6 +124,14 @@ test('on the MNI template positions are given in its millimetres too, and sizes 
   assert.deepEqual(Object.keys(table('cdmd')), records(regionTableCsv(scope))[0]);
 });
 
+test('a structure drawn whole has no drawn volume: its solid is not its label’s', () => {
+  const whole = { ...unit, whole_shape: { method: 'supersynth' } } as unknown as typeof unit;
+  const [header, plain, drawnWhole] = records(regionTableCsv({ ...scope, regions: [unit, whole] }));
+  const column = header!.indexOf('drawn_volume_mm3');
+  assert.equal(plain![column], '2967.8721326742184');
+  assert.equal(drawnWhole![column], '');
+});
+
 test('the shown atlas’s areas and the level’s structures are its rows; nothing else is', () => {
   const ids = records(regionTableCsv(scope))
     .slice(1)

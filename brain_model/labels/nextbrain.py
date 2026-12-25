@@ -52,6 +52,10 @@ def hemisphere_of(index):
     return "right" if index > HEMISPHERE_OFFSET else "left"
 
 
+def is_cortical(index):
+    return 2000 < index % HEMISPHERE_OFFSET < 2036
+
+
 def partner_of(index):
     """The same ROI in the other hemisphere."""
     return index - HEMISPHERE_OFFSET if index > HEMISPHERE_OFFSET else index + HEMISPHERE_OFFSET

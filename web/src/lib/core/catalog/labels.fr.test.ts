@@ -245,11 +245,11 @@ test('NextBrain regions without a French entry fall back to published English', 
     kind: 'tissue-region',
     atlas: 'nextbrain',
     hemisphere: 'right',
-    source_name: 'medial_habenular_nucleus',
+    source_name: 'unlisted_nucleus',
     source_label_id: 10444,
   };
   const label = labelOf(r, 'fr');
-  assert.equal(label.name, 'Medial habenular nucleus');
+  assert.equal(label.name, 'Unlisted nucleus');
   assert.equal(label.group, 'Épithalamus');
 });
 

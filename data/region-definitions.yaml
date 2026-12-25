@@ -6122,13 +6122,15 @@ definitions:
         au noyau emboliforme a rendu les gestes d’atteinte et de saisie tremblants et imprécis.
 
 notes:
-  # The ten areas over the hippocampus, where FreeSurfer measures no thickness
+  # The eleven areas over the hippocampus: ten where FreeSurfer measures no thickness, and the left
+  # dentate gyrus, drawn on the parahippocampal gyrus
   # (web/src/lib/core/catalog/hippocampal-projection.ts).
   - regions:
       - hcp-mmp:left:120
       - hcp-mmp:right:120
       - julich:left:23
       - julich:left:24
+      - julich:left:26
       - julich:left:27
       - julich:right:23
       - julich:right:24
@@ -6154,6 +6156,27 @@ notes:
         Tracé d’après la carte de surface de Julich-Brain. Ses cartes volumiques placent certaines
         aires ailleurs : hOc5 (V5/MT) droite plus en arrière, et PF droite plus haut, sur le gyrus
         supramarginal.
+  # Allen human reference atlas (Ding et al. 2016), sections 1117 to 1141: the lateral septal nucleus
+  # lies between the medial one and the ventricle, where this label reaches. NextBrain has no lateral
+  # septal label.
+  - regions: [nextbrain:left:103, nextbrain:right:10103]
+    text:
+      en: >-
+        NextBrain’s label also covers the lateral septal nucleus, which it does not separate.
+      fr: >-
+        L’étiquette de NextBrain couvre aussi le noyau septal latéral, qu’elle ne distingue pas.
+  # On the template's T1 the fornix is separate from the callosum (docs/features/mni-template.md).
+  - regions:
+      - learning:corpus-callosum-central
+      - learning:corpus-callosum-mid-anterior
+      - aseg:midline:253
+      - aseg:midline:254
+    anatomy: mni152
+    text:
+      en: >-
+        On this template, FreeSurfer’s label also covers part of the fornix below.
+      fr: >-
+        Sur ce gabarit, l’étiquette de FreeSurfer couvre aussi une partie du fornix, situé dessous.
   # Tellmann et al. (2015), Table 2: mean fresh volume per side.
   - regions:
       - learning:left:fastigial

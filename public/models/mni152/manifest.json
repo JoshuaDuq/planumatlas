@@ -42,7 +42,7 @@
         "maximum_displacement_mm": 0.6,
         "source_volumes_unchanged": true
       },
-      "sha256": "16167e06c28e8d7bc33bf4dc573434ae913cc1d0b13d174d7865eae304cbe0c2",
+      "sha256": "fc64723aed0c3ba51e670032982ae6229a3132c6ff90a60be6dfc10d0a2992d1",
       "citations": [
         "https://doi.org/10.1002/hbm.70357",
         "https://doi.org/10.1126/scitranslmed.adj4303"
@@ -77949,8 +77949,8 @@
         "fr": "Prosenc\u00e9phale basal"
       },
       "notes": {
-        "en": "Combines the medial septal nucleus and diagonal band labels. This is not a segmentation of all septal nuclei.",
-        "fr": "R\u00e9unit les \u00e9tiquettes du noyau septal m\u00e9dial et de la bande diagonale. Il ne s\u2019agit pas d\u2019une segmentation de tous les noyaux septaux."
+        "en": "Combines the medial septal nucleus and diagonal band labels. NextBrain\u2019s medial septal label also covers the lateral septal nucleus, which NextBrain does not separate.",
+        "fr": "R\u00e9unit les \u00e9tiquettes du noyau septal m\u00e9dial et de la bande diagonale. Celle du noyau septal m\u00e9dial couvre aussi le noyau septal lat\u00e9ral, que NextBrain ne distingue pas."
       },
       "display_color": [
         98,
@@ -78013,8 +78013,8 @@
         "fr": "Prosenc\u00e9phale basal"
       },
       "notes": {
-        "en": "Combines the medial septal nucleus and diagonal band labels. This is not a segmentation of all septal nuclei.",
-        "fr": "R\u00e9unit les \u00e9tiquettes du noyau septal m\u00e9dial et de la bande diagonale. Il ne s\u2019agit pas d\u2019une segmentation de tous les noyaux septaux."
+        "en": "Combines the medial septal nucleus and diagonal band labels. NextBrain\u2019s medial septal label also covers the lateral septal nucleus, which NextBrain does not separate.",
+        "fr": "R\u00e9unit les \u00e9tiquettes du noyau septal m\u00e9dial et de la bande diagonale. Celle du noyau septal m\u00e9dial couvre aussi le noyau septal lat\u00e9ral, que NextBrain ne distingue pas."
       },
       "display_color": [
         98,
@@ -88425,7 +88425,7 @@
       "territories": [
         {
           "territory": "mca-temporal",
-          "fraction": 0.7404878048780488
+          "fraction": 0.7427512195121951
         },
         {
           "territory": "pca-temporal",
@@ -88433,7 +88433,7 @@
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.02911219512195122
+          "fraction": 0.031102439024390242
         }
       ],
       "territory_unassigned": 0.18290731707317073
@@ -88482,19 +88482,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.4137978465279803
+          "fraction": 0.4402073143221845
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.35553746017947435
+          "fraction": 0.36995812998960126
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.18371086034343312
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.03815067701771085
         }
       ],
       "territory_unassigned": 0.00528739553129797
@@ -88632,7 +88628,7 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.2556151115837273
+          "fraction": 0.2604243007755057
         },
         {
           "territory": "mca-occipital",
@@ -88640,7 +88636,7 @@
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.06134111234055191
+          "fraction": 0.06137464254408024
         }
       ],
       "territory_unassigned": 0.003717062562569755
@@ -88689,7 +88685,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.6762662033943605
+          "fraction": 0.6797184729832064
         },
         {
           "territory": "aca",
@@ -88742,7 +88738,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.6611582568807339
+          "fraction": 0.6614965596330276
         },
         {
           "territory": "mca-occipital",
@@ -88848,11 +88844,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9668982260713448
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.03086778672052718
+          "fraction": 0.9981740469851373
         }
       ],
       "territory_unassigned": 0.0018259530148626456
@@ -89007,19 +88999,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.4791759300429821
+          "fraction": 0.49643227677909757
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.3238052891232082
+          "fraction": 0.34919223358529716
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.061487645302674206
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.04778843507167207
+          "fraction": 0.06608227995511233
         }
       ],
       "territory_unassigned": 0.07946388871244363
@@ -93333,7 +93321,7 @@
       "territories": [
         {
           "territory": "mca-temporal",
-          "fraction": 0.8455147275602369
+          "fraction": 0.846345581731929
         },
         {
           "territory": "pca-temporal",
@@ -93341,7 +93329,7 @@
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.03387740880705422
+          "fraction": 0.03452065074642867
         }
       ],
       "territory_unassigned": 0.040685052665433784
@@ -93390,19 +93378,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.37797330589923384
+          "fraction": 0.40092048623331616
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.3752064325743834
+          "fraction": 0.3875842651000352
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.19513225221322794
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.03457779462327747
         }
       ],
       "territory_unassigned": 0.014733194357960852
@@ -93528,11 +93512,11 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.23396370166798183
+          "fraction": 0.23735952763190118
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.06320372234769121
+          "fraction": 0.06338875132649452
         },
         {
           "territory": "mca-occipital",
@@ -93585,7 +93569,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.5699339441721714
+          "fraction": 0.5708502024291497
         },
         {
           "territory": "aca",
@@ -93642,7 +93626,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.5833444928996047
+          "fraction": 0.5834085391060314
         },
         {
           "territory": "mca-occipital",
@@ -93752,11 +93736,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9514287677552984
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.018376181641487764
+          "fraction": 0.9714639102394205
         },
         {
           "territory": "pca-temporal",
@@ -93923,19 +93903,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.6144069794859703
+          "fraction": 0.6219052110351332
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.2017448714925725
+          "fraction": 0.21367601980664938
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.10294741806177789
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.023084178259844376
+          "fraction": 0.10681443055883047
         }
       ],
       "territory_unassigned": 0.05055411459561424
@@ -98537,7 +98513,7 @@
           "Cuneiform nucleus"
         ],
         "fr": [
-          "Noyau cun\u00e9iforme"
+          "Noyau cun\u00e9iforme du m\u00e9senc\u00e9phale"
         ]
       },
       "notes": {
@@ -98896,7 +98872,7 @@
           "Cuneiform nucleus"
         ],
         "fr": [
-          "Noyau cun\u00e9iforme"
+          "Noyau cun\u00e9iforme du m\u00e9senc\u00e9phale"
         ]
       },
       "notes": {
@@ -103585,7 +103561,7 @@
       },
       {
         "path": "data/donor-sections.json",
-        "sha256": "5d256e81ca2e352a6086de40d0a0506b9c48ea4d6d51320f4847b68b3b719809",
+        "sha256": "ef4898e1180da951b69065b1bb07985dda7699872613a26f61d9afcd988db8a7",
         "derived_from": [
           {
             "url": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2"
@@ -104257,105 +104233,6 @@
         "license": "CC BY-NC-SA 4.0"
       },
       {
-        "path": "data/disorder-effects.json",
-        "sha256": "da7637dcc10048ea28bac2586b81ac41f2ee737d61f52a89c2f5c0ef507eabad",
-        "derived_from": [
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",
-            "sha256": "59ff506020b0e66debcc9bb7f7ae0e7167e6f29cdf1987986b64b5082b0db070"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_SubVol.csv",
-            "sha256": "91b12a51a0aab819ffb6ceb5f236a29739c1b5f5c902925c80f4e2b02cf6fcc0"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_CortThick_adult.csv",
-            "sha256": "1b2b0ab16233e33fccc4291030f73d50fc9310506332115ad6985788f32e6e46"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_SubVol_typeI.csv",
-            "sha256": "e155aeb33c774d0c2868f52cb0bf62da232033a381a2196171645f28d15004b3"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mddadult_case-controls_CortThick.csv",
-            "sha256": "60c03a115de22a2d9db724a0d75634814dd5fdc21bea8be3c3cead126ea678d3"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mdd_case-controls_SubVol.csv",
-            "sha256": "e5d606b9ee6ef7d43977af21a17979d8e13befa6512871ed17a2ef7fc3c1f11b"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadults_case-controls_CortThick.csv",
-            "sha256": "e8c57be6d426034ebfa1a1e7ac7e108acf4c3d3ccdbcbae79952ddd2a8d06aa3"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadult_case-controls_SubVol.csv",
-            "sha256": "8d9a54916bc7050a9a0c4baa2c97a043b7e408f0c49d1a59c86eee7973c034c4"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_CortThick.csv",
-            "sha256": "3a29e169af8a97a5e295786cc025faff7f35edb99178f282095ebe412e931a9e"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_SubVol.csv",
-            "sha256": "ee893ed1020f995b0e7f167f3dfaca826b941394f802417000c6f617072eb847"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_CortThick.csv",
-            "sha256": "ee076971be6688bc99106fce4a7198a3bd927d183adb245f9810d6f71efe4f29"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_CortThick.csv",
-            "sha256": "fe611a2b9aa9753051192e5687a76fc0c6e00312ca7cfbbbee0f9d9d7cbb265f"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_SubVol.csv",
-            "sha256": "8ed7d528905d2b88c151c9aa03cb87e19e212f91009a4d29473c64c6e36e1e3a"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_CortThick.csv",
-            "sha256": "8608e679d0a4be226d7695af28257073273c75e5ce66371cd17ee48dd58877d9"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_SubVol.csv",
-            "sha256": "fae81fccc7ada7265279478c414a9d783cd9bb67e6783a14819484e6fd04c5c7"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_CortThick.csv",
-            "sha256": "b888702ca9338ac38dad3d7466f9b7a29ccdeb3ce9f1a78fcb8d70d614a7eca0"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_SubVol.csv",
-            "sha256": "a8b15b90c05d910913618196c6e5e45848986b4efffdf671cb47bdeda936eb09"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_CortThick.csv",
-            "sha256": "d0faaaa85242cae18841c4969f6dc7ed4df1ed7c6141dd0eaa1c214eefe96d33"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_SubVol.csv",
-            "sha256": "ee7123fb90367d4dfa0018fb9042150d6d8bf2c95e4e0c416e751850e3d11b35"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_CortThick_PDvsCN.csv",
-            "sha256": "89b4942b6d9b7fdbc40ae4102a3f46aed26d030f2fd3477344ccf8d385b79bd0"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_Subvol_PDvsCN.csv",
-            "sha256": "ca39b4eff9a24bee00f0af9b558fe05047d3a80f01d63ab63347cefd7ef9911a"
-          }
-        ],
-        "procedure": "scripts/fetch_disorder_effects.py: each pinned ENIGMA Toolbox table's Cohen's d per region, significant where its FDR-corrected p (published, else Benjamini\u2013Hochberg) is below 0.05",
-        "citation": "https://pubmed.ncbi.nlm.nih.gov/34194050/",
-        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
-      },
-      {
-        "path": "public/models/licenses/ENIGMA-Toolbox-BSD-3-Clause.txt",
-        "sha256": "aecec6f9b8e75153c441e8332d349407df4082aaf367775df49553cb07f424fe",
-        "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/LICENSE",
-        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
-      },
-      {
         "path": "data/nextbrain-mni152/nextbrain-mni152-whole-shapes.npz",
         "sha256": "5fa86a21033eb07a9a20f588d7504e282f592af5d4aee465f34644ea29843f2a",
         "anatomy": "mni152",
@@ -104774,6 +104651,105 @@
           "to": "G_front_middle"
         },
         "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all; https://doi.org/10.1016/j.neuroimage.2010.06.010"
+      },
+      {
+        "path": "data/disorder-effects.json",
+        "sha256": "6456233a5302386399e50d23eceecad97e62905aa9a7ed823bac05e5285be578",
+        "derived_from": [
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",
+            "sha256": "59ff506020b0e66debcc9bb7f7ae0e7167e6f29cdf1987986b64b5082b0db070"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_SubVol.csv",
+            "sha256": "91b12a51a0aab819ffb6ceb5f236a29739c1b5f5c902925c80f4e2b02cf6fcc0"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_CortThick_adult.csv",
+            "sha256": "1b2b0ab16233e33fccc4291030f73d50fc9310506332115ad6985788f32e6e46"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_SubVol_typeI.csv",
+            "sha256": "e155aeb33c774d0c2868f52cb0bf62da232033a381a2196171645f28d15004b3"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mddadult_case-controls_CortThick.csv",
+            "sha256": "60c03a115de22a2d9db724a0d75634814dd5fdc21bea8be3c3cead126ea678d3"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mdd_case-controls_SubVol.csv",
+            "sha256": "e5d606b9ee6ef7d43977af21a17979d8e13befa6512871ed17a2ef7fc3c1f11b"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadults_case-controls_CortThick.csv",
+            "sha256": "e8c57be6d426034ebfa1a1e7ac7e108acf4c3d3ccdbcbae79952ddd2a8d06aa3"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadult_case-controls_SubVol.csv",
+            "sha256": "8d9a54916bc7050a9a0c4baa2c97a043b7e408f0c49d1a59c86eee7973c034c4"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_CortThick.csv",
+            "sha256": "3a29e169af8a97a5e295786cc025faff7f35edb99178f282095ebe412e931a9e"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_SubVol.csv",
+            "sha256": "ee893ed1020f995b0e7f167f3dfaca826b941394f802417000c6f617072eb847"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_CortThick.csv",
+            "sha256": "ee076971be6688bc99106fce4a7198a3bd927d183adb245f9810d6f71efe4f29"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_CortThick.csv",
+            "sha256": "fe611a2b9aa9753051192e5687a76fc0c6e00312ca7cfbbbee0f9d9d7cbb265f"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_SubVol.csv",
+            "sha256": "8ed7d528905d2b88c151c9aa03cb87e19e212f91009a4d29473c64c6e36e1e3a"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_CortThick.csv",
+            "sha256": "8608e679d0a4be226d7695af28257073273c75e5ce66371cd17ee48dd58877d9"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_SubVol.csv",
+            "sha256": "fae81fccc7ada7265279478c414a9d783cd9bb67e6783a14819484e6fd04c5c7"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_CortThick.csv",
+            "sha256": "b888702ca9338ac38dad3d7466f9b7a29ccdeb3ce9f1a78fcb8d70d614a7eca0"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_SubVol.csv",
+            "sha256": "a8b15b90c05d910913618196c6e5e45848986b4efffdf671cb47bdeda936eb09"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_CortThick.csv",
+            "sha256": "d0faaaa85242cae18841c4969f6dc7ed4df1ed7c6141dd0eaa1c214eefe96d33"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_SubVol.csv",
+            "sha256": "ee7123fb90367d4dfa0018fb9042150d6d8bf2c95e4e0c416e751850e3d11b35"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_CortThick_PDvsCN.csv",
+            "sha256": "89b4942b6d9b7fdbc40ae4102a3f46aed26d030f2fd3477344ccf8d385b79bd0"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_Subvol_PDvsCN.csv",
+            "sha256": "ca39b4eff9a24bee00f0af9b558fe05047d3a80f01d63ab63347cefd7ef9911a"
+          }
+        ],
+        "procedure": "scripts/fetch_disorder_effects.py: each pinned ENIGMA Toolbox table's Cohen's d per region, significant where its FDR-corrected p (published, else Benjamini\u2013Hochberg) is below 0.05",
+        "citation": "https://pubmed.ncbi.nlm.nih.gov/34194050/",
+        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
+      },
+      {
+        "path": "public/models/licenses/ENIGMA-Toolbox-BSD-3-Clause.txt",
+        "sha256": "aecec6f9b8e75153c441e8332d349407df4082aaf367775df49553cb07f424fe",
+        "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/LICENSE",
+        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
       }
     ]
   },

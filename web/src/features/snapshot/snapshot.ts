@@ -4,7 +4,13 @@
 import { tick } from 'svelte';
 import { decimal, millimetres } from '../../lib/core/format.ts';
 import { codeOf } from '../../lib/core/i18n/errors.ts';
-import { atlasSwitchLabel, circuitMapName, cutCopy, t } from '../../lib/core/i18n/index.ts';
+import {
+  atlasSwitchLabel,
+  circuitMapName,
+  cutCopy,
+  t,
+  templateCopy,
+} from '../../lib/core/i18n/index.ts';
 import type { CircuitMap } from '../../lib/core/learning/session.ts';
 import { subjectName } from '../../lib/core/panels/header.ts';
 import { onStage } from '../../lib/core/panels/on-stage.ts';
@@ -48,6 +54,8 @@ export interface SnapshotSection {
 
 export interface CaptionFacts {
   subject?: string;
+  /** The size the brain is drawn at, where it is not its own (the MNI template). */
+  drawnScale?: number | undefined;
   atlas?: string | null;
   surfaceColor?: SurfaceColor;
   /** A painted map takes its name from the visible key. */
@@ -76,6 +84,7 @@ export function snapshotCaption(
   lang: Language,
   {
     subject,
+    drawnScale,
     atlas,
     surfaceColor,
     paintTitle,
@@ -98,7 +107,10 @@ export function snapshotCaption(
   const lines: CaptionLine[] = reference
     ? [[fact(reference, { strong: true })]]
     : [
-        [fact(subject, { strong: true })],
+        [
+          fact(subject, { strong: true }),
+          ...(drawnScale ? [fact(templateCopy(lang).drawn(decimal(drawnScale, 1, lang)))] : []),
+        ],
         [
           atlas && atlasSwitchLabel(atlas, lang),
           circuitMap
@@ -613,6 +625,8 @@ export interface SnapshotSubject {
   lang: Language;
   /** The manifest's anatomy entry, which names the subject. */
   anatomy: Parameters<typeof subjectName>[0];
+  /** The size the brain is drawn at, where it is not its own. */
+  drawnScale?: number | undefined;
   atlas: string | null;
   /** No surface palette when the tracts leave every region grey. */
   surfaceColor: SurfaceColor | undefined;
@@ -644,6 +658,7 @@ export function snapshotPlan(
   const plates = keys.model();
   const caption = snapshotCaption(lang, {
     subject: subjectName(subject.anatomy, lang),
+    drawnScale: subject.drawnScale,
     atlas: subject.atlas,
     surfaceColor: subject.surfaceColor,
     paintTitle: plates.find((plate) => plate.name === 'paint')?.title,

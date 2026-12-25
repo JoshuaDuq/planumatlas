@@ -658,11 +658,11 @@ describe('CAT-52 · a landmark resolves to one form and uncovers what others cov
   });
 });
 
-test('CAT-53 · the published pathways: revision, margin, 315 references, 43 tours with their deficits and landmark counts', () => {
+test('CAT-53 · the published pathways: revision, margin, 317 references, 43 tours with their deficits and landmark counts', () => {
   const catalog = create(data);
-  assert.equal(catalog.revised, '2026-12-21');
+  assert.equal(catalog.revised, '2026-12-24');
   assert.equal(catalog.contextMarginMm, 12);
-  assert.equal(data.references.length, 315);
+  assert.equal(data.references.length, 317);
   for (const reference of data.references) {
     assert.ok(catalog.reference(reference.id).url.startsWith('https://'), reference.id);
   }

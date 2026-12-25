@@ -1,4 +1,4 @@
-revised: '2026-12-21'
+revised: '2026-12-24'
 context_margin_mm: 12
 references:
   - id: visual-retinal-central-projections
@@ -127,6 +127,11 @@ references:
     pmid: '12223566'
     pmcid: PMC6758100
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6758100/
+  - id: motor-vapc-cortical
+    title: An autoradiographic study of cortical projections from motor thalamic nuclei in the macaque monkey.
+    citation: Nakano et al. · Neuroscience Research · 1992
+    pmid: '1374871'
+    url: https://pubmed.ncbi.nlm.nih.gov/1374871/
   - id: cerebellar-organization
     title: Organization of the Cerebellum
     citation: Purves et al. · Neuroscience, 2nd edition · 2001
@@ -290,6 +295,11 @@ references:
     pmid: '18701750'
     pmcid: PMC2576190
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2576190/
+  - id: spinothalamic-vpi-laminae
+    title: 'Retrograde analyses of spinothalamic projections in the macaque monkey: input to ventral posterior nuclei.'
+    citation: Craig · Journal of Comparative Neurology · 2006
+    pmid: '17072832'
+    url: https://pubmed.ncbi.nlm.nih.gov/17072832/
   - id: spinothalamic-opercular
     title: Thalamic connectivity of the second somatosensory area and neighboring somatosensory fields of the lateral sulcus of the macaque.
     citation: Friedman & Murray · Journal of Comparative Neurology · 1986
@@ -1959,7 +1969,7 @@ circuits:
       en: In a post-mortem comparison, Fearnley and Lees studied 20 people with Parkinson’s disease. Pigmented neuron loss at a caudal level of the substantia nigra pars compacta was greatest in the lateral part of its ventral tier. Bhatia and Marsden reported parkinsonism in 6% of 240 published cases with lesions involving the caudate, putamen or globus pallidus, and in 19% of those with bilateral lentiform lesions. These percentages describe the published cases included in the review. Holm and colleagues prospectively followed 15 adults after an ischaemic stroke treated with reperfusion. All had a unilateral infarct involving the posterior putamen, and 14 also had caudate involvement. Parkinsonism was present in four patients at about three months and ten at about one year. At one year, nine of those ten had signs only on the side opposite the infarct. One had signs on both sides, more pronounced on the side opposite the infarct. The study enrolled a small group with infarcts confined to the striatum and NIH Stroke Scale scores below six at discharge. The effect of an infarct confined to the putamen remains uncertain.
       fr: Dans une comparaison neuropathologique post mortem, Fearnley et Lees ont étudié 20 personnes atteintes de la maladie de Parkinson. À un niveau caudal de la pars compacta de la substance noire, la perte de neurones pigmentés prédominait dans la partie latérale de l’étage ventral. Bhatia et Marsden ont relevé un syndrome parkinsonien dans 6 % des 240 cas publiés de lésions touchant le noyau caudé, le putamen ou le globus pallidus, et dans 19 % des cas avec des lésions lenticulaires bilatérales. Ces pourcentages portent sur les cas publiés inclus dans la revue. Dans une étude prospective, Holm et ses collègues ont suivi 15 adultes après un AVC ischémique traité par reperfusion. Tous présentaient un infarctus unilatéral touchant la partie postérieure du putamen, associé à une atteinte du noyau caudé dans 14 cas. Un syndrome parkinsonien était présent chez quatre patients à environ trois mois et chez dix à environ un an. À un an, neuf de ces dix patients présentaient des signes uniquement du côté opposé à l’infarctus. Chez le dixième, les signes étaient bilatéraux, avec une prédominance du côté opposé à l’infarctus. L’étude a retenu un petit groupe de patients dont l’infarctus était limité au striatum et dont le score NIHSS à la sortie de l’hôpital était inférieur à six. L’effet d’un infarctus limité au putamen reste indéterminé.
     deficit: parkinsonism
-    references: [basal-ganglia, motor-learning, striatal-input, motor-corticostriatal, motor-striatopallidal, motor-pallidosubthalamic, motor-pallidothalamic, motor-thalamocortical, cerebellothalamic-course, cortical-parcellation, clinical-fearnley-1991, clinical-bhatia-1994, clinical-holm-2025]
+    references: [basal-ganglia, motor-learning, striatal-input, motor-corticostriatal, motor-striatopallidal, motor-pallidosubthalamic, motor-pallidothalamic, motor-thalamocortical, motor-vapc-cortical, cerebellothalamic-course, cortical-parcellation, clinical-fearnley-1991, clinical-bhatia-1994, clinical-holm-2025]
     clinical_references: [clinical-fearnley-1991, clinical-bhatia-1994, clinical-holm-2025]
     # The landmarks on a grid and the sign of each projection between them, as each landmark's
     # explanation states it. Connected landmarks sit in neighbouring cells.
@@ -2024,8 +2034,8 @@ circuits:
         name: { en: Parvocellular division of the left ventral anterior thalamic nucleus · VApc, fr: Portion parvocellulaire du noyau ventral antérieur du thalamus gauche · VApc }
         role: { en: Relay toward frontal motor areas, fr: Relais vers les aires motrices frontales }
         explanation:
-          en: In macaques, anterograde tracing from the ventrolateral GPi labels terminals in the parvocellular ventral anterior nucleus (VApc). Tracing from caudal VApc shows projections to the supplementary motor area and lateral premotor cortex.
-          fr: Chez le macaque, le traçage antérograde depuis la partie ventrolatérale du GPi révèle des terminaisons dans la portion parvocellulaire du noyau ventral antérieur (VApc). Le traçage depuis la partie caudale du VApc montre des projections vers l’aire motrice supplémentaire et le cortex prémoteur latéral.
+          en: In macaques, anterograde tracing from the ventrolateral GPi labels terminals in the parvocellular ventral anterior nucleus (VApc). Anterograde tracing from VApc shows projections to premotor cortex and the supplementary motor area.
+          fr: Chez le macaque, le traçage antérograde depuis la partie ventrolatérale du GPi révèle des terminaisons dans la portion parvocellulaire du noyau ventral antérieur (VApc). Le traçage antérograde depuis le VApc montre des projections vers le cortex prémoteur et l’aire motrice supplémentaire.
         mapping:
           en: The NextBrain parcel outlines VApc, one of several pallidal-recipient territories of the motor thalamus.
           fr: Cette parcelle de NextBrain délimite le VApc, l’un des territoires du thalamus moteur qui reçoivent des afférences pallidales.
@@ -2349,7 +2359,7 @@ circuits:
       en: A single case provides partial evidence at the VPI stop. The infarct involved several nuclei, leaving the contribution of the VPI itself unresolved. In Kim and colleagues’ selected series of four adults with small posterior thalamic infarcts, three had central post-stroke pain and cold allodynia (pain provoked by normally innocuous cooling). Atlas-based MRI mapping located two of those patients’ thalamic lesions mainly in the posterior part of the ventral caudal nucleus (Vc). In one of these patients, the stroke also involved the medial occipital and posteromedial temporal lobes. After a left thalamic infarct, one adult developed right-sided central pain and allodynia. Atlas-based MRI placed the infarct mainly in the anterior two thirds of the VPL, with smaller extensions into VPM and VPI. Karoam and colleagues used published lesion images, including this case and material from Kim’s series, to refine a region of interest extending from the brainstem to the posterior insula and adjacent operculum. In each of two cohorts, lesions in patients with central post-stroke pain overlapped this region more than lesions in stroke comparison patients (72 with pain and 123 comparison patients in total). Pooled lesion mapping associated pain with injury in the ventrocaudal thalamus and nearby white matter. The clinical roles of individual thalamic nuclei and the projection to OP1 remain unresolved.
       fr: Un seul cas apporte un appui partiel au niveau du VPI. L’infarctus atteignait plusieurs noyaux, si bien que la contribution propre du VPI reste indéterminée. Kim et ses collègues ont étudié quatre adultes sélectionnés après un petit infarctus du thalamus postérieur. Trois présentaient une douleur centrale post-AVC et une allodynie au froid (douleur provoquée par un refroidissement normalement indolore). Après recalage des IRM sur un atlas, les lésions thalamiques de deux de ces patients se situaient principalement dans la partie postérieure du noyau ventrocaudal (Vc). Chez l’un de ces patients, l’AVC touchait aussi la partie médiale du lobe occipital et la partie postéromédiale du lobe temporal. Après un infarctus thalamique gauche, un adulte a développé une douleur centrale et une allodynie du côté droit. Le recalage de l’IRM sur un atlas situait la lésion principalement dans les deux tiers antérieurs du VPL, avec une atteinte plus limitée du VPM et du VPI. Karoam et ses collègues ont utilisé des images de lésions publiées, notamment celles de ce cas et de la série de Kim, pour affiner une région d’intérêt allant du tronc cérébral à l’insula postérieure et à l’opercule adjacent. Dans chacune des deux cohortes, les lésions des patients présentant une douleur centrale post-AVC chevauchaient davantage cette région que celles des témoins ayant subi un AVC (72 patients avec douleur et 123 témoins au total). La cartographie lésionnelle sur les deux cohortes réunies a associé la douleur à des lésions du thalamus ventrocaudal et de la substance blanche voisine. Le rôle clinique des différents noyaux thalamiques et de la projection vers OP1 reste à déterminer.
     deficit: central-pain
-    references: [spinothalamic-anatomy, spinothalamic-crossing-human, spinothalamic-cervical-human, spinothalamic-vpi, spinothalamic-opercular, touch-opercular-homology, cortical-parcellation, clinical-karoam-2025, clinical-kim-2007-ventral-caudal, clinical-montes-2005]
+    references: [spinothalamic-anatomy, spinothalamic-crossing-human, spinothalamic-cervical-human, spinothalamic-vpi, spinothalamic-vpi-laminae, spinothalamic-opercular, touch-opercular-homology, cortical-parcellation, clinical-karoam-2025, clinical-kim-2007-ventral-caudal, clinical-montes-2005]
     clinical_references: [clinical-karoam-2025, clinical-kim-2007-ventral-caudal, clinical-montes-2005]
     steps:
       - id: dorsal-horn
@@ -2358,7 +2368,7 @@ circuits:
         name: { en: Left dorsal horn, fr: Corne dorsale gauche }
         role: { en: Spinal relay for incoming sensory signals, fr: Relais spinal des afférences sensitives }
         explanation:
-          en: Sensory fibres carrying pain and temperature signals from the left side of the body enter the cord and contact neurons in the left dorsal horn. In macaques, a study of the lumbar dorsal horn located neurons projecting to the ventral posterior inferior nucleus in its superficial marginal zone.
+          en: Sensory fibres carrying pain and temperature signals from the left side of the body enter the cord and contact neurons in the left dorsal horn. In macaques, retrograde tracing from the ventral posterior inferior nucleus labelled spinothalamic neurons in both the superficial marginal zone (lamina I) and the deep dorsal horn (lamina V).
           fr: Les fibres sensitives qui transmettent les signaux de douleur et de température du côté gauche du corps entrent dans la moelle et contactent des neurones de la corne dorsale gauche. Chez le macaque, une étude de la corne dorsale lombaire a localisé dans sa zone marginale superficielle des neurones qui se projettent vers le noyau ventro-postéro-inférieur.
         mapping:
           en: The registered PAM50 label outlines the whole dorsal horn at the displayed vertebral levels, from C1 through part of C5. The marginal zone forms a small part of this label.
@@ -2905,8 +2915,8 @@ circuits:
           en: Here the branch crosses from the left hemisphere to the right. In one human dissection series, fibres from both the pre-SMA and the SMA proper converged on the rostrum and anterior callosal body. Human diffusion tractography estimated paths passing through the regions defined as caudal SMA on both sides. A group diffusion tractography atlas mapped the midline crossings of reconstructed streamlines linking the two HCP-MMP 6mp parcels. The voxel where these crossings were reconstructed in the highest proportion of participants lay in the posterior midbody, as defined by Witelson.
           fr: La branche franchit ici la ligne médiane de l’hémisphère gauche vers le droit. Dans une série de dissections chez l’humain, les fibres de la pré-AMS et de l’AMS proprement dite convergeaient vers le rostre et la partie antérieure du tronc du corps calleux. La tractographie de diffusion chez l’humain a permis d’estimer des trajets passant par la région définie comme AMS caudale dans chaque hémisphère. Un atlas de groupe établi par tractographie de diffusion a cartographié le passage médian des trajectoires reconstruites entre les deux parcelles 6mp du HCP-MMP. Le voxel où un tel passage a été retrouvé chez la plus grande proportion de participants se situait dans la partie postérieure du tronc calleux selon le découpage de Witelson.
         mapping:
-          en: The landmark shows FreeSurfer’s central fifth of the corpus callosum. Witelson’s posterior midbody covers the back of this fifth and the front of the mid-posterior fifth. The dissected crossing in the rostrum and anterior body lies further forward.
-          fr: Le repère montre le cinquième central du corps calleux selon FreeSurfer. La partie postérieure du tronc selon Witelson couvre l’arrière de ce cinquième et l’avant du cinquième moyen postérieur. Le passage observé en dissection, dans le rostre et la partie antérieure du tronc, se situe plus en avant.
+          en: The landmark shows FreeSurfer’s central fifth of the corpus callosum. Witelson’s posterior midbody covers the back of this fifth and the front of the mid-posterior fifth. The dissected crossing in the rostrum and anterior body lies further forward. On the MNI template, FreeSurfer’s label also covers part of the fornix below.
+          fr: Le repère montre le cinquième central du corps calleux selon FreeSurfer. La partie postérieure du tronc selon Witelson couvre l’arrière de ce cinquième et l’avant du cinquième moyen postérieur. Le passage observé en dissection, dans le rostre et la partie antérieure du tronc, se situe plus en avant. Sur le gabarit MNI, l’étiquette de FreeSurfer couvre aussi une partie du fornix, situé dessous.
         view: right
         plane: sagittal
       - id: right-sma-proper
@@ -3742,8 +3752,8 @@ circuits:
           en: In rhesus macaques, anterograde tracer injections involving the medial septal nucleus labelled fibres in the hippocampus. The most strongly labelled case had an injection that also involved the lateral septal nucleus. In a separate study in cynomolgus macaques, retrograde tracing from the hippocampal formation labelled cells in the medial septal nucleus on the same side.
           fr: Chez le macaque rhésus, des injections de traceur antérograde intéressant le noyau septal médial ont marqué des fibres dans l’hippocampe. Chez l’animal dont le marquage était le plus net, une injection intéressait aussi le noyau septal latéral. Dans une autre étude chez le macaque crabier, le traçage rétrograde à partir de la formation hippocampique a marqué des neurones dans le noyau septal médial du même côté.
         mapping:
-          en: Human histology distinguishes the medial septal nucleus from the adjacent diagonal band. The atlas shows the whole right medial septal nucleus.
-          fr: L’histologie humaine distingue le noyau septal médial de la bande diagonale adjacente. L’atlas montre l’ensemble du noyau septal médial droit.
+          en: Human histology distinguishes the medial septal nucleus from the adjacent diagonal band. The atlas label covers the right septal nuclei, medial and lateral.
+          fr: L’histologie humaine distingue le noyau septal médial de la bande diagonale adjacente. L’étiquette de l’atlas couvre les noyaux septaux droits, médial et latéral.
         view: left
         plane: coronal
       - id: ca1-stratum-oriens

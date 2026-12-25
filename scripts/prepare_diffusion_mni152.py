@@ -181,7 +181,7 @@ def main():
             "outside_aseg_labels": list(OUTSIDE_LABELS),
             "white_matter": {"ribbon": list(RIBBON_WHITE_MATTER), "aseg": list(ASEG_WHITE_MATTER)},
         },
-        "processing": f"A population-averaged atlas built from the diffusion scans of 1,065 people, not "
+        "processing": f"A population-averaged atlas built from other people's diffusion scans, not "
                       f"tracked on this brain. Every "
                       f"{keep_every}th streamline of each atlas file kept, by its position in the file; its "
                       f"points moved by {correction} mm (the files write a voxel's centre at its index, which "

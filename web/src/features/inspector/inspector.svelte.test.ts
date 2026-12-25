@@ -1807,7 +1807,9 @@ describe('Brain differences in disorders', () => {
       'Schizophrenia smaller −0.43',
       'Bipolar disorder smaller · bipolar I disorder · both sides together −0.20',
     ]);
-    expect(text(details)).toContain('Volume, patients minus controls (Cohen’s d)');
+    expect(text(details)).toContain(
+      'Volume adjusted for head size, patients minus controls (Cohen’s d)',
+    );
     expect(text(details)).toContain('5% false discovery rate');
     await userEvent.click(
       page.getByRole('button', { name: 'Paint Schizophrenia, smaller, on the brain' }),

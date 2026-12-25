@@ -61,7 +61,9 @@ function row(region: Region, { anatomy, detail }: RegionTableScope, readout: Rea
       cortex && !projected ? required(region.surface_area_mm2, 'surface area', region) : '',
     volume_mm3: cortex || estimated ? '' : required(regionVolume(region), 'volume', region),
     drawn_volume_mm3:
-      cortex || estimated ? '' : required(region.segmentation_volume_mm3, 'drawn volume', region),
+      cortex || estimated || region.whole_shape
+        ? ''
+        : required(region.segmentation_volume_mm3, 'drawn volume', region),
     ...(mni && {
       size_note: `Area and volume at the drawn size: ${(scale ** 2).toFixed(2)} and ${(scale ** 3).toFixed(2)} of the template's own`,
       ...position('centroid_mni152nlin2009casym', point(centroid)),

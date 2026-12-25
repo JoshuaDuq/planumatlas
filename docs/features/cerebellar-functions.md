@@ -52,7 +52,7 @@ SynthMorph (FreeSurfer 8.2) registered the SUIT template to the subject. The scr
 ### Acceptance
 `cerebellar_functions.checks` scored the registration against this brain's own segmentation, and `accept` stops the script if any of three limits fails. The limits were fixed before the atlas was carried.
 
-The mean Dice of SUIT's carried lobules with FastSurfer CerebNet's lobules over 24 shared units (`lobule_units`) must be ≥ 0.6. The units are ten hemispheric lobules per side (I–IV, V, VI, Crus I, Crus II, VIIb, VIIIa, VIIIb, IX, X) and four vermal units: VII (SUIT's vermal Crus I, Crus II and VIIb), VIII (VIIIa and VIIIb), IX and X.
+The mean Dice of SUIT's carried lobules with FastSurfer CerebNet's lobules over 25 shared units (`lobule_units`) must be ≥ 0.6. The units are ten hemispheric lobules per side (I–IV, V, VI, Crus I, Crus II, VIIb, VIIIa, VIIIb, IX, X) and five vermal units: VI, VII (SUIT's vermal Crus I, Crus II and VIIb), VIII (VIIIa and VIIIb), IX and X.
 
 The fraction of aseg's cerebellar cortex that the atlas labels must be ≥ 0.95. The fraction of labelled cortex on its own side (left values ≤ 16 in left cortex, right values > 16 in right cortex) must be ≥ 0.97.
 

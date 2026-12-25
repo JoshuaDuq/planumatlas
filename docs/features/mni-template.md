@@ -161,13 +161,13 @@ CerebNet was also built for one person's scan. In the template's cerebellar hemi
 
 The template was reconstructed with FreeSurfer's Linux build on a cluster, not the pinned macOS install CDMD's checks name. Its arousal nuclei were segmented with the macOS build, because no Linux build of FreeSurfer 8.2 includes SegmentAAN's program.
 
-At the template's midline, aseg's corpus callosum is drawn over most of the fornix and of the medial septal unit. Averaging blurs the border between the callosum's body and the fornix beneath it, and which source is wrong there was not established. The callosum and the septal unit are drawn as their sources give them. The fornix is drawn from SuperSynth's segmentation, which encloses 2.7 times the volume of NextBrain's label. On both sides 15–16% of its vertices lie more than 5 mm from that label, the farthest 16.2 mm, so part of its course rests on SuperSynth alone (measured on the published surfaces; stored in no published file). The shares in the paragraph on overlap above are of NextBrain's label, not of the drawn fornix.
+At the template's midline, aseg's corpus callosum is drawn over most of the fornix and of the medial septal unit. The T1 shows the fornix below the callosum there, separate from it, so aseg's label is wrong: 311 of the central segment's 861 voxels and 304 of the mid-anterior segment's 808 lie below a gap in their own column of the label (55 of 493 and none of 443 on CDMD). The sheets of both segments say so. The callosum and the septal unit are drawn as their sources give them. The fornix is drawn from SuperSynth's segmentation, which encloses 2.7 times the volume of NextBrain's label. On both sides 15–16% of its vertices lie more than 5 mm from that label, the farthest 16.2 mm, so part of its course rests on SuperSynth alone (measured on the published surfaces; stored in no published file). The shares in the paragraph on overlap above are of NextBrain's label, not of the drawn fornix.
 
 Only maps and coordinates in MNI152NLin2009cAsym and in SPM12's space are placed on the template. A map in another template, such as FSL's MNI152NLin6Asym, is read as MNI152NLin2009cAsym if opened as an unstated MNI map; on CDMD the two readings land a median 1.56 mm apart at the cortex.
 
 Unless a page gives the template's value beside it, an accuracy figure on another page was measured on CDMD. On the template only the checks in the validation table above, and those its `validation.json` records, have been measured. The functional cerebellar atlas covers 95.09% of the template's cerebellar cortex, 0.09 percentage points above its 95% limit; the rest carries no functional region.
 
-The template's tracts are an average over 1,065 other people, not tracked in this brain ([tracts](tracts.md#limitations)).
+The template's tracts are an average over other people, not tracked in this brain ([tracts](tracts.md#limitations)).
 
 ## Code availability
 

@@ -563,8 +563,10 @@ test('a query spelt as some name is never padded with names a typo away', () => 
   // "central" is one edit from "ventral", so a typo pass beside exact matches would add it.
   const found = createCatalog(real).search('ventral', settings({ detail: 'learning' }));
   assert.ok(found.total > 0);
-  for (const row of found.rows)
-    assert.match(`${row.label.name} ${row.via?.name ?? ''}`, /ventral/i);
+  for (const { label, via } of found.rows) {
+    const names = [label, via].flatMap((found) => (found ? [found.name, ...found.aliases] : []));
+    assert.match(names.join(' '), /ventral/i);
+  }
 });
 
 test('a correctly spelt query finds names holding its words in another order, ranked after names holding it whole', () => {

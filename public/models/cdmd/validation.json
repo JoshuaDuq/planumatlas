@@ -636,7 +636,7 @@
   },
   "spinal_cord": {
     "file": "spinal-cord.glb",
-    "sha256": "17b73d3c7b8fb9d843162deb6774dd91cc4c709df54b5d49295e7ecc8a133f5f",
+    "sha256": "d42d56771d14f68ddd96a8c46c3c57298ea6142362feb07e3909d13c8b1d5c79",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
       {
@@ -3456,7 +3456,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "4f9f01d30c85fffb2cc195c8a6b284321e1faeadf13570c0259dbca6e5136e47",
+    "sha256": "022c17b45248d0f0222266efbe08c021e4bc5f2035087da19dc14eb08407e457",
     "regions": [
       {
         "id": "learning:left:caudate",
@@ -4782,7 +4782,7 @@
     },
     "meshes": {
       "file": "arousal-nuclei.glb",
-      "sha256": "8daf4aa5f94449bf2760dd3a2f313e331e72bbbb50733c226baf21627517dccb",
+      "sha256": "5bc219856be15bdc8efa8ed1a9ec1854dfb87fbd0a165572b9dd42fb27256dd2",
       "maximum_allowed_displacement_mm": 0.6,
       "regions": [
         {

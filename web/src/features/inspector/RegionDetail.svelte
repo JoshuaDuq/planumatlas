@@ -255,7 +255,9 @@
   // A lesson says it in its own notes, but not that a position is estimated.
   const limits = $derived.by(() => {
     if (!region) return null;
-    const placement = landmarkSelected ? null : regionDefinitions.noteOf?.(region.id);
+    const placement = landmarkSelected
+      ? null
+      : regionDefinitions.noteOf?.(region.id, manifest?.anatomy.id);
     if (placement) return placement[lang];
     const own = !landmarkSelected || atlasEstimate(manifest?.anatomy.id, region);
     return !noteInParts && own ? region.notes?.[lang] : null;

@@ -25,6 +25,20 @@ test('the caption names the subject, then atlas, colouring and internal anatomy 
   expect(lines[0]![0]![0]!.strong).toBe(true);
 });
 
+test('a brain drawn at another size than its own says so beside its name', async () => {
+  await loadTemplateCopy('mni152');
+  const caption = (lang: 'en' | 'fr') =>
+    words(
+      snapshotCaption(lang, {
+        subject: 'MNI template (ICBM 152 2009c)',
+        drawnScale: 0.9,
+        view: null,
+      }),
+    )[0];
+  expect(caption('en')).toBe('MNI template (ICBM 152 2009c) · Drawn at 0.9 of its size');
+  expect(caption('fr')).toBe('MNI template (ICBM 152 2009c) · Dessiné à 0,9 de sa taille');
+});
+
 test('a selected region is named on its own line, in each language', () => {
   const facts = {
     subject: 'S',

@@ -150,7 +150,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A NextBrain region's **Research data** has a new section, **Donor tissue**: a Luxol fast blue section
   through that structure from one of NextBrain's five donor hemispheres, with the donor's own label
   outlined. The caption says first that the tissue is another person's brain. The plate zooms to 4× and
-  moves by drag or arrow keys. 214 of NextBrain's labels have one, on CDMD and the MNI template; the
+  moves by drag or arrow keys. 212 of NextBrain's labels have one, on CDMD and the MNI template; the
   others are labels the donors' protocol draws as another region.
 - **Circuits** › **Maps** offers a **Language network**: each point of the cortex coloured by the share of
   804 people whose language areas include it, from the LanA atlas, red at 10% to yellow at 90%. The panel
@@ -459,6 +459,41 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- A simulated lesion near the midline keeps its side. Arterial territories cross the midline by a voxel or
+  two, and the lesion's report counted them: a lesion of one side could read "Both hemispheres", with
+  lower shares for the functions.
+- A simulated lesion's report measures the hippocampal fields and teaching-set structures that findings
+  cite. It left out the findings that cite nothing else, and now says which findings it cannot reach.
+- A finding on injuries to either side is no longer marked as reached in one hemisphere only.
+- The **Donor tissue** section of the inferior cerebellar peduncle had front and back exchanged. It comes
+  from another donor now, as two blocks of the first are registered back to front. The section of the
+  olfactory tubercle outlined white matter and is withdrawn.
+- On the MNI template, the sheets of the two callosal segments over the fornix say that FreeSurfer's label
+  takes in part of it.
+- The sheets of the hippocampus say that the posterior cerebral artery supplies more of it than the
+  arterial atlas gives.
+- **Medial septal nucleus** says that NextBrain's label covers the septal nuclei as a whole.
+- The left **dentate gyrus** of Julich-Brain is treated as the other areas projected over the
+  hippocampus. Its sheet, the comparison of atlases and the statistics give no area for these.
+- **Case–control differences** in epilepsy mark the 55 regions and volumes that the paper's own
+  correction does not keep. Volumes are described as adjusted for head size.
+- Eleven findings of **Deficits** state the side of the lesions they rest on.
+- A deficit on one side no longer opens from the opposite side, as central tinnitus did on the MNI
+  template. A region with less than a tenth of its surface in view is named as out of sight.
+- A finding opened alone shows its regions when another internal anatomy draws them, as for Holmes tremor
+  after a pontine lesion. A finding with nothing coloured has a hatched swatch in the profile, as in the
+  key.
+- NextBrain's cortical regions no longer list a cerebellar artery.
+- Structures drawn whole have no drawn volume in the exported region table, and a saved image of the MNI
+  template says that it is drawn at 0.9 of its size.
+- **Labels** › **3D view** in **Linked MRI** says that its colours are those of the labels the cut samples,
+  which can differ from the cut faces.
+- The template's tracts are no longer described as an average of 1,065 people. The atlas's author gives it
+  as an update of one built from 842.
+- The spinothalamic tour cites both laminae that project to the ventral posterior inferior nucleus, and
+  the motor tour cites tracing from the parvocellular ventral anterior nucleus.
+- The search finds the lentiform nucleus, the ventral anterior and ventral lateral nuclei, and A1 on the
+  transverse temporal gyrus. Eleven NextBrain regions gain a French name.
 - On some Android tablets the cortex was not drawn while the deep structures were. Tablets now compile
   only the colour maps in use into its shader, as phones do.
 - **Deficits** colour the teaching set's version of a cited structure, such as the corpus callosum or the

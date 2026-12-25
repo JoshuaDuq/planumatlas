@@ -8,6 +8,7 @@ import numpy as np
 import yaml
 from scipy.ndimage import distance_transform_edt
 
+from ..labels import nextbrain
 from ..labels.placement import placements, source_labels
 from ..labels.volumes import validate_same_grid
 from ..sources import ROOT, declares
@@ -276,11 +277,14 @@ def compose(config, definition, regions, grids, unit_grids):
     `grids` maps an atlas to (labels, voxel_to_surface): a region of that atlas is its label's
     voxels. `unit_grids` maps a teaching-set source to the grid the teaching set itself builds
     from, clipped where a unit stops at a NextBrain floor: a unit is its source labels there.
-    Fluid spaces take no shares.
+    Fluid spaces take no shares, and NextBrain's cortex none below the tentorium, as a cortical vertex.
     """
     index, surface_to_voxel = territory_index(config, definition)
+    cortex_index, _ = cortical_index(config, definition)
     counts = {atlas: grid_counts(labels, matrix, index, surface_to_voxel)
               for atlas, (labels, matrix) in grids.items()}
+    cortex_counts = {atlas: grid_counts(labels, matrix, cortex_index, surface_to_voxel)
+                     for atlas, (labels, matrix) in grids.items() if atlas == nextbrain.ATLAS_ID}
     unit_counts = {source: grid_counts(labels, matrix, index, surface_to_voxel)
                    for source, (labels, matrix) in unit_grids.items()}
     record = landing.measured(config)
@@ -289,9 +293,12 @@ def compose(config, definition, regions, grids, unit_grids):
     for region in regions:
         if is_fluid(region):
             continue
+        sampled = index
         if region["atlas"] in counts and region["kind"] != "cortex" and source_labels(region):
             key, table, labels = region["atlas"], counts[region["atlas"]], source_labels(region)
             grid = grids[key]
+            if key in cortex_counts and all(nextbrain.is_cortical(label) for label in labels):
+                table, sampled = cortex_counts[key], cortex_index
         elif region["atlas"] == "learning" and region.get("source_atlas") in unit_counts:
             key, table, labels = (region["source_atlas"], "unit"), unit_counts[region["source_atlas"]], region["source_label_ids"]
             grid = unit_grids[region["source_atlas"]]
@@ -308,7 +315,7 @@ def compose(config, definition, regions, grids, unit_grids):
             if key not in boxes:
                 boxes[key] = landing.boxes_of(grid[0])
             near = landing.near(landing.neighbourhood_counts(
-                *grid, labels, boxes[key], index, surface_to_voxel, landing.radius_mm(record)), names)
+                *grid, labels, boxes[key], sampled, surface_to_voxel, landing.radius_mm(record)), names)
             if near:
                 region["territories_near"] = near
             continue

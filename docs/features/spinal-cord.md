@@ -99,9 +99,9 @@ The viewer draws no boundary between vertebral levels. The layer record lists th
 
 ## Limitations
 
-The tracts and grey matter are PAM50's, registered to this cord's outline, not observed in this person. Region borders are the atlas's, at 0.5 mm: each voxel takes its most probable region. The lateral reticulospinal tract is not published.
+The tracts and grey matter are PAM50's, registered to this cord's outline, not observed in this person. The atlas's tract borders were digitised from a drawing in Gray's Anatomy, fitted at C4 and carried to the other levels ([Lévy et al. 2015](https://pubmed.ncbi.nlm.nih.gov/26099457/)). They are not averages of tracts measured in people. Region borders are the atlas's, at 0.5 mm: each voxel takes its most probable region. The lateral reticulospinal tract is not published.
 
-The cord is cervical only, C1–C5 on CDMD, where the scan ends. C5 is covered for 5 mm (five 1 mm slices of `sct-levels.nii.gz`). The cord has no nerve roots. The atlas cord starts at C1, so the 5 mm of SCT's cord above it carries no regions.
+The cord is cervical only, vertebral levels C1–C5 on CDMD, where the scan ends. C5 is covered for 5 mm (five 1 mm slices of `sct-levels.nii.gz`). The cord has no nerve roots. The atlas cord starts at C1, so the 5 mm of SCT's cord above it carries no regions.
 
 PAM50's MIT licence rests on its host project's declaration.
 

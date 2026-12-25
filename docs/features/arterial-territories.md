@@ -78,7 +78,7 @@ The same overlap occurs on both brains, and it appears in the atlas's own templa
 
 ### Volumetric shares
 
-`compose` counted, for every label of `aseg`, `wmparc`, NextBrain and CerebNet on its own grid, the voxels falling in each territory. For this, `grid_counts` mapped each voxel through both grids' matrices to the nearest territory voxel, 2,000,000 voxels at a time. A teaching-set unit was counted on the grid the teaching set builds from (`unit_grids`), so a unit clipped below a NextBrain floor, such as the caudal medulla, has shares of its own. Fluid spaces take none: these are `aseg` labels 4, 5, 14, 15, 24, 30, 31, 43, 44, 62, 63 and 72, and teaching-set units made only of them. Shares ≥ 1% (`MINIMUM_FRACTION`) are stored as `territories`, largest first. The share in no territory is counted, not inferred, and stored as `territory_unassigned`.
+`compose` counted, for every label of `aseg`, `wmparc`, NextBrain and CerebNet on its own grid, the voxels falling in each territory. For this, `grid_counts` mapped each voxel through both grids' matrices to the nearest territory voxel, 2,000,000 voxels at a time. A teaching-set unit was counted on the grid the teaching set builds from (`unit_grids`), so a unit clipped below a NextBrain floor, such as the caudal medulla, has shares of its own. NextBrain's cortical labels (2001–2035 on each side) were counted on the index of the cortical vertices, because some of their voxels are not cortex in `aseg` and would keep a cerebellar territory. Fluid spaces take none: these are `aseg` labels 4, 5, 14, 15, 24, 30, 31, 43, 44, 62, 63 and 72, and teaching-set units made only of them. Shares ≥ 1% (`MINIMUM_FRACTION`) are stored as `territories`, largest first. The share in no territory is counted, not inferred, and stored as `territory_unassigned`.
 
 A structure under 100 mm³ takes no shares ([registration landing](registration-landing.md#the-small-structure-rule)). It stores `territories_near` instead: the territories holding at least 1% of the labelled atlas voxels within 3 mm of it, largest first. On CDMD 344 structures are named this way (317 NextBrain, 27 teaching-set units; `small_structures_named` in `validation.json`). Of these, 82 are named by one territory and 262 by two to five, where a border passes within 3 mm. For each of the 67 one-territory structures that had shares before the rule, the name is the territory that held its largest share (a comparison made when the rule was introduced and stored in no file). The MNI template has no landing record, so there a structure under 100 mm³ takes no shares and names no territory.
 
@@ -121,7 +121,7 @@ On CDMD, **Nearby** searches the stored neighbourhood labels for small structure
 | `test_the_checks_score_this_brain_and_a_shifted_atlas_fails_acceptance` | A shifted atlas fails acceptance | Passes |
 | `test_a_composition_counts_the_unassigned_share_rather_than_inferring_it` | Unassigned share counted | Passes |
 | `test_the_published_deep_structures_fall_in_their_textbook_territories` | Deep structures in their textbook territories; fluid spaces in none | Passes |
-| `test_no_cortex_takes_a_cerebellar_or_basilar_artery` | No cortical region of either anatomy lists a vertebro-basilar territory; only `aseg` cerebral cortex and white matter differ from the registration | Passes |
+| `test_no_cortex_takes_a_cerebellar_or_basilar_artery` | No cortical region of either anatomy, NextBrain's included, lists a vertebro-basilar territory; only `aseg` cerebral cortex and white matter differ from the registration | Passes |
 | `test_cerebral_tissue_under_a_cerebellar_label_takes_its_sides_nearest_cerebral_territory` | The nearest label of the same side is taken, and a gap stays a gap | Passes |
 | `test_every_territory_region_is_on_its_own_side_and_in_the_cut_labels` | 30 regions, each on its side | Passes |
 | `network-colors.test.ts` | Territory index past the palette fails | Passes |
@@ -134,11 +134,12 @@ The first four rows are the acceptance checks, as measured on CDMD and recorded 
 
 The territories are typical, not this brain's vessels. Collateral flow and variants such as a fetal posterior communicating artery move real territories by centimetres.
 
-Anatomical studies differ from this atlas in three places, which the region sheet states under the shares:
+Anatomical studies differ from this atlas in four places, which the region sheet states under the shares:
 
 - The ACA supplies the straight gyrus and medial orbital cortex ([Perlmutter and Rhoton 1978](https://pubmed.ncbi.nlm.nih.gov/671075/); [Hoz et al. 2021](https://pubmed.ncbi.nlm.nih.gov/35350826/)). The atlas gives them to the frontal MCA territory: 93% and 99% of the left and right straight gyrus on CDMD, 94% and 99% on the template.
 - The superior cerebellar artery supplies much of the dentate nucleus ([Marinković et al. 1995](https://pubmed.ncbi.nlm.nih.gov/8629230/); [Kim et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31108077/)). The atlas gives the inferior cerebellar arteries 88% and 51% of the left and right nucleus on CDMD, 99% and 81% on the template.
 - The superior cerebellar artery supplies most of the superior cerebellar peduncle ([Serrato-Avila et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35948221/)). The atlas gives the basilar territory 97% and 95% of the left and right peduncle on CDMD, 92% and 87% on the template.
+- The posterior cerebral artery contributes much more to the hippocampus than the anterior choroidal artery ([Erdem et al. 1993](https://pubmed.ncbi.nlm.nih.gov/8331410/); [Marinković et al. 1992](https://pubmed.ncbi.nlm.nih.gov/1631758/)). The atlas gives the anterior choroidal and thalamoperforating territory 65% and 71% of the teaching set's left and right hippocampus on CDMD, 62% and 72% on the template.
 
 The ACA territory rests on 29 cases. The lobar parts of the MCA and PCA follow gyri, and the callosal and anterior thalamoperforating territories rest on anatomical knowledge, rather than lesions ([Data](#data)).
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Language, Manifest, Region } from '../../types/index.ts';
 import { beneathCortex, labelOf as labelOfRegion } from './labels.ts';
+import { NEXTBRAIN_LABELS_FR } from './nextbrain-labels.fr.ts';
 import { anatomies, asRegion, readModel } from './test-support.ts';
 
 const published = anatomies.default;
@@ -174,13 +175,21 @@ test('NextBrain’s Desikan-Killiany cortex, published run together, is written 
   assert.deepEqual(opercular.aliases, ['pars opercularis']);
 });
 
+test('every published NextBrain region has a French name', () => {
+  const unnamed = ['cdmd', 'mni152']
+    .flatMap((anatomy) => readModel<Manifest>(`${anatomy}/manifest.json`).regions)
+    .filter((region) => region.atlas === 'nextbrain' && !NEXTBRAIN_LABELS_FR[region.source_name!])
+    .map((region) => region.source_name);
+  assert.deepEqual([...new Set(unnamed)], []);
+});
+
 test('a NextBrain name without a French entry keeps its published English', () => {
   const region = {
     kind: 'tissue-region',
     atlas: 'nextbrain',
     hemisphere: 'right',
     source_label_id: 10444,
-    source_name: 'medial_habenular_nucleus',
+    source_name: 'unlisted_nucleus',
   };
   assert.equal(labelOf(region, 'fr').name, labelOf(region, 'en').name);
 });
@@ -212,6 +221,43 @@ test('the precentral and postcentral cortex answer to M1 and S1 in both language
         assert.ok(cortex.aliases.includes(area), `${atlas} ${source_name} ${lang}`);
       }
       assert.ok(!labelOf(whiteMatter(source_name), lang).aliases.includes(area), source_name);
+    }
+  }
+});
+
+test('the lentiform nucleus and the ventral anterior and lateral nuclei answer to their names on their parts', () => {
+  const lentiform = {
+    parts: {
+      putamen: 79,
+      external_segment_of_globus_pallidus: 119,
+      internal_segment_of_globus_pallidus: 206,
+    },
+    en: ['Lentiform nucleus', 'Lenticular nucleus'],
+    fr: ['Noyau lenticulaire'],
+  };
+  const anterior = {
+    parts: { parvocellular_division_of_va: 222, magnocellular_division_of_va: 283 },
+    en: ['Ventral anterior nucleus'],
+    fr: ['Noyau ventral antérieur'],
+  };
+  const lateral = {
+    parts: {
+      rostral_division_of_vl: 314,
+      dorsal_subdivision_of_vlc: 350,
+      ventral_subdivision_of_vlc: 381,
+      'medial_subdivision_of_vlc_(area_x)': 382,
+    },
+    en: ['Ventral lateral nucleus'],
+    fr: ['Noyau ventral latéral'],
+  };
+  for (const nucleus of [lentiform, anterior, lateral]) {
+    for (const [source_name, source_label_id] of Object.entries(nucleus.parts)) {
+      for (const lang of ['en', 'fr'] as const) {
+        const part = { atlas: 'nextbrain', kind: 'structure', source_name, source_label_id };
+        const { aliases } = labelOf(region(part), lang);
+        for (const name of nucleus[lang])
+          assert.ok(aliases.includes(name), `${source_name} ${name}`);
+      }
     }
   }
 });
