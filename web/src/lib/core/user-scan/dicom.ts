@@ -52,6 +52,9 @@ const convert: typeof dcm2niix = (files, options) =>
  */
 export const MOST_FOLDERS = 64;
 
+/** Folders listed at once: each listing holds a WebAssembly heap and the files it has read. */
+const LISTINGS_AT_ONCE = 4;
+
 /** The files of each folder, by the path a chosen or dropped folder gives each file. */
 function byFolder(files: File[]): File[][] {
   const folders = new Map<string, File[]>();
@@ -103,7 +106,8 @@ async function listed(
 /**
  * The image series among `files`, in series order. dcm2niix (WebAssembly) reads them in a worker of
  * this page. Each folder is listed on its own, so that a series is converted from the folders that
- * hold it and not from a whole session; `onRead` is told the share of the files listed so far.
+ * hold it and not from a whole session. Several are listed at once and merged in the folders' order,
+ * so the series, the first failure and the shares `onRead` is told are those of one after another.
  */
 export async function listDicom(
   files: File[],
@@ -113,22 +117,40 @@ export async function listDicom(
   const found = new Map<string, DicomSeries>();
   let read = 0;
   let undecoded: string | undefined;
-  for (const folder of byFolder(files)) {
-    const listing = await listed(folder, signal);
-    undecoded ??= listing.undecoded;
-    // dcm2niix lists a series of two image sizes twice, under one id.
-    const listedHere = new Set<string>();
-    for (const series of imageSeries(listing.listing)) {
-      const held = found.get(series.id);
-      if (!held) found.set(series.id, { ...series, files: [...folder] });
-      else {
-        held.images += series.images;
-        if (!listedHere.has(series.id)) held.files.push(...folder);
+  const folders = byFolder(files);
+  const ended = new AbortController();
+  const stop = () => ended.abort(signal.reason);
+  if (signal.aborted) stop();
+  signal.addEventListener('abort', stop, { once: true });
+  const listings: ReturnType<typeof listed>[] = [];
+  for (const [n, folder] of folders.entries())
+    listings.push(
+      Promise.resolve(listings[n - LISTINGS_AT_ONCE]).then(() => listed(folder, ended.signal)),
+    );
+  // A later folder's failure is said in its turn, or never.
+  Promise.all(listings).catch(() => {});
+  try {
+    for (const [n, folder] of folders.entries()) {
+      signal.throwIfAborted();
+      const listing = await listings[n]!;
+      undecoded ??= listing.undecoded;
+      // dcm2niix lists a series of two image sizes twice, under one id.
+      const listedHere = new Set<string>();
+      for (const series of imageSeries(listing.listing)) {
+        const held = found.get(series.id);
+        if (!held) found.set(series.id, { ...series, files: [...folder] });
+        else {
+          held.images += series.images;
+          if (!listedHere.has(series.id)) held.files.push(...folder);
+        }
+        listedHere.add(series.id);
       }
-      listedHere.add(series.id);
+      read += folder.length;
+      onRead(read / files.length);
     }
-    read += folder.length;
-    onRead(read / files.length);
+  } finally {
+    signal.removeEventListener('abort', stop);
+    ended.abort();
   }
   if (!found.size) {
     throw undecoded
