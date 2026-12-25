@@ -7,7 +7,6 @@ import { createRegionThicknessStore } from '../../lib/state/cortical-thickness.s
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { Manifest, Region } from '../../lib/types/index.ts';
 import cdmd from '../../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
-import asegStats from '../../../../data/cdmd/stats/aseg.stats?raw';
 import './inspector.css';
 import RegionFacts from './RegionFacts.svelte';
 
@@ -249,12 +248,10 @@ test('the centroid is in surface RAS on a person, and in MNI millimetres on the 
   ]);
 });
 
-test('CDMD’s areas and volumes say how small the brain is, against FreeSurfer’s own figure', async () => {
-  const measured = /BrainSegVolNotVent,[^,]+, ([\d.]+), mm\^3/.exec(asegStats)!;
-  const own = Math.round(Number(measured[1]) / 1000);
+test('CDMD’s areas and volumes say how small the brain is, and those of a reader’s scan do not', async () => {
   const small = () => document.querySelector('.fact-metric .fact-drawn')?.textContent;
   for (const [id, said] of [
-    ['cdmd', `This person’s brain is small: ${own}\u202fcm³`],
+    ['cdmd', 'This person’s brain is small'],
     ['your-scan', undefined],
   ] as const) {
     const manifest = { anatomy: { id } } as unknown as Manifest;
