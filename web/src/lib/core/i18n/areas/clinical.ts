@@ -43,6 +43,7 @@ export const en = {
   // What revealing a deficit's regions changed in the reader's own settings, one clause each.
   changed: {
     cut: 'section closed',
+    cutMoved: 'section moved to the region',
     isolation: 'isolation cleared',
     hemisphere: {
       both: 'both hemispheres shown',
@@ -142,6 +143,7 @@ export const fr: typeof en = {
   },
   changed: {
     cut: 'coupe fermée',
+    cutMoved: 'coupe déplacée sur la région',
     isolation: 'isolement retiré',
     hemisphere: {
       both: 'deux hémisphères affichés',

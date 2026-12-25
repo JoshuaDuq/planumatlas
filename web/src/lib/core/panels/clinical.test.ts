@@ -93,6 +93,17 @@ test('what opening a deficit changed is said once, as one sentence naming only w
   );
 });
 
+test('a section moved to the region is said after what else changed', () => {
+  const after = { ...settings, atlas: 'hcp-mmp' };
+  const cutMoved = { cutMoved: true };
+  assert.equal(revealNotice('en', settings, settings, cutMoved), 'Section moved to the region.');
+  assert.equal(revealNotice('fr', settings, settings, cutMoved), 'Coupe déplacée sur la région.');
+  assert.equal(
+    revealNotice('en', settings, after, cutMoved),
+    'Atlas set to HCP-MMP and section moved to the region.',
+  );
+});
+
 test('an atlas moved is named once: the cut is labelled by it without a word of its own', () => {
   const after = { ...settings, atlas: 'hcp-mmp' };
   assert.equal(revealNotice('en', settings, after), 'Atlas set to HCP-MMP.');

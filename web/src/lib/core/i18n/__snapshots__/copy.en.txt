@@ -256,6 +256,7 @@
   ],
   "changed": {
    "cut": "section closed",
+   "cutMoved": "section moved to the region",
    "isolation": "isolation cleared",
    "hemisphere": {
     "both": "both hemispheres shown",

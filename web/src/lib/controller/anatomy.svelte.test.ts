@@ -1213,6 +1213,75 @@ describe('the six reveal reasons beyond the first two (CTRL-18)', () => {
   });
 });
 
+describe('a region chosen by name with a cut open', () => {
+  /** A coronal cut `distance` mm in front of the region's anchor. */
+  async function cutBeside(id: string, distance: number) {
+    await engine.sections.setMode('coronal');
+    const offset = engine.model.anchorOf(id)![1] + distance;
+    engine.sections.setOffset(offset);
+    return offset;
+  }
+
+  test.each([
+    ['a cortical region', SULCUS],
+    ['a structure', 'learning:left:thalamus'],
+  ])('a cut that misses %s moves to it, which is said, with the way back', async (_, id) => {
+    const { anatomy, session, reader } = build();
+    const offset = await cutBeside(id, 40);
+    reader.capture.mockImplementation(
+      () =>
+        ({ offset: engine.sections.offset, region: engine.model.state.selectedRegion }) as never,
+    );
+    reader.apply.mockResolvedValue([]);
+    anatomy.selectRegion(id, { frame: true });
+    expect(engine.sections.state.crosshair).toEqual(engine.model.anchorOf(id));
+    expect(engine.sections.state.mode).toBe('coronal');
+    expect(session.state.notice).toMatchObject({
+      text: 'Section moved to the region.',
+      action: null,
+    });
+    expect(anatomy.revealedRegion).toBe(id);
+    await anatomy.restoreBeforeReveal();
+    expect(reader.apply.mock.lastCall![0]).toEqual({ offset, region: null });
+  });
+
+  test('a cut that shows the region stays, and nothing is said', async () => {
+    const { anatomy, session } = build();
+    const offset = await cutBeside(SULCUS, 5);
+    anatomy.selectRegion(SULCUS, { frame: true });
+    expect(engine.sections.offset).toBe(offset);
+    expect(session.state.notice).toBeNull();
+    expect(anatomy.revealedRegion).toBeNull();
+  });
+
+  test('a click on the model leaves the cut where it is', async () => {
+    const { anatomy } = build();
+    const offset = await cutBeside(SULCUS, 40);
+    anatomy.pickRegion(SULCUS);
+    expect(engine.sections.offset).toBe(offset);
+  });
+
+  test('a region of another atlas is said once, with the atlas and the move', async () => {
+    const { anatomy, session } = build();
+    await cutBeside(HCP, 40);
+    await anatomy.revealRegion('other-atlas', HCP);
+    expect(engine.sections.state.crosshair).toEqual(engine.model.anchorOf(HCP));
+    expect(session.state.notice?.text).toBe(
+      'Atlas set to HCP-MMP and section moved to the region.',
+    );
+  });
+
+  test('a link in a region’s sheet moves the cut, and no camera on the whole brain', async () => {
+    const { anatomy } = build();
+    const moves = cameraMethods().length;
+    await anatomy.showRegion(OTHER);
+    expect(cameraMethods()).toHaveLength(moves);
+    await cutBeside(SULCUS, 40);
+    await anatomy.showRegion(SULCUS);
+    expect(engine.sections.state.crosshair).toEqual(engine.model.anchorOf(SULCUS));
+  });
+});
+
 describe('a cut-only region (CTRL-19)', () => {
   test.each([
     { anchor: [10, -20, 5], expected: -20 },

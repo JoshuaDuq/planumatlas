@@ -256,6 +256,7 @@
   ],
   "changed": {
    "cut": "coupe fermée",
+   "cutMoved": "coupe déplacée sur la région",
    "isolation": "isolement retiré",
    "hemisphere": {
     "both": "deux hémisphères affichés",

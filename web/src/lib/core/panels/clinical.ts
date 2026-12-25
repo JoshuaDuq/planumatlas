@@ -70,14 +70,17 @@ export function sideStated(laterality: string, hemispheres: readonly string[]): 
 }
 
 /**
- * What revealing a deficit's regions changed in the reader's own settings, as one sentence for the
+ * What revealing regions changed in the reader's own settings, as one sentence for the
  * notice; null when nothing changed, so nothing is claimed that did not happen.
  */
 export function revealNotice(
   lang: Language,
   before: RevealSettings,
   after: RevealSettings,
-  { atlasInProfile = false }: { atlasInProfile?: boolean } = {},
+  {
+    atlasInProfile = false,
+    cutMoved = false,
+  }: { atlasInProfile?: boolean; cutMoved?: boolean } = {},
 ): string | null {
   const said = t(lang, 'clinical').changed;
   const clauses: string[] = [];
@@ -99,6 +102,7 @@ export function revealNotice(
   if (before.cortex !== after.cortex) {
     clauses.push(after.cortex ? said.cortexShown : said.cortexHidden);
   }
+  if (cutMoved) clauses.push(said.cutMoved);
   if (!clauses.length) return null;
   const sentence = new Intl.ListFormat(lang, { type: 'conjunction' }).format(clauses);
   return `${sentence.charAt(0).toLocaleUpperCase(lang)}${sentence.slice(1)}.`;

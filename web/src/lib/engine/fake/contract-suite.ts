@@ -1382,6 +1382,20 @@ export function defineEngineContract(
         assert.equal(faces().length, 0, 'a closed cut has no face');
       });
 
+      it('shows on a cut only the regions it passes through', async () => {
+        const { model, sections } = world().engine;
+        const structure = model.manifest.regions.find(
+          ({ id, kind, hemisphere }) =>
+            kind === 'structure' && hemisphere === 'left' && model.isRegionDrawn(id),
+        )!.id;
+        assert.equal(sections.shows(structure), false, 'no cut is open');
+        await sections.setMode('coronal');
+        sections.setCrosshair(model.anchorOf(structure)!);
+        assert.equal(sections.shows(structure), true);
+        sections.setOffset(sections.offsetRange[0]);
+        assert.equal(sections.shows(structure), false, 'the plane is behind the brain');
+      });
+
       it('keeps a cut face the reader sees in sight', async () => {
         const { model, sections, camera } = world().engine;
         await sections.setMode('coronal');

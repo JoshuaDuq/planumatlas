@@ -352,6 +352,11 @@ export interface EngineSections {
   cutSpacingMm(atlas: string): number;
   /** The bundled LanA ribbon and one cortical label crop, before interpolation. */
   languageGrids(atlas: string): Promise<LanguageGrids>;
+  /**
+   * The open cut passes through a region with a tenth of it or more on each side: of its drawn surface,
+   * or of its label on the cut where it has none. False without a cut.
+   */
+  shows(id: string): boolean;
 
   /** Download and decode the linked MRI and its segmentation. */
   load(): Promise<void>;

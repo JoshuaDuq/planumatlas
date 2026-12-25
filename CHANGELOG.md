@@ -22,6 +22,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A cortical region chosen by name is shown on the brain: in its colour on an opaque grey cortex, from
   a view that shows it. The present view stays if it shows the region well. For a region of the medial
   face the other hemisphere is hidden until **Focus** ends.
+- With a section open, a region chosen by name is shown on it. A section that misses the region moves to
+  it, and **Restore previous view** goes back.
 - The search in **Anatomy** lists matches of the other atlases under each atlas's name when the shown
   one has none. Three numbers, such as `-42, 22, 6`, offer to place them as a coordinate.
 - When no region has the name searched for, the search in **Anatomy** lists the regions whose

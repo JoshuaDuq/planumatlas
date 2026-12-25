@@ -16,6 +16,7 @@ import type {
 import type { BrainAtlas } from './model/brain-atlas.ts';
 import type { BrainSections } from './slices/sections.ts';
 import { stagedFrame } from './slices/coordinates.ts';
+import { cutShows } from './slices/cut-shows.ts';
 import { drawnRegionAt } from './slices/region-at.ts';
 import type { Frame } from './slices/coordinates.ts';
 import { sampleSlice, windowSlice, type SliceSamples } from './slices/sampling.ts';
@@ -220,6 +221,16 @@ export function createEngineSections(
     },
     cutSpacingMm: (atlas) => sections.tissues.metadata?.atlases[atlas]?.voxel_spacing_mm?.[0] ?? 1,
     languageGrids: (atlas) => sections.languageGrids(atlas),
+    shows(id) {
+      if (!sections.active) return false;
+      const layer = sections.tissues.layers.get(sections.state.cutAtlas);
+      const code = layer?.codes.get(id);
+      return cutShows(
+        sections.frame,
+        sections.model.visibleMeshes.filter((mesh) => mesh.userData['region_id'] === id),
+        layer && code !== undefined ? { volume: layer.volume, code } : null,
+      );
+    },
 
     load: () => sections.load(),
     prefetch,

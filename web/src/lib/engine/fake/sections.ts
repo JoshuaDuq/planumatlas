@@ -296,6 +296,12 @@ export function createFakeSections({
     async languageGrids() {
       throw new Error('The fake has no language ribbon.');
     },
+    // Each region is a 10 mm ball round its anchor, as `seenAt` shows its face.
+    shows(id) {
+      if (!active()) return false;
+      const { normal, center } = frame();
+      return Math.abs(dot(model.anchorOf(id)!, normal) - dot(center, normal)) < 10;
+    },
 
     // The fake has nothing to download or compile.
     async prefetch() {},

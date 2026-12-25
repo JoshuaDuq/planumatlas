@@ -169,17 +169,19 @@ export function createAnatomyCommands(
    * Frame the selected region from where the camera already is. A structure the opaque
    * cortex hides is framed with its surroundings and focused, so it shows in its colour through
    * everything ghosted around it. So is a cortical region chosen by name (`named`) that no view of the
-   * brain shows (`showOnBrain`).
+   * brain shows (`showOnBrain`). An open cut that misses a region chosen by name moves to it; true
+   * when it did.
    */
   function focusSelection({
     immediate = false,
     named = false,
-  }: MoveOptions & { named?: boolean } = {}) {
-    if (frameLandmark({ immediate })) return;
+  }: MoveOptions & { named?: boolean } = {}): boolean {
+    if (frameLandmark({ immediate })) return false;
     const id = engineState.model.selectedRegion?.id;
-    if (!id) return;
+    if (!id) return false;
     const region = model.regions.get(id)!;
-    if (named && region.kind === 'cortex' && showOnBrain(id, { immediate })) return;
+    if (named && region.kind === 'cortex' && showOnBrain(id, { immediate })) return false;
+    const cutMoved = named && sections.active && !sections.shows(id) && cutThrough(id);
     const { cortexVisible, cortexOpacity, isolatedRegion } = model.settings;
     const hidden = beneathCortex(region) && cortexVisible && cortexOpacity >= 1;
     const lost = named && region.kind === 'cortex';
@@ -193,6 +195,30 @@ export function createAnatomyCommands(
       }
     }
     camera.frameRegion(id, { immediate, context: hidden });
+    return cutMoved;
+  }
+
+  /** Move the open cut to a region's anchor; false when it is there already. */
+  function cutThrough(id: string): boolean {
+    const anchor = model.anchorOf(id);
+    if (!anchor) return false;
+    const { offset } = sections;
+    sections.setCrosshair(crosshairThrough(anchor, sections.frame.normal, sections.offsetRange));
+    return Math.abs(sections.offset - offset) > 1e-6;
+  }
+
+  /**
+   * Frame the region just chosen by name, and say what showing it changed since `before`, with the way
+   * back to `scene`. Its Restore is the location bar's while the region is in front, so the notice does
+   * not offer it a second time.
+   */
+  function showNamed(id: string, scene: ReaderState, before = settingsNow()) {
+    const after = settingsNow();
+    const cutMoved = focusSelection({ named: true });
+    const said = revealNotice(session.state.lang, before, after, { cutMoved });
+    if (!said) return;
+    beforeReveal = { scene, region: id };
+    session.notify({ kind: 'info', text: said, action: null });
   }
 
   /**
@@ -256,6 +282,7 @@ export function createAnatomyCommands(
     if (!same && session.state.notice?.focusRegion) session.notify(null);
     // Any other choice ends a stage click's offer for good.
     if (replaced && id !== replaced.by) replaced = null;
+    const scene = frame && !same ? reader.capture() : null;
     model.select(id);
     // What is open and where the detail stands now are not the reader's doing in the new region.
     if (!same) ui.markReadingPlace();
@@ -272,7 +299,7 @@ export function createAnatomyCommands(
       ui.revealOnSelect();
     }
     ui.dismissHelp();
-    if (frame && !same) focusSelection({ named: true });
+    if (scene) showNamed(id, scene);
     // The tree passes an empty query. Wait until a downloaded or revealed region really opens.
     if (picked || fromQuery !== undefined) {
       for (const listener of choices) listener(id);
@@ -442,16 +469,11 @@ export function createAnatomyCommands(
     if (reason === 'isolated') model.clearIsolation();
     // A cut-only region is nowhere until a plane exists. Coronal is the
     // conventional default, and the panel moves it from there.
-    const cutThrough = async () => {
+    const openCut = async () => {
       await commands.cut('coronal', current);
-      const coordinates = model.anchorOf(id);
-      if (current() && coordinates && sections.active) {
-        sections.setCrosshair(
-          crosshairThrough(coordinates, sections.frame.normal, sections.offsetRange),
-        );
-      }
+      if (current() && sections.active) cutThrough(id);
     };
-    if (reason === 'no-cut') await cutThrough();
+    if (reason === 'no-cut') await openCut();
     // A cut's labels follow the colouring and the internal anatomy: a region of a colouring's map
     // comes with that colouring, NextBrain's with its level, and gyral white matter, which the
     // surface atlases' cuts share, once neither replaces their labels.
@@ -460,7 +482,7 @@ export function createAnatomyCommands(
       await commands.applySurfaceColor(colourShowing(region), current);
       // A map's region is shown through itself even where the surfaces draw the map too: much of it lies
       // out of sight of the surface.
-      if (current() && region.kind === 'tissue-region' && !sections.active) await cutThrough();
+      if (current() && region.kind === 'tissue-region' && !sections.active) await openCut();
     }
     if (reason === 'other-detail') {
       const region = model.regions.get(id)!;
@@ -497,14 +519,7 @@ export function createAnatomyCommands(
     try {
       if (!(await reveal(reason, id, current)) || !current() || !id) return;
       selectNow(id, { fromQuery });
-      // What the reveal changed is said; its Restore is the location bar's while the region is in
-      // front, so the notice does not offer it a second time.
-      const said = revealNotice(session.state.lang, before, settingsNow());
-      if (said) {
-        beforeReveal = { scene, region: id };
-        session.notify({ kind: 'info', text: said, action: null });
-      }
-      focusSelection({ named: true });
+      showNamed(id, scene, before);
     } catch (error) {
       commands.failIfCurrent(current, 'region', error, undefined, () => {
         void revealRegion(reason, id, fromQuery);
@@ -543,7 +558,8 @@ export function createAnatomyCommands(
   async function showRegion(id: string) {
     const { reason } = visibilityOf(model.regions.get(id)!, model.settings);
     if (reason) await revealRegion(reason, id);
-    else selectRegion(id);
+    // On the whole brain the camera stays where it is; a cut may have removed the region.
+    else selectRegion(id, { frame: sections.active });
   }
 
   /** A constituent of an overview structure: show it with its own layers, then frame it. */
@@ -551,11 +567,12 @@ export function createAnatomyCommands(
     // One without a surface is shown on a cut.
     if (model.regions.get(id)!.kind === 'tissue-region') return showRegion(id);
     const current = commands.begin();
+    const scene = reader.capture();
     try {
       model.setInternalSystem(null);
       if (await commands.openRegion(id, current)) {
         commands.succeeded('region');
-        focusSelection({ named: true });
+        showNamed(id, scene);
       }
     } catch (error) {
       commands.failIfCurrent(current, 'region', error, undefined, () => {
