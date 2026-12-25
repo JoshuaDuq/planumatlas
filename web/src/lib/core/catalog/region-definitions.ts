@@ -1,11 +1,20 @@
 import records from '../../../../../data/region-definitions.yaml';
-import type { Localised, Region } from '../../types/index.ts';
+import type { Language, Localised, Region } from '../../types/index.ts';
 
 export interface RegionDefinition {
   text: Localised;
+  /** What it connects with. `{side}` in the partner's id stands for the region's own side. */
+  connection: { partner: string; text: Record<Language, ConnectionText> } | null;
   sources: { label: string; href: string }[];
   /** The region's own note has a row of its own, instead of moving into Parts. */
   keepNote: boolean;
+}
+
+/** A sentence around the partner's name. */
+interface ConnectionText {
+  before: string;
+  name: string;
+  after: string;
 }
 
 export interface DefinitionData {
@@ -19,6 +28,8 @@ export interface DefinitionData {
     sources: string[];
     keep_note?: boolean;
     text: Localised;
+    /** The partner's name stands in brackets. */
+    connection?: { partner: string; sources: string[]; text: Localised };
   }[];
   /** What a sheet says of where its atlas puts a region, under Segmentation limits. */
   notes: {
@@ -37,13 +48,24 @@ export interface DefinitionData {
   }[];
 }
 
+function aroundPartner(sentence: string): ConnectionText {
+  const [before, name, after] = sentence.split(/[[\]]/) as [string, string, string];
+  return { before, name, after };
+}
+
 const data = records as DefinitionData;
 const references = new Map(data.references.map((reference) => [reference.id, reference]));
 const definitions = new Map<string, RegionDefinition>();
-for (const { id, also = [], text, sources, keep_note = false } of data.definitions) {
+for (const { id, also = [], text, sources, keep_note = false, connection } of data.definitions) {
   const definition = {
     text,
-    sources: sources.map((source) => {
+    connection: connection
+      ? {
+          partner: connection.partner,
+          text: { en: aroundPartner(connection.text.en), fr: aroundPartner(connection.text.fr) },
+        }
+      : null,
+    sources: [...new Set([...sources, ...(connection?.sources ?? [])])].map((source) => {
       const { short, doi } = references.get(source)!;
       return { label: short, href: `https://doi.org/${doi}` };
     }),
@@ -61,6 +83,19 @@ const sideless = (regionId: string) =>
 /** What a region is and where it sits, or null for one without a definition. */
 export default function definitionOf(regionId: string): RegionDefinition | null {
   return definitions.get(regionId) ?? definitions.get(sideless(regionId)) ?? null;
+}
+
+/** The region this one's connection names, on the same side or the midline. */
+export const partnerOf = (
+  { connection }: RegionDefinition,
+  { hemisphere }: Pick<Region, 'hemisphere'>,
+): string | null => connection?.partner.replace('{side}', hemisphere) ?? null;
+
+/** The definition as a reader sees it, its connection included. */
+export function fullText({ text, connection }: RegionDefinition, lang: Language): string {
+  if (!connection) return text[lang];
+  const { before, name, after } = connection.text[lang];
+  return `${text[lang]} ${before}${name}${after}`;
 }
 
 const notes = new Map(

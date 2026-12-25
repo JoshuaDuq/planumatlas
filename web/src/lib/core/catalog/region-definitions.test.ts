@@ -4,7 +4,13 @@ import referenceFile from '../../../../../data/reference-records.json';
 import cdmd from '../../../../../public/models/cdmd/manifest.json';
 import mni152 from '../../../../../public/models/mni152/manifest.json';
 import type { Region } from '../../types/index.ts';
-import definitionOf, { noteOf, supplyOf, type DefinitionData } from './region-definitions.ts';
+import { labelOf } from './labels.ts';
+import definitionOf, {
+  noteOf,
+  partnerOf,
+  supplyOf,
+  type DefinitionData,
+} from './region-definitions.ts';
 
 const { definitions, notes, references, supply } = records as DefinitionData;
 const fetched = referenceFile.records as unknown as Record<
@@ -62,9 +68,59 @@ describe('region definitions', () => {
 
   test('every definition cites sources, and every source is cited', () => {
     for (const { id, sources } of definitions) expect(sources.length, id).toBeGreaterThan(0);
-    expect(new Set(definitions.flatMap(({ sources }) => sources))).toEqual(
+    const connections = definitions.flatMap(({ connection }) => connection ?? []);
+    for (const { partner, sources } of connections)
+      expect(sources.length, partner).toBeGreaterThan(0);
+    expect(new Set([...definitions, ...connections].flatMap(({ sources }) => sources))).toEqual(
       new Set(references.map(({ id }) => id)),
     );
+  });
+
+  const connected = definitions.filter(({ connection }) => connection);
+
+  test.each(connected.map((definition) => [definition.source_name, definition] as const))(
+    '%s names its partner in words of the partner’s own name, on the same side of every anatomy',
+    (_, definition) => {
+      const words = (name: string) =>
+        name
+          .toLowerCase()
+          .match(/[\p{L}]+/gu)!
+          .filter((word) => word !== 'the');
+      // “gyrus” for “gyri”, “occipital” for “occipitaux”
+      const stem = (word: string) => word.slice(0, Math.max(3, word.length - 3));
+      for (const regions of anatomies) {
+        const byId = new Map(regions.map((region) => [region.id, region]));
+        const drawn = drawnAs(regions, definition);
+        expect(drawn.length).toBeGreaterThan(0);
+        for (const region of drawn) {
+          const partner = byId.get(partnerOf(definitionOf(region.id)!, region)!)!;
+          expect(partner.id).not.toBe(region.id);
+          expect([region.hemisphere, 'midline']).toContain(partner.hemisphere);
+          for (const lang of ['en', 'fr'] as const) {
+            const named = [...definition.connection!.text[lang].matchAll(/\[(.+?)\]/g)];
+            expect(named).toHaveLength(1);
+            const listed = words(labelOf(partner, lang)!.name);
+            for (const word of words(named[0]![1]!))
+              expect(
+                listed.some((other) => other.startsWith(stem(word))),
+                word,
+              ).toBe(true);
+          }
+        }
+      }
+    },
+  );
+
+  test('a region’s papers include those of its connection, once each', () => {
+    const labels = definitionOf('destrieux:left:29')!.sources.map(({ label }) => label);
+    expect(labels).toEqual([
+      'Destrieux et al. (2010)',
+      'Rademacher et al. (1993)',
+      'Chouinard & Paus (2006)',
+      'Gordon et al. (2023)',
+      'Welniarz et al. (2017)',
+      'Jang (2014)',
+    ]);
   });
 
   test('a note that leaves the top of the sheet has a Parts section to go to', () => {

@@ -79,6 +79,17 @@
     color: var(--text-primary);
     line-height: var(--lh-prose);
   }
+  .region-detail .region-partner {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .region-detail .region-partner:hover {
+      color: var(--accent-hover);
+    }
+  }
   .region-detail .selected-hint {
     margin-top: var(--space-2);
     font-size: var(--text-ui);

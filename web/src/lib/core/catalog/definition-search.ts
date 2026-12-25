@@ -1,5 +1,5 @@
 import type { Language, Region } from '../../types/index.ts';
-import definitionOf from './region-definitions.ts';
+import definitionOf, { fullText } from './region-definitions.ts';
 
 const fold = (text: string) =>
   text
@@ -39,9 +39,9 @@ export default function namedInDefinitions<R extends { region: Region }>(
   const sentencesOf = new Intl.Segmenter(lang, { granularity: 'sentence' });
   return structures
     .flatMap((sides) => {
-      const text = definitionOf(sides[0]!.region.id)?.text[lang];
-      if (!text) return [];
-      for (const { segment } of sentencesOf.segment(text)) {
+      const definition = definitionOf(sides[0]!.region.id);
+      if (!definition) return [];
+      for (const { segment } of sentencesOf.segment(fullText(definition, lang))) {
         const folded = fold(segment);
         const at = wordsAt(folded, words);
         if (at < 0) continue;

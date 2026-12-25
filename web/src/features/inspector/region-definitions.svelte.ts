@@ -10,6 +10,10 @@ export const regionDefinitions = {
   get of() {
     return lazy.view.component?.default ?? null;
   },
+  /** Finds the region a definition's connection names; null until the texts are here. */
+  get partnerOf() {
+    return lazy.view.component?.partnerOf ?? null;
+  },
   /** Looks up a region's placement note; null until the texts are here. */
   get noteOf() {
     return lazy.view.component?.noteOf ?? null;

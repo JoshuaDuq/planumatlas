@@ -17,6 +17,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   arousal nuclei, the spinal cord and the arterial territories have one for every region. So do 131
   NextBrain structures, among them the nuclei of the thalamus, hypothalamus and amygdala. The note on
   the labels a structure combines is now under **Parts**.
+- The definitions of most gyri, and of four deep structures, end with a connection to another region
+  and its sources. Pressing the region's name opens it.
 - A cortical region chosen by name is shown on the brain: in its colour on an opaque grey cortex, from
   a view that shows it. The present view stays if it shows the region well. For a region of the medial
   face the other hemisphere is hidden until **Focus** ends.

@@ -470,6 +470,24 @@
    "pages": "445-469",
    "corrections": []
   },
+  "pmid:1383283": {
+   "pmid": "1383283",
+   "pmcid": null,
+   "doi": "10.1002/cne.903220403",
+   "doi_source": "pubmed",
+   "title": "Cingulate input to the primary and supplementary motor cortices in the rhesus monkey: evidence for somatotopy in areas 24c and 23c",
+   "authors": [
+    "Morecraft RJ",
+    "Van Hoesen GW"
+   ],
+   "year": 1992,
+   "pubdate": "1992 Aug 22",
+   "journal": "Journal of Comparative Neurology",
+   "volume": "322",
+   "issue": "4",
+   "pages": "471-489",
+   "corrections": []
+  },
   "pmid:1407573": {
    "pmid": "1407573",
    "pmcid": null,
@@ -2198,6 +2216,26 @@
    "volume": "49",
    "issue": "10",
    "pages": "1160-1164",
+   "corrections": []
+  },
+  "pmid:3789663": {
+   "pmid": "3789663",
+   "pmcid": null,
+   "doi": "10.1002/ana.410200406",
+   "doi_source": "pubmed",
+   "title": "Perforant pathway changes and the memory impairment of Alzheimer's disease",
+   "authors": [
+    "Hyman BT",
+    "Van Hoesen GW",
+    "Kromer LJ",
+    "Damasio AR"
+   ],
+   "year": 1986,
+   "pubdate": "1986 Oct",
+   "journal": "Annals of Neurology",
+   "volume": "20",
+   "issue": "4",
+   "pages": "472-481",
    "corrections": []
   },
   "pmid:3790993": {
@@ -3990,6 +4028,24 @@
    "pages": "281-287",
    "corrections": []
   },
+  "pmid:8186960": {
+   "pmid": "8186960",
+   "pmcid": null,
+   "doi": "10.1093/brain/117.2.347",
+   "doi_source": "pubmed",
+   "title": "Leg weakness due to stroke. Site of lesions, weakness patterns and causes",
+   "authors": [
+    "Schneider R",
+    "Gautier JC"
+   ],
+   "year": 1994,
+   "pubdate": "1994 Apr",
+   "journal": "Brain",
+   "volume": "117",
+   "issue": "2",
+   "pages": "347-354",
+   "corrections": []
+  },
   "pmid:8201351": {
    "pmid": "8201351",
    "pmcid": "PMC1072942",
@@ -5639,6 +5695,26 @@
    "volume": "65",
    "issue": "1",
    "pages": "126-130",
+   "corrections": []
+  },
+  "pmid:9674562": {
+   "pmid": "9674562",
+   "pmcid": null,
+   "doi": "10.1002/(sici)1096-9861(19980803)397:3<357::aid-cne4>3.0.co;2-1",
+   "doi_source": "crossref",
+   "title": "Human retinohypothalamic tract as revealed by in vitro postmortem tracing",
+   "authors": [
+    "Dai J",
+    "Van der Vliet J",
+    "Swaab DF",
+    "Buijs RM"
+   ],
+   "year": 1998,
+   "pubdate": "1998 Aug 03",
+   "journal": "The Journal of Comparative Neurology",
+   "volume": "397",
+   "issue": "3",
+   "pages": "357-370",
    "corrections": []
   },
   "pmid:9692322": {
@@ -9437,6 +9513,27 @@
    "pages": "8432-8444",
    "corrections": []
   },
+  "pmid:12968011": {
+   "pmid": "12968011",
+   "pmcid": null,
+   "doi": "10.1152/jn.00500.2003",
+   "doi_source": "pubmed",
+   "title": "Functional connections between auditory cortex on Heschl's gyrus and on the lateral superior temporal gyrus in humans",
+   "authors": [
+    "Brugge JF",
+    "Volkov IO",
+    "Garell PC",
+    "Reale RA",
+    "Howard MA 3rd"
+   ],
+   "year": 2003,
+   "pubdate": "2003 Dec",
+   "journal": "Journal of Neurophysiology",
+   "volume": "90",
+   "issue": "6",
+   "pages": "3750-3763",
+   "corrections": []
+  },
   "pmid:12975812": {
    "pmid": "12975812",
    "pmcid": null,
@@ -10582,6 +10679,28 @@
    "pages": "338-340",
    "corrections": []
   },
+  "pmid:15705610": {
+   "pmid": "15705610",
+   "pmcid": null,
+   "doi": "10.1093/brain/awh423",
+   "doi_source": "pubmed",
+   "title": "New insights into the anatomo-functional connectivity of the semantic system: a study using cortico-subcortical electrostimulations",
+   "authors": [
+    "Duffau H",
+    "Gatignol P",
+    "Mandonnet E",
+    "Peruzzi P",
+    "Tzourio-Mazoyer N",
+    "Capelle L"
+   ],
+   "year": 2005,
+   "pubdate": "2005 Apr",
+   "journal": "Brain",
+   "volume": "128",
+   "issue": "4",
+   "pages": "797-810",
+   "corrections": []
+  },
   "pmid:15706050": {
    "pmid": "15706050",
    "pmcid": "PMC5488615",
@@ -10877,6 +10996,27 @@
    "pages": "233-248",
    "corrections": []
   },
+  "pmid:15917289": {
+   "pmid": "15917289",
+   "pmcid": null,
+   "doi": "10.1093/brain/awh544",
+   "doi_source": "pubmed",
+   "title": "The field defects of anterior temporal lobectomy: a quantitative reassessment of Meyer's loop",
+   "authors": [
+    "Barton JJ",
+    "Hefter R",
+    "Chang B",
+    "Schomer D",
+    "Drislane F"
+   ],
+   "year": 2005,
+   "pubdate": "2005 Sep",
+   "journal": "Brain",
+   "volume": "128",
+   "issue": "9",
+   "pages": "2123-2133",
+   "corrections": []
+  },
   "pmid:15955494": {
    "pmid": "15955494",
    "pmcid": null,
@@ -11065,6 +11205,24 @@
    "volume": "28",
    "issue": "1",
    "pages": "157-189",
+   "corrections": []
+  },
+  "pmid:16022598": {
+   "pmid": "16022598",
+   "pmcid": null,
+   "doi": "10.1146/annurev.neuro.28.061604.135731",
+   "doi_source": "pubmed",
+   "title": "The circuitry of V1 and V2: integration of color, form, and motion",
+   "authors": [
+    "Sincich LC",
+    "Horton JC"
+   ],
+   "year": 2005,
+   "pubdate": "2005",
+   "journal": "Annual Review of Neuroscience",
+   "volume": "28",
+   "issue": "1",
+   "pages": "303-326",
    "corrections": []
   },
   "pmid:16079395": {
@@ -11560,6 +11718,26 @@
    "volume": "129",
    "issue": "3",
    "pages": "767-777",
+   "corrections": []
+  },
+  "pmid:16432221": {
+   "pmid": "16432221",
+   "pmcid": "PMC1345704",
+   "doi": "10.1073/pnas.0507729103",
+   "doi_source": "pubmed",
+   "title": "Neural connections of the posteromedial cortex in the macaque",
+   "authors": [
+    "Parvizi J",
+    "Van Hoesen GW",
+    "Buckwalter J",
+    "Damasio A"
+   ],
+   "year": 2006,
+   "pubdate": "2006 Jan 31",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "volume": "103",
+   "issue": "5",
+   "pages": "1563-1568",
    "corrections": []
   },
   "pmid:16434643": {
@@ -12583,6 +12761,25 @@
    "pages": "372-374",
    "corrections": []
   },
+  "pmid:17126037": {
+   "pmid": "17126037",
+   "pmcid": "PMC2045074",
+   "doi": "10.1016/j.neuroimage.2006.09.046",
+   "doi_source": "pubmed",
+   "title": "Sequence of information processing for emotions based on the anatomic dialogue between prefrontal cortex and amygdala",
+   "authors": [
+    "Ghashghaei HT",
+    "Hilgetag CC",
+    "Barbas H"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Feb 01",
+   "journal": "NeuroImage",
+   "volume": "34",
+   "issue": "3",
+   "pages": "905-923",
+   "corrections": []
+  },
   "pmid:17129187": {
    "pmid": "17129187",
    "pmcid": null,
@@ -13270,6 +13467,27 @@
    "pages": "99-114",
    "corrections": []
   },
+  "pmid:17542641": {
+   "pmid": "17542641",
+   "pmcid": "PMC1885275",
+   "doi": "10.1371/journal.pcbi.0030100",
+   "doi_source": "pubmed",
+   "title": "Hierarchical processing of auditory objects in humans",
+   "authors": [
+    "Kumar S",
+    "Stephan KE",
+    "Warren JD",
+    "Friston KJ",
+    "Griffiths TD"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Jun",
+   "journal": "PLoS Computational Biology",
+   "volume": "3",
+   "issue": "6",
+   "pages": "e100",
+   "corrections": []
+  },
   "pmid:17548798": {
    "pmid": "17548798",
    "pmcid": null,
@@ -13663,6 +13881,30 @@
    "pages": "1575-1586",
    "corrections": []
   },
+  "pmid:17881532": {
+   "pmid": "17881532",
+   "pmcid": "PMC6672665",
+   "doi": "10.1523/jneurosci.2144-07.2007",
+   "doi_source": "pubmed",
+   "title": "Diffusion-weighted imaging tractography-based parcellation of the human lateral premotor cortex identifies dorsal and ventral subregions with anatomical and functional specializations",
+   "authors": [
+    "Tomassini V",
+    "Jbabdi S",
+    "Klein JC",
+    "Behrens TE",
+    "Pozzilli C",
+    "Matthews PM",
+    "Rushworth MF",
+    "Johansen-Berg H"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Sep 19",
+   "journal": "The Journal of Neuroscience",
+   "volume": "27",
+   "issue": "38",
+   "pages": "10259-10269",
+   "corrections": []
+  },
   "pmid:17892479": {
    "pmid": "17892479",
    "pmcid": "PMC2121143",
@@ -13788,6 +14030,30 @@
    "volume": "46",
    "issue": "1",
    "pages": "63-81",
+   "corrections": []
+  },
+  "pmid:17928332": {
+   "pmid": "17928332",
+   "pmcid": "PMC7610815",
+   "doi": "10.1093/cercor/bhm167",
+   "doi_source": "pubmed",
+   "title": "Anatomical connectivity of the subgenual cingulate region targeted with deep brain stimulation for treatment-resistant depression",
+   "authors": [
+    "Johansen-Berg H",
+    "Gutman DA",
+    "Behrens TE",
+    "Matthews PM",
+    "Rushworth MF",
+    "Katz E",
+    "Lozano AM",
+    "Mayberg HS"
+   ],
+   "year": 2008,
+   "pubdate": "2008 Jun",
+   "journal": "Cerebral Cortex",
+   "volume": "18",
+   "issue": "6",
+   "pages": "1374-1383",
    "corrections": []
   },
   "pmid:17934278": {
@@ -14040,6 +14306,24 @@
    "pages": "2141-2157",
    "corrections": []
   },
+  "pmid:18261932": {
+   "pmid": "18261932",
+   "pmcid": "PMC2680198",
+   "doi": "10.1016/j.neuroimage.2007.12.043",
+   "doi_source": "pubmed",
+   "title": "Sequence of information processing for emotions through pathways linking temporal and insular cortices with the amygdala",
+   "authors": [
+    "Höistad M",
+    "Barbas H"
+   ],
+   "year": 2008,
+   "pubdate": "2008 Apr 15",
+   "journal": "NeuroImage",
+   "volume": "40",
+   "issue": "3",
+   "pages": "1016-1033",
+   "corrections": []
+  },
   "pmid:18263624": {
    "pmid": "18263624",
    "pmcid": null,
@@ -14119,6 +14403,29 @@
    "volume": "28",
    "issue": "12",
    "pages": "3030-3041",
+   "corrections": []
+  },
+  "pmid:18367601": {
+   "pmid": "18367601",
+   "pmcid": "PMC6670606",
+   "doi": "10.1523/jneurosci.4434-07.2008",
+   "doi_source": "pubmed",
+   "title": "Effective and structural connectivity in the human auditory cortex",
+   "authors": [
+    "Upadhyay J",
+    "Silver A",
+    "Knaus TA",
+    "Lindgren KA",
+    "Ducros M",
+    "Kim DS",
+    "Tager-Flusberg H"
+   ],
+   "year": 2008,
+   "pubdate": "2008 Mar 26",
+   "journal": "The Journal of Neuroscience",
+   "volume": "28",
+   "issue": "13",
+   "pages": "3341-3349",
    "corrections": []
   },
   "pmid:18375096": {
@@ -14206,6 +14513,26 @@
    "volume": "45",
    "issue": "4",
    "pages": "527-536",
+   "corrections": []
+  },
+  "pmid:18403396": {
+   "pmid": "18403396",
+   "pmcid": "PMC2605172",
+   "doi": "10.1093/cercor/bhn059",
+   "doi_source": "pubmed",
+   "title": "Resting-state functional connectivity reflects structural connectivity in the default mode network",
+   "authors": [
+    "Greicius MD",
+    "Supekar K",
+    "Menon V",
+    "Dougherty RF"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Jan",
+   "journal": "Cerebral Cortex",
+   "volume": "19",
+   "issue": "1",
+   "pages": "72-78",
    "corrections": []
   },
   "pmid:18440580": {
@@ -14562,6 +14889,23 @@
    "pages": "2026-2037",
    "corrections": []
   },
+  "pmid:18760955": {
+   "pmid": "18760955",
+   "pmcid": "PMC2858632",
+   "doi": "10.1016/j.tics.2008.07.004",
+   "doi_source": "pubmed",
+   "title": "Parahippocampal and retrosplenial contributions to human spatial navigation",
+   "authors": [
+    "Epstein RA"
+   ],
+   "year": 2008,
+   "pubdate": "2008 Oct",
+   "journal": "Trends in Cognitive Sciences",
+   "volume": "12",
+   "issue": "10",
+   "pages": "388-396",
+   "corrections": []
+  },
   "pmid:18766025": {
    "pmid": "18766025",
    "pmcid": null,
@@ -14785,6 +15129,26 @@
    "pages": "97-101",
    "corrections": []
   },
+  "pmid:18945892": {
+   "pmid": "18945892",
+   "pmcid": "PMC6671361",
+   "doi": "10.1523/jneurosci.2964-08.2008",
+   "doi_source": "pubmed",
+   "title": "Microstructural organization of the cingulum tract and the level of default mode functional connectivity",
+   "authors": [
+    "van den Heuvel M",
+    "Mandl R",
+    "Luigjes J",
+    "Hulshoff Pol H"
+   ],
+   "year": 2008,
+   "pubdate": "2008 Oct 22",
+   "journal": "The Journal of Neuroscience",
+   "volume": "28",
+   "issue": "43",
+   "pages": "10844-10851",
+   "corrections": []
+  },
   "pmid:18954490": {
    "pmid": "18954490",
    "pmcid": null,
@@ -14961,6 +15325,27 @@
    "pages": "1411-1412",
    "corrections": []
   },
+  "pmid:19013554": {
+   "pmid": "19013554",
+   "pmcid": "PMC4423548",
+   "doi": "10.1016/j.biopsych.2008.09.021",
+   "doi_source": "pubmed",
+   "title": "A tractography analysis of two deep brain stimulation white matter targets for depression",
+   "authors": [
+    "Gutman DA",
+    "Holtzheimer PE",
+    "Behrens TE",
+    "Johansen-Berg H",
+    "Mayberg HS"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Feb 15",
+   "journal": "Biological Psychiatry",
+   "volume": "65",
+   "issue": "4",
+   "pages": "276-282",
+   "corrections": []
+  },
   "pmid:19036765": {
    "pmid": "19036765",
    "pmcid": null,
@@ -15021,6 +15406,25 @@
    "volume": "31",
    "issue": "2",
    "pages": "219-233",
+   "corrections": []
+  },
+  "pmid:19072897": {
+   "pmid": "19072897",
+   "pmcid": "PMC6871122",
+   "doi": "10.1002/hbm.20705",
+   "doi_source": "pubmed",
+   "title": "Two systems of resting state connectivity between the insula and cingulate cortex",
+   "authors": [
+    "Taylor KS",
+    "Seminowicz DA",
+    "Davis KD"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Sep",
+   "journal": "Human Brain Mapping",
+   "volume": "30",
+   "issue": "9",
+   "pages": "2731-2745",
    "corrections": []
   },
   "pmid:19074042": {
@@ -16417,6 +16821,25 @@
    "pages": "234-247",
    "corrections": []
   },
+  "pmid:19906970": {
+   "pmid": "19906970",
+   "pmcid": "PMC2796243",
+   "doi": "10.1523/jneurosci.3398-09.2009",
+   "doi_source": "pubmed",
+   "title": "The spinothalamic system targets motor and sensory areas in the cerebral cortex of monkeys",
+   "authors": [
+    "Dum RP",
+    "Levinthal DJ",
+    "Strick PL"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Nov 11",
+   "journal": "The Journal of Neuroscience",
+   "volume": "29",
+   "issue": "45",
+   "pages": "14223-14235",
+   "corrections": []
+  },
   "pmid:19925181": {
    "pmid": "19925181",
    "pmcid": null,
@@ -17241,6 +17664,24 @@
    "pages": "138-140",
    "corrections": []
   },
+  "pmid:20512370": {
+   "pmid": "20512370",
+   "pmcid": "PMC2899886",
+   "doi": "10.1007/s00429-010-0262-0",
+   "doi_source": "pubmed",
+   "title": "Saliency, switching, attention and control: a network model of insula function",
+   "authors": [
+    "Menon V",
+    "Uddin LQ"
+   ],
+   "year": 2010,
+   "pubdate": "2010 Jun",
+   "journal": "Brain Structure and Function",
+   "volume": "214",
+   "issue": "5-6",
+   "pages": "655-667",
+   "corrections": []
+  },
   "pmid:20512376": {
    "pmid": "20512376",
    "pmcid": "PMC4801482",
@@ -17478,6 +17919,30 @@
    "volume": "30",
    "issue": "33",
    "pages": "11057-11061",
+   "corrections": []
+  },
+  "pmid:20724291": {
+   "pmid": "20724291",
+   "pmcid": null,
+   "doi": "10.1093/brain/awq220",
+   "doi_source": "pubmed",
+   "title": "Operculo-insular pain (parasylvian pain): a distinct central pain syndrome",
+   "authors": [
+    "Garcia-Larrea L",
+    "Perchet C",
+    "Creac'h C",
+    "Convers P",
+    "Peyron R",
+    "Laurent B",
+    "Mauguière F",
+    "Magnin M"
+   ],
+   "year": 2010,
+   "pubdate": "2010 Sep",
+   "journal": "Brain",
+   "volume": "133",
+   "issue": "9",
+   "pages": "2528-2539",
    "corrections": []
   },
   "pmid:20805101": {
@@ -18940,6 +19405,28 @@
    "pages": "350-353",
    "corrections": []
   },
+  "pmid:21719773": {
+   "pmid": "21719773",
+   "pmcid": "PMC3167233",
+   "doi": "10.1161/strokeaha.110.606103",
+   "doi_source": "pubmed",
+   "title": "Impairment of speech production predicted by lesion load of the left arcuate fasciculus",
+   "authors": [
+    "Marchina S",
+    "Zhu LL",
+    "Norton A",
+    "Zipse L",
+    "Wan CY",
+    "Schlaug G"
+   ],
+   "year": 2011,
+   "pubdate": "2011 Aug",
+   "journal": "Stroke",
+   "volume": "42",
+   "issue": "8",
+   "pages": "2251-2256",
+   "corrections": []
+  },
   "pmid:21745637": {
    "pmid": "21745637",
    "pmcid": "PMC4896507",
@@ -19140,6 +19627,27 @@
    "volume": "50",
    "issue": "17",
    "pages": "1865-1865",
+   "corrections": []
+  },
+  "pmid:21893680": {
+   "pmid": "21893680",
+   "pmcid": null,
+   "doi": "10.1093/cercor/bhr226",
+   "doi_source": "pubmed",
+   "title": "White-matter connectivity between face-responsive regions in the human brain",
+   "authors": [
+    "Gschwind M",
+    "Pourtois G",
+    "Schwartz S",
+    "Van De Ville D",
+    "Vuilleumier P"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Jul",
+   "journal": "Cerebral Cortex",
+   "volume": "22",
+   "issue": "7",
+   "pages": "1564-1576",
    "corrections": []
   },
   "pmid:21907811": {
@@ -19638,6 +20146,24 @@
    "pages": "801-809",
    "corrections": []
   },
+  "pmid:22085696": {
+   "pmid": "22085696",
+   "pmcid": null,
+   "doi": "10.1016/j.neulet.2011.10.069",
+   "doi_source": "pubmed",
+   "title": "The anatomical characteristics of superior longitudinal fasciculus I in human brain: Diffusion tensor tractography study",
+   "authors": [
+    "Jang SH",
+    "Hong JH"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Jan 06",
+   "journal": "Neuroscience Letters",
+   "volume": "506",
+   "issue": "1",
+   "pages": "146-148",
+   "corrections": []
+  },
   "pmid:22089541": {
    "pmid": "22089541",
    "pmcid": null,
@@ -19676,6 +20202,24 @@
    "volume": "18",
    "issue": "4",
    "pages": "318-322",
+   "corrections": []
+  },
+  "pmid:22116037": {
+   "pmid": "22116037",
+   "pmcid": "PMC3288461",
+   "doi": "10.1016/j.neuroimage.2011.11.023",
+   "doi_source": "pubmed",
+   "title": "Functional connectivity mapping of the human precuneus by resting state fMRI",
+   "authors": [
+    "Zhang S",
+    "Li CS"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Feb 15",
+   "journal": "NeuroImage",
+   "volume": "59",
+   "issue": "4",
+   "pages": "3548-3562",
    "corrections": []
   },
   "pmid:22130092": {
@@ -20147,6 +20691,29 @@
    "pages": "6-12",
    "corrections": []
   },
+  "pmid:22422148": {
+   "pmid": "22422148",
+   "pmcid": null,
+   "doi": "10.1007/s00429-012-0386-5",
+   "doi_source": "pubmed",
+   "title": "Analysis of the subcomponents and cortical terminations of the perisylvian superior longitudinal fasciculus: a fiber dissection and DTI tractography study",
+   "authors": [
+    "Martino J",
+    "De Witt Hamer PC",
+    "Berger MS",
+    "Lawton MT",
+    "Arnold CM",
+    "de Lucas EM",
+    "Duffau H"
+   ],
+   "year": 2013,
+   "pubdate": "2013 Jan",
+   "journal": "Brain Structure and Function",
+   "volume": "218",
+   "issue": "1",
+   "pages": "105-121",
+   "corrections": []
+  },
   "pmid:22425586": {
    "pmid": "22425586",
    "pmcid": null,
@@ -20388,6 +20955,25 @@
    "volume": "71",
    "issue": "6",
    "pages": "531-546",
+   "corrections": []
+  },
+  "pmid:22632810": {
+   "pmid": "22632810",
+   "pmcid": "PMC3432298",
+   "doi": "10.1016/j.bandl.2012.04.010",
+   "doi_source": "pubmed",
+   "title": "Anatomy of the visual word form area: adjacent cortical circuits and long-range white matter connections",
+   "authors": [
+    "Yeatman JD",
+    "Rauschecker AM",
+    "Wandell BA"
+   ],
+   "year": 2013,
+   "pubdate": "2013 May",
+   "journal": "Brain and Language",
+   "volume": "125",
+   "issue": "2",
+   "pages": "146-155",
    "corrections": []
   },
   "pmid:22638719": {
@@ -21011,6 +21597,23 @@
    "volume": "49",
    "issue": "5",
    "pages": "1420-1434",
+   "corrections": []
+  },
+  "pmid:23040701": {
+   "pmid": "23040701",
+   "pmcid": null,
+   "doi": "10.1016/j.neucli.2012.06.001",
+   "doi_source": "pubmed",
+   "title": "The posterior insular-opercular region and the search of a primary cortex for pain",
+   "authors": [
+    "Garcia-Larrea L"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Oct",
+   "journal": "Neurophysiologie Clinique/Clinical Neurophysiology",
+   "volume": "42",
+   "issue": "5",
+   "pages": "299-313",
    "corrections": []
   },
   "pmid:23041195": {
@@ -21729,6 +22332,26 @@
    "volume": "51",
    "issue": "8",
    "pages": "1408-1416",
+   "corrections": []
+  },
+  "pmid:23630602": {
+   "pmid": "23630602",
+   "pmcid": "PMC3632522",
+   "doi": "10.1371/journal.pone.0061611",
+   "doi_source": "pubmed",
+   "title": "Explicating the face perception network with white matter connectivity",
+   "authors": [
+    "Pyles JA",
+    "Verstynen TD",
+    "Schneider W",
+    "Tarr MJ"
+   ],
+   "year": 2013,
+   "pubdate": "2013",
+   "journal": "PLoS ONE",
+   "volume": "8",
+   "issue": "4",
+   "pages": "e61611",
    "corrections": []
   },
   "pmid:23649697": {
@@ -22716,6 +23339,26 @@
    "pages": "1529",
    "corrections": []
   },
+  "pmid:24134130": {
+   "pmid": "24134130",
+   "pmcid": "PMC4112842",
+   "doi": "10.1111/ejn.12389",
+   "doi_source": "pubmed",
+   "title": "The origin of projections from the posterior cingulate and retrosplenial cortices to the anterior, medial dorsal and laterodorsal thalamic nuclei of macaque monkeys",
+   "authors": [
+    "Aggleton JP",
+    "Saunders RC",
+    "Wright NF",
+    "Vann SD"
+   ],
+   "year": 2014,
+   "pubdate": "2014 Jan",
+   "journal": "European Journal of Neuroscience",
+   "volume": "39",
+   "issue": "1",
+   "pages": "107-123",
+   "corrections": []
+  },
   "pmid:24169814": {
    "pmid": "24169814",
    "pmcid": "PMC3954424",
@@ -22816,6 +23459,27 @@
    "volume": "522",
    "issue": "9",
    "pages": "2179-2190",
+   "corrections": []
+  },
+  "pmid:24365673": {
+   "pmid": "24365673",
+   "pmcid": null,
+   "doi": "10.1016/j.neuroimage.2013.12.022",
+   "doi_source": "pubmed",
+   "title": "The structural and functional connectivity of the posterior cingulate cortex: comparison between deterministic and probabilistic tractography for the investigation of structure-function relationships",
+   "authors": [
+    "Khalsa S",
+    "Mayhew SD",
+    "Chechlacz M",
+    "Bagary M",
+    "Bagshaw AP"
+   ],
+   "year": 2014,
+   "pubdate": "2014 Nov 15",
+   "journal": "NeuroImage",
+   "volume": "102",
+   "issue": null,
+   "pages": "118-127",
    "corrections": []
   },
   "pmid:24392273": {
@@ -23041,6 +23705,26 @@
    "pages": "8",
    "corrections": []
   },
+  "pmid:24607223": {
+   "pmid": "24607223",
+   "pmcid": "PMC4000741",
+   "doi": "10.1016/j.neuron.2014.02.025",
+   "doi_source": "pubmed",
+   "title": "Optic ataxia: from Balint's syndrome to the parietal reach region",
+   "authors": [
+    "Andersen RA",
+    "Andersen KN",
+    "Hwang EJ",
+    "Hauschild M"
+   ],
+   "year": 2014,
+   "pubdate": "2014 Mar 05",
+   "journal": "Neuron",
+   "volume": "81",
+   "issue": "5",
+   "pages": "967-983",
+   "corrections": []
+  },
   "pmid:24649454": {
    "pmid": "24649454",
    "pmcid": "PMC3952319",
@@ -23081,6 +23765,30 @@
    "volume": "10",
    "issue": "3",
    "pages": "e1003538",
+   "corrections": []
+  },
+  "pmid:24687886": {
+   "pmid": "24687886",
+   "pmcid": null,
+   "doi": "10.1002/j.1532-2149.2014.501.x",
+   "doi_source": "pubmed",
+   "title": "Insula and sensory insular cortex and somatosensory control in patients with insular stroke",
+   "authors": [
+    "Baier B",
+    "zu Eulenburg P",
+    "Geber C",
+    "Rohde F",
+    "Rolke R",
+    "Maihöfner C",
+    "Birklein F",
+    "Dieterich M"
+   ],
+   "year": 2014,
+   "pubdate": "2014 Nov",
+   "journal": "European Journal of Pain",
+   "volume": "18",
+   "issue": "10",
+   "pages": "1385-1393",
    "corrections": []
   },
   "pmid:24729106": {
@@ -23346,6 +24054,32 @@
    "volume": "2014",
    "issue": null,
    "pages": "1-4",
+   "corrections": []
+  },
+  "pmid:24832866": {
+   "pmid": "24832866",
+   "pmcid": "PMC4487804",
+   "doi": "10.1016/j.biopsych.2014.03.029",
+   "doi_source": "pubmed",
+   "title": "Defining critical white matter pathways mediating successful subcallosal cingulate deep brain stimulation for treatment-resistant depression",
+   "authors": [
+    "Riva-Posse P",
+    "Choi KS",
+    "Holtzheimer PE",
+    "McIntyre CC",
+    "Gross RE",
+    "Chaturvedi A",
+    "Crowell AL",
+    "Garlow SJ",
+    "Rajendra JK",
+    "Mayberg HS"
+   ],
+   "year": 2014,
+   "pubdate": "2014 Dec 15",
+   "journal": "Biological Psychiatry",
+   "volume": "76",
+   "issue": "12",
+   "pages": "963-969",
    "corrections": []
   },
   "pmid:24847219": {
@@ -24035,6 +24769,28 @@
    "pages": "2847-2861",
    "corrections": []
   },
+  "pmid:25173473": {
+   "pmid": "25173473",
+   "pmcid": null,
+   "doi": "10.1007/s00429-014-0872-z",
+   "doi_source": "pubmed",
+   "title": "Intrahemispheric cortico-cortical connections of the human auditory cortex",
+   "authors": [
+    "Cammoun L",
+    "Thiran JP",
+    "Griffa A",
+    "Meuli R",
+    "Hagmann P",
+    "Clarke S"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Nov",
+   "journal": "Brain Structure and Function",
+   "volume": "220",
+   "issue": "6",
+   "pages": "3537-3553",
+   "corrections": []
+  },
   "pmid:25202241": {
    "pmid": "25202241",
    "pmcid": "PMC4141567",
@@ -24115,6 +24871,23 @@
    "volume": "53",
    "issue": "19",
    "pages": "2251-2254",
+   "corrections": []
+  },
+  "pmid:25284978": {
+   "pmid": "25284978",
+   "pmcid": "PMC4181645",
+   "doi": "10.2147/opth.s59452",
+   "doi_source": "pubmed",
+   "title": "Homonymous hemianopia: challenges and solutions",
+   "authors": [
+    "Goodwin D"
+   ],
+   "year": 2014,
+   "pubdate": "2014",
+   "journal": "Clinical Ophthalmology",
+   "volume": "8",
+   "issue": null,
+   "pages": "1919",
    "corrections": []
   },
   "pmid:25300957": {
@@ -24301,6 +25074,28 @@
    "volume": "34",
    "issue": "46",
    "pages": "15402-15414",
+   "corrections": []
+  },
+  "pmid:25404310": {
+   "pmid": "25404310",
+   "pmcid": "PMC4260539",
+   "doi": "10.1073/pnas.1418503111",
+   "doi_source": "pubmed",
+   "title": "The vertical occipital fasciculus: a century of controversy resolved by in vivo measurements",
+   "authors": [
+    "Yeatman JD",
+    "Weiner KS",
+    "Pestilli F",
+    "Rokem A",
+    "Mezer A",
+    "Wandell BA"
+   ],
+   "year": 2014,
+   "pubdate": "2014 Dec 02",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "volume": "111",
+   "issue": "48",
+   "pages": "E5214-23",
    "corrections": []
   },
   "pmid:25428634": {
@@ -25009,6 +25804,28 @@
    "pages": "184-195",
    "corrections": []
   },
+  "pmid:25782434": {
+   "pmid": "25782434",
+   "pmcid": null,
+   "doi": "10.1007/s00429-015-1028-5",
+   "doi_source": "pubmed",
+   "title": "Subcomponents and connectivity of the superior longitudinal fasciculus in the human brain",
+   "authors": [
+    "Wang X",
+    "Pathak S",
+    "Stefaneanu L",
+    "Yeh FC",
+    "Li S",
+    "Fernandez-Miranda JC"
+   ],
+   "year": 2016,
+   "pubdate": "2016 May",
+   "journal": "Brain Structure and Function",
+   "volume": "221",
+   "issue": "4",
+   "pages": "2075-2092",
+   "corrections": []
+  },
   "pmid:25828567": {
    "pmid": "25828567",
    "pmcid": "PMC4830295",
@@ -25315,6 +26132,25 @@
    "volume": "221",
    "issue": "4",
    "pages": "2123-2134",
+   "corrections": []
+  },
+  "pmid:25945925": {
+   "pmid": "25945925",
+   "pmcid": "PMC4422440",
+   "doi": "10.1371/journal.pone.0124797",
+   "doi_source": "pubmed",
+   "title": "Organization of the Human Frontal Pole Revealed by Large-Scale DTI-Based Connectivity: Implications for Control of Behavior",
+   "authors": [
+    "Orr JM",
+    "Smolker HR",
+    "Banich MT"
+   ],
+   "year": 2015,
+   "pubdate": "2015",
+   "journal": "PLOS ONE",
+   "volume": "10",
+   "issue": "5",
+   "pages": "e0124797",
    "corrections": []
   },
   "pmid:25959040": {
@@ -26582,6 +27418,26 @@
    "pages": "79-89",
    "corrections": []
   },
+  "pmid:26587654": {
+   "pmid": "26587654",
+   "pmcid": null,
+   "doi": "10.3171/2015.5.jns15455",
+   "doi_source": "pubmed",
+   "title": "Fiber tracts of the dorsal language stream in the human brain",
+   "authors": [
+    "Yagmurlu K",
+    "Middlebrooks EH",
+    "Tanriover N",
+    "Rhoton AL Jr"
+   ],
+   "year": 2016,
+   "pubdate": "2016 May",
+   "journal": "Journal of Neurosurgery",
+   "volume": "124",
+   "issue": "5",
+   "pages": "1396-1405",
+   "corrections": []
+  },
   "pmid:26590420": {
    "pmid": "26590420",
    "pmcid": "PMC4656142",
@@ -26741,6 +27597,32 @@
    "volume": "74",
    "issue": null,
    "pages": "96-106",
+   "corrections": []
+  },
+  "pmid:26683170": {
+   "pmid": "26683170",
+   "pmcid": null,
+   "doi": "10.1093/cercor/bhv308",
+   "doi_source": "pubmed",
+   "title": "The Corticocortical Structural Connectivity of the Human Insula",
+   "authors": [
+    "Ghaziri J",
+    "Tucholka A",
+    "Girard G",
+    "Houde JC",
+    "Boucher O",
+    "Gilbert G",
+    "Descoteaux M",
+    "Lippé S",
+    "Rainville P",
+    "Nguyen DK"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Feb 01",
+   "journal": "Cerebral Cortex",
+   "volume": "27",
+   "issue": "2",
+   "pages": "1216-1228",
    "corrections": []
   },
   "pmid:26683594": {
@@ -27228,6 +28110,29 @@
    "volume": "28",
    "issue": "3",
    "pages": "162-167",
+   "corrections": []
+  },
+  "pmid:26906111": {
+   "pmid": "26906111",
+   "pmcid": null,
+   "doi": "10.1007/s00234-016-1650-9",
+   "doi_source": "pubmed",
+   "title": "The uncinate fasciculus as observed using diffusion spectrum imaging in the human brain",
+   "authors": [
+    "Leng B",
+    "Han S",
+    "Bao Y",
+    "Zhang H",
+    "Wang Y",
+    "Wu Y",
+    "Wang Y"
+   ],
+   "year": 2016,
+   "pubdate": "2016 Jun",
+   "journal": "Neuroradiology",
+   "volume": "58",
+   "issue": "6",
+   "pages": "595-606",
    "corrections": []
   },
   "pmid:26909331": {
@@ -27852,6 +28757,33 @@
    "volume": "329",
    "issue": null,
    "pages": "275-283",
+   "corrections": []
+  },
+  "pmid:27252628": {
+   "pmid": "27252628",
+   "pmcid": "PMC4877506",
+   "doi": "10.3389/fnana.2016.00058",
+   "doi_source": "pubmed",
+   "title": "Cortical Terminations of the Inferior Fronto-Occipital and Uncinate Fasciculi: Anatomical Stem-Based Virtual Dissection",
+   "authors": [
+    "Hau J",
+    "Sarubbo S",
+    "Perchey G",
+    "Crivello F",
+    "Zago L",
+    "Mellet E",
+    "Jobard G",
+    "Joliot M",
+    "Mazoyer BM",
+    "Tzourio-Mazoyer N",
+    "Petit L"
+   ],
+   "year": 2016,
+   "pubdate": "2016",
+   "journal": "Frontiers in Neuroanatomy",
+   "volume": "10",
+   "issue": null,
+   "pages": "58",
    "corrections": []
   },
   "pmid:27269606": {
@@ -28482,6 +29414,26 @@
    "volume": "145",
    "issue": "Pt A",
    "pages": "24-43",
+   "corrections": []
+  },
+  "pmid:27721745": {
+   "pmid": "27721745",
+   "pmcid": "PMC5033953",
+   "doi": "10.3389/fnana.2016.00088",
+   "doi_source": "pubmed",
+   "title": "Subcomponents and Connectivity of the Inferior Fronto-Occipital Fasciculus Revealed by Diffusion Spectrum Imaging Fiber Tracking",
+   "authors": [
+    "Wu Y",
+    "Sun D",
+    "Wang Y",
+    "Wang Y"
+   ],
+   "year": 2016,
+   "pubdate": "2016",
+   "journal": "Frontiers in Neuroanatomy",
+   "volume": "10",
+   "issue": null,
+   "pages": "88",
    "corrections": []
   },
   "pmid:27733568": {
@@ -30393,6 +31345,29 @@
    "pages": "613-614",
    "corrections": []
   },
+  "pmid:28866840": {
+   "pmid": "28866840",
+   "pmcid": null,
+   "doi": "10.1007/s00429-017-1471-6",
+   "doi_source": "pubmed",
+   "title": "Topography of the human acoustic radiation as revealed by ex vivo fibers micro-dissection and in vivo diffusion-based tractography",
+   "authors": [
+    "Maffei C",
+    "Jovicich J",
+    "De Benedictis A",
+    "Corsini F",
+    "Barbareschi M",
+    "Chioffi F",
+    "Sarubbo S"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Jan",
+   "journal": "Brain Structure and Function",
+   "volume": "223",
+   "issue": "1",
+   "pages": "449-459",
+   "corrections": []
+  },
   "pmid:28886692": {
    "pmid": "28886692",
    "pmcid": "PMC5591514",
@@ -30442,6 +31417,30 @@
    "volume": "38",
    "issue": "8",
    "pages": "1299-1311",
+   "corrections": []
+  },
+  "pmid:28899757": {
+   "pmid": "28899757",
+   "pmcid": null,
+   "doi": "10.1016/j.brainres.2017.09.005",
+   "doi_source": "pubmed",
+   "title": "Segmentation of the inferior longitudinal fasciculus in the human brain: A white matter dissection and diffusion tensor tractography study",
+   "authors": [
+    "Latini F",
+    "Mårtensson J",
+    "Larsson EM",
+    "Fredrikson M",
+    "Åhs F",
+    "Hjortberg M",
+    "Aldskogius H",
+    "Ryttlefors M"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Nov 15",
+   "journal": "Brain Research",
+   "volume": "1675",
+   "issue": null,
+   "pages": "102-115",
    "corrections": []
   },
   "pmid:28943537": {
@@ -32073,6 +33072,32 @@
    "pages": "215-230",
    "corrections": []
   },
+  "pmid:29872212": {
+   "pmid": "29872212",
+   "pmcid": "PMC5988839",
+   "doi": "10.1038/s41598-018-26995-0",
+   "doi_source": "pubmed",
+   "title": "Subcortical structural connectivity of insular subregions",
+   "authors": [
+    "Ghaziri J",
+    "Tucholka A",
+    "Girard G",
+    "Boucher O",
+    "Houde JC",
+    "Descoteaux M",
+    "Obaid S",
+    "Gilbert G",
+    "Rouleau I",
+    "Nguyen DK"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Jun 05",
+   "journal": "Scientific Reports",
+   "volume": "8",
+   "issue": "1",
+   "pages": "8596",
+   "corrections": []
+  },
   "pmid:29895892": {
    "pmid": "29895892",
    "pmcid": "PMC6292748",
@@ -32160,6 +33185,27 @@
    "volume": "5",
    "issue": "3",
    "pages": "ENEURO.0083-18.2018",
+   "corrections": []
+  },
+  "pmid:29922132": {
+   "pmid": "29922132",
+   "pmcid": "PMC5996125",
+   "doi": "10.3389/fnana.2018.00047",
+   "doi_source": "pubmed",
+   "title": "A Quantitative Tractography Study Into the Connectivity, Segmentation and Laterality of the Human Inferior Longitudinal Fasciculus",
+   "authors": [
+    "Panesar SS",
+    "Yeh FC",
+    "Jacquesson T",
+    "Hula W",
+    "Fernandez-Miranda JC"
+   ],
+   "year": 2018,
+   "pubdate": "2018",
+   "journal": "Frontiers in Neuroanatomy",
+   "volume": "12",
+   "issue": null,
+   "pages": "47",
    "corrections": []
   },
   "pmid:29934530": {
@@ -32801,6 +33847,25 @@
    "pages": "1575-1602",
    "corrections": []
   },
+  "pmid:30224475": {
+   "pmid": "30224475",
+   "pmcid": "PMC6196482",
+   "doi": "10.1073/pnas.1803003115",
+   "doi_source": "pubmed",
+   "title": "Converging evidence for functional and structural segregation within the left ventral occipitotemporal cortex in reading",
+   "authors": [
+    "Lerma-Usabiaga G",
+    "Carreiras M",
+    "Paz-Alonso PM"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Oct 16",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "volume": "115",
+   "issue": "42",
+   "pages": "E9981-E9990",
+   "corrections": []
+  },
   "pmid:30239471": {
    "pmid": "30239471",
    "pmcid": null,
@@ -33183,6 +34248,26 @@
    "volume": "224",
    "issue": "2",
    "pages": "599-612",
+   "corrections": []
+  },
+  "pmid:30481666": {
+   "pmid": "30481666",
+   "pmcid": "PMC6461388",
+   "doi": "10.1016/j.cortex.2018.10.015",
+   "doi_source": "pubmed",
+   "title": "The frontal aslant tract (FAT) and its role in speech, language and executive function",
+   "authors": [
+    "Dick AS",
+    "Garic D",
+    "Graziano P",
+    "Tremblay P"
+   ],
+   "year": 2019,
+   "pubdate": "2019 Feb",
+   "journal": "Cortex",
+   "volume": "111",
+   "issue": null,
+   "pages": "148-163",
    "corrections": []
   },
   "pmid:30520736": {
@@ -33783,6 +34868,27 @@
    "volume": "176",
    "issue": "7",
    "pages": "531-542",
+   "corrections": []
+  },
+  "pmid:31028450": {
+   "pmid": "31028450",
+   "pmcid": null,
+   "doi": "10.1007/s00276-019-02244-5",
+   "doi_source": "pubmed",
+   "title": "Anatomical variability of the arcuate fasciculus: a systematical review",
+   "authors": [
+    "Bernard F",
+    "Zemmoura I",
+    "Ter Minassian A",
+    "Lemée JM",
+    "Menei P"
+   ],
+   "year": 2019,
+   "pubdate": "2019 Aug",
+   "journal": "Surgical and Radiologic Anatomy",
+   "volume": "41",
+   "issue": "8",
+   "pages": "889-900",
    "corrections": []
   },
   "pmid:31061085": {
@@ -34399,6 +35505,29 @@
    "pages": "101693",
    "corrections": []
   },
+  "pmid:31568774": {
+   "pmid": "31568774",
+   "pmcid": null,
+   "doi": "10.1016/j.neuropsychologia.2019.107182",
+   "doi_source": "pubmed",
+   "title": "The white matter architecture underlying semantic processing: A systematic review",
+   "authors": [
+    "Cocquyt EM",
+    "Lanckmans E",
+    "van Mierlo P",
+    "Duyck W",
+    "Szmalec A",
+    "Santens P",
+    "De Letter M"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Jan",
+   "journal": "Neuropsychologia",
+   "volume": "136",
+   "issue": null,
+   "pages": "107182",
+   "corrections": []
+  },
   "pmid:31607099": {
    "pmid": "31607099",
    "pmcid": "PMC6790816",
@@ -34658,6 +35787,29 @@
    "volume": "142",
    "issue": "12",
    "pages": "3975-3990",
+   "corrections": []
+  },
+  "pmid:31779601": {
+   "pmid": "31779601",
+   "pmcid": "PMC6882219",
+   "doi": "10.1186/s12883-019-1537-6",
+   "doi_source": "pubmed",
+   "title": "Automatic labeling of the fanning and curving shape of Meyer's loop for epilepsy surgery: an atlas extracted from high-definition fiber tractography",
+   "authors": [
+    "Shan YZ",
+    "Wang ZM",
+    "Fan XT",
+    "Zhang HQ",
+    "Ren LK",
+    "Wei PH",
+    "Zhao GG"
+   ],
+   "year": 2019,
+   "pubdate": "2019 Nov 28",
+   "journal": "BMC Neurology",
+   "volume": "19",
+   "issue": "1",
+   "pages": "302",
    "corrections": []
   },
   "pmid:31779712": {
@@ -36036,6 +37188,29 @@
    "pages": "117012",
    "corrections": []
   },
+  "pmid:32548630": {
+   "pmid": "32548630",
+   "pmcid": null,
+   "doi": "10.1093/cercor/bhaa160",
+   "doi_source": "pubmed",
+   "title": "Connections of the Human Orbitofrontal Cortex and Inferior Frontal Gyrus",
+   "authors": [
+    "Heather Hsu CC",
+    "Rolls ET",
+    "Huang CC",
+    "Chong ST",
+    "Zac Lo CY",
+    "Feng J",
+    "Lin CP"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Oct 01",
+   "journal": "Cerebral Cortex",
+   "volume": "30",
+   "issue": "11",
+   "pages": "5830-5843",
+   "corrections": []
+  },
   "pmid:32576080": {
    "pmid": "32576080",
    "pmcid": null,
@@ -36056,6 +37231,28 @@
    "volume": "42",
    "issue": "5",
    "pages": "495-504",
+   "corrections": []
+  },
+  "pmid:32579719": {
+   "pmid": "32579719",
+   "pmcid": "PMC7495290",
+   "doi": "10.1111/joa.13223",
+   "doi_source": "pubmed",
+   "title": "The ventral attention network: the mirror of the language network in the right brain hemisphere",
+   "authors": [
+    "Bernard F",
+    "Lemee JM",
+    "Mazerand E",
+    "Leiber LM",
+    "Menei P",
+    "Ter Minassian A"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Oct",
+   "journal": "Journal of Anatomy",
+   "volume": "237",
+   "issue": "4",
+   "pages": "632-642",
    "corrections": []
   },
   "pmid:32580662": {
@@ -36307,6 +37504,32 @@
    "volume": "462",
    "issue": null,
    "pages": "70-88",
+   "corrections": []
+  },
+  "pmid:32778667": {
+   "pmid": "32778667",
+   "pmcid": "PMC7417738",
+   "doi": "10.1038/s41598-020-70410-6",
+   "doi_source": "pubmed",
+   "title": "Anatomy and white matter connections of the fusiform gyrus",
+   "authors": [
+    "Palejwala AH",
+    "O'Connor KP",
+    "Milton CK",
+    "Anderson C",
+    "Pelargos P",
+    "Briggs RG",
+    "Conner AK",
+    "O'Donoghue DL",
+    "Glenn CA",
+    "Sughrue ME"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Aug 10",
+   "journal": "Scientific Reports",
+   "volume": "10",
+   "issue": "1",
+   "pages": "13489",
    "corrections": []
   },
   "pmid:32795446": {
@@ -36740,6 +37963,27 @@
    "volume": "66",
    "issue": "4",
    "pages": "212-214",
+   "corrections": []
+  },
+  "pmid:33146455": {
+   "pmid": "33146455",
+   "pmcid": "PMC7856650",
+   "doi": "10.1002/hbm.25269",
+   "doi_source": "pubmed",
+   "title": "Perceptual learning of tone patterns changes the effective connectivity between Heschl's gyrus and planum temporale",
+   "authors": [
+    "Lumaca M",
+    "Dietz MJ",
+    "Hansen NC",
+    "Quiroga-Martinez DR",
+    "Vuust P"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Mar",
+   "journal": "Human Brain Mapping",
+   "volume": "42",
+   "issue": "4",
+   "pages": "941-952",
    "corrections": []
   },
   "pmid:33180142": {
@@ -38431,6 +39675,32 @@
    "pages": "3264-3276",
    "corrections": []
   },
+  "pmid:34144169": {
+   "pmid": "34144169",
+   "pmcid": null,
+   "doi": "10.1016/j.wneu.2021.06.012",
+   "doi_source": "pubmed",
+   "title": "The Topography of the Frontal Terminations of the Uncinate Fasciculus Revisited Through Focused Fiber Dissections: Shedding Light on a Current Controversy and Introducing the Insular Apex as a Key Anatomoclinical Area",
+   "authors": [
+    "Liakos F",
+    "Komaitis S",
+    "Drosos E",
+    "Neromyliotis E",
+    "Skandalakis GP",
+    "Gerogiannis AI",
+    "Kalyvas AV",
+    "Troupis T",
+    "Stranjalis G",
+    "Koutsarnakis C"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Aug",
+   "journal": "World Neurosurgery",
+   "volume": "152",
+   "issue": null,
+   "pages": "e625-e634",
+   "corrections": []
+  },
   "pmid:34144999": {
    "pmid": "34144999",
    "pmcid": null,
@@ -39026,6 +40296,26 @@
    "pages": "980-982",
    "corrections": []
   },
+  "pmid:34411517": {
+   "pmid": "34411517",
+   "pmcid": "PMC8456481",
+   "doi": "10.1016/j.cell.2021.07.019",
+   "doi_source": "pubmed",
+   "title": "Parallel and distributed encoding of speech across human auditory cortex",
+   "authors": [
+    "Hamilton LS",
+    "Oganian Y",
+    "Hall J",
+    "Chang EF"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Sep 02",
+   "journal": "Cell",
+   "volume": "184",
+   "issue": "18",
+   "pages": "4626-4639.e13",
+   "corrections": []
+  },
   "pmid:34433684": {
    "pmid": "34433684",
    "pmcid": null,
@@ -39042,6 +40332,24 @@
    "volume": "21",
    "issue": "6",
    "pages": "518-520",
+   "corrections": []
+  },
+  "pmid:34446829": {
+   "pmid": "34446829",
+   "pmcid": "PMC8616954",
+   "doi": "10.1038/s41386-021-01128-w",
+   "doi_source": "pubmed",
+   "title": "Prefrontal cortex interactions with the amygdala in primates",
+   "authors": [
+    "Murray EA",
+    "Fellows LK"
+   ],
+   "year": 2022,
+   "pubdate": "2022 Jan",
+   "journal": "Neuropsychopharmacology",
+   "volume": "47",
+   "issue": "1",
+   "pages": "163-179",
    "corrections": []
   },
   "pmid:34450565": {
@@ -39965,6 +41273,25 @@
    "pages": "169-184",
    "corrections": []
   },
+  "pmid:35054913": {
+   "pmid": "35054913",
+   "pmcid": "PMC8775994",
+   "doi": "10.3390/ijms23020729",
+   "doi_source": "pubmed",
+   "title": "Photic Entrainment of the Circadian System",
+   "authors": [
+    "Ashton A",
+    "Foster RG",
+    "Jagannath A"
+   ],
+   "year": 2022,
+   "pubdate": "2022 Jan 10",
+   "journal": "International Journal of Molecular Sciences",
+   "volume": "23",
+   "issue": "2",
+   "pages": "729",
+   "corrections": []
+  },
   "pmid:35063074": {
    "pmid": "35063074",
    "pmcid": "PMC8852337",
@@ -40090,6 +41417,24 @@
    "volume": "32",
    "issue": "2",
    "pages": "264-267",
+   "corrections": []
+  },
+  "pmid:35128919": {
+   "pmid": "35128919",
+   "pmcid": null,
+   "doi": "10.23736/s0390-5616.21.05368-6",
+   "doi_source": "pubmed",
+   "title": "The vertical superior longitudinal fascicle and the vertical occipital fascicle",
+   "authors": [
+    "Mahdy Ali K",
+    "Avesani P"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Dec",
+   "journal": "Journal of Neurosurgical Sciences",
+   "volume": "65",
+   "issue": "6",
+   "pages": "581-589",
    "corrections": []
   },
   "pmid:35139478": {
@@ -43877,6 +45222,33 @@
    "pages": "401-405",
    "corrections": []
   },
+  "pmid:37792280": {
+   "pmid": "37792280",
+   "pmcid": "PMC10619402",
+   "doi": "10.1002/hbm.26497",
+   "doi_source": "pubmed",
+   "title": "Reconstructing the somatotopic organization of the corticospinal tract remains a challenge for modern tractography methods",
+   "authors": [
+    "He J",
+    "Zhang F",
+    "Pan Y",
+    "Feng Y",
+    "Rushmore J",
+    "Torio E",
+    "Rathi Y",
+    "Makris N",
+    "Kikinis R",
+    "Golby AJ",
+    "O'Donnell LJ"
+   ],
+   "year": 2023,
+   "pubdate": "2023 Dec 01",
+   "journal": "Human Brain Mapping",
+   "volume": "44",
+   "issue": "17",
+   "pages": "6055-6073",
+   "corrections": []
+  },
   "pmid:37805021": {
    "pmid": "37805021",
    "pmcid": null,
@@ -46702,6 +48074,25 @@
    "volume": "15",
    "issue": "1",
    "pages": "4948",
+   "corrections": []
+  },
+  "pmid:39932875": {
+   "pmid": "39932875",
+   "pmcid": "PMC12074009",
+   "doi": "10.1093/brain/awaf055",
+   "doi_source": "pubmed",
+   "title": "The inferior fronto-occipital fasciculus: bridging phylogeny, ontogeny and functional anatomy",
+   "authors": [
+    "Giampiccolo D",
+    "Herbet G",
+    "Duffau H"
+   ],
+   "year": 2025,
+   "pubdate": "2025 May 13",
+   "journal": "Brain",
+   "volume": "148",
+   "issue": "5",
+   "pages": "1507-1525",
    "corrections": []
   },
   "pmid:39938974": {

@@ -250,6 +250,7 @@ describe('selected region', () => {
         'https://doi.org/10.1177/1073858405284255',
         'https://doi.org/10.1038/s41586-023-05964-2',
         'https://doi.org/10.1002/dneu.22455',
+        'https://doi.org/10.2340/16501977-1782',
       ]);
     });
 
@@ -258,6 +259,48 @@ describe('selected region', () => {
       expect(text(section('Arterial territory'))).toContain('The recurrent artery of Heubner');
       await screen.rerender({ regionId: CHIASM });
       expect(text(section('Arterial territory'))).not.toContain('Anatomical studies');
+    });
+
+    test.each([
+      ['destrieux:right:12', 'en', 'middle temporal gyrus', '. On the left', 'destrieux:right:38'],
+      [
+        'learning:left:amygdala',
+        'fr',
+        'noyau du lit de la strie terminale',
+        ', qui participe',
+        'learning:left:bnST',
+      ],
+      ['destrieux:left:29', 'en', 'caudal medulla', '.', 'learning:caudal-medulla'],
+    ] as const)(
+      '%s ends with its connection, whose partner opens (%s)',
+      async (regionId, lang, name, after, partner) => {
+        const calls: string[] = [];
+        await render(Fixture, { regionId, lang, calls });
+        expect(text(definition()!)).toContain(` ${name}${after}`);
+        const link = page.getByRole('button', { name, exact: true });
+        await link.click();
+        (link.element() as HTMLElement).focus();
+        await userEvent.keyboard('{Enter}');
+        await userEvent.keyboard(' ');
+        expect(calls).toEqual(Array(3).fill(`region:${partner}`));
+      },
+    );
+
+    test('a partner opens at its name; a region chosen elsewhere leaves focus where it is', async () => {
+      const title = () => document.querySelector('.region-name');
+      const screen = await render(Fixture, { regionId: 'destrieux:left:26' });
+      await screen.rerender({ regionId: 'destrieux:left:12' });
+      expect(document.activeElement).not.toBe(title());
+      await page.getByRole('button', { name: 'middle temporal gyrus', exact: true }).click();
+      await screen.rerender({ regionId: 'destrieux:left:38' });
+      expect(text(title()!)).toBe('Middle temporal gyrus');
+      expect(document.activeElement).toBe(title());
+    });
+
+    test('names a partner the open brain does not draw without a link', async () => {
+      await render(Fixture, { regionId: 'destrieux:left:28', without: 'learning:left:thalamus' });
+      expect(text(definition()!)).toMatch(/through the thalamus\.$/);
+      expect(definition()!.querySelector('[role=button]')).toBeNull();
     });
 
     test('takes the place of the note on what the unit gathers, which opens with its parts', async () => {

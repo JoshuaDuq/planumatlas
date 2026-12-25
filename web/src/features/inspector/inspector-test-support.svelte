@@ -58,7 +58,10 @@
     mriOpen = false,
     highlight = null,
     parts = null,
+    without = null,
   }: {
+    /** A region the open brain does not have. */
+    without?: string | null;
     parts?: { detail: string; system: string } | null;
     regionId?: string | null;
     lang?: Language;
@@ -117,7 +120,7 @@
       ? (manifest as unknown as Manifest)
       : undefined}
   {underProfile}
-  catalog={{ get: (id) => catalog.get(id), label }}
+  catalog={{ get: (id) => (id === without ? null : catalog.get(id)), label }}
   centroidOf={(id) => (id === 'aseg:left:8' ? null : [-12.34, 56.78, -9])}
   networkColors={manifest.networks.colors as unknown as Record<string, Rgb>}
   cabNp={cabNpFile as unknown as CabNpPartition}

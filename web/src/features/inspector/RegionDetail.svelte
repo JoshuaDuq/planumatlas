@@ -50,7 +50,7 @@
   import { MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
   import { inspectorEmptyChrome } from '../../lib/core/panels/inspector.ts';
   import { vocabularyOf } from '../../lib/core/panels/navigator.ts';
-  import { FOCUS_TARGETS, registerFocusTarget } from '../../lib/ui/focus.ts';
+  import { FOCUS_TARGETS, registerFocusTarget, requestFocus } from '../../lib/ui/focus.ts';
   import { mayHaveDonorTissue } from '../../lib/core/catalog/donor-region.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import IconButton from '../../lib/ui/IconButton.svelte';
@@ -251,6 +251,11 @@
   const definition = $derived(
     region && !landmarkSelected ? (regionDefinitions.of?.(region.id) ?? null) : null,
   );
+  // A reader's own scan has no teaching structures to open.
+  const partner = $derived.by(() => {
+    const id = definition && region ? regionDefinitions.partnerOf?.(definition, region) : null;
+    return id && catalog.get(id) ? id : null;
+  });
   const noteInParts = $derived(definition !== null && !definition.keepNote);
   // A lesson says it in its own notes, but not that a position is estimated.
   const limits = $derived.by(() => {
@@ -333,6 +338,18 @@
   let title = $state<HTMLElement>();
   $effect(() => registerFocusTarget(FOCUS_TARGETS.regionTitle, () => title ?? null));
 
+  // A partner's sheet opens at its name, not where its link was pressed.
+  let opening: string | null = null;
+  function openPartner(id: string) {
+    opening = id;
+    onregion(id);
+  }
+  $effect(() => {
+    if (region?.id !== opening) return;
+    opening = null;
+    requestFocus(FOCUS_TARGETS.regionTitle, { focusVisible: false });
+  });
+
   const uid = $props.id();
   const copy = $derived(t(lang, 'inspector'));
   // Isolate and Hide wait behind More; once shown they stay for the next regions, and Restore always shows.
@@ -381,6 +398,21 @@
   });
 </script>
 
+<!-- Not a button: the browser keeps those in one block, and a long name has to wrap with its sentence. -->
+{#snippet partnerLink(id: string, name: string)}<span
+    class="region-partner"
+    role="button"
+    tabindex="0"
+    onclick={() => openPartner(id)}
+    onkeydown={(event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      openPartner(id);
+    }}
+  >
+    {name}
+  </span>{/snippet}
+
 <div
   class="region-detail"
   data-landmark-selected={landmarkSelected}
@@ -420,7 +452,13 @@
       </dd>
     </dl>
     {#if definition}
-      <p class="region-definition">{definition.text[lang]}</p>
+      <p class="region-definition">
+        {definition.text[lang]}
+        {#if definition.connection}
+          {@const { before, name, after } = definition.connection.text[lang]}
+          {before}{#if partner}{@render partnerLink(partner, name)}{:else}{name}{/if}{after}
+        {/if}
+      </p>
       <SourceLinks {lang} sources={definition.sources} />
     {/if}
     <div class="actions">

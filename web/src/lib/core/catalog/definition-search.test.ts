@@ -63,3 +63,10 @@ test('a term that names no cortex keeps the order in which the sentences name it
   // The nucleus accumbens before the cingulate gyrus, which names reward later.
   expect(catalog.get(found[0]!.id)!.region.kind).toBe('structure');
 });
+
+test('a tract named in a connection finds the region it connects', () => {
+  const found = find('uncinate fasciculus').find(({ id }) => id === 'destrieux:left:44');
+  expect(found?.sentence).toBe(
+    'The uncinate fasciculus connects the temporal pole with the orbital gyri.',
+  );
+});
