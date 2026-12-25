@@ -6,11 +6,12 @@
  * go after ten minutes. This worker keeps it across visits.
  *
  * Every published file is requested as `<path>?v=<its own content hash>`, and
- * the build writes the current map of those versions in below. A request is
- * stored only when its version is the one this deploy publishes, and only once
- * its bytes hash to it; on activation, entries whose URL the deploy no longer
- * publishes are deleted, and nothing else. A deploy that changes one file
- * therefore re-downloads that file alone.
+ * the build writes the current map of those versions in below. A file is stored
+ * only once its bytes hash to the version its URL names; on activation, entries
+ * whose URL the deploy no longer publishes are deleted, and nothing else. A
+ * deploy that changes one file therefore re-downloads that file alone. The first
+ * visit after a deploy still runs under the previous deploy's worker, which
+ * stores the new versions on the same check for the worker that replaces it.
  *
  * The page registers this worker only once it has started, so it hands over
  * the files it downloaded before then; they are stored on the same terms.
@@ -40,6 +41,8 @@ const PAGE = 'planum-page';
 const ASSET_LIMIT = 3 * PUBLISHED.shell.length;
 // When the worker stored an asset, in milliseconds since the epoch; the oldest are dropped first.
 const STORED_AT = 'x-planum-stored';
+// The trees whose files are requested by version: `models`, `diffusion`, `histology`.
+const TREES = new Set(Object.keys(PUBLISHED.files).map((path) => path.split('/')[0]));
 const worker = self as unknown as ServiceWorkerGlobalScope;
 
 /** A same-origin URL's path from the published root, or null. */
@@ -57,6 +60,14 @@ function currentPath(url: URL): string | null {
     url.searchParams.get('v') === PUBLISHED.files[path]
     ? path
     : null;
+}
+
+/** Whether a URL asks for a published file by version, this deploy's or another's. */
+function isVersionedFile(url: URL): boolean {
+  const tree = publishedPath(url)?.split('/')[0];
+  return (
+    tree !== undefined && TREES.has(tree) && /^[0-9a-f]{16}$/.test(url.searchParams.get('v') ?? '')
+  );
 }
 
 async function versionOf(buffer: ArrayBuffer): Promise<string> {
@@ -135,13 +146,20 @@ async function pruneAssets(): Promise<void> {
   for (const { request } of entries.slice(ASSET_LIMIT)) await cache.delete(request);
 }
 
-/** Store `bytes` under `key` only if they hash to the version this deploy publishes for `path`. */
-async function store(key: string, path: string, bytes: ArrayBuffer, headers: HeadersInit) {
-  // A `.gz` file a server sends with Content-Encoding arrives as its contents.
-  const version = await versionOf(bytes);
-  if (version !== PUBLISHED.files[path] && version !== PUBLISHED.gunzipped[path]) return;
+/** A versioned file's key in storage. */
+const keyOf = (url: URL) => url.pathname + url.search;
+
+/** Store the bytes a URL answered with only if they hash to the version it names. */
+async function store(url: URL, bytes: ArrayBuffer, headers: HeadersInit) {
+  const received = await versionOf(bytes);
+  if (received !== url.searchParams.get('v')) {
+    // A `.gz` file a server sends with Content-Encoding arrives as its contents, whose hash is
+    // known for this deploy's version alone.
+    const path = currentPath(url);
+    if (path === null || received !== PUBLISHED.gunzipped[path]) return;
+  }
   const cache = await caches.open(CACHE);
-  await cache.put(key, new Response(bytes, { status: 200, headers }));
+  await cache.put(keyOf(url), new Response(bytes, { status: 200, headers }));
 }
 
 worker.addEventListener('install', (event) => {
@@ -190,23 +208,21 @@ worker.addEventListener('fetch', (event) => {
     event.respondWith(buildAsset(event, url.pathname));
     return;
   }
-  const path = currentPath(url);
-  if (path === null) return;
+  if (!isVersionedFile(url)) return;
 
   event.respondWith(
     (async () => {
-      const key = url.pathname + url.search;
       const cache = await caches.open(CACHE);
-      const stored = await cache.match(key);
+      const stored = await cache.match(keyOf(url));
       if (stored) return stored;
       // Revalidate: the HTTP cache may still hold bytes from before the deploy. Built from the
       // page's request, so it keeps that request's priority.
       const response = await fetch(new Request(request, { cache: 'no-cache' }));
       // A partial, failed or mismatched response must not become the copy every
       // later visit gets; the page sees it and reports it.
-      if (response.ok && response.status === 200) {
+      if (whole(response)) {
         const copy = response.clone();
-        event.waitUntil(copy.arrayBuffer().then((bytes) => store(key, path, bytes, copy.headers)));
+        event.waitUntil(copy.arrayBuffer().then((bytes) => store(url, bytes, copy.headers)));
       }
       return response;
     })(),
@@ -221,13 +237,11 @@ worker.addEventListener('message', (event) => {
     body: Blob;
   };
   const address = new URL(url);
-  const path = currentPath(address);
-  if (path === null) return;
-  const key = address.pathname + address.search;
+  if (!isVersionedFile(address)) return;
   event.waitUntil(
     (async () => {
-      if (await (await caches.open(CACHE)).match(key)) return;
-      await store(key, path, await body.arrayBuffer(), headers);
+      if (await (await caches.open(CACHE)).match(keyOf(address))) return;
+      await store(address, await body.arrayBuffer(), headers);
     })(),
   );
 });

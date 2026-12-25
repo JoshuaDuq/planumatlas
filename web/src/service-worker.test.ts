@@ -35,7 +35,7 @@ describe('the service worker', () => {
     const fetched: string[] = [];
     const fetchOptions: (RequestInit | undefined)[] = [];
     const fetchedRequests: Request[] = [];
-    const responses = new Map<string, { status: number; body: string }>();
+    const responses = new Map<string, { status: number; body: string; redirected?: boolean }>();
 
     const cacheFor = (name: string) => {
       if (!storage.has(name)) storage.set(name, new Map());
@@ -82,7 +82,9 @@ describe('the service worker', () => {
       if (url instanceof Request) fetchedRequests.push(url);
       const path = new URL(address, ORIGIN).pathname.replace('/neuroatlas/', '');
       const made = responses.get(path) ?? { status: 200, body: bodyOf(path) };
-      return new Response(made.body, { status: made.status });
+      const response = new Response(made.body, { status: made.status });
+      if (made.redirected) Object.defineProperty(response, 'redirected', { value: true });
+      return response;
     };
 
     new Function('self', 'caches', 'fetch', await serviceWorkerCode(published))(
@@ -179,14 +181,19 @@ describe('the service worker', () => {
     expect(stored(worker)).toHaveLength(2);
   });
 
-  it('SW-03 intercepts only this deploy’s version of a published file and the build’s own files', async () => {
+  it('SW-03 intercepts only versioned files of the published trees and the build’s own files', async () => {
     const worker = await bootWorker();
     const path = 'models/bert/cortex-destrieux.glb';
     expect(await worker.request(urlOf(worker, path, null))).toBeUndefined();
-    expect(await worker.request(urlOf(worker, path, 'previousdeploy00'))).toBeUndefined();
-    expect(
-      await worker.request(`${ORIGIN}/neuroatlas/models/bert/unpublished.glb?v=1`),
-    ).toBeUndefined();
+    // Not 16 hexadecimal digits, so no build wrote it.
+    for (const version of ['', '1', 'previousdeploy00', `${worker.published.files[path]}0`]) {
+      expect(await worker.request(urlOf(worker, path, version)), version).toBeUndefined();
+    }
+    // A version, but of a file outside the trees whose files are published by version.
+    const elsewhere = versionOf(bodyOf('references.json'));
+    for (const file of ['references.json', 'scan-tools/mris_register.wasm', 'modelsbeside/a.glb']) {
+      expect(await worker.request(urlOf(worker, file, elsewhere)), file).toBeUndefined();
+    }
     expect(
       await worker.request(
         `https://elsewhere.test/neuroatlas/${path}?v=${worker.published.files[path]}`,
@@ -216,6 +223,92 @@ describe('the service worker', () => {
     worker.responses.delete(path);
     await worker.request(urlOf(worker, path));
     expect(stored(worker)).toHaveLength(1);
+  });
+
+  describe('SW-14 a file a newer deploy publishes', () => {
+    const path = 'models/bert/structures.glb';
+    const newer = 'the next deploy’s structures';
+
+    it('is stored under the version its address names and served from storage after', async () => {
+      const worker = await bootWorker();
+      const url = urlOf(worker, path, versionOf(newer));
+      worker.responses.set(path, { status: 200, body: newer });
+      expect(await (await worker.request(url))!.text()).toBe(newer);
+      expect(worker.fetchedRequests[0]?.cache).toBe('no-cache');
+      expect(await (await worker.request(url))!.text()).toBe(newer);
+      expect(worker.fetched).toHaveLength(1);
+      expect(stored(worker)).toEqual([`/neuroatlas/${path}?v=${versionOf(newer)}`]);
+    });
+
+    it('is stored beside this deploy’s version, and each address gets its own bytes', async () => {
+      const worker = await bootWorker();
+      await worker.request(urlOf(worker, path));
+      worker.responses.set(path, { status: 200, body: newer });
+      await worker.request(urlOf(worker, path, versionOf(newer)));
+      worker.self.online = false;
+      expect(await (await worker.request(urlOf(worker, path)))!.text()).toBe(bodyOf(path));
+      expect(await (await worker.request(urlOf(worker, path, versionOf(newer))))!.text()).toBe(
+        newer,
+      );
+    });
+
+    it('is stored though this deploy has no file of that name', async () => {
+      const worker = await bootWorker();
+      const added = 'diffusion/bert/added.tract.gz';
+      await worker.request(urlOf(worker, added, versionOf(bodyOf(added))));
+      expect(stored(worker)).toEqual([`/neuroatlas/${added}?v=${versionOf(bodyOf(added))}`]);
+    });
+
+    it('is not stored from a failed, partial, redirected or mismatched answer', async () => {
+      const worker = await bootWorker();
+      for (const made of [
+        { status: 502, body: newer },
+        { status: 206, body: newer },
+        { status: 200, body: newer, redirected: true },
+        // The server still sends this deploy’s bytes, whose own version is known.
+        { status: 200, body: bodyOf(path) },
+      ]) {
+        worker.responses.set(path, made);
+        const answer = await worker.request(urlOf(worker, path, versionOf(newer)));
+        expect(answer!.status).toBe(made.status);
+        expect(stored(worker)).toEqual([]);
+      }
+    });
+
+    it('is not stored from contents only this deploy’s version of a .gz decodes to', async () => {
+      const gz = 'diffusion/snail-subject-1/bundles_af.left.trk.gz';
+      const published = deploy(DEFAULT_FILES);
+      published.gunzipped[gz] = versionOf('decoded tract');
+      const worker = await bootWorker(published);
+      worker.responses.set(gz, { status: 200, body: 'decoded tract' });
+      await worker.request(urlOf(worker, gz, versionOf('the next deploy’s tract')));
+      expect(stored(worker)).toEqual([]);
+    });
+
+    it('is kept by the deploy that publishes it, which deletes the version it replaced', async () => {
+      const first = await bootWorker();
+      await first.request(urlOf(first, path));
+      first.responses.set(path, { status: 200, body: newer });
+      await first.request(urlOf(first, path, versionOf(newer)));
+      const second = await bootWorker({
+        ...first.published,
+        files: { ...first.published.files, [path]: versionOf(newer) },
+      });
+      second.storage.set('planum-models', first.storage.get('planum-models')!);
+      await second.activate();
+      expect(stored(second)).toEqual([`/neuroatlas/${path}?v=${versionOf(newer)}`]);
+      expect(await (await second.request(urlOf(second, path)))!.text()).toBe(newer);
+      expect(second.fetched).toEqual([]);
+    });
+
+    it('is stored when the page hands it over, on the same check', async () => {
+      const worker = await bootWorker();
+      const url = urlOf(worker, path, versionOf(newer));
+      await worker.handOver(url, bodyOf(path));
+      expect(stored(worker)).toEqual([]);
+      await worker.handOver(url, newer);
+      expect(stored(worker)).toEqual([`/neuroatlas/${path}?v=${versionOf(newer)}`]);
+    });
   });
 
   it('SW-06 deletes on a new deploy only the files it no longer publishes', async () => {
@@ -352,7 +445,7 @@ describe('the service worker', () => {
     expect(served!.headers.get('content-type')).toBe('model/gltf-binary');
   });
 
-  it('SW-11 refuses handed-over bytes that are not this deploy’s version of a published file', async () => {
+  it('SW-11 refuses handed-over bytes that are not the version their address names of a published file', async () => {
     const worker = await bootWorker();
     const path = 'models/bert/structures.glb';
     await worker.handOver(urlOf(worker, path), 'bytes from another deploy');
