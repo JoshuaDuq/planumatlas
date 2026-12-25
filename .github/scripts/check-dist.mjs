@@ -11,8 +11,10 @@ import { runInNewContext } from 'node:vm';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { modelLayers } from '../../web/build/meshopt-glb.ts';
 import { sharingLayers } from '../../web/build/shared-surface-glb.ts';
+import { maskFiles } from '../../web/build/stroke-masks.ts';
 import { tractFiles } from '../../web/build/tract-files.ts';
 import { MESH_NORMALS } from '../../web/src/lib/core/assets/mesh-normals.ts';
+import { restoreRuns } from '../../web/src/lib/core/assets/runs-layout.ts';
 import { readSurface, restoreGlb } from '../../web/src/lib/core/assets/shared-surface.ts';
 import { restoreTrk, servedTract } from '../../web/src/lib/core/assets/tract-layout.ts';
 import { PUBLISHED_TREES } from '../../scripts/published-version.mjs';
@@ -126,9 +128,10 @@ const sources = new Map(PUBLISHED_TREES.flatMap(walk).map((path) => [servedTract
 assert.deepEqual(Object.keys(map.files).sort(), [...surfaces, ...sources.keys()].sort());
 // Each version is that of the bytes the site serves: a model layer's compressed
 // GLB, which a reader without the decoders must refuse, a cortical layer or an overlap of two atlases
-// as what it adds to the surface it shares, from which the published GLB comes back, a tract file in the served layout,
-// a JSON file without its indentation, and every other file as published. So is a JSON
-// file whose SHA-256 a published file states: the viewer checks its bytes.
+// as what it adds to the surface it shares, from which the published GLB comes back, the stroke-case
+// masks and a tract file in the layout each is served in, a JSON file without its indentation, and
+// every other file as published. So is a JSON file whose SHA-256 a published file states: the viewer
+// checks its bytes.
 const shared = new Set();
 for (const { surface, envelopes, atlases, overlaps } of sharing) {
   const decoded = await readSurface(readFileSync(resolve(dist, surface)));
@@ -142,6 +145,8 @@ const layers = new Set([...surfaces, ...modelLayers(published)].filter((path) =>
 assert.ok(layers.size > 0, 'the anatomies publish model layers');
 const tracts = new Set(tractFiles([...sources.values()]));
 assert.ok(tracts.size > 0, 'the anatomies publish tract files');
+const masks = new Set(maskFiles(published));
+assert.ok(masks.size > 0, 'the anatomies publish stroke-case masks');
 const stated = new Set(
   PUBLISHED_TREES.flatMap(walk)
     .filter((path) => path.endsWith('.json'))
@@ -174,6 +179,10 @@ for (const [path, version] of Object.entries(map.files)) {
     const trk = Buffer.from(restoreTrk(new Uint8Array(gunzipSync(served)).buffer));
     assert.ok(trk.equals(gunzipSync(original)), `${path} gives back ${source}`);
     assert.ok(!existsSync(resolve(dist, source)), `${source} is not served too`);
+  } else if (masks.has(path)) {
+    const runs = Buffer.from(restoreRuns(new Uint8Array(served).buffer));
+    assert.ok(runs.equals(original), `${path} comes back as published`);
+    assert.ok(!served.equals(original), `${path} is served in the smaller layout`);
   } else {
     if (served.equals(original)) continue;
     assert.ok(path.endsWith('.json'), `${path} is served as published`);

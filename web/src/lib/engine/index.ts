@@ -31,6 +31,7 @@ import { createFraming } from './framing.ts';
 import type { Emit } from './framing.ts';
 import { createHeldView } from './held-view.ts';
 import { createLesion } from './lesion/lesion.ts';
+import { fetchMasks } from './lesion/mask-file.ts';
 import { createStrokeCaseSolids } from './lesion/stroke-cases.ts';
 import { measureAt } from './model/vertex-measure.ts';
 import { createUserMap } from './user-map/user-map.ts';
@@ -365,8 +366,12 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     // The cohort and its masks, each read once and checked against the checksum published for it.
     let strokeCases: Promise<StrokeCases> | null = null;
     let strokeMasks: Promise<Uint32Array> | null = null;
-    const verified = async (file: string, sha256: string) => {
-      const buffer = await fetchAsset(new URL(file, absoluteManifestUrl));
+    const verified = async (
+      file: string,
+      sha256: string,
+      read: (url: URL) => Promise<ArrayBuffer> = fetchAsset,
+    ) => {
+      const buffer = await read(new URL(file, absoluteManifestUrl));
       // Bytes from another deploy, or changed on the way: only a reload of the page can match them.
       if ((await sha256Hex(buffer)) !== sha256) {
         throw new AssetError('asset-updated', `${file} does not match its checksum.`);
@@ -387,7 +392,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       return strokeCases;
     };
     const loadStrokeMasks = (data: StrokeCases) => {
-      strokeMasks ??= verified(data.masks.file, data.masks.sha256)
+      strokeMasks ??= verified(data.masks.file, data.masks.sha256, fetchMasks)
         .then((buffer) => {
           const masks = new Uint32Array(buffer);
           const last = data.cases.at(-1);

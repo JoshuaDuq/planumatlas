@@ -1,4 +1,11 @@
-import { afterAll, beforeAll, beforeEach, vi } from 'vitest';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterAll, beforeAll, beforeEach, onTestFinished, test, vi } from 'vitest';
+import { layRuns } from '../../../build/stroke-masks.ts';
+import { repoRoot } from '../../../test/repo.ts';
+import PUBLISHED from '../core/assets/published-files.ts';
+import { recordOf } from '../core/assets/published-test-support.ts';
 import { defineEngineContract } from './fake/contract-suite.ts';
 import { bootHeadless, stubHeadlessGlobals, stubPublishedFetch } from './headless-test-support.ts';
 import type { HeadlessProbe } from './headless-renderer-test-support.ts';
@@ -65,4 +72,34 @@ defineEngineContract('real engine, headless', bootHeadless, {
       sha256: '169fadf83680c282fd64fd778e462d9dc38be8dcb5e6f95dc55f5a5dabda7801',
     },
   },
+});
+
+test('BUILD-14 a stroke case is drawn from masks in the layout the site serves, after a download that failed', async () => {
+  const engine = await bootHeadless();
+  onTestFinished(() => engine.dispose());
+  const { file, masks } = engine.model.manifest.stroke_cases!;
+  const path = `models/cdmd/${masks.file}`;
+  const read = (name: string) => readFileSync(resolve(repoRoot, 'public/models/cdmd', name));
+  const served = layRuns(read(masks.file));
+  Object.assign(PUBLISHED, {
+    files: {
+      [`models/cdmd/${file}`]: recordOf(read(file)),
+      [path]: { ...recordOf(served), laid: true },
+    },
+  });
+  onTestFinished(() => {
+    PUBLISHED.files = null;
+  });
+  const fromDisk = globalThis.fetch;
+  let answer = () => new Response(null, { status: 503 });
+  vi.stubGlobal('fetch', (input: string) =>
+    new URL(input).pathname === `/${path}` ? Promise.resolve(answer()) : fromDisk(input),
+  );
+  const [first] = (await engine.strokeCases.cases()).cases;
+  engine.model.setExploded(true);
+  await assert.rejects(engine.strokeCases.show([first!.id]), { code: 'asset-fetch' });
+  assert.equal(engine.model.settings.exploded, true, 'nothing is drawn');
+  answer = () => new Response(served);
+  await engine.strokeCases.show([first!.id]);
+  assert.equal(engine.model.settings.exploded, false, 'a drawn lesion assembles the brain');
 });

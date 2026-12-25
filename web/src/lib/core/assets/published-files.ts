@@ -6,6 +6,8 @@ export interface PublishedRecord {
   gunzipped?: { sha256: string; size: number };
   /** Served as what it adds to its anatomy's surface (`SURFACE_FILE`). */
   onSurface?: true;
+  /** Served in a smaller layout, which its loader puts back. */
+  laid?: true;
 }
 
 export interface WorkerVersions {
