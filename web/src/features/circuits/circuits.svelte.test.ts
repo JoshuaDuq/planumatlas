@@ -946,18 +946,18 @@ describe('a landmark’s streamlines', () => {
   test.each([
     [
       'en',
-      'Streamlines: Inferior cerebellar peduncle · left, on MGH CDMD · sub_013 only; this template has none.',
+      'Streamlines: Inferior cerebellar peduncle · right, on MGH CDMD · sub_013 only; this template has none.',
     ],
     [
       'fr',
-      'Trajectoires\u202f: Pédoncule cérébelleux inférieur · gauche, sur MGH CDMD · sub_013 seulement\u202f; ce gabarit n’en a pas.',
+      'Trajectoires\u202f: Pédoncule cérébelleux inférieur · droit, sur MGH CDMD · sub_013 seulement\u202f; ce gabarit n’en a pas.',
     ],
   ] as const)(
     'on a brain without them, the lesson stays and names the dataset that has them (%s)',
     async (lang, line) => {
       await loadTemplateCopy('mni152');
       mount(lang, true, ['pam50'], []);
-      await open('vestibular');
+      await open('dorsal-spinocerebellar');
       await userEvent.click(summary(t(lang, 'circuits').mapping));
       await expectMapping(lang, line);
     },

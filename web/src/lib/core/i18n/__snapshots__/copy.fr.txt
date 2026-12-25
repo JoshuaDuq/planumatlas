@@ -2909,7 +2909,7 @@
   "circuits": {
    "scope": "Des parcours de voies décrites dans la littérature.",
    "shows": "Les parcours guidés suivent les voies anatomiques et les branches de boucles des systèmes sensoriels, moteurs, cérébelleux, hippocampiques, limbiques, d’association et commissuraux. Chaque repère est une région étiquetée des atlas de ce cerveau, cadrée avec 12<NBSP>mm d’anatomie environnante.",
-   "source": "Le catalogue complet compte 43 parcours et 121 repères. Chaque parcours cite le contexte du circuit à part des études cliniques de son déficit. Ses 315 références sont 301 articles PubMed et 14 chapitres, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau publié dans l’onglet Faisceaux pour ce cerveau le trace et en nomme la source.",
+   "source": "Le catalogue complet compte 43 parcours et 121 repères. Chaque parcours cite le contexte du circuit à part des études cliniques de son déficit. Ses 317 références sont 303 articles PubMed et 14 chapitres, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau publié dans l’onglet Faisceaux pour ce cerveau le trace et en nomme la source.",
    "caution": "Hormis les trajectoires tracées, les parcours enseignent des connexions décrites dans la littérature et ne mesurent rien dans ce cerveau. Les étiquettes d’atlas approchent les structures, et certaines projections ne sont connues que par traçage chez le singe, le chat, le lapin ou les rongeurs. Une étude de déficit appuie une association région–déficit, et non les connexions de la voie."
   },
   "tracts": {
@@ -5289,7 +5289,8 @@
   },
   "notes": {
    "cst": "Sur la bande motrice, la plupart des trajectoires se terminent dans l’aire de la jambe, peu dans l’aire de la main et presque aucune dans l’aire du visage. La tractographie résout mal les fibres corticospinales latérales là où elles croisent d’autres faisceaux.",
-   "cg": "Presque uniquement la partie dorsale du cingulum<NNBSP>: peu de trajectoires atteignent le gyrus parahippocampique. Le faisceau du gabarit MNI comprend les parties parahippocampiques."
+   "cg": "Presque uniquement la partie dorsale du cingulum<NNBSP>: peu de trajectoires atteignent le gyrus parahippocampique. Le faisceau du gabarit MNI comprend les parties parahippocampiques.",
+   "mcp": "Ses trajectoires vont d’un hémisphère cérébelleux à l’autre en passant par le pont. Les fibres pontocérébelleuses partent des noyaux du pont, et la plupart croisent vers l’hémisphère opposé. Les trajectoires ne montrent pas ce point de départ."
   }
  }
 }

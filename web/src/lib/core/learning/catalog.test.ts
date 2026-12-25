@@ -6,6 +6,7 @@ import { createClinicalCatalog } from '../clinical/catalog.ts';
 import { manifests } from '../clinical/test-support.ts';
 import type { ClinicalData } from '../clinical/types.ts';
 import { ownTractIds } from '../diffusion/catalogs.ts';
+import { en, fr } from '../i18n/areas/info.ts';
 import type { TractCatalog } from '../diffusion/catalogs.ts';
 import { createCircuitCatalog } from './catalog.ts';
 import type { AuthoredCircuit, Circuit, CircuitData } from './catalog.ts';
@@ -214,7 +215,6 @@ test('a landmark’s tract is one of the anatomy’s own bundles, drawn at the l
       'corticospinal.midbrain cst-left',
       'corticospinal.crossing cst-left',
       'pontine-motor.right-pons mcp',
-      'vestibular.inferior-peduncle icp-left',
       'transcallosal-sma.left-sma-proper callosum-4',
       'transcallosal-sma.corpus-callosum callosum-4',
       'transcallosal-sma.right-sma-proper callosum-4',
@@ -227,7 +227,6 @@ test('a landmark’s tract is one of the anatomy’s own bundles, drawn at the l
       'dorsal-spinocerebellar.inferior-peduncle icp-right',
       'mdlf-parietotemporal.caudal-inferior-parietal mdlf-left',
       'mdlf-parietotemporal.superior-temporal-sulcus mdlf-left',
-      'olivocerebellar-flocculus.inferior-peduncle icp-left',
     ],
   );
 });
@@ -273,6 +272,17 @@ test('incorrect source mappings and missing bilingual content fail visibly', () 
   const untranslated = clone();
   delete untranslated.circuits[0].steps[0].explanation.fr;
   assert.throws(() => create(untranslated), /fr/);
+});
+
+test('About this data counts the references the tours cite', () => {
+  const articles = data.references.filter((reference: { pmid?: string }) => reference.pmid).length;
+  const chapters = data.references.length - articles;
+  for (const { circuits } of [en, fr])
+    assert.deepEqual(circuits.source.match(/\d+/g)!.slice(2, 5).map(Number), [
+      data.references.length,
+      articles,
+      chapters,
+    ]);
 });
 
 test('invalid references, planes and clinical targets are rejected', () => {
@@ -965,7 +975,6 @@ test('on the template, a tour naming a cord or deficit it lacks is left out; a l
     ),
     [
       ['pontine-motor.right-pons', null, 'mcp'],
-      ['vestibular.inferior-peduncle', null, 'icp-left'],
       ['transcallosal-sma.left-sma-proper', null, 'callosum-4'],
       ['transcallosal-sma.corpus-callosum', null, 'callosum-4'],
       ['transcallosal-sma.right-sma-proper', null, 'callosum-4'],
@@ -978,7 +987,6 @@ test('on the template, a tour naming a cord or deficit it lacks is left out; a l
       ['dorsal-spinocerebellar.inferior-peduncle', null, 'icp-right'],
       ['mdlf-parietotemporal.caudal-inferior-parietal', null, 'mdlf-left'],
       ['mdlf-parietotemporal.superior-temporal-sulcus', null, 'mdlf-left'],
-      ['olivocerebellar-flocculus.inferior-peduncle', null, 'icp-left'],
     ],
   );
   // Complete, as the default anatomy must be, the template is refused rather than trimmed.
