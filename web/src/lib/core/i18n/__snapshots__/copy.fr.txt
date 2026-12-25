@@ -1340,6 +1340,7 @@
    "[\"Alpha\"] → \"Alpha représentés\"",
    "[\"\"] → \" représentés\""
   ],
+  "smallBrain": "Le cerveau de cette personne est petit<NNBSP>: 888<NNBSP>cm³, contre 1<NNBSP>133<NNBSP>cm³ en moyenne chez les 26 adultes de ce jeu de données.",
   "centroid": "Centroïde",
   "sourceLabel": "Étiquette source",
   "measurements": "Mesures",
