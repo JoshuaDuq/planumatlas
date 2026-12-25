@@ -1,4 +1,4 @@
-import { AssetError } from '../core/assets/published-assets.ts';
+import { AssetError } from './published-assets.ts';
 
 /**
  * A worker whose script threw fires an ErrorEvent; one whose script did not load fires a plain

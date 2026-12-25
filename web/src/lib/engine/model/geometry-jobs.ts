@@ -1,6 +1,6 @@
 import { Box3, BufferAttribute } from 'three';
 import type { BufferGeometry, Mesh } from 'three';
-import { workerLoadFailure } from '../worker-load.ts';
+import { workerLoadFailure } from '../../core/assets/worker-load.ts';
 import type { GeometryCopy, GeometryJob, GeometryReply } from './geometry-worker.ts';
 
 export type Bvh = typeof import('three-mesh-bvh');

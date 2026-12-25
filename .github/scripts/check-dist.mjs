@@ -9,6 +9,7 @@ import { relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { coordinateFields } from '../../web/build/coordinate-files.ts';
 import { compressGlb, modelLayers } from '../../web/build/meshopt-glb.ts';
 import { sharingLevels } from '../../web/build/shared-structures.ts';
 import { sharingLayers } from '../../web/build/shared-surface-glb.ts';
@@ -19,6 +20,7 @@ import { restoreRuns } from '../../web/src/lib/core/assets/runs-layout.ts';
 import { readSurface, restoreGlb } from '../../web/src/lib/core/assets/shared-surface.ts';
 import { spliced } from '../../web/src/lib/core/assets/spliced.ts';
 import { restoreTrk, servedTract } from '../../web/src/lib/core/assets/tract-layout.ts';
+import { isFieldLayout, restoreField } from '../../web/src/lib/core/coordinates/field-layout.ts';
 import { PUBLISHED_TREES } from '../../scripts/published-version.mjs';
 
 const dist = resolve('web/dist');
@@ -134,9 +136,9 @@ assert.deepEqual(Object.keys(map.files).sort(), [...surfaces, ...structures, ...
 // Each version is that of the bytes the site serves: a model layer's compressed
 // GLB, which a reader without the decoders must refuse, a cortical layer or an overlap of two atlases
 // as what it adds to the surface it shares, from which the published GLB comes back, the stroke-case
-// masks and a tract file in the layout each is served in, a JSON file without its indentation, and
-// every other file as published. So is a JSON file whose SHA-256 a published file states: the viewer
-// checks its bytes.
+// masks, a tract file and a coordinate field in the layout each is served in, from which its published
+// contents come back, a JSON file without its indentation, and every other file as published. So is a
+// JSON file whose SHA-256 a published file states: the viewer checks its bytes.
 const shared = new Set();
 for (const { surface, envelopes, atlases, overlaps } of sharing) {
   const decoded = await readSurface(readFileSync(resolve(dist, surface)));
@@ -163,6 +165,8 @@ const tracts = new Set(tractFiles([...sources.values()]));
 assert.ok(tracts.size > 0, 'the anatomies publish tract files');
 const masks = new Set(maskFiles(published));
 assert.ok(masks.size > 0, 'the anatomies publish stroke-case masks');
+const fields = coordinateFields(published);
+assert.ok(fields.size > 0, 'the anatomies publish coordinate fields');
 const stated = new Set(
   PUBLISHED_TREES.flatMap(walk)
     .filter((path) => path.endsWith('.json'))
@@ -200,6 +204,10 @@ for (const [path, version] of Object.entries(map.files)) {
     const runs = Buffer.from(restoreRuns(new Uint8Array(served).buffer));
     assert.ok(runs.equals(original), `${path} comes back as published`);
     assert.ok(!served.equals(original), `${path} is served in the smaller layout`);
+  } else if (fields.has(path)) {
+    const layout = gunzipSync(served);
+    assert.ok(isFieldLayout(layout), `${path} is served in the smaller layout`);
+    assert.ok(gunzipSync(original).equals(restoreField(layout)), `${path} gives back its field`);
   } else {
     if (served.equals(original)) continue;
     assert.ok(path.endsWith('.json'), `${path} is served as published`);

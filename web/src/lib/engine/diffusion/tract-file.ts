@@ -2,7 +2,7 @@ import { readDiffusionAsset } from '../../core/assets/diffusion-assets.ts';
 import { localFiles, SCAN_ANATOMY } from '../../core/assets/local-anatomy.ts';
 import type { TractBundle } from '../../core/diffusion/catalogs.ts';
 import { DiffusionInputError } from '../../core/diffusion/validation.ts';
-import { workerLoadFailure } from '../worker-load.ts';
+import { workerLoadFailure } from '../../core/assets/worker-load.ts';
 import { countTract } from './tract-count.ts';
 import type { CountJob, CountReply, ScannerSphere } from './tract-count.ts';
 import { decodeTract } from './tract-decode.ts';

@@ -10,6 +10,7 @@ import {
 } from '../../scripts/published-version.mjs';
 import type { WorkerVersions } from '../src/lib/core/assets/published-files.ts';
 import { servedTract } from '../src/lib/core/assets/tract-layout.ts';
+import { compressField, coordinateFields } from './coordinate-files.ts';
 import { compressGlb, modelLayers } from './meshopt-glb.ts';
 import { sharingLevels, splitLevels } from './shared-structures.ts';
 import { shareSurface, sharingLayers } from './shared-surface-glb.ts';
@@ -113,8 +114,8 @@ export function publishedAssets(): Plugin {
   const published = () => (records ??= publishedFiles(publicDirectory));
   /**
    * What the site serves in place of each model layer (meshopt-glb.ts), stroke-case mask file
-   * (stroke-masks.ts) and JSON file `public/` holds, with the surface each anatomy's cortical layers
-   * and overlaps share (shared-surface-glb.ts).
+   * (stroke-masks.ts), coordinate field (coordinate-files.ts) and JSON file `public/` holds, with the
+   * surface each anatomy's cortical layers and overlaps share (shared-surface-glb.ts).
    */
   const compressed = new Map<string, Uint8Array>();
   /** What it serves in place of each published tract file, by the published path. */
@@ -191,8 +192,9 @@ export function publishedAssets(): Plugin {
       building = config.command === 'build';
     },
     // The site serves the model layers meshopt-compressed, the JSON without indentation, the stroke-case
-    // masks in a smaller layout, and the tract files in another under a name of its own, and versions
-    // them by what it serves; `public/` keeps the files the pipeline wrote and its validators read.
+    // masks and the coordinate fields in smaller layouts, and the tract files in one under a name of its
+    // own, and versions them by what it serves; `public/` keeps the files the pipeline wrote and its
+    // validators read.
     async buildStart() {
       if (!building) return;
       const files = published();
@@ -225,6 +227,11 @@ export function publishedAssets(): Plugin {
         const bytes = layRuns(read(path));
         compressed.set(path, bytes);
         files[path] = { ...recordOf(bytes, path), laid: true };
+      }
+      for (const [path, shape] of coordinateFields(publicDirectory)) {
+        const bytes = compressField(read(path), shape);
+        compressed.set(path, bytes);
+        files[path] = recordOf(bytes, path);
       }
       for (const path of tractFiles(Object.keys(files))) {
         const bytes = compressTract(readFileSync(resolve(publicDirectory, path)));

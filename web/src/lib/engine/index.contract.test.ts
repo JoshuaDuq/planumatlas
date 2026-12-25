@@ -47,6 +47,9 @@ vi.mock('./render/scene.ts', async (importOriginal) => {
   };
 });
 
+// A worker decodes a template's field, and Node has none.
+vi.mock('../core/coordinates/field.ts', () => ({ loadFieldData: async () => new Int16Array(3) }));
+
 // Booting parses 35 MB of GLB, and a shared machine is slow.
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 

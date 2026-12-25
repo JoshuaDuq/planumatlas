@@ -26,6 +26,8 @@ The registration script writes each published space's field as the NIfTI `data/<
 | MNI152NLin2009cAsym | $103 \times 128 \times 110$ | 1.5 mm, (−76.5, −112.5, −76.5) | 8,701,440 / 3.29 MB |
 | SPM12 (TPM) | $100 \times 126 \times 112$ | 1.5 mm, (−73.5, −109.5, −76.5) | 8,467,200 / 3.22 MB |
 
+The site serves each field in a smaller layout, made at build time (`web/build/coordinate-files.ts`). Each displacement is stored as its difference from the value predicted by its lower neighbours on the three grid axes, one byte plane at a time, then gzip-compressed. This takes CDMD's two fields from 3.29 and 3.22 to 1.14 and 1.12 MB. The build decodes every file again and stops unless it gives back the published displacements byte for byte. The viewer decodes them in a worker and checks them against the manifest's `decoded_sha256`.
+
 `scripts/fetch_julich_probabilities.py` writes the Julich-Brain probabilities once, for every anatomy, to `public/models/mni152nlin2009casym/`. `julich-probabilities.json` (54 KB) is the area table. `julich-probabilities.field` holds 4,016,522 values in a $147 \times 184 \times 138$ voxel crop: 15,782,190 bytes decoded, 4.44 MB gzipped. In `manifest.json`, `julich_probabilities` names the table and its checksum.
 
 ## Method

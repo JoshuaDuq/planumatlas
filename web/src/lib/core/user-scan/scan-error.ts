@@ -4,7 +4,7 @@ import type { ScanError, ScanFailure } from './scan-failure.ts';
 /**
  * Whether a worker's `error` event says its script was not fetched or did not load: the browser
  * fires a plain Event then, and an ErrorEvent, with its message, for an error the script threw
- * (as lib/engine/worker-load.ts reads it).
+ * (as lib/core/assets/worker-load.ts reads it).
  */
 export const workerUnloaded = (event: Event): boolean => !('message' in event);
 

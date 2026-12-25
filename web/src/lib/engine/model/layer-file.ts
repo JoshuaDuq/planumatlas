@@ -5,7 +5,7 @@ import {
   SURFACE_FILE,
 } from '../../core/assets/published-assets.ts';
 import type { LoadProgress } from '../../types/index.ts';
-import { workerLoadFailure } from '../worker-load.ts';
+import { workerLoadFailure } from '../../core/assets/worker-load.ts';
 import type { ProgressCallback } from './progress.ts';
 import type { SurfaceJob, SurfaceReply } from './surface-worker.ts';
 

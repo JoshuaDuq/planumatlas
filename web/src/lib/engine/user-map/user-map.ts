@@ -50,7 +50,7 @@ import type {
   UserMapReply,
 } from './user-map-worker.ts';
 import type { Cluster } from '../../core/user-map/clusters.ts';
-import { workerLoadFailure } from '../worker-load.ts';
+import { workerLoadFailure } from '../../core/assets/worker-load.ts';
 
 const HEMISPHERES = ['left', 'right'] as const;
 type Hemisphere = (typeof HEMISPHERES)[number];

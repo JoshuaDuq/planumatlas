@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
-import { afterEach, test, vi } from 'vitest';
+import { test, vi } from 'vitest';
+import { compressField } from '../../../../build/coordinate-files.ts';
 import type { CoordinateField } from '../../types/index.ts';
-import { createField, loadField } from './field.ts';
+import { publish, recordOf } from '../assets/published-test-support.ts';
+import { installFieldWorker } from './field-test-support.ts';
+import { createField, loadField, loadFieldData } from './field.ts';
 
 const OUTSIDE = -32768;
 const shape = [4, 5, 6] as const;
@@ -112,29 +115,130 @@ test('refuses a field it would misread', () => {
   assert.throws(() => createField(record({ node_to_template_mm: sheared }), data), /axis-aligned/);
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const FIELD = 'models/cdmd/coordinates-test.field';
+const base = 'https://planum.test/neuroatlas/models/cdmd/';
 
-test('the published file is checked before and after it is inflated', async () => {
-  const data = payload();
-  const raw = Buffer.from(data.buffer);
-  const compressed = gzipSync(raw);
-  const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
-  const published = record({
-    byte_length: raw.byteLength,
-    sha256: sha(compressed),
-    decoded_sha256: sha(raw),
-  });
-  vi.stubGlobal('fetch', async () => new Response(new Uint8Array(compressed)));
-  const field = await loadField(published, 'https://example.test/models/cdmd/');
-  close(field.map([-3.3, -1.7, 0.9]), expected([-3.3, -1.7, 0.9]));
+/** A field with a node outside, its record, its file in `public/` and the file the site serves. */
+function files() {
+  const raw = new Uint8Array(payload([[1, 1, 1]]).buffer);
+  const written = new Uint8Array(gzipSync(raw));
+  return {
+    published: record({
+      byte_length: raw.byteLength,
+      sha256: sha(written),
+      decoded_sha256: sha(raw),
+    }),
+    written,
+    served: new Uint8Array(compressField(written, shape)),
+  };
+}
+
+test.each(['served', 'written'] as const)(
+  'the field file as %s gives the published displacements, decoded in a worker that then stops',
+  async (as) => {
+    const workers = await installFieldWorker();
+    const made = files();
+    vi.stubGlobal('fetch', async () => new Response(made[as].slice()));
+    const data = await loadFieldData(made.published, base);
+    assert.deepEqual([...data], [...payload([[1, 1, 1]])]);
+    const field = await loadField(made.published, base);
+    close(field.map([-4, -6, 1.5]), expected([-4, -6, 1.5]));
+    assert.equal(field.map([-1, -3, -5]), null);
+    assert.deepEqual(workers, { started: 2, stopped: 2 });
+  },
+);
+
+test('contents that are not those the manifest names are refused', async () => {
+  await installFieldWorker();
+  const { published, served } = files();
+  vi.stubGlobal('fetch', async () => new Response(served.slice()));
   await assert.rejects(
-    loadField({ ...published, sha256: '0'.repeat(64) }, 'https://example.test/models/cdmd/'),
-    /checksum/,
-  );
-  await assert.rejects(
-    loadField({ ...published, decoded_sha256: '0'.repeat(64) }, 'https://example.test/x/'),
+    loadField({ ...published, decoded_sha256: '0'.repeat(64) }, base),
     /integrity/,
   );
+  await assert.rejects(loadField({ ...published, compression: 'br' }, base), /compression/);
+});
+
+test.each([
+  { why: 'fails', answer: () => new Response(null, { status: 503 }), code: 'asset-fetch' },
+  {
+    why: 'is cut off',
+    answer: () => {
+      const { served } = files();
+      return new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(served.slice(0, 40));
+          },
+          pull(controller) {
+            controller.error(new TypeError('network error'));
+          },
+        }),
+      );
+    },
+    code: 'asset-fetch',
+  },
+  {
+    why: 'is of another deploy',
+    answer: () => new Response(files().written.slice()),
+    code: 'asset-updated',
+  },
+])('a download that $why fails with $code, and the next try succeeds', async ({ answer, code }) => {
+  const workers = await installFieldWorker();
+  const { published, served } = files();
+  vi.stubGlobal('location', { href: 'https://planum.test/neuroatlas/' });
+  publish({ [FIELD]: recordOf(served) });
+  vi.stubGlobal('fetch', async () => answer());
+  await assert.rejects(loadField(published, base), { code });
+  assert.deepEqual(workers, { started: 1, stopped: 1 });
+  vi.stubGlobal('fetch', async () => new Response(served.slice()));
+  assert.ok((await loadField(published, base)).map([-4, -6, 1.5]));
+});
+
+test('two callers of one field share its download, and each gets the whole field', async () => {
+  await installFieldWorker();
+  const { published, served } = files();
+  const fetched = vi.fn(async () => new Response(served.slice()));
+  vi.stubGlobal('fetch', fetched);
+  const [one, other] = await Promise.all([
+    loadFieldData(published, base),
+    loadFieldData(published, base),
+  ]);
+  assert.deepEqual(one, other);
+  assert.notEqual(one.buffer, other.buffer);
+  assert.equal(fetched.mock.calls.length, 1);
+});
+
+test.each([
+  { event: () => new Event('error'), expected: { code: 'asset-fetch' } },
+  {
+    event: () => Object.assign(new Event('error'), { message: 'boom' }),
+    expected: { message: 'boom' },
+  },
+])('a worker that fails fails the field with $expected', async ({ event, expected }) => {
+  const { published, served } = files();
+  vi.stubGlobal('fetch', async () => new Response(served.slice()));
+  vi.stubGlobal('dispatchEvent', () => true);
+  vi.stubGlobal(
+    'Worker',
+    class {
+      onerror: ((event: Event) => void) | null = null;
+      constructor() {
+        queueMicrotask(() => this.onerror!(event()));
+      }
+      postMessage() {}
+      terminate() {}
+    },
+  );
+  await assert.rejects(loadField(published, base), expected);
+  await installFieldWorker();
+  assert.ok(await loadField(published, base));
+});
+
+test('a file that does not inflate fails with the reason', async () => {
+  await installFieldWorker();
+  const { published, served } = files();
+  vi.stubGlobal('fetch', async () => new Response(served.slice(0, -20)));
+  await assert.rejects(loadField(published, base), Error);
 });

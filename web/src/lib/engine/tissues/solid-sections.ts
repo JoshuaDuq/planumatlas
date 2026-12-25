@@ -32,7 +32,7 @@ import { boundVertices } from './vertex-box.ts';
 import { sectionTriangles } from './plane-section.ts';
 import type { BvhGeometry, SectionResult } from './plane-section.ts';
 import type { CutJobResult, CutReply, WorkerMessage } from './section-worker.ts';
-import { workerLoadFailure } from '../worker-load.ts';
+import { workerLoadFailure } from '../../core/assets/worker-load.ts';
 
 /** Later bands cap over earlier ones where their solids overlap (`BANDS` in solid-assets). */
 export type Band = 0 | 1 | 2;

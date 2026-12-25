@@ -1,5 +1,4 @@
 import type { CoordinateField as FieldRecord } from '../../types/index.ts';
-import { fetchAsset, sha256Hex } from '../assets/asset-cache.ts';
 import { byAxis } from './axes.ts';
 import type { Coordinate } from './parse.ts';
 
@@ -79,27 +78,10 @@ export async function loadField(record: FieldRecord, baseUrl: string | URL): Pro
 }
 
 /** A template's field as stored: its int16 node displacements, downloaded and verified. */
-export async function loadFieldData(
+export const loadFieldData = async (
   record: FieldRecord,
   baseUrl: string | URL,
-): Promise<Int16Array> {
-  if (record.compression !== 'gzip') {
-    throw new Error(`Unsupported coordinate field compression: ${record.compression}`);
-  }
-  const compressed = await fetchAsset(new URL(record.file, baseUrl));
-  if ((await sha256Hex(compressed)) !== record.sha256) {
-    throw new Error('Coordinate field checksum mismatch.');
-  }
-  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const buffer = await new Response(stream).arrayBuffer();
-  if (
-    buffer.byteLength !== record.byte_length ||
-    (await sha256Hex(buffer)) !== record.decoded_sha256
-  ) {
-    throw new Error('Decoded coordinate field integrity check failed.');
-  }
-  const view = new DataView(buffer);
-  const data = new Int16Array(buffer.byteLength / 2);
-  for (let i = 0; i < data.length; i++) data[i] = view.getInt16(i * 2, true);
-  return data;
-}
+): Promise<Int16Array<ArrayBuffer>> => {
+  const { loadFieldFile } = await import('./field-file.ts');
+  return new Int16Array(await loadFieldFile(record, baseUrl));
+};
