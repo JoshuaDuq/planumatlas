@@ -80,7 +80,7 @@ export const NEXTBRAIN_LABELS_FR: Record<string, { name: string; aliases?: strin
   thalamic_fasciculus: { name: 'Fascicule thalamique' },
   'fasciculus_retroflexus_(habenuno-interpeduncular_tract)': { name: 'Fascicule rétroflexe' },
   inferior_thalamic_peduncle: { name: 'Pédoncule thalamique inférieur' },
-  mammillary_peduncle: { name: 'Pédoncule mammillaire' },
+  mammillary_peduncle: { name: 'Pédoncule mamillaire' },
   medial_corticohypothalamic_tract: { name: 'Tractus cortico-hypothalamique médial' },
 
   // --- Ganglions de la base & tronc cérébral ---
@@ -237,9 +237,9 @@ export const NEXTBRAIN_LABELS_FR: Record<string, { name: string; aliases?: strin
   paraventricular_nucleus_of_hypothalamus: { name: 'Noyau paraventriculaire de l’hypothalamus' },
   supraoptic_nucleus: { name: 'Noyau supra-optique' },
   suprachiasmatic_nucleus: { name: 'Noyau suprachiasmatique' },
-  supramammillary_nucleus: { name: 'Noyau supra-mammillaire' },
-  tuberomammillary_nucleus: { name: 'Noyau tubéro-mammillaire' },
-  lateral_mammillary_nucleus: { name: 'Noyau mammillaire latéral' },
+  supramammillary_nucleus: { name: 'Noyau supra-mamillaire' },
+  tuberomammillary_nucleus: { name: 'Noyau tubéro-mamillaire' },
+  lateral_mammillary_nucleus: { name: 'Noyau mamillaire latéral' },
   medial_preoptic_nucleus: { name: 'Noyau préoptique médial' },
   median_preoptic_nucleus: { name: 'Noyau préoptique médian' },
   lateral_preoptic_area: { name: 'Aire préoptique latérale' },
@@ -271,12 +271,12 @@ export const NEXTBRAIN_LABELS_FR: Record<string, { name: string; aliases?: strin
     name: 'Aire hypothalamique latérale (partie tubérale)',
   },
   basal_division_of_medial_mammillary_nucleus: {
-    name: 'Division basale du noyau mammillaire médial',
+    name: 'Division basale du noyau mamillaire médial',
   },
   lateral_part_of_medial_mammillary_nucleus: {
-    name: 'Partie latérale du noyau mammillaire médial',
+    name: 'Partie latérale du noyau mamillaire médial',
   },
-  medial_part_of_medial_mammillary_nucleus: { name: 'Partie médiale du noyau mammillaire médial' },
+  medial_part_of_medial_mammillary_nucleus: { name: 'Partie médiale du noyau mamillaire médial' },
   supraoptic_dicussation: { name: 'Décussation supra-optique' },
 
   // --- Amygdale & Région olfactive ---
