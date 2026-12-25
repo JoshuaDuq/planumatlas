@@ -30,10 +30,10 @@ test('the donor directory rejects numbers outside the five donors and agrees wit
   expect(donors.get(79)).toBe(parsePlate(readRepoJson(base + '79.json'), 79).donor);
 });
 test('the two atlases list the same donor plates once per code, with neither separate side nor missing label', () => {
-  expect(choices).toHaveLength(213);
+  expect(choices).toHaveLength(212);
   expect(choices.filter((c) => c.code === 385).map((c) => c.name)).toEqual(['Noyau rouge']);
   const mni = plateChoices(sections('mni152'), donors, 'en');
-  expect(mni).toHaveLength(213);
+  expect(mni).toHaveLength(212);
   expect(new Set(mni.map((c) => c.code))).toEqual(new Set(donors.keys()));
 });
 test('donor filter, anchor exclusion and token search handle joined labels', () => {

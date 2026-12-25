@@ -192,9 +192,20 @@ def test_every_published_plate_agrees_with_a_neighbouring_section():
     assert plates and min(p["neighbour_agreement"] for p in plates) >= selection["min_neighbour_agreement"]
 
 
+def test_no_plate_comes_from_a_block_registered_back_to_front():
+    reversed_blocks = read_definition()["selection"]["reversed_blocks"]
+    assert reversed_blocks == {"P57-16": [9, 34]}
+    labels = json.loads((ROOT / "data/donor-sections.json").read_text(encoding="utf-8"))["labels"]
+    plates = {code: record["plate"] for code, record in labels.items() if record["plate"]}
+    # The inferior cerebellar peduncle, whose widest section is on one of them, takes the next.
+    assert "697" in plates
+    assert [code for code, plate in plates.items()
+            if plate["block"] in reversed_blocks.get(plate["case"], [])] == []
+
+
 def test_a_withheld_label_has_no_plate():
     withheld = read_definition()["withheld"]
-    assert 245 in withheld
+    assert {100, 245} <= set(withheld)
     facts = json.loads((ROOT / "data/donor-sections.json").read_text(encoding="utf-8"))["labels"]
     published = ROOT / "public/histology/nextbrain-donors"
     index = json.loads((published / "index.json").read_text(encoding="utf-8"))["plates"]

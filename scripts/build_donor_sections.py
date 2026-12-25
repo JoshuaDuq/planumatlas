@@ -601,11 +601,13 @@ def build(definition, args):
 
     print("plates", flush=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    reversed_blocks = definition["selection"]["reversed_blocks"]
     plates, facts, jobs = {}, {}, {}
     pool = ProcessPoolExecutor(max_workers=args.workers)
     for code in codes:
         record = {"same_code_dice": round(dice[code], 3), "donor_codes": list(groups[code])}
-        candidates = sorted(qualifying(by_code.get(code, []), definition["selection"]), key=lambda r: -r["on"])
+        candidates = sorted((r for r in qualifying(by_code.get(code, []), definition["selection"])
+                             if r["block"] not in reversed_blocks.get(r["case"], [])), key=lambda r: -r["on"])
         record["qualifying_sections"] = len(candidates)
         record["donors"] = len({r["case"] for r in candidates})
         if dice[code] < floor:
