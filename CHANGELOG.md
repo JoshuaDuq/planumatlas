@@ -375,6 +375,13 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A first visit downloads about 1 MB less before the brain appears. The text and publications of the
   findings in **Deficits** and the F-TRACT responses of a Julich-Brain area download after it, with
   **Retry** if a download fails.
+- **Overlap with** another atlas, **Stroke cases**, **NextBrain** and the coordinate report open sooner,
+  from smaller downloads. The brain appears slightly sooner on a slow connection.
+- After an update of the site, changed models are downloaded once instead of twice.
+- The first map, Focus or cut opens with a shorter pause, mostly on phones and tablets. A stroke case
+  responds to its press at once, and an overlay is drawn on the cortex sooner.
+- In **Your scan**, the page stays responsive while the ZIP is prepared. A batch of FreeSurfer folders is
+  measured faster, and a DICOM session of several folders is listed faster.
 - Turning the brain in **Focus** or with tracts drawn takes about a quarter less processor time, and
   turning it with a region selected draws less. The picture is unchanged.
 - The page carries its full description as plain HTML, with links to the methods page of each layer
@@ -508,6 +515,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- Planum opens offline after a single visit to an updated site. It could fail with "Could not load the
+  anatomy".
 - The white matter of a selected gyrus is marked on a section in the accent colour, with or without
   **Focus**. It looked the same as the white matter around it.
 - A link to a view turned from **Superior** or **Inferior** reopens at the same angle.
