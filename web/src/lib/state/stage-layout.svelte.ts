@@ -501,7 +501,10 @@ export function createStageLayout({
      */
     framing: (cover = 0): FramingClearance => {
       // An open phone popover reaches higher than the dock it opens from: the room is chosen above it.
-      const reach = Math.max(dockReach() + guideInset.bottom, cover);
+      const uncovered = dockReach() + guideInset.bottom;
+      const reach = Math.max(uncovered, cover);
+      // It hides the markings too, so they keep no room until it closes and the view is framed again.
+      const covered = cover > uncovered;
       fitKeys();
       // The tour's card and the keys both end at the stage's right edge: the wider band holds both.
       const band = Math.max(keyInset.right, guideInset.right);
@@ -515,7 +518,11 @@ export function createStageLayout({
         width: visibleRect.width - band - leftBand(),
         height: visibleRect.height - keyInset.top,
       };
-      const { inset, scale, top, right } = clearGizmo(room, reach, markingClearance(reach));
+      const { inset, scale, top, right } = clearGizmo(
+        room,
+        reach,
+        covered ? { top: 0, bottom: 0, left: 0, right: 0 } : markingClearance(reach),
+      );
       return {
         inset: { top: keyInset.top + top, right: band + right, bottom: inset, left: leftBand() },
         scale,

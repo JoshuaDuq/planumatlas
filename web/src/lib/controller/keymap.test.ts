@@ -606,17 +606,21 @@ describe('keymap outcomes', () => {
     }
   });
 
-  it('KEY-09 detail controls keep / for search only when single keys are enabled', () => {
-    const detail = { focusInDetail: true };
+  it('KEY-09 / and ? act from a button or tab, unless single keys are off or text is typed', () => {
     const ignored = { log: [], prevented: false };
-    assert.deepEqual(outcome(detail, '/', marked(true)), {
-      log: ['focusSearch(["anatomy"])'],
-      prevented: true,
-    });
-    assert.deepEqual(outcome({ ...detail, singleKeys: false }, '/', marked(true)), ignored);
-    assert.deepEqual(outcome(detail, '/', TEXT), ignored);
-    assert.deepEqual(outcome(detail, 'h', marked(true)), ignored);
-    assert.deepEqual(outcome({}, '/', marked(true)), ignored);
+    for (const focusInDetail of [false, true]) {
+      const state = { focusInDetail };
+      assert.deepEqual(outcome(state, '/', marked(true)), {
+        log: ['focusSearch(["anatomy"])'],
+        prevented: true,
+      });
+      assert.equal(outcome(state, '?', marked(true)).prevented, true);
+      for (const key of ['/', '?']) {
+        assert.deepEqual(outcome({ ...state, singleKeys: false }, key, marked(true)), ignored);
+        assert.deepEqual(outcome(state, key, TEXT), ignored);
+      }
+      assert.deepEqual(outcome(state, 'h', marked(true)), ignored);
+    }
   });
 
   it('KEY-12 M opens the linked MRI, but not under the tract reference', () => {

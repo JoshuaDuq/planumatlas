@@ -49,6 +49,12 @@ test('a part match explains exactly the members that caused the row to appear', 
   });
   assert.equal(tractMemberMatches(paired, 'arQue', 'fr'), null);
   assert.equal(tractMemberMatches(paired, '', 'en'), null);
+  const corticospinal = rows.find((row) => row.key === 'cst')!;
+  assert.deepEqual(tractMemberMatches(corticospinal, 'pyramidal', 'en'), {
+    parts: [],
+    name: 'Corticospinal tract',
+    captions: ['Pyramidal tract'],
+  });
 });
 
 test('a tract’s left and right files share one row, left first', () => {

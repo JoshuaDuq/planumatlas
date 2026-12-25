@@ -6,6 +6,7 @@ import { MODES } from '../types/constants.ts';
 import type { Explorer, Language } from '../types/index.ts';
 import { t } from './i18n/index.ts';
 import type { Circuit, Landmark } from './learning/catalog.ts';
+import { spellings } from './spellings.ts';
 import { foldForSearch } from './tracts.ts';
 
 /** Another tab's matches for the same words. */
@@ -41,10 +42,11 @@ export function circuitsMatching<C extends SearchableCircuit>(
   query: string,
   lang: Language,
 ) {
-  const needle = foldForSearch(query.trim(), lang);
+  const needles = spellings(query.trim()).map((words) => foldForSearch(words, lang));
   const results: { circuit: C; match: 'name' | 'route' | number }[] = [];
-  if (!needle) return results;
-  const matches = (text: string) => foldForSearch(text, lang).includes(needle);
+  if (!needles[0]) return results;
+  const matches = (text: string) =>
+    needles.some((needle) => foldForSearch(text, lang).includes(needle));
   for (const circuit of circuits) {
     if (matches(circuit.name[lang])) results.push({ circuit, match: 'name' });
     else if (matches(circuit.route[lang])) results.push({ circuit, match: 'route' });

@@ -3,6 +3,7 @@ import { regionQuery, startsAWord } from '../catalog/catalog.ts';
 import { colourShowing, cutAtlasesOf } from '../catalog/cut-labels.ts';
 import type { RegionLabel } from '../catalog/labels.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
+import { spellings } from '../spellings.ts';
 import { foldForSearch } from '../tracts.ts';
 
 /** What the tree's naming and ordering read of a catalog group. */
@@ -123,10 +124,10 @@ export function groupsMatching<G extends NamedGroup>(
   regionsFound: boolean,
 ): { group: G; label: string; words: string }[] {
   const { name, side } = regionQuery(query);
-  const typed = foldForSearch(name.trim(), lang);
-  if (typed.length < GROUP_QUERY_LENGTH || (side && regionsFound)) return [];
+  const written = spellings(name.trim()).map((words) => foldForSearch(words, lang));
+  if (written[0]!.length < GROUP_QUERY_LENGTH || (side && regionsFound)) return [];
   const withWord = t(lang, 'navigator').groupIn;
-  return labelledGroups(groups, lang).flatMap(({ group, label }) => {
+  const wordsFor = ({ group, label }: { group: G; label: string }, typed: string) => {
     const vocabulary = vocabularyOf(group.rows[0].region);
     const word = foldForSearch(withWord[vocabulary]('').trim(), lang);
     if (word.startsWith(typed)) return [];
@@ -142,7 +143,10 @@ export function groupsMatching<G extends NamedGroup>(
       foldForSearch(withWord[vocabulary](group.name), lang).startsWith(typed) ||
       (words.length >= GROUP_QUERY_LENGTH && startsAWord(foldForSearch(group.name, lang), words));
     return found ? [{ group, label, words: bare }] : [];
-  });
+  };
+  return labelledGroups(groups, lang).flatMap((entry) =>
+    written.flatMap((typed) => wordsFor(entry, typed)).slice(0, 1),
+  );
 }
 
 /**
@@ -342,8 +346,10 @@ export function matchSegments(text: string, query: string): MatchSegment[] {
     at += point.length;
   }
   offsets.push(text.length);
-  const needle = fold(query);
-  const index = folded.indexOf(needle);
+  const needle = spellings(query)
+    .map(fold)
+    .find((words) => folded.includes(words));
+  const index = needle ? folded.indexOf(needle) : -1;
   if (index === -1 || !needle) return [{ text, match: false }];
   const start = offsets[index];
   let end = index + needle.length;
@@ -364,8 +370,9 @@ export function matchedAlias(
   label: Pick<RegionLabel, 'name' | 'code' | 'aliases'>,
   query: string,
 ): string | null {
-  const folded = fold(query);
-  if (fold(label.name).includes(folded)) return null;
-  if (label.code && fold(label.code).includes(folded)) return label.code;
-  return label.aliases.find((alias) => fold(alias).includes(folded)) ?? null;
+  const written = spellings(query).map(fold);
+  const holds = (text: string) => written.some((words) => fold(text).includes(words));
+  if (holds(label.name)) return null;
+  if (label.code && holds(label.code)) return label.code;
+  return label.aliases.find(holds) ?? null;
 }

@@ -374,6 +374,19 @@ describe('framing', () => {
     });
   });
 
+  test('under an open popover the letters and the bar take no room', () => {
+    const stage = stageOf(800, 600);
+    markings(stage, { top: 560 });
+    const none = { top: 0, right: 0, bottom: 0, left: 0 };
+    const expected = clearFraming({ width: 800, height: 600 }, 320, none, FRAME_FILL);
+    const before = stage.framing();
+    expect(stage.framing(320)).toEqual({
+      inset: { top: 0, right: 0, bottom: expected.inset, left: 0 },
+      scale: expected.scale,
+    });
+    expect(stage.framing()).toEqual(before);
+  });
+
   test('a bar in the upper half counts toward the top, and a hidden one counts nowhere', () => {
     const stage = stageOf(800, 600);
     markings(stage, { top: 100 });

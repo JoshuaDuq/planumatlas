@@ -267,13 +267,13 @@ describe('the list', () => {
     expect(fullList.every((node) => node.checkVisibility())).toBe(true);
     expect(fullList.map((node) => node.textContent)).toEqual(names('en'));
 
+    // A search narrows the rows, not the stage: every bundle drawn keeps its name.
     await search().fill('arcuate');
-    expect(metrics.hidden).toBe(true);
+    expect(fullList.every((node) => node.checkVisibility())).toBe(true);
     await expect
       .element(key('Arcuate fasciculus · left'))
       .toHaveAccessibleDescription(/^4 streamlines.*mean 50\.0\smm \(range 20\.0–80\.0\)$/);
     await search().fill('');
-    expect(metrics.hidden).toBe(false);
     await view.component.showTracts([]);
     expect(document.querySelector('.drawn')).toBeNull();
   });
@@ -685,6 +685,14 @@ describe('the search', () => {
     await expect.poll(shown).toEqual(['Commissural tracts, 7']);
   });
 
+  test('an abbreviation finds its tract, and the row says which name matched', async () => {
+    await ready();
+    await search().fill('pyramidal');
+    await expect
+      .poll(() => document.querySelector('.bundle .match-caption')?.textContent?.trim())
+      .toBe('Pyramidal tract');
+  });
+
   test('no match replaces the captions with the empty state', async () => {
     await ready();
     await search().fill('zzz');
@@ -694,7 +702,7 @@ describe('the search', () => {
     await expect
       .element(
         page.getByText(
-          `Only the ${catalog.bundles.length} tract bundles reconstructed in MGH CDMD · sub_013 are listed, and none matches this name.`,
+          `Only the ${catalog.bundles.length} tract bundles reconstructed in MGH CDMD · sub_013 are listed.`,
         ),
       )
       .toBeVisible();
@@ -827,7 +835,7 @@ describe('the search', () => {
     type('zzz');
     vi.advanceTimersByTime(500);
     expect(region.textContent).toBe(
-      `No match for “zzz”. Only the ${tractCatalog('cdmd').bundles.length} tract bundles reconstructed in MGH CDMD · sub_013 are listed, and none matches this name.`,
+      `No match for “zzz”. Only the ${tractCatalog('cdmd').bundles.length} tract bundles reconstructed in MGH CDMD · sub_013 are listed.`,
     );
   });
 

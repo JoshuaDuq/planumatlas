@@ -20,7 +20,7 @@ import { createHeldView } from './held-view.ts';
 import type { AtlasMesh } from './model/brain-atlas.ts';
 import { createFrame, rasToWorld, stagedFrame, worldToRas } from './slices/coordinates.ts';
 import type { Frame } from './slices/coordinates.ts';
-import { ORBIT_ROUNDING_MM } from '../core/state/url-state.ts';
+import { ORBIT_ROUNDING_MM, decodeState, encodeState } from '../core/state/url-state.ts';
 import {
   FRAME_FILL,
   MIN_CONTEXT_RADIUS,
@@ -1339,6 +1339,27 @@ describe('the camera as a link carries it', () => {
     assert.equal('up' in stage.camera.orbitLink()!, false);
     stage.scene.camera.up.x += 0.0002;
     assert.deepEqual(stage.camera.orbitLink()!.up, stage.scene.camera.up.toArray());
+  });
+
+  it('FACADE-24 a view turned from above or below reopens at its heading once a link has rounded it', () => {
+    const drawnUp = (stage: ReturnType<typeof fixture>) =>
+      new Vector3(0, 1, 0).applyQuaternion(stage.scene.camera.quaternion);
+    for (const name of ['superior', 'inferior'] as const) {
+      for (const azimuth of [-2, 0.7, 1.9]) {
+        const sent = fixture({ meshes: wholeBrain(), scale: FULL });
+        sent.camera.applyView(name, { immediate: true });
+        sent.camera.orbitBy({ azimuth });
+        sent.scene.camera.lookAt(sent.scene.controls.target);
+        const link = encodeState({ view: name, orbit: sent.camera.orbitLink() });
+        const { orbit } = decodeState(link).state;
+        const opened = fixture({ meshes: wholeBrain(), scale: FULL });
+        opened.camera.applyView(name, { immediate: true });
+        opened.camera.placeOrbit(orbit!, { immediate: true });
+        opened.scene.camera.lookAt(opened.scene.controls.target);
+        const off = drawnUp(opened).angleTo(drawnUp(sent));
+        assert.ok(off < 0.005, `${name} ${azimuth}: ${off} rad`);
+      }
+    }
   });
 
   it('FACADE-24 the tract reference shown alone has no orbit link', () => {

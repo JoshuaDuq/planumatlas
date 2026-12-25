@@ -15,12 +15,16 @@ export function clusterCsv(
   clusters: readonly Cluster[],
   {
     file,
-    template,
+    space,
+    readAs,
     statistic,
     threshold,
   }: {
     file: string;
-    template: string;
+    /** The space chosen for the map, `unstated` where the reader named no template. */
+    space: string;
+    /** The space its coordinates were read in. */
+    readAs: string;
     statistic: string | null;
     threshold: number;
   },
@@ -38,7 +42,8 @@ export function clusterCsv(
         cluster_size_mm3: index ? '' : cluster.sizeMm3,
         cluster_voxels: index ? '' : cluster.voxels,
         threshold,
-        template,
+        space,
+        read_as: readAs,
         file,
       })),
     ),

@@ -33,6 +33,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   Parinaud, Foville, Dejerine, Dejerine–Roussy, Gerstmann, Korsakoff, pure motor stroke and
   dysarthria–clumsy hand. Bálint and Wallenberg syndromes, which each found one deficit, now
   find three and five. "Weber's syndrome" and "Weber syndrome" both match.
+- The search in **Tracts** finds tracts by abbreviation and other names: SLF, IFOF, ILF, CST and
+  "pyramidal tract", and in French FLS, FFOI, FLI and « voie pyramidale ».
+- In French, the searches link the names that sources use for one structure. « Ganglions de la base » and
+  « noyaux gris centraux » find the same regions, deficits and circuits. So do « sous-thalamique » and
+  « subthalamique », « mamillaire » and « mammillaire », and « noyau dentelé » and « noyau denté ».
 - With **Cortical thickness** or **Sulcal depth** drawn, the key has a marked scale and the pointer's
   label gives the value under it.
 - Saved images and embedded frames name the circuit, tracts, coordinate or simulated lesion they show.
@@ -215,6 +220,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The **Overlay** CSVs of peaks and of regions replace the `template` column with `space`, the template
+  chosen (`unstated` where it is not stated), and `read_as`, the one the map was read in. The region
+  table adds `statistic`.
+- **Selected bundles** stays in view during a search in **Tracts**, so every bundle drawn is named.
 - **Arterial territory** says where anatomical studies differ from the atlas, on the regions concerned
   only: the straight gyrus and medial orbital cortex, the accumbens, the hippocampus, the dentate nucleus,
   the superior cerebellar peduncle and the medulla. A structure too small for shares lists the territories
@@ -480,6 +489,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- A link to a view turned from **Superior** or **Inferior** reopens at the same angle.
+- When an atlas, colour or subject fails to download, the list closes and shows the message with **Retry**.
+- With **Display** or **Add** open in a small or zoomed window, the brain is drawn larger: the orientation
+  letters and scale bar, hidden then, no longer take room.
+- The `/` and `?` shortcuts work after pressing a tab or a button.
 - A simulated lesion near the midline keeps its side. Arterial territories cross the midline by a voxel or
   two, and the lesion's report counted them: a lesion of one side could read "Both hemispheres", with
   lower shares for the functions. A side that holds under 1% of the lesion's largest region is ignored too.
