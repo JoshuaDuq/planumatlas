@@ -119,10 +119,7 @@ test('a later volume can reach only the cut grid, at its Float32 half-weight bou
     origin: [0, 0, 0],
     shape: [3, 3, 3],
     spacing: 1,
-    map(x, y, z, out) {
-      out.set([x, y, z]);
-      return true;
-    },
+    map: (points, count, out) => out.set(points.subarray(0, 3 * count)),
   };
   const series: NiftiImage = {
     shape: [2, 2, 2],

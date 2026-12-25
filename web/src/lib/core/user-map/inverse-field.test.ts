@@ -8,6 +8,7 @@ import type { CoordinateField, Manifest, RegisteredSpace } from '../../types/ind
 import { createField } from '../coordinates/field.ts';
 import { placeNative } from '../coordinates/spaces.ts';
 import { invertField, nativeInverse } from './inverse-field.ts';
+import type { InverseField } from './inverse-field.ts';
 import { MapFileError } from './map-file-error.ts';
 import { volumeGrid } from './sampling.ts';
 
@@ -30,6 +31,13 @@ function random(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** One point's template millimetres, or null where it has none. */
+function templateOf(inverse: InverseField, ...point: [number, number, number]) {
+  const out = new Float64Array(3);
+  inverse.map(Float64Array.from(point), 1, out);
+  return out.some(Number.isNaN) ? null : ([...out] as [number, number, number]);
 }
 
 const percentile = (values: number[], share: number) =>
@@ -65,7 +73,6 @@ for (const { id, field: record } of published!.spaces as RegisteredSpace[]) {
     const [nx, ny, nz] = record.shape as [number, number, number];
     const affine = record.node_to_template_mm;
     const errors: number[] = [];
-    const out = new Float64Array(3);
     while (errors.length < 20_000) {
       const node = [next() * (nx - 1), next() * (ny - 1), next() * (nz - 1)];
       const p = node.map((value, axis) => affine[axis]![axis]! * value + affine[axis]![3]!) as [
@@ -74,8 +81,9 @@ for (const { id, field: record } of published!.spaces as RegisteredSpace[]) {
         number,
       ];
       const q = forward.map(p);
-      if (!q || !inverse.map(...q, out)) continue;
-      const back = forward.map([out[0]!, out[1]!, out[2]!]);
+      const template = q && templateOf(inverse, ...q);
+      if (!template) continue;
+      const back = forward.map(template);
       assert.ok(back, `${id}: ${q} read beyond the field`);
       errors.push(Math.hypot(back[0] - q[0], back[1] - q[1], back[2] - q[2]));
     }
@@ -87,12 +95,18 @@ for (const { id, field: record } of published!.spaces as RegisteredSpace[]) {
 test('a point off the inverse grid, or needing a node beyond the brain, has no template point', () => {
   const { field: record } = published!.spaces[0] as RegisteredSpace;
   const inverse = invertField(record, decoded(record.file));
-  const out = new Float64Array(3);
   const [x, y, z] = inverse.origin;
-  assert.equal(inverse.map(x - 1, y, z, out), false);
+  assert.equal(templateOf(inverse, x - 1, y, z), null);
   // A grid corner lies far outside the head.
-  assert.equal(inverse.map(x, y, z, out), false);
-  assert.equal(inverse.map(0, 0, 0, out), true);
+  assert.equal(templateOf(inverse, x, y, z), null);
+  assert.ok(templateOf(inverse, 0, 0, 0));
+  // Points read together are each read as they are alone.
+  const together = new Float64Array(9);
+  inverse.map(Float64Array.of(x, y, z, 0, 0, 0, x - 1, y, z), 3, together);
+  assert.deepEqual(
+    [...together].map((value) => (Number.isNaN(value) ? null : value)),
+    [null, null, null, ...templateOf(inverse, 0, 0, 0)!, null, null, null],
+  );
 });
 
 // A field over x = 0…40 mm whose forward x is `forward(x)`, y and z carried unchanged.
@@ -158,12 +172,12 @@ test('a native space reads this brain’s points back in the template’s millim
     ] as const,
   };
   const inverse = nativeInverse(native);
-  const out = new Float64Array(3);
   const template = [-42, 22, 6];
   const point = placeNative(native, template as [number, number, number])!;
-  assert.ok(inverse.map(point[0], point[1], point[2], out));
-  out.forEach((value, axis) => assert.ok(Math.abs(value - template[axis]!) < 1e-9));
-  assert.equal(inverse.map(0, 0, -91.5, out), false);
+  templateOf(inverse, ...point)!.forEach((value, axis) =>
+    assert.ok(Math.abs(value - template[axis]!) < 1e-9),
+  );
+  assert.equal(templateOf(inverse, 0, 0, -91.5), null);
   assert.deepEqual(volumeGrid(inverse), {
     origin: [-71, -87, -91],
     shape: [142, 177, 158],

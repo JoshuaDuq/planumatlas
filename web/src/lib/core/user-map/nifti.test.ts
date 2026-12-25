@@ -227,9 +227,8 @@ test('series times include the NIfTI time origin in the same units as the spacin
         origin: [0, 0, 0],
         shape: [2, 2, 2],
         spacing: 1,
-        map(_x, _y, _z, out) {
-          out.set(point);
-          return true;
+        map(_points, count, out) {
+          for (let n = 0; n < count; n++) out.set(point, 3 * n);
         },
       },
       { left: side, right: side },

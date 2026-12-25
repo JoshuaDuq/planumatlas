@@ -9,7 +9,6 @@ import {
   resample,
   sampleCortex,
   sampleThrough,
-  valueAt,
   volumeGrid,
 } from './sampling.ts';
 import type { Grid, Sampler } from './sampling.ts';
@@ -72,10 +71,9 @@ function sourceSummary({
 }
 
 function sampleSurfaces(cortex: { left: CortexSurfaces; right: CortexSurfaces }, sample: Sampler) {
-  const at = valueAt(sample);
   return {
-    left: sampleCortex(cortex.left.pial, cortex.left.white, at),
-    right: sampleCortex(cortex.right.pial, cortex.right.white, at),
+    left: sampleCortex(cortex.left.pial, cortex.left.white, sample),
+    right: sampleCortex(cortex.right.pial, cortex.right.white, sample),
   };
 }
 

@@ -86,7 +86,7 @@ test('each vertex takes nilearn’s vol_to_surf value between its pial and white
   const values = sampleCortex(
     Float32Array.from(reference.pial.flat()),
     Float32Array.from(reference.white.flat()),
-    valueAt(createSampler(volume(reference.data))),
+    createSampler(volume(reference.data)),
   );
   assert.equal(values.length, reference.texture.length);
   for (const [vertex, expected] of reference.texture.entries()) {
@@ -178,7 +178,7 @@ test('a map covering the template reaches nearly every vertex of this brain’s 
     }
     surfaces.set(`${object.userData['hemisphere']}:${object.userData['boundary']}`, ras);
   });
-  const ones = valueAt(sampleThrough(inverse, createSampler(templateMap(() => 1))));
+  const ones = sampleThrough(inverse, createSampler(templateMap(() => 1)));
   for (const hemisphere of ['left', 'right']) {
     const values = sampleCortex(
       surfaces.get(`${hemisphere}:pial`)!,

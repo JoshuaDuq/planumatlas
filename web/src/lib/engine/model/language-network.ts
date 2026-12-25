@@ -1,6 +1,6 @@
 // Imported when the language network is first drawn: none of it is needed before.
 import { languageColour, languageColours } from '../../core/learning/language-network.ts';
-import { createSampler, valueOf } from '../../core/user-map/sampling.ts';
+import { createSampler, valueAt } from '../../core/user-map/sampling.ts';
 import type { LanguageNetwork, Region, Rgb } from '../../types/index.ts';
 import { paletteTexture } from '../render/network-colors.ts';
 import type { Volume } from '../slices/volume.ts';
@@ -26,14 +26,13 @@ export function attachLanguageNetwork(
  * floor and off the ribbon.
  */
 export function languageOnPlanes(volume: Volume, record: LanguageNetwork) {
-  const sample = createSampler({
-    shape: volume.shape,
-    voxelToWorld: record.volume.voxel_to_surface_ras_mm,
-    data: volume.data,
-  });
-  const out = new Float64Array(2);
-  return (x: number, y: number, z: number): Rgb | null => {
-    sample(x, y, z, out);
-    return languageColour(valueOf(out[0]!, out[1]!) / record.levels, record.display);
-  };
+  const at = valueAt(
+    createSampler({
+      shape: volume.shape,
+      voxelToWorld: record.volume.voxel_to_surface_ras_mm,
+      data: volume.data,
+    }),
+  );
+  return (x: number, y: number, z: number): Rgb | null =>
+    languageColour(at(x, y, z) / record.levels, record.display);
 }

@@ -25,22 +25,12 @@ export function pointValues(
   if (points.length % 3) throw new Error('Region points are xyz triples.');
   const count = points.length / 3;
   const template = new Float64Array(points.length);
-  const placed: number[] = [];
-  const at = new Float64Array(3);
-  for (let p = 0; p < count; p++) {
-    if (!inverse.map(points[3 * p]!, points[3 * p + 1]!, points[3 * p + 2]!, at)) continue;
-    template.set(at, 3 * p);
-    placed.push(p);
-  }
+  inverse.map(Float64Array.from(points), count, template);
   const values = new Float64Array(count);
-  const out = new Float64Array(2);
+  const out = new Float64Array(2 * count);
   return (volume) => {
-    const sample = createSampler(volumeOf(image, volume));
-    values.fill(Number.NaN);
-    for (const p of placed) {
-      sample(template[3 * p]!, template[3 * p + 1]!, template[3 * p + 2]!, out);
-      values[p] = valueOf(out[0]!, out[1]!);
-    }
+    createSampler(volumeOf(image, volume))(template, count, out);
+    for (let p = 0; p < count; p++) values[p] = valueOf(out[2 * p]!, out[2 * p + 1]!);
     return values;
   };
 }

@@ -53,12 +53,9 @@ test('each volume’s mean is over the region’s points the map has a value at,
   // Linear in template x, so trilinear reading gives each point's template x exactly.
   const series = image([(i) => x(i), () => 0, (i) => (x(i) < -35 ? 5 : 0)]);
   const course = regionCourse(series, inverse, points);
-  const at = new Float64Array(3);
-  let sum = 0;
-  for (let p = 0; p < block.length / 3; p++) {
-    assert.ok(inverse.map(block[3 * p]!, block[3 * p + 1]!, block[3 * p + 2]!, at));
-    sum += at[0]!;
-  }
+  const at = new Float64Array(block.length);
+  inverse.map(Float64Array.from(block), block.length / 3, at);
+  const sum = at.filter((_, i) => i % 3 === 0).reduce((total, value) => total + value, 0);
   assert.equal(course.points, 1001);
   assert.equal(course.counts[0], 1000);
   assert.ok(Math.abs(course.means[0]! - sum / 1000) < 1e-4);

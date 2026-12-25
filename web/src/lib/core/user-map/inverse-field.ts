@@ -23,10 +23,10 @@ export interface InverseField {
   readonly origin: readonly [number, number, number];
   readonly spacing: number;
   /**
-   * Write the template millimetres of surface RAS point (x, y, z) into `out`; false, leaving `out`
-   * unspecified, where a node it needs has none or the point is off the grid.
+   * Write the template millimetres of the first `count` surface RAS points (xyz interleaved) into
+   * `out`: NaN where a node the point needs has none, or the point is off the grid.
    */
-  map(x: number, y: number, z: number, out: Float64Array): boolean;
+  map(points: Float64Array, count: number, out: Float64Array): void;
 }
 
 function solve4(a: Float64Array, b: Float64Array, columns: number): Float64Array {
@@ -77,13 +77,16 @@ export function nativeInverse({
     shape,
     origin,
     spacing: 1,
-    map(x, y, z, out) {
-      const point = [x, y, z];
-      for (let axis = 0; axis < 3; axis++) {
-        if (point[axis]! < low[axis]! || point[axis]! > high[axis]!) return false;
-        out[axis] = (point[axis]! - offset[axis]!) / scale[axis]!;
+    map(points, count, out) {
+      for (let n = 0; n < 3 * count; n += 3) {
+        let within = true;
+        for (let axis = 0; axis < 3; axis++) {
+          const value = points[n + axis]!;
+          if (value < low[axis]! || value > high[axis]!) within = false;
+          out[n + axis] = (value - offset[axis]!) / scale[axis]!;
+        }
+        if (!within) out[n] = out[n + 1] = out[n + 2] = Number.NaN;
       }
-      return true;
     },
   };
 }
@@ -273,31 +276,43 @@ export function invertField(
     origin,
     spacing,
     nodes,
-    map(x, y, z, out) {
-      const u = (x - origin[0]) / spacing,
-        v = (y - origin[1]) / spacing,
-        w = (z - origin[2]) / spacing;
-      const bx = Math.floor(u),
-        by = Math.floor(v),
-        bz = Math.floor(w);
-      if (bx < 0 || by < 0 || bz < 0 || bx > mx - 2 || by > my - 2 || bz > mz - 2) return false;
-      const fx = u - bx,
-        fy = v - by,
-        fz = w - bz;
-      out[0] = out[1] = out[2] = 0;
-      for (let corner = 0; corner < 8; corner++) {
-        const i = (corner >> 2) & 1,
-          j = (corner >> 1) & 1,
-          k = corner & 1;
-        const at = 3 * (bx + i + mx * (by + j + my * (bz + k)));
-        // An unsolved node invalidates this point even when the node's weight is zero.
-        if (Number.isNaN(nodes[at]!)) return false;
-        const weight = (i ? fx : 1 - fx) * (j ? fy : 1 - fy) * (k ? fz : 1 - fz);
-        out[0] += weight * nodes[at]!;
-        out[1] += weight * nodes[at + 1]!;
-        out[2] += weight * nodes[at + 2]!;
+    map(points, count, out) {
+      const [ox, oy, oz] = origin;
+      const dx = 3,
+        dy = 3 * mx,
+        dz = 3 * mx * my;
+      for (let n = 0; n < 3 * count; n += 3) {
+        const u = (points[n]! - ox) / spacing,
+          v = (points[n + 1]! - oy) / spacing,
+          w = (points[n + 2]! - oz) / spacing;
+        const bx = Math.floor(u),
+          by = Math.floor(v),
+          bz = Math.floor(w);
+        if (bx < 0 || by < 0 || bz < 0 || bx > mx - 2 || by > my - 2 || bz > mz - 2) {
+          out[n] = out[n + 1] = out[n + 2] = Number.NaN;
+          continue;
+        }
+        const fx = u - bx,
+          fy = v - by,
+          fz = w - bz;
+        const gx = 1 - fx,
+          gy = 1 - fy,
+          gz = 1 - fz;
+        const at = 3 * (bx + mx * (by + my * bz));
+        // An unsolved node is NaN, and makes the point NaN even where its weight is zero.
+        for (let c = 0; c < 3; c++) {
+          const near = at + c;
+          out[n + c] =
+            gx * gy * gz * nodes[near]! +
+            gx * gy * fz * nodes[near + dz]! +
+            gx * fy * gz * nodes[near + dy]! +
+            gx * fy * fz * nodes[near + dy + dz]! +
+            fx * gy * gz * nodes[near + dx]! +
+            fx * gy * fz * nodes[near + dx + dz]! +
+            fx * fy * gz * nodes[near + dx + dy]! +
+            fx * fy * fz * nodes[near + dx + dy + dz]!;
+        }
       }
-      return !Number.isNaN(out[0] + out[1] + out[2]);
     },
   };
 }
