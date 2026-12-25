@@ -116,6 +116,43 @@ async function open() {
   await expect.poll(() => dialog().open).toBe(true);
 }
 
+/** Serves a scan of one labelled voxel, on a 2-voxel grid, as the open anatomy. */
+async function serveScan() {
+  const text = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).buffer;
+  // One labelled voxel of a 2-voxel grid.
+  const gzipped = (bytes: BlobPart) =>
+    new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip')));
+  serveLocalAnatomy(
+    { id: SCAN_ANATOMY, display_name: 'Your scan', label: 'Your scan', individual: true },
+    new URL('models/your-scan/', location.href),
+    new Map([
+      ['statistics.json', text(unregistered)],
+      ['manifest.json', text({ anatomy: { reconstruction: 'Test labels' }, regions })],
+      ['provenance.json', text({ schema_version: 1, made_by: 'Test labels' })],
+      ['tissue-labels.json', text({ schema_version: 1, atlases: {} })],
+      ['aseg.volume', await gzipped(Uint16Array.of(17)).arrayBuffer()],
+      // The T1 on the whole grid.
+      ['mri.volume', await gzipped(new Uint8Array(8).fill(144)).arrayBuffer()],
+      [
+        'volumes.json',
+        text({
+          grid_to_scanner_ras_mm: [
+            [-1, 0, 0, 1],
+            [0, 0, 1, -1],
+            [0, -1, 0, 1],
+            [0, 0, 0, 1],
+          ],
+          segmentation: {
+            shape: [1, 1, 1],
+            crop_corner_voxel: [1, 0, 1],
+            source_shape: [2, 2, 2],
+          },
+        }),
+      ],
+    ]),
+  );
+}
+
 describe('Statistics sheet', () => {
   test('with registration, it shows the surfaces and the scan’s own checks', async () => {
     render(Fixture, props(registered));
@@ -303,39 +340,7 @@ describe('Statistics sheet', () => {
   });
 
   test('Download labels saves the open scan’s files as a ZIP archive and says so', async () => {
-    const text = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).buffer;
-    // One labelled voxel of a 2-voxel grid.
-    const gzipped = (bytes: BlobPart) =>
-      new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip')));
-    serveLocalAnatomy(
-      { id: SCAN_ANATOMY, display_name: 'Your scan', label: 'Your scan', individual: true },
-      new URL('models/your-scan/', location.href),
-      new Map([
-        ['statistics.json', text(unregistered)],
-        ['manifest.json', text({ anatomy: { reconstruction: 'Test labels' }, regions })],
-        ['provenance.json', text({ schema_version: 1, made_by: 'Test labels' })],
-        ['tissue-labels.json', text({ schema_version: 1, atlases: {} })],
-        ['aseg.volume', await gzipped(Uint16Array.of(17)).arrayBuffer()],
-        // The T1 on the whole grid.
-        ['mri.volume', await gzipped(new Uint8Array(8).fill(144)).arrayBuffer()],
-        [
-          'volumes.json',
-          text({
-            grid_to_scanner_ras_mm: [
-              [-1, 0, 0, 1],
-              [0, 0, 1, -1],
-              [0, -1, 0, 1],
-              [0, 0, 0, 1],
-            ],
-            segmentation: {
-              shape: [1, 1, 1],
-              crop_corner_voxel: [1, 0, 1],
-              source_shape: [2, 2, 2],
-            },
-          }),
-        ],
-      ]),
-    );
+    await serveScan();
     render(Fixture, props(unregistered));
     await open();
     const saved: { name: string; bytes: Promise<ArrayBuffer> }[] = [];
@@ -359,6 +364,55 @@ describe('Statistics sheet', () => {
     await expect
       .poll(() => document.querySelector('[role="status"]')!.textContent)
       .toBe('Files downloaded as a ZIP archive');
+  });
+
+  test('while the ZIP is written its button says so and is held; closing the sheet does not stop it', async () => {
+    await serveScan();
+    // The worker is given its job once the test says so.
+    const BrowserWorker = Worker;
+    let start!: () => void;
+    const started = new Promise<void>((resolve) => (start = resolve));
+    const made: Worker[] = [];
+    vi.stubGlobal(
+      'Worker',
+      class extends BrowserWorker {
+        constructor(url: URL, options: WorkerOptions) {
+          super(url, options);
+          made.push(this);
+          vi.spyOn(this as Worker, 'terminate');
+        }
+        override postMessage(job: unknown) {
+          void started.then(() => super.postMessage(job));
+        }
+      },
+    );
+    const saved: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push(this.download);
+    });
+    try {
+      render(Fixture, props(unregistered));
+      await open();
+      await userEvent.click(page.getByRole('button', { name: 'Download labels (ZIP)' }));
+      const button = page.getByRole('button', { name: 'Preparing ZIP…' });
+      await expect.element(button).toBeDisabled();
+      await expect.element(button).toHaveAttribute('aria-busy', 'true');
+      await userEvent.keyboard('{Escape}');
+      await expect.poll(() => dialog().open).toBe(false);
+      expect(saved).toEqual([]);
+      start();
+      await expect.poll(() => saved).toEqual(['sub-01_T1w-planum.zip']);
+      await expect
+        .poll(() => document.querySelector('[role="status"]')!.textContent)
+        .toBe('Files downloaded as a ZIP archive');
+      expect(made).toHaveLength(1);
+      expect(made[0]!.terminate).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
   });
 
   test('a FreeSurfer subject offers its archive, and shows no caution', async () => {

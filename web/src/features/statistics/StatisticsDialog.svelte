@@ -22,7 +22,7 @@
   import Dialog from '../../lib/ui/Dialog.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
   import { localFiles } from '../../lib/core/assets/local-anatomy.ts';
-  import { scanExport } from '../../lib/core/user-scan/export.ts';
+  import { writeArchive } from '../../lib/core/user-scan/write-archive.ts';
   import { downloadBytes, downloadText } from '../../lib/ui/download.ts';
 
   interface Props {
@@ -79,7 +79,7 @@
     try {
       const files = localFiles();
       if (!files) throw new Error('No scan is open.');
-      const { name, bytes } = await scanExport(files, new Date());
+      const { name, bytes } = await writeArchive(files, new Date());
       downloadBytes(bytes, name, 'application/zip');
       announce(copy.filesDownloaded);
     } catch (error) {
