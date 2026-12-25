@@ -233,7 +233,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   abstracts concern. A Destrieux or Desikan-Killiany region's closed **Functions** row gives names and
   a count; the shares are in the open list.
 - Sheets state the limits of right hOc5 (V5/MT) and right PF on Julich-Brain, and of the fastigial
-  nucleus. The fourth ventricle's definition says that its label includes the cerebral aqueduct.
+  nucleus. The fourth ventricle's definition says that its region includes the cerebral aqueduct.
+- Region definitions are shorter and more precise. Each has at most 55 words in English, findings in
+  animals name the species, and many small studies are replaced by reviews and larger ones. The
+  definitions of the hypothalamic paraventricular nucleus, the medial septal nucleus and the
+  Desikan-Killiany paracentral region are corrected.
 - The **Circuits** list groups its 43 guided circuits under nine headings: vision; touch, pain and taste;
   descending motor pathways; basal ganglia; cerebellum; hippocampal formation; amygdala and mediodorsal
   thalamus; association pathways; and commissural pathways.

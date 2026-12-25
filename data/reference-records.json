@@ -2095,31 +2095,6 @@
    "pages": "686-694",
    "corrections": []
   },
-  "pmid:3736866": {
-   "pmid": "3736866",
-   "pmcid": null,
-   "doi": "10.1212/wnl.36.8.1015",
-   "doi_source": "pubmed",
-   "title": "Infarcts of the inferior division of the right middle cerebral artery: mirror image of Wernicke's aphasia",
-   "authors": [
-    "Caplan LR",
-    "Kelly M",
-    "Kase CS",
-    "Hier DB",
-    "White JL",
-    "Tatemichi T",
-    "Mohr J",
-    "Price T",
-    "Wolf P"
-   ],
-   "year": 1986,
-   "pubdate": "1986 Aug",
-   "journal": "Neurology",
-   "volume": "36",
-   "issue": "8",
-   "pages": "1015-1015",
-   "corrections": []
-  },
   "pmid:3760891": {
    "pmid": "3760891",
    "pmcid": "PMC1029008",
@@ -3075,24 +3050,6 @@
    "volume": "106",
    "issue": "2",
    "pages": "435-457",
-   "corrections": []
-  },
-  "pmid:6882255": {
-   "pmid": "6882255",
-   "pmcid": null,
-   "doi": "10.1001/archopht.1983.01040020243018",
-   "doi_source": "pubmed",
-   "title": "Optic tract syndrome. Neuro-ophthalmologic considerations",
-   "authors": [
-    "Newman SA",
-    "Miller NR"
-   ],
-   "year": 1983,
-   "pubdate": "1983 Aug",
-   "journal": "Archives of Ophthalmology",
-   "volume": "101",
-   "issue": "8",
-   "pages": "1241",
    "corrections": []
   },
   "pmid:7066673": {
@@ -4468,6 +4425,30 @@
    "pages": "46-52",
    "corrections": []
   },
+  "pmid:8482953": {
+   "pmid": "8482953",
+   "pmcid": "PMC1014948",
+   "doi": "10.1136/jnnp.56.4.344",
+   "doi_source": "pubmed",
+   "title": "Infarct topography and hemiparesis profiles with cerebral convexity infarction: the Stroke Data Bank",
+   "authors": [
+    "Mohr JP",
+    "Foulkes MA",
+    "Polis AT",
+    "Hier DB",
+    "Kase CS",
+    "Price TR",
+    "Tatemichi TK",
+    "Wolf PA"
+   ],
+   "year": 1993,
+   "pubdate": "1993 Apr",
+   "journal": "Journal of Neurology, Neurosurgery & Psychiatry",
+   "volume": "56",
+   "issue": "4",
+   "pages": "344-351",
+   "corrections": []
+  },
   "pmid:8482967": {
    "pmid": "8482967",
    "pmcid": "PMC1014964",
@@ -4647,24 +4628,6 @@
    "volume": "381",
    "issue": "6584",
    "pages": "699-702",
-   "corrections": []
-  },
-  "pmid:8670662": {
-   "pmid": "8670662",
-   "pmcid": null,
-   "doi": "10.1093/cercor/6.3.342",
-   "doi_source": "pubmed",
-   "title": "Motor areas of the medial wall: a review of their location and functional activation",
-   "authors": [
-    "Picard N",
-    "Strick PL"
-   ],
-   "year": 1996,
-   "pubdate": "1996",
-   "journal": "Cerebral Cortex",
-   "volume": "6",
-   "issue": "3",
-   "pages": "342-353",
    "corrections": []
   },
   "pmid:8673498": {
@@ -5518,6 +5481,26 @@
    "volume": "95",
    "issue": "3",
    "pages": "811-817",
+   "corrections": []
+  },
+  "pmid:9463420": {
+   "pmid": "9463420",
+   "pmcid": null,
+   "doi": "10.1152/jn.1998.79.2.537",
+   "doi_source": "pubmed",
+   "title": "Organization of reaching and grasping movements in the primate cerebellar nuclei as revealed by focal muscimol inactivations",
+   "authors": [
+    "Mason CR",
+    "Miller LE",
+    "Baker JF",
+    "Houk JC"
+   ],
+   "year": 1998,
+   "pubdate": "1998 Feb",
+   "journal": "Journal of Neurophysiology",
+   "volume": "79",
+   "issue": "2",
+   "pages": "537-554",
    "corrections": []
   },
   "pmid:9560155": {
@@ -7257,6 +7240,25 @@
    "volume": "196",
    "issue": "4",
    "pages": "519-525",
+   "corrections": []
+  },
+  "pmid:10963122": {
+   "pmid": "10963122",
+   "pmcid": null,
+   "doi": "10.14670/hh-15.771",
+   "doi_source": "pubmed",
+   "title": "Transient structures of the human fetal brain: subplate, thalamic reticular complex, ganglionic eminence",
+   "authors": [
+    "Ulfig N",
+    "Neudörfer F",
+    "Bohl J"
+   ],
+   "year": 2000,
+   "pubdate": "2000 Jul",
+   "journal": "Histol Histopathol",
+   "volume": "15",
+   "issue": "3",
+   "pages": "771-90",
    "corrections": []
   },
   "pmid:10965156": {
@@ -10110,6 +10112,26 @@
    "pages": "1491-1496",
    "corrections": []
   },
+  "pmid:15142954": {
+   "pmid": "15142954",
+   "pmcid": null,
+   "doi": "10.1093/cercor/bhh076",
+   "doi_source": "pubmed",
+   "title": "The anatomy of spatial neglect based on voxelwise statistical analysis: a study of 140 patients",
+   "authors": [
+    "Karnath HO",
+    "Fruhmann Berger M",
+    "Küker W",
+    "Rorden C"
+   ],
+   "year": 2004,
+   "pubdate": "2004 Oct",
+   "journal": "Cerebral Cortex",
+   "volume": "14",
+   "issue": "10",
+   "pages": "1164-1172",
+   "corrections": []
+  },
   "pmid:15159493": {
    "pmid": "15159493",
    "pmcid": null,
@@ -12821,6 +12843,29 @@
    "pages": "1889-1889",
    "corrections": []
   },
+  "pmid:17133394": {
+   "pmid": "17133394",
+   "pmcid": "PMC6870924",
+   "doi": "10.1002/hbm.20314",
+   "doi_source": "pubmed",
+   "title": "Corpus callosal connection mapping using cortical gray matter parcellation and DT-MRI",
+   "authors": [
+    "Park HJ",
+    "Kim JJ",
+    "Lee SK",
+    "Seok JH",
+    "Chun J",
+    "Kim DI",
+    "Lee JD"
+   ],
+   "year": 2008,
+   "pubdate": "2008 May",
+   "journal": "Human Brain Mapping",
+   "volume": "29",
+   "issue": "5",
+   "pages": "503-516",
+   "corrections": []
+  },
   "pmid:17135390": {
    "pmid": "17135390",
    "pmcid": null,
@@ -14385,6 +14430,24 @@
    "pages": "62-67",
    "corrections": []
   },
+  "pmid:18311787": {
+   "pmid": "18311787",
+   "pmcid": null,
+   "doi": "10.1002/cne.21679",
+   "doi_source": "pubmed",
+   "title": "Projections of the paraventricular and paratenial nuclei of the dorsal midline thalamus in the rat",
+   "authors": [
+    "Vertes RP",
+    "Hoover WB"
+   ],
+   "year": 2008,
+   "pubdate": "2008 May 10",
+   "journal": "Journal of Comparative Neurology",
+   "volume": "508",
+   "issue": "2",
+   "pages": "212-237",
+   "corrections": []
+  },
   "pmid:18354006": {
    "pmid": "18354006",
    "pmcid": "PMC6670701",
@@ -15008,25 +15071,6 @@
    "pages": "489-501",
    "corrections": []
   },
-  "pmid:18843271": {
-   "pmid": "18843271",
-   "pmcid": null,
-   "doi": "10.1038/nrn2478",
-   "doi_source": "pubmed",
-   "title": "Functional role of the supplementary and pre-supplementary motor areas",
-   "authors": [
-    "Nachev P",
-    "Kennard C",
-    "Husain M"
-   ],
-   "year": 2008,
-   "pubdate": "2008 Nov",
-   "journal": "Nature Reviews Neuroscience",
-   "volume": "9",
-   "issue": "11",
-   "pages": "856-869",
-   "corrections": []
-  },
   "pmid:18852435": {
    "pmid": "18852435",
    "pmcid": null,
@@ -15045,25 +15089,6 @@
    "volume": "71",
    "issue": "16",
    "pages": "e39-41",
-   "corrections": []
-  },
-  "pmid:18854206": {
-   "pmid": "18854206",
-   "pmcid": "PMC2736912",
-   "doi": "10.1016/j.neuroscience.2008.09.021",
-   "doi_source": "pubmed",
-   "title": "Segregated hemispheric pathways through the optic chiasm distinguish primates from rodents",
-   "authors": [
-    "Jeffery G",
-    "Levitt JB",
-    "Cooper HM"
-   ],
-   "year": 2008,
-   "pubdate": "2008 Dec 02",
-   "journal": "Neuroscience",
-   "volume": "157",
-   "issue": "3",
-   "pages": "637-643",
    "corrections": []
   },
   "pmid:18923965": {
@@ -15687,28 +15712,6 @@
    "volume": "256",
    "issue": "6",
    "pages": "1009-1011",
-   "corrections": []
-  },
-  "pmid:19241418": {
-   "pmid": "19241418",
-   "pmcid": "PMC6871153",
-   "doi": "10.1002/hbm.20739",
-   "doi_source": "pubmed",
-   "title": "Probabilistic topography of human corpus callosum using cytoarchitectural parcellation and high angular resolution diffusion imaging tractography",
-   "authors": [
-    "Chao YP",
-    "Cho KH",
-    "Yeh CH",
-    "Chou KH",
-    "Chen JH",
-    "Lin CP"
-   ],
-   "year": 2009,
-   "pubdate": "2009 Oct",
-   "journal": "Human Brain Mapping",
-   "volume": "30",
-   "issue": "10",
-   "pages": "3172-3187",
    "corrections": []
   },
   "pmid:19249062": {
@@ -16671,29 +16674,6 @@
    "pages": "41-46",
    "corrections": []
   },
-  "pmid:19852539": {
-   "pmid": "19852539",
-   "pmcid": null,
-   "doi": "10.3171/2009.9.jns09577",
-   "doi_source": "pubmed",
-   "title": "Induction of panic attack by stimulation of the ventromedial hypothalamus",
-   "authors": [
-    "Wilent WB",
-    "Oh MY",
-    "Buetefisch CM",
-    "Bailes JE",
-    "Cantella D",
-    "Angle C",
-    "Whiting DM"
-   ],
-   "year": 2010,
-   "pubdate": "2010 Jun",
-   "journal": "Journal of Neurosurgery",
-   "volume": "112",
-   "issue": "6",
-   "pages": "1295-1298",
-   "corrections": []
-  },
   "pmid:19857544": {
    "pmid": "19857544",
    "pmcid": "PMC2815138",
@@ -16858,34 +16838,6 @@
    "volume": "22",
    "issue": "8",
    "pages": "1888-1899",
-   "corrections": []
-  },
-  "pmid:19936616": {
-   "pmid": "19936616",
-   "pmcid": "PMC3452182",
-   "doi": "10.1007/s10194-009-0169-4",
-   "doi_source": "pubmed",
-   "title": "Safety and efficacy of deep brain stimulation in refractory cluster headache: a randomized placebo-controlled double-blind trial followed by a 1-year open extension",
-   "authors": [
-    "Fontaine D",
-    "Lazorthes Y",
-    "Mertens P",
-    "Blond S",
-    "Géraud G",
-    "Fabre N",
-    "Navez M",
-    "Lucas C",
-    "Dubois F",
-    "Gonfrier S",
-    "Paquis P",
-    "Lantéri-Minet M"
-   ],
-   "year": 2010,
-   "pubdate": "2010 Feb",
-   "journal": "The Journal of Headache and Pain",
-   "volume": "11",
-   "issue": "1",
-   "pages": "23-31",
    "corrections": []
   },
   "pmid:19940193": {
@@ -17296,36 +17248,6 @@
    "volume": "30",
    "issue": "10",
    "pages": "3640-3651",
-   "corrections": []
-  },
-  "pmid:20237130": {
-   "pmid": "20237130",
-   "pmcid": null,
-   "doi": "10.1093/brain/awq041",
-   "doi_source": "pubmed",
-   "title": "Anatomical location of effective deep brain stimulation electrodes in chronic cluster headache",
-   "authors": [
-    "Fontaine D",
-    "Lanteri-Minet M",
-    "Ouchchane L",
-    "Lazorthes Y",
-    "Mertens P",
-    "Blond S",
-    "Geraud G",
-    "Fabre N",
-    "Navez M",
-    "Lucas C",
-    "Dubois F",
-    "Sol JC",
-    "Paquis P",
-    "Lemaire JJ"
-   ],
-   "year": 2010,
-   "pubdate": "2010 Apr",
-   "journal": "Brain",
-   "volume": "133",
-   "issue": "4",
-   "pages": "1214-1223",
    "corrections": []
   },
   "pmid:20346759": {
@@ -19275,6 +19197,25 @@
    "pages": "3-19",
    "corrections": []
   },
+  "pmid:21601068": {
+   "pmid": "21601068",
+   "pmcid": null,
+   "doi": "10.1016/b978-0-444-52903-9.00014-5",
+   "doi_source": "pubmed",
+   "title": "Disorders of the optic tract, radiation, and occipital lobe",
+   "authors": [
+    "Fraser JA",
+    "Newman NJ",
+    "Biousse V"
+   ],
+   "year": 2011,
+   "pubdate": "2011",
+   "journal": "Handbook of Clinical Neurology",
+   "volume": "102",
+   "issue": null,
+   "pages": "205-221",
+   "corrections": []
+  },
   "pmid:21623594": {
    "pmid": "21623594",
    "pmcid": "PMC3104450",
@@ -19569,6 +19510,25 @@
    "volume": "225",
    "issue": "1",
    "pages": "297-304",
+   "corrections": []
+  },
+  "pmid:21830220": {
+   "pmid": "21830220",
+   "pmcid": "PMC3909929",
+   "doi": "10.1002/cne.22740",
+   "doi_source": "pubmed",
+   "title": "Projections from Gudden's tegmental nuclei to the mammillary body region in the cynomolgus monkey (Macaca fascicularis)",
+   "authors": [
+    "Saunders RC",
+    "Vann SD",
+    "Aggleton JP"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Apr 15",
+   "journal": "Journal of Comparative Neurology",
+   "volume": "520",
+   "issue": "6",
+   "pages": "1128-1145",
    "corrections": []
   },
   "pmid:21830864": {
@@ -20304,6 +20264,35 @@
    "pages": "505-522",
    "corrections": []
   },
+  "pmid:22197743": {
+   "pmid": "22197743",
+   "pmcid": "PMC3288226",
+   "doi": "10.1016/j.neuroimage.2011.12.010",
+   "doi_source": "pubmed",
+   "title": "The functional connectivity of the human caudate: an application of meta-analytic connectivity modeling with behavioral filtering",
+   "authors": [
+    "Robinson JL",
+    "Laird AR",
+    "Glahn DC",
+    "Blangero J",
+    "Sanghera MK",
+    "Pessoa L",
+    "Fox PM",
+    "Uecker A",
+    "Friehs G",
+    "Young KA",
+    "Griffin JL",
+    "Lovallo WR",
+    "Fox PT"
+   ],
+   "year": 2012,
+   "pubdate": "2012 Mar",
+   "journal": "NeuroImage",
+   "volume": "60",
+   "issue": "1",
+   "pages": "117-129",
+   "corrections": []
+  },
   "pmid:22205761": {
    "pmid": "22205761",
    "pmcid": null,
@@ -20595,24 +20584,6 @@
    "volume": "18",
    "issue": "2",
    "pages": "73-75",
-   "corrections": []
-  },
-  "pmid:22377875": {
-   "pmid": "22377875",
-   "pmcid": null,
-   "doi": "10.1159/000333604",
-   "doi_source": "pubmed",
-   "title": "Superficial middle cerebral artery territory infarction",
-   "authors": [
-    "González Delgado M",
-    "Bogousslavsky J"
-   ],
-   "year": 2012,
-   "pubdate": "2012",
-   "journal": "Frontiers of Neurology and Neuroscience",
-   "volume": "30",
-   "issue": null,
-   "pages": "111-114",
    "corrections": []
   },
   "pmid:22377877": {
@@ -21854,6 +21825,29 @@
    "pages": "171",
    "corrections": []
   },
+  "pmid:23238433": {
+   "pmid": "23238433",
+   "pmcid": null,
+   "doi": "10.1016/j.neuroimage.2012.11.041",
+   "doi_source": "pubmed",
+   "title": "Digit somatotopy in the human cerebellum: a 7T fMRI study",
+   "authors": [
+    "van der Zwaag W",
+    "Kusters R",
+    "Magill A",
+    "Gruetter R",
+    "Martuzzi R",
+    "Blanke O",
+    "Marques JP"
+   ],
+   "year": 2013,
+   "pubdate": "2013 Feb 15",
+   "journal": "NeuroImage",
+   "volume": "67",
+   "issue": null,
+   "pages": "354-362",
+   "corrections": []
+  },
   "pmid:23247186": {
    "pmid": "23247186",
    "pmcid": "PMC3575213",
@@ -21982,6 +21976,29 @@
    "volume": "236",
    "issue": null,
    "pages": "117-135",
+   "corrections": []
+  },
+  "pmid:23340426": {
+   "pmid": "23340426",
+   "pmcid": "PMC3556928",
+   "doi": "10.1038/ncomms2379",
+   "doi_source": "pubmed",
+   "title": "Spatial organization of frequency preference and selectivity in the human inferior colliculus",
+   "authors": [
+    "De Martino F",
+    "Moerel M",
+    "van de Moortele PF",
+    "Ugurbil K",
+    "Goebel R",
+    "Yacoub E",
+    "Formisano E"
+   ],
+   "year": 2013,
+   "pubdate": "2013",
+   "journal": "Nature Communications",
+   "volume": "4",
+   "issue": "1",
+   "pages": "1386",
    "corrections": []
   },
   "pmid:23370610": {
@@ -22558,6 +22575,23 @@
    "pages": "29-48",
    "corrections": []
   },
+  "pmid:23733119": {
+   "pmid": "23733119",
+   "pmcid": null,
+   "doi": "10.1097/ijg.0b013e3182934978",
+   "doi_source": "pubmed",
+   "title": "Anatomy of the visual pathways",
+   "authors": [
+    "De Moraes CG"
+   ],
+   "year": 2013,
+   "pubdate": "2013",
+   "journal": "Journal of Glaucoma",
+   "volume": "22",
+   "issue": null,
+   "pages": "S2-S7",
+   "corrections": []
+  },
   "pmid:23774541": {
    "pmid": "23774541",
    "pmcid": null,
@@ -23040,30 +23074,6 @@
    "volume": "7",
    "issue": null,
    "pages": "45",
-   "corrections": []
-  },
-  "pmid:24021838": {
-   "pmid": "24021838",
-   "pmcid": "PMC3962787",
-   "doi": "10.1016/j.neuroimage.2013.08.068",
-   "doi_source": "pubmed",
-   "title": "The mid-fusiform sulcus: a landmark identifying both cytoarchitectonic and functional divisions of human ventral temporal cortex",
-   "authors": [
-    "Weiner KS",
-    "Golarai G",
-    "Caspers J",
-    "Chuapoco MR",
-    "Mohlberg H",
-    "Zilles K",
-    "Amunts K",
-    "Grill-Spector K"
-   ],
-   "year": 2014,
-   "pubdate": "2014 Jan 01",
-   "journal": "NeuroImage",
-   "volume": "84",
-   "issue": null,
-   "pages": "453-465",
    "corrections": []
   },
   "pmid:24026727": {
@@ -30381,24 +30391,6 @@
    "pages": "517",
    "corrections": []
   },
-  "pmid:28427008": {
-   "pmid": "28427008",
-   "pmcid": null,
-   "doi": "10.1016/j.conb.2017.03.020",
-   "doi_source": "pubmed",
-   "title": "Lateral hypothalamic circuits for sleep-wake control",
-   "authors": [
-    "Yamashita T",
-    "Yamanaka A"
-   ],
-   "year": 2017,
-   "pubdate": "2017 Jun",
-   "journal": "Current Opinion in Neurobiology",
-   "volume": "44",
-   "issue": null,
-   "pages": "94-100",
-   "corrections": []
-  },
   "pmid:28427203": {
    "pmid": "28427203",
    "pmcid": "PMC5458176",
@@ -30873,6 +30865,28 @@
    "volume": "39",
    "issue": "2",
    "pages": "144-146",
+   "corrections": []
+  },
+  "pmid:28629975": {
+   "pmid": "28629975",
+   "pmcid": null,
+   "doi": "10.1016/j.neuroimage.2017.06.021",
+   "doi_source": "pubmed",
+   "title": "Anatomical and functional properties of the foot and leg representation in areas 3b, 1 and 2 of primary somatosensory cortex in humans: A 7T fMRI study",
+   "authors": [
+    "Akselrod M",
+    "Martuzzi R",
+    "Serino A",
+    "van der Zwaag W",
+    "Gassert R",
+    "Blanke O"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Oct 01",
+   "journal": "NeuroImage",
+   "volume": "159",
+   "issue": null,
+   "pages": "473-487",
    "corrections": []
   },
   "pmid:28632524": {
@@ -33583,6 +33597,25 @@
    "pages": "414-429",
    "corrections": []
   },
+  "pmid:30052854": {
+   "pmid": "30052854",
+   "pmcid": null,
+   "doi": "10.1210/en.2018-00453",
+   "doi_source": "pubmed",
+   "title": "The Paraventricular Nucleus of the Hypothalamus: Development, Function, and Human Diseases",
+   "authors": [
+    "Qin C",
+    "Li J",
+    "Tang K"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Sep 01",
+   "journal": "Endocrinology",
+   "volume": "159",
+   "issue": "9",
+   "pages": "3458-3472",
+   "corrections": []
+  },
   "pmid:30059648": {
    "pmid": "30059648",
    "pmcid": "PMC6404234",
@@ -33803,6 +33836,30 @@
    "volume": "35",
    "issue": "8",
    "pages": "415-429",
+   "corrections": []
+  },
+  "pmid:30187192": {
+   "pmid": "30187192",
+   "pmcid": "PMC6267244",
+   "doi": "10.1007/s00429-018-1738-6",
+   "doi_source": "pubmed",
+   "title": "Cytoarchitecture, probability maps, and functions of the human supplementary and pre-supplementary motor areas",
+   "authors": [
+    "Ruan J",
+    "Bludau S",
+    "Palomero-Gallagher N",
+    "Caspers S",
+    "Mohlberg H",
+    "Eickhoff SB",
+    "Seitz RJ",
+    "Amunts K"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Dec",
+   "journal": "Brain Structure and Function",
+   "volume": "223",
+   "issue": "9",
+   "pages": "4169-4186",
    "corrections": []
   },
   "pmid:30201770": {
@@ -34286,6 +34343,26 @@
    "volume": "7",
    "issue": null,
    "pages": "e40224",
+   "corrections": []
+  },
+  "pmid:30546103": {
+   "pmid": "30546103",
+   "pmcid": "PMC6492289",
+   "doi": "10.1038/s41583-018-0097-x",
+   "doi_source": "pubmed",
+   "title": "The neurobiological basis of narcolepsy",
+   "authors": [
+    "Mahoney CE",
+    "Cogswell A",
+    "Koralnik IJ",
+    "Scammell TE"
+   ],
+   "year": 2019,
+   "pubdate": "2019 Feb",
+   "journal": "Nature Reviews Neuroscience",
+   "volume": "20",
+   "issue": "2",
+   "pages": "83-93",
    "corrections": []
   },
   "pmid:30589285": {
@@ -35526,6 +35603,24 @@
    "volume": "136",
    "issue": null,
    "pages": "107182",
+   "corrections": []
+  },
+  "pmid:31604547": {
+   "pmid": "31604547",
+   "pmcid": "PMC6989094",
+   "doi": "10.1016/b978-0-444-63855-7.00012-5",
+   "doi_source": "pubmed",
+   "title": "Central taste anatomy and physiology",
+   "authors": [
+    "Vincis R",
+    "Fontanini A"
+   ],
+   "year": 2019,
+   "pubdate": "2019",
+   "journal": "Handbook of Clinical Neurology",
+   "volume": "164",
+   "issue": null,
+   "pages": "187-204",
    "corrections": []
   },
   "pmid:31607099": {
@@ -37338,32 +37433,6 @@
    "pages": "4500-4517",
    "corrections": []
   },
-  "pmid:32687066": {
-   "pmid": "32687066",
-   "pmcid": "PMC7485745",
-   "doi": "10.18632/aging.103628",
-   "doi_source": "pubmed",
-   "title": "Differential functional dysconnectivity of caudate nucleus subdivisions in Parkinson's disease",
-   "authors": [
-    "Jia X",
-    "Pan Z",
-    "Chen H",
-    "Wang Z",
-    "Li K",
-    "Wang X",
-    "Wang Z",
-    "Ma H",
-    "Feng T",
-    "Yang Q"
-   ],
-   "year": 2020,
-   "pubdate": "2020 Sep 05",
-   "journal": "Aging",
-   "volume": "12",
-   "issue": "16",
-   "pages": "16183-16194",
-   "corrections": []
-  },
   "pmid:32719976": {
    "pmid": "32719976",
    "pmcid": "PMC9106094",
@@ -37576,6 +37645,32 @@
    "volume": "131",
    "issue": null,
    "pages": "103-113",
+   "corrections": []
+  },
+  "pmid:32827225": {
+   "pmid": "32827225",
+   "pmcid": null,
+   "doi": "10.1002/ana.25887",
+   "doi_source": "pubmed",
+   "title": "Deep Brain Stimulation for Chronic Cluster Headache: Meta-Analysis of Individual Patient Data",
+   "authors": [
+    "Nowacki A",
+    "Schober M",
+    "Nader L",
+    "Saryyeva A",
+    "Nguyen TK",
+    "Green AL",
+    "Pollo C",
+    "Krauss JK",
+    "Fontaine D",
+    "Aziz TZ"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Nov",
+   "journal": "Annals of Neurology",
+   "volume": "88",
+   "issue": "5",
+   "pages": "956-969",
    "corrections": []
   },
   "pmid:32831292": {
@@ -37901,6 +37996,23 @@
    "volume": "12",
    "issue": "9",
    "pages": "e10292",
+   "corrections": []
+  },
+  "pmid:33059049": {
+   "pmid": "33059049",
+   "pmcid": "PMC7779562",
+   "doi": "10.1016/j.neuroimage.2020.117444",
+   "doi_source": "pubmed",
+   "title": "The neural correlates of semantic control revisited",
+   "authors": [
+    "Jackson RL"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Jan 01",
+   "journal": "NeuroImage",
+   "volume": "224",
+   "issue": null,
+   "pages": "117444",
    "corrections": []
   },
   "pmid:33063481": {
@@ -40919,6 +41031,28 @@
    "pages": "905-909",
    "corrections": []
   },
+  "pmid:34827382": {
+   "pmid": "34827382",
+   "pmcid": "PMC8615419",
+   "doi": "10.3390/brainsci11111383",
+   "doi_source": "pubmed",
+   "title": "Stroke-Associated Cortical Deafness: A Systematic Review of Clinical and Radiological Characteristics",
+   "authors": [
+    "Silva G",
+    "Gonçalves R",
+    "Taveira I",
+    "Mouzinho M",
+    "Osório R",
+    "Nzwalo H"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Oct 22",
+   "journal": "Brain Sciences",
+   "volume": "11",
+   "issue": "11",
+   "pages": "1383",
+   "corrections": []
+  },
   "pmid:34847482": {
    "pmid": "34847482",
    "pmcid": "PMC8769046",
@@ -42833,27 +42967,6 @@
    "pages": "125-133",
    "corrections": []
   },
-  "pmid:36117208": {
-   "pmid": "36117208",
-   "pmcid": "PMC9763100",
-   "doi": "10.1038/s41380-022-01761-x",
-   "doi_source": "pubmed",
-   "title": "In vivo tractography of human locus coeruleus-relation to 7T resting state fMRI, psychological measures and single subject validity",
-   "authors": [
-    "Liebe T",
-    "Kaufmann J",
-    "Hämmerer D",
-    "Betts M",
-    "Walter M"
-   ],
-   "year": 2022,
-   "pubdate": "2022 Dec",
-   "journal": "Molecular Psychiatry",
-   "volume": "27",
-   "issue": "12",
-   "pages": "4984-4993",
-   "corrections": []
-  },
   "pmid:36124830": {
    "pmid": "36124830",
    "pmcid": null,
@@ -43073,6 +43186,38 @@
    "volume": "23",
    "issue": "5",
    "pages": "345-354",
+   "corrections": []
+  },
+  "pmid:36249866": {
+   "pmid": "36249866",
+   "pmcid": "PMC9562126",
+   "doi": "10.3389/fnana.2022.894606",
+   "doi_source": "pubmed",
+   "title": "Anatomically curated segmentation of human subcortical structures in high resolution magnetic resonance imaging: An open science approach",
+   "authors": [
+    "Rushmore RJ",
+    "Sunderland K",
+    "Carrington H",
+    "Chen J",
+    "Halle M",
+    "Lasso A",
+    "Papadimitriou G",
+    "Prunier N",
+    "Rizzoni E",
+    "Vessey B",
+    "Wilson-Braun P",
+    "Rathi Y",
+    "Kubicki M",
+    "Bouix S",
+    "Yeterian E",
+    "Makris N"
+   ],
+   "year": 2022,
+   "pubdate": "2022",
+   "journal": "Frontiers in Neuroanatomy",
+   "volume": "16",
+   "issue": null,
+   "pages": "894606",
    "corrections": []
   },
   "pmid:36252913": {
@@ -47043,32 +47188,6 @@
    "pages": null,
    "corrections": []
   },
-  "pmid:39284962": {
-   "pmid": "39284962",
-   "pmcid": "PMC11537970",
-   "doi": "10.1038/s41593-024-01741-0",
-   "doi_source": "pubmed",
-   "title": "Neuroanatomical changes observed over the course of a human pregnancy",
-   "authors": [
-    "Pritschet L",
-    "Taylor CM",
-    "Cossio D",
-    "Faskowitz J",
-    "Santander T",
-    "Handwerker DA",
-    "Grotzinger H",
-    "Layher E",
-    "Chrastil ER",
-    "Jacobs EG"
-   ],
-   "year": 2024,
-   "pubdate": "2024 Nov",
-   "journal": "Nature Neuroscience",
-   "volume": "27",
-   "issue": "11",
-   "pages": "2253-2260",
-   "corrections": []
-  },
   "pmid:39286472": {
    "pmid": "39286472",
    "pmcid": "PMC11405082",
@@ -47266,6 +47385,36 @@
    "volume": "16",
    "issue": "9",
    "pages": "e68708",
+   "corrections": []
+  },
+  "pmid:39397271": {
+   "pmid": "39397271",
+   "pmcid": "PMC11471578",
+   "doi": "10.1002/hbm.70042",
+   "doi_source": "pubmed",
+   "title": "Human Claustrum Connections: Robust In Vivo Detection by DWI-Based Tractography in Two Large Samples",
+   "authors": [
+    "Wendt J",
+    "Neubauer A",
+    "Hedderich DM",
+    "Schmitz-Koep B",
+    "Ayyildiz S",
+    "Schinz D",
+    "Hippen R",
+    "Daamen M",
+    "Boecker H",
+    "Zimmer C",
+    "Wolke D",
+    "Bartmann P",
+    "Sorg C",
+    "Menegaux A"
+   ],
+   "year": 2024,
+   "pubdate": "2024 Oct",
+   "journal": "Human Brain Mapping",
+   "volume": "45",
+   "issue": "14",
+   "pages": "e70042",
    "corrections": []
   },
   "pmid:39417046": {
@@ -48435,48 +48584,6 @@
    "volume": "45",
    "issue": "19",
    "pages": "e1972242025",
-   "corrections": []
-  },
-  "pmid:40210909": {
-   "pmid": "40210909",
-   "pmcid": "PMC11986128",
-   "doi": "10.1038/s41467-025-58172-z",
-   "doi_source": "pubmed",
-   "title": "The human brainstem's red nucleus was upgraded to support goal-directed action",
-   "authors": [
-    "Krimmel SR",
-    "Laumann TO",
-    "Chauvin RJ",
-    "Hershey T",
-    "Roland JL",
-    "Shimony JS",
-    "Willie JT",
-    "Norris SA",
-    "Marek S",
-    "N Van A",
-    "Wang A",
-    "Monk J",
-    "Scheidter KM",
-    "Whiting FI",
-    "Ramirez-Perez N",
-    "Metoki A",
-    "Baden NJ",
-    "Kay BP",
-    "Siegel JS",
-    "Nahman-Averbuch H",
-    "Snyder AZ",
-    "Fair DA",
-    "Lynch CJ",
-    "Raichle ME",
-    "Gordon EM",
-    "Dosenbach NUF"
-   ],
-   "year": 2025,
-   "pubdate": "2025 Apr 10",
-   "journal": "Nature Communications",
-   "volume": "16",
-   "issue": "1",
-   "pages": "3398",
    "corrections": []
   },
   "pmid:40212593": {
@@ -52884,6 +52991,30 @@
    "volume": "8",
    "issue": "6",
    "pages": "fcag466",
+   "corrections": []
+  },
+  "pmid:43226788": {
+   "pmid": "43226788",
+   "pmcid": null,
+   "doi": "10.14336/ad.2026.1462",
+   "doi_source": "pubmed",
+   "title": "The Perforant Pathway in Aging and Alzheimer's Disease: Evidence from Anatomy, Neuropathology, and Neuroimaging",
+   "authors": [
+    "Uchida Y",
+    "Shin HG",
+    "Li X",
+    "Morris M",
+    "Miller MI",
+    "Lu H",
+    "Mori S",
+    "Oishi K"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Dec 19",
+   "journal": "Aging and Disease",
+   "volume": null,
+   "issue": null,
+   "pages": null,
    "corrections": []
   },
   "doi:10.1016/s1053-8119(09)70884-5": {
