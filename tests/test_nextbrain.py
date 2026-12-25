@@ -446,8 +446,8 @@ def test_a_label_the_published_atlas_draws_elsewhere_says_so_with_its_dice():
     config = read_config("mni152")
     own = {"en": "Own.", "fr": "Propre."}
     grey = nextbrain.region_notes(config, [10465], own)
-    assert grey["en"].startswith("Own. ") and grey["en"].endswith("(Dice 0.40).")
-    assert grey["fr"].startswith("Propre. ") and grey["fr"].endswith("(Dice 0,40).")
+    assert grey["en"].startswith("Own. ") and "(Dice 0.40 " in grey["en"]
+    assert grey["fr"].startswith("Propre. ") and "(Dice 0,40 " in grey["fr"]
     tegmental = nextbrain.region_notes(config, [435])
     assert "4.5 mm" in tegmental["en"] and "4,5 mm" in tegmental["fr"] and "Dice 0.02" in tegmental["en"]
     # A label in place, and a union of labels, take no Dice of one label.

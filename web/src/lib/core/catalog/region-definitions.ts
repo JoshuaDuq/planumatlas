@@ -98,14 +98,14 @@ export function fullText({ text, connection }: RegionDefinition, lang: Language)
   return `${text[lang]} ${before}${name}${after}`;
 }
 
-const notes = new Map(
-  data.notes.flatMap(({ regions, ...note }) => regions.map((id) => [id, note] as const)),
-);
-
 /** Where an atlas draws this region away from the anatomy it names on this brain, or null. */
 export function noteOf(regionId: string, anatomy: string | undefined): Localised | null {
-  const note = notes.get(regionId);
-  return note && (!note.anatomy || note.anatomy === anatomy) ? note.text : null;
+  const said = data.notes.filter(
+    (note) => note.regions.includes(regionId) && (!note.anatomy || note.anatomy === anatomy),
+  );
+  if (!said.length) return null;
+  const joined = (lang: Language) => said.map(({ text }) => text[lang]).join(' ');
+  return { en: joined('en'), fr: joined('fr') };
 }
 
 const supply = new Map(

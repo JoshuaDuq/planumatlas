@@ -224,6 +224,20 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   chosen (`unstated` where it is not stated), and `read_as`, the one the map was read in. The region
   table adds `statistic`.
 - **Selected bundles** stays in view during a search in **Tracts**, so every bundle drawn is named.
+- The teaching set's **Nucleus accumbens core** is now **Nucleus accumbens**. NextBrain's label also covers
+  the sides of the nucleus where the shell lies, and the sheets and the tour through it say so.
+- **Segmentation limits** gives the published size of the optic chiasm, ventral pallidum, basal nucleus of
+  Meynert and, on the MNI template, red nucleus, which NextBrain's labels cover only in part. On CDMD the
+  size of the subthalamic nucleus is compared with a post-mortem measurement.
+- The sheets of the callosal segments say that their volume is that of a slab about 5 mm thick.
+- **Measurements** says that the CDMD brain is small for its dataset, and how **Mean thickness** was
+  measured.
+- The note on labels that differ between NextBrain's simplified and published atlases says that the name
+  can mark another region.
+- Region connections say that the inferior fronto-occipital fasciculus is debated, that the arcuate
+  fasciculus is usually larger on the left, and that the occipital branch is only usually assigned to the
+  inferior longitudinal fasciculus. The subcallosal gyrus cites the sham-controlled trial of deep brain
+  stimulation for depression.
 - **Arterial territory** says where anatomical studies differ from the atlas, on the regions concerned
   only: the straight gyrus and medial orbital cortex, the accumbens, the hippocampus, the dentate nucleus,
   the superior cerebellar peduncle and the medulla. A structure too small for shares lists the territories
@@ -509,8 +523,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The **Donor tissue** section of the inferior cerebellar peduncle had front and back exchanged. It comes
   from another donor now, as two blocks of the first are registered back to front. The section of the
   olfactory tubercle outlined white matter and is withdrawn.
-- On the MNI template, the sheets of the two callosal segments over the fornix say that FreeSurfer's label
-  takes in part of it.
+- The sheets of the callosal segments over the fornix, two on the MNI template and one on CDMD, say that
+  FreeSurfer's label takes in part of it.
+- The key of **Cortical thickness** names FreeSurfer, not TopoFit, for an open FreeSurfer subject folder.
 - The sheets of the hippocampus say that the posterior cerebral artery supplies more of it than the
   arterial atlas gives.
 - **Medial septal nucleus** says that NextBrain's label covers the septal nuclei as a whole.

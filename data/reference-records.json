@@ -14120,6 +14120,29 @@
    "pages": "85-87",
    "corrections": []
   },
+  "pmid:17939998": {
+   "pmid": "17939998",
+   "pmcid": "PMC2040413",
+   "doi": "10.1073/pnas.0702116104",
+   "doi_source": "pubmed",
+   "title": "Symmetries in human brain language pathways correlate with verbal recall",
+   "authors": [
+    "Catani M",
+    "Allin MP",
+    "Husain M",
+    "Pugliese L",
+    "Mesulam MM",
+    "Murray RM",
+    "Jones DK"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Oct 23",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "volume": "104",
+   "issue": "43",
+   "pages": "17163-17168",
+   "corrections": []
+  },
   "pmid:17943006": {
    "pmid": "17943006",
    "pmcid": null,
@@ -14407,6 +14430,24 @@
    "volume": "37",
    "issue": "3",
    "pages": "343-344",
+   "corrections": []
+  },
+  "pmid:18281301": {
+   "pmid": "18281301",
+   "pmcid": null,
+   "doi": "10.1093/cercor/bhn011",
+   "doi_source": "pubmed",
+   "title": "DTI tractography of the human brain's language pathways",
+   "authors": [
+    "Glasser MF",
+    "Rilling JK"
+   ],
+   "year": 2008,
+   "pubdate": "2008 Nov",
+   "journal": "Cerebral Cortex",
+   "volume": "18",
+   "issue": "11",
+   "pages": "2471-2482",
    "corrections": []
   },
   "pmid:18305285": {
@@ -29446,6 +29487,34 @@
    "pages": "88",
    "corrections": []
   },
+  "pmid:27726278": {
+   "pmid": "27726278",
+   "pmcid": "PMC6867036",
+   "doi": "10.1002/hbm.23427",
+   "doi_source": "pubmed",
+   "title": "Subthalamic nucleus volumes are highly consistent but decrease age-dependently-a combined magnetic resonance imaging and stereology approach in humans",
+   "authors": [
+    "Zwirner J",
+    "Möbius D",
+    "Bechmann I",
+    "Arendt T",
+    "Hoffmann KT",
+    "Jäger C",
+    "Lobsien D",
+    "Möbius R",
+    "Planitzer U",
+    "Winkler D",
+    "Morawski M",
+    "Hammer N"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Feb",
+   "journal": "Human Brain Mapping",
+   "volume": "38",
+   "issue": "2",
+   "pages": "909-922",
+   "corrections": []
+  },
   "pmid:27733568": {
    "pmid": "27733568",
    "pmcid": "PMC5109954",
@@ -31558,6 +31627,52 @@
    "pages": "3095-3114",
    "corrections": []
   },
+  "pmid:28988904": {
+   "pmid": "28988904",
+   "pmcid": null,
+   "doi": "10.1016/s2215-0366(17)30371-1",
+   "doi_source": "pubmed",
+   "title": "Subcallosal cingulate deep brain stimulation for treatment-resistant depression: a multisite, randomised, sham-controlled trial",
+   "authors": [
+    "Holtzheimer PE",
+    "Husain MM",
+    "Lisanby SH",
+    "Taylor SF",
+    "Whitworth LA",
+    "McClintock S",
+    "Slavin KV",
+    "Berman J",
+    "McKhann GM",
+    "Patil PG",
+    "Rittberg BR",
+    "Abosch A",
+    "Pandurangi AK",
+    "Holloway KL",
+    "Lam RW",
+    "Honey CR",
+    "Neimat JS",
+    "Henderson JM",
+    "DeBattista C",
+    "Rothschild AJ",
+    "Pilitsis JG",
+    "Espinoza RT",
+    "Petrides G",
+    "Mogilner AY",
+    "Matthews K",
+    "Peichel D",
+    "Gross RE",
+    "Hamani C",
+    "Lozano AM",
+    "Mayberg HS"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Nov",
+   "journal": "The Lancet Psychiatry",
+   "volume": "4",
+   "issue": "11",
+   "pages": "839-849",
+   "corrections": []
+  },
   "pmid:28993670": {
    "pmid": "28993670",
    "pmcid": "PMC5634467",
@@ -32047,6 +32162,24 @@
    "volume": "223",
    "issue": "4",
    "pages": "1667-1681",
+   "corrections": []
+  },
+  "pmid:29213380": {
+   "pmid": "29213380",
+   "pmcid": "PMC5619561",
+   "doi": "10.1590/s1980-57642008dn10200005",
+   "doi_source": "pubmed",
+   "title": "Computer-assisted 3D reconstruction of the human basal forebrain complex",
+   "authors": [
+    "Grinberg LT",
+    "Heinsen H"
+   ],
+   "year": 2007,
+   "pubdate": "2007",
+   "journal": "Dementia & Neuropsychologia",
+   "volume": "1",
+   "issue": "2",
+   "pages": "140-146",
    "corrections": []
   },
   "pmid:29213559": {
@@ -47297,6 +47430,26 @@
    "pages": "8376",
    "corrections": []
   },
+  "pmid:39334049": {
+   "pmid": "39334049",
+   "pmcid": "PMC11437778",
+   "doi": "10.1186/s12886-024-03697-y",
+   "doi_source": "pubmed",
+   "title": "Longitudinal investigation of optic chiasm in patients with traumatic brain injury",
+   "authors": [
+    "Kim HH",
+    "Jang W",
+    "Kim CW",
+    "Choi JY"
+   ],
+   "year": 2024,
+   "pubdate": "2024 Sep 27",
+   "journal": "BMC Ophthalmology",
+   "volume": "24",
+   "issue": "1",
+   "pages": "422",
+   "corrections": []
+  },
   "pmid:39348133": {
    "pmid": "39348133",
    "pmcid": null,
@@ -51701,6 +51854,28 @@
    "volume": "47",
    "issue": "6",
    "pages": "493",
+   "corrections": []
+  },
+  "pmid:42139733": {
+   "pmid": "42139733",
+   "pmcid": null,
+   "doi": "10.3171/2025.12.jns251557",
+   "doi_source": "pubmed",
+   "title": "Occipitotemporal connections: redefining the inferior longitudinal fasciculus through fiber dissection and diffusion tensor imaging",
+   "authors": [
+    "Porta A",
+    "Di Carlo DT",
+    "Weiss A",
+    "Cosottini M",
+    "Acerbi F",
+    "Perrini P"
+   ],
+   "year": 2026,
+   "pubdate": "2026 Aug 01",
+   "journal": "Journal of Neurosurgery",
+   "volume": "145",
+   "issue": "2",
+   "pages": "531-542",
    "corrections": []
   },
   "pmid:42212221": {

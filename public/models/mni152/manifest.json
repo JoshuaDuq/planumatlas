@@ -67119,8 +67119,8 @@
       "source_label_id": 161,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.28).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,28)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.28 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,28 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 379,
       "voxel_size_mm": [
@@ -68639,8 +68639,8 @@
       "source_label_id": 298,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.46).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,46)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.46 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,46 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 334,
       "voxel_size_mm": [
@@ -68771,8 +68771,8 @@
       "source_label_id": 307,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.40).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,40)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.40 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,40 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 166,
       "voxel_size_mm": [
@@ -68949,8 +68949,8 @@
       "source_label_id": 315,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.23).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,23)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.23 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,23 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 528,
       "voxel_size_mm": [
@@ -69485,8 +69485,8 @@
       "source_label_id": 384,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.35).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,35)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.35 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,35 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 30127,
       "voxel_size_mm": [
@@ -69791,8 +69791,8 @@
       "source_label_id": 414,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.35).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,35)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.35 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,35 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 8912,
       "voxel_size_mm": [
@@ -69962,8 +69962,8 @@
       "source_label_id": 435,
       "kind": "structure",
       "notes": {
-        "en": "NextBrain\u2019s simplified atlas places this area about 4.5 mm anterior to its place in the CIT168 atlas, measured between centroids on the MNI template. The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.02).",
-        "fr": "L\u2019atlas simplifi\u00e9 de NextBrain place cette aire environ 4,5 mm en avant de sa position dans l\u2019atlas CIT168, \u00e9cart mesur\u00e9 entre centro\u00efdes sur le gabarit MNI. L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,02)."
+        "en": "NextBrain\u2019s simplified atlas places this area about 4.5 mm anterior to its place in the CIT168 atlas, measured between centroids on the MNI template. In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.02 with the simplified atlas used here).",
+        "fr": "L\u2019atlas simplifi\u00e9 de NextBrain place cette aire environ 4,5 mm en avant de sa position dans l\u2019atlas CIT168, \u00e9cart mesur\u00e9 entre centro\u00efdes sur le gabarit MNI. Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,02 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 1899,
       "voxel_size_mm": [
@@ -70172,8 +70172,8 @@
       "source_label_id": 465,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.40).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,40)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.40 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,40 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 3651,
       "voxel_size_mm": [
@@ -70544,8 +70544,8 @@
       "source_label_id": 521,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.01).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,01)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.01 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,01 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 851,
       "voxel_size_mm": [
@@ -70627,8 +70627,8 @@
       "source_label_id": 541,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.35).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,35)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.35 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,35 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 1024,
       "voxel_size_mm": [
@@ -70706,8 +70706,8 @@
       "source_label_id": 578,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.38).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,38)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.38 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,38 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 542,
       "voxel_size_mm": [
@@ -70742,8 +70742,8 @@
       "source_label_id": 580,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.01).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,01)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.01 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,01 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 72920,
       "voxel_size_mm": [
@@ -70785,8 +70785,8 @@
       "source_label_id": 662,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.31).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,31)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.31 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,31 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 18819,
       "voxel_size_mm": [
@@ -70967,8 +70967,8 @@
       "source_label_id": 843,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.05).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,05)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.05 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,05 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 313,
       "voxel_size_mm": [
@@ -72172,8 +72172,8 @@
       "source_label_id": 10161,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.28).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,28)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.28 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,28 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 291,
       "voxel_size_mm": [
@@ -73815,8 +73815,8 @@
       "source_label_id": 10298,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.46).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,46)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.46 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,46 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 293,
       "voxel_size_mm": [
@@ -73947,8 +73947,8 @@
       "source_label_id": 10307,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.40).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,40)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.40 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,40 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 172,
       "voxel_size_mm": [
@@ -74129,8 +74129,8 @@
       "source_label_id": 10315,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.23).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,23)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.23 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,23 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 524,
       "voxel_size_mm": [
@@ -74668,8 +74668,8 @@
       "source_label_id": 10384,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.35).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,35)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.35 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,35 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 31862,
       "voxel_size_mm": [
@@ -74974,8 +74974,8 @@
       "source_label_id": 10414,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.35).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,35)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.35 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,35 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 8667,
       "voxel_size_mm": [
@@ -75145,8 +75145,8 @@
       "source_label_id": 10435,
       "kind": "structure",
       "notes": {
-        "en": "NextBrain\u2019s simplified atlas places this area about 4.5 mm anterior to its place in the CIT168 atlas, measured between centroids on the MNI template. The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.02).",
-        "fr": "L\u2019atlas simplifi\u00e9 de NextBrain place cette aire environ 4,5 mm en avant de sa position dans l\u2019atlas CIT168, \u00e9cart mesur\u00e9 entre centro\u00efdes sur le gabarit MNI. L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,02)."
+        "en": "NextBrain\u2019s simplified atlas places this area about 4.5 mm anterior to its place in the CIT168 atlas, measured between centroids on the MNI template. In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.02 with the simplified atlas used here).",
+        "fr": "L\u2019atlas simplifi\u00e9 de NextBrain place cette aire environ 4,5 mm en avant de sa position dans l\u2019atlas CIT168, \u00e9cart mesur\u00e9 entre centro\u00efdes sur le gabarit MNI. Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,02 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 1881,
       "voxel_size_mm": [
@@ -75355,8 +75355,8 @@
       "source_label_id": 10465,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.40).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,40)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.40 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,40 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 3661,
       "voxel_size_mm": [
@@ -75581,8 +75581,8 @@
       "source_label_id": 10498,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.42).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,42)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.42 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,42 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 170,
       "voxel_size_mm": [
@@ -75735,8 +75735,8 @@
       "source_label_id": 10521,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.01).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,01)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.01 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,01 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 747,
       "voxel_size_mm": [
@@ -75814,8 +75814,8 @@
       "source_label_id": 10541,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.35).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,35)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.35 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,35 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 1040,
       "voxel_size_mm": [
@@ -75901,8 +75901,8 @@
       "source_label_id": 10578,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.38).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,38)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.38 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,38 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 431,
       "voxel_size_mm": [
@@ -75937,8 +75937,8 @@
       "source_label_id": 10580,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.01).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,01)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.01 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,01 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 69509,
       "voxel_size_mm": [
@@ -75980,8 +75980,8 @@
       "source_label_id": 10662,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.31).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,31)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.31 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,31 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 18399,
       "voxel_size_mm": [
@@ -76166,8 +76166,8 @@
       "source_label_id": 10843,
       "kind": "structure",
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.05).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,05)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.05 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,05 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "voxel_count": 316,
       "voxel_size_mm": [
@@ -77244,8 +77244,8 @@
       "atlas": "learning",
       "kind": "structure",
       "hemisphere": "left",
-      "label": "Nucleus accumbens core \u00b7 left",
-      "source_name": "Nucleus accumbens core",
+      "label": "Nucleus accumbens \u00b7 left",
+      "source_name": "Nucleus accumbens",
       "source_label_id": null,
       "source_atlas": "nextbrain",
       "source_label_ids": [
@@ -77255,16 +77255,16 @@
         "nextbrain:left:101"
       ],
       "display_names": {
-        "en": "Nucleus accumbens core",
-        "fr": "C\u0153ur du noyau accumbens"
+        "en": "Nucleus accumbens",
+        "fr": "Noyau accumbens"
       },
       "system_names": {
         "en": "Basal ganglia",
         "fr": "Ganglions de la base"
       },
       "notes": {
-        "en": "Represents the labelled core of the nucleus accumbens, not the entire nucleus. The shell is not included in this unit.",
-        "fr": "Repr\u00e9sente le c\u0153ur \u00e9tiquet\u00e9 du noyau accumbens, et non le noyau entier. La coquille n\u2019est pas incluse dans cette unit\u00e9."
+        "en": "NextBrain names this label the core of the nucleus. It also covers the medial and lower sides, where the shell lies.",
+        "fr": "NextBrain nomme cette \u00e9tiquette le c\u0153ur du noyau. Elle couvre aussi les c\u00f4t\u00e9s m\u00e9dial et inf\u00e9rieur, o\u00f9 se trouve la coquille."
       },
       "display_color": [
         96,
@@ -77331,8 +77331,8 @@
       "atlas": "learning",
       "kind": "structure",
       "hemisphere": "right",
-      "label": "Nucleus accumbens core \u00b7 right",
-      "source_name": "Nucleus accumbens core",
+      "label": "Nucleus accumbens \u00b7 right",
+      "source_name": "Nucleus accumbens",
       "source_label_id": null,
       "source_atlas": "nextbrain",
       "source_label_ids": [
@@ -77342,16 +77342,16 @@
         "nextbrain:right:10101"
       ],
       "display_names": {
-        "en": "Nucleus accumbens core",
-        "fr": "C\u0153ur du noyau accumbens"
+        "en": "Nucleus accumbens",
+        "fr": "Noyau accumbens"
       },
       "system_names": {
         "en": "Basal ganglia",
         "fr": "Ganglions de la base"
       },
       "notes": {
-        "en": "Represents the labelled core of the nucleus accumbens, not the entire nucleus. The shell is not included in this unit.",
-        "fr": "Repr\u00e9sente le c\u0153ur \u00e9tiquet\u00e9 du noyau accumbens, et non le noyau entier. La coquille n\u2019est pas incluse dans cette unit\u00e9."
+        "en": "NextBrain names this label the core of the nucleus. It also covers the medial and lower sides, where the shell lies.",
+        "fr": "NextBrain nomme cette \u00e9tiquette le c\u0153ur du noyau. Elle couvre aussi les c\u00f4t\u00e9s m\u00e9dial et inf\u00e9rieur, o\u00f9 se trouve la coquille."
       },
       "display_color": [
         96,
@@ -80460,8 +80460,8 @@
         "fr": "Voies de substance blanche"
       },
       "notes": {
-        "en": "Combines both hemisphere labels into one midline structure. The solid shows labelled tissue, not the paths of crossing and uncrossed fibres. The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.28).",
-        "fr": "R\u00e9unit les \u00e9tiquettes des deux h\u00e9misph\u00e8res en une structure m\u00e9diane. Le volume montre le tissu \u00e9tiquet\u00e9, et non les trajets des fibres crois\u00e9es et non crois\u00e9es. L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,28)."
+        "en": "Combines both hemisphere labels into one midline structure. The solid shows labelled tissue, not the paths of crossing and uncrossed fibres. In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.28 with the simplified atlas used here).",
+        "fr": "R\u00e9unit les \u00e9tiquettes des deux h\u00e9misph\u00e8res en une structure m\u00e9diane. Le volume montre le tissu \u00e9tiquet\u00e9, et non les trajets des fibres crois\u00e9es et non crois\u00e9es. Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,28 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "display_color": [
         115,
@@ -81511,8 +81511,8 @@
         "fr": "Tronc c\u00e9r\u00e9bral"
       },
       "notes": {
-        "en": "NextBrain\u2019s simplified atlas places this area about 4.5 mm anterior to its place in the CIT168 atlas, measured between centroids on the MNI template. The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.02).",
-        "fr": "L\u2019atlas simplifi\u00e9 de NextBrain place cette aire environ 4,5 mm en avant de sa position dans l\u2019atlas CIT168, \u00e9cart mesur\u00e9 entre centro\u00efdes sur le gabarit MNI. L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,02)."
+        "en": "NextBrain\u2019s simplified atlas places this area about 4.5 mm anterior to its place in the CIT168 atlas, measured between centroids on the MNI template. In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.02 with the simplified atlas used here).",
+        "fr": "L\u2019atlas simplifi\u00e9 de NextBrain place cette aire environ 4,5 mm en avant de sa position dans l\u2019atlas CIT168, \u00e9cart mesur\u00e9 entre centro\u00efdes sur le gabarit MNI. Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,02 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "display_color": [
         211,
@@ -81577,8 +81577,8 @@
         "fr": "Tronc c\u00e9r\u00e9bral"
       },
       "notes": {
-        "en": "NextBrain\u2019s simplified atlas places this area about 4.5 mm anterior to its place in the CIT168 atlas, measured between centroids on the MNI template. The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.02).",
-        "fr": "L\u2019atlas simplifi\u00e9 de NextBrain place cette aire environ 4,5 mm en avant de sa position dans l\u2019atlas CIT168, \u00e9cart mesur\u00e9 entre centro\u00efdes sur le gabarit MNI. L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,02)."
+        "en": "NextBrain\u2019s simplified atlas places this area about 4.5 mm anterior to its place in the CIT168 atlas, measured between centroids on the MNI template. In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.02 with the simplified atlas used here).",
+        "fr": "L\u2019atlas simplifi\u00e9 de NextBrain place cette aire environ 4,5 mm en avant de sa position dans l\u2019atlas CIT168, \u00e9cart mesur\u00e9 entre centro\u00efdes sur le gabarit MNI. Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,02 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "display_color": [
         211,
@@ -81643,8 +81643,8 @@
         "fr": "Tronc c\u00e9r\u00e9bral"
       },
       "notes": {
-        "en": "Represents only the labelled central nucleus of the inferior colliculus, not the whole colliculus. The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.35).",
-        "fr": "Repr\u00e9sente uniquement le noyau central \u00e9tiquet\u00e9 du colliculus inf\u00e9rieur, et non le colliculus entier. L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,35)."
+        "en": "Represents only the labelled central nucleus of the inferior colliculus, not the whole colliculus. In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.35 with the simplified atlas used here).",
+        "fr": "Repr\u00e9sente uniquement le noyau central \u00e9tiquet\u00e9 du colliculus inf\u00e9rieur, et non le colliculus entier. Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,35 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "display_color": [
         126,
@@ -81698,8 +81698,8 @@
         "fr": "Tronc c\u00e9r\u00e9bral"
       },
       "notes": {
-        "en": "Represents only the labelled central nucleus of the inferior colliculus, not the whole colliculus. The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.35).",
-        "fr": "Repr\u00e9sente uniquement le noyau central \u00e9tiquet\u00e9 du colliculus inf\u00e9rieur, et non le colliculus entier. L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,35)."
+        "en": "Represents only the labelled central nucleus of the inferior colliculus, not the whole colliculus. In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.35 with the simplified atlas used here).",
+        "fr": "Repr\u00e9sente uniquement le noyau central \u00e9tiquet\u00e9 du colliculus inf\u00e9rieur, et non le colliculus entier. Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,35 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "display_color": [
         126,
@@ -85144,8 +85144,8 @@
         -3.2000011801719666
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.03).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,03)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.03 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,03 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 7.743,
       "cut_atlases": []
@@ -85234,8 +85234,8 @@
         -36.000001668930054
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.25).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,25)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.25 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,25 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 9.095
     },
@@ -85266,8 +85266,8 @@
         -25.200001507997513
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.43).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,43)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.43 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,43 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 3.849
     },
@@ -85298,8 +85298,8 @@
         -32.40000161528587
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.13).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,13)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.13 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,13 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 0.739,
       "cut_atlases": []
@@ -85415,8 +85415,8 @@
         -32.40000161528587
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.43).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,43)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.43 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,43 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 3.269
     },
@@ -85897,8 +85897,8 @@
         -27.6000015437603
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.36).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,36)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.36 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,36 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 1.349,
       "cut_atlases": []
@@ -85930,8 +85930,8 @@
         -30.40000158548355
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.19).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,19)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.19 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,19 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 1.497
     },
@@ -86322,8 +86322,8 @@
         -30.800001591444016
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.21).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,21)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.21 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,21 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 4.946,
       "cut_atlases": []
@@ -86635,8 +86635,8 @@
         -23.600001484155655
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.20).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,20)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.20 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,20 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2.691,
       "cut_atlases": []
@@ -86711,8 +86711,8 @@
         -25.600001513957977
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.49).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,49)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.49 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,49 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 50.212
     },
@@ -86870,8 +86870,8 @@
         -28.800001561641693
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.34).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,34)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.34 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,34 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 3.786
     },
@@ -86902,8 +86902,8 @@
         -21.200001448392868
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.47).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,47)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.47 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,47 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 10.295
     },
@@ -87074,8 +87074,8 @@
         -22.000001460313797
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.25).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,25)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.25 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,25 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 10.523
     },
@@ -87149,8 +87149,8 @@
         -21.600001454353333
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.03).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,03)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.03 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,03 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 0.807
     },
@@ -87181,8 +87181,8 @@
         -20.40000143647194
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.21).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,21)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.21 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,21 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 6.859,
       "cut_atlases": []
@@ -87214,8 +87214,8 @@
         -3.2000011801719666
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.32).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,32)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.32 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,32 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 4.1,
       "cut_atlases": []
@@ -87247,8 +87247,8 @@
         -15.600001364946365
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.21).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,21)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.21 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,21 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2.781
     },
@@ -87279,8 +87279,8 @@
         -17.600001394748688
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.32).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,32)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.32 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,32 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2.684
     },
@@ -87311,8 +87311,8 @@
         -23.600001484155655
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.42).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,42)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.42 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,42 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 11.864
     },
@@ -87343,8 +87343,8 @@
         -20.40000143647194
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.33).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,33)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.33 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,33 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2.57
     },
@@ -87375,8 +87375,8 @@
         -25.600001513957977
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.31).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,31)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.31 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,31 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 0.694,
       "cut_atlases": []
@@ -87436,8 +87436,8 @@
         -15.600001364946365
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.49).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,49)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.49 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,49 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 14.26
     },
@@ -87704,8 +87704,8 @@
         -10.400001287460327
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.28).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,28)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.28 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,28 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 1.416
     },
@@ -87970,8 +87970,8 @@
         -40.0000017285347
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.03).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,03)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.03 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,03 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2646.816,
       "territories": [
@@ -88013,8 +88013,8 @@
         -67.60000213980675
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.06).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,06)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.06 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,06 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 36.078
     },
@@ -88073,8 +88073,8 @@
         -61.60000205039978
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.00).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,00)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.00 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,00 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 7.066
     },
@@ -88105,8 +88105,8 @@
         -4.0000011920928955
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.43).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,43)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.43 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,43 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 10.195
     },
@@ -88137,8 +88137,8 @@
         -13.200001329183578
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.25).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,25)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.25 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,25 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 15.026
     },
@@ -88169,8 +88169,8 @@
         -49.600001871585846
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.00).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,00)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.00 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,00 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 14351.108,
       "territories": [
@@ -90189,8 +90189,8 @@
         -13.600001335144043
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.03).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,03)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.03 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,03 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 6.804,
       "cut_atlases": []
@@ -90251,8 +90251,8 @@
         -35.200001657009125
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.25).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,25)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.25 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,25 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 8.475
     },
@@ -90283,8 +90283,8 @@
         -26.00000151991844
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.43).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,43)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.43 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,43 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 4.913
     },
@@ -90315,8 +90315,8 @@
         -32.40000161528587
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.13).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,13)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.13 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,13 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 0.52,
       "cut_atlases": []
@@ -90404,8 +90404,8 @@
         -32.00000160932541
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.43).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,43)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.43 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,43 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 3.707
     },
@@ -90829,8 +90829,8 @@
         -27.6000015437603
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.36).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,36)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.36 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,36 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 0.999,
       "cut_atlases": []
@@ -90862,8 +90862,8 @@
         -30.000001579523087
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.19).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,19)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.19 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,19 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 1.707
     },
@@ -91254,8 +91254,8 @@
         -28.40000155568123
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.21).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,21)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.21 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,21 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 5.941
     },
@@ -91566,8 +91566,8 @@
         -23.600001484155655
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.20).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,20)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.20 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,20 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2.932,
       "cut_atlases": []
@@ -91638,8 +91638,8 @@
         -26.400001525878906
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.49).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,49)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.49 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,49 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 50.864
     },
@@ -91790,8 +91790,8 @@
         -28.800001561641693
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.34).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,34)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.34 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,34 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 4.842,
       "cut_atlases": []
@@ -91823,8 +91823,8 @@
         -21.200001448392868
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.47).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,47)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.47 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,47 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 9.099
     },
@@ -91995,8 +91995,8 @@
         -21.600001454353333
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.25).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,25)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.25 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,25 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 10.269
     },
@@ -92066,8 +92066,8 @@
         -19.200001418590546
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.21).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,21)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.21 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,21 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 6.343
     },
@@ -92098,8 +92098,8 @@
         -3.2000011801719666
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.32).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,32)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.32 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,32 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 4.855,
       "cut_atlases": []
@@ -92131,8 +92131,8 @@
         -15.600001364946365
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.21).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,21)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.21 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,21 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2.949
     },
@@ -92163,8 +92163,8 @@
         -17.600001394748688
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.32).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,32)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.32 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,32 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2.932
     },
@@ -92223,8 +92223,8 @@
         -21.600001454353333
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.33).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,33)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.33 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,33 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2.639,
       "cut_atlases": []
@@ -92256,8 +92256,8 @@
         -25.200001507997513
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.31).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,31)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.31 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,31 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 1.172
     },
@@ -92316,8 +92316,8 @@
         -16.00000137090683
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.49).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,49)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.49 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,49 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 16.74,
       "cut_atlases": []
@@ -92592,8 +92592,8 @@
         -9.600001275539398
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.28).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,28)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.28 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,28 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 1.762
     },
@@ -92850,8 +92850,8 @@
         -40.0000017285347
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.03).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,03)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.03 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,03 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 2559.705,
       "territories": [
@@ -92901,8 +92901,8 @@
         -68.00000214576721
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.06).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,06)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.06 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,06 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 30.235
     },
@@ -92961,8 +92961,8 @@
         -61.60000205039978
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.00).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,00)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.00 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,00 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 5.645
     },
@@ -92993,8 +92993,8 @@
         -4.0000011920928955
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.43).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,43)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.43 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,43 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 9.009
     },
@@ -93025,8 +93025,8 @@
         -13.200001329183578
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.25).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,25)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.25 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,25 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 14.946
     },
@@ -93057,8 +93057,8 @@
         -50.00000187754631
       ],
       "notes": {
-        "en": "The simplified NextBrain atlas used for this segmentation outlines this label differently from the published atlas (Dice 0.00).",
-        "fr": "L\u2019atlas NextBrain simplifi\u00e9 utilis\u00e9 pour cette segmentation d\u00e9limite cette \u00e9tiquette autrement que l\u2019atlas publi\u00e9 (Dice 0,00)."
+        "en": "In the published NextBrain atlas, this name has a different outline or marks a different region (Dice 0.00 with the simplified atlas used here).",
+        "fr": "Dans l\u2019atlas NextBrain publi\u00e9, ce nom a un autre contour ou d\u00e9signe une autre r\u00e9gion (Dice 0,00 avec l\u2019atlas simplifi\u00e9 utilis\u00e9 ici)."
       },
       "posterior_volume_mm3": 14380.984,
       "territories": [

@@ -262,7 +262,13 @@ describe('selected region', () => {
     });
 
     test.each([
-      ['destrieux:right:12', 'en', 'middle temporal gyrus', '. On the left', 'destrieux:right:38'],
+      [
+        'destrieux:right:12',
+        'en',
+        'middle temporal gyrus',
+        '. This connection is usually larger on the left',
+        'destrieux:right:38',
+      ],
       [
         'learning:left:amygdala',
         'fr',

@@ -82,18 +82,20 @@ anatomies:
       procedure: subject-segmentation
       # Red nucleus 124/134 mm³ and subthalamic nucleus 227/213 mm³ (left/right); by summed
       # posteriors 134/132 and 225/211. The template has them in the usual order, 162 and 133.
-      # Keuken 2017, table 1, conjunction masks of young adults.
+      # Keuken 2017, table 1: 45-56 mm³ for the subthalamic nucleus is the overlap of two raters'
+      # masks, not its size. Zwirner 2017: 132 ± 20 mm³ by stereology in 14 people aged 65 to 96.
       subject_label_notes:
         - labels: [385]
           notes: &midbrain_sizes
             en: >-
-              In this brain NextBrain’s red nucleus is smaller than its subthalamic nucleus. Manual
-              7 T segmentations of young adults show the reverse, about 285 mm³ against 45–56 mm³ per
-              side (Keuken et al. 2017).
+              In this brain NextBrain’s red nucleus is smaller than its subthalamic nucleus. Published
+              sizes show the reverse: about 285 mm³ for the red nucleus at 7 T (Keuken et al. 2017)
+              and 130 mm³ for the subthalamic nucleus post mortem (Zwirner et al. 2017).
             fr: >-
               Dans ce cerveau, le noyau rouge de NextBrain est plus petit que son noyau
-              sous-thalamique. Les segmentations manuelles à 7 T de jeunes adultes montrent l’inverse,
-              environ 285 mm³ contre 45 à 56 mm³ par côté (Keuken et al. 2017).
+              sous-thalamique. Les tailles publiées montrent l’inverse : environ 285 mm³ pour le noyau
+              rouge à 7 T (Keuken et al. 2017) et 130 mm³ pour le noyau sous-thalamique post mortem
+              (Zwirner et al. 2017).
         - labels: [315, 316, 321]
           notes: *midbrain_sizes
     # Accepted 2026-10-24. NextBrain's left amygdala is the smaller estimate on
@@ -470,11 +472,11 @@ nextbrain:
   # data/donor-sections.json.
   published_atlas_note:
     en: >-
-      The simplified NextBrain atlas used for this segmentation outlines this label differently
-      from the published atlas (Dice {dice}).
+      In the published NextBrain atlas, this name has a different outline or marks a different
+      region (Dice {dice} with the simplified atlas used here).
     fr: >-
-      L’atlas NextBrain simplifié utilisé pour cette segmentation délimite cette étiquette
-      autrement que l’atlas publié (Dice {dice}).
+      Dans l’atlas NextBrain publié, ce nom a un autre contour ou désigne une autre région
+      (Dice {dice} avec l’atlas simplifié utilisé ici).
   # Below this, an ROI stays a cut label: a marching-cubes surface over a few
   # voxels claims a shape the grid cannot support. In mm³ so that it means the
   # same whatever the grid.

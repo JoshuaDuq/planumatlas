@@ -500,6 +500,10 @@ references:
   - {id: mahoney-2019, short: Mahoney et al. (2019), pmid: '30546103', doi: 10.1038/s41583-018-0097-x}
   - {id: vincis-2019, short: Vincis & Fontanini (2019), pmid: '31604547', doi: 10.1016/b978-0-444-63855-7.00012-5}
   - {id: qin-2018, short: Qin et al. (2018), pmid: '30052854', doi: 10.1210/en.2018-00453}
+  - {id: holtzheimer-2017, short: Holtzheimer et al. (2017), pmid: '28988904', doi: 10.1016/s2215-0366(17)30371-1}
+  - {id: glasser-2008, short: Glasser & Rilling (2008), pmid: '18281301', doi: 10.1093/cercor/bhn011}
+  - {id: catani-2007, short: Catani et al. (2007), pmid: '17939998', doi: 10.1073/pnas.0702116104}
+  - {id: porta-2026, short: Porta et al. (2026), pmid: '42139733', doi: 10.3171/2025.12.jns251557}
 definitions:
   # Destrieux (full text): course of the sulcus, the gyrus just below it, the orbital gyri, the
   # grouping. Bludau (full text): Fp1 takes in the frontomarginal sulcus; working memory and
@@ -828,8 +832,9 @@ definitions:
   # Broca's region, and language. Amunts 1999 (abstract): the areas' borders do not consistently
   # match the sulci. Measured on both brains: area 44 covers 46 to 71% of the region.
   # Connection: Yagmurlu (abstract), 25 dissected brains and tractography: both segments of the
-  # arcuate reach the middle temporal gyrus and the pars opercularis. Marchina (full text), 30
-  # patients: speech production by lesion load of the left arcuate.
+  # arcuate reach the middle temporal gyrus and the pars opercularis. Glasser and Catani
+  # (abstracts), tractography: the temporal connections are larger on the left in most people.
+  # Marchina (full text), 30 patients: speech production by lesion load of the left arcuate.
   - id: destrieux:12
     source_name: G_front_inf-Opercular
     sources: [destrieux-2010, amunts-1999, amunts-2010]
@@ -846,14 +851,15 @@ definitions:
         triangulaire forment la région de Broca, qui intervient dans le langage.
     connection:
       partner: 'destrieux:{side}:38'
-      sources: [yagmurlu-2016, marchina-2011]
+      sources: [yagmurlu-2016, glasser-2008, catani-2007, marchina-2011]
       text:
         en: >-
-          The arcuate fasciculus connects the opercular part with the [middle temporal gyrus]. On
-          the left, damage to this pathway can impair speech production.
+          The arcuate fasciculus connects the opercular part with the [middle temporal gyrus]. This
+          connection is usually larger on the left, where damage to it can impair speech production.
         fr: >-
-          Le faisceau arqué relie la partie operculaire au [gyrus temporal moyen]. À gauche, une
-          lésion de cette voie peut altérer la production de la parole.
+          Le faisceau arqué relie la partie operculaire au [gyrus temporal moyen]. Cette connexion
+          est généralement plus développée à gauche, où sa lésion peut altérer la production de la
+          parole.
   # Destrieux (full text): limits. Petrides (abstract): area 47/12, as far as the lateral orbital
   # sulcus. Badre (abstract), a review: the left pars orbitalis in controlled access to stored
   # concepts. Jackson (full text), a meta-analysis of 126 contrasts: controlled retrieval of meaning
@@ -892,10 +898,10 @@ definitions:
   # Amunts 1999 (abstract): borders do not match the sulci.
   # Connection: Giampiccolo (full text), a review: the ventral layer of the tract, from the orbital
   # and triangular parts to the posterior temporal and inferior occipital cortex; verbal errors on
-  # stimulation of the left tract. Wu (full text), 10 adults, and Hau (full text), 60 people: the
-  # tract on both sides, from the inferior frontal gyrus to the inferior occipital cortex. Duffau
-  # (abstract), 17 patients: semantic errors on stimulation in the dominant hemisphere, along a
-  # pathway that may be this tract.
+  # stimulation of the left tract; its existence debated, since tracing in monkeys finds none. Wu
+  # (full text), 10 adults, and Hau (full text), 60 people: the tract on both sides, from the
+  # inferior frontal gyrus to the inferior occipital cortex. Duffau (abstract), 17 patients: semantic
+  # errors on stimulation in the dominant hemisphere, along a pathway that may be this tract.
   - id: destrieux:14
     source_name: G_front_inf-Triangul
     sources: [destrieux-2010, amunts-1999, amunts-2010]
@@ -915,13 +921,14 @@ definitions:
       sources: [giampiccolo-2025, wu-2016b, hau-2016, duffau-2005]
       text:
         en: >-
-          The inferior fronto-occipital fasciculus connects the triangular part with posterior
-          temporal cortex and the [inferior occipital gyrus]. On the left, stimulating this tract
-          during awake surgery can cause errors in word meaning.
+          Tractography and dissection link the triangular part to the [inferior occipital gyrus]
+          through the inferior fronto-occipital fasciculus, whose existence is debated. On the left,
+          stimulating it during surgery can cause errors in word meaning.
         fr: >-
-          Le faisceau fronto-occipital inférieur relie la partie triangulaire au cortex temporal
-          postérieur et au [gyrus occipital inférieur]. À gauche, la stimulation de ce faisceau
-          pendant une chirurgie éveillée peut provoquer des erreurs sur le sens des mots.
+          La tractographie et la dissection relient la partie triangulaire au [gyrus occipital
+          inférieur] par le faisceau fronto-occipital inférieur, dont l’existence est débattue. À
+          gauche, sa stimulation pendant une chirurgie peut provoquer des erreurs sur le sens des
+          mots.
   # Destrieux (full text): limits. Petrides (abstract): areas 46 and 9/46 on the gyrus. Owen
   # (abstract): dorsolateral prefrontal activity in n-back tasks.
   # Connection: Wang (abstract), tractography and five dissected brains: SLF II on both sides, from
@@ -1056,7 +1063,8 @@ definitions:
   # are those of the whole tract: pure alexia on the left, visual agnosia especially when both sides
   # are damaged. Latini (abstract): this branch was constant in 14 dissected hemispheres and 24
   # volunteers. Panesar 2018, cited for destrieux:37, finds no middle occipital to inferior temporal
-  # fibres on the right.
+  # fibres on the right. Porta (abstract), dissection and tractography: constant, but closer to the
+  # middle longitudinal fasciculus.
   - id: destrieux:19
     source_name: G_occipital_middle
     sources: [destrieux-2010, malikovic-2016, larsson-2006]
@@ -1073,16 +1081,16 @@ definitions:
         partie de deux aires qui traitent la forme des objets.
     connection:
       partner: 'destrieux:{side}:37'
-      sources: [herbet-2018, latini-2017]
+      sources: [herbet-2018, latini-2017, porta-2026]
       text:
         en: >-
-          A branch of the inferior longitudinal fasciculus connects this gyrus with the front of the
-          [inferior temporal gyrus]. Left-sided damage to this tract can impair reading, and
-          bilateral damage, object recognition.
+          A branch usually assigned to the inferior longitudinal fasciculus connects this gyrus with
+          the front of the [inferior temporal gyrus]. Left-sided damage to this tract can impair
+          reading, and bilateral damage, object recognition.
         fr: >-
-          Une branche du faisceau longitudinal inférieur relie ce gyrus à l’avant du [gyrus temporal
-          inférieur]. Une lésion gauche de ce faisceau peut altérer la lecture, et une lésion
-          bilatérale, la reconnaissance des objets.
+          Une branche généralement attribuée au faisceau longitudinal inférieur relie ce gyrus à
+          l’avant du [gyrus temporal inférieur]. Une lésion gauche de ce faisceau peut altérer la
+          lecture, et une lésion bilatérale, la reconnaissance des objets.
   # Destrieux (full text): place, the superior parietal gyrus in front, the cuneus on the medial
   # side. Kujovic (full text): hOc3d and hOc4d around the superior and transverse occipital sulci,
   # putative V3d and V3A. Kravitz (full text): the dorsal stream in spatial processing and visually
@@ -1483,6 +1491,7 @@ definitions:
           participe à la récompense et à la motivation.
   # Destrieux (full text): place, in front of the lamina terminalis. Hamani (abstract): area 25,
   # depression, stimulation target. Palomero-Gallagher (full text): several distinct areas; emotion.
+  # Holtzheimer (abstract), 90 patients: response in 20% with stimulation and 17% with sham.
   # Connection: Johansen-Berg (full text), tractography in 17 people: the subgenual part, mainly
   # area 25, is the part most strongly connected with these three regions; the hypothesis of a wider
   # network. Gutman (full text), 13 people: the stimulation target with the medial temporal lobe,
@@ -1490,29 +1499,30 @@ definitions:
   # cingulate and subcortical pathways shared by those who improved.
   - id: destrieux:32
     source_name: G_subcallosal
-    sources: [destrieux-2010, hamani-2011, palomero-gallagher-2015]
+    sources: [destrieux-2010, hamani-2011, palomero-gallagher-2015, holtzheimer-2017]
     text:
       en: >-
         The small area of cortex below the genu of the corpus callosum. The subcallosal cingulate
         cortex, in this region, includes Brodmann area 25 and is linked to emotion. Its activity is
-        altered in depression, and it has been studied as a target for deep brain stimulation.
+        altered in depression. Deep brain stimulation has been tested there, but a sham-controlled
+        trial found no significant benefit.
       fr: >-
         Petite aire corticale située sous le genou du corps calleux. Le cortex cingulaire
         sous-calleux, dans cette région, comprend l’aire 25 de Brodmann et est lié à l’émotion. Son
-        activité est modifiée dans la dépression, et on l’a étudié comme cible de stimulation
-        cérébrale profonde.
+        activité est modifiée dans la dépression. La stimulation cérébrale profonde y a été testée,
+        mais un essai contrôlé contre stimulation simulée n’a pas montré de bénéfice significatif.
     connection:
       partner: 'learning:{side}:amygdala'
       sources: [johansen-berg-2008, gutman-2009, riva-posse-2014]
       text:
         en: >-
           The subcallosal cingulate cortex is strongly connected with the [amygdala], hypothalamus
-          and nucleus accumbens. Deep brain stimulation may relieve depression by acting on a
+          and nucleus accumbens. In patients who improve, deep brain stimulation may act on a
           network that includes these connections.
         fr: >-
           Le cortex cingulaire sous-calleux est fortement relié à l’[amygdale], à l’hypothalamus et
-          au noyau accumbens. La stimulation cérébrale profonde pourrait soulager la dépression en
-          agissant sur un réseau qui comprend ces connexions.
+          au noyau accumbens. Chez les patients qui s’améliorent, la stimulation cérébrale profonde
+          pourrait agir sur un réseau qui comprend ces connexions.
   # Destrieux (full text): place, and the sulcus behind it. Morosan (abstract): three areas of the
   # primary auditory cortex along the gyrus, whose borders do not match its edges.
   # Connection: Maffei (abstract), three dissected human hemispheres and tractography in four
@@ -2347,18 +2357,17 @@ definitions:
   # the ventral tegmental area and the adjacent dorsal nigra.
   - id: learning:accumbens
     also: [nextbrain:left:101, nextbrain:right:10101]
-    source_name: Nucleus accumbens core
+    source_name: Nucleus accumbens
     sources: [haber-2016, salgado-2015]
     text:
       en: >-
-        The central part of the nucleus accumbens, at the lower front end of the striatum, where the
-        caudate nucleus and putamen meet. The nucleus also has a shell, on its medial and lower
-        sides, which is not shown here. The nucleus accumbens takes part in reward and motivation.
+        A nucleus at the lower front end of the striatum, where the caudate nucleus and putamen
+        meet. It has a central core and, on its medial and lower sides, a shell. It takes part in
+        reward and motivation.
       fr: >-
-        Partie centrale du noyau accumbens, à l’extrémité antérieure et inférieure du striatum, là
-        où se rejoignent le noyau caudé et le putamen. Le noyau comprend aussi une coquille, sur ses
-        côtés médial et inférieur, non représentée ici. Le noyau accumbens participe à la récompense
-        et à la motivation.
+        Noyau situé à l’extrémité antérieure et inférieure du striatum, là où se rejoignent le noyau
+        caudé et le putamen. Il comprend un cœur central et, sur ses côtés médial et inférieur, une
+        coquille. Il participe à la récompense et à la motivation.
     connection:
       partner: 'learning:{side}:vta'
       sources: [haber-2016]
@@ -4036,14 +4045,15 @@ definitions:
         triangulaire forment la région de Broca, qui intervient dans le langage.
     connection:
       partner: 'desikan:{side}:15'
-      sources: [yagmurlu-2016, marchina-2011]
+      sources: [yagmurlu-2016, glasser-2008, catani-2007, marchina-2011]
       text:
         en: >-
-          The arcuate fasciculus connects the opercular part with the [middle temporal gyrus]. On
-          the left, damage to this pathway can impair speech production.
+          The arcuate fasciculus connects the opercular part with the [middle temporal gyrus]. This
+          connection is usually larger on the left, where damage to it can impair speech production.
         fr: >-
-          Le faisceau arqué relie la partie operculaire au [gyrus temporal moyen]. À gauche, une
-          lésion de cette voie peut altérer la production de la parole.
+          Le faisceau arqué relie la partie operculaire au [gyrus temporal moyen]. Cette connexion
+          est généralement plus développée à gauche, où sa lésion peut altérer la production de la
+          parole.
   # Klein (full text, appendix): limits of the region in the DKT protocol, a revision of
   # Desikan-Killiany. Below the horizontal ramus, as far as the lateral arm of the H-shaped orbital
   # sulcus. Measured on both brains: 56 to 68% of it lies on the orbital gyri; it holds 32 to 39% of
@@ -4100,13 +4110,14 @@ definitions:
       sources: [giampiccolo-2025, wu-2016b, hau-2016, duffau-2005]
       text:
         en: >-
-          The inferior fronto-occipital fasciculus connects the triangular part with posterior
-          temporal cortex and the [lateral occipital cortex]. On the left, stimulating this tract
-          during awake surgery can cause errors in word meaning.
+          Tractography and dissection link the triangular part to the [lateral occipital cortex]
+          through the inferior fronto-occipital fasciculus, whose existence is debated. On the left,
+          stimulating it during surgery can cause errors in word meaning.
         fr: >-
-          Le faisceau fronto-occipital inférieur relie la partie triangulaire au cortex temporal
-          postérieur et au [cortex occipital latéral]. À gauche, la stimulation de ce faisceau
-          pendant une chirurgie éveillée peut provoquer des erreurs sur le sens des mots.
+          La tractographie et la dissection relient la partie triangulaire au [cortex occipital
+          latéral] par le faisceau fronto-occipital inférieur, dont l’existence est débattue. À
+          gauche, sa stimulation pendant une chirurgie peut provoquer des erreurs sur le sens des
+          mots.
   # Klein (full text, appendix): limits of the region in the DKT protocol, a revision of
   # Desikan-Killiany. The calcarine sulcus between its two edges, behind its junction with the
   # parieto-occipital sulcus. Hinds (full text): V1 along the calcarine sulcus. Measured on both
@@ -7304,6 +7315,41 @@ notes:
         NextBrain’s label also covers the lateral septal nucleus, which it does not separate.
       fr: >-
         L’étiquette de NextBrain couvre aussi le noyau septal latéral, qu’elle ne distingue pas.
+  - regions: [nextbrain:left:101, nextbrain:right:10101]
+    text:
+      en: >-
+        NextBrain names this label the core of the nucleus. It also covers the medial and lower
+        sides, where the shell lies.
+      fr: >-
+        NextBrain nomme cette étiquette le cœur du noyau. Elle couvre aussi les côtés médial et
+        inférieur, où se trouve la coquille.
+  # Kim et al. (2024), PMID 39334049: 157 ± 44 mm³ in healthy controls. On the T1 of both brains the
+  # label leaves out the front of the crossing.
+  - regions: [learning:midline:optic-chiasm, nextbrain:left:161, nextbrain:right:10161]
+    text:
+      en: >-
+        NextBrain’s label covers only the back of the chiasm. The whole chiasm measures about
+        160 mm³ in healthy adults (Kim et al. 2024).
+      fr: >-
+        L’étiquette de NextBrain ne couvre que l’arrière du chiasma. Le chiasma entier mesure environ
+        160 mm³ chez l’adulte sain (Kim et al. 2024).
+  # FreeSurfer's mri_cc labels the callosum in a 5 mm slab.
+  - regions:
+      - learning:corpus-callosum-anterior
+      - learning:corpus-callosum-mid-anterior
+      - learning:corpus-callosum-central
+      - learning:corpus-callosum-mid-posterior
+      - learning:corpus-callosum-posterior
+      - aseg:midline:251
+      - aseg:midline:252
+      - aseg:midline:253
+      - aseg:midline:254
+      - aseg:midline:255
+    text:
+      en: >-
+        The volume is that of a slab about 5 mm thick at the midline.
+      fr: >-
+        Le volume est celui d’une tranche d’environ 5 mm d’épaisseur sur la ligne médiane.
   # On the template's T1 the fornix is separate from the callosum (docs/features/mni-template.md).
   - regions:
       - learning:corpus-callosum-central
@@ -7316,6 +7362,15 @@ notes:
         On this template, FreeSurfer’s label also covers part of the fornix below.
       fr: >-
         Sur ce gabarit, l’étiquette de FreeSurfer couvre aussi une partie du fornix, situé dessous.
+  # 55 of its 493 voxels (docs/features/mni-template.md).
+  - regions: [learning:corpus-callosum-central, aseg:midline:253]
+    anatomy: cdmd
+    text:
+      en: >-
+        In this brain, FreeSurfer’s label also covers a small part of the fornix below.
+      fr: >-
+        Dans ce cerveau, l’étiquette de FreeSurfer couvre aussi une petite partie du fornix, situé
+        dessous.
   # Tellmann et al. (2015), Table 2: mean fresh volume per side.
   - regions:
       - learning:left:fastigial
@@ -7370,6 +7425,45 @@ notes:
         Sur les images de diffusion pondérées en T2 de cette personne, l’étiquette du noyau
         sous-thalamique dépasse vers le haut le noyau visible, et celle du noyau rouge
         couvre moins de la moitié du noyau visible.
+  # CIT168 (Pauli et al. 2018) where its probability is over 0.5: the label holds 42% of the red
+  # nucleus on the left and 46% on the right.
+  - regions:
+      - learning:left:red-nucleus
+      - learning:right:red-nucleus
+      - nextbrain:left:385
+      - nextbrain:right:10385
+    anatomy: mni152
+    text:
+      en: >-
+        On this template, the label covers less than half of the red nucleus of the CIT168 atlas and
+        misses its upper part. The nucleus measures about 285 mm³ at 7 T (Keuken et al. 2017).
+      fr: >-
+        Sur ce gabarit, l’étiquette couvre moins de la moitié du noyau rouge de l’atlas CIT168 et
+        n’atteint pas sa partie supérieure. Le noyau mesure environ 285 mm³ à 7 T (Keuken et al.
+        2017).
+  # 35 and 41 mm³ on CDMD, 26 and 29 on the template.
+  - regions:
+      - learning:left:ventral-pallidum
+      - learning:right:ventral-pallidum
+      - nextbrain:left:120
+      - nextbrain:right:10120
+    text:
+      en: >-
+        NextBrain’s label is much smaller than this structure in the CIT168 atlas, about 70 mm³ per
+        side (Pauli et al. 2018).
+      fr: >-
+        L’étiquette de NextBrain est beaucoup plus petite que cette structure dans l’atlas CIT168,
+        environ 70 mm³ par côté (Pauli et al. 2018).
+  # Grinberg and Heinsen (2007), PMID 29213380: 58.6 mm³ for the two sides in one brain, and 76 to
+  # 154 mm³ in an earlier series they cite.
+  - regions: [nextbrain:left:108, nextbrain:right:10108]
+    text:
+      en: >-
+        NextBrain’s label is smaller than the nucleus measured in post-mortem brains, about 30 to
+        75 mm³ per side (Grinberg and Heinsen 2007).
+      fr: >-
+        L’étiquette de NextBrain est plus petite que le noyau mesuré dans les cerveaux post mortem,
+        environ 30 à 75 mm³ par côté (Grinberg et Heinsen 2007).
   # Bedini et al. (2023), PMID 37093304.
   - regions: [hcp-mmp:left:10, hcp-mmp:right:10]
     text:
