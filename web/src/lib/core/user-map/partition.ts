@@ -10,10 +10,12 @@ export interface NativeSurface {
 
 /** A parcel's vertices on the native surface. */
 export interface ParcelParents {
+  /** Where each vertex's parents begin in `vertices` and `shares`, then where the last one's end. */
+  starts: Uint32Array;
   /** Each vertex's native parents: one for a native vertex, two for a point on an edge, three for one in a triangle. */
-  groups: number[][];
+  vertices: Uint32Array;
   /** How much of each parent the point takes: its place along the edge or in the triangle. */
-  shares: number[][];
+  shares: Float64Array;
 }
 
 export type Parents = Map<number, ParcelParents>;
@@ -35,54 +37,79 @@ export function partitionParents(
   if (pial.length !== 3 * count || faces.length % 3) {
     throw new Error('A native surface needs one position per vertex and whole triangles.');
   }
+  const ids = [...parcels.keys()];
+  const places = new Int32Array(Math.max(-1, ...ids) + 1).fill(-1);
+  for (const [place, label] of ids.entries()) places[label] = place;
+  /** The parcel a native vertex belongs to, by its place among `parcels`; -1 outside them. */
+  const parcelOf = (vertex: number) => places[labels[vertex]!] ?? -1;
+
   const mixed: number[] = [];
   for (let f = 0; f < faces.length; f += 3) {
     const a = labels[faces[f]!]!;
     if (labels[faces[f + 1]!] !== a || labels[faces[f + 2]!] !== a) mixed.push(f);
   }
-  const keys: number[] = [];
-  for (const f of mixed) {
+  const edges = new Float64Array(3 * mixed.length);
+  for (const [m, f] of mixed.entries()) {
     for (let corner = 0; corner < 3; corner++) {
       const a = faces[f + corner]!,
         b = faces[f + ((corner + 1) % 3)]!;
-      keys.push(Math.min(a, b) * count + Math.max(a, b));
+      edges[3 * m + corner] = Math.min(a, b) * count + Math.max(a, b);
     }
   }
-  const edges = [...new Set(keys)].sort((x, y) => x - y);
+  edges.sort();
 
-  const natives = new Map<number, number[]>();
-  for (let vertex = 0; vertex < count; vertex++) {
-    const label = labels[vertex]!;
-    if (!parcels.has(label)) continue;
-    let list = natives.get(label);
-    if (!list) natives.set(label, (list = []));
-    list.push(vertex);
-  }
-  const edgesOf = new Map<number, number[]>();
-  for (const key of edges) {
-    const a = Math.floor(key / count),
-      b = key % count;
-    for (const label of new Set([labels[a]!, labels[b]!])) {
-      if (parcels.has(label)) (edgesOf.get(label) ?? edgesOf.set(label, []).get(label)!).push(key);
+  /** Every parcel's points in the build's order, each with its one, two or three parents. */
+  const visit = (
+    add: (parcel: number, parents: 1 | 2 | 3, a: number, b: number, c: number) => void,
+  ) => {
+    for (let vertex = 0; vertex < count; vertex++) {
+      const parcel = parcelOf(vertex);
+      if (parcel >= 0) add(parcel, 1, vertex, 0, 0);
     }
-  }
-  const centresOf = new Map<number, number[]>();
-  for (const f of mixed) {
-    const corners = new Set([labels[faces[f]!]!, labels[faces[f + 1]!]!, labels[faces[f + 2]!]!]);
-    for (const label of corners) {
-      if (parcels.has(label))
-        (centresOf.get(label) ?? centresOf.set(label, []).get(label)!).push(f);
+    for (let e = 0; e < edges.length; e++) {
+      const key = edges[e]!;
+      if (e && key === edges[e - 1]) continue;
+      const a = Math.floor(key / count),
+        b = key - a * count;
+      const [p, q] = [parcelOf(a), parcelOf(b)];
+      if (p >= 0) add(p, 2, a, b, 0);
+      if (q >= 0 && q !== p) add(q, 2, a, b, 0);
     }
-  }
+    for (const f of mixed) {
+      const [a, b, c] = [faces[f]!, faces[f + 1]!, faces[f + 2]!];
+      const [p, q, r] = [parcelOf(a), parcelOf(b), parcelOf(c)];
+      if (p >= 0) add(p, 3, a, b, c);
+      if (q >= 0 && q !== p) add(q, 3, a, b, c);
+      if (r >= 0 && r !== p && r !== q) add(r, 3, a, b, c);
+    }
+  };
+
+  const points = new Uint32Array(ids.length);
+  const entries = new Uint32Array(ids.length);
+  visit((parcel, parents) => {
+    points[parcel]!++;
+    entries[parcel]! += parents;
+  });
+  const layouts = ids.map((_, parcel) => ({
+    starts: new Uint32Array(points[parcel]! + 1),
+    vertices: new Uint32Array(entries[parcel]!),
+  }));
+  points.fill(0);
+  visit((parcel, parents, a, b, c) => {
+    const { starts, vertices } = layouts[parcel]!;
+    const at = points[parcel]!++;
+    const start = starts[at]!;
+    vertices[start] = a;
+    if (parents > 1) vertices[start + 1] = b;
+    if (parents > 2) vertices[start + 2] = c;
+    starts[at + 1] = start + parents;
+  });
 
   const result: Parents = new Map();
-  for (const [label, position] of parcels) {
-    const groups = [
-      ...(natives.get(label) ?? []).map((vertex) => [vertex]),
-      ...(edgesOf.get(label) ?? []).map((key) => [Math.floor(key / count), key % count]),
-      ...(centresOf.get(label) ?? []).map((f) => [faces[f]!, faces[f + 1]!, faces[f + 2]!]),
-    ];
-    result.set(label, { groups, shares: parentShares(label, groups, position, pial) });
+  for (const [parcel, { starts, vertices }] of layouts.entries()) {
+    const label = ids[parcel]!;
+    const shares = parentShares(label, starts, vertices, parcels.get(label)!, pial);
+    result.set(label, { starts, vertices, shares });
   }
   return result;
 }
@@ -90,44 +117,65 @@ export function partitionParents(
 /** Each parcel vertex's place among its parents' pial positions, which it must lie on, along or within. */
 function parentShares(
   label: number,
-  groups: readonly number[][],
+  starts: Uint32Array,
+  vertices: Uint32Array,
   position: ArrayLike<number>,
   pial: ArrayLike<number>,
-): number[][] {
-  if (groups.length * 3 !== position.length) {
+): Float64Array {
+  const count = starts.length - 1;
+  if (count * 3 !== position.length) {
     throw new Error(
-      `Parcel ${label} has ${position.length / 3} vertices; its native surface gives ${groups.length}.`,
+      `Parcel ${label} has ${position.length / 3} vertices; its native surface gives ${count}.`,
     );
   }
-  const from = (vertex: number, origin: number) =>
-    [0, 1, 2].map((axis) => pial[3 * vertex + axis]! - pial[3 * origin + axis]!);
-  const dot = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
-  return groups.map((group, at) => {
-    const [a, b, c] = group;
-    const point = [0, 1, 2].map((axis) => position[3 * at + axis]! - pial[3 * a! + axis]!);
-    let shares = [1];
-    if (c !== undefined) {
-      const u = from(b!, a!);
-      const v = from(c, a!);
-      const [uu, uv, vv, pu, pv] = [dot(u, u), dot(u, v), dot(v, v), dot(point, u), dot(point, v)];
+  const shares = new Float64Array(vertices.length);
+  for (let at = 0; at < count; at++) {
+    const start = starts[at]!;
+    const parents = starts[at + 1]! - start;
+    const a = 3 * vertices[start]!;
+    // With fewer parents, the rest repeat the first and take nothing.
+    const b = parents > 1 ? 3 * vertices[start + 1]! : a;
+    const c = parents > 2 ? 3 * vertices[start + 2]! : a;
+    const ax = pial[a]!,
+      ay = pial[a + 1]!,
+      az = pial[a + 2]!;
+    const px = position[3 * at]! - ax,
+      py = position[3 * at + 1]! - ay,
+      pz = position[3 * at + 2]! - az;
+    const ux = pial[b]! - ax,
+      uy = pial[b + 1]! - ay,
+      uz = pial[b + 2]! - az;
+    let toB = 0,
+      toC = 0;
+    if (parents === 2) {
+      toB = (px * ux + py * uy + pz * uz) / (ux * ux + uy * uy + uz * uz);
+    } else if (parents === 3) {
+      const vx = pial[c]! - ax,
+        vy = pial[c + 1]! - ay,
+        vz = pial[c + 2]! - az;
+      const uu = ux * ux + uy * uy + uz * uz,
+        uv = ux * vx + uy * vy + uz * vz,
+        vv = vx * vx + vy * vy + vz * vz,
+        pu = px * ux + py * uy + pz * uz,
+        pv = px * vx + py * vy + pz * vz;
       const area = uu * vv - uv * uv;
-      const [toB, toC] = [(vv * pu - uv * pv) / area, (uu * pv - uv * pu) / area];
-      shares = [1 - toB - toC, toB, toC];
-    } else if (b !== undefined) {
-      const edge = from(b, a!);
-      const toB = dot(point, edge) / dot(edge, edge);
-      shares = [1 - toB, toB];
+      toB = (vv * pu - uv * pv) / area;
+      toC = (uu * pv - uv * pu) / area;
     }
-    const lies = [0, 1, 2].every((axis) => {
-      let sum = 0;
-      group.forEach((vertex, k) => (sum += shares[k]! * pial[3 * vertex + axis]!));
-      return Math.abs(sum - position[3 * at + axis]!) <= POSITION_TOLERANCE;
-    });
-    if (!lies || !shares.every((share) => share >= 0)) {
+    const toA = 1 - toB - toC;
+    let lies = toA >= 0 && toB >= 0 && toC >= 0;
+    for (let axis = 0; axis < 3; axis++) {
+      const sum = toA * pial[a + axis]! + toB * pial[b + axis]! + toC * pial[c + axis]!;
+      lies &&= Math.abs(sum - position[3 * at + axis]!) <= POSITION_TOLERANCE;
+    }
+    if (!lies) {
       throw new Error(`Parcel ${label}'s vertex ${at} is not where its native surface puts it.`);
     }
-    return shares;
-  });
+    shares[start] = toA;
+    if (parents > 1) shares[start + 1] = toB;
+    if (parents > 2) shares[start + 2] = toC;
+  }
+  return shares;
 }
 
 /**
@@ -140,9 +188,11 @@ export function listedParents(
   parcels: ReadonlyMap<number, { position: ArrayLike<number>; vertices: ArrayLike<number> }>,
 ): Parents {
   const result: Parents = new Map();
-  for (const [label, { position, vertices }] of parcels) {
-    const groups = Array.from(vertices, (vertex) => [vertex]);
-    result.set(label, { groups, shares: parentShares(label, groups, position, pial) });
+  for (const [label, { position, vertices: listed }] of parcels) {
+    const starts = Uint32Array.from({ length: listed.length + 1 }, (_, at) => at);
+    const vertices = Uint32Array.from(listed);
+    const shares = parentShares(label, starts, vertices, position, pial);
+    result.set(label, { starts, vertices, shares });
   }
   return result;
 }
@@ -157,17 +207,17 @@ export function partitionField(
   values: ArrayLike<number>,
 ): Map<number, Float32Array> {
   const result = new Map<number, Float32Array>();
-  for (const [label, { groups, shares }] of parents) {
-    const field = new Float32Array(groups.length * 2);
-    for (const [at, group] of groups.entries()) {
+  for (const [label, { starts, vertices, shares }] of parents) {
+    const count = starts.length - 1;
+    const field = new Float32Array(count * 2);
+    for (let at = 0; at < count; at++) {
       let sum = 0;
       let valid = 0;
-      for (const [k, vertex] of group.entries()) {
-        const value = values[vertex]!;
+      for (let k = starts[at]!; k < starts[at + 1]!; k++) {
+        const value = values[vertices[k]!]!;
         if (Number.isNaN(value)) continue;
-        const share = shares[at]![k]!;
-        sum += share * value;
-        valid += share;
+        sum += shares[k]! * value;
+        valid += shares[k]!;
       }
       field[2 * at] = sum;
       field[2 * at + 1] = valid;
@@ -184,16 +234,16 @@ export function partitionPoints(
   unit = false,
 ): Map<number, Float32Array> {
   const result = new Map<number, Float32Array>();
-  for (const [label, { groups, shares }] of parents) {
-    const points = new Float32Array(groups.length * 3);
-    for (let at = 0; at < groups.length; at++) {
-      const group = groups[at]!;
+  for (const [label, { starts, vertices, shares }] of parents) {
+    const count = starts.length - 1;
+    const points = new Float32Array(count * 3);
+    for (let at = 0; at < count; at++) {
       let x = 0,
         y = 0,
         z = 0;
-      for (let k = 0; k < group.length; k++) {
-        const vertex = group[k]!;
-        const share = shares[at]![k]!;
+      for (let k = starts[at]!; k < starts[at + 1]!; k++) {
+        const vertex = vertices[k]!;
+        const share = shares[k]!;
         x += share * native[3 * vertex]!;
         y += share * native[3 * vertex + 1]!;
         z += share * native[3 * vertex + 2]!;

@@ -52,7 +52,11 @@ test('a point slid along its edge or within its triangle takes its parents by wh
   // The edge points a quarter of the way from vertex 0 to 2 and from 1 to 2, and one between them.
   const slid = new Map([[2, [...corners[2]!, 0, 0.25, 0, 0.75, 0.25, 0, 0.375, 0.25, 0]]]);
   const parents = partitionParents(surface, slid);
-  assert.deepEqual(parents.get(2)!.shares, [[1], [0.75, 0.25], [0.75, 0.25], [0.375, 0.375, 0.25]]);
+  const { starts, vertices, shares } = parents.get(2)!;
+  // Its own vertex, two edge points and the triangle's: one, two, two and three parents.
+  assert.deepEqual([...starts], [0, 1, 3, 5, 8]);
+  assert.deepEqual([...vertices], [2, 0, 2, 1, 2, 0, 1, 2]);
+  assert.deepEqual([...shares], [1, 0.75, 0.25, 0.75, 0.25, 0.375, 0.375, 0.25]);
   assert.deepEqual(
     [...partitionField(parents, [4, NaN, 12]).get(2)!],
     [12, 1, 6, 1, 3, 0.25, 4.5, 0.625],
@@ -123,8 +127,9 @@ test.each(manifest.atlases.map((atlas) => atlas.id))(
         byLabel,
       );
       checked += fields.size;
-      for (const { shares } of fields.values()) {
-        for (const share of shares) {
+      for (const { starts, shares } of fields.values()) {
+        for (let point = 0; point + 1 < starts.length; point++) {
+          const share = shares.subarray(starts[point], starts[point + 1]);
           if (share.length !== 2) continue;
           if (Math.abs(share[0]! - 0.5) > 0.01) slid++;
           // No border reaches a surface vertex, so each keeps the parcel the atlas gives it.
@@ -158,7 +163,15 @@ test('a scan’s parcel takes each vertex from the surface vertex listed for it'
     [7, { position: [...corners[2]!, ...corners[0]!], vertices: Uint32Array.of(2, 0) }],
   ]);
   const parents = listedParents(surface.pial, parcels);
-  assert.deepEqual(parents, new Map([[7, { groups: [[2], [0]], shares: [[1], [1]] }]]));
+  const { starts, vertices, shares } = parents.get(7)!;
+  assert.deepEqual(
+    [[...starts], [...vertices], [...shares]],
+    [
+      [0, 1, 2],
+      [2, 0],
+      [1, 1],
+    ],
+  );
   assert.deepEqual([...partitionField(parents, [4, NaN, 10]).get(7)!], [10, 1, 4, 1]);
 });
 
