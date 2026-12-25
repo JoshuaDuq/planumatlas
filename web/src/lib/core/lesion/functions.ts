@@ -32,7 +32,10 @@ export function functionReach(
   regions: Shares,
   sizes: ReadonlyMap<string, number>,
 ): FunctionReach[] {
-  const sides = new Set([...regions.keys()].map(sideOf));
+  // The arterial atlas crosses the midline by a voxel or two.
+  const sides = new Set(
+    [...regions.keys()].filter((id) => !id.startsWith('arterial:')).map(sideOf),
+  );
   sides.add('midline');
   const territories = new Map<string, string[]>();
   for (const [area, members] of Object.entries(domains.regions)) {

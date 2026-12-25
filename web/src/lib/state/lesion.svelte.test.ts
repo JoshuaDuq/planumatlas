@@ -101,7 +101,7 @@ function build(held = heldLesion()) {
       lesion: held.lesion,
       cortex: { hold: createCortexHold(held.cortex), seeThrough: held.cortex.seeThrough },
       associations,
-      gatherers: new Map(),
+      structures: new Map(),
       domains,
       deficitGroup: () => 'language-number',
     });
@@ -110,8 +110,13 @@ function build(held = heldLesion()) {
   return { store, ...held };
 }
 
-test('the findings with no region are counted, of all of them', () => {
-  expect(build().store.unmapped).toEqual({ count: 1, total: 3 });
+test('the findings no placement can reach are counted, of all of them, once the volumes are measured', async () => {
+  const { store, pending } = build();
+  expect(store.unreachable).toBeNull();
+  store.place([-45, -25, 30]);
+  // Destrieux 34 is not in the volumes this answer sizes.
+  pending[0]!.settle(measurement([['destrieux:left:38', 50, 100]]));
+  await expect.poll(() => store.unreachable).toEqual({ count: 2, total: 3 });
 });
 
 test('a placement is drawn and measured at the chosen radius, its centre to a tenth of a millimetre', async () => {

@@ -7,9 +7,8 @@ import { test } from 'vitest';
 import clinical from '../../../../../data/neuropsychology.yaml';
 import { readRepoJson, repoRoot } from '../../../../test/repo.ts';
 import type { ClinicalData } from '../../core/clinical/types.ts';
-import { withGatherers } from '../../core/lesion/findings.ts';
+import { structureLabels, unreachable, withStructures } from '../../core/lesion/findings.ts';
 import type { Manifest } from '../../types/index.ts';
-import { gatherersAt } from '../tissues/palette.ts';
 import type { TissueMetadata } from '../tissues/gpu-sections.ts';
 import { Volume } from '../slices/volume.ts';
 import type { VolumeFile } from '../slices/volume.ts';
@@ -90,25 +89,45 @@ test('a lesion crosses the published arcuate streamlines as NumPy counts them', 
   assert.equal(streamlinesCrossing(tract.pts, tract.offsetPt0, { centre, radius: 15 }), 3025);
 });
 
-test('a lesion reaches every NextBrain region a finding cites', () => {
+test('a lesion reaches every NextBrain region and teaching structure a finding cites, but for lobules', () => {
   const { regions } = readRepoJson<Manifest>(`${models}manifest.json`);
   const nextbrain = metadata.atlases['nextbrain']!;
   const volume = read(nextbrain);
   const totals = labelTotals(volume);
   const whole = { centre: [0, 0, 0], radius: 200 } as const;
-  const measured = withGatherers(
+  const sizes = regionSizes(nextbrain.labels, totals, volume);
+  const structures = structureLabels(regions);
+  const measured = withStructures(
     regionsInSphere(volume, nextbrain.labels, whole, totals),
-    regionSizes(nextbrain.labels, totals, volume),
-    gatherersAt(new Map(regions.map((region) => [region.id, region])), 'nextbrain'),
+    sizes,
+    structures,
   );
-  const cited = (clinical as ClinicalData).associations
-    .flatMap(({ mappings }) => mappings.map(({ region }) => region))
-    .filter((region) => region.startsWith('nextbrain:'));
+  const { associations } = clinical as ClinicalData;
+  const all = associations.flatMap(({ mappings }) => mappings.map(({ region }) => region));
+  // CerebNet's lobules have a surface and no labels in the cut.
+  const lobule = /^learning:(crus|lobule|vermis)/;
+  const cited = all.filter(
+    (region) => /^(nextbrain|learning):/.test(region) && !lobule.test(region),
+  );
   assert.ok(cited.includes('nextbrain:left:9002'));
+  assert.ok(cited.includes('learning:left:hypothalamus'));
   assert.deepEqual(
     cited.filter((region) => !measured.has(region)),
     [],
   );
   for (const region of cited)
     assert.equal(measured.get(region)!.inside, measured.get(region)!.whole, region);
+  const lobulesOnly = associations.filter(
+    ({ mappings }) => mappings.length && mappings.every(({ region }) => lobule.test(region)),
+  );
+  assert.ok(lobulesOnly.length > 0);
+  const teaching = associations.filter(({ mappings }) =>
+    mappings.every(({ region }) => region.startsWith('learning:')),
+  );
+  assert.deepEqual(
+    unreachable(teaching, sizes, structures)
+      .filter(({ mappings }) => mappings.length)
+      .map(({ id }) => id),
+    lobulesOnly.map(({ id }) => id),
+  );
 });

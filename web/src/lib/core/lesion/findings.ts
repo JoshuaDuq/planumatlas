@@ -1,4 +1,4 @@
-import type { Paint, Rgb } from '../../types/index.ts';
+import type { Paint, Region, Rgb } from '../../types/index.ts';
 import { FINDING_COLORS } from '../clinical/catalog.ts';
 
 /** A finding whose most-reached cited region is less than this share inside the lesion is folded away. */
@@ -35,25 +35,43 @@ export interface RankedFinding<F extends Finding = Finding> {
 const sideOf = (region: string): string => region.split(':')[1]!;
 const isSide = (side: string): side is Side => side === 'left' || side === 'right';
 
+/** Each region built from several labels (CA1 from its layers, a teaching structure), with those labels. */
+export const structureLabels = (
+  regions: Iterable<Pick<Region, 'id' | 'constituent_regions'>>,
+): Map<string, readonly string[]> =>
+  new Map(
+    [...regions].flatMap(({ id, constituent_regions: labels }) =>
+      labels ? [[id, labels] as const] : [],
+    ),
+  );
+
 /**
- * What the lesion reaches, with each structure drawn over several labels (CA1 over its layers) measured
- * over them all. `gatherers` names that structure for each label; a label on no voxel of the cut has
- * no size.
+ * What the lesion reaches, with each structure measured over all its labels. A label on no voxel of
+ * the cut has no size.
  */
-export function withGatherers(
+export function withStructures(
   regions: ReadonlyMap<string, { inside: number; whole: number }>,
   sizes: ReadonlyMap<string, number>,
-  gatherers: ReadonlyMap<string, string>,
+  structures: ReadonlyMap<string, readonly string[]>,
 ): Map<string, { inside: number; whole: number }> {
-  const gathered = new Map<string, { inside: number; whole: number }>();
-  for (const [label, structure] of gatherers) {
-    const { inside, whole } = gathered.get(structure) ?? { inside: 0, whole: 0 };
-    gathered.set(structure, {
-      inside: inside + (regions.get(label)?.inside ?? 0),
-      whole: whole + (sizes.get(label) ?? 0),
-    });
+  const measured = new Map(regions);
+  for (const [structure, labels] of structures) {
+    const inside = labels.reduce((sum, label) => sum + (regions.get(label)?.inside ?? 0), 0);
+    const whole = labels.reduce((sum, label) => sum + (sizes.get(label) ?? 0), 0);
+    if (inside > 0) measured.set(structure, { inside, whole });
   }
-  return new Map([...regions, ...[...gathered].filter(([, { inside }]) => inside > 0)]);
+  return measured;
+}
+
+/** The findings no lesion can reach: they cite no region, or none the label volumes hold. */
+export function unreachable<F extends Pick<Finding, 'mappings'>>(
+  associations: readonly F[],
+  sizes: ReadonlyMap<string, number>,
+  structures: ReadonlyMap<string, readonly string[]>,
+): F[] {
+  const measured = (region: string) =>
+    [region, ...(structures.get(region) ?? [])].some((id) => sizes.get(id));
+  return associations.filter(({ mappings }) => !mappings.some(({ region }) => measured(region)));
 }
 
 /**

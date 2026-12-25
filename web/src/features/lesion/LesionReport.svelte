@@ -380,9 +380,11 @@
             </ul>
           </Disclosure>
         {/if}
-        <p class="detail-note">
-          {copy.unmapped(grouped(lesion.unmapped.count), grouped(lesion.unmapped.total))}
-        </p>
+        {#if lesion.unreachable}
+          <p class="detail-note">
+            {copy.unreachable(grouped(lesion.unreachable.count), grouped(lesion.unreachable.total))}
+          </p>
+        {/if}
       </Disclosure>
     </div>
 

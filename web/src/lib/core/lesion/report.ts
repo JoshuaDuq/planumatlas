@@ -66,7 +66,8 @@ export function territoryRows(regions: Shares): { shown: RegionRow[]; slight: Re
 
 /** The hemispheres the lesion's labelled regions lie in, or null before it reaches any. */
 export function lesionSides(regions: Shares): 'left' | 'right' | 'both' | null {
-  const sides = new Set([...regions.keys()].map(sideOf));
+  // The arterial atlas crosses the midline by a voxel or two.
+  const sides = new Set([...regions.keys()].filter((id) => atlasOf(id) !== 'arterial').map(sideOf));
   const left = sides.has('left');
   const right = sides.has('right');
   return left && right ? 'both' : left ? 'left' : right ? 'right' : null;

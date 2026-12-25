@@ -24,10 +24,10 @@ import { isIndependentTractReference } from '../lib/core/diffusion/presentation.
 import { failureNotice } from '../lib/core/i18n/errors.ts';
 import { loadTemplateCopy, scanCopy, t } from '../lib/core/i18n/index.ts';
 import { loadCircuitCatalog } from '../lib/core/learning/load.ts';
+import { structureLabels } from '../lib/core/lesion/findings.ts';
 import type { ReaderState } from '../lib/core/state/reader-state.ts';
 import { createSceneCommands } from '../lib/core/state/scene-commands.ts';
 import type { Engine } from '../lib/engine/api.ts';
-import { gatherersAt } from '../lib/engine/tissues/palette.ts';
 import { createCatalogStore } from '../lib/state/catalog.svelte.ts';
 import {
   createEngineSync,
@@ -207,7 +207,7 @@ export async function composeWorld(
       },
       cortex: { hold: cortexHold, seeThrough: engine.tracts.defaultOpacity },
       associations: clinical.associations,
-      gatherers: gatherersAt(model.regions, 'nextbrain'),
+      structures: structureLabels(model.regions.values()),
       domains,
       deficitGroup: (id) => clinical.get(id).group,
     });

@@ -40,6 +40,16 @@ test('names the hemispheres the lesion reaches', () => {
   assert.equal(lesionSides(new Map([['destrieux:left:1', { inside: 1, whole: 2 }]])), 'left');
   assert.equal(lesionSides(new Map([['aseg:right:49', { inside: 1, whole: 2 }]])), 'right');
   assert.equal(lesionSides(new Map()), null);
+  // A territory crosses the midline by a voxel or two: it does not put the lesion on both sides.
+  assert.equal(
+    lesionSides(
+      new Map([
+        ['destrieux:left:1', { inside: 1, whole: 2 }],
+        ['arterial:right:1', { inside: 1, whole: 2 }],
+      ]),
+    ),
+    'left',
+  );
 });
 
 test('lists the bundles the lesion crosses by share, and the ones it misses apart', () => {
