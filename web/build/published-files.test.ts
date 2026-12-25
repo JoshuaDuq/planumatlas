@@ -241,6 +241,7 @@ describe('the dev server watcher', () => {
   it.each([
     ['atlas borders', 'models/bert/borders-destrieux-hcp-mmp.field'],
     ['language network on the linked MRI', 'models/bert/language-network.volume'],
+    ['atlas overlaps', 'models/bert/atlas-overlaps-hcp-mmp-julich.glb'],
   ])('BUILD-16 leaves the default anatomy’s %s to the other chunk', (_, path) => {
     writeFileSync(resolve(fixture, path), 'off the first visit');
     try {

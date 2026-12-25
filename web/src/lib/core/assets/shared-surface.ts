@@ -1,6 +1,7 @@
-// Every cortical atlas is the same FreeSurfer surface cut by a label map, and the tissue envelopes hold
-// that surface again. The site serves it once per anatomy (`cortex-surface.glb`), and each of those
-// GLBs as what it adds: its JSON, its labels, and what its vertices differ by from their prediction.
+// Every cortical atlas is the same FreeSurfer surface cut by a label map, as is the overlap of two
+// atlases, and the tissue envelopes hold that surface again. The site serves it once per anatomy
+// (`cortex-surface.glb`), and each of those GLBs as what it adds: its JSON, its labels, and what its
+// vertices differ by from their prediction.
 // The build (web/build/shared-surface-glb.ts) writes both; `restoreGlb` gives back the published GLB,
 // byte for byte.
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -42,7 +43,10 @@ export interface SharedSurfaceParts {
   hemispheres: Record<Side, AtlasParts | EnvelopeParts>;
 }
 
-/** A cortical atlas: each surface vertex's mesh, among its hemisphere's, and the added points' differences. */
+/**
+ * A cortical atlas or an overlap of two: each surface vertex's mesh, among its hemisphere's, and the
+ * added points' differences.
+ */
 export interface AtlasParts {
   labels: number;
   added: Record<string, number>;
@@ -74,10 +78,18 @@ export interface LayerGltf {
   bufferViews: BufferView[];
   accessors: { bufferView: number; componentType: number; count: number }[];
   meshes: {
-    extras: { hemisphere: Side; boundary?: 'pial' | 'white' };
+    extras: { id: string; hemisphere?: Side; boundary?: 'pial' | 'white' };
     primitives: [{ attributes: Record<string, number>; indices: number }];
   }[];
 }
+
+/** A mesh's hemisphere, which an overlap states in its id alone (`overlap:left:3:17`). */
+export const sideOf = ({ extras }: LayerGltf['meshes'][number]): string | undefined =>
+  extras.hemisphere ?? extras.id.split(':')[1];
+
+/** A surface vertex's parcel, in two bytes where a hemisphere has more parcels than one byte counts. */
+export type Labels = Uint8Array | Uint16Array;
+export const labelsType = (parcels: number) => (parcels > 256 ? Uint16Array : Uint8Array);
 
 export interface SharedSurfaceGltf {
   bufferViews: BufferView[];
@@ -126,7 +138,7 @@ function meshoptBytes(source: Uint8Array, count: number, stride: number, mode: s
 
 /** The entries of each of `count` owners, in order: `order.subarray(start[o], start[o + 1])`. */
 function grouped(
-  owners: Uint8Array | Uint32Array,
+  owners: Labels | Uint32Array,
   count: number,
 ): { start: Uint32Array; order: Uint32Array } {
   const start = new Uint32Array(count + 1);
@@ -192,7 +204,8 @@ function uniqueEdges(triangles: Uint32Array, vertices: number) {
  * brain_model's `partition_surface`, in its order: a triangle between labels is cut from the middle of
  * its edges to its centre, two pieces a corner.
  */
-export function cutSurface(index: Uint32Array, labels: Uint8Array, count: number): Cut {
+export function cutSurface(index: Uint32Array, labels: Labels, count: number): Cut {
+  const Owners = labelsType(count);
   const vertices = labels.length;
   const between = (at: number) => {
     const label = labels[index[at]!];
@@ -203,7 +216,7 @@ export function cutSurface(index: Uint32Array, labels: Uint8Array, count: number
   const whole = index.length / 3 - cuts;
   const mixed = new Uint32Array(3 * cuts);
   const corners = new Uint32Array(3 * (whole + 6 * cuts));
-  const owners = new Uint8Array(whole + 6 * cuts);
+  const owners = new Owners(whole + 6 * cuts);
   const write = (triangle: number, a: number, b: number, c: number) => {
     owners[triangle] = labels[a]!;
     corners[3 * triangle] = a;
@@ -231,7 +244,7 @@ export function cutSurface(index: Uint32Array, labels: Uint8Array, count: number
   }
   // Every point, once for each label it is on.
   const points = new Uint32Array(vertices + edges.length + mixed.length);
-  const holders = new Uint8Array(points.length);
+  const holders = new Owners(points.length);
   let held = 0;
   const hold = (point: number, label: number) => {
     points[held] = point;
@@ -448,7 +461,7 @@ export async function restoreGlb(
   for (const side of SIDES) {
     const parts = shared.hemispheres[side];
     const surface = surfaces[side];
-    const meshes = published.meshes.filter(({ extras }) => extras.hemisphere === side);
+    const meshes = published.meshes.filter((mesh) => sideOf(mesh) === side);
     if ('white' in parts) {
       const drawn = envelopes(surface, parts, stored);
       for (const { extras, primitives } of meshes) {
@@ -459,12 +472,14 @@ export async function restoreGlb(
       }
       continue;
     }
-    const cut = cutSurface(surface.index, stored(parts.labels), meshes.length);
+    const labels = new (labelsType(meshes.length))(copied(stored(parts.labels)));
+    const cut = cutSurface(surface.index, labels, meshes.length);
     cut.parcels.forEach(({ triangles }, label) =>
       placeOf(meshes[label]!.primitives[0].indices).set(triangles),
     );
-    for (const [name, values] of Object.entries(surface.attributes)) {
-      const added = correct(predicted(values, cut), copied(stored(parts.added[name]!)));
+    for (const [name, differences] of Object.entries(parts.added)) {
+      const values = surface.attributes[name]!;
+      const added = correct(predicted(values, cut), copied(stored(differences)));
       const all = withAdded(values, added);
       cut.parcels.forEach(({ points }, label) => {
         const own = placeOf(meshes[label]!.primitives[0].attributes[name]!);

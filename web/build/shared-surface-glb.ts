@@ -6,14 +6,17 @@ import { normalCorrections } from '../src/lib/core/assets/mesh-normals.ts';
 import { SURFACE_FILE } from '../src/lib/core/assets/published-assets.ts';
 import {
   cutSurface,
+  labelsType,
   predicted,
   readSurface,
   restoreGlb,
   SHARED_SURFACE,
+  sideOf,
   SIDES,
   wholeNumbers,
 } from '../src/lib/core/assets/shared-surface.ts';
 import type {
+  Labels,
   LayerGltf,
   SharedSurfaceParts,
   Side,
@@ -49,7 +52,7 @@ function open(glb: Uint8Array) {
   };
   const of = (side: Side) =>
     meshes
-      .filter(({ extras }) => extras.hemisphere === side)
+      .filter((mesh) => sideOf(mesh) === side)
       .map(({ extras, primitives: [{ attributes, indices }] }) => ({
         boundary: extras.boundary,
         index: Uint32Array.from(values(indices)),
@@ -88,8 +91,7 @@ class Pieces {
  * The parcel of each surface vertex, found by its position's bits: a parcel lists its own vertices
  * first, in the surface's order, then the points the cut adds.
  */
-function labelsOf(surface: Surface, parcels: readonly Surface[]): Uint8Array {
-  if (parcels.length > 256) throw new Error('A hemisphere has more than 256 parcels.');
+function labelsOf(surface: Surface, parcels: readonly Surface[]): Labels {
   const keys = ({ attributes }: Surface) => {
     const bits = new Uint32Array(attributes['POSITION']!.buffer);
     return Array.from({ length: bits.length / 3 }, (_, at) =>
@@ -97,7 +99,7 @@ function labelsOf(surface: Surface, parcels: readonly Surface[]): Uint8Array {
     );
   };
   const vertices = new Map(keys(surface).map((key, vertex) => [key, vertex]));
-  const labels = new Uint8Array(surface.attributes['POSITION']!.length / 3);
+  const labels = new (labelsType(parcels.length))(surface.attributes['POSITION']!.length / 3);
   parcels.forEach((parcel, label) => {
     let last = -1;
     for (const key of keys(parcel)) {
@@ -146,7 +148,7 @@ function atlasPart(glb: Uint8Array, surfaces: Record<Side, Surface>): Uint8Array
       to.forEach((value, at) => (to[at] = value - from[at]!));
       return [name, pieces.add(bytesOf(actual))];
     });
-    return { labels: pieces.add(labels), added: Object.fromEntries(added) };
+    return { labels: pieces.add(bytesOf(labels)), added: Object.fromEntries(added) };
   });
 }
 
@@ -218,20 +220,27 @@ export interface SharingLayers {
   surface: string;
   envelopes: string;
   atlases: string[];
+  /** The geometry of each two atlases' overlaps. */
+  overlaps: string[];
 }
 
 export function sharingLayers(publicDirectory: string): SharingLayers[] {
   const read = <T>(path: string) =>
     JSON.parse(readFileSync(resolve(publicDirectory, path), 'utf8')) as T;
   return read<{ anatomies: { id: string }[] }>('models/anatomies.json').anatomies.map(({ id }) => {
-    const { atlases, solid_envelopes } = read<{
+    const { atlases, solid_envelopes, atlas_comparisons } = read<{
       atlases: { file: string }[];
+      atlas_comparisons: { file: string }[];
       solid_envelopes: { file: string };
     }>(`models/${id}/manifest.json`);
     return {
       surface: `models/${id}/${SURFACE_FILE}`,
       envelopes: `models/${id}/${solid_envelopes.file}`,
       atlases: atlases.map(({ file }) => `models/${id}/${file}`),
+      overlaps: atlas_comparisons.map(({ file }) => {
+        const { geometry } = read<{ geometry: { file: string } }>(`models/${id}/${file}`);
+        return `models/${id}/${geometry.file}`;
+      }),
     };
   });
 }
@@ -242,7 +251,7 @@ export function sharingLayers(publicDirectory: string): SharingLayers[] {
  * stops the build.
  */
 export async function shareSurface(
-  { surface, envelopes, atlases }: SharingLayers,
+  { surface, envelopes, atlases, overlaps }: SharingLayers,
   published: (path: string) => Uint8Array,
 ): Promise<Map<string, Uint8Array>> {
   await MeshoptEncoder.ready;
@@ -251,9 +260,11 @@ export async function shareSurface(
   const served = new Map([
     [surface, whole],
     [envelopes, envelopePart(published(envelopes))],
-    ...atlases.map((path) => [path, atlasPart(published(path), surfaces)] as const),
+    ...[...atlases, ...overlaps].map(
+      (path) => [path, atlasPart(published(path), surfaces)] as const,
+    ),
   ]);
-  for (const path of [envelopes, ...atlases]) {
+  for (const path of [envelopes, ...atlases, ...overlaps]) {
     const restored = await restoreGlb(served.get(path)!, surfaces);
     if (!Buffer.from(restored.buffer).equals(published(path))) {
       throw new Error(`${path} does not come back from the shared surface as published.`);

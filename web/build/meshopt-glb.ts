@@ -218,8 +218,8 @@ interface LayerManifest {
 
 /**
  * The GLBs each published anatomy's model loader reads (`models/anatomies.json`, then each
- * anatomy's manifest), keyed as the published map is. The atlas comparison geometry is left out:
- * the app checks it against the SHA-256 its manifest records, which only the published bytes match.
+ * anatomy's manifest), keyed as the published map is. The atlas comparison geometry is left out: the
+ * model never loads it, and shared-surface-glb.ts names it.
  */
 export function modelLayers(publicDirectory: string): string[] {
   const read = <T>(path: string) =>

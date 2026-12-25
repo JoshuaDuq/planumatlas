@@ -6,6 +6,7 @@ import { beforeEach, test, vi } from 'vitest';
 import { shareSurface } from '../../../../build/shared-surface-glb.ts';
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
 import { publish, recordOf } from '../../core/assets/published-test-support.ts';
+import { readOverlaps } from '../comparison/geometry.ts';
 import { fetchLayer } from './layer-file.ts';
 import type { SurfaceJob, SurfaceReply } from './surface-worker.ts';
 
@@ -15,9 +16,10 @@ const read = (path: string) => new Uint8Array(readFileSync(resolve(publicDirecto
 const SURFACE = 'models/cdmd/cortex-surface.glb';
 const CORTEX = 'models/cdmd/cortex-desikan.glb';
 const ENVELOPES = 'models/cdmd/tissue-envelopes.glb';
+const OVERLAPS = 'models/cdmd/atlas-overlaps.glb';
 const PLAIN = 'models/cdmd/structures.glb';
 const served = await shareSurface(
-  { surface: SURFACE, envelopes: ENVELOPES, atlases: [CORTEX] },
+  { surface: SURFACE, envelopes: ENVELOPES, atlases: [CORTEX], overlaps: [OVERLAPS] },
   read,
 );
 served.set(PLAIN, read(PLAIN));
@@ -46,7 +48,7 @@ beforeEach(() => {
         path,
         {
           ...recordOf(bytes),
-          ...((path === CORTEX || path === ENVELOPES) && { onSurface: true as const }),
+          ...([CORTEX, ENVELOPES, OVERLAPS].includes(path) && { onSurface: true as const }),
         },
       ]),
     ),
@@ -106,6 +108,37 @@ test('BUILD-14 a cortex and the envelopes come back as published, from the surfa
   }
   assert.deepEqual(workers, { started: 2, stopped: 2 });
 });
+
+// What the comparison's JSON states of its geometry: the published file's own checksum.
+const { geometry: STATED } = JSON.parse(
+  Buffer.from(read('models/cdmd/atlas-comparison.json')).toString('utf8'),
+) as { geometry: { file: string; sha256: string } };
+
+test('BUILD-14 an atlas overlap comes back as published, checked against the comparison’s own checksum', async () => {
+  const workers = await installWorkerShim();
+  same(await readOverlaps(urlOf(OVERLAPS), STATED.sha256), OVERLAPS);
+  assert.deepEqual(asked, [
+    { path: SURFACE, priority: 'high' },
+    { path: OVERLAPS, priority: 'high' },
+  ]);
+  assert.deepEqual(workers, { started: 1, stopped: 1 });
+  // The served file is the one this build lists, but not the one another comparison states.
+  await assert.rejects(readOverlaps(urlOf(OVERLAPS), '0'.repeat(64)), { code: 'asset-updated' });
+});
+
+test.each([OVERLAPS, SURFACE])(
+  'ASSET-06 an overlap whose %s fails is refused, and the next try succeeds',
+  async (missing) => {
+    await installWorkerShim();
+    answers.set(missing, () => new Response(null, { status: 503 }));
+    await assert.rejects(readOverlaps(urlOf(OVERLAPS), STATED.sha256), {
+      code: 'asset-fetch',
+      status: 503,
+    });
+    answers.clear();
+    same(await readOverlaps(urlOf(OVERLAPS), STATED.sha256), OVERLAPS);
+  },
+);
 
 test('BUILD-14 a layer of its own is what the server sends, without a worker', async () => {
   const workers = await installWorkerShim();

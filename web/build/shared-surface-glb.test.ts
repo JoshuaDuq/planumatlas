@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { describe, test } from 'vitest';
@@ -15,27 +15,37 @@ const read = (path: string) => new Uint8Array(readFileSync(resolve(publicDirecto
 const gzipped = (bytes: Uint8Array) => gzipSync(bytes, { level: 5 }).length;
 const anatomies = sharingLayers(publicDirectory);
 
-test('BUILD-14 every anatomy’s cortical atlases and envelopes share one surface', () => {
+test('BUILD-14 every anatomy’s cortical atlases, envelopes and atlas overlaps share one surface', () => {
   assert.deepEqual(
     anatomies.flatMap(({ envelopes, atlases }) => [envelopes, ...atlases]).sort(),
     modelLayers(publicDirectory).filter((path) => /\/(cortex-|tissue-envelopes)/.test(path)),
   );
+  for (const { surface, overlaps } of anatomies) {
+    const directory = dirname(surface);
+    assert.deepEqual(
+      overlaps.toSorted(),
+      readdirSync(resolve(publicDirectory, directory))
+        .filter((file) => /^atlas-overlaps.*\.glb$/.test(file))
+        .map((file) => `${directory}/${file}`)
+        .sort(),
+    );
+  }
 });
 
 describe.each(anatomies)('$surface', (layers) => {
   test(
-    'BUILD-14 gives back every cortical atlas and the envelopes as published, byte for byte',
+    'BUILD-14 gives back every cortical atlas, the envelopes and every overlap as published, byte for byte',
     { timeout: 120_000 },
     async () => {
       const served = await shareSurface(layers, read);
-      const paths = [layers.envelopes, ...layers.atlases];
+      const paths = [layers.envelopes, ...layers.atlases, ...layers.overlaps];
       assert.deepEqual([...served.keys()], [layers.surface, ...paths]);
       for (const path of paths) {
         // Decoded anew for each, as each worker does.
         const surfaces = await readSurface(served.get(layers.surface)!);
         const restored = await restoreGlb(served.get(path)!, surfaces);
         assert.ok(Buffer.from(restored).equals(read(path)), path);
-        // An atlas adds its labels and little else; the envelopes, the white surface.
+        // An atlas or an overlap adds its labels and little else; the envelopes, the white surface.
         assert.ok(
           gzipped(served.get(path)!) < (path === layers.envelopes ? 2_500_000 : 500_000),
           path,
@@ -68,10 +78,21 @@ test.each([
     const { surface, envelopes, atlases } = anatomies[0]!;
     const [first, second] = atlases as [string, string];
     await assert.rejects(
-      shareSurface({ surface, envelopes, atlases: [first, second] }, (path) =>
+      shareSurface({ surface, envelopes, atlases: [first, second], overlaps: [] }, (path) =>
         path === second ? altered(path, name, vertex) : read(path),
       ),
       reason,
     );
   },
 );
+
+test('BUILD-14 an overlap that does not come back stops the build', async () => {
+  const { surface, envelopes, atlases, overlaps } = anatomies[0]!;
+  const overlap = overlaps[0]!;
+  await assert.rejects(
+    shareSurface({ surface, envelopes, atlases: [atlases[0]!], overlaps: [overlap] }, (path) =>
+      path === overlap ? altered(path, 'POSITION', 'last') : read(path),
+    ),
+    /atlas-overlaps.glb does not come back from the shared surface/,
+  );
+});

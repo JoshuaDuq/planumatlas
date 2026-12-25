@@ -125,14 +125,14 @@ const walk = (directory) =>
 const sources = new Map(PUBLISHED_TREES.flatMap(walk).map((path) => [servedTract(path), path]));
 assert.deepEqual(Object.keys(map.files).sort(), [...surfaces, ...sources.keys()].sort());
 // Each version is that of the bytes the site serves: a model layer's compressed
-// GLB, which a reader without the decoders must refuse, a cortical layer as what it adds to the
-// surface it shares, from which the published GLB comes back, a tract file in the served layout,
+// GLB, which a reader without the decoders must refuse, a cortical layer or an overlap of two atlases
+// as what it adds to the surface it shares, from which the published GLB comes back, a tract file in the served layout,
 // a JSON file without its indentation, and every other file as published. So is a JSON
 // file whose SHA-256 a published file states: the viewer checks its bytes.
 const shared = new Set();
-for (const { surface, envelopes, atlases } of sharing) {
+for (const { surface, envelopes, atlases, overlaps } of sharing) {
   const decoded = await readSurface(readFileSync(resolve(dist, surface)));
-  for (const path of [envelopes, ...atlases]) {
+  for (const path of [envelopes, ...atlases, ...overlaps]) {
     const restored = await restoreGlb(readFileSync(resolve(dist, path)), decoded);
     assert.ok(readFileSync(resolve(published, path)).equals(restored), `${path} comes back as published`);
     shared.add(path);

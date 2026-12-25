@@ -26,6 +26,15 @@ test('BUILD-14 a triangle between labels is cut as brain_model cuts it: midpoint
   ]);
 });
 
+test('BUILD-14 a hemisphere of more than 256 parcels is cut by 16-bit labels', () => {
+  // As above, with the labels 0 and 1 named 0 and 256, which one byte would hold as one label.
+  const { edges, parcels } = cutSurface(INDEX, Uint16Array.from([0, 0, 0, 256]), 257);
+  assert.deepEqual([...edges], [1, 2, 1, 3, 2, 3]);
+  assert.deepEqual([...parcels[0]!.points], [0, 1, 2, 4, 5, 6, 7]);
+  assert.deepEqual([...parcels[256]!.points], [3, 5, 6, 7]);
+  assert.deepEqual([...parcels[256]!.triangles], [0, 1, 3, 0, 3, 2]);
+});
+
 test('BUILD-14 an added point is predicted from its corners by the kind of value it holds', () => {
   const cut = cutSurface(INDEX, LABELS, 2);
   // partition_vertex_labels: the most frequent code, the lowest where they tie.

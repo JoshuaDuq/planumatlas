@@ -111,7 +111,7 @@ export function publishedAssets(): Plugin {
   const published = () => (records ??= publishedFiles(publicDirectory));
   /**
    * What the site serves in place of each model layer (meshopt-glb.ts) and JSON file `public/` holds,
-   * with the surface each anatomy's cortical layers share (shared-surface-glb.ts).
+   * with the surface each anatomy's cortical layers and overlaps share (shared-surface-glb.ts).
    */
   const compressed = new Map<string, Uint8Array>();
   /** What it serves in place of each published tract file, by the published path. */
@@ -132,15 +132,16 @@ export function publishedAssets(): Plugin {
       const others = (index.anatomies ?? [])
         .map(({ id }) => `models/${id}/`)
         .filter((prefix) => prefix !== `models/${index.default}/`);
-      // No first visit draws tracts, the default anatomy's included, another atlas's borders, a donor
-      // section or the language network on the linked MRI, or reads a coordinate's Julich-Brain
-      // probabilities, so those files stay off the entry too.
+      // No first visit draws tracts, the default anatomy's included, another atlas's borders or its
+      // overlaps with the shown one, a donor section or the language network on the linked MRI, or
+      // reads a coordinate's Julich-Brain probabilities, so those files stay off the entry too.
       const elsewhere = (path: string) =>
         others.some((prefix) => path.startsWith(prefix)) ||
         path.startsWith('diffusion/') ||
         path.startsWith('histology/') ||
         path.startsWith('models/mni152nlin2009casym/') ||
         /\/borders-[^/]+\.field$/.test(path) ||
+        /\/atlas-overlaps[^/]*\.glb$/.test(path) ||
         path.endsWith('/language-network.volume');
       // The app derives each version from the sha256 (`versionOf`), so neither map carries it.
       const files = Object.fromEntries(

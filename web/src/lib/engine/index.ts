@@ -5,7 +5,6 @@ import { fetchAsset, sha256Hex } from '../core/assets/asset-cache.ts';
 import { AssetError } from '../core/assets/published-assets.ts';
 import { validateStrokeCases } from '../core/catalog/stroke-cases.ts';
 import type { StrokeCases } from '../core/catalog/stroke-cases.ts';
-import { readComparisonGeometry } from '../core/assets/comparison-assets.ts';
 import {
   parseVisualAreaAnchors,
   parseVisualFieldTerritories,
@@ -23,6 +22,7 @@ import type {
   VisualFieldDot,
 } from './api.ts';
 import { createEngineModel, createEngineSections } from './adapters.ts';
+import { readOverlaps } from './comparison/geometry.ts';
 import { createComparisonOverlay } from './comparison/overlay.ts';
 import { tractProgramSamples } from './diffusion/native-viewer.ts';
 import { createTracts } from './diffusion/tracts.ts';
@@ -297,7 +297,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     let geometry: { file: string; sha256: string } | null = null;
     const overlay = createComparisonOverlay(async () => {
       const { file, sha256 } = geometry!;
-      const buffer = await readComparisonGeometry(new URL(file, absoluteManifestUrl).href, sha256);
+      const buffer = await readOverlaps(new URL(file, absoluteManifestUrl), sha256);
       const gltf = await new GLTFLoader().parseAsync(
         buffer,
         new URL('.', absoluteManifestUrl).href,
