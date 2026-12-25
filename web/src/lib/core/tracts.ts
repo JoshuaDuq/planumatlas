@@ -3,6 +3,7 @@ import { csvCell } from './csv.ts';
 import { TRACT_CLASSES } from './diffusion/catalogs.ts';
 import type { TractBundle, TractClass } from './diffusion/catalogs.ts';
 import { decimal, percent, withUnit } from './format.ts';
+import { spellings } from './spellings.ts';
 
 /** The length filter's range in millimetres; `max` is the legacy slider's. */
 export const MINIMUM_LENGTH = { min: 1, max: 250, step: 1 } as const;
@@ -86,15 +87,45 @@ export function bundleName(bundle: TractBundle, lang: Language): string {
   return bundle.segment ? `${bundle.name[lang]} · ${bundle.segment[lang]}` : bundle.name[lang];
 }
 
-/** Explain a row found only by a side or segment, using the catalogue's own qualifier. */
+/** Usual abbreviations and other names of the tracts, by row key. */
+const OTHER_NAMES: Readonly<Record<string, Readonly<Record<Language, readonly string[]>>>> = {
+  af: { en: ['AF'], fr: ['AF'] },
+  cst: { en: ['CST', 'Pyramidal tract'], fr: ['CST', 'Faisceau pyramidal', 'Voie pyramidale'] },
+  uf: { en: ['UF'], fr: ['UF'] },
+  ifof: { en: ['IFOF'], fr: ['FFOI', 'IFOF'] },
+  ilf: { en: ['ILF'], fr: ['FLI', 'ILF'] },
+  mdlf: { en: ['MdLF'], fr: ['FLM', 'MdLF'] },
+  slf: { en: ['SLF'], fr: ['FLS', 'SLF'] },
+  slf1: { en: ['SLF I'], fr: ['FLS I', 'SLF I'] },
+  slf2: { en: ['SLF II'], fr: ['FLS II', 'SLF II'] },
+  slf3: { en: ['SLF III'], fr: ['FLS III', 'SLF III'] },
+  mcp: { en: ['MCP'], fr: ['PCM', 'MCP'] },
+  icp: { en: ['ICP'], fr: ['PCI', 'ICP'] },
+  atr: { en: ['ATR'], fr: ['ATR'] },
+};
+
+/** The abbreviation or other name that starts with the query. */
+const otherName = (row: TractRow, needles: readonly string[], lang: Language) =>
+  OTHER_NAMES[row.key]?.[lang].find((name) =>
+    needles.some((needle) => foldForSearch(name, lang).startsWith(needle)),
+  );
+
+const needlesOf = (query: string, lang: Language) =>
+  spellings(query.trim()).map((words) => foldForSearch(words, lang));
+
+/** Explain a row found only by a side, a segment or another name of the tract. */
 export function tractMemberMatches(row: TractRow, query: string, lang: Language) {
-  const needle = foldForSearch(query.trim(), lang);
-  if (!needle) return null;
+  const needles = needlesOf(query, lang);
+  if (!needles[0]) return null;
   const name = tractRowName(row, lang);
-  const includes = (text: string) => foldForSearch(text, lang).includes(needle);
+  const includes = (text: string) =>
+    needles.some((needle) => foldForSearch(text, lang).includes(needle));
   if (includes(name)) return null;
   const matches = row.members.filter(({ bundle }) => includes(bundleName(bundle, lang)));
-  if (!matches.length) return null;
+  if (!matches.length) {
+    const other = otherName(row, needles, lang);
+    return other ? { parts: [], name, captions: [other] } : null;
+  }
   const parts = matches.map(({ part }) => part);
   const labels = matches.map(({ bundle }) => bundleName(bundle, lang));
   const captions = labels.map((label) => label.slice(name.length).replace(/^\s*·?\s*/u, ''));
@@ -120,14 +151,17 @@ export function tractSearchText(row: TractRow, lang: Language): string {
   );
 }
 
-/** The rows a search keeps: those whose names hold the query, accents and case folded. */
+/** The rows a search keeps: those whose names hold the query, or that it abbreviates. */
 export function tractsMatching(
   rows: readonly TractRow[],
   query: string,
   lang: Language,
 ): TractRow[] {
-  const needle = foldForSearch(query.trim(), lang);
-  return rows.filter((row) => tractSearchText(row, lang).includes(needle));
+  const needles = needlesOf(query, lang);
+  return rows.filter((row) => {
+    const text = tractSearchText(row, lang);
+    return needles.some((needle) => text.includes(needle)) || otherName(row, needles, lang);
+  });
 }
 
 /** Mean with its range, as a paper writes it, in the reader's notation (decimal comma in French). */

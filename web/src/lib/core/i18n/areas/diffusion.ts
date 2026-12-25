@@ -30,7 +30,7 @@ export const en = {
   findByRegion: 'Find tracts by cortical region',
   // Only the dataset's own bundles are listed: a tract it does not reconstruct is not a misspelling.
   noMatchHint: (count: number, dataset: string) =>
-    `Only the ${count} tract bundles reconstructed in ${dataset} are listed, and none matches this name.`,
+    `Only the ${count} tract bundles reconstructed in ${dataset} are listed.`,
   retry: 'Reload reference dataset',
   tryAgain: 'Try again',
   // Spoken, not shown.
@@ -101,7 +101,7 @@ export const fr: typeof en = {
   outlineProvenance: 'Méthode et provenance du contour cérébral',
   search: 'Rechercher des faisceaux',
   noMatchHint: (count: number, dataset: string) =>
-    `Seuls les ${count} faisceaux reconstruits dans ${dataset} sont listés, et aucun ne correspond à ce nom.`,
+    `Seuls les ${count} faisceaux reconstruits dans ${dataset} sont listés.`,
   retry: 'Recharger les données de référence',
   tryAgain: 'Réessayer',
   matches: (count: number) => `${count} ${count === 1 ? 'faisceau' : 'faisceaux'}`,

@@ -24,6 +24,7 @@
   } from '../../lib/core/catalog/stroke-cases.ts';
   import { decimal, grouped, percent } from '../../lib/core/format.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import * as panelWords from '../../lib/core/i18n/areas/strokeCasesPanel.ts';
   import * as typeWords from '../../lib/core/i18n/areas/stroke-case-types.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
@@ -75,7 +76,10 @@
     if (region) untrack(() => store.load());
   });
 
-  const copy = $derived(t(lang, 'strokeCases'));
+  const copy = $derived({
+    ...t(lang, 'strokeCases'),
+    ...(lang === 'fr' ? panelWords.fr : panelWords.en),
+  });
   // A failed download can be asked for again; bytes that no longer match the page need a reload;
   // anything else would fail the same way, so it offers nothing.
   const failedCode = $derived(

@@ -23,10 +23,21 @@ export function regionCsv(
   { anatomy, regions, table: { volumes, points, counts, means, spread } }: MapRegionTable,
   {
     file,
-    template,
+    space,
+    readAs,
+    statistic,
     secondsPerVolume,
     registered,
-  }: { file: string; template: string; secondsPerVolume: number | null; registered: boolean },
+  }: {
+    file: string;
+    /** The space chosen for the map, `unstated` where the reader named no template. */
+    space: string;
+    /** The space its coordinates were read in. */
+    readAs: string;
+    statistic: string | null;
+    secondsPerVolume: number | null;
+    registered: boolean;
+  },
 ): string {
   if (!regions.length || points.length !== regions.length) {
     throw new Error('A region table needs one row per region, and at least one.');
@@ -50,7 +61,9 @@ export function regionCsv(
       const where = {
         withheld: small ? `under ${SMALL_MM3} mm3, registered map` : '',
         anatomy,
-        template,
+        statistic: statistic ?? '',
+        space,
+        read_as: readAs,
         file,
       };
       if (spread) {

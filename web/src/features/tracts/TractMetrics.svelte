@@ -17,7 +17,6 @@
     lang,
     loaded,
     text,
-    hidden,
   }: {
     /** Every row in the list's order, whether or not the search keeps it. */
     rows: readonly TractRow[];
@@ -31,8 +30,6 @@
       range: string;
       noShown: string;
     };
-    /** Out of sight while a search narrows the rows; the keys' descriptions still resolve. */
-    hidden: boolean;
   } = $props();
 
   const drawn = $derived(
@@ -47,7 +44,7 @@
 </script>
 
 {#if drawn.length}
-  <div class="drawn" {hidden}>
+  <div class="drawn">
     <Disclosure
       summary={text.drawnHeading}
       value={grouped(drawn.length)}

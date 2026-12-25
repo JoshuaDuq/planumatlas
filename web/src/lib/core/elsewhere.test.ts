@@ -69,8 +69,25 @@ test('a tract is found by its name in either language, accents folded', () => {
   assert.deepEqual(keys('arcuate'), ['af']);
   assert.deepEqual(keys('arque', 'fr'), ['af']);
   assert.deepEqual(keys('arcuate', 'fr'), []);
+  assert.deepEqual(keys('cortico-spinal', 'fr'), ['cst']);
   // A blank search keeps every row, as the Tracts list shows them all.
   assert.equal(tractsMatching(rows, ' ', 'en').length, rows.length);
+});
+
+test('a tract is found by its abbreviation or other name, from its start', () => {
+  const rows = tractRows(tractCatalog('cdmd').bundles);
+  const keys = (query: string, lang: 'en' | 'fr' = 'en') =>
+    tractsMatching(rows, query, lang).map(({ key }) => key);
+  assert.deepEqual(keys('SLF'), ['slf', 'slf1', 'slf2', 'slf3']);
+  assert.deepEqual(keys('IFOF'), ['ifof']);
+  assert.deepEqual(keys('ilf'), ['ilf']);
+  assert.deepEqual(keys('CST'), ['cst']);
+  assert.deepEqual(keys('pyramidal tract'), ['cst']);
+  assert.deepEqual(keys('voie pyramidale', 'fr'), ['cst']);
+  assert.deepEqual(keys('faisceau pyramidal', 'fr'), ['cst']);
+  assert.deepEqual(keys('FFOI', 'fr'), ['ifof']);
+  assert.deepEqual(keys('FLS', 'fr'), ['slf', 'slf1', 'slf2', 'slf3']);
+  assert.deepEqual(keys('lf'), []);
 });
 
 test('a bridge names the tab, the count and the words, in both languages', () => {

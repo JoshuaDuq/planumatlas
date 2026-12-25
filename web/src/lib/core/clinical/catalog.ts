@@ -1,5 +1,6 @@
 import type { Language, Manifest, Paint, Region, Rgb } from '../../types/index.ts';
 import { nearest } from '../catalog/nearest.ts';
+import { spellings } from '../spellings.ts';
 import type { ClinicalAssociation, ClinicalData, ClinicalDeficit, ClinicalGroup } from './types.ts';
 import { validateClinicalData } from './validate.ts';
 
@@ -107,6 +108,12 @@ export function mappedRegionIds(associations: readonly Mapped[]): string[] {
 
 export type ClinicalCatalog = ReturnType<typeof createClinicalCatalog>;
 
+/** Whether a search key holds the words, or a structure's other French names in them. */
+function matcher(query: string) {
+  const terms = spellings(query).map(normalize);
+  return (key: string) => terms.some((term) => key.includes(term));
+}
+
 function searchTerm(text: string, source?: 'keyword' | 'finding' | 'network') {
   return { key: normalize(text), context: source ? { source, text } : null };
 }
@@ -164,8 +171,9 @@ export function createClinicalCatalog(
   function search(query: string, lang: Language): ClinicalDeficit[] {
     const index = required(searchIndexes, lang, 'language');
     const term = normalize(query);
+    const finds = matcher(query);
     return index.rows
-      .filter((entry) => entry.terms.some(({ key }) => key.includes(term)))
+      .filter((entry) => entry.terms.some(({ key }) => finds(key)))
       .sort(
         (a, b) =>
           Number(b.name === term) - Number(a.name === term) ||
@@ -207,8 +215,8 @@ export function createClinicalCatalog(
     searchContext(id: string, query: string, lang: Language) {
       const index = required(searchIndexes, lang, 'language');
       const { terms } = required(index.byId, id, 'deficit');
-      const term = normalize(query);
-      return terms.find(({ key }) => key.includes(term))?.context ?? null;
+      const finds = matcher(query);
+      return terms.find(({ key }) => finds(key))?.context ?? null;
     },
     grouped(query: string, lang: Language) {
       const matches = search(query, lang);

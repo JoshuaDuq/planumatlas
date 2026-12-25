@@ -382,6 +382,9 @@ describe('DataBar lists', () => {
     await expect.poll(() => chosen('Atlas')).toMatch(/^HCP-MMP · Loading 34/);
     bar.status = 'ready';
     land();
+    // The lists close over the notice; opened again, they show the atlas still drawn.
+    await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('false');
+    await summary().click();
     await expect.poll(() => chosen('Atlas')).toBe('Destrieux (Default)');
   });
 
@@ -1680,14 +1683,14 @@ describe('DataBar announcements', () => {
     expect(el(summary()).getAttribute('aria-expanded')).toBe('true');
   });
 
-  test('beside the panel a download that fails leaves the lists open', async () => {
+  test('on a laptop too a download that fails closes the lists', async () => {
     const props = $state(barProps());
     await wide(props, { onCommand: downloads(props) });
     await userEvent.click(option('Atlas', 'HCP-MMP'));
     await expect.poll(announced).toBe('HCP-MMP: Loading…');
     Object.assign(props, { status: 'ready' });
-    await settle();
-    expect(el(summary()).getAttribute('aria-expanded')).toBe('true');
+    await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(el(summary()));
   });
 
   test('a choice that needs no download says nothing, and a later download is not taken for it', async () => {

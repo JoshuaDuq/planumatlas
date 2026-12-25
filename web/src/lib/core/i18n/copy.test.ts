@@ -41,6 +41,7 @@ import * as peaks from './areas/peaks.ts';
 import * as receptorComparison from './areas/receptor-comparison.ts';
 import * as signTrace from './areas/sign-trace.ts';
 import * as strokeCaseTypes from './areas/stroke-case-types.ts';
+import * as strokeCasesPanel from './areas/strokeCasesPanel.ts';
 import * as territoryBrowser from './areas/territory-browser.ts';
 import * as tractProfile from './areas/tract-profile.ts';
 import * as visualFieldPanel from './areas/visualFieldPanel.ts';
@@ -96,6 +97,7 @@ const TABLES = {
     'receptor-comparison': receptorComparison.en,
     'sign-trace': signTrace.en,
     'stroke-case-types': strokeCaseTypes.en,
+    strokeCasesPanel: strokeCasesPanel.en,
     'territory-browser': territoryBrowser.en,
     'tract-profile': tractProfile.en,
   },
@@ -144,6 +146,7 @@ const TABLES = {
     'receptor-comparison': receptorComparison.fr,
     'sign-trace': signTrace.fr,
     'stroke-case-types': strokeCaseTypes.fr,
+    strokeCasesPanel: strokeCasesPanel.fr,
     'territory-browser': territoryBrowser.fr,
     'tract-profile': tractProfile.fr,
   },

@@ -175,7 +175,8 @@
     downloadText(
       clusterCsv(layer.clusters.data, {
         file: ready.name,
-        template: readIn(spaces, layer.space).id,
+        space: layer.space,
+        readAs: readIn(spaces, layer.space).id,
         statistic: layer.statistic,
         threshold: layer.clusters.threshold,
       }),
@@ -200,7 +201,9 @@
     tabling = 'loading';
     const named = {
       file: ready.name,
-      template: readIn(spaces, layer.space).id,
+      space: layer.space,
+      readAs: readIn(spaces, layer.space).id,
+      statistic: layer.statistic,
       secondsPerVolume: ready.summary.secondsPerVolume,
       registered,
     };

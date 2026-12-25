@@ -247,9 +247,9 @@ test('Download region table saves every region’s values as CSV, saying so whil
   } finally {
     HTMLAnchorElement.prototype.click = click;
   }
-  // The file read, its template and its repetition time name every row.
+  // The file read, its space and its repetition time name every row.
   expect((await saved[0]!.text).split('\r\n')[1]).toBe(
-    'hcp-mmp,left,L V1 ROI,,,4,4,1,,cdmd,mni,zstat1.nii,1.5,1.5,2.5',
+    'hcp-mmp,left,L V1 ROI,,,4,4,1,,cdmd,z,unstated,mni,zstat1.nii,1.5,1.5,2.5',
   );
   await expect.element(page.getByRole('status')).not.toBeInTheDocument();
 });

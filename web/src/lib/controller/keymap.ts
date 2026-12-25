@@ -309,10 +309,9 @@ export function dispatchKey(event: KeyboardEvent, host: KeymapHost): void {
   }
   if (!shortcutsAllowed(press.target, key)) return;
   if (orbitFromKeyboard(press, host)) return;
-  // Opening a result focuses Back. The detail's own search action stays available there,
-  // subject to the same single-key preference as every other character shortcut.
-  const searchFromDetail = state.focusInDetail && key === SHORTCUT_KEYS.search;
-  const shortcutTarget = searchFromDetail ? null : press.target;
+  // No button has a use for `/` or `?`, so a tab or a button just pressed does not keep them.
+  const everywhere = key === SHORTCUT_KEYS.search || key === SHORTCUT_KEYS.shortcuts;
+  const shortcutTarget = everywhere ? null : press.target;
   if (isCharacterKey(key) && !characterShortcutAllowed(shortcutTarget, state.singleKeys)) return;
   // With the shortcut sheet open only `?` acts: it shuts the sheet.
   if (state.shortcutsOpen && key !== SHORTCUT_KEYS.shortcuts) return;

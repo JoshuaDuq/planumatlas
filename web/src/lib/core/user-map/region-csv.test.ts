@@ -34,7 +34,9 @@ const regions = [
 ] as Region[];
 const named = {
   file: 'zstat1.nii.gz',
-  template: 'mni152nlin2009casym',
+  space: 'unstated',
+  readAs: 'mni152nlin2009casym',
+  statistic: 't',
   secondsPerVolume: null,
   registered: true,
 };
@@ -59,11 +61,11 @@ test('a map gives each region’s mean, SD and median with its coverage, named a
     named,
   );
   expect(csv.split('\r\n')).toEqual([
-    'atlas,hemisphere,region,source_name,source_code,points,points_nonzero,coverage_nonzero,mean_nonzero,sd_nonzero,median_nonzero,withheld,anatomy,template,file',
-    'aseg,left,Left Thalamus,Left-Thalamus,10,400,400,1,2.5,0.75,2.25,,cdmd,mni152nlin2009casym,zstat1.nii.gz',
-    'hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,8,3,0.375,-0.125,0.3333333333333333,0,,cdmd,mni152nlin2009casym,zstat1.nii.gz',
+    'atlas,hemisphere,region,source_name,source_code,points,points_nonzero,coverage_nonzero,mean_nonzero,sd_nonzero,median_nonzero,withheld,anatomy,statistic,space,read_as,file',
+    'aseg,left,Left Thalamus,Left-Thalamus,10,400,400,1,2.5,0.75,2.25,,cdmd,t,unstated,mni152nlin2009casym,zstat1.nii.gz',
+    'hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,8,3,0.375,-0.125,0.3333333333333333,0,,cdmd,t,unstated,mni152nlin2009casym,zstat1.nii.gz',
     // No points, so no coverage and no values: empty, never 0.
-    'hcp-mmp,right,R MST ROI,R_MST_ROI,2,0,0,,,,,,cdmd,mni152nlin2009casym,zstat1.nii.gz',
+    'hcp-mmp,right,R MST ROI,R_MST_ROI,2,0,0,,,,,,cdmd,t,unstated,mni152nlin2009casym,zstat1.nii.gz',
     '',
   ]);
 });
@@ -79,18 +81,25 @@ test('a series gives the region × volume matrix, with the repetition time and t
   const csv = (secondsPerVolume: number | null) =>
     regionCsv(
       { anatomy: 'your-scan', atlas: 'hcp-mmp', regions, table },
-      { ...named, template: 'scanner', secondsPerVolume, registered: false },
+      {
+        ...named,
+        space: 'scanner',
+        readAs: 'scanner',
+        statistic: null,
+        secondsPerVolume,
+        registered: false,
+      },
     ).split('\r\n');
   expect(csv(2)).toEqual([
-    'atlas,hemisphere,region,source_name,source_code,points,points_nonzero,coverage_nonzero,withheld,anatomy,template,file,repetition_time_s,mean_nonzero_volume_1,mean_nonzero_volume_2,mean_nonzero_volume_3',
-    'aseg,left,Left Thalamus,Left-Thalamus,10,10,9,0.9,,your-scan,scanner,zstat1.nii.gz,2,1,2,3',
-    'hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,4,0,0,,your-scan,scanner,zstat1.nii.gz,2,0.5,,-0.5',
-    'hcp-mmp,right,R MST ROI,R_MST_ROI,2,0,0,,,your-scan,scanner,zstat1.nii.gz,2,,,',
+    'atlas,hemisphere,region,source_name,source_code,points,points_nonzero,coverage_nonzero,withheld,anatomy,statistic,space,read_as,file,repetition_time_s,mean_nonzero_volume_1,mean_nonzero_volume_2,mean_nonzero_volume_3',
+    'aseg,left,Left Thalamus,Left-Thalamus,10,10,9,0.9,,your-scan,,scanner,scanner,zstat1.nii.gz,2,1,2,3',
+    'hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,4,0,0,,your-scan,,scanner,scanner,zstat1.nii.gz,2,0.5,,-0.5',
+    'hcp-mmp,right,R MST ROI,R_MST_ROI,2,0,0,,,your-scan,,scanner,scanner,zstat1.nii.gz,2,,,',
     '',
   ]);
   // A file whose header gives no spacing numbers its volumes only.
   expect(csv(null)[1]).toBe(
-    'aseg,left,Left Thalamus,Left-Thalamus,10,10,9,0.9,,your-scan,scanner,zstat1.nii.gz,,1,2,3',
+    'aseg,left,Left Thalamus,Left-Thalamus,10,10,9,0.9,,your-scan,,scanner,scanner,zstat1.nii.gz,,1,2,3',
   );
 });
 

@@ -35,7 +35,7 @@ A written link always names its subject (`anatomy`), its cortical atlas, its int
 | `hidden` | Hidden regions | Comma-separated ids, sorted; a repeated id is read once |
 | `focus` | Focus | `1`/`0` |
 | `view` | Named view | `oblique` (default), `left`, `right`, `anterior`, `posterior`, `superior`, `inferior` |
-| `cam` | Exact camera | `px,py,pz,tx,ty,tz` (position, target) in mm to 0.1 mm, optionally three more numbers for the up vector to 0.001; each of the first six within ±100,000 mm |
+| `cam` | Exact camera | `px,py,pz,tx,ty,tz` (position, target) in mm to 0.1 mm, optionally three more numbers for the up vector to 0.001 (within 20 mm of the up axis, as in a turned superior view, the picture's vertical); each of the first six within ±100,000 mm |
 | `cut` | Plane | `sagittal`, `coronal`, `axial`, `oblique` |
 | `pos` | Offset along the plane normal, in surface RAS on every brain | mm, written to 0.01 mm rounded toward zero (`towardZero`); read within ±512 mm |
 | `rev`, `tilt`, `az` | Reversed side, tilt, azimuth | `1`/`0`; whole degrees 0–90; whole degrees −180 to 180 |

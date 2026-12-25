@@ -4,6 +4,7 @@ import { labelOf, type RegionLabel } from './labels.ts';
 import { editDistance } from './nearest.ts';
 import { cabNpName, network17Name, networkName, type CabNpPartition } from './networks.ts';
 import { schaeferNetwork17 } from './schaefer-labels.ts';
+import { spellings } from '../spellings.ts';
 import {
   belongsToDetail,
   visibilityOf,
@@ -267,21 +268,24 @@ export function createCatalog(
       const candidates = side
         ? selectable.filter((entry) => entry.region.hemisphere === side)
         : selectable;
-      const strippedQuery = stripDiacritics(query);
-      const queryWords = wordsOf(strippedQuery);
-      const inAnyOrder = wordsTier(queryWords);
+      // An abbreviation nobody typed would match inside a name: « LCS » in “CalcS”.
+      const typedOrLong = spellings(query).filter((text, index) => !index || text.length > 3);
+      const written = typedOrLong.map((text) => {
+        const stripped = stripDiacritics(text);
+        return { text, stripped, inAnyOrder: wordsTier(wordsOf(stripped)) };
+      });
       const matched = new Map<Entry, { row: CatalogRow; tier: number }>();
       for (const entry of candidates) {
         const tier = Math.min(
-          ...entry.searchable.map((text) =>
-            Math.min(tierOf(text, query), tierOf(text, strippedQuery)),
-          ),
-          ...entry.words.map(inAnyOrder),
+          ...written.flatMap(({ text, stripped, inAnyOrder }) => [
+            ...entry.searchable.map((name) => Math.min(tierOf(name, text), tierOf(name, stripped))),
+            ...entry.words.map(inAnyOrder),
+          ]),
         );
         if (tier !== NO_MATCH) matched.set(entry, { row: row(entry, settings), tier });
       }
       if (!matched.size) {
-        const tierOf = typoTier(queryWords);
+        const tierOf = typoTier(wordsOf(stripDiacritics(query)));
         for (const entry of candidates) {
           const tier = Math.min(...entry.words.map(tierOf));
           if (tier !== NO_MATCH) matched.set(entry, { row: row(entry, settings), tier });

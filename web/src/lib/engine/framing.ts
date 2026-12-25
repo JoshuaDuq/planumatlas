@@ -18,6 +18,7 @@ import type {
   Vec3,
 } from './api.ts';
 import type { HeldView } from './held-view.ts';
+import { linkedCamera } from './linked-camera.ts';
 import type { AtlasMesh } from './model/brain-atlas.ts';
 import {
   MIN_CONTEXT_RADIUS,
@@ -1048,7 +1049,7 @@ export function createFraming({
     },
     orbitLink() {
       if (held.held || reference.active) return null;
-      const { position, target, up } = scene.destination;
+      const { position, target, up } = linkedCamera(scene.destination);
       return {
         position: toMillimetres(position),
         target: toMillimetres(target),

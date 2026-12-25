@@ -580,14 +580,8 @@
     {/if}
 
     <fieldset disabled={busy || !ready}>
-      <!-- Search narrows the list; the drawn bundle summary comes back when it is cleared. -->
-      <TractMetrics
-        rows={groups.flatMap((group) => group.rows)}
-        {lang}
-        {loaded}
-        {text}
-        hidden={Boolean(needle)}
-      />
+      <!-- Every bundle on the stage, so one a search leaves out is still named. -->
+      <TractMetrics rows={groups.flatMap((group) => group.rows)} {lang} {loaded} {text} />
       <details class="settings" bind:open={settingsOpen}>
         <summary>
           <span>{text.settings}</span>
