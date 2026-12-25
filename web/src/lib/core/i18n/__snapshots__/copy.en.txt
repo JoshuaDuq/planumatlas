@@ -1074,6 +1074,20 @@
    "[\"Alpha\"] → \"The share of each region in this map’s areas at z<NBSP>≥<NBSP>Alpha.\"",
    "[\"\"] → \"The share of each region in this map’s areas at z<NBSP>≥<NBSP>.\""
   ],
+  "lesionBaseline": {
+   "left": [
+    "[\"Alpha\"] → \"For comparison, the map covers Alpha of the left hemisphere’s cortex.\"",
+    "[\"\"] → \"For comparison, the map covers  of the left hemisphere’s cortex.\""
+   ],
+   "right": [
+    "[\"Alpha\"] → \"For comparison, the map covers Alpha of the right hemisphere’s cortex.\"",
+    "[\"\"] → \"For comparison, the map covers  of the right hemisphere’s cortex.\""
+   ],
+   "both": [
+    "[\"Alpha\",\"\"] → \"For comparison, the map covers Alpha of the left hemisphere’s cortex and  of the right’s.\"",
+    "[\"\",\"Alpha\"] → \"For comparison, the map covers  of the left hemisphere’s cortex and Alpha of the right’s.\""
+   ]
+  },
   "lesionNote": [
    "[\"Alpha\"] → \"The overlap with lesion findings always uses z<NBSP>≥<NBSP>Alpha. A cortical share counts the parcel’s vertices on fsaverage. For a FreeSurfer structure, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to match these findings.\"",
    "[\"\"] → \"The overlap with lesion findings always uses z<NBSP>≥<NBSP>. A cortical share counts the parcel’s vertices on fsaverage. For a FreeSurfer structure, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to match these findings.\""

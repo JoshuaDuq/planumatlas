@@ -1074,6 +1074,20 @@
    "[\"Alpha\"] → \"La part de chaque région située dans les aires de cette carte à z<NBSP>≥<NBSP>Alpha.\"",
    "[\"\"] → \"La part de chaque région située dans les aires de cette carte à z<NBSP>≥<NBSP>.\""
   ],
+  "lesionBaseline": {
+   "left": [
+    "[\"Alpha\"] → \"À titre de comparaison, la carte couvre Alpha du cortex de l’hémisphère gauche.\"",
+    "[\"\"] → \"À titre de comparaison, la carte couvre  du cortex de l’hémisphère gauche.\""
+   ],
+   "right": [
+    "[\"Alpha\"] → \"À titre de comparaison, la carte couvre Alpha du cortex de l’hémisphère droit.\"",
+    "[\"\"] → \"À titre de comparaison, la carte couvre  du cortex de l’hémisphère droit.\""
+   ],
+   "both": [
+    "[\"Alpha\",\"\"] → \"À titre de comparaison, la carte couvre Alpha du cortex de l’hémisphère gauche et  de celui de l’hémisphère droit.\"",
+    "[\"\",\"Alpha\"] → \"À titre de comparaison, la carte couvre  du cortex de l’hémisphère gauche et Alpha de celui de l’hémisphère droit.\""
+   ]
+  },
   "lesionNote": [
    "[\"Alpha\"] → \"Le recouvrement avec les constats lésionnels utilise toujours z<NBSP>≥<NBSP>Alpha. Une part corticale compte les sommets de la parcelle sur fsaverage. Pour une structure de FreeSurfer, 100<NNBSP>% ou 0<NNBSP>% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour correspondre à ces constats.\"",
    "[\"\"] → \"Le recouvrement avec les constats lésionnels utilise toujours z<NBSP>≥<NBSP>. Une part corticale compte les sommets de la parcelle sur fsaverage. Pour une structure de FreeSurfer, 100<NNBSP>% ou 0<NNBSP>% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour correspondre à ces constats.\""

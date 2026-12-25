@@ -314,6 +314,8 @@ export interface FunctionProfileContent {
   lesions: LesionRow[] | null;
   /** On the reader's scan: how many lesion checks map regions it does not carry. */
   lesionsElsewhere: string | null;
+  /** The map's share of the whole cortex, on the sides the lesion checks measure; none without a cortical one. */
+  lesionBaseline: string | null;
   /** Said with the lesion checks when the function is painted on another atlas than theirs. */
   lesionsOn: string | null;
   /** On Julich-Brain: its gap maps are unscored, so they stay grey. */
@@ -350,6 +352,26 @@ type LesionCheck = Parameters<typeof checkedParcels>[0] & {
   deficit: string;
   deficit_name: Record<Language, string>;
 };
+
+function lesionBaseline(
+  domains: NeuropsychDomains,
+  id: string,
+  checks: readonly LesionCheck[],
+  lang: Language,
+): string | null {
+  const sides = new Set(
+    checks
+      .flatMap(({ mappings }) => mappings)
+      .filter(({ region, coverage }) => coverage !== null && region.startsWith('destrieux:'))
+      .map(({ region }) => region.split(':')[1]),
+  );
+  const copy = t(lang, 'functions').lesionBaseline;
+  const coverage = domains.cortex_coverage[id]!;
+  const [left, right] = [percent(coverage.left, lang), percent(coverage.right, lang)];
+  if (sides.has('left') && sides.has('right')) return copy.both(left, right);
+  if (sides.has('left')) return copy.left(left);
+  return sides.has('right') ? copy.right(right) : null;
+}
 
 /** The profile of `id`: the overview, a searched term or a curated function. */
 export function functionProfile(
@@ -451,6 +473,7 @@ export function functionProfile(
         }))
       : null,
     lesionsElsewhere: elsewhere ? scanCopy(lang).checksElsewhere(elsewhere) : null,
+    lesionBaseline: checks ? lesionBaseline(domains, id, checks, lang) : null,
     lesionsOn: checks?.length && atlas !== domains.atlas ? copy.lesionsOn : null,
     unmapped: atlas === 'julich' ? copy.unmappedJulich : null,
     method:

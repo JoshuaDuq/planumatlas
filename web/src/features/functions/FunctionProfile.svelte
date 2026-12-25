@@ -297,7 +297,10 @@
           <div class="section bridge">
             <h3 class="section-heading">{copy.lesionHeading}</h3>
             {#if content.lesions.length}
-              <p class="note lesion-share">{copy.lesionShare(threshold)}</p>
+              <p class="note lesion-share">
+                {copy.lesionShare(threshold)}
+                {content.lesionBaseline}
+              </p>
               <ul class="links">
                 {#each content.lesions as check (check.association)}
                   <li>

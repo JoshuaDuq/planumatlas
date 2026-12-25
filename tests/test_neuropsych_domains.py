@@ -2,6 +2,7 @@ import json
 
 import pytest
 import yaml
+from nibabel.freesurfer import read_annot
 
 from brain_model.layers import cab_np, neuropsych_domains
 from tests.definitions import read_changed_definition
@@ -203,6 +204,23 @@ def test_lesion_checks_measure_cortical_parcels_and_mark_the_rest():
         assert mapping["coverage"] is None or 0 <= mapping["coverage"] <= 1
         if mapping["region"].startswith("aseg:") and measured:
             assert mapping["coverage"] in (0.0, 1.0)
+
+
+def test_cortex_coverage_is_the_vertex_weighted_mean_of_the_parcels_it_is_compared_with():
+    definition = neuropsych_domains.read_definition()
+    scores = neuropsych_domains.read_scores(definition)
+    coverage = neuropsych_domains.cortex_coverage(definition, scores)
+    assert set(coverage) == {domain["id"] for domain in definition["domains"]}
+    reached = {name for name, z in scores["scores"]["language"].items() if z >= definition["threshold_z"]}
+    for prefix, side in (("lh", "left"), ("rh", "right")):
+        labels = neuropsych_domains.FSAVERAGE / "label"
+        hcp, _, names = read_annot(labels / f"{prefix}.HCPMMP1.annot")
+        parcels, _, parcel_names = read_annot(labels / f"{prefix}.aparc.a2009s.annot")
+        cortex = parcels > 0
+        cortex &= parcels != parcel_names.index(b"Medial_wall")
+        inside = sum(names[label].decode() in reached for label in hcp[cortex] if label >= 0)
+        assert coverage["language"][side] == round(inside / cortex.sum(), 3)
+    assert coverage["language"]["left"] > coverage["language"]["right"]
 
 
 def test_short_citations_follow_the_author_count():

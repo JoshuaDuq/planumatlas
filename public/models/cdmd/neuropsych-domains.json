@@ -3175,6 +3175,288 @@
     "interoception": [],
     "moral-reasoning": []
   },
+  "cortex_coverage": {
+    "executive": {
+      "left": 0.052,
+      "right": 0.038
+    },
+    "working-memory": {
+      "left": 0.227,
+      "right": 0.202
+    },
+    "long-term-memory": {
+      "left": 0.134,
+      "right": 0.038
+    },
+    "language": {
+      "left": 0.31,
+      "right": 0.164
+    },
+    "attention": {
+      "left": 0.285,
+      "right": 0.297
+    },
+    "visuospatial": {
+      "left": 0.119,
+      "right": 0.107
+    },
+    "social-cognition": {
+      "left": 0.06,
+      "right": 0.037
+    },
+    "visual-perception": {
+      "left": 0.428,
+      "right": 0.329
+    },
+    "motor": {
+      "left": 0.403,
+      "right": 0.343
+    },
+    "auditory-perception": {
+      "left": 0.268,
+      "right": 0.217
+    },
+    "emotion": {
+      "left": 0.12,
+      "right": 0.114
+    },
+    "inhibition": {
+      "left": 0.05,
+      "right": 0.133
+    },
+    "flexibility": {
+      "left": 0.119,
+      "right": 0.06
+    },
+    "planning": {
+      "left": 0.127,
+      "right": 0.097
+    },
+    "decision-making": {
+      "left": 0.118,
+      "right": 0.095
+    },
+    "spatial-attention": {
+      "left": 0.118,
+      "right": 0.126
+    },
+    "recognition-memory": {
+      "left": 0.051,
+      "right": 0.023
+    },
+    "semantic-memory": {
+      "left": 0.048,
+      "right": 0.008
+    },
+    "reading": {
+      "left": 0.269,
+      "right": 0.101
+    },
+    "naming": {
+      "left": 0.114,
+      "right": 0.014
+    },
+    "phonological": {
+      "left": 0.239,
+      "right": 0.096
+    },
+    "speech-production": {
+      "left": 0.104,
+      "right": 0.039
+    },
+    "number": {
+      "left": 0.071,
+      "right": 0.051
+    },
+    "faces": {
+      "left": 0.137,
+      "right": 0.143
+    },
+    "colour": {
+      "left": 0.141,
+      "right": 0.112
+    },
+    "music": {
+      "left": 0.1,
+      "right": 0.063
+    },
+    "touch": {
+      "left": 0.274,
+      "right": 0.226
+    },
+    "pain": {
+      "left": 0.135,
+      "right": 0.157
+    },
+    "theory-of-mind": {
+      "left": 0.094,
+      "right": 0.077
+    },
+    "fear": {
+      "left": 0.058,
+      "right": 0.058
+    },
+    "reward": {
+      "left": 0.103,
+      "right": 0.095
+    },
+    "conflict-monitoring": {
+      "left": 0.123,
+      "right": 0.102
+    },
+    "error-monitoring": {
+      "left": 0.067,
+      "right": 0.105
+    },
+    "reasoning": {
+      "left": 0.067,
+      "right": 0.033
+    },
+    "categorization": {
+      "left": 0.088,
+      "right": 0.044
+    },
+    "recall": {
+      "left": 0.086,
+      "right": 0.011
+    },
+    "autobiographical-memory": {
+      "left": 0.084,
+      "right": 0.031
+    },
+    "skill-learning": {
+      "left": 0.044,
+      "right": 0.047
+    },
+    "syntax": {
+      "left": 0.2,
+      "right": 0.033
+    },
+    "spelling": {
+      "left": 0.171,
+      "right": 0.038
+    },
+    "voice": {
+      "left": 0.077,
+      "right": 0.065
+    },
+    "motion": {
+      "left": 0.155,
+      "right": 0.171
+    },
+    "scenes": {
+      "left": 0.057,
+      "right": 0.056
+    },
+    "mental-rotation": {
+      "left": 0.075,
+      "right": 0.071
+    },
+    "imagery": {
+      "left": 0.183,
+      "right": 0.094
+    },
+    "multisensory": {
+      "left": 0.09,
+      "right": 0.059
+    },
+    "eye-movements": {
+      "left": 0.091,
+      "right": 0.076
+    },
+    "timing": {
+      "left": 0.056,
+      "right": 0.036
+    },
+    "empathy": {
+      "left": 0.097,
+      "right": 0.092
+    },
+    "emotion-regulation": {
+      "left": 0.043,
+      "right": 0.015
+    },
+    "motivation": {
+      "left": 0.023,
+      "right": 0.023
+    },
+    "disgust": {
+      "left": 0.031,
+      "right": 0.028
+    },
+    "language-comprehension": {
+      "left": 0.1,
+      "right": 0.023
+    },
+    "lexical": {
+      "left": 0.218,
+      "right": 0.044
+    },
+    "familiarity": {
+      "left": 0.08,
+      "right": 0.04
+    },
+    "recollection": {
+      "left": 0.099,
+      "right": 0.027
+    },
+    "intelligence": {
+      "left": 0.041,
+      "right": 0.005
+    },
+    "facial-expressions": {
+      "left": 0.028,
+      "right": 0.067
+    },
+    "action-observation": {
+      "left": 0.132,
+      "right": 0.118
+    },
+    "sustained-attention": {
+      "left": 0.025,
+      "right": 0.023
+    },
+    "verbal-fluency": {
+      "left": 0.08,
+      "right": 0.005
+    },
+    "speech-perception": {
+      "left": 0.09,
+      "right": 0.047
+    },
+    "arithmetic": {
+      "left": 0.073,
+      "right": 0.06
+    },
+    "object-recognition": {
+      "left": 0.047,
+      "right": 0.043
+    },
+    "navigation": {
+      "left": 0.044,
+      "right": 0.063
+    },
+    "gestures": {
+      "left": 0.074,
+      "right": 0.025
+    },
+    "taste": {
+      "left": 0.026,
+      "right": 0.028
+    },
+    "smell": {
+      "left": 0.02,
+      "right": 0.015
+    },
+    "interoception": {
+      "left": 0.024,
+      "right": 0.025
+    },
+    "moral-reasoning": {
+      "left": 0.024,
+      "right": 0.029
+    }
+  },
   "neurosynth_org_missing": [
     "emotion",
     "numerical",

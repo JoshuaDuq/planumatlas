@@ -430,6 +430,25 @@ def lesion_checks(definition, scores):
     return checks
 
 
+def cortex_coverage(definition, scores):
+    """
+    The share of each hemisphere's cortex each domain's areas cover on fsaverage: vertices of the parcels
+    `lesion_checks` measures, so that a parcel's share can be compared with it.
+    """
+    coverage = {domain["id"]: {} for domain in definition["domains"]}
+    for prefix, hemisphere in HEMISPHERES.items():
+        hcp, _, hcp_names = read_annot(FSAVERAGE / "label" / f"{prefix}.HCPMMP1.annot")
+        parcels, _, parcel_names = read_annot(FSAVERAGE / "label" / f"{prefix}.{CHECKED_ANNOTATION}.annot")
+        cortex = (parcels > 0) & (parcels != parcel_names.index(b"Medial_wall"))
+        vertices = {name.decode(): count for name, count in
+                    zip(hcp_names, np.bincount(hcp[cortex & (hcp >= 0)], minlength=len(hcp_names)))}
+        for domain, areas in scores["scores"].items():
+            inside = sum(vertices[name] for name, z in areas.items()
+                         if name.startswith(f"{SIDES[hemisphere]}_") and z >= definition["threshold_z"])
+            coverage[domain][hemisphere] = round(float(inside / cortex.sum()), 3)
+    return coverage
+
+
 def partition(regions):
     from .learning import ATLAS_ID as UNIT_ATLAS
 
@@ -459,6 +478,7 @@ def partition(regions):
             for domain in definition["domains"]
         ],
         "lesion_checks": lesion_checks(definition, scores),
+        "cortex_coverage": cortex_coverage(definition, scores),
         "neurosynth_org_missing": org_missing(domain["term"] for domain in definition["domains"]),
         "regions": assign(regions, definition, scores),
         "region_atlases": definition["region_atlases"],
