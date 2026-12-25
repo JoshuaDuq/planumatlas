@@ -1,4 +1,5 @@
 import type { Language, Region } from '../../types/index.ts';
+import { HIPPOCAMPAL_PROJECTIONS } from '../catalog/hippocampal-projection.ts';
 import { labelOf } from '../catalog/labels.ts';
 import { decimal, grouped, withUnit } from '../format.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
@@ -211,6 +212,12 @@ export function statisticsSheet({
       ),
     );
   };
+  const measures = [
+    copy.pialArea,
+    ...(thickness ? [copy.thickness] : []),
+    ...(grayVolumes ? [copy.volume] : []),
+    ...(curved ? ['MeanCurv'] : []),
+  ];
   const given = VOLUME_ROWS.filter(([measure]) => statistics.volumes[measure] !== undefined);
   const times: { label: string; value: string }[] = [];
   for (const stage of [
@@ -297,32 +304,31 @@ export function statisticsSheet({
     regions: surfaces && {
       title: copy.regions(atlasSwitchLabel(atlas, lang), shown.length),
       table: {
-        columns: [
-          copy.region,
-          copy.side,
-          copy.pialArea,
-          ...(thickness ? [copy.thickness] : []),
-          ...(grayVolumes ? [copy.volume] : []),
-          ...(curved ? ['MeanCurv'] : []),
-        ],
-        rows: shown.map((region) => [
-          cell(nameOf(region, lang), vertices(region)),
-          cell(side[region.hemisphere]),
-          cell(mm(region.surface_area_mm2!, 'mm²'), white(region)),
-          // A region whose vertices all lie where the labels find no cortex has none.
-          ...(thickness
-            ? [
-                cell(
-                  thickness.regions[region.id] ? thick(thickness.regions[region.id]![0]) : '',
-                  thickStd(region),
-                ),
-              ]
-            : []),
-          ...(grayVolumes
-            ? [cell(region.id in grayVolumes ? mm(grayVolumes[region.id]!, 'mm³') : '')]
-            : []),
-          ...(curved ? [curvature(region)] : []),
-        ]),
+        columns: [copy.region, copy.side, ...measures],
+        rows: shown.map((region) => {
+          const name = nameOf(region, lang);
+          // Measured on the medial wall, not on the area in the hippocampus beneath it.
+          if (HIPPOCAMPAL_PROJECTIONS.has(region.id))
+            return [cell(name), cell(side[region.hemisphere]), ...measures.map(() => cell(''))];
+          return [
+            cell(name, vertices(region)),
+            cell(side[region.hemisphere]),
+            cell(mm(region.surface_area_mm2!, 'mm²'), white(region)),
+            // A region whose vertices all lie where the labels find no cortex has none.
+            ...(thickness
+              ? [
+                  cell(
+                    thickness.regions[region.id] ? thick(thickness.regions[region.id]![0]) : '',
+                    thickStd(region),
+                  ),
+                ]
+              : []),
+            ...(grayVolumes
+              ? [cell(region.id in grayVolumes ? mm(grayVolumes[region.id]!, 'mm³') : '')]
+              : []),
+            ...(curved ? [curvature(region)] : []),
+          ];
+        }),
       },
     },
     file: input.file,

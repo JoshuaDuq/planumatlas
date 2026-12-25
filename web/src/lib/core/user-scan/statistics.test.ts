@@ -130,6 +130,17 @@ describe('statisticsCsv', () => {
     },
   ] as Region[];
 
+  it('has no row for an area projected over the hippocampus', () => {
+    const projected = { ...regions[1]!, id: 'hcp-mmp:left:120', source_name: 'L_H_ROI' };
+    const measured = {
+      ...statistics,
+      thickness: { ...statistics.thickness!, regions: { 'hcp-mmp:left:120': [2, 0.5] } },
+      gray_volumes: { 'hcp-mmp:left:120': 1000 },
+      surface_measures: { 'hcp-mmp:left:120': { NumVert: 1150 } },
+    } as unknown as ScanStatistics;
+    expect(statisticsCsv([projected], measured)).not.toContain('L_H_ROI');
+  });
+
   it('lists each structure’s volume, each hemisphere’s surfaces and thickness, each region’s pial area and thickness, then the global volumes by FreeSurfer’s names and each region’s GrayVol and other columns of aparc.stats, each row with the scan’s file and each region with its atlas’s own name and code', () => {
     expect(statisticsCsv(regions, statistics).split('\n')).toEqual([
       'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',

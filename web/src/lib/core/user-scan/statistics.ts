@@ -1,6 +1,7 @@
 // What the Statistics sheet shows of the reader's scan beside its manifest's regions: the input, the
 // time each stage took, its cortical surfaces' areas and the registration's own checks.
 import type { Region } from '../../types/index.ts';
+import { HIPPOCAMPAL_PROJECTIONS } from '../catalog/hippocampal-projection.ts';
 import { csvCell } from '../csv.ts';
 import { SURFACE_COLUMNS, type SurfaceColumn } from './curvature.ts';
 import type { Measured, ScanQuality } from './quality.ts';
@@ -295,7 +296,9 @@ export const correctedVolumeMeasure = ({ input }: Pick<ScanStatistics, 'input'>)
  * the quality measures. Each row names the scan's file, so the sheets of several scans can be put
  * together and still be told apart.
  */
-export function statisticsCsv(regions: readonly Region[], statistics: ScanStatistics): string {
+export function statisticsCsv(listed: readonly Region[], statistics: ScanStatistics): string {
+  // Those areas' measurements are of the medial wall above the hippocampus, not of the area.
+  const regions = listed.filter(({ id }) => !HIPPOCAMPAL_PROJECTIONS.has(id));
   const rows: (string | number)[][] = [
     [
       'scan',
