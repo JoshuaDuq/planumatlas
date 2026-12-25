@@ -61,7 +61,8 @@ spaces:
 # Registered only to measure them: each must land near the first published space, which an
 # unstated "MNI" is read as.
 alternatives:
-  # TemplateFlow publishes no licence file for it, so no field derived from it is published.
+  # Its licence is FSL's, for non-commercial use only (TemplateFlow 2.0, December 2026), so no field
+  # derived from it is published.
   - id: mni152nlin6asym
     label: MNI152NLin6Asym
     description: FSL's MNI152 (MNI152_T1_1mm), nonlinear 6th generation

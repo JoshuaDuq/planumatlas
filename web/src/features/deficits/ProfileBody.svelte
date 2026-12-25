@@ -27,6 +27,7 @@
     lang,
     side,
     colours,
+    absent,
     selectedFinding,
   }: {
     explorer: DeficitsExplorer;
@@ -36,6 +37,8 @@
     /** The one side every finding shares, said under the heading; null when they differ. */
     side: string | null;
     colours: ReadonlyMap<string, Rgb>;
+    /** The findings with no region drawn in this view. */
+    absent: ReadonlySet<string>;
     selectedFinding: string | null;
   } = $props();
 
@@ -133,6 +136,7 @@
       {association}
       {lang}
       color={colours.get(association.id)!}
+      absent={absent.has(association.id)}
       sideOnRow={!side}
       bind:open={() => reading === association.id, (open) => void setOpen(association, open)}
       opening={explorer.opening}

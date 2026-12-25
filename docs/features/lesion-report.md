@@ -36,7 +36,7 @@ Each Destrieux (`aparc.a2009s+aseg`) label is classed as cortex (by `kind`), out
 
 ### Functions
 
-For function $f$, let $T_f$ be its territory restricted to the hemispheres the lesion reaches plus the midline. Its share is
+For function $f$, let $T_f$ be its territory restricted to the hemispheres the lesion reaches plus the midline. The arterial territories do not count for this, because they cross the midline by a voxel or two. Its share is
 
 $$s_f = \frac{\sum_{a \in T_f \cap L} V_\text{inside}(a)}{\sum_{a \in T_f} V_\text{whole}(a)},$$
 
@@ -44,7 +44,7 @@ where $L$ is the set of regions the lesion reaches. A territory area with no lab
 
 ### Deficit findings
 
-A finding's share is the largest $V_\text{inside}/V_\text{whole}$ among its cited regions that the lesion reaches. A cited [hippocampal field](internal-anatomy.md#hippocampal-fields) has no label of its own, so both volumes are the sums over its layers (`withGatherers`). A bilateral finding reached on one side only (midline regions excluded) is marked as such. A finding on injuries to either side is not, because each of its patients was injured on one side. A deficit takes the largest share of its findings. Deficits are ranked by that share, the five strongest listed and the rest folded under their count. Findings under 1% are folded into a collapsed list.
+A finding's share is the largest $V_\text{inside}/V_\text{whole}$ among its cited regions that the lesion reaches. A cited [hippocampal field](internal-anatomy.md#hippocampal-fields) or teaching-set structure has no label of its own, so both volumes are the sums over the labels it is built from (`withStructures`). A bilateral finding reached on one side only (midline regions excluded) is marked as such. A finding on injuries to either side is not, because each of its patients was injured on one side. A deficit takes the largest share of its findings. Deficits are ranked by that share, the five strongest listed and the rest folded under their count. Findings under 1% are folded into a collapsed list.
 
 ### Arterial territories
 
@@ -79,17 +79,17 @@ A coordinate from [published coordinates](published-coordinates.md) uses the sam
 | `published-data.test.ts`, tissue | 15 mm sphere at (−45, −25, 30) on CDMD equals an independent NumPy measurement of the same files | cortex 5,693, white 7,069, deep 0, fluid 1,127, outside 258 mm³ |
 | `published-data.test.ts`, regions | Same sphere, $V_\text{inside}$ of $V_\text{whole}$ | `destrieux:left:41` 964 of 1,181 mm³; `destrieux:left:38` 9 of 5,293; `hcp-mmp:left:139` 732 of 851; `wmparc:left:3031` 2,167 of 6,520 |
 | `published-data.test.ts`, streamlines | Same sphere against `af.left.trk.gz`, points through `scanner_ras_to_surface_ras` | 3,025 of 3,639 streamlines |
-| `published-data.test.ts`, NextBrain findings | A sphere over the whole brain reaches every NextBrain region a finding cites, whole | passes |
+| `published-data.test.ts`, findings | A sphere over the whole brain reaches, whole, every NextBrain region and teaching-set structure a finding cites, cerebellar lobules excepted | passes |
 | `engine/diffusion/tracts.test.ts`, SLF | 10 mm sphere at scanner RAS (−36, −25, 46) mm on CDMD | 773 of 4,285 streamlines of the whole left SLF, none of SLF I–III |
 | `measure.test.ts` | Voxel centres within $r$, boundary included; flipped, scaled and shifted affine; sphere past the grid; non-positive radius refused; FreeSurfer tissue classes; streamline counted once, segment-only crossings excluded | passes |
-| `functions.test.ts`, `findings.test.ts`, `report.test.ts`, `tracts.test.ts` | Side-restricted territory shares; unsized area refused; one-side bilateral findings, and none for findings on either side; a field measured over its layers; territory shares of the lesion; bundle choice across the midline | passes |
+| `functions.test.ts`, `findings.test.ts`, `report.test.ts`, `tracts.test.ts` | Side-restricted territory shares; unsized area refused; an arterial territory across the midline brings in no other side; one-side bilateral findings, and none for findings on either side; a structure measured over its labels; findings no label volume can reach; territory shares of the lesion; bundle choice across the midline | passes |
 | `marking.test.ts`, `lesion.test.ts` | Centroid footprint in world space with turned normals; halo widths in CSS pixels; each atlas read from its own volume | passes |
 
 The tissue classes sum to 14,147 mm³, within 0.1% of the sphere's volume, $\tfrac{4}{3}\pi\,15^3 = 14{,}137$ mm³. Of Destrieux left region 41, 964/1,181 = 81.6% lies inside.
 
 ## Limitations
 
-The lesion is a shape on one brain, measured against its labels. It is not a patient's lesion, and it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Membership follows the label grid: 1 mm, or 0.8 mm for NextBrain. The findings list requires overlap with a region named in the finding’s mappings. Of the 597 findings in `data/neuropsychology.yaml`, 209 have empty mappings and cannot appear in it, among them the findings on fornix injury (`amnesia-fornix`) and mammillary body atrophy (`recollection-mammillary`). The report gives this count from the catalogue under the list.
+The lesion is a shape on one brain, measured against its labels. It is not a patient's lesion, and it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Membership follows the label grid: 1 mm, or 0.8 mm for NextBrain. The findings list requires overlap with a region named in the finding’s mappings. Of the 597 findings in `data/neuropsychology.yaml`, 221 cannot appear in it. 209 have empty mappings, among them the findings on fornix injury (`amnesia-fornix`) and mammillary body atrophy (`recollection-mammillary`). The other 12 cite only cerebellar lobules, which have a surface but no published label volume. The report gives the count under the list.
 
 [Function territories](functions.md) summarize reported peaks across studies that may include clinical groups. They do not map the effects of lesions. Deficit findings are group-level associations mapped onto a reference anatomy ([deficits](deficits.md)). Arterial territories are typical territories registered onto this brain ([arterial territories](arterial-territories.md)).
 

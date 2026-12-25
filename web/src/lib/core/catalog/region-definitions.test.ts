@@ -75,16 +75,37 @@ describe('region definitions', () => {
             expect(region.constituent_regions?.length, region.id).toBeGreaterThan(0);
   });
 
-  test('a placement note names published regions, once each, that carry no note of their own', () => {
+  test('a placement note names published regions, once each, and hides no note of their own', () => {
     const ids = notes.flatMap(({ regions }) => regions);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const regions of anatomies) {
+    for (const [index, regions] of anatomies.entries()) {
+      const anatomy = ['cdmd', 'mni152'][index]!;
       const byId = new Map(regions.map((region) => [region.id, region]));
-      for (const id of ids) expect([id, byId.get(id)?.notes ?? null]).toEqual([id, null]);
-      for (const id of ids) expect(byId.has(id), id).toBe(true);
+      for (const id of ids) {
+        expect(byId.has(id), id).toBe(true);
+        const note = noteOf(id, anatomy);
+        if (note) expect(Object.keys(note), id).toEqual(['en', 'fr']);
+        // Its own note would share the row, unless the definition moves that one into Parts.
+        const definition = definitionOf(id);
+        if (!definition || definition.keepNote)
+          expect([id, byId.get(id)!.notes ?? null]).toEqual([id, null]);
+      }
     }
-    for (const id of ids) expect(Object.keys(noteOf(id)!), id).toEqual(['en', 'fr']);
-    expect(noteOf('julich:left:6')).toBeNull();
+    expect(noteOf('julich:left:6', 'cdmd')).toBeNull();
+  });
+
+  test('the callosal segments that hold part of the fornix on the template say so there alone', () => {
+    for (const id of [
+      'learning:corpus-callosum-central',
+      'learning:corpus-callosum-mid-anterior',
+      'aseg:midline:253',
+      'aseg:midline:254',
+    ]) {
+      expect(noteOf(id, 'mni152')?.en, id).toContain('fornix');
+      expect(noteOf(id, 'cdmd'), id).toBeNull();
+      expect(noteOf(id, 'your-scan'), id).toBeNull();
+    }
+    expect(noteOf('learning:corpus-callosum-posterior', 'mni152')).toBeNull();
   });
 
   test('every named region of the defined atlases has one', () => {

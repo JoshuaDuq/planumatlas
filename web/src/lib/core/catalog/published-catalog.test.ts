@@ -178,7 +178,7 @@ describe('the published cdmd anatomy', () => {
     const total = (query: string, lang: Language) =>
       catalogs[lang].search(query, settings({ lang })).total;
     assert.equal(total('s', 'en'), 951);
-    assert.equal(total('noyau', 'fr'), 249);
+    assert.equal(total('noyau', 'fr'), 277);
     assert.equal(total('zzz', 'en'), 0);
     assert.equal(total('', 'en'), 0);
   });

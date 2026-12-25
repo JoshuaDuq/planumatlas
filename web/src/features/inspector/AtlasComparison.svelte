@@ -19,6 +19,7 @@
   import { createLatestRunner } from '../../lib/core/async/latest.ts';
   import { functionalName, functionalRegionOf } from '../../lib/core/catalog/functional-regions.ts';
   import type { FunctionalRegions } from '../../lib/core/catalog/functional-regions.ts';
+  import { HIPPOCAMPAL_PROJECTIONS } from '../../lib/core/catalog/hippocampal-projection.ts';
   import { labelOf } from '../../lib/core/catalog/labels.ts';
   import type { ComparisonCatalog, ComparisonData } from '../../lib/core/comparison/catalog.ts';
   import {
@@ -98,9 +99,11 @@
 
   const copy = $derived(lang === 'fr' ? comparisonWords.fr : comparisonWords.en);
   const matchCopy = $derived(Match && (lang === 'fr' ? Match.words.fr : Match.words.en));
-  // Only atlases a declared pair compares have overlaps; another atlas has no section.
+  // Only atlases a declared pair compares have overlaps, and no area projected over the hippocampus.
   const partners = $derived(
-    region?.kind === 'cortex' ? comparisonPartners(manifest, region.atlas) : [],
+    region?.kind === 'cortex' && !HIPPOCAMPAL_PROJECTIONS.has(region.id)
+      ? comparisonPartners(manifest, region.atlas)
+      : [],
   );
   const pair = $derived(
     partners.find((entry) => entry.atlas === chosen[region?.atlas ?? '']) ?? partners[0] ?? null,

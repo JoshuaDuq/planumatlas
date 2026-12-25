@@ -27,7 +27,7 @@ function report(lang: 'en' | 'fr', spaces?: CoordinateSpaces) {
     counted: { status: 'idle' },
     profile: [],
     findings: { shown: [], slight: [] },
-    unmapped: { count: 154, total: 478 },
+    unreachable: { count: 154, total: 478 },
   } as unknown as LesionStore;
   return render(LesionReport, {
     props: {
@@ -81,8 +81,10 @@ test('a positive tissue volume below one tenth of a cm³ is not displayed as zer
 });
 
 test('the findings no placement can reach are counted', () => {
-  expect(report('en')).toContain('154 of 478 findings have no mapped region');
-  expect(report('fr')).toContain('154 constats sur 478 ne sont rattachés à aucune région');
+  expect(report('en')).toMatch(/154 of 478 findings cannot appear here: .*cerebellar lobules/);
+  expect(report('fr')).toMatch(
+    /154 constats sur 478 ne peuvent pas apparaître ici.*lobules du cervelet/,
+  );
 });
 
 test('a small positive regional share remains distinct from zero', () => {

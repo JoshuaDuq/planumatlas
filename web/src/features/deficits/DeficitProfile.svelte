@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { visibilityOf } from '../../lib/core/catalog/visibility.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import { sharedSide, stageMessage } from '../../lib/core/panels/clinical.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
@@ -50,6 +51,19 @@
   const colours = $derived(
     new Map(
       deficit ? clinical.paint(deficit.id).findings.map((f) => [f.association.id, f.color]) : [],
+    ),
+  );
+  /** The findings with no region drawn now, hatched as in the stage key. */
+  const absent = $derived(
+    new Set(
+      found
+        .filter(
+          ({ mappings }) =>
+            !mappings
+              .flatMap(({ region }) => [region, ...clinical.standIns(region)])
+              .some((id) => visibilityOf(anatomy.get(id)!.region, view).visible),
+        )
+        .map(({ id }) => id),
     ),
   );
   const side = $derived(sharedSide(found.map((association) => association.laterality)));
@@ -103,6 +117,7 @@
           {lang}
           {side}
           {colours}
+          {absent}
           selectedFinding={view.selectedFinding}
         />
       {/key}

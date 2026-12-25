@@ -5,7 +5,8 @@ import {
   SLIGHT_SHARE,
   findingsPaint,
   rankFindings,
-  withGatherers,
+  unreachable,
+  withStructures,
 } from '../core/lesion/findings.ts';
 import { functionReach, functionsPaint, lesionProfile } from '../core/lesion/functions.ts';
 import type { LesionPaint } from '../core/state/paint.ts';
@@ -71,7 +72,7 @@ export function createLesionStore({
   lesion,
   cortex,
   associations,
-  gatherers,
+  structures,
   domains,
   deficitGroup,
   onPlacementChange,
@@ -80,8 +81,8 @@ export function createLesionStore({
   /** The see-through cortex the tracts are drawn under, as the Tracts tab does, held with whatever else needs it. */
   cortex: { hold: CortexHold; seeThrough: number };
   associations: readonly ClinicalAssociation[];
-  /** By label region, the structure drawn over several of them, which a finding may cite. */
-  gatherers: ReadonlyMap<string, string>;
+  /** `structureLabels`: a finding may cite a structure built from several labels. */
+  structures: ReadonlyMap<string, readonly string[]>;
   domains: Pick<NeuropsychDomains, 'groups' | 'domains' | 'regions'>;
   deficitGroup: (deficit: string) => string;
   onPlacementChange?: () => void;
@@ -104,7 +105,10 @@ export function createLesionStore({
   const measurement = $derived(measured?.status === 'ready' ? measured.measurement : null);
   const findings = $derived(
     measurement &&
-      rankFindings(associations, withGatherers(measurement.regions, measurement.sizes, gatherers)),
+      rankFindings(
+        associations,
+        withStructures(measurement.regions, measurement.sizes, structures),
+      ),
   );
   const functions = $derived.by(() => {
     if (!measurement) return null;
@@ -125,10 +129,12 @@ export function createLesionStore({
       ),
   );
   /** The findings no placement can reach, of all of them. */
-  const unmapped = {
-    count: associations.filter(({ mappings }) => !mappings.length).length,
-    total: associations.length,
-  };
+  const unreached = $derived(
+    measurement && {
+      count: unreachable(associations, measurement.sizes, structures).length,
+      total: associations.length,
+    },
+  );
   const names = new Map(domains.domains.map((row) => [row.id, { en: row.name, fr: row.name_fr }]));
   const paint = $derived.by((): LesionPaint | null => {
     if (mode === 'lesion' || !findings || !functions || !sphere) return null;
@@ -236,7 +242,9 @@ export function createLesionStore({
   }
 
   return {
-    unmapped,
+    get unreachable() {
+      return unreached;
+    },
     get sphere() {
       return sphere;
     },

@@ -24773,7 +24773,7 @@ associations:
     deficit: executive
     title: {en: Switching between sequences, fr: Alternance entre deux séries}
     network: {en: Medial frontal and insular regions, fr: Régions frontales médiales et insulaires}
-    laterality: bilateral
+    laterality: left
     finding:
       en: After ischaemic stroke, injury near the left anterior cingulate and adjacent callosal and frontostriatal fibres was associated with disproportionate slowing when alternating numbers and letters on the Trail Making Test. An acute stroke study scored how accurately patients alternated between circles and squares or triangles in decreasing size order. Poorer accuracy was associated with a left insular cluster extending into the precentral gyrus.
       fr: Après un AVC ischémique, une lésion de la région cingulaire antérieure gauche et des fibres calleuses et frontostriatales voisines était associée à un ralentissement disproportionné lors de l’alternance de chiffres et de lettres au Trail Making Test. Une étude en phase aiguë évaluait la précision de l’alternance entre des cercles et des carrés ou des triangles, par ordre décroissant de taille. Une moindre précision était associée à un foyer insulaire gauche s’étendant au gyrus précentral.
@@ -25425,7 +25425,7 @@ associations:
     deficit: optic-aphasia
     title: {en: Visual naming impairment after left occipitotemporal infarction, fr: Trouble de la dénomination visuelle après infarctus occipitotemporal gauche}
     network: {en: Visual access to object names, fr: Accès visuel au nom des objets}
-    laterality: bilateral
+    laterality: left
     undrawn: {en: Middle and inferior fibres of the splenium, fr: Fibres moyennes et inférieures du splénium du corps calleux}
     finding:
       en: One month after a left posterior cerebral artery infarct, a woman named 12 of 25 objects by sight and 22 of the same objects by touch. She correctly sorted all 32 pictures into named categories. MRI showed injury to the left lingual and fusiform gyri and the splenium. Another patient with a left temporo-occipital infarct named 25 of 60 drawings and all 15 objects tested by touch.
@@ -28261,8 +28261,8 @@ associations:
       en: The 35 infarcts and 11 haemorrhages were compared with correction by 1,000 permutations. Lesion volume was compared separately. Table S1 reports testing at 25–112 days despite a planned 30–120 days, and one unverified age of 119. The separate case had deep injury, neglect and sensory impairment 14 months after infarction. Among 73 acute stroke patients, six showed extinction with simultaneous fingertip touches to cheek and opposite hand, three with calibrated stimulation and none with bilateral cheek stimulation. These tasks do not isolate OP3.
       fr: L’analyse de 35 infarctus et 11 hémorragies utilisait une correction par 1 000 permutations. Le volume lésionnel était comparé séparément. Le tableau S1 indique des examens à 25–112 jours malgré un délai prévu de 30–120 jours et un âge non confirmé de 119 ans. Le cas distinct présentait une atteinte profonde, une négligence et un déficit sensitif 14 mois après l’infarctus. Parmi 73 patients en phase aiguë, six présentaient une extinction lors des contacts simultanés du doigt sur la joue et la main opposée, trois avec une stimulation calibrée et aucun lors de la stimulation des deux joues. Ces épreuves n’isolent pas l’aire OP3.
     mapping_note:
-      en: The two corrected local maxima lie in right OP3. Its exact parcel is outside the atlas set used here. The right subcentral parcel only partially covers OP3 and also includes substantial adjacent cortex. The adult case involved several cortical and deep regions.
-      fr: Les deux maxima locaux corrigés se trouvent dans l’aire OP3 droite. Sa parcelle exacte relève d’un atlas hors du jeu utilisé ici. La parcelle sous-centrale droite ne couvre qu’une partie de l’aire OP3 et inclut aussi une étendue importante de cortex adjacent. Le cas adulte touchait plusieurs régions corticales et profondes.
+      en: The two corrected local maxima lie in right OP3. The deficits are mapped on Destrieux parcels, which do not separate OP3. Julich-Brain, also on this site, draws it. The right subcentral parcel only partially covers OP3 and also includes substantial adjacent cortex. The adult case involved several cortical and deep regions.
+      fr: Les deux maxima locaux corrigés se trouvent dans l’aire OP3 droite. Les déficits sont rattachés aux parcelles de Destrieux, qui ne séparent pas l’aire OP3. L’atlas Julich-Brain, aussi présent sur ce site, la dessine. La parcelle sous-centrale droite ne couvre qu’une partie de l’aire OP3 et inclut aussi une étendue importante de cortex adjacent. Le cas adulte touchait plusieurs régions corticales et profondes.
     mappings: []
     evidence:
       - {reference: del-vecchio-2021, role: supporting}
@@ -29081,7 +29081,7 @@ associations:
     deficit: left-right-disorientation
     title: {en: Identifying left and right hands on drawings, fr: Distinguer la main gauche de la main droite sur des dessins}
     network: {en: Right insular cortex, fr: Cortex insulaire droit}
-    laterality: either
+    laterality: right
     finding:
       en: Patients marked the left or right hand of drawn figures. Damage to the right insula was associated with impaired accuracy overall, for figures seen from behind and when views alternated. For figures facing the patient, no voxel survived correction for multiple comparisons.
       fr: Les patients devaient marquer la main gauche ou droite de personnages dessinés. Une lésion de l’insula droite était associée à une moindre précision au score global, pour les personnages vus de dos et lorsque les vues alternaient. Pour les personnages vus de face, aucun voxel ne restait significatif après correction des comparaisons multiples.
@@ -30143,7 +30143,7 @@ associations:
       en: The first cohort used seven rod settings per participant and tested continuous tilt in each direction. Forty-two of 79 patients exceeded 2.5°, at a mean of six days after stroke. Voxelwise tests controlled the false-discovery rate at 5% without reported lesion-volume adjustment. The 14-patient anterior paramedian subgroup had no significant voxel for tilt toward the lesion. Some nuclei were estimated relative to visible MRI landmarks. An independent cohort tested a mean of 7.5 days after stroke had abnormal tilt in 41 of 82 patients, toward the lesion in 31 and away in ten. It subtracted lesion overlays without a reported statistical threshold or volume adjustment. A separate series selected eight adults with body lateropulsion after pontine infarction. On days one to three, visual vertical tilted away from the lesion in seven and toward a caudal infarct in one.
       fr: La première cohorte utilisait sept réglages de la tige par participant et analysait l’inclinaison continue dans chaque direction. Quarante-deux patients sur 79 dépassaient 2,5°, en moyenne six jours après l’AVC. Les tests voxel par voxel contrôlaient le taux de fausses découvertes à 5 %, sans ajustement rapporté sur le volume lésionnel. Aucun voxel significatif ne ressortait pour l’inclinaison vers la lésion dans le sous-groupe de 14 infarctus paramédians antérieurs. Certains noyaux étaient situés par rapport à des repères visibles en IRM. Une cohorte indépendante, évaluée en moyenne 7,5 jours après l’AVC, avait une inclinaison anormale chez 41 patients sur 82, vers la lésion chez 31 et du côté opposé chez dix. Elle comparait les lésions par soustraction, sans seuil statistique ni ajustement sur le volume rapportés. Une autre série sélectionnait huit adultes présentant une latéropulsion du corps après un infarctus pontique. Du premier au troisième jour, la verticale visuelle était inclinée du côté opposé à la lésion chez sept patients et vers un infarctus caudal chez un patient.
     mapping_note:
-      en: The available brainstem parcels are coarser than the named nuclei. The longitudinal fasciculus and superior cerebellar peduncle are white-matter tracts. The studies enrolled patients with separate unilateral lesions. Both mapping studies reflected left-sided lesions to the right.
+      en: The available brainstem parcels are coarser than the named nuclei. The medial longitudinal fasciculus and superior cerebellar peduncle are white-matter tracts. The studies enrolled patients with separate unilateral lesions. Both mapping studies reflected left-sided lesions to the right.
       fr: Les parcelles disponibles du tronc cérébral ont une résolution inférieure à celle des noyaux cités. Le faisceau longitudinal médial et le pédoncule cérébelleux supérieur sont des faisceaux de substance blanche. Les études portent sur des lésions unilatérales distinctes. Les deux études cartographiques ont projeté en miroir à droite les lésions gauches.
     mappings: []
     evidence:
@@ -31210,7 +31210,7 @@ associations:
     laterality: left
     finding:
       en: The picture-supported Visual Analogue Test Assessing Anosognosia for Language Impairment (VATA-L) comparing patient and caregiver ratings retained 53 of 65 people with acquired brain injury and identified 10 with clear underestimation of language difficulties and three borderline cases. A later VATA-L analysis of 66 people with unilateral left-sided injury included 44 participants from the earlier study. At its more conservative thresholds, 11 underestimated their difficulties, two were borderline underestimators and two overestimated them.
-      fr: Le test visuo-analogique VATA-L, qui compare les évaluations des patients et des aidants avec un support visuel, a retenu 53 des 65 personnes avec lésion cérébrale acquise. Elle a relevé dix sous-estimations nettes des difficultés langagières et trois cas limites. Une analyse ultérieure avec la VATA-L de 66 personnes avec lésion unilatérale gauche comprenait 44 participants de l’étude antérieure. Avec ses seuils plus stricts, onze personnes sous-estimaient leurs difficultés, deux présentaient une sous-estimation limite et deux les surestimaient.
+      fr: Le test visuo-analogique VATA-L, qui compare les évaluations des patients et des aidants avec un support visuel, a retenu 53 des 65 personnes avec lésion cérébrale acquise. Il a relevé dix sous-estimations nettes des difficultés langagières et trois cas limites. Une analyse ultérieure avec la VATA-L de 66 personnes avec lésion unilatérale gauche comprenait 44 participants de l’étude antérieure. Avec ses seuils plus stricts, onze personnes sous-estimaient leurs difficultés, deux présentaient une sous-estimation limite et deux les surestimaient.
     limitation:
       en: Caregiver ratings are an imperfect reference and both raters’ responses depend on the activities and cutoffs used. The earlier study found a modest correlation between aphasia scores and rating discrepancy (r = −0.31). In the later analysis, the discrepancy did not reach significance in an ordinal model of severity adjusted for age, education and broad lesion site (p = 0.056). The cohorts overlap and the estimates apply to the samples and scoring rules used.
       fr: Les évaluations par les aidants constituent un point de comparaison imparfait. Les réponses des patients et des aidants dépendent des activités et des seuils retenus. La première étude a relevé une corrélation modeste entre les scores d’aphasie et l’écart entre évaluations (r = −0,31). Dans l’analyse ultérieure, l’écart n’atteignait pas le seuil de significativité dans un modèle ordinal de sévérité ajusté sur l’âge, la scolarité et le siège lésionnel décrit à grande échelle (p = 0,056). Les échantillons se recoupent et les estimations dépendent des personnes évaluées et des règles de cotation.
@@ -34503,7 +34503,7 @@ associations:
     deficit: agrammatism
     title: {en: Sentence production in non-fluent primary progressive aphasia, fr: Production de phrases dans l’aphasie primaire progressive non fluente}
     network: {en: Left inferior frontal gyrus and deep frontal operculum, fr: Gyrus frontal inférieur gauche et opercule frontal profond}
-    laterality: bilateral
+    laterality: left
     undrawn: {en: deep left frontal operculum and adjacent white matter, fr: opercule frontal profond gauche et substance blanche adjacente}
     finding:
       en: During picture description, poorer grammatical production was associated with greater tissue loss in the posterior part of the left pars triangularis and deep frontal operculum. The cluster extended into the anterior part of the pars triangularis, the pars orbitalis, the front of the pars opercularis and nearby white matter.
@@ -35513,8 +35513,8 @@ associations:
     network: {en: Unilateral left or right hemisphere stroke, fr: AVC unilatéral de l’hémisphère gauche ou droit}
     laterality: either
     finding:
-      en: Adults with left or right hemisphere infarcts made more errors than controls overall when identifying statements, questions and commands from intonation. Scores were higher with well-formed speech. Across the well-formed linguistic and affective tasks, right-lesion scores did not differ significantly from controls. In a separate French study, adults with right hemisphere stroke used less typical pitch patterns and gave less consistent responses when judging which version of a word sounded more like a question.
-      fr: Globalement, les adultes ayant eu un infarctus de l’hémisphère gauche ou droit faisaient plus d’erreurs que les témoins pour reconnaître des affirmations, des questions et des ordres à partir de l’intonation. Les scores étaient meilleurs avec des énoncés bien formés. Pour ces énoncés, les résultats du groupe ayant une lésion droite ne différaient pas significativement de ceux des témoins quand les tâches linguistiques et affectives étaient regroupées. Dans une autre étude en français, les adultes ayant eu un AVC de l’hémisphère droit s’appuyaient sur des profils de hauteur moins typiques et répondaient de façon moins constante lorsqu’ils devaient choisir la version d’un mot qui ressemblait le plus à une question.
+      en: Adults with left or right hemisphere infarcts made more errors than controls overall when identifying statements, questions and commands from intonation. Scores were higher with well-formed speech. Across the well-formed linguistic and affective tasks, right-lesion scores did not differ significantly from controls. Left-lesion scores stayed below those of controls on the linguistic tasks. In a separate French study, adults with right hemisphere stroke used less typical pitch patterns and gave less consistent responses when judging which version of a word sounded more like a question.
+      fr: Globalement, les adultes ayant eu un infarctus de l’hémisphère gauche ou droit faisaient plus d’erreurs que les témoins pour reconnaître des affirmations, des questions et des ordres à partir de l’intonation. Les scores étaient meilleurs avec des énoncés bien formés. Pour ces énoncés, les résultats du groupe ayant une lésion droite ne différaient pas significativement de ceux des témoins quand les tâches linguistiques et affectives étaient regroupées. Les scores du groupe ayant une lésion gauche restaient inférieurs à ceux des témoins aux tâches linguistiques. Dans une autre étude en français, les adultes ayant eu un AVC de l’hémisphère droit s’appuyaient sur des profils de hauteur moins typiques et répondaient de façon moins constante lorsqu’ils devaient choisir la version d’un mot qui ressemblait le plus à une question.
     limitation:
       en: The English study compared 19 adults at least three months after infarction with 10 controls using Tukey comparisons. All 10 left-sided cases had aphasia. The French study compared 22 right-sided stroke patients at a median of four months with 21 controls, without reported multiplicity correction. Neither adjusted for lesion volume. In 19 adults with primary progressive aphasia, distinguishing questions from statements was harder relative to controls than identifying the stressed word. The exploratory atrophy analysis included 18 patients and lacked correction for multiple voxel tests.
       fr: L’étude anglophone comparait 19 adultes au moins trois mois après un infarctus à 10 témoins par le test de Tukey. Les 10 patients avec lésion gauche avaient une aphasie. L’étude française comparait à 21 témoins 22 patients évalués après un AVC droit, à quatre mois en médiane, sans correction signalée pour comparaisons multiples. Aucune étude n’ajustait sur le volume lésionnel. Chez 19 autres adultes atteints d’aphasie primaire progressive, l’écart aux témoins était plus marqué pour distinguer questions et affirmations que pour repérer le mot accentué. L’analyse exploratoire de l’atrophie chez 18 patients ne corrigeait pas les comparaisons multiples entre voxels.
@@ -35896,7 +35896,7 @@ associations:
     deficit: proper-name-anomia
     title: {en: Retrieving a name from a familiar face, fr: Retrouver un nom à partir d’un visage familier}
     network: {en: Left ventral and anterior temporal cortex, fr: Cortex temporal ventral et antérieur gauche}
-    laterality: either
+    laterality: left
     undrawn: {en: left inferior longitudinal fasciculus, fr: faisceau longitudinal inférieur gauche}
     finding:
       en: After left glioma surgery, poorer naming of famous faces was associated with damage to the left inferior temporal and fusiform gyri after accounting for familiarity, biographical knowledge, object naming and memory. In a separate registry, difficulty naming recognised faces was associated with left temporal pole damage after accounting for naming difficulties in other categories.
@@ -36063,7 +36063,7 @@ associations:
     deficit: post-stroke-fatigue
     title: {en: Fatigue at six months and right thalamic injury, fr: Fatigue à six mois et lésion thalamique droite}
     network: {en: Right thalamus, fr: Thalamus droit}
-    laterality: bilateral
+    laterality: right
     finding:
       en: At six months, damage in the right thalamus was associated with fatigue and higher fatigue scores. On the Fatigue Severity Scale, 41 of 78 people with damage in the identified region met the fatigue threshold, compared with 75 of 246 without it. The acute analysis found no significant site.
       fr: À six mois, une lésion du thalamus droit était associée à la présence et à la sévérité de la fatigue. Sur la Fatigue Severity Scale, 41 des 78 personnes ayant une lésion dans la région identifiée atteignaient le seuil de fatigue, contre 75 des 246 autres. En phase aiguë, aucun site ne ressortait significativement.
@@ -36084,7 +36084,7 @@ associations:
     deficit: post-stroke-fatigue
     title: {en: Overall fatigue at three months, fr: Fatigue globale à trois mois}
     network: {en: Right corona radiata and external capsule, fr: Corona radiata et capsule externe droites}
-    laterality: bilateral
+    laterality: right
     finding:
       en: At three months, overall fatigue scores were associated with injury to the right corona radiata and external capsule. The investigators found no significant thalamic association.
       fr: À trois mois, les scores de fatigue globale étaient associés à une atteinte de la corona radiata et de la capsule externe droites. Les chercheurs n’ont trouvé aucune association significative avec une atteinte thalamique.
@@ -36323,7 +36323,7 @@ associations:
     deficit: impaired-visual-search
     title: {en: Disorganised search during cancellation, fr: Recherche désorganisée lors d’une épreuve de barrage}
     network: {en: Right occipital and parietal regions, fr: Régions occipitales et pariétales droites}
-    laterality: bilateral
+    laterality: right
     finding:
       en: Participants clicked on target shapes among distractors. More crossings along the path joining successive targets indicated less organised search. After adjustment for infarct volume, the largest cortical association was in right lateral occipital cortex. Only a few voxels remained significant in the right superior parietal lobule and postcentral gyrus.
       fr: Les participants cliquaient sur des formes cibles parmi des distracteurs. Plus le tracé reliant les cibles successives se recoupait, moins la recherche était organisée. Après ajustement sur le volume de l’infarctus, l’association corticale la plus étendue concernait le cortex occipital latéral droit. Quelques voxels restaient significatifs dans le lobule pariétal supérieur et le gyrus postcentral droits.
@@ -36487,7 +36487,7 @@ associations:
     deficit: neglect-dyslexia
     title: {en: Misreading the left half of a word, fr: Erreurs de lecture dans la moitié gauche du mot}
     network: {en: Right temporoparietal and posterior visual regions, fr: Régions temporopariétales et visuelles postérieures droites}
-    laterality: bilateral
+    laterality: right
     finding:
       en: Among adults with left spatial neglect after a right hemisphere stroke, more errors on the left half of words were associated with damage involving the right angular and middle temporal gyri, precuneus, temporal pole and posterior white matter. In a smaller study, lesions of the right intraparietal sulcus, angular and middle temporal gyri and parietal white matter were more common in patients who omitted or substituted initial letters than in those who did not.
       fr: Chez des adultes présentant une négligence spatiale gauche après un AVC droit, les erreurs dans la moitié gauche des mots étaient plus fréquentes en cas d’atteinte du gyrus angulaire, du gyrus temporal moyen, du précunéus, du pôle temporal et de la substance blanche postérieure à droite. Dans une étude plus petite, les lésions du sillon intrapariétal, des gyri angulaire et temporal moyen et de la substance blanche pariétale à droite étaient plus fréquentes chez les patients qui omettaient ou remplaçaient des lettres en début de mot que chez les autres.
@@ -36531,7 +36531,7 @@ associations:
     deficit: apraxic-agraphia
     title: {en: Ordering the strokes of handwritten characters, fr: Ordre des traits dans l’écriture des caractères}
     network: {en: Left superior parietal lobule, fr: Lobule pariétal supérieur gauche}
-    laterality: bilateral
+    laterality: left
     finding:
       en: Two adults with infarcts involving the left superior parietal lobule formed some Japanese characters poorly and drew strokes out of order. Copying improved the shape of the characters. After a haemorrhage in the same lobule, another adult could describe the correct order aloud despite difficulty producing the strokes in that order.
       fr: Deux adultes ayant un infarctus touchant le lobule pariétal supérieur gauche déformaient certains caractères japonais et en traçaient les traits dans le désordre. La copie améliorait la forme des caractères. Après une hémorragie du même lobule, un autre adulte pouvait énoncer l’ordre correct des traits malgré la difficulté à les exécuter dans cet ordre.
@@ -36651,7 +36651,7 @@ associations:
     deficit: accelerated-long-term-forgetting
     title: {en: Forgetting object locations after thalamic stroke, fr: Oubli de l’emplacement des objets après AVC thalamique}
     network: {en: Thalamic contributions to contextual memory, fr: Contributions thalamiques à la mémoire du contexte}
-    laterality: bilateral
+    laterality: left
     finding:
       en: Seven patients with infarcts involving the left mediodorsal thalamus learned where objects appeared on a screen. Recall of the side of presentation did not differ significantly from controls at one hour. Patients performed worse from 24 hours to four weeks. Recognition of the objects themselves showed no significant difference in the rate of forgetting.
       fr: Sept patients avec infarctus touchant le noyau médiodorsal gauche du thalamus ont appris l’emplacement d’objets sur un écran. À une heure, le rappel du côté de présentation ne différait pas significativement de celui des témoins. Les patients réussissaient moins bien de 24 heures à quatre semaines. Pour la reconnaissance des objets eux-mêmes, la vitesse d’oubli ne différait pas significativement entre les groupes.

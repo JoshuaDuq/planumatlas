@@ -116,6 +116,9 @@ describe('when it is shown', () => {
     expect(root().hidden).toBe(true);
     await screen.rerender({ engine: createEngine(), regionId: null });
     expect(root().hidden).toBe(true);
+    // HCP-MMP's H, projected over the hippocampus: its area is not the region's.
+    await screen.rerender({ engine: createEngine(), regionId: 'hcp-mmp:left:120' });
+    expect(root().hidden).toBe(true);
     await screen.rerender({ engine: createEngine(), regionId: V1, declared: false });
     expect(root().hidden).toBe(true);
   });

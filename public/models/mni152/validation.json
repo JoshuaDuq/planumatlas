@@ -3097,7 +3097,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "f23d33509a8afa1887e07829afabb3ae405032b704aadcb493eac4628bb77c58",
+    "sha256": "289830450d6831fcc79889f601f1d8b467311e8c69777440b4845d567b48b71f",
     "regions": [
       {
         "id": "learning:left:caudate",
@@ -4421,7 +4421,7 @@
     },
     "meshes": {
       "file": "arousal-nuclei.glb",
-      "sha256": "16167e06c28e8d7bc33bf4dc573434ae913cc1d0b13d174d7865eae304cbe0c2",
+      "sha256": "fc64723aed0c3ba51e670032982ae6229a3132c6ff90a60be6dfc10d0a2992d1",
       "maximum_allowed_displacement_mm": 0.6,
       "regions": [
         {

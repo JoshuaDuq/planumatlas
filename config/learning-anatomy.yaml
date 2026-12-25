@@ -105,11 +105,11 @@ nextbrain:
     labels: [103, 111]
     notes:
       en: >-
-        Combines the medial septal nucleus and diagonal band labels. This is not a
-        segmentation of all septal nuclei.
+        Combines the medial septal nucleus and diagonal band labels. NextBrain’s medial septal
+        label also covers the lateral septal nucleus, which NextBrain does not separate.
       fr: >-
-        Réunit les étiquettes du noyau septal médial et de la bande diagonale. Il ne s’agit
-        pas d’une segmentation de tous les noyaux septaux.
+        Réunit les étiquettes du noyau septal médial et de la bande diagonale. Celle du noyau
+        septal médial couvre aussi le noyau septal latéral, que NextBrain ne distingue pas.
   - id: innominata
     color: [189, 127, 145]
     name: Substantia innominata and basal nucleus of Meynert

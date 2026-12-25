@@ -21,7 +21,12 @@ export interface DefinitionData {
     text: Localised;
   }[];
   /** What a sheet says of where its atlas puts a region, under Segmentation limits. */
-  notes: { regions: string[]; text: Localised }[];
+  notes: {
+    regions: string[];
+    /** The one brain it is true of. */
+    anatomy?: string;
+    text: Localised;
+  }[];
 }
 
 const data = records as DefinitionData;
@@ -48,7 +53,12 @@ export default function definitionOf(regionId: string): RegionDefinition | null 
   return definitions.get(regionId) ?? definitions.get(id) ?? null;
 }
 
-const notes = new Map(data.notes.flatMap(({ regions, text }) => regions.map((id) => [id, text])));
+const notes = new Map(
+  data.notes.flatMap(({ regions, ...note }) => regions.map((id) => [id, note] as const)),
+);
 
-/** Where an atlas draws this region away from the anatomy it names, or null. */
-export const noteOf = (regionId: string): Localised | null => notes.get(regionId) ?? null;
+/** Where an atlas draws this region away from the anatomy it names on this brain, or null. */
+export function noteOf(regionId: string, anatomy: string | undefined): Localised | null {
+  const note = notes.get(regionId);
+  return note && (!note.anatomy || note.anatomy === anatomy) ? note.text : null;
+}

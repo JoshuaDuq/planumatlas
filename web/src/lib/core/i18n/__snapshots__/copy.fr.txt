@@ -69,29 +69,6 @@
   "choi": "Atlas des réseaux striataux (Choi et al. 2012)",
   "aan": "Noyaux de l’éveil SegmentAAN (Olchanyi et al. 2025)"
  },
- "boundary": {
-  "heading": "Certitude des limites",
-  "summary": [
-   "[\"Alpha\",1,2] → \"Quasi-égalité sur Alpha des limites évaluées de cette région · 1 limite floue sur 2\"",
-   "[\"\",2,183] → \"Quasi-égalité sur  des limites évaluées de cette région · 2 limites floues sur 183\"",
-   "[\"Alpha\",183,12345] → \"Quasi-égalité sur Alpha des limites évaluées de cette région · 183 limites floues sur 12345\"",
-   "[\"\",12345,0] → \"Quasi-égalité sur  des limites évaluées de cette région · 12345 limites floues sur 0\"",
-   "[\"Alpha\",0,1] → \"Quasi-égalité sur Alpha des limites évaluées de cette région · 0 limite floue sur 1\""
-  ],
-  "soft": "floue",
-  "firm": "nette",
-  "more": [
-   "[0] → \"0 limites plus petites non listées.\"",
-   "[1] → \"1 limite plus petite non listée.\"",
-   "[2] → \"2 limites plus petites non listées.\"",
-   "[183] → \"183 limites plus petites non listées.\"",
-   "[12345] → \"12345 limites plus petites non listées.\""
-  ],
-  "note": [
-   "[\"Alpha\",\"\"] → \"Part de chaque limite commune, en voxels de Alpha, où les deux étiquettes les plus probables de NextBrain étaient cette paire, à moins de  l’une de l’autre. Sur la coupe, un trait plein est une limite nette, des tirets une limite floue (un tiers ou plus) et le gris une limite non évaluée. C’est la compétition du modèle entre ses propres étiquettes, pas l’accord avec une autre segmentation<NNBSP>; les limites de part et d’autre de la ligne médiane ne sont pas évaluées.\"",
-   "[\"\",\"Alpha\"] → \"Part de chaque limite commune, en voxels de , où les deux étiquettes les plus probables de NextBrain étaient cette paire, à moins de Alpha l’une de l’autre. Sur la coupe, un trait plein est une limite nette, des tirets une limite floue (un tiers ou plus) et le gris une limite non évaluée. C’est la compétition du modèle entre ses propres étiquettes, pas l’accord avec une autre segmentation<NNBSP>; les limites de part et d’autre de la ligne médiane ne sont pas évaluées.\""
-  ]
- },
  "circuits": {
   "heading": "Apprentissage guidé",
   "search": "Rechercher un circuit ou une carte",
@@ -1438,22 +1415,6 @@
   "constituentsNote": "Union de régions sources. Surface lissée<NNBSP>; volume issu de la segmentation source. Les petites régions sans surface apparaissent en coupe.",
   "constituentCutOnly": "Coupe seulement"
  },
- "layers": {
-  "heading": "Densité cellulaire par couche (BigBrain)",
-  "tableCaption": "La densité des cellules comptées dans chaque couche corticale de cette aire",
-  "columns": {
-   "layer": "Couche",
-   "cells": "Cellules par (0,1<NNBSP>mm)³"
-  },
-  "patches": [
-   "[\"Alpha\",\"\"] → \"Moyenne sur Alpha images de  dans BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort, ± un écart-type. Les couches ont été tracées à la main.\"",
-   "[\"\",\"Alpha\"] → \"Moyenne sur  images de Alpha dans BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort, ± un écart-type. Les couches ont été tracées à la main.\""
-  ],
-  "note": "Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales. Les densités sont reportées sur le cerveau affiché d’après le nom de l’aire et sont les mêmes des deux côtés.",
-  "failed": "Les densités cellulaires n’ont pas pu être téléchargées.",
-  "retry": "Réessayer",
-  "cellData": "Cellules (EBRAINS)"
- },
  "lesionTool": {
   "radius": "Rayon",
   "click": "Un clic sur le cerveau",
@@ -1958,44 +1919,6 @@
    "full": "Panneau entièrement ouvert"
   }
  },
- "stimulation": {
-  "heading": "Réponses à la stimulation",
-  "site": "Site thalamique",
-  "direction": "Sens",
-  "from": "Stimulé ici",
-  "to": "Enregistré ici",
-  "side": "Hémisphère",
-  "same": "Même côté",
-  "opposite": "Côté opposé",
-  "counts": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha paires sur  · Alpha personnes\"",
-   "[\"\",\"Alpha\",\"\"] → \" paires sur Alpha ·  personnes\""
-  ],
-  "noRate": "sans taux",
-  "none": "Aucune paire testée de ce côté.",
-  "untested": [
-   "[\"Alpha\"] → \"Non testés<NNBSP>: Alpha.\"",
-   "[\"\"] → \"Non testés<NNBSP>: .\""
-  ],
-  "note": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires de canaux de stéréo-EEG où une stimulation à impulsion unique a évoqué une réponse, regroupées sur Alpha personnes épileptiques<NNBSP>; un taux n’est tracé que pour les paires testées chez au moins  personnes. Les Alpha paires exclues par les auteurs ne sont pas comptées<NNBSP>: artefact, bruit, sites à 5 mm ou moins, ou une personne dont les données ne se regroupaient pas. Non mesuré dans ce cerveau<NNBSP>; les deux hémisphères montrent les mêmes valeurs.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Part des paires de canaux de stéréo-EEG où une stimulation à impulsion unique a évoqué une réponse, regroupées sur  personnes épileptiques<NNBSP>; un taux n’est tracé que pour les paires testées chez au moins Alpha personnes. Les  paires exclues par les auteurs ne sont pas comptées<NNBSP>: artefact, bruit, sites à 5 mm ou moins, ou une personne dont les données ne se regroupaient pas. Non mesuré dans ce cerveau<NNBSP>; les deux hémisphères montrent les mêmes valeurs.\""
-  ],
-  "basisContacts": [
-   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Prend l’étiquette Alpha des auteurs<NNBSP>:  des Alpha canaux corticaux de  personnes situés dans cette parcelle la portent.\"",
-   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"Prend l’étiquette  des auteurs<NNBSP>: Alpha des  canaux corticaux de Alpha personnes situés dans cette parcelle la portent.\""
-  ],
-  "basisName": [
-   "[\"Alpha\"] → \"Associée par son nom à l’étiquette Alpha des auteurs.\"",
-   "[\"\"] → \"Associée par son nom à l’étiquette  des auteurs.\""
-  ],
-  "basisParent": [
-   "[\"Alpha\"] → \"Cette structure reprend les données de stimulation de son groupe dans l’ensemble pédagogique pour Alpha.\"",
-   "[\"\"] → \"Cette structure reprend les données de stimulation de son groupe dans l’ensemble pédagogique pour .\""
-  ],
-  "thalamus": "Les auteurs ont regroupé les contacts thalamiques par position, pas par noyau<NNBSP>; toute structure thalamique montre donc les trois sites.",
-  "dataset": "Jeu de données Zenodo"
- },
  "connectivity": {
   "heading": "Connectivité fonctionnelle (IRMf de repos)",
   "strongest": "Corrélations les plus fortes",
@@ -2032,7 +1955,7 @@
   "compare": "Explorer les deux hémisphères · toutes les estimations",
   "measure": {
    "thickness": "Épaisseur corticale, patients moins témoins (d<NBSP>de<NBSP>Cohen)",
-   "volume": "Volume, patients moins témoins (d<NBSP>de<NBSP>Cohen)"
+   "volume": "Volume ajusté à la taille de la tête, patients moins témoins (d<NBSP>de<NBSP>Cohen)"
   },
   "direction": {
    "thickness": {
@@ -2229,7 +2152,7 @@
    "[\"\",\"Alpha\"] → \"Une structure de moins de  ne reçoit aucune part<NNBSP>: le recalage place une structure sur dix à plus de Alpha de sa position.\""
   ],
   "caveat": "Territoires typiques, d’après les infarctus de 1<NNBSP>298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau<NNBSP>: pas ses propres vaisseaux. Les infarctus délimitent six des 15 branches<NNBSP>; les autres suivent les gyrus ou les connaissances anatomiques. La circulation collatérale et les variantes anatomiques déplacent les territoires réels de plusieurs centimètres.",
-  "differs": "Les études anatomiques diffèrent de cet atlas par endroits. L’artère cérébrale antérieure irrigue le gyrus droit (gyrus rectus) et le cortex orbitaire médial. L’artère cérébelleuse supérieure irrigue une grande partie du noyau dentelé et la majeure partie du pédoncule cérébelleux supérieur."
+  "differs": "Les études anatomiques diffèrent de cet atlas par endroits. L’artère cérébrale antérieure irrigue le gyrus droit (gyrus rectus) et le cortex orbitaire médial. L’artère cérébelleuse supérieure irrigue une grande partie du noyau dentelé et la majeure partie du pédoncule cérébelleux supérieur. L’artère cérébrale postérieure contribue bien plus à l’hippocampe que l’artère choroïdienne antérieure."
  },
  "cerebellarFunctions": {
   "heading": "Régions fonctionnelles",
@@ -2239,7 +2162,7 @@
    "[\"Alpha\"] → \"Alpha ne se trouve dans aucune région que l’atlas trace sur ce cerveau.\"",
    "[\"\"] → \" ne se trouve dans aucune région que l’atlas trace sur ce cerveau.\""
   ],
-  "caveat": "Un atlas de groupe issu de sept jeux de données d’IRMf de tâches (Nettekoven et al. 2024), recalé sur ce cerveau depuis le gabarit SUIT<NNBSP>: pas la fonction mesurée de ce cerveau. Le recalage décale les limites de quelques millimètres, et les limites fonctionnelles individuelles diffèrent de celles du groupe."
+  "caveat": "Un atlas de groupe issu de sept jeux de données d’IRMf de tâches (Nettekoven et al. 2024), recalé sur ce cerveau depuis le gabarit SUIT<NNBSP>: pas la fonction mesurée de ce cerveau. Le recalage décale les limites de quelques millimètres, et les limites fonctionnelles individuelles diffèrent de celles du groupe. L’atlas n’a pas de région vestibulaire<NNBSP>: le lobule X indique donc d’autres régions, bien qu’il appartienne au vestibulocervelet."
  },
  "shortcuts": {
   "title": "Raccourcis clavier et gestes",
@@ -2758,6 +2681,10 @@
    "[\"Alpha\"] → \"rayon de Alpha à la taille dessinée\"",
    "[\"\"] → \"rayon de  à la taille dessinée\""
   ],
+  "drawn": [
+   "[\"Alpha\"] → \"Dessiné à Alpha de sa taille\"",
+   "[\"\"] → \"Dessiné à  de sa taille\""
+  ],
   "lengths": "Les longueurs sont à la taille dessinée, soit 0,9 de celles du gabarit.",
   "area": "À la taille dessinée, soit 0,81 de l’aire du gabarit.",
   "volume": "À la taille dessinée, soit 0,73 du volume du gabarit.",
@@ -2800,10 +2727,10 @@
    "caution": "Une moyenne, pas une personne<NNBSP>: la moyenne lisse les plis et brouille les petites structures, si bien que l’anatomie de personne ne ressemble à ceci. Ses lobules cérébelleux sont tracés là où CerebNet les place sur l’IRM moyenne, qui ne montre plus les fissures des hémisphères. Chaque segmentation est une estimation de modèle, et l’exactitude clinique n’a pas été validée."
   },
   "tracts": {
-   "scope": "La substance blanche d’un atlas moyen, construit à partir de 1<NNBSP>065 autres personnes.",
+   "scope": "La substance blanche d’un atlas moyenné sur d’autres personnes.",
    "shows": "23 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage<NNBSP>: l’atlas et le gabarit partagent un même espace. La couleur suit l’orientation locale<NNBSP>: rouge gauche–droite, vert avant–arrière, bleu haut–bas.",
-   "source": "L’atlas de tractographie moyen de population HCP1065 (Yeh 2022<NNBSP>; CC BY-SA 4.0), construit à partir des IRM de diffusion de 1<NNBSP>065 jeunes adultes du Human Connectome Project. Une trajectoire sur quatre est conservée, et chacune est raccourcie à ses extrémités pour rester dans le cerveau. Le faisceau longitudinal supérieur y est en trois parties et le corps calleux entier.",
-   "caution": "Une moyenne de 1<NNBSP>065 personnes, qui n’a été suivie dans aucun cerveau<NNBSP>: les voies de personne ne passent exactement ici, et une moyenne cache leur variabilité. Le nombre de trajectoires est la densité propre de l’atlas, et non un nombre d’axones ni la force d’une connexion. Presque aucune trajectoire corticospinale n’atteint l’aire du visage. Le cingulum comprend ses parties parahippocampiques, presque absentes du faisceau MGH CDMD. Ni carte de FA ni profil de faisceau ne sont publiés pour le gabarit."
+   "source": "L’atlas de tractographie moyen de population HCP1065 (Yeh 2022<NNBSP>; CC BY-SA 4.0), issu d’IRM de diffusion de jeunes adultes du Human Connectome Project. Son auteur le décrit comme une mise à jour de l’atlas HCP842, construit à partir de 842 personnes (Yeh et al. 2018). Une trajectoire sur quatre est conservée, et chacune est raccourcie à ses extrémités pour rester dans le cerveau. Le faisceau longitudinal supérieur y est en trois parties et le corps calleux entier.",
+   "caution": "Une moyenne de nombreuses personnes, qui n’a été suivie dans aucun cerveau<NNBSP>: les voies de personne ne passent exactement ici, et une moyenne cache leur variabilité. Le nombre de trajectoires est la densité propre de l’atlas, et non un nombre d’axones ni la force d’une connexion. Presque aucune trajectoire corticospinale n’atteint l’aire du visage. Le cingulum comprend ses parties parahippocampiques, presque absentes du faisceau MGH CDMD. Ni carte de FA ni profil de faisceau ne sont publiés pour le gabarit."
   },
   "coordinate": {
    "source": "Ce cerveau est MNI152NLin2009cAsym lui-même<NNBSP>: une coordonnée de cet espace y est placée en la multipliant par 0,9, sans recalage<NNBSP>; un «<NBSP>MNI<NBSP>» sans précision est lu comme MNI152NLin2009cAsym. L’espace de SPM12 y est reporté par un recalage (SynthMorph)<NNBSP>; aucun autre gabarit n’est proposé. Talairach n’est pas accepté.",
@@ -2837,7 +2764,7 @@
    "segmentation": "Segmentation",
    "colours": "Vue 3D"
   },
-  "coloursNote": "Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D reprend les couleurs des faces coupées. La région sélectionnée est teintée de sa couleur et son contour est tracé là où une grille de coupe l’identifie. L’affichage de l’accord des segmentations masque ces marques.",
+  "coloursNote": "Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D utilise les couleurs des étiquettes que lit la coupe<NNBSP>: celles de FreeSurfer sous le cortex avec l’ensemble pédagogique, et les étiquettes corticales de NextBrain avec NextBrain. Elles peuvent différer des faces coupées. La région sélectionnée est teintée de sa couleur et son contour est tracé là où une grille de coupe l’identifie. L’affichage de l’accord des segmentations masque ces marques.",
   "resetDisplay": "Réinitialiser l’affichage",
   "faOpacity": "Opacité FA",
   "faFailed": "La carte FA n’a pas pu être chargée.",
@@ -3082,7 +3009,7 @@
    "[\"Alpha\",\"\"] → \"Seule la bande centrale est dessinée. Bouger le pied augmente aussi l’activité bien au-delà, dans l’aire motrice supplémentaire, le cortex cingulaire et le lobe pariétal<NNBSP>: NaN–0<NBSP>% de la carte du pied à cet effet se trouve hors de la bande.\"",
    "[\"\",\"Alpha\"] → \"Seule la bande centrale est dessinée. Bouger le pied augmente aussi l’activité bien au-delà, dans l’aire motrice supplémentaire, le cortex cingulaire et le lobe pariétal<NNBSP>: 0–NaN<NBSP>% de la carte du pied à cet effet se trouve hors de la bande.\""
   ],
-  "sensorimotor": "À la résolution de 2<NBSP>mm des cartes de groupe, le cortex moteur et le cortex sensitif ne se distinguent pas<NNBSP>: chaque plage couvre les deux berges du sillon central.",
+  "sensorimotor": "À la résolution de 2<NBSP>mm des cartes de groupe, le cortex moteur et le cortex sensitif ne se distinguent pas<NNBSP>: chaque grande plage couvre les deux berges du sillon central. De plus petites plages atteignent aussi le seuil, dont une du pied, sous la langue, à gauche.",
   "five": "Cinq mouvements seulement<NNBSP>: le tronc, les doigts un à un et le visage au-delà de la langue n’ont pas été testés.",
   "sources": "Sources",
   "dataset": "Tâche motrice du HCP, cartes de groupe (NeuroVault 457)",
@@ -3388,8 +3315,8 @@
    "[\"\",\"Alpha\"] → \"Trop peu de paires ou d’implantations pour un taux<NNBSP>:  aire. Jamais testées<NNBSP>: Alpha aires.\""
   ],
   "ftractNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (valeur absolue du score z supérieure à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur Alpha personnes épileptiques<NNBSP>; un taux exige  paires issues de Alpha implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (valeur absolue du score z supérieure à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur  personnes épileptiques<NNBSP>; un taux exige Alpha paires issues de  implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires stimulation–enregistrement où la réponse moyennée sur une série d’impulsions uniques a dépassé un score z de 5 en valeur absolue en moins de 50<NNBSP>ms, agrégée par F-TRACT sur Alpha personnes épileptiques<NNBSP>; un taux exige  paires issues de Alpha implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Part des paires stimulation–enregistrement où la réponse moyennée sur une série d’impulsions uniques a dépassé un score z de 5 en valeur absolue en moins de 50<NNBSP>ms, agrégée par F-TRACT sur  personnes épileptiques<NNBSP>; un taux exige Alpha paires issues de  implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\""
   ],
   "ftractBasis": [
    "[\"Alpha\"] → \"Associée par son nom à l’aire Alpha de Julich-Brain 3.0 dans F-TRACT. F-TRACT a situé les contacts avec la carte volumique de Julich-Brain dans l’espace MNI152, pas sur cette surface.\"",
@@ -3428,6 +3355,83 @@
    "peak": "Pic, ms",
    "mad": "MAD, ms"
   }
+ },
+ "stimulation": {
+  "heading": "Réponses à la stimulation",
+  "site": "Site thalamique",
+  "direction": "Sens",
+  "from": "Stimulé ici",
+  "to": "Enregistré ici",
+  "side": "Hémisphère",
+  "same": "Même côté",
+  "opposite": "Côté opposé",
+  "counts": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha paires sur  · Alpha personnes\"",
+   "[\"\",\"Alpha\",\"\"] → \" paires sur Alpha ·  personnes\""
+  ],
+  "noRate": "sans taux",
+  "none": "Aucune paire testée de ce côté.",
+  "untested": [
+   "[\"Alpha\"] → \"Non testés<NNBSP>: Alpha.\"",
+   "[\"\"] → \"Non testés<NNBSP>: .\""
+  ],
+  "note": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires de canaux de stéréo-EEG où une stimulation à impulsion unique a évoqué une réponse, regroupées sur Alpha personnes épileptiques<NNBSP>; un taux n’est tracé que pour les paires testées chez au moins  personnes. Les Alpha paires exclues par les auteurs ne sont pas comptées<NNBSP>: artefact, bruit, sites à 5 mm ou moins, ou une personne dont les données ne se regroupaient pas. Non mesuré dans ce cerveau<NNBSP>; les deux hémisphères montrent les mêmes valeurs.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Part des paires de canaux de stéréo-EEG où une stimulation à impulsion unique a évoqué une réponse, regroupées sur  personnes épileptiques<NNBSP>; un taux n’est tracé que pour les paires testées chez au moins Alpha personnes. Les  paires exclues par les auteurs ne sont pas comptées<NNBSP>: artefact, bruit, sites à 5 mm ou moins, ou une personne dont les données ne se regroupaient pas. Non mesuré dans ce cerveau<NNBSP>; les deux hémisphères montrent les mêmes valeurs.\""
+  ],
+  "basisContacts": [
+   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Prend l’étiquette Alpha des auteurs<NNBSP>:  des Alpha canaux corticaux de  personnes situés dans cette parcelle la portent.\"",
+   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"Prend l’étiquette  des auteurs<NNBSP>: Alpha des  canaux corticaux de Alpha personnes situés dans cette parcelle la portent.\""
+  ],
+  "basisName": [
+   "[\"Alpha\"] → \"Associée par son nom à l’étiquette Alpha des auteurs.\"",
+   "[\"\"] → \"Associée par son nom à l’étiquette  des auteurs.\""
+  ],
+  "basisParent": [
+   "[\"Alpha\"] → \"Cette structure reprend les données de stimulation de son groupe dans l’ensemble pédagogique pour Alpha.\"",
+   "[\"\"] → \"Cette structure reprend les données de stimulation de son groupe dans l’ensemble pédagogique pour .\""
+  ],
+  "thalamus": "Les auteurs ont regroupé les contacts thalamiques par position, pas par noyau<NNBSP>; toute structure thalamique montre donc les trois sites.",
+  "dataset": "Jeu de données Zenodo"
+ },
+ "boundary": {
+  "heading": "Certitude des limites",
+  "summary": [
+   "[\"Alpha\",1,2] → \"Quasi-égalité sur Alpha des limites évaluées de cette région · 1 limite floue sur 2\"",
+   "[\"\",2,183] → \"Quasi-égalité sur  des limites évaluées de cette région · 2 limites floues sur 183\"",
+   "[\"Alpha\",183,12345] → \"Quasi-égalité sur Alpha des limites évaluées de cette région · 183 limites floues sur 12345\"",
+   "[\"\",12345,0] → \"Quasi-égalité sur  des limites évaluées de cette région · 12345 limites floues sur 0\"",
+   "[\"Alpha\",0,1] → \"Quasi-égalité sur Alpha des limites évaluées de cette région · 0 limite floue sur 1\""
+  ],
+  "soft": "floue",
+  "firm": "nette",
+  "more": [
+   "[0] → \"0 limites plus petites non listées.\"",
+   "[1] → \"1 limite plus petite non listée.\"",
+   "[2] → \"2 limites plus petites non listées.\"",
+   "[183] → \"183 limites plus petites non listées.\"",
+   "[12345] → \"12345 limites plus petites non listées.\""
+  ],
+  "note": [
+   "[\"Alpha\",\"\"] → \"Part de chaque limite commune, en voxels de Alpha, où les deux étiquettes les plus probables de NextBrain étaient cette paire, à moins de  l’une de l’autre. Sur la coupe, un trait plein est une limite nette, des tirets une limite floue (un tiers ou plus) et le gris une limite non évaluée. C’est la compétition du modèle entre ses propres étiquettes, pas l’accord avec une autre segmentation<NNBSP>; les limites de part et d’autre de la ligne médiane ne sont pas évaluées.\"",
+   "[\"\",\"Alpha\"] → \"Part de chaque limite commune, en voxels de , où les deux étiquettes les plus probables de NextBrain étaient cette paire, à moins de Alpha l’une de l’autre. Sur la coupe, un trait plein est une limite nette, des tirets une limite floue (un tiers ou plus) et le gris une limite non évaluée. C’est la compétition du modèle entre ses propres étiquettes, pas l’accord avec une autre segmentation<NNBSP>; les limites de part et d’autre de la ligne médiane ne sont pas évaluées.\""
+  ]
+ },
+ "layers": {
+  "heading": "Densité cellulaire par couche (BigBrain)",
+  "tableCaption": "La densité des cellules comptées dans chaque couche corticale de cette aire",
+  "columns": {
+   "layer": "Couche",
+   "cells": "Cellules par (0,1<NNBSP>mm)³"
+  },
+  "patches": [
+   "[\"Alpha\",\"\"] → \"Moyenne sur Alpha images de  dans BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort, ± un écart-type. Les couches ont été tracées à la main.\"",
+   "[\"\",\"Alpha\"] → \"Moyenne sur  images de Alpha dans BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort, ± un écart-type. Les couches ont été tracées à la main.\""
+  ],
+  "note": "Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales. Les densités sont reportées sur le cerveau affiché d’après le nom de l’aire et sont les mêmes des deux côtés.",
+  "failed": "Les densités cellulaires n’ont pas pu être téléchargées.",
+  "retry": "Réessayer",
+  "cellData": "Cellules (EBRAINS)"
  },
  "statistics": {
   "title": "Statistiques",
@@ -4356,9 +4360,9 @@
    "[\"Alpha\"] → \"Alpha constats avec un chevauchement inférieur à 1<NNBSP>%\"",
    "[\"\"] → \" constats avec un chevauchement inférieur à 1<NNBSP>%\""
   ],
-  "unmapped": [
-   "[\"Alpha\",\"\"] → \"Alpha constats sur  ne sont rattachés à aucune région et ne peuvent pas apparaître ici.\"",
-   "[\"\",\"Alpha\"] → \" constats sur Alpha ne sont rattachés à aucune région et ne peuvent pas apparaître ici.\""
+  "unreachable": [
+   "[\"Alpha\",\"\"] → \"Alpha constats sur  ne peuvent pas apparaître ici<NNBSP>: ils ne sont rattachés à aucune région, ou seulement à des lobules du cervelet, que ce rapport ne mesure pas.\"",
+   "[\"\",\"Alpha\"] → \" constats sur Alpha ne peuvent pas apparaître ici<NNBSP>: ils ne sont rattachés à aucune région, ou seulement à des lobules du cervelet, que ce rapport ne mesure pas.\""
   ]
  },
  "mri": {

@@ -2,6 +2,7 @@
   import { getAbortSignal, hasContext, untrack } from 'svelte';
   import { ASSET_BASE } from '../../../build/site.ts';
   import type { Snippet } from 'svelte';
+  import { nativeSpace } from '../../lib/core/coordinates/spaces.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
   import { sulcExtent } from '../../lib/core/catalog/sulcal-depth.ts';
@@ -359,6 +360,7 @@
       {
         lang: view.lang,
         anatomy: manifest.anatomy,
+        drawnScale: nativeSpace(manifest.coordinate_spaces)?.scale,
         atlas: view.atlas,
         // The tract reference and the circuit maps draw their own colours, not the masthead's.
         surfaceColor: reference || circuitMap ? 'tissue' : keyedSurface(view),

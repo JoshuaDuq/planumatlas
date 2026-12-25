@@ -18,7 +18,7 @@ export const en = {
   compare: 'Explore both hemispheres · all estimates',
   measure: {
     thickness: 'Cortical thickness, patients minus controls (Cohen’s\u00a0d)',
-    volume: 'Volume, patients minus controls (Cohen’s\u00a0d)',
+    volume: 'Volume adjusted for head size, patients minus controls (Cohen’s\u00a0d)',
   } satisfies Record<DisorderMeasure, string>,
   direction: {
     thickness: { smaller: 'thinner', larger: 'thicker' },
@@ -58,7 +58,7 @@ export const fr: typeof en = {
   compare: 'Explorer les deux hémisphères · toutes les estimations',
   measure: {
     thickness: 'Épaisseur corticale, patients moins témoins (d\u00a0de\u00a0Cohen)',
-    volume: 'Volume, patients moins témoins (d\u00a0de\u00a0Cohen)',
+    volume: 'Volume ajusté à la taille de la tête, patients moins témoins (d\u00a0de\u00a0Cohen)',
   },
   direction: {
     thickness: { smaller: 'plus mince', larger: 'plus épais' },

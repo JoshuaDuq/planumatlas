@@ -25,10 +25,12 @@ LEVEL_NAMES = {**{n: f"C{n}" for n in range(1, 8)}, **{n + 7: f"T{n}" for n in r
 NOTES = {
     "en": "This brain’s own cord, segmented from its T1 with the Spinal Cord Toolbox. "
           "The tracts and grey matter inside it are the PAM50 atlas registered to that cord: "
-          "the 1 mm scan does not resolve them in this person.",
+          "the 1 mm scan does not resolve them in this person. "
+          "PAM50’s tract borders come from an anatomical drawing.",
     "fr": "La moelle de ce cerveau, segmentée sur son IRM T1 avec la Spinal Cord Toolbox. "
           "Les faisceaux et la substance grise qu’elle contient sont l’atlas PAM50 recalé sur "
-          "cette moelle : l’IRM à 1 mm ne les résout pas chez cette personne.",
+          "cette moelle : l’IRM à 1 mm ne les résout pas chez cette personne. "
+          "Les limites des faisceaux de PAM50 viennent d’un dessin anatomique.",
 }
 
 
@@ -104,8 +106,8 @@ def describer(config):
     reach = levels(config)
     notes = {
         lang: f"{note} {span}" for (lang, note), span in zip(NOTES.items(), (
-            f"It reaches {reach[0]}–{reach[-1]}, where the scan ends.",
-            f"Elle atteint {reach[0]}–{reach[-1]}, où l’IRM s’arrête.",
+            f"It reaches vertebral levels {reach[0]}–{reach[-1]}, where the scan ends.",
+            f"Elle atteint les niveaux vertébraux {reach[0]} à {reach[-1]}, où l’IRM s’arrête.",
         ))
     }
 

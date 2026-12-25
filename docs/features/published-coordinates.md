@@ -162,7 +162,7 @@ A map's core is its voxels at 90% of its maximum or more. Area 4a fails the land
 
 An unstated "MNI" is read as MNI152NLin2009cAsym. Read in SPM12's space, the same numbers land a median of 2.32 mm away at the cortex of CDMD (95th percentile 4.21 mm). Read as MNI152NLin6Asym or MNI152Lin, they land 1.56 or 1.70 mm away (3.20 and 3.19 mm). SPM12's offsets were measured at the cortex of the template's FreeSurfer reconstruction, the other two at its SynthSeg cortex.
 
-MNI152NLin6Asym's field is not published, because TemplateFlow publishes no licence for it.
+MNI152NLin6Asym's field is not published. When it was made, TemplateFlow stated no licence for this template. Since version 2.0 (December 2026) it states FSL's, which allows non-commercial use only.
 
 A single Schaefer parcel from an MNI-space lookup agreed with this brain's projection at 47% of points in template cortex. The point landed outside this brain's cortical ribbon at 27%; where it landed in a parcel, 65% agreed. Over all the points that missed, the landing lay a median of 1.6 mm (90th percentile 5.4 mm) from the nearest voxel of the parcel named. The median was 2.3 mm (6.1 mm) where it landed in another parcel and 1.2 mm (4.2 mm) outside the ribbon. These figures were measured on CDMD on 2026-12-21, at every 1 mm voxel of the template's Schaefer parcellation. `config/coordinate-spaces.yaml` records them; no published file or test repeats them.
 

@@ -30,6 +30,7 @@ export const en = {
   centroid: 'Centroid (MNI)',
   centre: (point: string) => `Centre ${point} MNI`,
   radius: (size: string) => `${size} radius at the drawn size`,
+  drawn: (scale: string) => `Drawn at ${scale} of its size`,
   lengths: 'Lengths are at the drawn size, 0.9 of the template’s own.',
   area: 'At the drawn size, 0.81 of the template’s own area.',
   volume: 'At the drawn size, 0.73 of the template’s own volume.',
@@ -57,13 +58,13 @@ export const en = {
       'An average, not a person: averaging smooths the folds and blurs small structures, so nobody’s anatomy looks like this. Its cerebellar lobules are drawn where CerebNet places them on the averaged scan, which no longer shows the fissures of the hemispheres. Every segmentation is a model estimate, and clinical accuracy has not been validated.',
   },
   tracts: {
-    scope: 'White matter from an averaged atlas, built from 1\u202f065 other people.',
+    scope: 'White matter from an atlas averaged over other people.',
     shows:
       '23 white-matter bundles of a population-averaged atlas, placed on the template by its scale alone, with no registration: the atlas and the template share one space. Colour is local orientation: red left–right, green front–back, blue up–down.',
     source:
-      'The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), built from the diffusion scans of 1\u202f065 Human Connectome Project young adults. Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.',
+      'The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), from diffusion scans of Human Connectome Project young adults. Its author describes it as an update of the HCP842 atlas, built from 842 people (Yeh et al. 2018). Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.',
     caution:
-      'An average over 1\u202f065 people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. Almost no corticospinal streamline reaches the face area. The cingulum includes its parahippocampal parts, which are nearly absent from the MGH CDMD bundle. No FA map and no tract profile is published for the template.',
+      'An average over many people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. Almost no corticospinal streamline reaches the face area. The cingulum includes its parahippocampal parts, which are nearly absent from the MGH CDMD bundle. No FA map and no tract profile is published for the template.',
   },
   coordinate: {
     source:
@@ -106,6 +107,7 @@ export const fr: typeof en = {
   centroid: 'Centroïde (MNI)',
   centre: (point: string) => `Centre ${point}, MNI`,
   radius: (size: string) => `rayon de ${size} à la taille dessinée`,
+  drawn: (scale: string) => `Dessiné à ${scale} de sa taille`,
   lengths: 'Les longueurs sont à la taille dessinée, soit 0,9 de celles du gabarit.',
   area: 'À la taille dessinée, soit 0,81 de l’aire du gabarit.',
   volume: 'À la taille dessinée, soit 0,73 du volume du gabarit.',
@@ -133,14 +135,13 @@ export const fr: typeof en = {
       'Une moyenne, pas une personne : la moyenne lisse les plis et brouille les petites structures, si bien que l’anatomie de personne ne ressemble à ceci. Ses lobules cérébelleux sont tracés là où CerebNet les place sur l’IRM moyenne, qui ne montre plus les fissures des hémisphères. Chaque segmentation est une estimation de modèle, et l’exactitude clinique n’a pas été validée.',
   },
   tracts: {
-    scope:
-      'La substance blanche d’un atlas moyen, construit à partir de 1\u202f065 autres personnes.',
+    scope: 'La substance blanche d’un atlas moyenné sur d’autres personnes.',
     shows:
       '23 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage\u202f: l’atlas et le gabarit partagent un même espace. La couleur suit l’orientation locale\u202f: rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
     source:
-      'L’atlas de tractographie moyen de population HCP1065 (Yeh 2022\u202f; CC BY-SA 4.0), construit à partir des IRM de diffusion de 1\u202f065 jeunes adultes du Human Connectome Project. Une trajectoire sur quatre est conservée, et chacune est raccourcie à ses extrémités pour rester dans le cerveau. Le faisceau longitudinal supérieur y est en trois parties et le corps calleux entier.',
+      'L’atlas de tractographie moyen de population HCP1065 (Yeh 2022\u202f; CC BY-SA 4.0), issu d’IRM de diffusion de jeunes adultes du Human Connectome Project. Son auteur le décrit comme une mise à jour de l’atlas HCP842, construit à partir de 842 personnes (Yeh et al. 2018). Une trajectoire sur quatre est conservée, et chacune est raccourcie à ses extrémités pour rester dans le cerveau. Le faisceau longitudinal supérieur y est en trois parties et le corps calleux entier.',
     caution:
-      'Une moyenne de 1\u202f065 personnes, qui n’a été suivie dans aucun cerveau\u202f: les voies de personne ne passent exactement ici, et une moyenne cache leur variabilité. Le nombre de trajectoires est la densité propre de l’atlas, et non un nombre d’axones ni la force d’une connexion. Presque aucune trajectoire corticospinale n’atteint l’aire du visage. Le cingulum comprend ses parties parahippocampiques, presque absentes du faisceau MGH CDMD. Ni carte de FA ni profil de faisceau ne sont publiés pour le gabarit.',
+      'Une moyenne de nombreuses personnes, qui n’a été suivie dans aucun cerveau\u202f: les voies de personne ne passent exactement ici, et une moyenne cache leur variabilité. Le nombre de trajectoires est la densité propre de l’atlas, et non un nombre d’axones ni la force d’une connexion. Presque aucune trajectoire corticospinale n’atteint l’aire du visage. Le cingulum comprend ses parties parahippocampiques, presque absentes du faisceau MGH CDMD. Ni carte de FA ni profil de faisceau ne sont publiés pour le gabarit.',
   },
   coordinate: {
     source:

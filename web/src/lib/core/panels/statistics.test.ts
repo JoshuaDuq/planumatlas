@@ -86,6 +86,30 @@ describe('the Statistics sheet', () => {
     expect(en.regions).not.toHaveProperty('note');
   });
 
+  it('gives no measurement of an area projected over the hippocampus', () => {
+    const area = { hemisphere: 'left', kind: 'cortex', atlas: 'hcp-mmp', surface_area_mm2: 663.1 };
+    const listed = [
+      { ...area, id: 'hcp-mmp:left:120', label: 'H · left', source_name: 'L_H_ROI' },
+      { ...area, id: 'hcp-mmp:left:1', label: 'V1 · left', source_name: 'L_V1_ROI' },
+    ] as Region[];
+    const measured = {
+      ...registered,
+      thickness: {
+        ...registered.thickness!,
+        regions: { 'hcp-mmp:left:120': [2, 0.5], 'hcp-mmp:left:1': [2, 0.5] },
+      },
+    } as ScanStatistics;
+    const { regions: shown } = statisticsSheet({
+      regions: listed,
+      statistics: measured,
+      atlas: 'hcp-mmp',
+      lang: 'en',
+    });
+    const [projected, visual] = texts(shown!.table)!;
+    expect(projected!.slice(1)).toEqual(['Left', '', '']);
+    expect(visual!.slice(1)).toEqual(['Left', `663${NNBSP}mm²`, `2.00${NNBSP}mm`]);
+  });
+
   it('gives a subject folder’s structures aseg.stats’ corrected volumes to the tenth, and says which volumes it shows', () => {
     const counted = sheet(registered);
     const counts = `Voxel counts at 1${NNBSP}mm³, without the partial-volume correction of aseg.stats’ Volume_mm3.`;

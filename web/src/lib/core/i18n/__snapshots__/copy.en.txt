@@ -69,29 +69,6 @@
   "choi": "Striatal network atlas (Choi et al. 2012)",
   "aan": "SegmentAAN arousal nuclei (Olchanyi et al. 2025)"
  },
- "boundary": {
-  "heading": "Boundary certainty",
-  "summary": [
-   "[\"Alpha\",1,2] → \"Near tie on Alpha of this region’s rated boundary · 1 of 2 boundaries soft\"",
-   "[\"\",2,183] → \"Near tie on  of this region’s rated boundary · 2 of 183 boundaries soft\"",
-   "[\"Alpha\",183,12345] → \"Near tie on Alpha of this region’s rated boundary · 183 of 12345 boundaries soft\"",
-   "[\"\",12345,0] → \"Near tie on  of this region’s rated boundary · 12345 of 0 boundaries soft\"",
-   "[\"Alpha\",0,1] → \"Near tie on Alpha of this region’s rated boundary · 0 of 1 boundary soft\""
-  ],
-  "soft": "soft",
-  "firm": "firm",
-  "more": [
-   "[0] → \"0 smaller boundaries not listed.\"",
-   "[1] → \"1 smaller boundary not listed.\"",
-   "[2] → \"2 smaller boundaries not listed.\"",
-   "[183] → \"183 smaller boundaries not listed.\"",
-   "[12345] → \"12345 smaller boundaries not listed.\""
-  ],
-  "note": [
-   "[\"Alpha\",\"\"] → \"Share of each shared boundary, in Alpha voxels, where NextBrain’s two most probable labels were this pair and within  of each other. On the cut, solid is firm, dashed is soft (a third or more) and grey is not rated. This is the model’s own competition between its labels, not agreement with another segmentation; boundaries across the midline are not rated.\"",
-   "[\"\",\"Alpha\"] → \"Share of each shared boundary, in  voxels, where NextBrain’s two most probable labels were this pair and within Alpha of each other. On the cut, solid is firm, dashed is soft (a third or more) and grey is not rated. This is the model’s own competition between its labels, not agreement with another segmentation; boundaries across the midline are not rated.\""
-  ]
- },
  "circuits": {
   "heading": "Guided learning",
   "search": "Search circuits and maps",
@@ -1438,22 +1415,6 @@
   "constituentsNote": "Union of source regions. Surface smoothed; volume from the source segmentation. Small regions without a surface appear on cuts.",
   "constituentCutOnly": "Cut only"
  },
- "layers": {
-  "heading": "Cell density by layer (BigBrain)",
-  "tableCaption": "The density of cells counted in each cortical layer of this area",
-  "columns": {
-   "layer": "Layer",
-   "cells": "Cells per (0.1<NNBSP>mm)³"
-  },
-  "patches": [
-   "[\"Alpha\",\"\"] → \"Mean over Alpha image patches of  in BigBrain, the post-mortem brain of a 65-year-old man, ± one standard deviation. The layers were drawn by hand.\"",
-   "[\"\",\"Alpha\"] → \"Mean over  image patches of Alpha in BigBrain, the post-mortem brain of a 65-year-old man, ± one standard deviation. The layers were drawn by hand.\""
-  ],
-  "note": "The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells. The densities reach the brain shown here by the name of the area, and are the same on both sides.",
-  "failed": "The cell densities could not be downloaded.",
-  "retry": "Retry",
-  "cellData": "Cells (EBRAINS)"
- },
  "lesionTool": {
   "radius": "Radius",
   "click": "A click on the brain",
@@ -1958,44 +1919,6 @@
    "full": "Panel fully open"
   }
  },
- "stimulation": {
-  "heading": "Stimulation responses",
-  "site": "Thalamic site",
-  "direction": "Direction",
-  "from": "Stimulated here",
-  "to": "Recorded here",
-  "side": "Hemisphere",
-  "same": "Same side",
-  "opposite": "Opposite side",
-  "counts": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha of  pairs · Alpha people\"",
-   "[\"\",\"Alpha\",\"\"] → \" of Alpha pairs ·  people\""
-  ],
-  "noRate": "no rate",
-  "none": "No pairs tested on this side.",
-  "untested": [
-   "[\"Alpha\"] → \"Not tested: Alpha.\"",
-   "[\"\"] → \"Not tested: .\""
-  ],
-  "note": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stereo-EEG channel pairs in which single-pulse stimulation evoked a response, pooled over Alpha people with epilepsy; a rate is drawn only from pairs tested in at least  people. Alpha pairs the authors excluded are not counted: artefact, noise, sites within 5 mm, or one person whose data did not cluster. Not measured in this brain; both hemispheres show the same values.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Share of stereo-EEG channel pairs in which single-pulse stimulation evoked a response, pooled over  people with epilepsy; a rate is drawn only from pairs tested in at least Alpha people.  pairs the authors excluded are not counted: artefact, noise, sites within 5 mm, or one person whose data did not cluster. Not measured in this brain; both hemispheres show the same values.\""
-  ],
-  "basisContacts": [
-   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Takes the authors’ label Alpha:  of the Alpha cortical channels from  people that land in this parcel carry it.\"",
-   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"Takes the authors’ label : Alpha of the  cortical channels from Alpha people that land in this parcel carry it.\""
-  ],
-  "basisName": [
-   "[\"Alpha\"] → \"Matched by name to the authors’ label Alpha.\"",
-   "[\"\"] → \"Matched by name to the authors’ label .\""
-  ],
-  "basisParent": [
-   "[\"Alpha\"] → \"This structure inherits the stimulation data for Alpha from its group in the teaching set.\"",
-   "[\"\"] → \"This structure inherits the stimulation data for  from its group in the teaching set.\""
-  ],
-  "thalamus": "The authors grouped thalamic contacts by position, not by nucleus, so every thalamic structure shows all three sites.",
-  "dataset": "Zenodo dataset"
- },
  "connectivity": {
   "heading": "Functional connectivity (resting fMRI)",
   "strongest": "Strongest correlations",
@@ -2032,7 +1955,7 @@
   "compare": "Explore both hemispheres · all estimates",
   "measure": {
    "thickness": "Cortical thickness, patients minus controls (Cohen’s<NBSP>d)",
-   "volume": "Volume, patients minus controls (Cohen’s<NBSP>d)"
+   "volume": "Volume adjusted for head size, patients minus controls (Cohen’s<NBSP>d)"
   },
   "direction": {
    "thickness": {
@@ -2229,7 +2152,7 @@
    "[\"\",\"Alpha\"] → \"A structure under  is given no shares: registration lands one structure in ten more than Alpha off.\""
   ],
   "caveat": "Typical territories from the infarcts of 1<NNBSP>298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Infarcts outline six of the 15 branches; the others follow gyri or anatomical knowledge. Collateral flow and variant anatomy move real territories by centimetres.",
-  "differs": "Anatomical studies differ from this atlas in places. The anterior cerebral artery supplies the straight gyrus and medial orbital cortex. The superior cerebellar artery supplies much of the dentate nucleus and most of the superior cerebellar peduncle."
+  "differs": "Anatomical studies differ from this atlas in places. The anterior cerebral artery supplies the straight gyrus and medial orbital cortex. The superior cerebellar artery supplies much of the dentate nucleus and most of the superior cerebellar peduncle. The posterior cerebral artery contributes much more to the hippocampus than the anterior choroidal artery."
  },
  "cerebellarFunctions": {
   "heading": "Functional regions",
@@ -2239,7 +2162,7 @@
    "[\"Alpha\"] → \"Alpha lies in no region the atlas draws on this brain.\"",
    "[\"\"] → \" lies in no region the atlas draws on this brain.\""
   ],
-  "caveat": "A group atlas from seven task-based fMRI datasets (Nettekoven et al. 2024), registered onto this brain from the SUIT template: not this brain’s measured function. Registration places borders a few millimetres off, and individual functional borders differ from the group’s."
+  "caveat": "A group atlas from seven task-based fMRI datasets (Nettekoven et al. 2024), registered onto this brain from the SUIT template: not this brain’s measured function. Registration places borders a few millimetres off, and individual functional borders differ from the group’s. The atlas has no vestibular region, so lobule X lists other regions although it belongs to the vestibulocerebellum."
  },
  "shortcuts": {
   "title": "Keyboard shortcuts and gestures",
@@ -2758,6 +2681,10 @@
    "[\"Alpha\"] → \"Alpha radius at the drawn size\"",
    "[\"\"] → \" radius at the drawn size\""
   ],
+  "drawn": [
+   "[\"Alpha\"] → \"Drawn at Alpha of its size\"",
+   "[\"\"] → \"Drawn at  of its size\""
+  ],
   "lengths": "Lengths are at the drawn size, 0.9 of the template’s own.",
   "area": "At the drawn size, 0.81 of the template’s own area.",
   "volume": "At the drawn size, 0.73 of the template’s own volume.",
@@ -2800,10 +2727,10 @@
    "caution": "An average, not a person: averaging smooths the folds and blurs small structures, so nobody’s anatomy looks like this. Its cerebellar lobules are drawn where CerebNet places them on the averaged scan, which no longer shows the fissures of the hemispheres. Every segmentation is a model estimate, and clinical accuracy has not been validated."
   },
   "tracts": {
-   "scope": "White matter from an averaged atlas, built from 1<NNBSP>065 other people.",
+   "scope": "White matter from an atlas averaged over other people.",
    "shows": "23 white-matter bundles of a population-averaged atlas, placed on the template by its scale alone, with no registration: the atlas and the template share one space. Colour is local orientation: red left–right, green front–back, blue up–down.",
-   "source": "The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), built from the diffusion scans of 1<NNBSP>065 Human Connectome Project young adults. Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.",
-   "caution": "An average over 1<NNBSP>065 people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. Almost no corticospinal streamline reaches the face area. The cingulum includes its parahippocampal parts, which are nearly absent from the MGH CDMD bundle. No FA map and no tract profile is published for the template."
+   "source": "The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), from diffusion scans of Human Connectome Project young adults. Its author describes it as an update of the HCP842 atlas, built from 842 people (Yeh et al. 2018). Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.",
+   "caution": "An average over many people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. Almost no corticospinal streamline reaches the face area. The cingulum includes its parahippocampal parts, which are nearly absent from the MGH CDMD bundle. No FA map and no tract profile is published for the template."
   },
   "coordinate": {
    "source": "This brain is MNI152NLin2009cAsym itself, so a coordinate in it is placed by scaling it by 0.9, with no registration; an unstated “MNI” is read as MNI152NLin2009cAsym. SPM12’s space is carried onto it through a registration (SynthMorph); no other template is offered. Talairach is not accepted.",
@@ -2837,7 +2764,7 @@
    "segmentation": "Segmentation",
    "colours": "3D view"
   },
-  "coloursNote": "Segmentation uses the FreeSurfer aseg colours. 3D view uses the colours of the cut faces. The selected region is tinted in its colour and outlined where a cut grid labels it. Showing segmentation agreement hides these marks.",
+  "coloursNote": "Segmentation uses the FreeSurfer aseg colours. 3D view uses the colours of the labels the cut samples: FreeSurfer’s below the cortex with the teaching set, and NextBrain’s own cortical labels with NextBrain. They can differ from the cut faces. The selected region is tinted in its colour and outlined where a cut grid labels it. Showing segmentation agreement hides these marks.",
   "resetDisplay": "Reset display",
   "faOpacity": "FA opacity",
   "faFailed": "The FA map could not be loaded.",
@@ -3082,7 +3009,7 @@
    "[\"Alpha\",\"\"] → \"Only the central strip is drawn. Moving the foot also raises activity well beyond it, in the supplementary motor area, the cingulate cortex and the parietal lobe: NaN–0% of the foot’s map at that effect lies off the strip.\"",
    "[\"\",\"Alpha\"] → \"Only the central strip is drawn. Moving the foot also raises activity well beyond it, in the supplementary motor area, the cingulate cortex and the parietal lobe: 0–NaN% of the foot’s map at that effect lies off the strip.\""
   ],
-  "sensorimotor": "At the group maps’ 2<NNBSP>mm resolution motor and sensory cortex cannot be told apart: each patch spans both banks of the central sulcus.",
+  "sensorimotor": "At the group maps’ 2<NNBSP>mm resolution motor and sensory cortex cannot be told apart: each large patch spans both banks of the central sulcus. Smaller patches also reach the threshold, one of them for the foot, below the tongue on the left.",
   "five": "Five movements only: the trunk, single fingers and the face beyond the tongue were not tested.",
   "sources": "Sources",
   "dataset": "HCP motor task, group maps (NeuroVault 457)",
@@ -3388,8 +3315,8 @@
    "[\"\",\"Alpha\"] → \"Too few pairs or implantations for a rate:  areas. Never tested: Alpha areas.\""
   ],
   "ftractNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which the response averaged over a run of single pulses exceeded an absolute z-score of 5 within 50<NNBSP>ms, aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which the response averaged over a run of single pulses exceeded an absolute z-score of 5 within 50<NNBSP>ms, aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
   ],
   "ftractBasis": [
    "[\"Alpha\"] → \"Matched by name to F-TRACT’s Julich-Brain 3.0 area Alpha. F-TRACT placed contacts with Julich-Brain’s volumetric map in MNI152 space, not on this surface.\"",
@@ -3428,6 +3355,83 @@
    "peak": "Peak, ms",
    "mad": "MAD, ms"
   }
+ },
+ "stimulation": {
+  "heading": "Stimulation responses",
+  "site": "Thalamic site",
+  "direction": "Direction",
+  "from": "Stimulated here",
+  "to": "Recorded here",
+  "side": "Hemisphere",
+  "same": "Same side",
+  "opposite": "Opposite side",
+  "counts": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha of  pairs · Alpha people\"",
+   "[\"\",\"Alpha\",\"\"] → \" of Alpha pairs ·  people\""
+  ],
+  "noRate": "no rate",
+  "none": "No pairs tested on this side.",
+  "untested": [
+   "[\"Alpha\"] → \"Not tested: Alpha.\"",
+   "[\"\"] → \"Not tested: .\""
+  ],
+  "note": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stereo-EEG channel pairs in which single-pulse stimulation evoked a response, pooled over Alpha people with epilepsy; a rate is drawn only from pairs tested in at least  people. Alpha pairs the authors excluded are not counted: artefact, noise, sites within 5 mm, or one person whose data did not cluster. Not measured in this brain; both hemispheres show the same values.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Share of stereo-EEG channel pairs in which single-pulse stimulation evoked a response, pooled over  people with epilepsy; a rate is drawn only from pairs tested in at least Alpha people.  pairs the authors excluded are not counted: artefact, noise, sites within 5 mm, or one person whose data did not cluster. Not measured in this brain; both hemispheres show the same values.\""
+  ],
+  "basisContacts": [
+   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Takes the authors’ label Alpha:  of the Alpha cortical channels from  people that land in this parcel carry it.\"",
+   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"Takes the authors’ label : Alpha of the  cortical channels from Alpha people that land in this parcel carry it.\""
+  ],
+  "basisName": [
+   "[\"Alpha\"] → \"Matched by name to the authors’ label Alpha.\"",
+   "[\"\"] → \"Matched by name to the authors’ label .\""
+  ],
+  "basisParent": [
+   "[\"Alpha\"] → \"This structure inherits the stimulation data for Alpha from its group in the teaching set.\"",
+   "[\"\"] → \"This structure inherits the stimulation data for  from its group in the teaching set.\""
+  ],
+  "thalamus": "The authors grouped thalamic contacts by position, not by nucleus, so every thalamic structure shows all three sites.",
+  "dataset": "Zenodo dataset"
+ },
+ "boundary": {
+  "heading": "Boundary certainty",
+  "summary": [
+   "[\"Alpha\",1,2] → \"Near tie on Alpha of this region’s rated boundary · 1 of 2 boundaries soft\"",
+   "[\"\",2,183] → \"Near tie on  of this region’s rated boundary · 2 of 183 boundaries soft\"",
+   "[\"Alpha\",183,12345] → \"Near tie on Alpha of this region’s rated boundary · 183 of 12345 boundaries soft\"",
+   "[\"\",12345,0] → \"Near tie on  of this region’s rated boundary · 12345 of 0 boundaries soft\"",
+   "[\"Alpha\",0,1] → \"Near tie on Alpha of this region’s rated boundary · 0 of 1 boundary soft\""
+  ],
+  "soft": "soft",
+  "firm": "firm",
+  "more": [
+   "[0] → \"0 smaller boundaries not listed.\"",
+   "[1] → \"1 smaller boundary not listed.\"",
+   "[2] → \"2 smaller boundaries not listed.\"",
+   "[183] → \"183 smaller boundaries not listed.\"",
+   "[12345] → \"12345 smaller boundaries not listed.\""
+  ],
+  "note": [
+   "[\"Alpha\",\"\"] → \"Share of each shared boundary, in Alpha voxels, where NextBrain’s two most probable labels were this pair and within  of each other. On the cut, solid is firm, dashed is soft (a third or more) and grey is not rated. This is the model’s own competition between its labels, not agreement with another segmentation; boundaries across the midline are not rated.\"",
+   "[\"\",\"Alpha\"] → \"Share of each shared boundary, in  voxels, where NextBrain’s two most probable labels were this pair and within Alpha of each other. On the cut, solid is firm, dashed is soft (a third or more) and grey is not rated. This is the model’s own competition between its labels, not agreement with another segmentation; boundaries across the midline are not rated.\""
+  ]
+ },
+ "layers": {
+  "heading": "Cell density by layer (BigBrain)",
+  "tableCaption": "The density of cells counted in each cortical layer of this area",
+  "columns": {
+   "layer": "Layer",
+   "cells": "Cells per (0.1<NNBSP>mm)³"
+  },
+  "patches": [
+   "[\"Alpha\",\"\"] → \"Mean over Alpha image patches of  in BigBrain, the post-mortem brain of a 65-year-old man, ± one standard deviation. The layers were drawn by hand.\"",
+   "[\"\",\"Alpha\"] → \"Mean over  image patches of Alpha in BigBrain, the post-mortem brain of a 65-year-old man, ± one standard deviation. The layers were drawn by hand.\""
+  ],
+  "note": "The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells. The densities reach the brain shown here by the name of the area, and are the same on both sides.",
+  "failed": "The cell densities could not be downloaded.",
+  "retry": "Retry",
+  "cellData": "Cells (EBRAINS)"
  },
  "statistics": {
   "title": "Statistics",
@@ -4356,9 +4360,9 @@
    "[\"Alpha\"] → \"Alpha findings with overlaps under 1%\"",
    "[\"\"] → \" findings with overlaps under 1%\""
   ],
-  "unmapped": [
-   "[\"Alpha\",\"\"] → \"Alpha of  findings have no mapped region and cannot appear here.\"",
-   "[\"\",\"Alpha\"] → \" of Alpha findings have no mapped region and cannot appear here.\""
+  "unreachable": [
+   "[\"Alpha\",\"\"] → \"Alpha of  findings cannot appear here: they have no mapped region, or only cerebellar lobules, which this report does not measure.\"",
+   "[\"\",\"Alpha\"] → \" of Alpha findings cannot appear here: they have no mapped region, or only cerebellar lobules, which this report does not measure.\""
   ]
  },
  "mri": {

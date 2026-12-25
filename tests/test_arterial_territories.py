@@ -78,7 +78,14 @@ def test_no_cortex_takes_a_cerebellar_or_basilar_artery(anatomy):
     config = read_config(anatomy)
     below = {t["id"] for t in definition()["territories"] if t["major"] == "vb"}
     manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
-    cortex = [region for region in manifest["regions"] if region["kind"] == "cortex" and region.get("territories")]
+
+    def is_cortex(region):
+        # NextBrain draws its cortex, labels 2001 to 2035 on each side, on cuts alone.
+        return region["kind"] == "cortex" or (
+            region["atlas"] == "nextbrain" and 2000 < int(region["id"].split(":")[2]) % 10000 < 2036)
+
+    cortex = [region for region in manifest["regions"] if is_cortex(region) and region.get("territories")]
+    assert sum(region["atlas"] == "nextbrain" for region in cortex) > 60
     assert len(cortex) > 1000
     assert not [region["id"] for region in cortex if below & {s["territory"] for s in region["territories"]}]
     fusiform = next(region for region in cortex if region["id"] == "destrieux:left:21")

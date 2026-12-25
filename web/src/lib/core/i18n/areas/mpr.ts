@@ -16,7 +16,7 @@ export const en = {
   overlay: 'Labels',
   overlays: { none: 'None', segmentation: 'Segmentation', colours: '3D view' },
   coloursNote:
-    'Segmentation uses the FreeSurfer aseg colours. 3D view uses the colours of the cut faces. The selected region is tinted in its colour and outlined where a cut grid labels it. Showing segmentation agreement hides these marks.',
+    'Segmentation uses the FreeSurfer aseg colours. 3D view uses the colours of the labels the cut samples: FreeSurfer’s below the cortex with the teaching set, and NextBrain’s own cortical labels with NextBrain. They can differ from the cut faces. The selected region is tinted in its colour and outlined where a cut grid labels it. Showing segmentation agreement hides these marks.',
   resetDisplay: 'Reset display',
   faOpacity: 'FA opacity',
   faFailed: 'The FA map could not be loaded.',
@@ -83,7 +83,7 @@ export const fr: typeof en = {
   overlay: 'Étiquettes',
   overlays: { none: 'Aucune', segmentation: 'Segmentation', colours: 'Vue 3D' },
   coloursNote:
-    'Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D reprend les couleurs des faces coupées. La région sélectionnée est teintée de sa couleur et son contour est tracé là où une grille de coupe l’identifie. L’affichage de l’accord des segmentations masque ces marques.',
+    'Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D utilise les couleurs des étiquettes que lit la coupe\u202f: celles de FreeSurfer sous le cortex avec l’ensemble pédagogique, et les étiquettes corticales de NextBrain avec NextBrain. Elles peuvent différer des faces coupées. La région sélectionnée est teintée de sa couleur et son contour est tracé là où une grille de coupe l’identifie. L’affichage de l’accord des segmentations masque ces marques.',
   resetDisplay: 'Réinitialiser l’affichage',
   faOpacity: 'Opacité FA',
   faFailed: 'La carte FA n’a pas pu être chargée.',

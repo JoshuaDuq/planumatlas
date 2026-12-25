@@ -7,7 +7,7 @@ import { page, userEvent } from 'vitest/browser';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
 import type { FtractParcel, StimulationFtract } from '../../lib/core/catalog/stimulation-ftract.ts';
 import * as words from '../../lib/core/i18n/areas/ftract.ts';
-import { t } from '../../lib/core/i18n/index.ts';
+import * as stimulation from '../../lib/core/i18n/areas/stimulation.ts';
 import type { Region } from '../../lib/types/index.ts';
 import { createFtractStore } from '../../lib/state/ftract.svelte.ts';
 import { expectAxeClean } from '../../lib/ui/a11y-test-support.ts';
@@ -15,7 +15,7 @@ import '../../styles/index.css';
 import './inspector.css';
 import FtractSection from './FtractSection.svelte';
 
-const copy = { ...t('en', 'stimulation'), ...words.en };
+const copy = { ...stimulation.en, ...words.en };
 
 const parcel = (name: string, hemisphere: 'left' | 'right', region: string | null) =>
   ({ name, hemisphere, region, area: region ? name : null }) satisfies FtractParcel;
@@ -77,7 +77,7 @@ async function open(lang: 'en' | 'fr' = 'en') {
     lang,
     ftract: loaded,
   });
-  await userEvent.click(page.getByText(t(lang, 'stimulation').heading));
+  await userEvent.click(page.getByText((lang === 'fr' ? stimulation.fr : stimulation.en).heading));
 }
 
 const rows = () => [...document.querySelectorAll('.stimulation-row')].map(text);
@@ -171,7 +171,9 @@ test.each([
     expect(document.querySelector('.evidence-section')).toBeNull();
     await screen.rerender({ region: AREA });
     expect(reads).toHaveLength(1);
-    await userEvent.click(page.getByText(t(lang, 'stimulation').heading));
+    await userEvent.click(
+      page.getByText((lang === 'fr' ? stimulation.fr : stimulation.en).heading),
+    );
     await expect.element(page.getByText(said.loading)).toBeVisible();
     reads[0]!.reject(new AssetError('asset-fetch', 'offline'));
     await expect.element(page.getByText(said.failed)).toBeVisible();

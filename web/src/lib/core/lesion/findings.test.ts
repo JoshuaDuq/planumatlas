@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { FINDING_COLORS } from '../clinical/catalog.ts';
-import { SLIGHT_SHARE, findingsPaint, rankFindings, withGatherers } from './findings.ts';
+import {
+  SLIGHT_SHARE,
+  findingsPaint,
+  rankFindings,
+  unreachable,
+  withStructures,
+} from './findings.ts';
 
 type Laterality = 'left' | 'right' | 'bilateral' | 'either';
 const finding = (id: string, regions: string[], laterality: Laterality = 'left') => ({
@@ -140,21 +146,22 @@ test('colours the leading findings, each region in the first colour that cites i
 
 test('a structure drawn over several labels is reached through them, its share of them all', () => {
   const layers = new Map([
-    ['n:left:1', 'n:left:9002'],
-    ['n:left:2', 'n:left:9002'],
-    ['n:left:3', 'n:left:9002'],
-    ['n:left:4', 'n:left:9003'],
+    ['n:left:9002', ['n:left:1', 'n:left:2', 'n:left:3']],
+    ['n:left:9003', ['n:left:4']],
+    ['learning:left:hippocampus', ['n:left:1', 'n:left:2', 'n:left:4']],
   ]);
   const sizes = new Map([
     ['n:left:1', 60],
     ['n:left:2', 40],
     ['n:left:4', 50],
   ]);
-  const measured = withGatherers(inside([['n:left:1', 30, 60]]), sizes, layers);
+  const measured = withStructures(inside([['n:left:1', 30, 60]]), sizes, layers);
   assert.deepEqual(measured.get('n:left:1'), { inside: 30, whole: 60 });
   // The third layer is on no voxel of the cut; the other structure is not reached.
   assert.deepEqual(measured.get('n:left:9002'), { inside: 30, whole: 100 });
   assert.equal(measured.has('n:left:9003'), false);
+  // The teaching set draws the same label in a structure of its own.
+  assert.deepEqual(measured.get('learning:left:hippocampus'), { inside: 30, whole: 150 });
   const { shown } = rankFindings(
     [finding('amnesia', ['n:left:9002', 'n:right:9002'], 'bilateral')],
     measured,
@@ -162,5 +169,29 @@ test('a structure drawn over several labels is reached through them, its share o
   assert.deepEqual(
     shown.map((row) => [row.association.id, row.share, row.oneSide]),
     [['amnesia', 0.3, 'left']],
+  );
+});
+
+test('counts the findings that cite nothing the label volumes measure', () => {
+  const findings = [
+    finding('no-region', []),
+    finding('label', ['n:left:1']),
+    finding('structure', ['n:left:9002']),
+    finding('lobule', ['learning:vermis-ix']),
+    finding('lobule-and-label', ['learning:vermis-ix', 'n:left:1']),
+    finding('absent-label', ['n:left:9003']),
+  ];
+  const structures = new Map([
+    ['n:left:9002', ['n:left:1']],
+    ['n:left:9003', ['n:left:4']],
+  ]);
+  // Label 4 is on no voxel of the cut.
+  const sizes = new Map([
+    ['n:left:1', 60],
+    ['n:left:4', 0],
+  ]);
+  assert.deepEqual(
+    unreachable(findings, sizes, structures).map(({ id }) => id),
+    ['no-region', 'lobule', 'absent-label'],
   );
 });

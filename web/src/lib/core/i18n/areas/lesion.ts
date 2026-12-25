@@ -74,8 +74,8 @@ export const en = {
   openFinding: 'Open the finding',
   slightFindings: (count: string) =>
     `${count} ${count === '1' ? 'finding' : 'findings'} with overlaps under 1%`,
-  unmapped: (count: string, total: string) =>
-    `${count} of ${total} findings have no mapped region and cannot appear here.`,
+  unreachable: (count: string, total: string) =>
+    `${count} of ${total} findings cannot appear here: they have no mapped region, or only cerebellar lobules, which this report does not measure.`,
 };
 
 export const fr: typeof en = {
@@ -159,6 +159,6 @@ export const fr: typeof en = {
   openFinding: 'Ouvrir le constat',
   slightFindings: (count: string) =>
     `${count} ${count === '1' ? 'constat' : 'constats'} avec un chevauchement inférieur à 1 %`,
-  unmapped: (count: string, total: string) =>
-    `${count} constats sur ${total} ne sont rattachés à aucune région et ne peuvent pas apparaître ici.`,
+  unreachable: (count: string, total: string) =>
+    `${count} constats sur ${total} ne peuvent pas apparaître ici\u202f: ils ne sont rattachés à aucune région, ou seulement à des lobules du cervelet, que ce rapport ne mesure pas.`,
 };

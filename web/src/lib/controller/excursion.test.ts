@@ -699,6 +699,26 @@ describe('the stage key', () => {
       assert.ok(frame.mock.lastCall![0].some((id) => id.startsWith('destrieux:')));
     });
 
+    test('of a structure another level holds opens on that level, and all findings bring the first back', async () => {
+      const scene = createScene();
+      await scene.excursions.openDeficit('holmes-tremor');
+      const { model, camera } = scene.engine;
+      const opened = model.settings.detail;
+      assert.equal(opened, 'learning');
+      const frame = vi.spyOn(camera, 'frameRegions');
+      scene.excursions.pickPaint('holmes-tremor-pontine');
+      await vi.waitFor(() => assert.equal(frame.mock.calls.length, 1));
+      assert.equal(model.settings.detail, 'nextbrain');
+      const [cited] = scene.clinical
+        .forDeficit('holmes-tremor')
+        .find(({ id }) => id === 'holmes-tremor-pontine')!.mappings;
+      assert.deepEqual(frame.mock.lastCall, [[cited!.region]]);
+      scene.excursions.pickPaint(null);
+      await vi.waitFor(() => assert.equal(frame.mock.calls.length, 2));
+      assert.equal(model.settings.detail, opened);
+      assert.ok(frame.mock.lastCall![0].length > 1, 'all findings are framed again');
+    });
+
     test('with a region already in sight moves nothing', async () => {
       const { scene, camera } = await opened();
       vi.spyOn(camera, 'outOfSight').mockReturnValue([]);

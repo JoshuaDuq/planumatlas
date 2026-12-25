@@ -148,7 +148,7 @@ nuclei:
     segment_aan: [1007, 1008]
     color: [255, 0, 0]
     names: {en: Mesencephalic reticular formation, fr: Formation réticulée mésencéphalique}
-    aliases: {en: [mRt, Cuneiform nucleus], fr: [Noyau cunéiforme]}
+    aliases: {en: [mRt, Cuneiform nucleus], fr: [Noyau cunéiforme du mésencéphale]}
   - id: parabrachial-complex
     files: [PBC_L, PBC_R]
     codes: [7304, 7404]

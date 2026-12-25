@@ -42,7 +42,7 @@
         "maximum_displacement_mm": 0.6,
         "source_volumes_unchanged": true
       },
-      "sha256": "17b73d3c7b8fb9d843162deb6774dd91cc4c709df54b5d49295e7ecc8a133f5f",
+      "sha256": "d42d56771d14f68ddd96a8c46c3c57298ea6142362feb07e3909d13c8b1d5c79",
       "citations": [
         "https://doi.org/10.1016/j.neuroimage.2017.10.041",
         "https://doi.org/10.1016/j.neuroimage.2015.06.040",
@@ -114,7 +114,7 @@
         "maximum_displacement_mm": 0.6,
         "source_volumes_unchanged": true
       },
-      "sha256": "8daf4aa5f94449bf2760dd3a2f313e331e72bbbb50733c226baf21627517dccb",
+      "sha256": "5bc219856be15bdc8efa8ed1a9ec1854dfb87fbd0a165572b9dd42fb27256dd2",
       "citations": [
         "https://doi.org/10.1002/hbm.70357",
         "https://doi.org/10.1126/scitranslmed.adj4303"
@@ -78634,8 +78634,8 @@
         "fr": "Prosenc\u00e9phale basal"
       },
       "notes": {
-        "en": "Combines the medial septal nucleus and diagonal band labels. This is not a segmentation of all septal nuclei.",
-        "fr": "R\u00e9unit les \u00e9tiquettes du noyau septal m\u00e9dial et de la bande diagonale. Il ne s\u2019agit pas d\u2019une segmentation de tous les noyaux septaux."
+        "en": "Combines the medial septal nucleus and diagonal band labels. NextBrain\u2019s medial septal label also covers the lateral septal nucleus, which NextBrain does not separate.",
+        "fr": "R\u00e9unit les \u00e9tiquettes du noyau septal m\u00e9dial et de la bande diagonale. Celle du noyau septal m\u00e9dial couvre aussi le noyau septal lat\u00e9ral, que NextBrain ne distingue pas."
       },
       "display_color": [
         98,
@@ -78698,8 +78698,8 @@
         "fr": "Prosenc\u00e9phale basal"
       },
       "notes": {
-        "en": "Combines the medial septal nucleus and diagonal band labels. This is not a segmentation of all septal nuclei.",
-        "fr": "R\u00e9unit les \u00e9tiquettes du noyau septal m\u00e9dial et de la bande diagonale. Il ne s\u2019agit pas d\u2019une segmentation de tous les noyaux septaux."
+        "en": "Combines the medial septal nucleus and diagonal band labels. NextBrain\u2019s medial septal label also covers the lateral septal nucleus, which NextBrain does not separate.",
+        "fr": "R\u00e9unit les \u00e9tiquettes du noyau septal m\u00e9dial et de la bande diagonale. Celle du noyau septal m\u00e9dial couvre aussi le noyau septal lat\u00e9ral, que NextBrain ne distingue pas."
       },
       "display_color": [
         98,
@@ -89608,19 +89608,15 @@
       "territories": [
         {
           "territory": "mca-temporal",
-          "fraction": 0.6198868991517437
+          "fraction": 0.6232799245994345
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.070311027332705
+          "fraction": 0.07054665409990575
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.04491046182846371
-        },
-        {
-          "territory": "basilar",
-          "fraction": 0.01060320452403393
+          "fraction": 0.049340245051837886
         }
       ],
       "territory_unassigned": 0.25216776625824694
@@ -89677,19 +89673,15 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.4403514135150086
+          "fraction": 0.45367135412117504
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.4078085422307625
+          "fraction": 0.424600401781815
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.11246979357731389
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.02538067371240574
         }
       ],
       "territory_unassigned": 0.0036975572830232626
@@ -89815,11 +89807,11 @@
       "territories": [
         {
           "territory": "mca-temporal",
-          "fraction": 0.5324319653279092
+          "fraction": 0.5325383214347439
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.32633377205227404
+          "fraction": 0.33922945000598254
         },
         {
           "territory": "mca-occipital",
@@ -89827,7 +89819,7 @@
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.033369228519390046
+          "fraction": 0.03337587577606722
         }
       ],
       "territory_unassigned": 0.00884749863731238
@@ -89876,7 +89868,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7584809046298272
+          "fraction": 0.7598463836142522
         },
         {
           "territory": "aca",
@@ -89929,7 +89921,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.5088746954095935
+          "fraction": 0.5095195107548413
         },
         {
           "territory": "mca-occipital",
@@ -90039,11 +90031,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9656919207352906
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.028161068146023836
+          "fraction": 0.9997296725511859
         }
       ],
       "territory_unassigned": 0.0001998072447756282
@@ -90202,23 +90190,19 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5926267555343966
+          "fraction": 0.6080992620804571
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.16454415615329684
+          "fraction": 0.17085217805284456
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.09366817424422756
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.023059985717686266
+          "fraction": 0.09402523208759819
         },
         {
           "territory": "posterior-choroidal-thalamoperforating",
-          "fraction": 0.012526779338252797
+          "fraction": 0.013568198048083789
         }
       ],
       "territory_unassigned": 0.11345512973101643
@@ -95204,7 +95188,7 @@
       "territories": [
         {
           "territory": "mca-temporal",
-          "fraction": 0.7244558373808239
+          "fraction": 0.7249055585536968
         },
         {
           "territory": "pca-temporal",
@@ -95212,7 +95196,7 @@
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.06314085267134377
+          "fraction": 0.06345565749235474
         }
       ],
       "territory_unassigned": 0.08454758050008994
@@ -95261,19 +95245,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.44242225725223655
+          "fraction": 0.4666953275875011
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.34090800526815024
+          "fraction": 0.3572652022300926
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.16232317235449464
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.03703400413536143
         }
       ],
       "territory_unassigned": 0.00831166704198825
@@ -95399,7 +95379,7 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.2424529740553371
+          "fraction": 0.244488499612123
         },
         {
           "territory": "mca-occipital",
@@ -95456,7 +95436,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.844208969935929
+          "fraction": 0.8445539674716609
         },
         {
           "territory": "aca",
@@ -95509,7 +95489,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.5857672712451599
+          "fraction": 0.5857917261055635
         },
         {
           "territory": "mca-occipital",
@@ -95619,11 +95599,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9568288440250909
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.029550366348637395
+          "fraction": 0.9926414000316273
         }
       ],
       "territory_unassigned": 0.0016446154657108218
@@ -95786,19 +95762,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.6037928892461724
+          "fraction": 0.656118683085468
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.14053422004604085
+          "fraction": 0.1480249936054372
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.11820806080315709
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.06445719296963497
+          "fraction": 0.12277560565644755
         }
       ],
       "territory_unassigned": 0.06708809880513027
@@ -100043,8 +100015,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1835,
       "voxel_size_mm": [
@@ -100105,8 +100077,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1809,
       "voxel_size_mm": [
@@ -100167,8 +100139,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 2871,
       "voxel_size_mm": [
@@ -100229,8 +100201,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 2896,
       "voxel_size_mm": [
@@ -100291,8 +100263,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 2322,
       "voxel_size_mm": [
@@ -100353,8 +100325,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 2369,
       "voxel_size_mm": [
@@ -100415,8 +100387,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1034,
       "voxel_size_mm": [
@@ -100477,8 +100449,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1100,
       "voxel_size_mm": [
@@ -100537,8 +100509,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1105,
       "voxel_size_mm": [
@@ -100597,8 +100569,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1090,
       "voxel_size_mm": [
@@ -100661,8 +100633,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 2186,
       "voxel_size_mm": [
@@ -100725,8 +100697,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 2173,
       "voxel_size_mm": [
@@ -100781,8 +100753,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 737,
       "voxel_size_mm": [
@@ -100837,8 +100809,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 736,
       "voxel_size_mm": [
@@ -100893,8 +100865,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 221,
       "voxel_size_mm": [
@@ -100949,8 +100921,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 216,
       "voxel_size_mm": [
@@ -101005,8 +100977,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 283,
       "voxel_size_mm": [
@@ -101061,8 +101033,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 273,
       "voxel_size_mm": [
@@ -101117,8 +101089,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 265,
       "voxel_size_mm": [
@@ -101173,8 +101145,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 274,
       "voxel_size_mm": [
@@ -101235,8 +101207,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 381,
       "voxel_size_mm": [
@@ -101297,8 +101269,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 421,
       "voxel_size_mm": [
@@ -101353,8 +101325,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 455,
       "voxel_size_mm": [
@@ -101409,8 +101381,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 476,
       "voxel_size_mm": [
@@ -101465,8 +101437,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 110,
       "voxel_size_mm": [
@@ -101521,8 +101493,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 123,
       "voxel_size_mm": [
@@ -101577,8 +101549,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 77,
       "voxel_size_mm": [
@@ -101633,8 +101605,8 @@
         "fr": []
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 108,
       "voxel_size_mm": [
@@ -101693,8 +101665,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1177,
       "voxel_size_mm": [
@@ -101753,8 +101725,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1158,
       "voxel_size_mm": [
@@ -101813,8 +101785,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1570,
       "voxel_size_mm": [
@@ -101873,8 +101845,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 1633,
       "voxel_size_mm": [
@@ -101933,8 +101905,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 811,
       "voxel_size_mm": [
@@ -101993,8 +101965,8 @@
         ]
       },
       "notes": {
-        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. It reaches C1\u2013C5, where the scan ends.",
-        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Elle atteint C1\u2013C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
+        "en": "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing. It reaches vertebral levels C1\u2013C5, where the scan ends.",
+        "fr": "La moelle de ce cerveau, segment\u00e9e sur son IRM T1 avec la Spinal Cord Toolbox. Les faisceaux et la substance grise qu\u2019elle contient sont l\u2019atlas PAM50 recal\u00e9 sur cette moelle : l\u2019IRM \u00e0 1 mm ne les r\u00e9sout pas chez cette personne. Les limites des faisceaux de PAM50 viennent d\u2019un dessin anatomique. Elle atteint les niveaux vert\u00e9braux C1 \u00e0 C5, o\u00f9 l\u2019IRM s\u2019arr\u00eate."
       },
       "voxel_count": 807,
       "voxel_size_mm": [
@@ -102404,7 +102376,7 @@
           "Cuneiform nucleus"
         ],
         "fr": [
-          "Noyau cun\u00e9iforme"
+          "Noyau cun\u00e9iforme du m\u00e9senc\u00e9phale"
         ]
       },
       "notes": {
@@ -102763,7 +102735,7 @@
           "Cuneiform nucleus"
         ],
         "fr": [
-          "Noyau cun\u00e9iforme"
+          "Noyau cun\u00e9iforme du m\u00e9senc\u00e9phale"
         ]
       },
       "notes": {
@@ -106110,7 +106082,7 @@
   ],
   "boundary_convention": "Barycentric vertex cells on mixed-label triangles",
   "limitations": [
-    "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person.",
+    "This brain\u2019s own cord, segmented from its T1 with the Spinal Cord Toolbox. The tracts and grey matter inside it are the PAM50 atlas registered to that cord: the 1 mm scan does not resolve them in this person. PAM50\u2019s tract borders come from an anatomical drawing.",
     "The cord is published from the medulla to C5, where this scan ends; it has no nerve roots, and the cord below is not shown.",
     "A voxel takes the PAM50 region with the highest registered probability, so region borders are the atlas's, at its 0.5 mm spacing.",
     "PAM50's lateral reticulospinal tract is not published: it is no voxel's most probable region, and its voxels belong to its neighbours.",
@@ -108000,7 +107972,7 @@
       },
       {
         "path": "data/donor-sections.json",
-        "sha256": "5d256e81ca2e352a6086de40d0a0506b9c48ea4d6d51320f4847b68b3b719809",
+        "sha256": "ef4898e1180da951b69065b1bb07985dda7699872613a26f61d9afcd988db8a7",
         "derived_from": [
           {
             "url": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2"
@@ -108694,105 +108666,6 @@
         "license": "CC BY-NC-SA 4.0"
       },
       {
-        "path": "data/disorder-effects.json",
-        "sha256": "da7637dcc10048ea28bac2586b81ac41f2ee737d61f52a89c2f5c0ef507eabad",
-        "derived_from": [
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",
-            "sha256": "59ff506020b0e66debcc9bb7f7ae0e7167e6f29cdf1987986b64b5082b0db070"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_SubVol.csv",
-            "sha256": "91b12a51a0aab819ffb6ceb5f236a29739c1b5f5c902925c80f4e2b02cf6fcc0"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_CortThick_adult.csv",
-            "sha256": "1b2b0ab16233e33fccc4291030f73d50fc9310506332115ad6985788f32e6e46"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_SubVol_typeI.csv",
-            "sha256": "e155aeb33c774d0c2868f52cb0bf62da232033a381a2196171645f28d15004b3"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mddadult_case-controls_CortThick.csv",
-            "sha256": "60c03a115de22a2d9db724a0d75634814dd5fdc21bea8be3c3cead126ea678d3"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mdd_case-controls_SubVol.csv",
-            "sha256": "e5d606b9ee6ef7d43977af21a17979d8e13befa6512871ed17a2ef7fc3c1f11b"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadults_case-controls_CortThick.csv",
-            "sha256": "e8c57be6d426034ebfa1a1e7ac7e108acf4c3d3ccdbcbae79952ddd2a8d06aa3"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadult_case-controls_SubVol.csv",
-            "sha256": "8d9a54916bc7050a9a0c4baa2c97a043b7e408f0c49d1a59c86eee7973c034c4"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_CortThick.csv",
-            "sha256": "3a29e169af8a97a5e295786cc025faff7f35edb99178f282095ebe412e931a9e"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_SubVol.csv",
-            "sha256": "ee893ed1020f995b0e7f167f3dfaca826b941394f802417000c6f617072eb847"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_CortThick.csv",
-            "sha256": "ee076971be6688bc99106fce4a7198a3bd927d183adb245f9810d6f71efe4f29"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_CortThick.csv",
-            "sha256": "fe611a2b9aa9753051192e5687a76fc0c6e00312ca7cfbbbee0f9d9d7cbb265f"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_SubVol.csv",
-            "sha256": "8ed7d528905d2b88c151c9aa03cb87e19e212f91009a4d29473c64c6e36e1e3a"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_CortThick.csv",
-            "sha256": "8608e679d0a4be226d7695af28257073273c75e5ce66371cd17ee48dd58877d9"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_SubVol.csv",
-            "sha256": "fae81fccc7ada7265279478c414a9d783cd9bb67e6783a14819484e6fd04c5c7"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_CortThick.csv",
-            "sha256": "b888702ca9338ac38dad3d7466f9b7a29ccdeb3ce9f1a78fcb8d70d614a7eca0"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_SubVol.csv",
-            "sha256": "a8b15b90c05d910913618196c6e5e45848986b4efffdf671cb47bdeda936eb09"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_CortThick.csv",
-            "sha256": "d0faaaa85242cae18841c4969f6dc7ed4df1ed7c6141dd0eaa1c214eefe96d33"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_SubVol.csv",
-            "sha256": "ee7123fb90367d4dfa0018fb9042150d6d8bf2c95e4e0c416e751850e3d11b35"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_CortThick_PDvsCN.csv",
-            "sha256": "89b4942b6d9b7fdbc40ae4102a3f46aed26d030f2fd3477344ccf8d385b79bd0"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_Subvol_PDvsCN.csv",
-            "sha256": "ca39b4eff9a24bee00f0af9b558fe05047d3a80f01d63ab63347cefd7ef9911a"
-          }
-        ],
-        "procedure": "scripts/fetch_disorder_effects.py: each pinned ENIGMA Toolbox table's Cohen's d per region, significant where its FDR-corrected p (published, else Benjamini\u2013Hochberg) is below 0.05",
-        "citation": "https://pubmed.ncbi.nlm.nih.gov/34194050/",
-        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
-      },
-      {
-        "path": "public/models/licenses/ENIGMA-Toolbox-BSD-3-Clause.txt",
-        "sha256": "aecec6f9b8e75153c441e8332d349407df4082aaf367775df49553cb07f424fe",
-        "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/LICENSE",
-        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
-      },
-      {
         "path": "data/nextbrain-cdmd/nextbrain-cdmd-volumes.csv",
         "sha256": "83cdf86f0b405fb5a262eb05d6e2e3d93b3673141446fdd32ae8611467544b27",
         "anatomy": "cdmd",
@@ -108926,6 +108799,105 @@
         "registration_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45",
         "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
         "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
+      },
+      {
+        "path": "data/disorder-effects.json",
+        "sha256": "6456233a5302386399e50d23eceecad97e62905aa9a7ed823bac05e5285be578",
+        "derived_from": [
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",
+            "sha256": "59ff506020b0e66debcc9bb7f7ae0e7167e6f29cdf1987986b64b5082b0db070"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_SubVol.csv",
+            "sha256": "91b12a51a0aab819ffb6ceb5f236a29739c1b5f5c902925c80f4e2b02cf6fcc0"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_CortThick_adult.csv",
+            "sha256": "1b2b0ab16233e33fccc4291030f73d50fc9310506332115ad6985788f32e6e46"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_SubVol_typeI.csv",
+            "sha256": "e155aeb33c774d0c2868f52cb0bf62da232033a381a2196171645f28d15004b3"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mddadult_case-controls_CortThick.csv",
+            "sha256": "60c03a115de22a2d9db724a0d75634814dd5fdc21bea8be3c3cead126ea678d3"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mdd_case-controls_SubVol.csv",
+            "sha256": "e5d606b9ee6ef7d43977af21a17979d8e13befa6512871ed17a2ef7fc3c1f11b"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadults_case-controls_CortThick.csv",
+            "sha256": "e8c57be6d426034ebfa1a1e7ac7e108acf4c3d3ccdbcbae79952ddd2a8d06aa3"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadult_case-controls_SubVol.csv",
+            "sha256": "8d9a54916bc7050a9a0c4baa2c97a043b7e408f0c49d1a59c86eee7973c034c4"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_CortThick.csv",
+            "sha256": "3a29e169af8a97a5e295786cc025faff7f35edb99178f282095ebe412e931a9e"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_SubVol.csv",
+            "sha256": "ee893ed1020f995b0e7f167f3dfaca826b941394f802417000c6f617072eb847"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_CortThick.csv",
+            "sha256": "ee076971be6688bc99106fce4a7198a3bd927d183adb245f9810d6f71efe4f29"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_CortThick.csv",
+            "sha256": "fe611a2b9aa9753051192e5687a76fc0c6e00312ca7cfbbbee0f9d9d7cbb265f"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_SubVol.csv",
+            "sha256": "8ed7d528905d2b88c151c9aa03cb87e19e212f91009a4d29473c64c6e36e1e3a"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_CortThick.csv",
+            "sha256": "8608e679d0a4be226d7695af28257073273c75e5ce66371cd17ee48dd58877d9"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_SubVol.csv",
+            "sha256": "fae81fccc7ada7265279478c414a9d783cd9bb67e6783a14819484e6fd04c5c7"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_CortThick.csv",
+            "sha256": "b888702ca9338ac38dad3d7466f9b7a29ccdeb3ce9f1a78fcb8d70d614a7eca0"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_SubVol.csv",
+            "sha256": "a8b15b90c05d910913618196c6e5e45848986b4efffdf671cb47bdeda936eb09"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_CortThick.csv",
+            "sha256": "d0faaaa85242cae18841c4969f6dc7ed4df1ed7c6141dd0eaa1c214eefe96d33"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_SubVol.csv",
+            "sha256": "ee7123fb90367d4dfa0018fb9042150d6d8bf2c95e4e0c416e751850e3d11b35"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_CortThick_PDvsCN.csv",
+            "sha256": "89b4942b6d9b7fdbc40ae4102a3f46aed26d030f2fd3477344ccf8d385b79bd0"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_Subvol_PDvsCN.csv",
+            "sha256": "ca39b4eff9a24bee00f0af9b558fe05047d3a80f01d63ab63347cefd7ef9911a"
+          }
+        ],
+        "procedure": "scripts/fetch_disorder_effects.py: each pinned ENIGMA Toolbox table's Cohen's d per region, significant where its FDR-corrected p (published, else Benjamini\u2013Hochberg) is below 0.05",
+        "citation": "https://pubmed.ncbi.nlm.nih.gov/34194050/",
+        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
+      },
+      {
+        "path": "public/models/licenses/ENIGMA-Toolbox-BSD-3-Clause.txt",
+        "sha256": "aecec6f9b8e75153c441e8332d349407df4082aaf367775df49553cb07f424fe",
+        "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/LICENSE",
+        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
       }
     ]
   },

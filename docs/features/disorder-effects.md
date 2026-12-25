@@ -31,15 +31,21 @@ The autism thickness table exchanges its patient and control counts. van Rooij e
 
 ### Stricter corrections in the papers
 
-Planum computes the FDR of seven tables. Two of their papers used a stricter correction, so the list holds differences those papers do not call significant. The config gives each paper's threshold and count (`paper_p`), and the run stops if the table does not hold that count.
+Three papers used a stricter correction than a 5% FDR within each table, so the list holds differences those papers do not call significant. The config gives each paper's threshold and count (`paper_p`), and the run stops if the table does not hold that count.
 
 | Table | The paper's correction | Significant in the paper | Listed by Planum |
 | :--- | :--- | ---: | ---: |
 | Parkinson's disease, thickness | Bonferroni over the regions | 38 of 68 | 53 |
 | Parkinson's disease, volume | Bonferroni over the volumes | 4 of 16 | 9 |
 | Bipolar I disorder, volume | One FDR over all 225 tests of the study, p < 4.91 × 10⁻³ | 6 of 16 | 8 |
+| Left TLE, thickness | Bonferroni over all 336 comparisons of the study, p < 1.49 × 10⁻⁴ | 15 of 68 | 34 |
+| Left TLE, volume | The same | 7 of 16 | 10 |
+| Right TLE, thickness | The same | 6 of 68 | 27 |
+| Right TLE, volume | The same | 5 of 16 | 9 |
+| Genetic generalised epilepsy, thickness | The same | 2 of 68 | 4 |
+| Genetic generalised epilepsy, volume | The same | 1 of 16 | 7 |
 
-The 22 regions beyond the papers are 15 cortical regions and five volumes (left caudate and pallidum, right amygdala, thalamus and lateral ventricle) in Parkinson's disease, and the thalamus of both sides in bipolar I disorder. Each is listed with "not significant in the paper". Across bipolar I and II together, Hibar et al. (2016) report a smaller thalamus (d −0.148, p = 4.27 × 10⁻³), which the study note says. The other four tables (schizophrenia, depression, OCD and ADHD volumes) list the structures their papers' abstracts report.
+The 77 differences beyond the papers are 55 in epilepsy (42 cortical regions and 13 volumes), 20 in Parkinson's disease (15 cortical regions and five volumes: left caudate and pallidum, right amygdala, thalamus and lateral ventricle), and the thalamus of both sides in bipolar I disorder. Whelan et al. (2018) give their FDR-adjusted p values in a supplement. In left TLE the toolbox's table prints p = 0 for the left superior temporal gyrus. Its d and SE (−0.399 and 0.111) give p = 3.2 × 10⁻⁴, over the threshold, and Table 3 of the paper leaves it out. A p printed as 0 is therefore computed from d and SE. Each is listed with "not significant in the paper". Across bipolar I and II together, Hibar et al. (2016) report a smaller thalamus (d −0.148, p = 4.27 × 10⁻³), which the study note says. The other four tables whose FDR Planum computes (schizophrenia, depression, OCD and ADHD volumes) list the structures their papers' abstracts report.
 
 ### Withheld table
 
@@ -95,7 +101,7 @@ Before displaying a table, `studyGrid` verifies the archived validation results,
 | Schizophrenia, left side | Thalamus smaller, pallidum larger, no difference in the putamen (van Erp et al. 2016, Table 2) | passes: −0.30, +0.19; putamen +0.05, not significant |
 | Intervals | In the 12 tables whose intervals are in units of d, no interval contradicts its row's p at 0.05 | passes after the four moved values |
 | FDR route | Where a table publishes both, Benjamini–Hochberg over its uncorrected p reproduces its own FDR decisions in at least 85% of rows | passes: 87.5–100%, median 100% (n = 13 tables) |
-| Stricter corrections | The rows below each paper's threshold are the ones the paper reports | passes: Parkinson's disease 20 left and 18 right cortical regions, left amygdala, thalamus and putamen, right putamen; bipolar I hippocampus, amygdala, lateral ventricle |
+| Stricter corrections | The rows below each paper's threshold are the ones the paper reports | passes: Parkinson's disease 20 left and 18 right cortical regions, left amygdala, thalamus and putamen, right putamen; bipolar I hippocampus, amygdala, lateral ventricle; epilepsy as in Tables 2 and 3 of Whelan et al. (2018) |
 | `tests/test_disorder_effects.py` | The reading, significance and refusal rules under Method hold on constructed tables and on the published file | passes |
 | `web/src/lib/core/catalog/disorder-effects.test.ts` | Rows largest first, a teaching unit reading its structure's; colours by direction and the split; files naming a region no table reports, or a zero d, refused | passes |
 | `web/src/features/inspector/inspector.svelte.test.ts` INSP-54 | The left hippocampus lists 7 disorders largest first in a section that starts closed; a row paints its disorder; the strip gives the paper and **Restore previous view**; another tab offers no paint | passes |

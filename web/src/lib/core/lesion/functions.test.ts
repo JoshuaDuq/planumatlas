@@ -45,6 +45,20 @@ test('takes the share of each function’s territory, on the sides the lesion re
   assert.equal(reach[0]!.group, 'perception');
 });
 
+test('an arterial territory across the midline does not bring in the other side', () => {
+  const reach = functionReach(
+    domains,
+    new Map([
+      ['hcp-mmp:left:1', { inside: 50, whole: 100 }],
+      // The published territories cross the midline by a voxel or two.
+      ['arterial:right:1', { inside: 3, whole: 90000 }],
+    ]),
+    sizes,
+  );
+  const language = reach.find((row) => row.id === 'language')!;
+  assert.equal(language.whole, 400);
+});
+
 test('a function the lesion does not reach is not listed', () => {
   const reach = functionReach(
     domains,

@@ -11,7 +11,7 @@ The **Circuits** tab steps through 43 anatomical pathway and loop-branch tours, 
 
 ## Data
 
-[`data/circuits.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/circuits.yaml), revision 2026-12-21, holds the tours, a 315-entry bibliography and the framing margin, `context_margin_mm: 12`.
+[`data/circuits.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/circuits.yaml), revision 2026-12-24, holds the tours, a 317-entry bibliography and the framing margin, `context_margin_mm: 12`.
 
 Each tour names its `group`, one of nine headings in the list. **Vision**, **Touch, pain and taste** and **Descending motor pathways** follow a system. **Basal ganglia**, **Cerebellum**, **Hippocampal formation** and **Amygdala and mediodorsal thalamus** hold the tours with a landmark in those structures. The hippocampal formation includes the subicular complex and the entorhinal cortex ([Schultz & Engelhardt 2014](https://pubmed.ncbi.nlm.nih.gov/24777126/)). **Association pathways** join cortical areas of one hemisphere ([Schmahmann et al. 2007](https://pubmed.ncbi.nlm.nih.gov/17293361/)), and **Commissural pathways** join an area to its counterpart in the other. A tour that fits several headings is under one: the subthalamic projection to Crus II is under **Cerebellum**.
 
@@ -125,7 +125,7 @@ The tour planes are the planes authored for each landmark in `data/circuits.yaml
 
 | Test | Criterion | Result |
 | :--- | :--- | :--- |
-| `catalog.test.ts` CAT-53 | Revision 2026-12-21, margin 12 mm, 315 references; the 43 tours in order, each with its landmark count and deficit | passes |
+| `catalog.test.ts` CAT-53 | Revision 2026-12-24, margin 12 mm, 317 references; the 43 tours in order, each with its landmark count and deficit | passes |
 | `catalog.test.ts` | The 43 tours resolve, 121 landmarks with exact source labels, on the default anatomy (CDMD) | passes |
 | `catalog.test.ts` | Cerebellar output: landmark hemispheres left, left, left, right, right, right; lobule V and 10 left covering lobules where lobules are published; red nucleus covers right midbrain and ventral tegmental area | passes |
 | `catalog.test.ts` CAT-52 | Zero or two resolving forms throw with count and region; landmarks 1, 3, 5, 6 restore both covering sets, 2 and 4 the other's | passes |

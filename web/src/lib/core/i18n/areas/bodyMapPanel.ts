@@ -29,7 +29,7 @@ export const en = {
   strip: (low: number, high: number) =>
     `Only the central strip is drawn. Moving the foot also raises activity well beyond it, in the supplementary motor area, the cingulate cortex and the parietal lobe: ${span(low, high, '–')}% of the foot’s map at that effect lies off the strip.`,
   sensorimotor:
-    'At the group maps’ 2\u202fmm resolution motor and sensory cortex cannot be told apart: each patch spans both banks of the central sulcus.',
+    'At the group maps’ 2\u202fmm resolution motor and sensory cortex cannot be told apart: each large patch spans both banks of the central sulcus. Smaller patches also reach the threshold, one of them for the foot, below the tongue on the left.',
   five: 'Five movements only: the trunk, single fingers and the face beyond the tongue were not tested.',
   sources: 'Sources',
   dataset: 'HCP motor task, group maps (NeuroVault 457)',
@@ -58,7 +58,7 @@ export const fr: typeof en = {
   strip: (low, high) =>
     `Seule la bande centrale est dessinée. Bouger le pied augmente aussi l’activité bien au-delà, dans l’aire motrice supplémentaire, le cortex cingulaire et le lobe pariétal : ${span(low, high, '–')} % de la carte du pied à cet effet se trouve hors de la bande.`,
   sensorimotor:
-    'À la résolution de 2 mm des cartes de groupe, le cortex moteur et le cortex sensitif ne se distinguent pas : chaque plage couvre les deux berges du sillon central.',
+    'À la résolution de 2 mm des cartes de groupe, le cortex moteur et le cortex sensitif ne se distinguent pas : chaque grande plage couvre les deux berges du sillon central. De plus petites plages atteignent aussi le seuil, dont une du pied, sous la langue, à gauche.',
   five: 'Cinq mouvements seulement : le tronc, les doigts un à un et le visage au-delà de la langue n’ont pas été testés.',
   sources: 'Sources',
   dataset: 'Tâche motrice du HCP, cartes de groupe (NeuroVault 457)',

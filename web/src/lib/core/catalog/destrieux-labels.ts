@@ -77,7 +77,7 @@ export const DESTRIEUX_LABELS: Record<string, DestrieuxLabel> = {
   'G_temp_sup-G_T_transv': {
     name: 'Transverse temporal gyrus (Heschl)',
     lobe: 'Temporal',
-    aliases: ['Heschl'],
+    aliases: ['Heschl', 'A1'],
   },
   'G_temp_sup-Lateral': {
     name: 'Lateral aspect of the superior temporal gyrus',

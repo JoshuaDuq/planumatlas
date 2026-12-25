@@ -21,6 +21,7 @@
     association,
     lang,
     color,
+    absent,
     sideOnRow,
     open = $bindable(false),
     opening,
@@ -32,6 +33,8 @@
     association: ClinicalAssociation;
     lang: Language;
     color: Rgb;
+    /** None of its regions is drawn in this view. */
+    absent: boolean;
     sideOnRow: boolean;
     open?: boolean;
     /** A deficit is opening: region buttons stay focusable, say they are unavailable and do nothing. */
@@ -86,7 +89,7 @@
         open = !open;
       }}
     >
-      <span class="mark" class:unmapped={!entries.length}>
+      <span class="mark" class:absent>
         <Swatch colour={networkCss(color)} />
       </span>
       <h4>{association.title[lang]}</h4>
@@ -176,7 +179,7 @@
       margin-top: 0;
     }
     /* No region takes this colour: hatched, as in the stage key. */
-    .unmapped :global(.network-swatch) {
+    .absent :global(.network-swatch) {
       background: repeating-linear-gradient(
         -45deg,
         transparent 0 2px,
