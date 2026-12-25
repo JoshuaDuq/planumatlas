@@ -194,6 +194,25 @@ test('a scan opened while the kept one is written is not the kept one', async ()
   expect(keepsOpenScan(kept)).toBe(false);
 });
 
+test('leaving the page asks first while the open scan is not kept in this browser', async () => {
+  const leaves = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return !event.defaultPrevented;
+  };
+  // The page reads its own browser's note, so this one keeps in localStorage.
+  serveScan(built('sub-01_T1w.nii.gz'));
+  expect(leaves()).toBe(false);
+  await keepScan(localStorage);
+  expect(leaves()).toBe(true);
+  serveScan(built('sub-02_T1w.nii.gz'));
+  expect(leaves()).toBe(false);
+  expect(await openKeptScan(true, localStorage)).toEqual(ANATOMY);
+  expect(leaves()).toBe(true);
+  await forgetScan(localStorage);
+  expect(leaves()).toBe(false);
+});
+
 test('forgets the kept scan', async () => {
   const kept = storage();
   serveScan(built('sub-01_T1w.nii.gz'));

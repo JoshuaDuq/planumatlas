@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
 import {
   adoptStagedFiles,
   localAnatomy,
@@ -12,6 +12,7 @@ import { ScanError, type RegistrationFailure } from '../core/user-scan/scan-erro
 import { STATISTICS_FILE } from '../core/user-scan/statistics.ts';
 import type { Subject } from '../core/user-scan/subject.ts';
 import type { Planes } from '../core/user-scan/view.ts';
+import { setOpenKept } from './kept-scan.ts';
 import { PREF_KEYS } from './prefs.ts';
 import { fakeStorage } from './test-support.ts';
 import {
@@ -47,6 +48,19 @@ const servedAtlases = () =>
       new TextDecoder().decode(localFile(new URL('models/your-scan/manifest.json', location.href))),
     ) as { atlases: string[] }
   ).atlases;
+
+/** Whether the page is left unasked. A scan an earlier test left open counts as kept, so only a run asks. */
+function leavesWithKeptScan() {
+  const note = { id: 'kept', name: 'T1w.nii.gz', bytes: 1, anatomy: MANIFEST.anatomy };
+  localStorage.setItem(PREF_KEYS.keptScan, JSON.stringify(note));
+  onTestFinished(() => localStorage.removeItem(PREF_KEYS.keptScan));
+  setOpenKept(note.id);
+  return () => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return !event.defaultPrevented;
+  };
+}
 
 const LICENCE = 'reader@example.org\n12345\n *Cabcdefghijk\n FSabcdefghijk\n abcdefgh\n';
 const licenceFile = (text = LICENCE) => new File([text], 'license.txt');
@@ -641,11 +655,7 @@ test('cancelling stops the build and leaves nothing said; a later report changes
 });
 
 test('leaving the page asks first while a scan runs, and not once it has ended', async () => {
-  const leaves = () => {
-    const event = new Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(event);
-    return !event.defaultPrevented;
-  };
+  const leaves = leavesWithKeptScan();
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   expect(leaves()).toBe(true);
   for (const end of ['fails', 'is cancelled'] as const) {
@@ -767,11 +777,7 @@ test('a batch measures each subject folder, one at a time, opens none, and keeps
   });
   expect(store.batch).toMatchObject({ running: true });
   await expect(store.read(file())).rejects.toThrow('already being segmented');
-  const leaves = () => {
-    const event = new Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(event);
-    return !event.defaultPrevented;
-  };
+  const leaves = leavesWithKeptScan();
   expect(leaves()).toBe(false);
   settle().resolve(sheet('bert'));
   await vi.waitFor(() => expect(builtSubjects).toEqual([bert, ernie]));

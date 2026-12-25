@@ -109,8 +109,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   A registration that fails leaves the scan on Desikan-Killiany and says which tool, hemisphere or file
   stopped it, and **Try again** under **Atlas** runs it again. The file is not uploaded, and links do
   not carry it. The scan is gone when the page reloads unless **Subject** › **Keep in this browser**
-  saves its built anatomy there. A kept scan that this Planum cannot open, or whose files the browser
-  cleared, is removed with a notice that names it. A research method, not for diagnosis.
+  saves its built anatomy there. The browser asks before a reload or a closed tab loses a scan that is
+  not kept. A kept scan that this Planum cannot open, or whose files the browser cleared, is removed
+  with a notice that names it. A research method, not for diagnosis.
 - **Open your scan…** also opens a finished FreeSurfer subject folder (`recon-all` or FastSurfer) in
   seconds, without WebGPU or a licence, with its own surfaces, labels and thickness: Desikan-Killiany
   and Destrieux from its annotations, HCP-MMP, Julich-Brain and Schaefer through its `sphere.reg`. A

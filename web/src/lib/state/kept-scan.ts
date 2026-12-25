@@ -37,6 +37,11 @@ export function describe(files: ReadonlyMap<string, ArrayBuffer>) {
   return { anatomy: { id, display_name, label, individual }, name: scan_statistics?.input_file };
 }
 
+// Leaving the page loses an open scan that is not the kept one, so the browser asks first.
+const asks = (event: BeforeUnloadEvent) => {
+  if (!keepsOpenScan()) event.preventDefault();
+};
+
 /**
  * Serves a scan's built files as this page's anatomy: one just built, not the kept one; files still
  * to be `measured` follow (local-anatomy.ts `completeLocalFiles`).
@@ -49,6 +54,7 @@ export function serveScan(files: ReadonlyMap<string, ArrayBuffer>, measured = tr
     measured,
   );
   openKept = null;
+  globalThis.addEventListener('beforeunload', asks);
 }
 
 /** The scan kept in this browser, read from its note alone: the files stay where they are. */
