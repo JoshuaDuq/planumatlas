@@ -1,13 +1,14 @@
 import type { Manifest } from '../../types/index.ts';
+import { cortexSettled } from '../assets/after-cortex.ts';
 import { AssetError } from '../assets/published-assets.ts';
 import { createClinicalCatalog } from './catalog.ts';
 import { validateClinicalProse } from './prose.ts';
 import type { ClinicalData, ClinicalProse } from './types.ts';
 import proseUrl from '../../../../../data/neuropsychology.yaml?prose';
 
-// Parsed at build time into a chunk of its own, requested as the entry runs so it downloads beside
-// the anatomy rather than inside the entry script.
-const records = import('../../../../../data/neuropsychology.yaml?index');
+// Parsed at build time into a chunk of its own, requested behind the cortex, which is drawn first, and
+// beside the internal anatomy.
+const records = cortexSettled.then(() => import('../../../../../data/neuropsychology.yaml?index'));
 
 /** The records are parsed at build time; nothing reads YAML in the browser. */
 export const loadClinicalCatalog = async (

@@ -26,7 +26,10 @@ function run(
   published: Record<string, string> = versions,
 ) {
   const requested: string[] = [];
-  const window: { __planumAssets?: Record<string, Promise<Response>> } = {};
+  const window: {
+    __planumAssets?: Record<string, Promise<Response>>;
+    __planumCortex?: Promise<void>;
+  } = {};
   const fetch = async (url: string) => {
     requested.push(url);
     return new Response(body(url));
@@ -130,6 +133,42 @@ describe('the head prefetch script', () => {
       await vi.waitFor(() => expect(requested).toHaveLength(4));
     },
   );
+
+  it('ASSET-24 tells the page when the cortex has fully arrived', async () => {
+    let finish!: () => void;
+    const cortex = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array([1]));
+        finish = () => controller.close();
+      },
+    });
+    const { requested, window } = run('#anatomy=bert', '{}', (url) =>
+      url.includes('cortex-') ? cortex : '{}',
+    );
+    let settled = false;
+    void window.__planumCortex!.then(() => (settled = true));
+    await vi.waitFor(() =>
+      expect(requested.map(pathOf)).toContain('models/bert/cortex-destrieux.glb'),
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(settled).toBe(false);
+    finish();
+    await window.__planumCortex;
+  });
+
+  it('ASSET-24 tells the page of a cortex that failed too', async () => {
+    const window: { __planumCortex?: Promise<void> } = {};
+    const fetch = async (url: string) => {
+      if (url.includes('cortex-')) throw new TypeError('Failed to fetch');
+      return new Response('{}');
+    };
+    new Function('window', 'location', 'fetch', prefetchScript(versions))(
+      window,
+      { hash: '#anatomy=bert', origin: ORIGIN },
+      fetch,
+    );
+    await expect(window.__planumCortex).resolves.toBeUndefined();
+  });
 
   it('ASSET-16 asks for the internal anatomy once the cortex has fully arrived, and leaves the cortex whole for the app', async () => {
     let finish!: () => void;

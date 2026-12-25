@@ -52,6 +52,8 @@ window.__planumAssets = window.__planumAssets || {};
     var cortex = whole(models + atlas);
     if (surface in versions) cortex = whole(surface, cortex);
     start(models + detail, cortex);
+    // The records the panels are built from wait for it too (core/assets/after-cortex.ts).
+    window.__planumCortex = cortex.catch(function () {});
   }
   var named = params.get('anatomy');
   var index = start('models/anatomies.json');
