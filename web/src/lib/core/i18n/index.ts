@@ -7,7 +7,6 @@ import type * as templateArea from './areas/template.ts';
 import * as agreement from './areas/agreement.ts';
 import * as app from './areas/app.ts';
 import * as atlases from './areas/atlases.ts';
-import * as boundary from './areas/boundary.ts';
 import * as circuits from './areas/circuits.ts';
 import * as clinical from './areas/clinical.ts';
 import * as coordinate from './areas/coordinate.ts';
@@ -23,7 +22,6 @@ import * as functional from './areas/functional.ts';
 import * as functions from './areas/functions.ts';
 import * as header from './areas/header.ts';
 import * as inspector from './areas/inspector.ts';
-import * as layers from './areas/layers.ts';
 import * as lesionTool from './areas/lesionTool.ts';
 import * as link from './areas/link.ts';
 import * as menu from './areas/menu.ts';
@@ -33,7 +31,6 @@ import * as orientation from './areas/orientation.ts';
 import * as overlay from './areas/overlay.ts';
 import * as reasons from './areas/reasons.ts';
 import * as sheet from './areas/sheet.ts';
-import * as stimulation from './areas/stimulation.ts';
 import * as connectivity from './areas/connectivity.ts';
 import * as disorders from './areas/disorders.ts';
 import * as strokeCases from './areas/strokeCases.ts';
@@ -53,7 +50,6 @@ export const TRANSLATIONS = {
     agreement: agreement.en,
     app: app.en,
     atlases: atlases.en,
-    boundary: boundary.en,
     circuits: circuits.en,
     clinical: clinical.en,
     coordinate: coordinate.en,
@@ -69,7 +65,6 @@ export const TRANSLATIONS = {
     functions: functions.en,
     header: header.en,
     inspector: inspector.en,
-    layers: layers.en,
     lesionTool: lesionTool.en,
     link: link.en,
     menu: menu.en,
@@ -79,7 +74,6 @@ export const TRANSLATIONS = {
     overlay: overlay.en,
     reasons: reasons.en,
     sheet: sheet.en,
-    stimulation: stimulation.en,
     connectivity: connectivity.en,
     disorders: disorders.en,
     strokeCases: strokeCases.en,
@@ -98,7 +92,6 @@ export const TRANSLATIONS = {
     agreement: agreement.fr,
     app: app.fr,
     atlases: atlases.fr,
-    boundary: boundary.fr,
     circuits: circuits.fr,
     clinical: clinical.fr,
     coordinate: coordinate.fr,
@@ -114,7 +107,6 @@ export const TRANSLATIONS = {
     functions: functions.fr,
     header: header.fr,
     inspector: inspector.fr,
-    layers: layers.fr,
     lesionTool: lesionTool.fr,
     link: link.fr,
     menu: menu.fr,
@@ -124,7 +116,6 @@ export const TRANSLATIONS = {
     overlay: overlay.fr,
     reasons: reasons.fr,
     sheet: sheet.fr,
-    stimulation: stimulation.fr,
     connectivity: connectivity.fr,
     disorders: disorders.fr,
     strokeCases: strokeCases.fr,

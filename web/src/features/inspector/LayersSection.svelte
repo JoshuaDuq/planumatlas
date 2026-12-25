@@ -8,6 +8,7 @@
   import type { Language, Region } from '../../lib/types/index.ts';
   import { cellsOf, LAYERS } from '../../lib/core/catalog/cortical-layers.ts';
   import { decimal } from '../../lib/core/format.ts';
+  import * as words from '../../lib/core/i18n/areas/layers.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -26,7 +27,7 @@
 
   let open = $state(false);
 
-  const copy = $derived(t(lang, 'layers'));
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
   const area = $derived(region?.kind === 'cortex' && region.atlas === 'julich');
   // Read nothing of the store here: the download's own state must not run this again.
   $effect(() => {

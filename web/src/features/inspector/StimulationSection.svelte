@@ -19,6 +19,7 @@
     type StimulationResponses,
   } from '../../lib/core/catalog/stimulation-responses.ts';
   import { grouped, percent } from '../../lib/core/format.ts';
+  import * as words from '../../lib/core/i18n/areas/stimulation.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -40,7 +41,7 @@
   let direction = $state<Direction>('from');
   let side = $state<Side>('same');
 
-  const copy = $derived(t(lang, 'stimulation'));
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
   const entry = $derived(region ? labelsOf(stimulation, region.id) : null);
   // A kept site applies only while the region still offers it.
   const label = $derived(

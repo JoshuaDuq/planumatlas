@@ -15,7 +15,7 @@
   } from '../../lib/core/catalog/boundary-certainty.ts';
   import type { BoundaryCertainty } from '../../lib/core/catalog/boundary-certainty.ts';
   import { decimal, percent, withUnit } from '../../lib/core/format.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import * as words from '../../lib/core/i18n/areas/boundary.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
 
@@ -36,7 +36,7 @@
   const SHOWN = 8;
   let open = $state(false);
 
-  const copy = $derived(t(lang, 'boundary'));
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
   const boundaries = $derived(region ? boundariesOf(certainty, region.id) : []);
 
   // A soft boundary must still read as at least one third after rounding.

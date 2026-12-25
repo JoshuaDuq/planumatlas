@@ -2,7 +2,10 @@ import { expect, test } from 'vitest';
 import * as brainstemSections from './areas/brainstem-sections.ts';
 import * as bodyMapPanel from './areas/bodyMapPanel.ts';
 import * as donor from './areas/donor.ts';
+import * as boundary from './areas/boundary.ts';
 import * as ftract from './areas/ftract.ts';
+import * as layers from './areas/layers.ts';
+import * as stimulation from './areas/stimulation.ts';
 import * as guide from './areas/guide.ts';
 import * as info from './areas/info.ts';
 import * as julichProbabilities from './areas/julichProbabilities.ts';
@@ -44,7 +47,7 @@ import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
-// network and visual field panels', a coordinate's Julich-Brain probabilities', the donor and F-TRACT sections', the Statistics
+// network and visual field panels', a coordinate's Julich-Brain probabilities', the donor, stimulation, boundary and layer sections', the Statistics
 // sheet's, the Overlay popover's and region table's, the lesion report's, the atlas overlap's, the provenance sheet's, the receptors', the scan's tissue names, the reader's scan's and its batch's wording load on demand, but are approved as
 // the rest is. So is each comparison or finder dialog's.
 const TABLES = {
@@ -63,6 +66,9 @@ const TABLES = {
     donor: donor.en,
     'brainstem-sections': brainstemSections.en,
     ftract: ftract.en,
+    stimulation: stimulation.en,
+    boundary: boundary.en,
+    layers: layers.en,
     statistics: statistics.en,
     scan: scan.en,
     scanBatch: scanBatch.en,
@@ -108,6 +114,9 @@ const TABLES = {
     donor: donor.fr,
     'brainstem-sections': brainstemSections.fr,
     ftract: ftract.fr,
+    stimulation: stimulation.fr,
+    boundary: boundary.fr,
+    layers: layers.fr,
     statistics: statistics.fr,
     scan: scan.fr,
     scanBatch: scanBatch.fr,
