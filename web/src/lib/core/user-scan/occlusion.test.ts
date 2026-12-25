@@ -3,6 +3,7 @@ import {
   angleWeightedNormals,
   castOpenness,
   castSurfaces,
+  checkCast,
   occlusionOf,
   sphereDirections,
   type OcclusionJob,
@@ -233,6 +234,28 @@ describe('a cast split over workers', () => {
     );
     expect(record.terminated).toBe(2);
     expect(() => castSurfaces(surfaces, CDMD, 0)).toThrow('A cast needs a worker');
+  });
+
+  it('refuses a surface it cannot cast before any ray, as `checkCast` does without casting', async () => {
+    stubOcclusionWorkers((job) => {
+      try {
+        return cast(job);
+      } catch (error) {
+        return { error: (error as Error).message };
+      }
+    });
+    const loose = octahedron();
+    // No triangle holds the last vertex; one vertex lies so far off that no grid holds the surface.
+    const unheld = { ...loose, positions: Float32Array.of(...loose.positions, 0, 0, 0) };
+    const far = { ...loose, positions: loose.positions.map((x, n) => (n ? x : 1e9)) };
+    for (const [surface, message] of [
+      [unheld, 'Occlusion: Vertex 6 has no normal'],
+      [far, /^Occlusion: (Array buffer allocation failed|Invalid typed array length)/],
+    ] as const) {
+      await expect(castSurfaces([loose, surface], CDMD, 2).openness).rejects.toThrow(message);
+      expect(() => checkCast([loose, surface], CDMD)).toThrow(message);
+    }
+    expect(() => checkCast(surfaces, CDMD)).not.toThrow();
   });
 
   it('ends every worker as soon as one fails, those still casting too', async () => {

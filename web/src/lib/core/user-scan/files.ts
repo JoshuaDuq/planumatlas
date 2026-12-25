@@ -121,6 +121,8 @@ export interface ScanSources {
   archive?: { name: string; provenance: ScanProvenance };
   /** A subject folder's CerebNet lobules, as a level of their own. */
   subregions?: SubregionLevel;
+  /** Nothing is drawn, as of a batch's subject: no mesh, scan or cut volume is written. */
+  measuredOnly?: boolean;
 }
 
 const pick = (object: object, keys: Iterable<string>) => {
@@ -409,104 +411,106 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
   );
   const drawn = new Set(regions.map(({ id }) => id));
 
-  const layer = (meshes: readonly ScanMesh[]) =>
-    writeGlb(
-      meshes.map(({ region, color, positions, normals, index, attributes }) => ({
-        name: region.id,
-        extras: glbRegion(region),
-        color,
-        positions,
-        normals,
-        index,
-        ...(attributes && { attributes }),
-      })),
-    );
-  for (const { entry, meshes } of anatomy.atlases)
-    files.set(`cortex-${entry.id}.glb`, layer(meshes));
-  files.set('structures.glb', layer(anatomy.structures));
-  if (level) files.set(`${SUBREGION_LEVEL}.glb`, layer([...level.meshes, ...borrowed]));
-  files.set(
-    'tissue-envelopes.glb',
-    writeGlb(
-      anatomy.envelopes.map(({ hemisphere, boundary, positions, normals, index }) => ({
-        name: `${hemisphere}:${boundary}`,
-        extras: { hemisphere, boundary },
-        nodeExtras: false,
-        positions,
-        normals,
-        index,
-      })),
-    ),
-  );
-
   // CerebNet may label a voxel the segmentation leaves out, so the box holds the lobules too.
   const cropped = cropTo(codes, level?.cut);
-  const tissues = tissueLabels(drawn);
-  const [mri, segmentation, ...cuts] = await Promise.all([
-    volumeFile('mri.volume', t1, GRID, [0, 0, 0]),
-    volumeFile('aseg.volume', cropped.take(codes), cropped.shape, cropped.corner),
-    ...anatomy.atlases.map(async (atlas) => {
-      const { labels, cut } = atlasCut(atlas, codes, tissues, drawn);
-      const file = `tissues-${atlas.entry.id}.volume`;
-      const volume = await volumeFile(file, cropped.take(cut), cropped.shape, cropped.corner);
-      return { id: atlas.entry.id, file, ...volume, labels: [...tissues, ...labels] };
-    }),
-  ]);
-  files.set('mri.volume', mri.compressed);
-  files.set('aseg.volume', segmentation.compressed);
-  if (level) {
-    // The Desikan-Killiany cut, and the lobules' labels where they lie.
-    const desikan = anatomy.atlases.find(({ entry }) => entry.id === 'desikan');
-    if (!desikan) throw new Error('The anatomy has no Desikan-Killiany atlas');
-    const { labels, cut } = atlasCut(desikan, codes, tissues, drawn);
-    const offset = tissues.length + labels.length - 1;
-    for (let voxel = 0; voxel < cut.length; voxel++)
-      if (level.cut[voxel]) cut[voxel] = offset + level.cut[voxel]!;
-    const file = `tissues-${SUBREGION_LEVEL}.volume`;
-    const volume = await volumeFile(file, cropped.take(cut), cropped.shape, cropped.corner);
-    cuts.push({
-      id: SUBREGION_LEVEL,
-      file,
-      ...volume,
-      labels: [...tissues, ...labels, ...level.labels],
-    });
-  }
-  for (const { file, compressed } of cuts) files.set(file, compressed);
   const present = new Set(codes);
   const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).buffer;
-  files.set(
-    'volumes.json',
-    json({
-      schema_version: 1,
-      coordinate_system: 'FreeSurfer surface RAS (tkregister), millimeters',
-      // Where the conformed grid lies on the reader's scan: what the export places its files by.
-      grid_to_scanner_ras_mm: sources.voxelToWorld,
-      mri: mri.record,
-      segmentation: segmentation.record,
-      labels: Object.fromEntries(
-        [...present]
-          .sort((a, b) => a - b)
-          .map((code) => {
-            if (!code) return [0, { name: 'Unknown', color: [0, 0, 0] }];
-            if (isCortex(code)) {
-              const { name, color } = DESIKAN_LABELS.get(code % 1000)!;
-              return [code, { name: `ctx-${code < 2000 ? 'lh' : 'rh'}-${name}`, color }];
-            }
-            return [code, ASEG_LABELS.get(code)!];
-          }),
+  if (!sources.measuredOnly) {
+    const layer = (meshes: readonly ScanMesh[]) =>
+      writeGlb(
+        meshes.map(({ region, color, positions, normals, index, attributes }) => ({
+          name: region.id,
+          extras: glbRegion(region),
+          color,
+          positions,
+          normals,
+          index,
+          ...(attributes && { attributes }),
+        })),
+      );
+    for (const { entry, meshes } of anatomy.atlases)
+      files.set(`cortex-${entry.id}.glb`, layer(meshes));
+    files.set('structures.glb', layer(anatomy.structures));
+    if (level) files.set(`${SUBREGION_LEVEL}.glb`, layer([...level.meshes, ...borrowed]));
+    files.set(
+      'tissue-envelopes.glb',
+      writeGlb(
+        anatomy.envelopes.map(({ hemisphere, boundary, positions, normals, index }) => ({
+          name: `${hemisphere}:${boundary}`,
+          extras: { hemisphere, boundary },
+          nodeExtras: false,
+          positions,
+          normals,
+          index,
+        })),
       ),
-      display: MRI_DISPLAY,
-    }),
-  );
-  files.set(
-    'tissue-labels.json',
-    json({
-      schema_version: 1,
-      atlases: Object.fromEntries(
-        cuts.map(({ id, record, labels }) => [id, { ...record, labels }]),
-      ),
-    }),
-  );
+    );
+
+    const tissues = tissueLabels(drawn);
+    const [mri, segmentation, ...cuts] = await Promise.all([
+      volumeFile('mri.volume', t1, GRID, [0, 0, 0]),
+      volumeFile('aseg.volume', cropped.take(codes), cropped.shape, cropped.corner),
+      ...anatomy.atlases.map(async (atlas) => {
+        const { labels, cut } = atlasCut(atlas, codes, tissues, drawn);
+        const file = `tissues-${atlas.entry.id}.volume`;
+        const volume = await volumeFile(file, cropped.take(cut), cropped.shape, cropped.corner);
+        return { id: atlas.entry.id, file, ...volume, labels: [...tissues, ...labels] };
+      }),
+    ]);
+    files.set('mri.volume', mri.compressed);
+    files.set('aseg.volume', segmentation.compressed);
+    if (level) {
+      // The Desikan-Killiany cut, and the lobules' labels where they lie.
+      const desikan = anatomy.atlases.find(({ entry }) => entry.id === 'desikan');
+      if (!desikan) throw new Error('The anatomy has no Desikan-Killiany atlas');
+      const { labels, cut } = atlasCut(desikan, codes, tissues, drawn);
+      const offset = tissues.length + labels.length - 1;
+      for (let voxel = 0; voxel < cut.length; voxel++)
+        if (level.cut[voxel]) cut[voxel] = offset + level.cut[voxel]!;
+      const file = `tissues-${SUBREGION_LEVEL}.volume`;
+      const volume = await volumeFile(file, cropped.take(cut), cropped.shape, cropped.corner);
+      cuts.push({
+        id: SUBREGION_LEVEL,
+        file,
+        ...volume,
+        labels: [...tissues, ...labels, ...level.labels],
+      });
+    }
+    for (const { file, compressed } of cuts) files.set(file, compressed);
+    files.set(
+      'volumes.json',
+      json({
+        schema_version: 1,
+        coordinate_system: 'FreeSurfer surface RAS (tkregister), millimeters',
+        // Where the conformed grid lies on the reader's scan: what the export places its files by.
+        grid_to_scanner_ras_mm: sources.voxelToWorld,
+        mri: mri.record,
+        segmentation: segmentation.record,
+        labels: Object.fromEntries(
+          [...present]
+            .sort((a, b) => a - b)
+            .map((code) => {
+              if (!code) return [0, { name: 'Unknown', color: [0, 0, 0] }];
+              if (isCortex(code)) {
+                const { name, color } = DESIKAN_LABELS.get(code % 1000)!;
+                return [code, { name: `ctx-${code < 2000 ? 'lh' : 'rh'}-${name}`, color }];
+              }
+              return [code, ASEG_LABELS.get(code)!];
+            }),
+        ),
+        display: MRI_DISPLAY,
+      }),
+    );
+    files.set(
+      'tissue-labels.json',
+      json({
+        schema_version: 1,
+        atlases: Object.fromEntries(
+          cuts.map(({ id, record, labels }) => [id, { ...record, labels }]),
+        ),
+      }),
+    );
+  }
   const atlasIds = anatomy.atlases.map(({ entry }) => entry.id);
   const domains = scanDomains(sources.domains.data, drawn, atlasIds);
   files.set('neuropsych-domains.json', json(domains));

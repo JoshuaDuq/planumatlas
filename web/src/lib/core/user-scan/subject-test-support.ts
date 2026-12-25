@@ -18,8 +18,22 @@ import type { ScanViewUpdate } from './view.ts';
 import type { CoordinateSpaces, Region } from '../../types/index.ts';
 
 /** A subject's files of its first view and of its measures, as one. */
-export async function subjectFiles(...args: Parameters<typeof buildSubjectFiles>) {
-  const { files, measure } = await buildSubjectFiles(...args);
+export async function subjectFiles(
+  name: string,
+  buffers: SubjectBuffers,
+  companions: Parameters<typeof buildSubjectFiles>[2],
+  fsaverage: Fsaverage,
+  listener: Parameters<typeof buildSubjectFiles>[4],
+  opens = true,
+) {
+  const { files, measure } = await buildSubjectFiles(
+    name,
+    buffers,
+    companions,
+    fsaverage,
+    listener,
+    opens,
+  );
   return new Map([...files, ...(await measure())]);
 }
 
@@ -350,7 +364,7 @@ export async function buildSubject() {
     body: new Uint8Array(await binary('body.bin')),
   };
   casts = stubOcclusionWorkers(cast);
-  const build = await buildSubjectFiles(NAME, buffers, given, fsaverage, listener);
+  const build = await buildSubjectFiles(NAME, buffers, given, fsaverage, listener, true);
   opening = build.files;
   measures = await build.measure();
   files = new Map([...opening, ...measures]);

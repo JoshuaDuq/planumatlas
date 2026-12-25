@@ -323,7 +323,8 @@ export async function buildScan(
  * The files of the anatomy of a FreeSurfer subject (subject.ts): its folder's own files read here,
  * so one that is missing fails first, then parsed, meshed and described in a worker. No model is
  * fetched and no FreeSurfer code runs. A subject that `opens` gives `onOpen` the files of its first
- * view, and those its measures give are returned; a batch's are returned whole.
+ * view, and those its measures give are returned; a batch's returns its measurements, and no file
+ * that only draws it.
  */
 export async function buildSubject(
   subject: Subject,

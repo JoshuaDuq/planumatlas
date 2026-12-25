@@ -13,7 +13,7 @@ import {
   type Networks17Entry,
 } from './group-maps.ts';
 import { boxOf, crop, labelBoxes, march, meshLabels, smoothDisplay, type Dims } from './mesh.ts';
-import { castSurfaces, type Occlusion } from './occlusion.ts';
+import { castSurfaces, checkCast, type Occlusion } from './occlusion.ts';
 import {
   ASEG_LABELS,
   DESIKAN_LABELS,
@@ -1322,5 +1322,22 @@ export async function shadedAnatomy(
     openness,
   ]);
   shadeCortex(anatomy, shares);
+  return anatomy;
+}
+
+/** The anatomy unshaded, to be measured and not drawn. A surface the cast refuses is refused here too. */
+export function measuredAnatomy(
+  codes: Uint16Array,
+  t1: Uint8Array,
+  occlusion: Occlusion,
+  surfaces?: TopoFitSurfaces,
+  layers?: AtlasLayers,
+): ScanAnatomy {
+  const cortices = scanCortices(codes, t1, surfaces);
+  const anatomy = buildAnatomy(codes, t1, surfaces, layers, cortices);
+  checkCast(
+    cortices.map(({ pial }) => pial),
+    occlusion,
+  );
   return anatomy;
 }

@@ -315,6 +315,17 @@ export function castOpenness(
   return openness;
 }
 
+/** Refuses a surface that `castSurfaces` refuses, with its message, and casts no ray. */
+export function checkCast(surfaces: readonly OcclusionSurface[], occlusion: Occlusion): void {
+  try {
+    for (const surface of surfaces) castOpenness(surface, occlusion, surface.positions.length / 3);
+  } catch (error) {
+    throw new Error(`Occlusion: ${error instanceof Error ? error.message : String(error)}`, {
+      cause: error,
+    });
+  }
+}
+
 /** The occlusion an anatomy's appearance records, which a scan opened beside it is cast with. */
 export function occlusionOf(appearance: Record<string, unknown>): Occlusion {
   const { radius_mm, direction_count } = (appearance['occlusion'] ?? {}) as Partial<Occlusion>;

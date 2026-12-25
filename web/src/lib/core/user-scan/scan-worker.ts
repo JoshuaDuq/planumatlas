@@ -47,7 +47,7 @@ export interface SubjectJob extends Omit<ScanCompanions, 'segmentation' | 'segme
   name: string;
   buffers: SubjectBuffers;
   lock: string;
-  /** The folder opens on its first files, then is measured (subject.ts); a batch's is built whole. */
+  /** The folder opens on its first files, then is measured (subject.ts); a batch's is measured alone. */
   opens: boolean;
 }
 
@@ -141,10 +141,14 @@ scope.onmessage = async ({ data: job }) => {
       const fsaverage = await loadFsaverage().catch((cause: unknown) => {
         throw cause instanceof RegistrationError ? new ScanError('download', { cause }) : cause;
       });
-      const { files, measure } = await buildSubjectFiles(name, buffers, companions, fsaverage, {
-        onProgress,
-        onView: showView,
-      });
+      const { files, measure } = await buildSubjectFiles(
+        name,
+        buffers,
+        companions,
+        fsaverage,
+        { onProgress, onView: showView },
+        opens,
+      );
       if (opens) {
         scope.postMessage({ kind: 'open', files: [...files] }, [...files.values()]);
         onProgress({ stage: 'measuring', fraction: null });

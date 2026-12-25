@@ -5,7 +5,7 @@
 import { sha256Hex } from '../assets/asset-cache.ts';
 import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
 import type { Region } from '../../types/index.ts';
-import { GRID, shadedAnatomy, type AtlasLayers } from './anatomy.ts';
+import { GRID, measuredAnatomy, shadedAnatomy, type AtlasLayers } from './anatomy.ts';
 import { occlusionOf } from './occlusion.ts';
 import { pathOf } from './path-of.ts';
 import {
@@ -697,7 +697,8 @@ async function qualityFiles(
  * surface columns, the checked ribbon labels and the folder's MNI152 space. Its label volume must lie
  * on FreeSurfer's conformed grid, as recon-all leaves it without -hires (`subjectGrid`). An archive is
  * built again as the scan it was saved from: on the grid, bytes and statistics its provenance and
- * files state; a subject's from the folder's own files, as the folder was.
+ * files state; a subject's from the folder's own files, as the folder was. One that never `opens` is
+ * measured alike, without the files that only draw it.
  */
 export async function buildSubjectFiles(
   name: string,
@@ -705,6 +706,7 @@ export async function buildSubjectFiles(
   { atlasRecords, ...companions }: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>,
   fsaverage: Fsaverage,
   { onProgress, onView }: Pick<BuildListener, 'onProgress' | 'onView'>,
+  opens: boolean,
 ): Promise<{ files: Map<string, ArrayBuffer>; measure: () => Promise<Map<string, ArrayBuffer>> }> {
   const started = performance.now();
   const { archive } = buffers;
@@ -753,7 +755,7 @@ export async function buildSubjectFiles(
       throw new ScanError('subjectData', { file: TALAIRACH, cause });
     }
   }
-  const anatomy = await shadedAnatomy(
+  const anatomy = await (opens ? shadedAnatomy : measuredAnatomy)(
     codes,
     t1,
     occlusionOf(companions.appearance),
@@ -767,6 +769,7 @@ export async function buildSubjectFiles(
     anatomy,
     ...(read && { surfaces: read.surfaces }),
     ...companions,
+    measuredOnly: !opens,
     ...(subregions && { subregions }),
     ...(archive && { archive: { name, provenance: archive } }),
   };

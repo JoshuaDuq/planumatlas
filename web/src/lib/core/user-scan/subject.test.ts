@@ -3,10 +3,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createField } from '../coordinates/field.ts';
 import { GRID } from './anatomy.ts';
 import { colourTable, writeAnnotation, writeVertexValues } from './annotation.ts';
+import { measuredScan } from './batch.ts';
 import { EXPORT_README, EXPORT_STATISTICS, EXPORT_T1 } from './export.ts';
 import { glbField, icosphere, syntheticScan } from './files-test-support.ts';
 import { readLayers } from './fsaverage/read.ts';
 import { readGlb } from './glb.ts';
+import { castOpenness } from './occlusion.ts';
+import { stubOcclusionWorkers } from './occlusion-test-support.ts';
 import { freesurferFile, PROVENANCE_FILE } from './provenance.ts';
 import { writeSurface } from './register/surface-file.ts';
 import { createCoordinateSpaces, UNSTATED } from '../coordinates/spaces.ts';
@@ -876,6 +879,50 @@ describe('the anatomy of a subject', () => {
     expect(counted.own).toBe(2);
     expect(counted.carried).toBeGreaterThan(0);
   });
+
+  it('measures a subject that never opens as it measures one that does, and draws nothing of it', async () => {
+    const cast = casts.jobs.length;
+    const measured = await subjectFiles(NAME, buffers, given, fsaverage, listener, false);
+    expect(measuredScan(measured)).toEqual(measuredScan(files));
+    expect(measuredScan(measured).csv.split('\n').length).toBeGreaterThan(1000);
+    expect([...measured.keys()].filter((name) => name.endsWith('.glb'))).toEqual([]);
+    for (const drawn of ['mri.volume', 'aseg.volume', 'tissues-desikan.volume'])
+      expect([files.has(drawn), measured.has(drawn)], drawn).toEqual([true, false]);
+    expect(casts.jobs).toHaveLength(cast);
+  }, 60_000);
+
+  it('refuses a pial surface with a vertex that has no normal, whether the subject opens or is only measured', async () => {
+    // The triangles around one vertex of the left pial surface folded onto it: none has an area.
+    const folded = 300;
+    const { pial } = shells('lh');
+    for (let f = 0; f < faces.length; f += 3) {
+      const corners = faces.subarray(f, f + 3);
+      if (corners.includes(folded))
+        for (const vertex of corners) pial.copyWithin(vertex * 3, folded * 3, folded * 3 + 3);
+    }
+    const damaged: SubjectBuffers = {
+      ...buffers,
+      hemispheres: {
+        ...buffers.hemispheres!,
+        lh: { ...buffers.hemispheres!.lh, pial: writeSurface(pial, faces).slice().buffer },
+      },
+    };
+    // As occlusion-worker.ts answers.
+    stubOcclusionWorkers(({ surfaces, occlusion, first, stride }) => {
+      try {
+        return {
+          openness: surfaces.map((surface) => castOpenness(surface, occlusion, first, stride)),
+        };
+      } catch (error) {
+        return { error: (error as Error).message };
+      }
+    });
+    for (const opens of [true, false])
+      await expect(
+        subjectFiles(NAME, damaged, given, fsaverage, listener, opens),
+        `opens: ${opens}`,
+      ).rejects.toThrow(`Occlusion: Vertex ${folded} has no normal`);
+  }, 60_000);
 
   it('refuses volumes off the conformed grid, whichever of the two it is', async () => {
     const small = (values: Uint16Array | Uint8Array) => mgh(values, [2, 2, 2]);
