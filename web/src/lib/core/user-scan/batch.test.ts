@@ -333,7 +333,7 @@ describe('a batch’s table', () => {
 
   it('puts each subject’s sheet under one header, after a row of how its cortex was made, and a row for each subject that failed, their words outside the values', () => {
     const scans = [
-      measured('bert'),
+      { ...measured('bert'), software: 'FreeSurfer 7.4.1', review: true },
       failed('b, "copy"', new ScanError('subjectGrid')),
       { name: 'c\rcopy', subject: subject('c\rcopy'), status: 'cancelled' },
       measured('ernie'),
@@ -341,6 +341,8 @@ describe('a batch’s table', () => {
     expect(batchCsv(scans, reason)!.split('\n')).toEqual([
       'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
       'bert,cortex,,,,subject,,,',
+      'bert,software,,,,FreeSurfer 7.4.1,,,',
+      'bert,review,,,,see Statistics,,,',
       'bert,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
       'bert,white matter to cortex intensity,,,,,,1.5,ratio',
       '"b, ""copy""",failed,,,,"refused, subjectGrid",,,',

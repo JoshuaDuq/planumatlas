@@ -203,8 +203,9 @@ export async function runBatch(
 
 /**
  * The batch's table: under the header its scans' sheets share, each measured scan's `cortex` row
- * (statistics.ts `cortex`) and its sheet's rows, and a `failed` row for each scan that failed, with
- * the reason `reason` gives, or a `cancelled` row for a subject stopped or never reached.
+ * (statistics.ts `cortex`), a `software` row where its folder names the software, a `review` row
+ * where Statistics warns about the scan, and its sheet's rows, and a `failed` row for each scan that
+ * failed, with the reason `reason` gives, or a `cancelled` row for a subject stopped or never reached.
  * Those words go in `source_name`, so that `value` holds numbers alone.
  * Null until a scan is measured: the header is a sheet's.
  */
@@ -235,7 +236,10 @@ export function batchCsv(
     if (scan.status === 'measured') {
       const [own, ...rows] = scan.csv.trimEnd().split('\n');
       if (own !== header) throw new Error(`${scan.name}’s sheet has another header`);
-      lines.push(row(scan.name, 'cortex', scan.cortex), ...rows);
+      lines.push(row(scan.name, 'cortex', scan.cortex));
+      if (scan.software) lines.push(row(scan.name, 'software', scan.software));
+      if (scan.review) lines.push(row(scan.name, 'review', 'see Statistics'));
+      lines.push(...rows);
     }
     if (scan.status === 'failed') lines.push(row(scan.name, 'failed', reason(scan.error)));
     if (scan.status === 'cancelled') lines.push(row(scan.name, 'cancelled', ''));
