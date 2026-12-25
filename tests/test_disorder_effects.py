@@ -86,6 +86,16 @@ def test_a_papers_stricter_correction_marks_each_row_and_must_give_the_papers_co
     assert "significant_in_paper" not in swapped["rows"][0]
 
 
+def test_a_p_printed_as_zero_is_read_from_the_effect_and_its_standard_error(tmp_path):
+    header = ["CorticalThickness", "Structure", "d_icv", "se_icv", "n_controls", "n_patients", "pobs", "fdr_p"]
+    path = write_table(tmp_path / "t.csv", header, [
+        ["X", "L_insula", "-0.40", "0.111", "9", "8", "0", "0.001"],
+        ["X", "R_insula", "-0.60", "0.111", "9", "8", "0", "0.001"]])
+    # Two-sided, z = -3.60 gives p = 3.1e-4 and z = -5.41 gives 6.5e-8.
+    table = fetch.read_table(path, "thickness", STRUCTURES, 0.05, {"paper_p": {"below": 1.49e-4, "regions": 1}})
+    assert [row["significant_in_paper"] for row in table["rows"]] == [False, True]
+
+
 def test_the_tables_stricter_papers_keep_the_regions_they_report():
     data = {d["id"]: d["measures"] for d in json.loads(disorder_effects.DATA.read_text(encoding="utf-8"))["disorders"]}
 
@@ -96,6 +106,9 @@ def test_the_tables_stricter_papers_keep_the_regions_they_report():
     cortex = kept("parkinson", "thickness")
     assert (sum(side == "left" for side, _ in cortex), sum(side == "right" for side, _ in cortex)) == (20, 18)
     assert kept("parkinson", "volume") == {("left", "amyg"), ("left", "put"), ("right", "put"), ("left", "thal")}
+    # Whelan et al. 2018, Table 3: 15 regions, without the left superior temporal gyrus.
+    left_tle = kept("tle-left", "thickness")
+    assert len(left_tle) == 15 and ("left", "superiortemporal") not in left_tle
     # Hibar et al. 2016, bipolar I: hippocampus, amygdala and lateral ventricle.
     assert {name for _, name in kept("bipolar", "volume")} == {"hippo", "amyg", "LatVent"}
 

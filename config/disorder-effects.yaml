@@ -22,8 +22,8 @@ source:
 # in the table, the row that carries it. `paper_p` marks a table whose paper corrected more strictly
 # than Planum does: the paper's set is the rows whose printed p lies `below` a bound ("<0.001" does,
 # "0.001" does not), and the run stops unless it holds the number of `regions` the paper reports.
-# Checked 2026-12-21 for all seven tables whose rate Planum computes: the other four (schizophrenia,
-# depression, OCD and ADHD volumes) list the structures their papers' abstracts report.
+# Checked for the seven tables whose rate Planum computes and for the epilepsy tables: the other four
+# (schizophrenia, depression, OCD and ADHD volumes) list the structures their papers' abstracts report.
 false_discovery_rate: 0.05
 # Two steps each way, split at Cohen's conventional small effect, 0.2: three steps each way cannot
 # stay apart from the cortex, deep grey and ventricle colours under dichromacy. Chosen 2026-11-12
@@ -147,25 +147,51 @@ disorders:
     thickness:
       file: [tlemtsl_case-controls_CortThick.csv, 8608e679d0a4be226d7695af28257073273c75e5ce66371cd17ee48dd58877d9]
       pmid: 29365066
+      # Bonferroni over the study's 336 comparisons. The file rounds the left superior temporal gyrus's p to
+      # 0; its d and SE give 3.2e-4, over the bound, and Table 3 of the paper leaves it out.
+      paper_p: {below: 0.000149, regions: 15}
+      note:
+        en: The paper’s stricter Bonferroni correction keeps 15 of the 68 regions. A 5% false discovery rate adds 19.
+        fr: "La correction de Bonferroni de l’article, plus stricte, retient 15 des 68 régions. Un taux de fausses découvertes de 5 % en ajoute 19."
     volume:
       file: [tlemtsl_case-controls_SubVol.csv, fae81fccc7ada7265279478c414a9d783cd9bb67e6783a14819484e6fd04c5c7]
       pmid: 29365066
+      paper_p: {below: 0.000149, regions: 7}
+      note:
+        en: The paper’s stricter Bonferroni correction keeps 7 of the 16 volumes. A 5% false discovery rate adds 3.
+        fr: "La correction de Bonferroni de l’article, plus stricte, retient 7 des 16 volumes. Un taux de fausses découvertes de 5 % en ajoute 3."
   - id: tle-right
     name: {en: Right temporal lobe epilepsy with hippocampal sclerosis, fr: Épilepsie temporale droite avec sclérose hippocampique}
     thickness:
       file: [tlemtsr_case-controls_CortThick.csv, b888702ca9338ac38dad3d7466f9b7a29ccdeb3ce9f1a78fcb8d70d614a7eca0]
       pmid: 29365066
+      paper_p: {below: 0.000149, regions: 6}
+      note:
+        en: The paper’s stricter Bonferroni correction keeps 6 of the 68 regions. A 5% false discovery rate adds 21.
+        fr: "La correction de Bonferroni de l’article, plus stricte, retient 6 des 68 régions. Un taux de fausses découvertes de 5 % en ajoute 21."
     volume:
       file: [tlemtsr_case-controls_SubVol.csv, a8b15b90c05d910913618196c6e5e45848986b4efffdf671cb47bdeda936eb09]
       pmid: 29365066
+      paper_p: {below: 0.000149, regions: 5}
+      note:
+        en: The paper’s stricter Bonferroni correction keeps 5 of the 16 volumes. A 5% false discovery rate adds 4.
+        fr: "La correction de Bonferroni de l’article, plus stricte, retient 5 des 16 volumes. Un taux de fausses découvertes de 5 % en ajoute 4."
   - id: gge
     name: {en: Genetic generalised epilepsy, fr: Épilepsie généralisée génétique}
     thickness:
       file: [gge_case-controls_CortThick.csv, d0faaaa85242cae18841c4969f6dc7ed4df1ed7c6141dd0eaa1c214eefe96d33]
       pmid: 29365066
+      paper_p: {below: 0.000149, regions: 2}
+      note:
+        en: The paper’s stricter Bonferroni correction keeps 2 of the 68 regions. A 5% false discovery rate adds 2.
+        fr: "La correction de Bonferroni de l’article, plus stricte, retient 2 des 68 régions. Un taux de fausses découvertes de 5 % en ajoute 2."
     volume:
       file: [gge_case-controls_SubVol.csv, ee7123fb90367d4dfa0018fb9042150d6d8bf2c95e4e0c416e751850e3d11b35]
       pmid: 29365066
+      paper_p: {below: 0.000149, regions: 1}
+      note:
+        en: The paper’s stricter Bonferroni correction keeps 1 of the 16 volumes. A 5% false discovery rate adds 6.
+        fr: "La correction de Bonferroni de l’article, plus stricte, retient 1 des 16 volumes. Un taux de fausses découvertes de 5 % en ajoute 6."
   - id: parkinson
     name: {en: Parkinson’s disease, fr: Maladie de Parkinson}
     thickness:

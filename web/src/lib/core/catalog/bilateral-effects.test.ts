@@ -65,6 +65,13 @@ test('a significant row that fails its paper’s own correction is marked, in th
   assert.deepEqual(beyond(cortex, 'parkinson'), [53, 15]);
   assert.deepEqual(beyond(volume, 'parkinson'), [9, 5]);
   assert.deepEqual(beyond(volume, 'bipolar'), [8, 2]);
+  // Whelan et al. (2018): P < 1.49 × 10⁻⁴ keeps 15, 6 and 2 regions, and 7, 5 and 1 volumes.
+  assert.deepEqual(beyond(cortex, 'tle-left'), [34, 19]);
+  assert.deepEqual(beyond(cortex, 'tle-right'), [27, 21]);
+  assert.deepEqual(beyond(cortex, 'gge'), [4, 2]);
+  assert.deepEqual(beyond(volume, 'tle-left'), [10, 3]);
+  assert.deepEqual(beyond(volume, 'tle-right'), [9, 4]);
+  assert.deepEqual(beyond(volume, 'gge'), [7, 6]);
   assert.deepEqual(beyond(volume, 'schizophrenia'), [12, 0]);
   const csv = studyCsv(data, rowsFor(volume, 'study', 'parkinson'));
   assert.match(csv, /Left-Putamen,left,-0\.136,passed_fdr,[^\n]*,true,false,/);
@@ -138,12 +145,12 @@ test('a reported zero, a missing estimate and an estimate below the display thre
   assert.deepEqual(find('tle-left').values.get('aseg:right:53'), {
     d: -0.204,
     significant: false,
-    inPaper: null,
+    inPaper: false,
   });
   assert.deepEqual(find('tle-left').values.get('aseg:left:17'), {
     d: -1.728,
     significant: true,
-    inPaper: null,
+    inPaper: true,
   });
 });
 

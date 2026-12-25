@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import false_discovery_control
+from scipy.stats import false_discovery_control, norm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -86,8 +86,9 @@ def paper_keeps(name, rows, rule):
     kept = []
     for row in rows:
         printed = row["pobs"].strip()
-        bound = float(printed.removeprefix("<"))
-        kept.append(bound <= rule["below"] if printed.startswith("<") else bound < rule["below"])
+        # No p is zero: a printed one was rounded, so it comes from the effect and its standard error.
+        bound = float(printed.removeprefix("<")) or 2 * norm.sf(abs(float(row["d_icv"]) / float(row["se_icv"])))
+        kept.append(bool(bound <= rule["below"] if printed.startswith("<") else bound < rule["below"]))
     if sum(kept) != rule["regions"]:
         raise SystemExit(f"{name}: {sum(kept)} rows have p below {rule['below']}, the paper reports {rule['regions']}")
     return kept
