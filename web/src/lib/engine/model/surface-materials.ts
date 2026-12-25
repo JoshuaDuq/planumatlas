@@ -1,27 +1,28 @@
-import { BufferAttribute, Color, Matrix4, Mesh, Plane, SRGBColorSpace, Vector3 } from 'three';
-import type { BufferGeometry, DataTexture, IUniform, Material, MeshStandardMaterial } from 'three';
+import { BufferAttribute, Color, SRGBColorSpace, Vector3 } from 'three';
+import type {
+  BufferGeometry,
+  DataTexture,
+  IUniform,
+  Material,
+  Mesh,
+  MeshStandardMaterial,
+} from 'three';
 import type { Region } from '../../types/index.ts';
 import { familyColor } from '../../core/catalog/lobe-families.ts';
-import {
-  createAnatomicalMaterial,
-  greyed,
-  refreshLayers,
-  stageLegible,
-} from '../render/materials.ts';
+import { createAnatomicalMaterial, greyed, stageLegible } from '../render/materials.ts';
 import type {
   CircuitMapKind,
   CircuitMapShared,
   SurfacePalettes,
   VisualFieldUniforms,
 } from '../render/materials.ts';
-import { programCopy } from '../render/shader-patch.ts';
 import { checkTerritories, networkPalette, paletteTexture } from '../render/network-colors.ts';
 import {
   FEATHER_ITEM_SIZE,
   addBorderFeather,
   createFeatherPalette,
 } from '../render/border-material.ts';
-import { addMriSurfaceAppearance, createMriUniforms } from '../render/mri-material.ts';
+import { addMriSurfaceAppearance } from '../render/mri-material.ts';
 import type { MriSurfaceSample, MriUniforms } from '../render/mri-material.ts';
 import { addUserMapToSurface, createUserMapUniforms } from '../user-map/overlay.ts';
 import type { UserMapUniforms } from '../user-map/overlay.ts';
@@ -39,18 +40,7 @@ const mriSample = (region: Region): MriSurfaceSample =>
 /** The surfaces the cerebellar map is drawn on: the cerebellar cortex and lobules, which carry its shares. */
 const drawsCerebellarMap = (region: Region) => Boolean(region.cerebellar_functions?.length);
 
-/** A copy of `mesh`'s material, see-through or not, drawn as it would be: a see-through cortex in one pass (`drawDepthFirst`). */
-function seeThroughCopy(mesh: Mesh<BufferGeometry, Material>, transparent: boolean): Material {
-  const copy = programCopy(mesh.material);
-  copy.transparent = transparent;
-  copy.forceSinglePass = transparent && Boolean(mesh.userData['cortical']);
-  return copy;
-}
-
-/**
- * The materials every surface of the model draws with, the uniforms and palettes they share, and
- * the programs they compile ahead of the frame that first shows them.
- */
+/** The materials every surface of the model draws with, and the uniforms and palettes they share. */
 export class SurfaceMaterials {
   /** The visual-field map's uniforms, shared by every cortical material; null without retinotopy. */
   readonly visualField: VisualFieldUniforms | null;
@@ -235,45 +225,6 @@ export class SurfaceMaterials {
     }
   }
 
-  /**
-   * Detached meshes on the loaded geometry, in a copy of each kind of material as Focus draws it
-   * (see-through) and, until a scan is attached, as the T1 MRI colour does: compiled ahead, neither
-   * pays for its programs in the frame that first shows it. Never disposed: disposing a material
-   * releases the programs it compiled.
-   */
-  programSamples(layers: Iterable<Layer>, whiteMatter: WhiteMatterSurfaces | null): Mesh[] {
-    const scan = createMriUniforms({
-      texture: null,
-      worldToVoxel: new Matrix4(),
-      volume: { shape: [1, 1, 1] },
-    });
-    return this.programKinds(layers, whiteMatter).flatMap((kind) => {
-      const { geometry, material } = kind;
-      const samples = [new Mesh(geometry, seeThroughCopy(kind, true))];
-      if (!this.mri) {
-        const scanned = programCopy(material);
-        addMriSurfaceAppearance(scanned, scan, this.sampleOf(kind, whiteMatter));
-        samples.push(new Mesh(geometry, scanned));
-      }
-      return samples;
-    });
-  }
-
-  /**
-   * Copies of each kind of material clipped as a cut draws it, opaque and see-through, compiled
-   * ahead like `programSamples`: three compiles a see-through double-sided material as two passes.
-   */
-  cutProgramSamples(layers: Iterable<Layer>, whiteMatter: WhiteMatterSurfaces | null): Mesh[] {
-    const planes = [new Plane()];
-    return this.programKinds(layers, whiteMatter).flatMap((kind) =>
-      [false, true].map((transparent) => {
-        const clipped = seeThroughCopy(kind, transparent);
-        clipped.clippingPlanes = planes;
-        return new Mesh(kind.geometry, clipped);
-      }),
-    );
-  }
-
   dispose(): void {
     this.palettes.network?.dispose();
     this.palettes.territory?.dispose();
@@ -283,38 +234,8 @@ export class SurfaceMaterials {
   }
 
   /** Exposed white matter carries no region of its own; it reads the white matter inside it. */
-  private sampleOf(mesh: Mesh, whiteMatter: WhiteMatterSurfaces | null): MriSurfaceSample {
+  sampleOf(mesh: Mesh, whiteMatter: WhiteMatterSurfaces | null): MriSurfaceSample {
     if (whiteMatter?.meshes.includes(mesh as never)) return 'inside';
     return mriSample(this.regions.get(mesh.userData['region_id'] as string)!);
-  }
-
-  /**
-   * One loaded mesh per kind of material the surfaces draw with. White matter is a kind of its
-   * own: it is dressed apart from the structures, whose key it can share.
-   */
-  private programKinds(
-    layers: Iterable<Layer>,
-    whiteMatter: WhiteMatterSurfaces | null,
-  ): Mesh<BufferGeometry, Material>[] {
-    const kinds = new Map<string, Mesh<BufferGeometry, Material>>();
-    const sources: [string, Mesh<BufferGeometry, Material>[]][] = [
-      ['layer', [...layers].flatMap((layer) => layer.meshes)],
-      ['white-matter', whiteMatter?.meshes ?? []],
-    ];
-    for (const [source, meshes] of sources) {
-      for (const mesh of meshes) {
-        const { material } = mesh;
-        refreshLayers(material);
-        const kind = [
-          source,
-          material.type,
-          material.customProgramCacheKey(),
-          material.side,
-          material.defines?.['PLANUM_LAYERS'],
-        ];
-        kinds.set(kind.join('|'), mesh);
-      }
-    }
-    return [...kinds.values()];
   }
 }

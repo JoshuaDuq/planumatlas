@@ -57,6 +57,7 @@ function fixture() {
     group: new Group(),
     async load() {},
     async loadMetadata() {},
+    async beforeCut() {},
     layers: new Map([['destrieux', {}]]),
     ribbonAtlas: (atlas: string) => atlas,
     hasDetail: () => true,
@@ -272,6 +273,27 @@ test('GPU cut plane preserves fractional coordinates and reverse-side clipping',
   await sections.setMode('off');
   assert.equal(sections.group.visible, false);
   assert.deepEqual(model.clippingPlanes, []);
+  sections.dispose();
+});
+
+test('an atlas chosen while the cut’s programs compile is loaded before the cut is drawn', async () => {
+  const { sections, model, tissues } = fixture();
+  const loaded: string[] = [];
+  tissues.load = async (atlas: string) => {
+    loaded.push(atlas);
+    tissues.layers.set(atlas, {});
+  };
+  let chosen = false;
+  tissues.beforeCut = async () => {
+    if (chosen) return;
+    chosen = true;
+    model.state.atlas = 'hcp-mmp';
+    model.dispatchEvent(new Event('change'));
+  };
+  let drawnWith: string[] = [];
+  tissues.update = () => (drawnWith = [...loaded]);
+  await sections.setMode('coronal');
+  assert.deepEqual(drawnWith, ['destrieux', 'hcp-mmp']);
   sections.dispose();
 });
 

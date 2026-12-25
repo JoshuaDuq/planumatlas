@@ -1,7 +1,5 @@
 import {
   Box3,
-  BufferAttribute,
-  BufferGeometry,
   GreaterDepth,
   Group,
   LineBasicMaterial,
@@ -11,7 +9,7 @@ import {
   Plane,
   Vector4,
 } from 'three';
-import type { Object3D, WebGLProgramParametersWithUniforms } from 'three';
+import type { BufferGeometry, Object3D, WebGLProgramParametersWithUniforms } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { readDiffusionAsset } from '../../core/assets/diffusion-assets.ts';
 import type { TractBundle, TractCatalog } from '../../core/diffusion/catalogs.ts';
@@ -107,7 +105,7 @@ function requireMinimum(value: number): void {
 }
 
 /** A bundle's streamlines, and where a landmark's run behind the anatomy, their faint remainder. */
-function lineMaterials(clippingPlanes: Plane[]) {
+export function lineMaterials(clippingPlanes: Plane[]) {
   return {
     shown: new LineBasicMaterial({ vertexColors: true, toneMapped: false, clippingPlanes }),
     // Transparent, so it draws after every opaque surface it is tested against.
@@ -158,18 +156,6 @@ gl_Position = projectionMatrix * viewMatrix * onFace;`,
     plane.value.set(normal.x, normal.y, normal.z, constant);
   };
   return material;
-}
-
-/**
- * One segment in each of the bundles' materials, uncut, for compiling their programs before the
- * Tracts tab first draws. Never disposed: disposing a material releases the programs it compiled.
- */
-export function tractProgramSamples(): LineSegments[] {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(6), 3));
-  geometry.setAttribute('color', new BufferAttribute(new Uint16Array(6), 3, true));
-  const { shown, hidden } = lineMaterials([]);
-  return [new LineSegments(geometry, shown), new LineSegments(geometry, hidden)];
 }
 
 /** `loadTract` is the cached decode of each tract file. */

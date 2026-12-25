@@ -325,7 +325,7 @@ const SULC_STOPS = new Float32Array(SULC_RAMP.flat().map((channel) => channel / 
 
 // Some phones and tablets fail to link the combined cortex program even with all its maps turned off.
 // The outline uses another program, so a missing cortex can still be picked and outlined.
-const LAYER = {
+export const LAYER = {
   network: 1 << 0,
   territory: 1 << 1,
   thickness: 1 << 2,

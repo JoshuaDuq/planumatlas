@@ -448,6 +448,8 @@ export class BrainSections extends EventTarget {
         } catch (error) {
           if (loaded === this.state.cutAtlas && surface === this.model.state.atlas) throw error;
         }
+        // Within the loop: an atlas chosen while the programs compile is loaded too.
+        await this.tissues.beforeCut();
       }
     });
     if (this.display) this.tissues.setWindow(this.display.windowCenter, this.display.windowWidth);

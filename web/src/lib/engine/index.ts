@@ -24,7 +24,6 @@ import type {
 import { createEngineModel, createEngineSections } from './adapters.ts';
 import { readOverlaps } from './comparison/geometry.ts';
 import { createComparisonOverlay } from './comparison/overlay.ts';
-import { tractProgramSamples } from './diffusion/native-viewer.ts';
 import { createTracts } from './diffusion/tracts.ts';
 import type { Tracts, TractsOptions } from './diffusion/tracts.ts';
 import { createFraming } from './framing.ts';
@@ -42,6 +41,7 @@ import type { FacingScene } from './model/picking.ts';
 import { anatomicalPoint } from './model/explode.ts';
 import { openingFrame } from './opening-frame.ts';
 import { createPresentation } from './presentation.ts';
+import type { ProgramsAhead } from './programs-ahead.ts';
 import { createPicker } from './render/picking.ts';
 import { VIEW_DIRECTIONS, frameTo, upFor } from './render/camera-views.ts';
 import { orbitAbout, stayOutside, zoomAboutSurface } from './render/orbit-controls.ts';
@@ -53,8 +53,6 @@ import type { LoadProgress } from '../types/index.ts';
 
 /** How long the camera must rest before its move counts as settled and the link follows it. */
 const CAMERA_REST_MS = 250;
-/** How many of the cut's program samples are prepared before the page is given a turn. */
-const CUT_PROGRAMS_PART = 48;
 
 type Listener = (event: unknown) => void;
 
@@ -506,24 +504,23 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       presentation.outline();
     }
 
+    // A first Focus, map, Tracts tab or cut otherwise compiles its programs in the frame that shows it.
+    let ahead: Promise<ProgramsAhead> | null = null;
+    const programsAhead = () =>
+      (ahead ??= import('./programs-ahead.ts').then(({ createProgramsAhead }) =>
+        createProgramsAhead({
+          atlas,
+          solids: sections.tissues.solids,
+          compile: scene.compile,
+          on: events.on,
+          disposed: () => disposed,
+        }),
+      ));
     // The first cut otherwise downloads its anatomy, builds the parcel solids and compiles its
     // programs after the click.
     const prefetchCut = async () => {
       await sections.prefetch();
-      if (disposed) return;
-      // Every solid brings three materials of its own, some nine hundred in all, and preparing each
-      // is a few tenths of a millisecond: sent in one go they held the page for the sum. They go in
-      // parts, with the page free to draw and to answer between two.
-      const samples = [...atlas.cutProgramSamples(), ...sections.tissues.solids.programSamples()];
-      const compiled: Promise<void>[] = [];
-      for (let at = 0; at < samples.length; at += CUT_PROGRAMS_PART) {
-        await new Promise((resolve) => setTimeout(resolve));
-        if (disposed) return;
-        const part = new Group();
-        part.add(...samples.slice(at, at + CUT_PROGRAMS_PART));
-        compiled.push(scene.compile(part));
-      }
-      await Promise.all(compiled);
+      await (await programsAhead()).cut();
     };
     const engineSections = createEngineSections(sections, prefetchCut, scene.markMotion);
     const redrawStage = () => {
@@ -603,13 +600,12 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     stage.onResize({ canvasChanged: false });
     refresh();
 
-    // A first Focus, T1 MRI colour or Tracts tab otherwise compiles its programs in the frame that
-    // shows it. The samples are detached: nothing drawn changes.
-    const warmPrograms = () => {
-      const samples = new Group();
-      samples.add(...atlas.programSamples(), ...tractProgramSamples());
-      void scene.compile(samples);
-    };
+    // `compilePrograms` tells its caller of a module that did not load.
+    const warmPrograms = () =>
+      void programsAhead().then(
+        (programs) => programs.opening(),
+        () => {},
+      );
     if (typeof requestIdleCallback === 'function') {
       const idle = requestIdleCallback(warmPrograms);
       cleanups.push(() => cancelIdleCallback(idle));
@@ -741,6 +737,11 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
         refresh();
       },
       invalidate: scene.invalidate,
+      async compilePrograms() {
+        const programs = await programsAhead();
+        sections.tissues.beforeCut = programs.cut;
+        await programs.surfaces();
+      },
       captureSnapshot: (crop, options) => scene.captureSnapshot(crop, options),
       dispose() {
         if (disposed) return;

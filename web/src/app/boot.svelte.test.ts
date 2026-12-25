@@ -388,6 +388,20 @@ describe('the start', () => {
     expect(app!.session.state.status).toBe('error');
   });
 
+  test.each(['', '#embed=1'])(
+    'compiles programs ahead only once the start is over and drawn (%s)',
+    async (hash) => {
+      vi.stubGlobal('requestIdleCallback', (run: () => void) => run());
+      const compiling = () => engine.calls.filter((call) => call.method === 'compilePrograms');
+      const started = boot(hash);
+      apps.at(-1)!.embed?.invite();
+      await started;
+      expect(compiling()).toHaveLength(0);
+      await expect.poll(() => compiling().length).toBe(1);
+      vi.unstubAllGlobals();
+    },
+  );
+
   test('prepares the first cut ahead, once the first atlas is shown and drawn', async () => {
     vi.stubGlobal('requestIdleCallback', (run: () => void) => run());
     const { app } = await boot();

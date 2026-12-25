@@ -183,6 +183,8 @@ export class TissueSections {
   readonly solids = new SolidSections();
   anatomy: Anatomy | null = null;
   solidsReady = false;
+  /** Compiles the cut's programs once it has loaded, before the frame that first draws it. */
+  beforeCut: () => Promise<void> = async () => {};
   private readonly pending = new Map<string, Promise<void>>();
   metadata: TissueMetadata | null = null;
   private metadataLoading: Promise<void> | null = null;

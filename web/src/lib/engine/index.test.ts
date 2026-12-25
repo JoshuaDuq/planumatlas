@@ -10,6 +10,7 @@ import { t } from '../core/i18n/index.ts';
 import type { LoadProgress } from '../types/index.ts';
 import type { Engine } from './api.ts';
 import { createEngine } from './index.ts';
+import { cutSamples, programKinds } from './programs-ahead.ts';
 import { GeometryJobs } from './model/geometry-jobs.ts';
 import { BrainSections } from './slices/sections.ts';
 import { SolidSections } from './tissues/solid-sections.ts';
@@ -345,7 +346,7 @@ describe('the engine facade', () => {
     const solids = Array.from({ length: 110 }, () => new Mesh());
     vi.spyOn(BrainSections.prototype, 'prefetch').mockResolvedValue();
     vi.spyOn(SolidSections.prototype, 'programSamples').mockReturnValue(solids);
-    const own = stage.model!.cutProgramSamples().length;
+    const own = cutSamples(programKinds(stage.model!)).length;
     const atStart = stage.compiled.length;
     const parts = () => stage.compiled.slice(atStart);
     vi.useFakeTimers();
@@ -371,6 +372,31 @@ describe('the engine facade', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('has a cut opened before its prefetch wait for its programs', async () => {
+    vi.stubGlobal('requestIdleCallback', () => 0);
+    vi.stubGlobal('cancelIdleCallback', () => {});
+    const engine = await boot();
+    const solids = [new Mesh()];
+    vi.spyOn(SolidSections.prototype, 'programSamples').mockReturnValue(solids);
+    const prefetch = vi
+      .spyOn(BrainSections.prototype, 'prefetch')
+      .mockReturnValue(new Promise(() => {}));
+    void engine.sections.prefetch();
+    const { tissues } = prefetch.mock.contexts[0] as BrainSections;
+    await engine.compilePrograms();
+    let compiled!: () => void;
+    stage.compileHeld = new Promise((resolve) => (compiled = resolve));
+    let opened = false;
+    const opening = tissues.beforeCut().then(() => (opened = true));
+    await vi.waitFor(() =>
+      assert.ok(stage.compiled.some((part) => part.children.includes(solids[0]!))),
+    );
+    assert.equal(opened, false);
+    compiled();
+    await opening;
+    engine.dispose();
   });
 
   it('sends no more of the cut’s programs once the engine is disposed', async () => {
@@ -412,7 +438,7 @@ describe('the engine facade', () => {
       'until the page is idle, only what is drawn is compiled',
     );
     for (const run of idle.splice(0)) run();
-    assert.equal(stage.compiled.length, atStart + 1);
+    await vi.waitFor(() => assert.equal(stage.compiled.length, atStart + 1));
     const samples = stage.compiled.at(-1)!;
     assert.equal(samples.parent, null, 'the samples are not on the stage');
     const compiled = samples.children.map((child) => (child as Mesh).material as Material);

@@ -48,6 +48,18 @@ function twinOf<M extends Material>(
   return twin;
 }
 
+/** A cortex's depth alone, offset back a step (`drawDepthFirst`). */
+export const depthMaterial = (): MeshBasicMaterial =>
+  new MeshBasicMaterial({
+    colorWrite: false,
+    side: DoubleSide,
+    transparent: true,
+    forceSinglePass: true,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+  });
+
 const depthTwins = new WeakMap<Mesh, Mesh<BufferGeometry, MeshBasicMaterial>>();
 
 /**
@@ -68,16 +80,7 @@ export function drawDepthFirst(mesh: Mesh<BufferGeometry, Material>, on: boolean
     return;
   }
   if (!twin) {
-    const depth = new MeshBasicMaterial({
-      colorWrite: false,
-      side: DoubleSide,
-      transparent: true,
-      forceSinglePass: true,
-      polygonOffset: true,
-      polygonOffsetFactor: 1,
-      polygonOffsetUnits: 1,
-    });
-    depthTwins.set(mesh, (twin = twinOf(mesh, depth, TRANSLUCENT.cortexDepth)));
+    depthTwins.set(mesh, (twin = twinOf(mesh, depthMaterial(), TRANSLUCENT.cortexDepth)));
   }
   const { clippingPlanes } = material;
   if (twin.material.clippingPlanes !== clippingPlanes) {

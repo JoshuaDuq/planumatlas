@@ -178,7 +178,7 @@ export class BrainAtlas extends EventTarget {
   /** A panel's colours for named regions, every other region in tissue colour; null for none. */
   paint: Paint | null = null;
   clippingPlanes: Plane[] = [];
-  private readonly materials: SurfaceMaterials;
+  readonly materials: SurfaceMaterials;
   private readonly layerStore: ModelLayers;
   private readonly placement: Placement;
   private readonly dissection;
@@ -967,16 +967,6 @@ export class BrainAtlas extends EventTarget {
   /** The cerebellar map the cerebellar cortex and lobules draw under the cerebellar functions colour. */
   setCerebellarMap(map: SurfaceMap): void {
     this.materials.attachCerebellarMap(map, this.layers.values());
-  }
-
-  /** See `SurfaceMaterials.programSamples`. */
-  programSamples(): Mesh[] {
-    return this.materials.programSamples(this.layers.values(), this.whiteMatterSurfaces);
-  }
-
-  /** See `SurfaceMaterials.cutProgramSamples`. */
-  cutProgramSamples(): Mesh[] {
-    return this.materials.cutProgramSamples(this.layers.values(), this.whiteMatterSurfaces);
   }
 
   isolate(): void {

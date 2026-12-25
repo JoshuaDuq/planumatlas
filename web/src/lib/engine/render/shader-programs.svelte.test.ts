@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import {
   AmbientLight,
   BufferAttribute,
+  Group,
   Mesh,
   PerspectiveCamera,
   PlaneGeometry,
@@ -10,6 +11,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import type { AnatomicalUserData } from './materials.ts';
+import { cutSamples, programKinds, surfaceSamples } from '../programs-ahead.ts';
 import { patchCombinations, publishedCortex } from './test-support.ts';
 
 // Real WebGL: nothing else proves a patched shader compiles and links. Each distinct combination of
@@ -110,6 +112,40 @@ test('SHADER-36 the cortex as dressed on CDMD links with three of the sixteen ve
   renderer.dispose();
   renderer.forceContextLoss();
 });
+
+test(
+  'on a phone every program compiled ahead for a map links, within the attributes a phone can link',
+  { timeout: COMPILE_TIMEOUT_MS },
+  async () => {
+    await page.viewport(390, 844);
+    const renderer = new WebGLRenderer({ canvas: document.createElement('canvas') });
+    const { material, materials } = publishedCortex();
+    const mesh = Object.assign(new Mesh(new PlaneGeometry(0.1, 0.1), material), {
+      userData: { cortical: true },
+    });
+    const kinds = programKinds({
+      layers: new Map([['layer', { meshes: [mesh] }]]) as never,
+      whiteMatterSurfaces: null,
+    });
+    const samples = [...surfaceSamples(kinds, { retinotopy: {} } as never), ...cutSamples(kinds)];
+    // The seven published maps, the depth twin plain and clipped, Focus, and the two a cut draws.
+    expect(samples).toHaveLength(12);
+    renderer.localClippingEnabled = true;
+    await renderer.compileAsync(new Group().add(...samples), new PerspectiveCamera(), new Scene());
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const programs = renderer.info.programs! as unknown as { program: WebGLProgram }[];
+    expect(programs.length).toBeGreaterThanOrEqual(samples.length);
+    for (const { program } of programs) {
+      expect(gl.getProgramParameter(program, gl.LINK_STATUS)).toBe(true);
+      expect(gl.getProgramParameter(program, gl.ACTIVE_ATTRIBUTES)).toBeLessThanOrEqual(
+        CORTEX_ATTRIBUTES,
+      );
+    }
+    materials.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  },
+);
 
 test(
   'the phone draws the cortex without unused maps and restores its colours after changing layers',

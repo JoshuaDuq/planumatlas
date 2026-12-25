@@ -255,6 +255,9 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
     invalidate() {
       calls.push({ domain: 'engine', method: 'invalidate', args: [] });
     },
+    async compilePrograms() {
+      calls.push({ domain: 'engine', method: 'compilePrograms', args: [] });
+    },
     captureSnapshot(crop?: Rect, snapshot?: SnapshotOptions) {
       calls.push({ domain: 'engine', method: 'captureSnapshot', args: [crop, snapshot] });
       // As the real engine: the whole stage is drawn at the scale, then cropped.

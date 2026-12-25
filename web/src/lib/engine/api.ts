@@ -801,6 +801,11 @@ export interface Engine extends Emitter<EngineEvents> {
   /** Ask for a redraw, e.g. when a hidden panel is shown. */
   invalidate(): void;
   /**
+   * Compile what a first map, Focus or cut would otherwise compile in its frame. Asked for once the
+   * page is ready, so the start does not wait on it.
+   */
+  compilePrograms(): Promise<void>;
+  /**
    * The settled frame, `crop` in CSS pixels of the stage, drawn once at `scale`. A frame
    * wider or taller than the device can render throws an `EngineError` with code `snapshot-too-large`,
    * before anything is drawn, and the stage is left as it was.

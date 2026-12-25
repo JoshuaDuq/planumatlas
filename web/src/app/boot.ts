@@ -244,17 +244,17 @@ export async function startApp(
     }
     // The stage took focus while it had no canvas (the skip link, a frame's Load): the keys are the canvas's.
     if (document.activeElement === document.getElementById('viewport')) engine.canvas.focus();
-    // A frame was asked for the brain alone: a cut it did not open is not fetched ahead.
-    if (!app.embed) {
+    whenIdle(async () => {
+      engine.compilePrograms().catch((error) => console.warn('Compiling ahead failed:', error));
+      // A frame was asked for the brain alone: a cut it did not open is not fetched ahead.
+      if (app.embed) return;
       // Ahead of the first finding and Julich-Brain area opened, and kept for a visit offline.
       // The findings' text comes first: beside the other two it would take several times as long.
-      whenIdle(async () => {
-        await app.clinicalProse.load();
-        if (app.disposed) return;
-        world.ftract.load();
-        prefetchFirstCut(engine.sections);
-      });
-    }
+      await app.clinicalProse.load();
+      if (app.disposed) return;
+      world.ftract.load();
+      prefetchFirstCut(engine.sections);
+    });
     globalThis.removeEventListener('hashchange', onEarlyLink);
     globalThis.addEventListener('hashchange', world.links.onHashChange);
     app.defer(() => globalThis.removeEventListener('hashchange', world.links.onHashChange));
