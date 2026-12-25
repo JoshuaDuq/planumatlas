@@ -416,7 +416,9 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       }
       const data = await loadStrokeCases();
       const masks = await loadStrokeMasks(data);
-      if (ask !== strokeRequest) return;
+      // The press is drawn before the surfaces, which hold the page for a tenth of a second or more.
+      await new Promise((resolve) => setTimeout(resolve));
+      if (ask !== strokeRequest || disposed) return;
       strokeSolids.show(data, masks, ids);
       assemble();
     };

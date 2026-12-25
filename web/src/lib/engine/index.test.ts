@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { afterAll, afterEach, beforeEach, describe, it, vi } from 'vitest';
 import { LineBasicMaterial, Matrix4, Mesh } from 'three';
 import type { Material, Object3D } from 'three';
@@ -571,6 +572,72 @@ describe('the engine facade', () => {
     vi.mocked(readDiffusionAsset).mockImplementation(readPublishedDiffusion);
     assert.equal(engine.model.settings.exploded, true);
     engine.dispose();
+  });
+
+  describe('a stroke case picked', () => {
+    /** An engine with one case drawn, its cohort and masks read, and the lesions on its stage. */
+    async function drawn() {
+      const directory = modelDirectory('cdmd');
+      vi.stubGlobal('fetch', async (url: URL) => {
+        const file = new URL(String(url)).pathname.split('/').pop()!;
+        return new Response(await readFile(new URL(file, directory)));
+      });
+      const engine = await boot();
+      const meshes = () => {
+        const found: string[] = [];
+        stage.scene!.traverse((object) => object instanceof Mesh && found.push(object.uuid));
+        return found;
+      };
+      const anatomy = new Set(meshes());
+      const lesions = () => meshes().filter((uuid) => !anatomy.has(uuid));
+      const { cases } = await engine.strokeCases.cases();
+      const [first, second] = [...cases].sort((a, b) => a.runs[1] - b.runs[1]).map(({ id }) => id);
+      await engine.strokeCases.show([first!]);
+      assert.equal(lesions().length, 1);
+      return { engine, lesions, first: first!, second: second! };
+    }
+    /** Everything already waiting has run, but the page has not had a turn: the press is not drawn yet. */
+    const beforeTheNextTurn = async () => {
+      for (let i = 0; i < 50; i++) await Promise.resolve();
+    };
+
+    it('builds its surfaces only after the page has had a turn', async () => {
+      const { engine, lesions, first, second } = await drawn();
+      const before = lesions();
+      const shown = engine.strokeCases.show([first, second]);
+      await beforeTheNextTurn();
+      assert.deepEqual(lesions(), before);
+      await shown;
+      assert.ok(lesions().length >= 2 && !lesions().includes(before[0]!));
+      engine.dispose();
+    });
+
+    it('is not drawn when another is picked, or the choice cleared, before its surfaces are built', async () => {
+      const { engine, lesions, first, second } = await drawn();
+      const before = lesions();
+      const overtaken = engine.strokeCases.show([first, second]);
+      await beforeTheNextTurn();
+      const latest = engine.strokeCases.show([second]);
+      await overtaken;
+      assert.deepEqual(lesions(), before, 'the overtaken pair is never drawn');
+      await latest;
+      assert.equal(lesions().length, 1);
+      const cleared = engine.strokeCases.show([first]);
+      await beforeTheNextTurn();
+      await engine.strokeCases.show([]);
+      await cleared;
+      assert.deepEqual(lesions(), []);
+      engine.dispose();
+    });
+
+    it('is not drawn on an anatomy closed before its surfaces are built', async () => {
+      const { engine, lesions, second } = await drawn();
+      const shown = engine.strokeCases.show([second]);
+      await beforeTheNextTurn();
+      engine.dispose();
+      await shown;
+      assert.deepEqual(lesions(), []);
+    });
   });
 
   it('rejects when the outline programs cannot be compiled, freeing the scene and the model', async () => {

@@ -80,27 +80,32 @@ export function surfaceOf(
   const member = field.slice();
   let scratch = new Float32Array(field.length);
   const half = (KERNEL.length - 1) / 2;
-  for (const stride of [1, size, size * size]) {
-    scratch.fill(0);
-    for (let i = 0; i < field.length; i++) {
-      let sum = 0;
-      for (let k = -half; k <= half; k++) {
-        const j = i + k * stride;
-        if (j >= 0 && j < field.length) sum += KERNEL[k + half]! * field[j]!;
+  const strides = [1, size, size * size];
+  // The kernel reaches no further than this box, past which the field stays 0.
+  const from = MARGIN - half;
+  const [toX, toY, toZ] = high.map((value, axis) => value - origin[axis]! + half);
+  for (const stride of strides) {
+    for (let z = from; z <= toZ!; z++) {
+      for (let y = from; y <= toY!; y++) {
+        const row = size * (y + size * z);
+        for (let i = row + from; i <= row + toX!; i++) {
+          let sum = 0;
+          for (let k = -half; k <= half; k++) sum += KERNEL[k + half]! * field[i + k * stride]!;
+          scratch[i] = sum;
+        }
       }
-      scratch[i] = sum;
     }
     [field, scratch] = [scratch, field];
   }
-  for (let i = 0; i < field.length; i++) {
-    field[i] = member[i] ? Math.max(field[i]!, INSIDE_MIN) : Math.min(field[i]!, OUTSIDE_MAX);
-  }
   // The surface runs along the boundary: a few triangles per boundary voxel face.
-  const strides = [1, nx, nx * ny];
   let faces = 0;
-  for (const index of voxels) {
-    for (const stride of strides)
-      faces += +!voxels.has(index + stride) + +!voxels.has(index - stride);
+  for (let i = 0; i < field.length; i++) {
+    if (!member[i]) {
+      field[i] = Math.min(field[i]!, OUTSIDE_MAX);
+      continue;
+    }
+    field[i] = Math.max(field[i]!, INSIDE_MIN);
+    for (const stride of strides) faces += +!member[i + stride] + +!member[i - stride];
   }
   const capacity = 4 * faces + 10_000;
   // Only the geometry is read; the object's own material is never drawn.

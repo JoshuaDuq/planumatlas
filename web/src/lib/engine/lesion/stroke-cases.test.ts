@@ -60,6 +60,16 @@ test('a voxel cube meshes as a closed surface of its own volume, where the grid 
   for (const value of centre) assert.ok(Math.abs(value - -3.5) < 0.05, `centre ${centre}`);
 });
 
+test('a flat face lies halfway between the voxels it parts, on every side', () => {
+  // The blur is symmetric: the last voxel in and the first one out are as far from the surface's level.
+  const positions = surfaceOf(cube(8, 18), SHAPE, new Matrix4());
+  for (let axis = 0; axis < 3; axis++) {
+    const values = positions.filter((_, i) => i % 3 === axis);
+    assert.ok(Math.abs(Math.min(...values) - 7.5) < 1e-4, `axis ${axis}: ${Math.min(...values)}`);
+    assert.ok(Math.abs(Math.max(...values) - 17.5) < 1e-4, `axis ${axis}: ${Math.max(...values)}`);
+  }
+});
+
 test('a difference one voxel thin keeps its surface, where its voxels are', () => {
   // The second lesion is a 10 mm cube; the first is the same cube with a 10 × 10 × 1 sheet on top.
   const sheet = new Set<number>();
