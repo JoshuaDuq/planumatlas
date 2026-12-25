@@ -5224,8 +5224,8 @@
    "[\"\",\"Alpha\"] → \" sur Alpha\""
   ],
   "byTypeNote": [
-   "[\"Alpha\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées Alpha.\"",
-   "[\"\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées .\""
+   "[\"Alpha\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées Alpha. Les lésions sont plus étendues dans les aphasies sévères<NNBSP>: un nombre élevé peut donc refléter la taille des lésions plutôt que cette région.\"",
+   "[\"\"] → \"Chaque nombre est rapporté à toutes les personnes de la cohorte ayant ce type, évaluées . Les lésions sont plus étendues dans les aphasies sévères<NNBSP>: un nombre élevé peut donc refléter la taille des lésions plutôt que cette région.\""
   ]
  },
  "territory-browser": {

@@ -5224,8 +5224,8 @@
    "[\"\",\"Alpha\"] → \" of Alpha\""
   ],
   "byTypeNote": [
-   "[\"Alpha\"] → \"Each count is out of everyone in the cohort with that type, tested Alpha.\"",
-   "[\"\"] → \"Each count is out of everyone in the cohort with that type, tested .\""
+   "[\"Alpha\"] → \"Each count is out of everyone in the cohort with that type, tested Alpha. Lesions are larger in severe aphasia, so a high count can reflect lesion size rather than this region.\"",
+   "[\"\"] → \"Each count is out of everyone in the cohort with that type, tested . Lesions are larger in severe aphasia, so a high count can reflect lesion size rather than this region.\""
   ]
  },
  "territory-browser": {
