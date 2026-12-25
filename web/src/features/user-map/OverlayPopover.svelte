@@ -155,6 +155,11 @@
       {copy.failed(current.name)}
       {mapFileReason(copy, t(lang, 'errors'), current.error)}
     </p>
+    {#if current.retry}
+      <button type="button" class="stage-command" onclick={current.retry}>
+        {t(lang, 'viewport').retry}
+      </button>
+    {/if}
   {/if}
   <input
     bind:this={input}

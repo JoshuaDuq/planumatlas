@@ -18,6 +18,17 @@ test('FUNC-53 · each vertex takes a third of every triangle it is a corner of',
   assert.throws(() => vertexAreas([0, 1], positions), /whole triangles/);
 });
 
+test('overlap excludes a float32 value equal to a decimal threshold', () => {
+  const values = Float32Array.of(2.2, 2.2000003);
+  const total = overlapAreas(
+    { values, labels: [1, 1], areas: [4, 1] },
+    new Set([1]),
+    new Set([1]),
+    2.2,
+  );
+  assert.deepEqual(total, { map: 1, function: 5, both: 1 });
+});
+
 test('FUNC-53 · the map is above its threshold where positive, counted over cortical parcels only', () => {
   // Parcels: 1 and 2 cortex, 2 painted; 0 is the medial wall.
   const labels = [1, 1, 2, 2, 2, 0];

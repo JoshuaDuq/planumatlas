@@ -20,7 +20,7 @@ export type UserMapState =
   | { status: 'empty' }
   | { status: 'loading'; name: string }
   | { status: 'ready'; name: string; summary: MapSummary }
-  | { status: 'error'; name: string; error: unknown };
+  | { status: 'error'; name: string; error: unknown; retry?: () => Promise<void> };
 
 type ClusterAsk = { threshold: number; minVoxels: number; volume: number };
 export type ClusterState =
@@ -266,6 +266,17 @@ function createMapLayer({
     );
   }
 
+  function failed(name: string, error: unknown) {
+    console.error(error);
+    const source = file;
+    state = {
+      status: 'error',
+      name,
+      error,
+      ...(source && { retry: () => read(source, settings) }),
+    };
+  }
+
   /**
    * The drawn volume, its small clusters trimmed at the threshold it is drawn at; the engine keeps the
    * last. Settles once it is placed or given up.
@@ -277,15 +288,24 @@ function createMapLayer({
         if (ask === extentRequest) placed++;
       },
       (error: Error) => {
-        if (ask !== extentRequest || error.name === 'AbortError') return;
-        console.error(error);
+        if (ask !== extentRequest || error.name === 'AbortError' || state.status !== 'ready')
+          return;
+        // The engine may still hold the previous volume. Its image and the new table must go together.
+        stop();
+        engine.clear();
+        failed(state.name, error);
+        tabulate();
+        changed();
       },
     );
   }
 
   function draw(): Promise<void> {
     const drawn = isDrawn();
-    if (!drawn) stop();
+    if (!drawn) {
+      extentRequest++;
+      stop();
+    }
     const placing = drawn ? trim() : Promise.resolve();
     engine.show(drawn ? settings : null);
     changed();
@@ -337,6 +357,7 @@ function createMapLayer({
     const name = image ? `NeuroVault ${image.image}` : (source as File).name;
     stop();
     const at = keep ? volume : 0;
+    extentRequest++;
     engine.clear();
     clusterRequest++;
     clusters = { status: 'idle' };
@@ -360,7 +381,7 @@ function createMapLayer({
         title = ownTitle(next.name);
         statistic =
           record?.statistic ?? fileStatistic(summary.intent, summary.description, next.name);
-        if (image) minVoxels = image.minVoxels;
+        minVoxels = image?.minVoxels ?? 0;
       }
       settings = keep ?? opening(summary);
       placed++;
@@ -368,11 +389,9 @@ function createMapLayer({
       draw();
     } catch (error) {
       if (signal.aborted || (error as Error).name === 'AbortError') return;
-      console.error(error);
       // Another template that failed leaves the file to be read again in the one before.
       if (!keep) file = null;
-      // Worded by the popover in the reader's language (`mapFileReason`).
-      state = { status: 'error', name, error };
+      failed(name, error);
     }
   }
 
@@ -519,6 +538,7 @@ function createMapLayer({
     remove(): void {
       reading.abort();
       stop();
+      extentRequest++;
       clusterRequest++;
       clusters = { status: 'idle' };
       file = null;

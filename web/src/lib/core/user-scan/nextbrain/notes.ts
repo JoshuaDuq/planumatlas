@@ -15,8 +15,8 @@ const TISSUE: Text = {
   fr: 'Forme tirée de la segmentation automatique de votre IRM par SuperSynth, dans le même dossier : l’atlas NextBrain contient trop peu du fornix. Elle peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le contour sur l’IRM liée est l’étiquette de NextBrain, estimée d’après l’atlas.',
 };
 const NO_TISSUE: Text = {
-  en: 'Drawn from NextBrain’s own label, which holds only part of the fornix. SuperSynth’s fornix is missing, in pieces or too far from it on at least one side.',
-  fr: 'Représenté d’après l’étiquette de NextBrain, qui ne contient qu’une partie du fornix. Le fornix de SuperSynth est absent, fragmenté ou trop éloigné d’elle d’au moins un côté.',
+  en: 'Drawn from NextBrain’s own label, which holds only part of the fornix. On each side, the label must be large enough to draw and the SuperSynth shape must be sufficiently intact and close to it.',
+  fr: 'Représenté d’après l’étiquette de NextBrain, qui ne contient qu’une partie du fornix. De chaque côté, l’étiquette doit être assez grande pour être représentée et la forme de SuperSynth doit être suffisamment intacte et proche de celle-ci.',
 };
 const IN_PIECES: Text = {
   en: 'Drawn in separate pieces, because NextBrain’s label breaks up here. The gaps may come from the segmentation rather than the anatomy.',

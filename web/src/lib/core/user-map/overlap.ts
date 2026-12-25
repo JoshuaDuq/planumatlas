@@ -48,10 +48,11 @@ export function overlapAreas(
     throw new Error('The map, labels and areas must cover the same vertices.');
   }
   const total: OverlapAreas = { map: 0, function: 0, both: 0 };
+  const cutoff = Math.fround(threshold);
   for (let v = 0; v < labels.length; v++) {
     const label = labels[v]!;
     if (!cortex.has(label)) continue;
-    const mapped = values[v]! > threshold;
+    const mapped = values[v]! > cutoff;
     const painted = inside.has(label);
     if (mapped) total.map += areas[v]!;
     if (painted) total.function += areas[v]!;

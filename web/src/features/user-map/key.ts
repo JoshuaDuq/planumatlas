@@ -26,18 +26,19 @@ export function mapKey(
   const { state, settings, statistic } = map;
   if (!map.drawn || state.status !== 'ready') return null;
   const { threshold, max } = settings;
+  const cutoff = Math.fround(threshold);
   const { positive, negative } = COLOUR_SCALES[settings.colours];
   const [low, high] = state.summary.range;
   const copy = t(lang, 'overlay');
   const rows = [];
-  if (high > threshold) {
+  if (high > cutoff) {
     rows.push({
       id: 'positive',
       ramp: css(positive),
       label: copy.keyRange(statistic, scaleNumber(threshold, lang), scaleNumber(max, lang)),
     });
   }
-  if (low < -threshold) {
+  if (low < -cutoff) {
     rows.push({
       id: 'negative',
       ramp: css(negative),

@@ -84,6 +84,12 @@ test('the key is titled by the map and has a scale, named by its statistic, for 
   assert.equal(mapKey(store({ drawn: false }), 'en'), null);
 });
 
+test('the key omits a sign whose float32 extreme equals the decimal threshold', () => {
+  const settings = { threshold: 2.2, max: 3, opacity: 1, colours: 'red-yellow' } as const;
+  const at = Math.fround(2.2);
+  assert.deepEqual(mapKey(store({ range: [-at, at], settings }), 'en')!.rows, []);
+});
+
 const narrow = { threshold: 0.9999, max: 1.0001, opacity: 1, colours: 'red-yellow' } as const;
 
 test('distinct limits remain distinct on both colour ramps and in the exported scale', () => {

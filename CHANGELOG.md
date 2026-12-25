@@ -517,6 +517,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 - Planum opens offline after a single visit to an updated site. It could fail with "Could not load the
   anatomy".
+- **Overlay** clears the map and cluster table if a volume fails to load. **Retry** reopens the
+  selected volume with the same settings. Choosing another file resets the minimum cluster size.
+- **Overlay** counts a cortical vertex only if at least one volume reaches it on its own. The
+  cluster table, overlap measurements and **Linked MRI** now agree at decimal thresholds.
+- **Your scan** rejects non-finite NextBrain labels. The fornix uses SuperSynth only when both
+  sides meet the size and agreement criteria.
 - The white matter of a selected gyrus is marked on a section in the accent colour, with or without
   **Focus**. It looked the same as the white matter around it.
 - A link to a view turned from **Superior** or **Inferior** reopens at the same angle.
