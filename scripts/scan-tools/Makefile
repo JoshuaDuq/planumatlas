@@ -18,14 +18,18 @@ OBJ       := $(BUILD)/obj
 OUT       := $(BUILD)/out
 GEN       := $(BUILD)/gen
 
-# emcmake cmake $(VNLSRC) $(VNL_CMAKE), in VNL_BUILD.
+# __FILE__ names the sources, not the folders they were built in.
+PATHS := -ffile-prefix-map=$(abspath $(FS_SRC))/=freesurfer/ -ffile-prefix-map=$(abspath $(ITK_SRC))/=itk/
+
+# CMAKE_POLICY_VERSION_MINIMUM=3.5 emcmake cmake $(VNLSRC) $(VNL_CMAKE), in VNL_BUILD.
 VNL_CMAKE := -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=11 \
   '-DCMAKE_C_FLAGS_RELEASE=-O3 -DNDEBUG' '-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG' \
   -DVNL_CONFIG_LEGACY_METHODS=ON -DBUILD_CORE_NUMERICS=ON -DVXL_NO_EXPORT=ON \
   -DBUILD_CORE_GEOMETRY=OFF -DBUILD_CORE_IMAGING=OFF -DBUILD_CORE_SERIALISATION=OFF \
   -DBUILD_CORE_UTILITIES=OFF -DBUILD_CORE_VIDEO=OFF -DBUILD_CONTRIB=OFF \
   -DVXL_FORCE_V3P_CLIPPER=OFF -DVXL_FORCE_V3P_ZLIB=OFF -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF \
-  -DVXL_LIB_PREFIX=itk -DBUILD_SHARED_LIBS=OFF
+  -DVXL_LIB_PREFIX=itk -DBUILD_SHARED_LIBS=OFF \
+  "-DCMAKE_CXX_FLAGS=$(PATHS)"
 
 CC  := emcc
 CXX := em++
@@ -39,7 +43,7 @@ export SOURCE_DATE_EPOCH := 1773267258
 OPT    := -O3 -DNDEBUG -sUSE_ZLIB=1
 # USING_DCM2NIIXFSWRAPPER and USING_MGH_NIFTI_IO are public definitions of dcm2niixfs, so utils
 # gets them too.
-DEFS   := -DHAVE_ZLIB -DEmscripten -DARM64 -DNO_FIPS_SUPPORT -DFS_NO_ITK -DUSING_DCM2NIIXFSWRAPPER -DUSING_MGH_NIFTI_IO
+DEFS   := -DHAVE_ZLIB -DEmscripten -DARM64 -DNO_FIPS_SUPPORT -DFS_NO_ITK -DUSING_DCM2NIIXFSWRAPPER -DUSING_MGH_NIFTI_IO $(PATHS)
 PKGS   := jpeg tiff xml2 minc netcdf nrrdio dicom dcm2niix cephes nifti gifti
 INCS   := -I$(GEN) -I$(HERE)gen -I$(SRC)/include $(addprefix -I$(SRC)/packages/,$(PKGS) expat) -I$(SRC)/resurf/Code \
           -isystem $(VNLSRC)/vcl -isystem $(VNLSRC)/core -isystem $(VNLSRC)/v3p/netlib \
