@@ -1616,81 +1616,114 @@ describe('DataBar tract reference', () => {
 });
 
 describe('DataBar announcements', () => {
-  const downloads = (props: Bar) => () => {
-    props.status = 'switching';
-    return new Promise(() => {});
-  };
+  /** A command whose download starts at once, and `end`, which settles it with what the bar then shows. */
+  function download(props: Bar) {
+    let settled!: () => void;
+    return {
+      onCommand: () => {
+        props.status = 'switching';
+        return new Promise<void>((resolve) => (settled = resolve));
+      },
+      end(shown: Partial<Bar> = {}) {
+        Object.assign(props, { status: 'ready', ...shown });
+        settled();
+      },
+    };
+  }
 
   test('a download started here is announced when it starts and when it lands', async () => {
     const props = $state(barProps());
-    await wide(props, { onCommand: downloads(props) });
+    const { onCommand, end } = download(props);
+    await wide(props, { onCommand });
     await userEvent.click(option('Atlas', 'HCP-MMP'));
     await expect.poll(announced).toBe('HCP-MMP: Loading…');
-    Object.assign(props, { status: 'ready', atlas: 'hcp-mmp' });
+    end({ atlas: 'hcp-mmp' });
     await expect.poll(announced).toBe('Anatomy loaded.');
   });
 
   test('a download that begins after the press is announced too', async () => {
     const props = $state(barProps());
-    await wide(props, { onCommand: () => new Promise(() => {}) });
+    let settled!: () => void;
+    await wide(props, { onCommand: () => new Promise<void>((resolve) => (settled = resolve)) });
     await userEvent.click(option('Atlas', 'HCP-MMP'));
     await settle();
     expect(announced()).toBe('');
     props.status = 'switching';
     await expect.poll(announced).toBe('HCP-MMP: Loading…');
     Object.assign(props, { status: 'ready', atlas: 'hcp-mmp' });
+    settled();
     await expect.poll(announced).toBe('Anatomy loaded.');
   });
 
   test('in French, with a French spacing before the colon', async () => {
     const props = $state(barProps({ lang: 'fr' }));
-    await wide(props, { onCommand: downloads(props) });
+    const { onCommand, end } = download(props);
+    await wide(props, { onCommand });
     await userEvent.click(option('Atlas', 'HCP-MMP'));
     await expect.poll(announced).toBe('HCP-MMP : Chargement…');
-    Object.assign(props, { status: 'ready', atlas: 'hcp-mmp' });
+    end({ atlas: 'hcp-mmp' });
     await expect.poll(announced).toBe('Anatomie chargée.');
   });
 
   test('a download that fails says nothing more (the notice does)', async () => {
     const props = $state(barProps());
-    await wide(props, { onCommand: downloads(props) });
+    const { onCommand, end } = download(props);
+    await wide(props, { onCommand });
     await userEvent.click(option('Atlas', 'HCP-MMP'));
     await expect.poll(announced).toBe('HCP-MMP: Loading…');
-    Object.assign(props, { status: 'ready' });
+    end();
     await settle();
     expect(announced()).toBe('HCP-MMP: Loading…');
   });
 
   test('on a phone a download that fails closes the lists, which cover its notice', async () => {
     const props = $state(barProps());
-    await phone(props, { onCommand: downloads(props) });
+    const { onCommand, end } = download(props);
+    await phone(props, { onCommand });
     await summary().click();
     await userEvent.click(option('Atlas', 'HCP-MMP'));
     await expect.poll(announced).toBe('HCP-MMP: Loading…');
-    Object.assign(props, { status: 'ready' });
+    end();
     await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(el(summary()));
   });
 
   test('on a phone a download that lands leaves the lists open', async () => {
     const props = $state(barProps());
-    await phone(props, { onCommand: downloads(props) });
+    const { onCommand, end } = download(props);
+    await phone(props, { onCommand });
     await summary().click();
     await userEvent.click(option('Atlas', 'HCP-MMP'));
     await expect.poll(announced).toBe('HCP-MMP: Loading…');
-    Object.assign(props, { status: 'ready', atlas: 'hcp-mmp' });
+    end({ atlas: 'hcp-mmp' });
     await expect.poll(announced).toBe('Anatomy loaded.');
     expect(el(summary()).getAttribute('aria-expanded')).toBe('true');
   });
 
   test('on a laptop too a download that fails closes the lists', async () => {
     const props = $state(barProps());
-    await wide(props, { onCommand: downloads(props) });
+    const { onCommand, end } = download(props);
+    await wide(props, { onCommand });
     await userEvent.click(option('Atlas', 'HCP-MMP'));
     await expect.poll(announced).toBe('HCP-MMP: Loading…');
-    Object.assign(props, { status: 'ready' });
+    end();
     await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(el(summary()));
+  });
+
+  test('a colour whose atlas lands first leaves the lists open, and is announced once it is drawn', async () => {
+    const props = $state(barProps());
+    const { onCommand, end } = download(props);
+    await wide(props, { onCommand });
+    await userEvent.click(option('Colour', 'CAB-NP networks'));
+    await expect.poll(announced).toBe('CAB-NP networks: Loading…');
+    Object.assign(props, { status: 'ready', atlas: 'hcp-mmp' });
+    await settle();
+    expect(el(summary()).getAttribute('aria-expanded')).toBe('true');
+    expect(announced()).toBe('CAB-NP networks: Loading…');
+    end({ surfaceColor: 'cab-np' });
+    await expect.poll(announced).toBe('Anatomy loaded.');
+    expect(el(summary()).getAttribute('aria-expanded')).toBe('true');
   });
 
   test('a choice that needs no download says nothing, and a later download is not taken for it', async () => {

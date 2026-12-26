@@ -542,6 +542,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- Choosing a colour that needs another atlas, such as **CAB-NP networks**, leaves the data list open,
+  and screen readers hear that it loaded. The list closed as if the download had failed.
 - Planum opens offline after a single visit to an updated site. It could fail with "Could not load the
   anatomy".
 - **Overlay** clears the map and cluster table if a volume fails to load. **Retry** reopens the
