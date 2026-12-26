@@ -139,12 +139,12 @@ export function mapNumber(
   let digits = mapDigits(value);
   if (limits) {
     const magnitude = Math.abs(value);
-    const bounds = [limits.threshold, limits.max].filter(Number.isFinite);
+    const sample = Math.fround(magnitude);
+    const bounds = [limits.threshold, limits.max].filter(Number.isFinite).map(Math.fround);
     // Add only the places needed, so tiny interpolation errors stay out of the MRI readout.
     for (; digits <= 100; digits++) {
-      const rounded = Number(magnitude.toFixed(digits));
-      if (bounds.every((limit) => Math.sign(rounded - limit) === Math.sign(magnitude - limit)))
-        break;
+      const rounded = Math.fround(Number(magnitude.toFixed(digits)));
+      if (bounds.every((limit) => Math.sign(rounded - limit) === Math.sign(sample - limit))) break;
     }
     if (digits > 100) return scaleNumber(value, lang);
   }
@@ -200,14 +200,17 @@ export function mapColour(
   { threshold, max, colours }: Pick<MapDisplay, 'threshold' | 'max' | 'colours'>,
   overlap: { colours: MapOverlap; painted: boolean } | null = null,
 ): [number, number, number] | null {
+  // The cut shader and cluster table compare in float32, including at a decimal cutoff.
+  const cutoff = Math.fround(threshold);
+  const sample = Math.fround(value);
   if (overlap) {
-    if (!(value > threshold)) return null;
+    if (!(sample > cutoff)) return null;
     const rgb = overlap.painted ? overlap.colours.both : overlap.colours.map;
     return rgb.map((c) => c / 255) as [number, number, number];
   }
-  const magnitude = Math.abs(value);
-  if (!(magnitude > threshold)) return null;
-  const share = Math.min(1, (magnitude - threshold) / (max - threshold));
+  const magnitude = Math.abs(sample);
+  if (!(magnitude > cutoff)) return null;
+  const share = Math.min(1, (magnitude - cutoff) / (Math.fround(max) - cutoff));
   const { positive, negative } = COLOUR_SCALES[colours];
   const [low, high] = value > 0 ? positive : negative;
   return [0, 1, 2].map((c) => low[c] + share * (high[c] - low[c])) as [number, number, number];

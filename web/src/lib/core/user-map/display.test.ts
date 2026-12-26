@@ -46,6 +46,17 @@ test('a value is drawn only when its magnitude is beyond the threshold, as nilea
   );
 });
 
+test('linked MRI and overlap use the same float32 cutoff as the cluster table', () => {
+  const display = { threshold: 2.2, max: 3, colours: 'red-yellow' } as const;
+  const overlap = { colours: { map: [255, 0, 51], both: [0, 102, 0] }, painted: true } as const;
+  const at = Math.fround(2.2);
+  assert.equal(mapColour(at, display), null);
+  assert.equal(mapColour(-at, display), null);
+  assert.equal(mapColour(at, display, overlap), null);
+  assert.ok(mapColour(Math.fround(2.2000003), display));
+  assert.equal(mapNumber(at, 'en', display), '2.2');
+});
+
 test('each sign runs its own scale from the threshold to the top, and saturates beyond it', () => {
   const display = { threshold: 2, max: 6, colours: 'red-yellow' } as const;
   assert.deepEqual(mapColour(4, display), [1, 0.5, 0]);

@@ -347,6 +347,17 @@ test.each<[string, Box[]]>([
   }
 });
 
+test('a fornix below the mesh cutoff on one side rules out SuperSynth on both', async () => {
+  // The left fornix is too small to draw. Only the right has a matching SuperSynth label.
+  const level = await fornix([FORNIX[822]], [[[5, 5, 5], [3, 3, 3], 199]]);
+  const [left, right] = level.regions;
+  expect(left).toMatchObject({ id: 'nextbrain:left:199', kind: 'tissue-region' });
+  expect(right!.notes!.en).toMatch(FROM_NEXTBRAIN);
+  expect(right!.notes!.en).toContain('large enough');
+  expect(right!.notes!.fr).toContain('assez grande');
+  expect(right!.vertex_count).toBeGreaterThan(500);
+});
+
 test('a structure whose main piece holds under 80% of its surface says it is in pieces', async () => {
   const noted = async (second: Triple) => {
     const left = await side(
@@ -412,6 +423,23 @@ test('a file that cannot be read, or that holds a label its table lacks or none,
     expect.objectContaining({ code: 'nextbrainRead', file: 'lut.txt' }),
   );
 });
+
+test.each([NaN, Infinity, -Infinity])(
+  'a non-finite label (%s) among valid labels names the damaged hemisphere',
+  async (value) => {
+    const right = await side(
+      [
+        [[4, 6, 8], [8, 8, 8], 215],
+        [[6, 8, 10], [1, 1, 1], value],
+      ],
+      140,
+    );
+    await expect(buildNextbrain(await input({ right }))).rejects.toMatchObject({
+      code: 'nextbrainLabels',
+      file: 'seg.right.nii.gz',
+    });
+  },
+);
 
 test('a voxel both hemispheres label goes to the side whose own voxel lies nearer', () => {
   const identity = [

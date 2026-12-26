@@ -282,6 +282,43 @@ test('a series draws the volume chosen, and lists that volume’s clusters', asy
   expect(store.volume).toBe(2);
 });
 
+test('a replacement mask starts without the previous file’s cluster filter, which a template change keeps', async () => {
+  const { engine, store } = await openSeries();
+  store.setMinVoxels(20);
+  const moved = store.setSpace('spm12');
+  await loading(engine);
+  engine.settle(series);
+  await moved;
+  expect(store.minVoxels).toBe(20);
+
+  const next = store.open(file('mask.nii'));
+  await loading(engine);
+  engine.settle({ ...summary, range: [0, 1], binary: true });
+  await next;
+  expect(store.minVoxels).toBe(0);
+  expect(engine.extents.at(-1)).toEqual([0.5, 0, 0]);
+  expect(engine.clusterSizes.at(-1)).toEqual([0.5, 0, 0]);
+});
+
+test('an extent failure stops playback and removes the previous volume', async () => {
+  const { engine, store, display } = await openSeries();
+  store.setSettings({ ...store.settings, threshold: 3 });
+  const error = new Error('Volume failed');
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(engine, 'extent').mockRejectedValueOnce(error);
+  store.setPlaying(true);
+  try {
+    await expect.poll(() => store.state.status).toBe('error');
+    expect(store.state).toMatchObject({ name: 'fir.nii.gz', error });
+    expect(store.playing).toBe(false);
+    expect(store.drawn).toBe(false);
+    expect(engine.shown).toBeNull();
+    expect(display.color).toBe('atlas');
+  } finally {
+    store.remove();
+  }
+});
+
 test('a series read again in another template keeps its volume; another file starts at the first', async () => {
   const { engine, store } = await openSeries();
   store.setVolume(2);

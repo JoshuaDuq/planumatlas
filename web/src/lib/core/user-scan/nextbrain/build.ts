@@ -278,7 +278,7 @@ export async function buildNextbrain(
     for (const value of image.volumes[0]!) {
       if (value === last) continue;
       last = value;
-      if (!value) continue;
+      if (value === 0) continue;
       if (!table.has(value) || !(isNextbrainLabel(value) || isMerged(value)))
         throw new ScanError('nextbrainLabels', { file });
       labelled = true;

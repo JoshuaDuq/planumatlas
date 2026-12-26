@@ -203,7 +203,7 @@ export function tissueShapes(
       );
       return [[label, shape] as const];
     });
-    if (shapes.every(([, shape]) => shape))
+    if (shapes.length === pair.length && shapes.every(([, shape]) => shape))
       for (const [label, shape] of shapes) taken.set(label, shape!);
   }
   return taken;

@@ -114,6 +114,76 @@ test('a series reaches the cortex its voxels reach in any volume, and is refused
   );
 });
 
+test('a series cannot combine interpolation weights from different volumes to reach the cortex or cuts', () => {
+  const local: InverseField = {
+    origin: [0, 0, 0],
+    shape: [2, 2, 2],
+    spacing: 1,
+    map: (points, count, out) => out.set(points.subarray(0, 3 * count)),
+  };
+  const series: NiftiImage = {
+    shape: [2, 2, 2],
+    voxelToWorld: [
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
+    ],
+    volumes: [Float32Array.of(1, 0, 0, 0, 1, 0, 0, 0), Float32Array.of(0, 1, 0, 0, 0, 1, 0, 0)],
+    secondsPerVolume: 1,
+    intent: 0,
+    description: '',
+  };
+  // At every depth the vertex gives each of the four columns ¼ of the weight.
+  const side = { pial: Float32Array.of(0.5, 0.5, 0), white: Float32Array.of(0.5, 0.5, 1) };
+  const surfaces = { left: side, right: side };
+  assert.equal(carryImage(series, 0, local, surfaces).summary.cortexCovered, 0);
+
+  // Just within the affine tolerance at x = 0, the first column has weight
+  // (1 + 5e-7) × (0.5 − 1.2e-7) > ½. The other column has a tiny negative weight.
+  series.voxelToWorld[0]![3] = 5e-7;
+  series.voxelToWorld[1]![3] = -0.50000012;
+  const edge = { pial: Float32Array.of(0, 0, 0), white: Float32Array.of(0, 0, 1) };
+  assert.equal(carryImage(series, 0, local, { left: edge, right: edge }).summary.cortexCovered, 1);
+
+  // Shift the voxel centres so the only cut samples inside the image are also midway.
+  series.voxelToWorld[0]![3] = series.voxelToWorld[1]![3] = 0.5;
+  assert.throws(() => carryImage(series, 0, local, cortex), /does not reach the brain/);
+  // The second volume alone now supplies half the weight.
+  series.volumes[1]![0] = 1;
+  assert.doesNotThrow(() => carryImage(series, 0, local, cortex));
+});
+
+test('a series counts each vertex read together by the volume that reaches it', () => {
+  const local: InverseField = {
+    origin: [0, 0, 0],
+    shape: [4, 2, 2],
+    spacing: 1,
+    map: (points, count, out) => out.set(points.subarray(0, 3 * count)),
+  };
+  // Volume v has values only at x = v, so no volume reaches x = 3.
+  const column = (x: number) => Float32Array.from({ length: 16 }, (_, i) => Number(i % 4 === x));
+  const series: NiftiImage = {
+    shape: [4, 2, 2],
+    voxelToWorld: [
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
+    ],
+    volumes: [column(0), column(1), column(2)],
+    secondsPerVolume: 1,
+    intent: 0,
+    description: '',
+  };
+  const at = (...xs: number[]) => {
+    const points = Float32Array.from(xs.flatMap((x) => [x, 0, 0]));
+    return { pial: points, white: points };
+  };
+  const surfaces = { left: at(2, 0, 3, 1), right: at(3, 3, 1, 3) };
+  assert.equal(carryImage(series, 0, local, surfaces).summary.cortexCovered, 4 / 8);
+});
+
 test('a later volume can reach only the cut grid, at its Float32 half-weight boundary', () => {
   const local: InverseField = {
     origin: [0, 0, 0],

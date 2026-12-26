@@ -65,6 +65,8 @@ The parcel meshes of an atlas add edge midpoints and triangle centres where a tr
 
 ### Colour scale
 
+The cluster table, cortical overlap, 3D view and Linked MRI compare values and thresholds in single precision (float32). A value equal to the threshold at that precision is excluded.
+
 With threshold $\tau \ge 0$ and top $m > \tau$, a value $v$ is drawn when $\lvert v\rvert > \tau$, with
 
 $$\text{colour}(v) = \mathbf{c}_0 + \min\!\left(1, \frac{\lvert v\rvert - \tau}{m - \tau}\right)(\mathbf{c}_1 - \mathbf{c}_0),$$
@@ -95,9 +97,13 @@ The table follows nilearn 0.12.1 two-sided `get_clusters_table` on the file's gr
 
 A minimum cluster size $k$ (nilearn `cluster_threshold`, in the file's voxels) zeroes smaller clusters as `threshold_img(…, cluster_threshold=k, two_sided=True)` does, and the trimmed map is carried again so surface, cuts and table agree.
 
+Choosing another file resets the minimum cluster size to zero. Changing the template keeps the current minimum.
+
 ### Series
 
-A series' range, mask test and default top are taken over every volume, so every volume is drawn at one threshold and one colour scale. Rescaling each volume would make a weak one look as strong as the peak. Its cortical reach is that of the voxels with a value in any volume. One volume is carried at a time, as a single map is, and the cluster table and minimum cluster size apply to it. A volume asked for while another is being carried is carried only if it is still the newest once that one is done.
+A series' range, mask test and default top are taken over every volume, so every volume is drawn at one threshold and one colour scale. Rescaling each volume would make a weak one look as strong as the peak. Cortical reach counts a vertex if at least one depth sample has a value in at least one volume. The half-weight rule applies to each volume separately, both on the cortex and on the cut grid.
+
+One volume is carried at a time, as a single map is, and the cluster table and minimum cluster size apply to it. A volume asked for while another is being carried is carried only if it is still the newest once that one is done. If placement fails, playback stops and the map and cluster table clear. **Retry** reopens the selected volume with the same settings.
 
 Playing steps through the volumes in order and loops, at most 4 volumes a second, and each step waits until the volume before it is placed. No cluster table is computed while it plays. A newly placed volume is reached from the one drawn before by linear interpolation: the (sum, share) pairs of both, on the 1 mm grid and at each cortical vertex, are mixed before the quotient, threshold and colour. The interpolation lasts as long as the last step took, and at least 250 ms. A step on its own, 500 ms or more after the last, takes 250 ms. Only the frames in between are interpolated. A paused or chosen volume is drawn as carried, and under reduced motion each volume replaces the last at once. The Linked MRI shows the carried volumes only.
 

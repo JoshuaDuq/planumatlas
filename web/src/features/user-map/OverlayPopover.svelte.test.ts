@@ -526,6 +526,32 @@ test('a threshold lists the clusters it leaves straight under it, five first, ea
   expect(onPlace).toHaveBeenCalledExactlyOnceWith([1, 0, 0], map.space, map.title);
 });
 
+test('a failed volume clears the map and table, and Retry restores the requested volume and filter', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const series = { ...summary, volumes: 3, secondsPerVolume: 2 };
+  const map = await opened(series);
+  const engine = map.engines.maps[0]!;
+  map.setMinVoxels(20);
+  map.setSettings({ ...map.settings, threshold: 3 });
+  await expect.element(page.getByText(fr.clustersNoneAtSize)).toBeInTheDocument();
+
+  vi.spyOn(engine, 'extent').mockRejectedValueOnce(new Error('Volume failed'));
+  map.setVolume(2);
+  await expect
+    .element(page.getByRole('alert'))
+    .toHaveTextContent(said(`${fr.failed('zstat1.nii')} ${fr.unexpected}`));
+  expect(engine.shown).toBeNull();
+  expect(map.clusters.status).toBe('idle');
+  await userEvent.click(page.getByRole('button', { name: t('fr', 'viewport').retry }));
+  await expect.poll(() => engine.loading).toBe(true);
+  engine.settle(series);
+  await expect.element(page.getByText(fr.clustersNoneAtSize)).toBeInTheDocument();
+  expect(engine.loadedVolume).toBe(2);
+  expect(engine.extents.at(-1)).toEqual([3, 20, 2]);
+  expect(engine.clusterSizes.at(-1)).toEqual([3, 20, 2]);
+  expect(map.drawn).toBe(true);
+});
+
 test('OVERLAY-3 · a cluster table that failed is announced, and Retry finds it at the same settings', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   let failing = true;
