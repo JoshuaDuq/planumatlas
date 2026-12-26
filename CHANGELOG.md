@@ -8,6 +8,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ## [0.2.0] - 2026-12-26
 
+Archived at [doi:10.5281/zenodo.25666790](https://doi.org/10.5281/zenodo.25666790).
+
 ### Added
 
 - **Donor tissue** now covers the brainstem. The midbrain, pons and medulla, and the brainstem as a
