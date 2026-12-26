@@ -5,20 +5,20 @@
 import type { StructureLabel } from './structure-groups.ts';
 
 export const STRUCTURE_LABELS_FR: Record<string, StructureLabel> = {
-  'Left-Lateral-Ventricle': { name: 'Ventricule latéral', system: 'Ventricules et LCS' },
-  'Right-Lateral-Ventricle': { name: 'Ventricule latéral', system: 'Ventricules et LCS' },
+  'Left-Lateral-Ventricle': { name: 'Ventricule latéral', system: 'Ventricules et LCR' },
+  'Right-Lateral-Ventricle': { name: 'Ventricule latéral', system: 'Ventricules et LCR' },
   'Left-Inf-Lat-Vent': {
     name: 'Corne temporale du ventricule latéral',
-    system: 'Ventricules et LCS',
+    system: 'Ventricules et LCR',
   },
   'Right-Inf-Lat-Vent': {
     name: 'Corne temporale du ventricule latéral',
-    system: 'Ventricules et LCS',
+    system: 'Ventricules et LCR',
   },
-  '3rd-Ventricle': { name: 'Troisième ventricule', system: 'Ventricules et LCS' },
-  '4th-Ventricle': { name: 'Quatrième ventricule', system: 'Ventricules et LCS' },
-  'Left-choroid-plexus': { name: 'Plexus choroïde', system: 'Ventricules et LCS' },
-  'Right-choroid-plexus': { name: 'Plexus choroïde', system: 'Ventricules et LCS' },
+  '3rd-Ventricle': { name: 'Troisième ventricule', system: 'Ventricules et LCR' },
+  '4th-Ventricle': { name: 'Quatrième ventricule', system: 'Ventricules et LCR' },
+  'Left-choroid-plexus': { name: 'Plexus choroïde', system: 'Ventricules et LCR' },
+  'Right-choroid-plexus': { name: 'Plexus choroïde', system: 'Ventricules et LCR' },
 
   'Left-Caudate': { name: 'Noyau caudé', system: 'Ganglions de la base' },
   'Right-Caudate': { name: 'Noyau caudé', system: 'Ganglions de la base' },

@@ -100,6 +100,20 @@ def test_a_structure_takes_the_domains_it_reaches_highest_z_first():
         assert [member["z"] for member in found] == sorted((member["z"] for member in found), reverse=True)
 
 
+def test_the_cerebellar_cortex_and_brainstem_take_no_domains_even_above_the_threshold():
+    definition = neuropsych_domains.read_definition()
+    scores = neuropsych_domains.read_scores(definition)
+    unscored = {"Left-Cerebellum-Cortex", "Right-Cerebellum-Cortex", "Brain-Stem"}
+    for structures in scores["structure_scores"].values():
+        for name in unscored:
+            structures[name] = definition["threshold_z"] + 10
+    regions = [{"id": f"aseg:x:{code}", "atlas": "aseg", "kind": "structure", "source_name": name}
+               for code, name in neuropsych_domains.STRUCTURES.items()]
+    assigned = neuropsych_domains.assign(regions, definition, scores)
+    assert {region["source_name"] for region in regions if region["id"] in assigned} == (
+        set(neuropsych_domains.STRUCTURES.values()) - unscored)
+
+
 def test_structure_scores_must_name_every_sampled_structure(tmp_path):
     scores = json.loads(neuropsych_domains.SCORES.read_text(encoding="utf-8"))
     del scores["structure_scores"]["fear"]["Left-Amygdala"]
@@ -196,7 +210,7 @@ def test_lesion_checks_measure_cortical_parcels_and_mark_the_rest():
     assert angular == {"attention": 0.69, "visuospatial": 0.177, "spatial-attention": 0.031}
     mappings = [mapping for domain in checks.values() for check in domain for mapping in check["mappings"]]
     assert mappings
-    sampled = set(neuropsych_domains.STRUCTURES.values())
+    sampled = set(neuropsych_domains.SCORED.values())
     for mapping in mappings:
         measured = mapping["region"].startswith("destrieux:") or (
             mapping["region"].startswith("aseg:") and mapping["source_name"] in sampled)

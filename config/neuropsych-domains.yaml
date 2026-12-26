@@ -410,10 +410,13 @@ domains:
   - id: spelling
     term: orthographic
     group: language-number
-    name: Spelling
-    name_fr: Orthographe
+    name: Orthographic processing
+    name_fr: Traitement orthographique
     color: [194, 24, 91]
-    lesion_checks: [agraphia-orthographic-memory]
+    # 86 of the 132 abstracts use "reading"; 4 titles mention spelling, by keyword (2026-12-25).
+    studies_note: About two thirds of these abstracts also use the term “reading”, and only four titles mention spelling. The map is mostly that of reading words.
+    studies_note_fr: Environ les deux tiers de ces résumés emploient aussi le terme « reading », et seuls quatre titres mentionnent l’écriture des mots (« spelling »). La carte est surtout celle de la lecture de mots.
+    lesion_checks: [agraphia-orthographic-long-term]
   - id: voice
     term: voice
     group: perception
@@ -622,5 +625,5 @@ limitations:
   - "Consciousness (74 studies) was derived and left out: its map reached two areas, right MT at z 3.3 and the left fusiform face complex at 3.1, and no structure."
   - Each domain is one abstract term chosen to name the clinical domain, and a study counts when its abstract uses the term, whatever task it ran. Consistency z grows with the number of such studies, so domains backed by large literatures (attention, language, working memory) reach more areas than executive function or social cognition; regions engaged by most demanding tasks, such as the anterior insula and intraparietal sulcus, reach several domains.
   - A z of 3 marks where a term's studies report activation more often than they do on average over the brain. Some areas are reported often in every literature, so for the largest terms a random set of as many studies reaches about as many areas (for attention 119, against 100 on average in random sets). Belonging to a domain does not mean that an area is reported more often by its studies than by others.
-  - Besides the cortex, each map is averaged over FreeSurfer's grey-matter structures (thalamus, caudate, putamen, pallidum, hippocampus, amygdala, accumbens, ventral diencephalon, cerebellar cortex and brainstem), each as a whole on SynthSeg's segmentation of the MNI152 template the maps are computed on. The 6 mm kernel is large beside the smaller nuclei, and studies report fewer subcortical coordinates, so these are weaker evidence than the cortical areas. White matter and NextBrain's finer nuclei are not scored, and a lesion check on them is reported as not measured. The teaching set's caudate, putamen, both pallidal segments, accumbens, thalamus, hippocampus and amygdala are drawn with the score of the structure most of each lies in on this brain; its other units, the geniculate bodies among them, which FreeSurfer files under the ventral diencephalon, are not scored.
+  - "Besides the cortex, each map is averaged over FreeSurfer's grey-matter structures (thalamus, caudate, putamen, pallidum, hippocampus, amygdala, accumbens and ventral diencephalon), each as a whole on SynthSeg's segmentation of the MNI152 template the maps are computed on. The cerebellar cortex and the brainstem are sampled but not scored: a map's z is measured against its mean over the whole brain, most of each lies below that mean, and a mean over the whole structure cancels strong local peaks, such as the anterior cerebellum's for motor. The 6 mm kernel is large beside the smaller nuclei, and studies report fewer subcortical coordinates, so these are weaker evidence than the cortical areas. White matter and NextBrain's finer nuclei are not scored, and a lesion check on them is reported as not measured. The teaching set's caudate, putamen, both pallidal segments, accumbens, thalamus, hippocampus and amygdala are drawn with the score of the structure most of each lies in on this brain; its other units, the geniculate bodies among them, which FreeSurfer files under the ventral diencephalon, are not scored."
   - Neurosynth's MNI152 maps reach fsaverage by registration fusion (Wu et al. 2018), each vertex read where 1,490 people's registrations place it in MNI152 on average, at mid-thickness. That mapping places group results, not any one person's folds, and areas narrower than the 6 mm kernel share their neighbours' values.

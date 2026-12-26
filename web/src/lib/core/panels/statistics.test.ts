@@ -221,7 +221,10 @@ describe('the Statistics sheet', () => {
     expect(en.volumes!.columns).toEqual(['Measure', 'Volume']);
     const mm3 = (value: string) => `${value.replaceAll(',', NNBSP)}${NNBSP}mm³`;
     expect(en.volumes!.rows).toEqual([
-      [{ text: 'Brain segmentation', note: 'BrainSegVol' }, { text: mm3('1,507,133') }],
+      [
+        { text: 'Brain segmentation, with ventricles and CSF', note: 'BrainSegVol' },
+        { text: mm3('1,507,133') },
+      ],
       [
         { text: 'Cortical grey matter', note: 'CortexVol' },
         {

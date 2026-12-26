@@ -69,15 +69,15 @@ export const DESTRIEUX_LABELS: Record<string, DestrieuxLabel> = {
   'G_pariet_inf-Angular': { name: 'Angular gyrus', lobe: 'Parietal' },
   'G_pariet_inf-Supramar': { name: 'Supramarginal gyrus', lobe: 'Parietal' },
   G_parietal_sup: { name: 'Superior parietal lobule', lobe: 'Parietal' },
-  G_postcentral: { name: 'Postcentral gyrus', lobe: 'Parietal', aliases: ['S1'] },
-  G_precentral: { name: 'Precentral gyrus', lobe: 'Frontal', aliases: ['M1'] },
+  G_postcentral: { name: 'Postcentral gyrus', lobe: 'Parietal' },
+  G_precentral: { name: 'Precentral gyrus', lobe: 'Frontal' },
   G_precuneus: { name: 'Precuneus', lobe: 'Parietal' },
   G_rectus: { name: 'Straight gyrus', lobe: 'Frontal', aliases: ['gyrus rectus'] },
   G_subcallosal: { name: 'Subcallosal area', lobe: 'Limbic' },
   'G_temp_sup-G_T_transv': {
     name: 'Transverse temporal gyrus (Heschl)',
     lobe: 'Temporal',
-    aliases: ['Heschl', 'A1'],
+    aliases: ['Heschl'],
   },
   'G_temp_sup-Lateral': {
     name: 'Lateral aspect of the superior temporal gyrus',

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Language, Manifest, Region } from '../../types/index.ts';
+import { DESIKAN_LOBES } from './desikan-labels.ts';
 import { beneathCortex, labelOf as labelOfRegion } from './labels.ts';
 import { NEXTBRAIN_LABELS_FR } from './nextbrain-labels.fr.ts';
 import { anatomies, asRegion, readModel } from './test-support.ts';
@@ -204,10 +205,28 @@ const whiteMatter = (source_name: string) => ({
 test('gyral white matter is named for its Desikan gyrus and grouped by lobe', () => {
   const precentral = labelOf(whiteMatter('precentral'));
   assert.equal(precentral.name, 'White matter of the precentral gyrus');
-  assert.equal(precentral.group, 'Central white matter');
+  assert.equal(precentral.group, 'Frontal white matter');
   const insula = labelOf(whiteMatter('insula'), 'fr');
   assert.equal(insula.name, 'Substance blanche de l’insula');
   assert.equal(insula.group, 'Substance blanche insulaire');
+});
+
+test('gyral white matter takes the lobe of its Desikan-Killiany gyrus in both languages', () => {
+  const groups: Record<string, [en: string, fr: string]> = {
+    Frontal: ['Frontal white matter', 'Substance blanche frontale'],
+    Central: ['Central white matter', 'Substance blanche centrale'],
+    Parietal: ['Parietal white matter', 'Substance blanche pariétale'],
+    Temporal: ['Temporal white matter', 'Substance blanche temporale'],
+    Occipital: ['Occipital white matter', 'Substance blanche occipitale'],
+    Cingulate: ['Cingulate white matter', 'Substance blanche cingulaire'],
+    Limbic: ['Limbic white matter', 'Substance blanche limbique'],
+    Insula: ['Insular white matter', 'Substance blanche insulaire'],
+  };
+  for (const [gyrus, lobe] of Object.entries(DESIKAN_LOBES)) {
+    const [en, fr] = groups[lobe]!;
+    assert.equal(labelOf(whiteMatter(gyrus)).group, en, gyrus);
+    assert.equal(labelOf(whiteMatter(gyrus), 'fr').group, fr, gyrus);
+  }
 });
 
 test('the precentral and postcentral cortex answer to M1 and S1 in both languages, their white matter not', () => {
@@ -221,6 +240,21 @@ test('the precentral and postcentral cortex answer to M1 and S1 in both language
         assert.ok(cortex.aliases.includes(area), `${atlas} ${source_name} ${lang}`);
       }
       assert.ok(!labelOf(whiteMatter(source_name), lang).aliases.includes(area), source_name);
+    }
+  }
+});
+
+// Destrieux draws the central and transverse temporal sulci apart, and those banks hold much of
+// M1, S1 and A1, so their gyri do not answer to the area's name.
+test('Destrieux gyri carry no primary-area alias in either language', () => {
+  for (const lang of ['en', 'fr'] as const) {
+    for (const [source_name, area] of [
+      ['G_precentral', 'M1'],
+      ['G_postcentral', 'S1'],
+      ['G_temp_sup-G_T_transv', 'A1'],
+    ] as const) {
+      const gyrus = labelOf(region({ atlas: 'destrieux', source_name }), lang);
+      assert.ok(!gyrus.aliases.includes(area), `${source_name} ${lang}`);
     }
   }
 });

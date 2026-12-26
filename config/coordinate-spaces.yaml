@@ -16,7 +16,9 @@ radius_mm: 5
 # 2 mm reproduced SPM12's full field with a p95 error of 0.1008 mm, past the limit below.
 grid_spacing_mm: 1.5
 # A grid node beyond the template's brain dilated by this carries no displacement,
-# and a coordinate needing such a node is refused rather than extrapolated.
+# and a coordinate needing such a node is refused rather than extrapolated. SPM12's
+# maps end at z −72 mm with the medulla still in them, so its 750 nodes at z −73.5
+# and −75 mm repeat the displacement at −72 mm (counted 2026-12-25).
 mask_margin_mm: 4
 # Set after a pilot on CDMD registered MNI152NLin2009cAsym and MNI152NLin6Asym.
 acceptance:

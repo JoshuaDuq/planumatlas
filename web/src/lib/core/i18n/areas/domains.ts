@@ -22,14 +22,14 @@ export const en = {
   noteUnit:
     'This teaching-set unit takes the score of the FreeSurfer structure most of it lies in on this brain.',
   note: (source: string) =>
-    `Mean meta-analytic consistency over this whole HCP-MMP area for each term, from ${source}: how much more often studies using the term report activation here than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.`,
+    `Mean meta-analytic consistency over this whole HCP-MMP area for each term, from ${source}. Its z tests whether studies using the term report activation here more often than on average over the brain, and grows with the number of studies as well as with the difference. Not specific to the term, not what this brain does, and not what damage here would impair.`,
   // A Julich-Brain or Schaefer area, averaged over its own fsaverage parcel.
   noteAtlas: (atlas: string, source: string) =>
-    `Mean meta-analytic consistency over this whole ${atlas} area on fsaverage for each term, from ${source}: how much more often studies using the term report activation here than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.`,
+    `Mean meta-analytic consistency over this whole ${atlas} area on fsaverage for each term, from ${source}. Its z tests whether studies using the term report activation here more often than on average over the brain, and grows with the number of studies as well as with the difference. Not specific to the term, not what this brain does, and not what damage here would impair.`,
   // A Destrieux or Desikan-Killiany region, by the HCP-MMP areas it holds. Numbers arrive formatted.
   noneShare: (floor: string) => `No function’s areas cover ${floor} of this region.`,
   noteShare: (atlas: string, source: string, threshold: string) =>
-    `The share of this ${atlas} region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z\u00a0${threshold} for each term, on fsaverage, and the mean z over that share, from ${source}; listed by share times z. z measures how much more often studies using the term report activation there than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.`,
+    `The share of this ${atlas} region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z\u00a0${threshold} for each term, on fsaverage, and the mean z over that share, from ${source}; listed by share times z. z tests whether studies using the term report activation there more often than on average over the brain, and grows with the number of studies as well as with the difference. Not specific to the term, not what this brain does, and not what damage here would impair.`,
   noteSpread:
     'Each peak counts for 6\u202fmm around it, so a small region can take the values of its neighbours.',
   population: 'Clinical group',
@@ -72,12 +72,12 @@ export const fr: typeof en = {
   noteUnit:
     'Cette unité de l’ensemble pédagogique reçoit la valeur de la structure FreeSurfer qui en contient la plus grande partie dans ce cerveau.',
   note: (source: string) =>
-    `Constance méta-analytique moyenne sur l’aire HCP-MMP entière pour chaque terme, d’après ${source}\u202f: à quel point les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
+    `Constance méta-analytique moyenne sur l’aire HCP-MMP entière pour chaque terme, d’après ${source}. Son z teste si les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau, et croît avec le nombre d’études comme avec l’écart. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
   noteAtlas: (atlas: string, source: string) =>
-    `Constance méta-analytique moyenne sur l’aire ${atlas} entière, sur fsaverage, pour chaque terme, d’après ${source}\u202f: à quel point les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
+    `Constance méta-analytique moyenne sur l’aire ${atlas} entière, sur fsaverage, pour chaque terme, d’après ${source}. Son z teste si les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau, et croît avec le nombre d’études comme avec l’écart. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
   noneShare: (floor: string) => `Les aires d’aucune fonction ne couvrent ${floor} de cette région.`,
   noteShare: (atlas: string, source: string, threshold: string) =>
-    `La part de cette région ${atlas} située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z\u00a0${threshold} pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après ${source}\u202f; classées par part multipliée par z. Le z mesure à quel point les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
+    `La part de cette région ${atlas} située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z\u00a0${threshold} pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après ${source}\u202f; classées par part multipliée par z. Le z teste si les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau, et croît avec le nombre d’études comme avec l’écart. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
   noteSpread:
     'Chaque pic compte pour les 6\u202fmm qui l’entourent\u202f: une petite région peut donc prendre les valeurs de ses voisines.',
   population: 'Groupe clinique',

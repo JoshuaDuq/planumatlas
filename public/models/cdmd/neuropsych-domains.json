@@ -3,11 +3,9 @@
   "atlas": "hcp-mmp",
   "structure_atlas": "aseg",
   "structures": [
-    "Brain-Stem",
     "Left-Accumbens-area",
     "Left-Amygdala",
     "Left-Caudate",
-    "Left-Cerebellum-Cortex",
     "Left-Hippocampus",
     "Left-Pallidum",
     "Left-Putamen",
@@ -16,7 +14,6 @@
     "Right-Accumbens-area",
     "Right-Amygdala",
     "Right-Caudate",
-    "Right-Cerebellum-Cortex",
     "Right-Hippocampus",
     "Right-Pallidum",
     "Right-Putamen",
@@ -750,14 +747,16 @@
       "id": "spelling",
       "term": "orthographic",
       "group": "language-number",
-      "name": "Spelling",
-      "name_fr": "Orthographe",
+      "name": "Orthographic processing",
+      "name_fr": "Traitement orthographique",
       "color": [
         194,
         24,
         91
       ],
-      "overview": false
+      "overview": false,
+      "studies_note": "About two thirds of these abstracts also use the term \u201creading\u201d, and only four titles mention spelling. The map is mostly that of reading words.",
+      "studies_note_fr": "Environ les deux tiers de ces r\u00e9sum\u00e9s emploient aussi le terme \u00ab\u00a0reading\u00a0\u00bb, et seuls quatre titres mentionnent l\u2019\u00e9criture des mots (\u00ab\u00a0spelling\u00a0\u00bb). La carte est surtout celle de la lecture de mots."
     },
     {
       "id": "voice",
@@ -2733,7 +2732,7 @@
     ],
     "spelling": [
       {
-        "association": "agraphia-orthographic-memory",
+        "association": "agraphia-orthographic-long-term",
         "deficit": "agraphia",
         "deficit_name": {
           "en": "Acquired dysgraphia",
@@ -2742,14 +2741,24 @@
         "references": [
           "Rapp et al. 2016",
           "Purcell et al. 2025",
-          "Mandonnet et al. 2026",
-          "Arroyo-Anll\u00f3 et al. 2023"
+          "Gutbrod et al. 2026",
+          "Samura et al. 2026"
         ],
         "mappings": [
           {
-            "region": "destrieux:left:57",
-            "source_name": "S_intrapariet_and_P_trans",
-            "coverage": 0.83
+            "region": "destrieux:left:12",
+            "source_name": "G_front_inf-Opercular",
+            "coverage": 0.559
+          },
+          {
+            "region": "destrieux:left:37",
+            "source_name": "G_temporal_inf",
+            "coverage": 0.322
+          },
+          {
+            "region": "destrieux:left:21",
+            "source_name": "G_oc-temp_lat-fusifor",
+            "coverage": 0.691
           }
         ]
       }

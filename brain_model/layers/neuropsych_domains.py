@@ -42,6 +42,11 @@ STRUCTURES = {
     49: "Right-Thalamus-Proper", 50: "Right-Caudate", 51: "Right-Putamen", 52: "Right-Pallidum",
     53: "Right-Hippocampus", 54: "Right-Amygdala", 58: "Right-Accumbens-area", 60: "Right-VentralDC",
 }
+# Sampled but not scored. A map's z is against its mean over the whole brain, and most of these large
+# structures lie below that mean, so their mean z cancels a strong local peak, such as the anterior
+# cerebellum's for motor.
+UNSCORED = frozenset({"Left-Cerebellum-Cortex", "Right-Cerebellum-Cortex", "Brain-Stem"})
+SCORED = {code: name for code, name in STRUCTURES.items() if name not in UNSCORED}
 
 
 @cache
@@ -95,7 +100,7 @@ def read_definition(path=DEFINITION):
     if not 0 < units["minimum_share"] <= 1:
         raise ValueError("A teaching unit's minimum share must be in (0, 1]")
     unknown = {name for name in units["structures"].values()
-               if not {f"Left-{name}", f"Right-{name}"} <= set(STRUCTURES.values())}
+               if not {f"Left-{name}", f"Right-{name}"} <= set(SCORED.values())}
     if unknown:
         raise ValueError(f"Teaching units name unscored structures {sorted(unknown)}")
     if not (definition["threshold_z"] > 0 and definition["association_z"] > 0):
@@ -205,7 +210,7 @@ def assign(regions, definition, scores):
         if region["atlas"] == SURFACE_ATLAS and region["kind"] == "cortex":
             area_of(region)
             table = "scores"
-        elif region["atlas"] == STRUCTURE_ATLAS and region["source_name"] in STRUCTURES.values():
+        elif region["atlas"] == STRUCTURE_ATLAS and region["source_name"] in SCORED.values():
             table = "structure_scores"
         else:
             continue
@@ -393,7 +398,7 @@ def lesion_checks(definition, scores):
             mappings = []
             for mapping in association["mappings"]:
                 atlas, hemisphere, label = mapping["region"].split(":")
-                if atlas == STRUCTURE_ATLAS and mapping["source_name"] in STRUCTURES.values():
+                if atlas == STRUCTURE_ATLAS and mapping["source_name"] in SCORED.values():
                     reached = domain["id"] in domains_for(mapping["source_name"], "structure_scores")
                     mappings.append({"region": mapping["region"], "source_name": mapping["source_name"],
                                      "coverage": 1.0 if reached else 0.0})
@@ -461,7 +466,7 @@ def partition(regions):
         "id": ATLAS_ID,
         "atlas": SURFACE_ATLAS,
         "structure_atlas": STRUCTURE_ATLAS,
-        "structures": sorted(STRUCTURES.values()),
+        "structures": sorted(SCORED.values()),
         "unit_atlas": UNIT_ATLAS,
         "units": teaching_units(regions, definition),
         "threshold_z": definition["threshold_z"],

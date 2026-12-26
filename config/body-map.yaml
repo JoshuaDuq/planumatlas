@@ -34,8 +34,11 @@ registration_fusion:
          sha256: 3961b1e1f04621f8c1961ac8e4e5385813e47579214e0ccd5e62d685265205fd}
     rh: {file: rh.avgMapping_allSub_RF_ANTs_MNI152_orig_to_fsaverage.mat,
          sha256: c44a8a824ade7c7c2203f2cd91cc6dced7c064d4371a45270cc50bb02d182319}
-# A strip vertex is assigned only where the winning z reaches floor_d · √people.
-floor_d: 0.5
+# A strip vertex is assigned only where the winning z reaches floor_z. It was set before the gate as
+# 0.5 · √people, which is d 0.5 for a t map. These z maps were converted from one-sample t
+# (randomise, then TtoZ), so the floor is t 11.76 over people − 1 degrees of freedom, Cohen's d 0.53.
+# No vertex's z lies between this value and 0.5 · √486.
+floor_z: 11.0227
 # The strip: cortex.label vertices with these Destrieux labels.
 strip: [G_precentral, S_central, G_postcentral, G_and_S_paracentral, G_and_S_subcentral]
 # The gate, in each hemisphere; the build fails when any criterion fails. Also: area-weighted median

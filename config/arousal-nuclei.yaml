@@ -161,8 +161,8 @@ nuclei:
     codes: [7305, 7405]
     segment_aan: [1012, 1013]
     color: [0, 127, 255]
-    names: {en: Pontis oralis, fr: Noyau réticulaire pontique oral}
-    aliases: {en: [PnO, Pontine reticular formation, Oral pontine reticular nucleus], fr: [Formation réticulée pontique]}
+    names: {en: Oral pontine reticular nucleus, fr: Noyau réticulaire pontique oral}
+    aliases: {en: [PnO, Nucleus pontis oralis], fr: []}
   - id: pedunculotegmental-nucleus
     files: [PTg_L, PTg_R]
     codes: [7306, 7406]

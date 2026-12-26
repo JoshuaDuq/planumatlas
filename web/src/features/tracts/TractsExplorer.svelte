@@ -19,7 +19,8 @@
   import { createBusyRunner } from '../../lib/core/async/latest.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
   import { diffusionError } from '../../lib/core/i18n/diffusion.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import {
     LENGTHS_CSV_FILENAME,
     LENGTHS_CSV_TYPE,
@@ -126,6 +127,9 @@
   }
   // An averaged atlas on the template: what the tab says of it is the template's own wording.
   const averaged = $derived(matching && catalog.atlas !== undefined);
+  // On the template, tracts are drawn at its scale, so their lengths are too.
+  const readout = $derived(readoutOf(manifest?.coordinate_spaces));
+  const drawnScale = $derived(matching && readout.mni ? readout.scale : 1);
   const rows = $derived(tractRows(catalog.bundles));
   const groups = $derived(tractGroups(rows));
   const text = $derived(t(lang, 'diffusion'));
@@ -479,7 +483,7 @@
 
   function exportCsv() {
     downloadText(
-      buildLengthsCsv(tracts.snapshot(), minimum),
+      buildLengthsCsv(tracts.snapshot(), minimum, drawnScale),
       LENGTHS_CSV_FILENAME,
       LENGTHS_CSV_TYPE,
     );
@@ -581,7 +585,13 @@
 
     <fieldset disabled={busy || !ready}>
       <!-- Every bundle on the stage, so one a search leaves out is still named. -->
-      <TractMetrics rows={groups.flatMap((group) => group.rows)} {lang} {loaded} {text} />
+      <TractMetrics
+        rows={groups.flatMap((group) => group.rows)}
+        {lang}
+        {loaded}
+        {text}
+        note={drawnScale === 1 ? undefined : templateCopy(lang).lengths}
+      />
       <details class="settings" bind:open={settingsOpen}>
         <summary>
           <span>{text.settings}</span>

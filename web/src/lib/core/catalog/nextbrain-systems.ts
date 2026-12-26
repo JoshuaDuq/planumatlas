@@ -2,23 +2,23 @@ import type { Language, Region } from '../../types/index.ts';
 
 /** Navigation groups of published NextBrain IDs. PVA is the paravermis of the anterior lobe. */
 const SYSTEMS: { en: string; fr: string; labels: number[] }[] = [
-  { en: 'Ventricles and CSF', fr: 'Ventricules et LCR', labels: [50] },
+  { en: 'Ventricles and CSF', fr: 'Ventricules et LCR', labels: [50, 68] },
   {
     en: 'White matter pathways',
     fr: 'Substance blanche',
-    labels: [7, 68, 130, 184, 199, 201, 234, 246, 276, 298, 309, 322, 412, 461, 611],
+    labels: [7, 130, 184, 199, 201, 234, 246, 276, 298, 309, 322, 412, 461, 611],
   },
   {
     en: 'Basal ganglia',
     fr: 'Ganglions de la base',
     labels: [48, 79, 101, 102, 118, 119, 120, 174, 206, 349, 393],
   },
-  { en: 'Olfactory structures', fr: 'Rhinencéphale', labels: [99, 100, 113, 125, 157] },
+  { en: 'Olfactory structures', fr: 'Structures olfactives', labels: [99, 100, 113, 125, 157] },
   { en: 'Basal forebrain', fr: 'Prosencéphale basal', labels: [103, 108, 111, 128] },
   {
     en: 'Limbic',
     fr: 'Limbique',
-    labels: [117, 214, 215, 216, 217, 238, 240, 242, 277, 278, 279, 295, 301, 320, 377],
+    labels: [117, 214, 215, 216, 217, 238, 240, 242, 277, 278, 279, 295, 301, 320, 377, 2006, 2016],
   },
   {
     en: 'Hypothalamus',
@@ -56,20 +56,20 @@ const SYSTEMS: { en: string; fr: string; labels: number[] }[] = [
       562, 563, 564, 565, 566, 567, 568, 569, 571, 572, 573, 574, 575, 576, 9002, 9003, 9004, 9005,
     ],
   },
-  { en: 'Epithalamus', fr: 'Épithalamus', labels: [430, 444, 493] },
+  { en: 'Epithalamus', fr: 'Épithalamus', labels: [430, 444, 493, 506] },
   { en: 'Metathalamus', fr: 'Métathalamus', labels: [484, 504, 510] },
-  { en: 'Diencephalon', fr: 'Diencéphale', labels: [506] },
   { en: 'Cerebellum', fr: 'Cervelet', labels: [595, 597, 715, 721, 751, 752, 846] },
   {
     en: 'Temporal',
     fr: 'Temporal',
-    labels: [2001, 2006, 2007, 2009, 2015, 2016, 2030, 2033, 2034],
+    labels: [2001, 2007, 2009, 2015, 2030, 2033, 2034],
   },
   { en: 'Cingulate', fr: 'Cingulaire', labels: [2002, 2010, 2023, 2026] },
+  { en: 'Central', fr: 'Central', labels: [2017] },
   {
     en: 'Frontal',
     fr: 'Frontal',
-    labels: [2003, 2012, 2014, 2017, 2018, 2019, 2020, 2024, 2027, 2028, 2032],
+    labels: [2003, 2012, 2014, 2018, 2019, 2020, 2024, 2027, 2028, 2032],
   },
   { en: 'Occipital', fr: 'Occipital', labels: [2005, 2011, 2013, 2021] },
   { en: 'Parietal', fr: 'Pariétal', labels: [2008, 2022, 2025, 2029, 2031] },

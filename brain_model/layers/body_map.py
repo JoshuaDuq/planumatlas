@@ -12,7 +12,7 @@ import nibabel as nib
 import numpy as np
 import yaml
 from nibabel.freesurfer import read_annot, read_geometry, read_label
-from scipy import sparse
+from scipy import sparse, stats
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
@@ -52,8 +52,8 @@ def read_definition(path=DEFINITION):
     fusion = definition["registration_fusion"]["files"]
     if set(fusion) != set(MOVES) or not all(SHA256.fullmatch(entry["sha256"]) for entry in fusion.values()):
         raise ValueError("Registration fusion needs each hemisphere's mapping and its sha256")
-    if not isinstance(definition["people"], int) or definition["people"] < 1 or not definition["floor_d"] > 0:
-        raise ValueError("The floor needs the group's size and a positive d")
+    if not isinstance(definition["people"], int) or definition["people"] < 1 or not definition["floor_z"] > 0:
+        raise ValueError("The floor needs the group's size and a positive z")
     gate = definition["gate"]
     if not 0 < gate["minimum_component_share"] <= 1 or not gate["minimum_area_mm2"] > 0:
         raise ValueError("The gate needs a component share in (0, 1] and a positive area")
@@ -73,9 +73,10 @@ def is_declared(config):
     return declares(config, LAYER)
 
 
-def floor_z(definition):
-    """Cohen's d of a one-sample group map as z: d · √people."""
-    return definition["floor_d"] * np.sqrt(definition["people"])
+def floor_d(definition):
+    """The floor's Cohen's d: the maps' z are converted from one-sample t over people − 1 degrees of freedom."""
+    people = definition["people"]
+    return float(stats.t.isf(stats.norm.sf(definition["floor_z"]), people - 1) / np.sqrt(people))
 
 
 def candidates(definition, prefix):
@@ -272,22 +273,22 @@ def published_fields(config, regions, codes):
     return fields
 
 
-def method(definition, floor):
+def method(definition):
     *first, last = definition["strip"]
     return (
         "Each group map is read at every fsaverage vertex's MNI152 coordinate from registration fusion "
         "(RF-ANTs), linearly interpolated, and each vertex of this brain takes the values of its nearest "
         "fsaverage vertex on the registered spheres. On the central strip, the cortex vertices Destrieux "
         f"labels {', '.join(first)} or {last}, a vertex takes the movement whose z is largest among the "
-        f"opposite foot, the opposite hand and the tongue, where that z reaches {floor:.2f} (Cohen's d "
-        f"{definition['floor_d']:g} over {definition['people']} people); every other vertex is 0. Areas are "
-        "on the mid-thickness surface. A vertex the parcel boundaries add takes the movement carrying the "
-        "most weight among the source vertices it is made from, and 0 on a tie or where none carries any"
+        f"opposite foot, the opposite hand and the tongue, where that z reaches {definition['floor_z']:.2f} "
+        f"(Cohen's d {floor_d(definition):.2f} over {definition['people']} people); every other vertex is 0. "
+        "Areas are on the mid-thickness surface. A vertex the parcel boundaries add takes the movement "
+        "carrying the most weight among the source vertices it is made from, and 0 on a tie or where none "
+        "carries any"
     )
 
 
 def metadata(definition, fields, hemispheres, validation):
-    floor = floor_z(definition)
     return {
         "label": definition["label"],
         "source": definition["source"],
@@ -299,17 +300,17 @@ def metadata(definition, fields, hemispheres, validation):
         },
         "parts": [{"code": code, "id": part} for code, part in enumerate(PARTS, 1)],
         "people": definition["people"],
-        "floor": {"d": definition["floor_d"], "z": round(float(floor), 2)},
+        "floor": {"d": round(floor_d(definition), 2), "z": round(definition["floor_z"], 2)},
         "hemispheres": hemispheres,
         "validation": validation,
-        "method": method(definition, floor),
+        "method": method(definition),
     }
 
 
 def measure(config, regions):
     """Each atlas's published codes and the manifest record; the gate failing on either hemisphere stops it."""
     definition = read_definition()
-    floor = floor_z(definition)
+    floor = definition["floor_z"]
     read = {prefix: read_hemisphere(config, definition, prefix) for prefix, _ in HEMISPHERES}
     # The midline: halfway between the hemispheres' mean pial x.
     x0 = (read["lh"]["pial_x"] + read["rh"]["pial_x"]) / 2
