@@ -6,6 +6,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - **Donor tissue** now covers the brainstem. The midbrain, pons and medulla, and the brainstem as a
@@ -210,6 +212,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Provenance** has a **References for this view** link under its title that moves focus to those
   references. Their **Copy as text**, **Download .bib** and **Download .ris** buttons sit under the
   heading.
+- The term search in **Functions** has 22 more Neurosynth terms, among them "value", "reaching",
+  "sequence", "rule", "subsequent memory", "meaning" and "heart rate".
 - The Anatomy search finds the tree's groups, such as “frontal lobe”, “spinal cord” and “limbic system”,
   and choosing one opens it in the tree. “Default mode network” finds that network's parcels. The
   **Circuits** maps also answer to “homunculus”, “retinotopy” and “language map”.
@@ -1128,7 +1132,8 @@ The first numbered release, archived at [doi:10.5281/zenodo.24428326](https://do
 - The Overlay refuses map files over about 528 MiB and stops inflating a `.nii.gz` past the size its
   header states.
 
-[Unreleased]: https://github.com/JoshuaDuq/planumatlas/compare/v0.1.3...main
+[Unreleased]: https://github.com/JoshuaDuq/planumatlas/compare/v0.2.0...main
+[0.2.0]: https://github.com/JoshuaDuq/planumatlas/releases/tag/v0.2.0
 [0.1.3]: https://github.com/JoshuaDuq/planumatlas/releases/tag/v0.1.3
 [0.1.2]: https://github.com/JoshuaDuq/planumatlas/releases/tag/v0.1.2
 [0.1.1]: https://github.com/JoshuaDuq/planumatlas/releases/tag/v0.1.1
