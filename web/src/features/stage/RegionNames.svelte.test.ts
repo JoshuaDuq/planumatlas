@@ -1,6 +1,6 @@
 // Names on the brain over the fake engine in a real browser: the same camera names the same regions in the
 // same places, no name covers the stage's chrome, each name selects its region, the selection is named
-// wherever the reader sees it (handoff F3), lobes are drawn only, and a change is named once it rests.
+// wherever the reader sees it, lobes are drawn only, and a change is named once it rests.
 // The names are chosen by looking at the stage, which takes frames: a move stops a look under way. With
 // room beside the anatomy the names stand in columns there, short of an open menu; without it, level beside
 // their dots. A turn keeps the names still in sight, and a name whose point leaves sight, or whose cut
@@ -284,7 +284,7 @@ test('a name taken away while pointed at clears the stage’s mark', async () =>
   expect(marked(engine)).toEqual([id, null]);
 });
 
-test('the selected region is named wherever the reader sees it, though the names are full (handoff F3)', async () => {
+test('the selected region is named wherever the reader sees it, though the names are full', async () => {
   const engine = engineOf();
   const { view } = mount(engine);
   await settled();

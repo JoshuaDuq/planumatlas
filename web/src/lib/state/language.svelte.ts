@@ -9,7 +9,7 @@ const savedLanguage = (saved: string | null): Language | null =>
 
 /**
  * The language to start in: the reader's saved choice, else the link's, else the first of the
- * browser's preferred languages that the app speaks, else English (handoff U15).
+ * browser's preferred languages that the app speaks, else English.
  * `linkLanguage` is what `decodeState` found in the link; a `lang` the link gets wrong is absent
  * there and reported elsewhere, so it does not decide this. `preferred` is `navigator.languages`.
  */
