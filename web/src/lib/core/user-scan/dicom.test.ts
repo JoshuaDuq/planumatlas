@@ -116,6 +116,8 @@ describe('listing a session of several folders', () => {
     await until(listings, 6);
     expect(listings.slice(0, 4).every(({ ended }) => ended)).toBe(true);
     expect(shares).toEqual([1 / 6, 2 / 6, 3 / 6, 4 / 6]);
+    // Folder b ended before a, so f started before e.
+    expect(folders(listings).slice(4)).toEqual(['f', 'e']);
     listings[5]!.series('shared');
     listings[4]!.none();
     const series = await listed;
@@ -123,7 +125,10 @@ describe('listing a session of several folders', () => {
     expect(series.map(({ id }) => id)).toEqual(['a', 'c', 'd', 'shared']);
     const shared = series.at(-1)!;
     expect(shared.images).toBe(3);
-    expect(shared.files).toEqual([files[0], files[3], files[5]]);
+    // By path: files made in the same millisecond are equal to `toEqual`.
+    expect(shared.files.map((file) => file.webkitRelativePath)).toEqual(
+      ['a', 'd', 'e'].map((folder) => `session/${folder}/i.dcm`),
+    );
   });
 
   it('fails with the first folder that fails, in the folders’ order, and ends the other listings', async () => {
