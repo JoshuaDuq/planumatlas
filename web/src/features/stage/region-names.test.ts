@@ -1,5 +1,5 @@
 // Which regions the stage names, and where: those a grid of rays shows large enough, largest first, at most
-// 24, the selection wherever it shows (handoff F3), lobes under Lobes colour, cut faces as themselves and
+// 24, the selection wherever it shows, lobes under Lobes colour, cut faces as themselves and
 // their structures first; each dot in the middle of the widest part of what shows, a kept name where it
 // stands; the grid itself; and when names are drawn at all.
 import { describe, expect, test, vi } from 'vitest';
@@ -293,7 +293,7 @@ describe('chooseNames', () => {
     }
   });
 
-  test('the selected region is named first wherever it shows, even below the threshold (handoff F3)', () => {
+  test('the selected region is named first wherever it shows, even below the threshold', () => {
     const { sight, paint } = stage(8, 5);
     paint('large', 0, 0, 5, 5);
     paint('tiny', 7, 4, 1, 1);

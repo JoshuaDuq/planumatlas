@@ -227,6 +227,7 @@ Tests
 
 ```bash
 # DIPY stages: frames, tissue, response, fit, track, bundles (track and bundles ran on Rorqual)
+export CDMD_PILOT_WORK=/path/to/cdmd-pilot
 uv run --with dipy==1.12.1 --with cvxpy --with joblib python scripts/cdmd_pilot.py frames
 uv run python scripts/tractseg_cdmd.py /path/to/cdmd-pilot
 uv run python scripts/tractseg_cdmd.py /path/to/cdmd-pilot --add MCP ICP_left ICP_right ATR_left ATR_right

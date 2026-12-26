@@ -20,8 +20,8 @@ scripts/prepare_diffusion_cdmd.py packages them.
 in <pilot>, leaves every bundle tracked before as it is, and records them in
 tractseg.json as a further tracking run.
 
-    uv run python scripts/tractseg_cdmd.py /Volumes/KINGSTON/neuroatlas/cdmd-pilot
-    uv run python scripts/tractseg_cdmd.py /Volumes/KINGSTON/neuroatlas/cdmd-pilot --add MCP ICP_left ...
+    uv run python scripts/tractseg_cdmd.py <pilot>
+    uv run python scripts/tractseg_cdmd.py <pilot> --add MCP ICP_left ...
 """
 
 import argparse

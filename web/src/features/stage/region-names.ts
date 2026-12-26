@@ -1,6 +1,6 @@
 // Which regions the stage names, and where: those the reader sees large enough to label, by how much of each
 // shows on the stage, largest first, up to 24, so zooming in names smaller ones and turning names what comes
-// into view; the selection wherever any of it shows (handoff F3); then the structures a cut shows, from a
+// into view; the selection wherever any of it shows; then the structures a cut shows, from a
 // smaller face, before the gyri. What shows is asked, not reckoned: a grid of rays over the anatomy
 // (`sightGrid`, `EngineModel.seenAt`) says which region, surface or cut face, the reader sees at each cell, so
 // a region behind another is not named and each dot stands in the middle of the widest part of what shows.

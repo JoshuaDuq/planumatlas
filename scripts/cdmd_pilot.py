@@ -1,6 +1,6 @@
 """Pilot: 17 bundles tracked in MGH CDMD sub_013, with go/no-go measures.
 
-Stages run in order and each writes its outputs under WORK, so a later stage
+Stages run in order and each writes its outputs under $CDMD_PILOT_WORK, so a later stage
 never recomputes an earlier one:
 
     frames    DWI-to-T1 world transform from the released bbregister matrix
@@ -31,8 +31,9 @@ import nibabel.processing
 import numpy as np
 from scipy import ndimage
 
-# KINGSTON locally; Rorqual jobs set CDMD_PILOT_WORK to their scratch copy.
-WORK = Path(os.environ.get("CDMD_PILOT_WORK", "/Volumes/KINGSTON/neuroatlas/cdmd-pilot"))
+if "CDMD_PILOT_WORK" not in os.environ:
+    sys.exit("Set CDMD_PILOT_WORK to the work directory")
+WORK = Path(os.environ["CDMD_PILOT_WORK"])
 SUBJECT = "sub_013"
 SOURCE = WORK / "source"
 DWI = SOURCE / SUBJECT / "dwi" / f"{SUBJECT}_dwi"
