@@ -460,8 +460,16 @@
       await done;
     } finally {
       if (chosen[field] === value) chosen[field] = null;
-      if (pending === asked && !asked.begun) pending = null;
+      if (pending === asked) {
+        pending = null;
+        if (asked.begun) finish(field, value);
+      }
     }
+  }
+  /** Judged once the command settles: a colour's atlas lands, and its download ends, before the colour is drawn. */
+  function finish(field: Field, value: string) {
+    if (values[field] === value) announce(t(lang, 'viewport').loaded);
+    else uncoverNotice();
   }
   /** The lists cover the panel, where the notice says why the download failed and offers Retry. */
   function uncoverNotice() {
@@ -470,14 +478,7 @@
     close();
   }
   $effect(() => {
-    const busy = switching;
-    const current = values;
-    if (!pending) return;
-    if (busy) return untrack(begin);
-    if (!pending.begun) return;
-    if (current[pending.field] === pending.value) announce(t(lang, 'viewport').loaded);
-    else untrack(uncoverNotice);
-    pending = null;
+    if (switching) untrack(begin);
   });
 </script>
 
