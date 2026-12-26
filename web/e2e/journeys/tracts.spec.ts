@@ -29,9 +29,9 @@ test('the first check of a bundle downloads and draws it, the lengths CSV downlo
   expect(file.suggestedFilename()).toBe('planum-streamline-lengths.csv');
   const [header, firstRow] = (await readFile((await file.path())!, 'utf8')).split('\n');
   expect(header).toBe(
-    'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm',
+    'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale',
   );
-  expect(firstRow).toMatch(/^Arcuate fasciculus · left,\d+,\d+,1,[\d.]+,[\d.]+,[\d.]+$/);
+  expect(firstRow).toMatch(/^Arcuate fasciculus · left,\d+,\d+,1,[\d.]+,[\d.]+,[\d.]+,1$/);
 
   const opener = page.getByRole('button', { name: 'MRI with tracts' });
   await opener.focus();
