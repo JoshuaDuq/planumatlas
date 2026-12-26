@@ -97,7 +97,7 @@ def main():
         ]
     ).tofile(OUT / "language.bin")
     body = body_map.read_definition()
-    floor = body_map.floor_z(body)
+    floor = body["floor_z"]
     codes = []
     for hemi in HEMISPHERES:
         z = np.stack(

@@ -184,6 +184,7 @@ def grid_nodes(mask_image, spacing, margin_mm):
     nodes = nib.affines.apply_affine(node_to_template, np.indices(shape).reshape(3, -1).T)
     # Euclidean distance in millimetres, measured past the image's edge too: a brain that reaches its
     # image's border (SPM12's maps do) still has every cell's far corner (√3 steps away) covered.
+    # Past that border the warp is sampled at its edge (atlas_registration.displaced_points).
     distance, _ = cKDTree(brain).query(nodes, distance_upper_bound=margin_mm)
     return node_to_template, shape, np.isfinite(distance).reshape(shape)
 

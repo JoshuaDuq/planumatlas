@@ -8,7 +8,7 @@ import yaml
 
 from ..sources import ROOT, declares, write_json
 from .functional_regions import AREA_NAME, AREAS_PER_HEMISPHERE, area_of
-from .neuropsych_domains import STRUCTURE_ATLAS, STRUCTURES, SURFACE_ATLAS
+from .neuropsych_domains import SCORED, STRUCTURE_ATLAS, STRUCTURES, SURFACE_ATLAS
 from .neuropsych_domains import read_definition as read_domains
 
 ATLAS_ID = "neurosynth-terms"
@@ -156,7 +156,7 @@ def partition(regions):
     curated = {domain["term"] for domain in domains["domains"]}
     scored = sorted((region for region in regions
                      if (region["atlas"] == SURFACE_ATLAS and region["kind"] == "cortex")
-                     or (region["atlas"] == STRUCTURE_ATLAS and region["source_name"] in STRUCTURES.values())),
+                     or (region["atlas"] == STRUCTURE_ATLAS and region["source_name"] in SCORED.values())),
                     key=lambda region: region["id"])
     for region in scored:
         if region["atlas"] == SURFACE_ATLAS:

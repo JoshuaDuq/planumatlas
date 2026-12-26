@@ -68,7 +68,7 @@ export const en = {
   caveat:
     'Activation maps show where studies report activation, not activity in this brain or what damage would impair.',
   consistencyNote:
-    'Colour shows how much more often studies using the map’s term, clinical groups included, report activation in an area than on average over the brain. Some areas are reported often in every literature: for the largest terms, a random set of as many studies reaches about as many areas. A region does not serve only that function, and damage there does not necessarily cause a deficit.',
+    'Colour shows the z of a test of whether studies using the map’s term, clinical groups included, report activation in an area more often than on average over the brain. It grows with the number of studies as well as with the difference. Some areas are reported often in every literature: for the largest terms, a random set of as many studies reaches about as many areas. A region does not serve only that function, and damage there does not necessarily cause a deficit.',
   // Said of the overview alone: a single function's map is one term's.
   overviewNote:
     'The overview combines several term maps, and its colours name functions, not values of z.',
@@ -191,7 +191,7 @@ export const fr: typeof en = {
   caveat:
     'Les cartes d’activation montrent où les études rapportent une activation, et non l’activité de ce cerveau ni les effets d’une lésion.',
   consistencyNote:
-    'La couleur montre à quel point les études utilisant le terme de la carte, groupes cliniques compris, rapportent une activation dans une aire plus souvent qu’en moyenne dans le cerveau. Certaines aires sont souvent rapportées dans toutes les littératures\u202f: pour les plus grands termes, un ensemble aléatoire d’autant d’études atteint à peu près autant d’aires. Une région ne sert pas uniquement cette fonction, et une lésion à cet endroit ne cause pas nécessairement un déficit.',
+    'La couleur montre le z d’un test\u202f: les études utilisant le terme de la carte, groupes cliniques compris, rapportent-elles une activation dans une aire plus souvent qu’en moyenne dans le cerveau\u202f? Il croît avec le nombre d’études comme avec l’écart. Certaines aires sont souvent rapportées dans toutes les littératures\u202f: pour les plus grands termes, un ensemble aléatoire d’autant d’études atteint à peu près autant d’aires. Une région ne sert pas uniquement cette fonction, et une lésion à cet endroit ne cause pas nécessairement un déficit.',
   overviewNote:
     'La vue d’ensemble combine plusieurs cartes de termes, et ses couleurs désignent des fonctions, non des valeurs de z.',
   compare: 'Comparer',

@@ -173,6 +173,8 @@ Lobules are omitted — leaving the scan open on aseg — without WebGPU, on dow
 | `SupraTentorialVol` | `BrainSegVol` minus cerebellum (7, 8, 46, 47) |
 | `EstimatedTotalIntraCranialVol` | $1948.106\ \text{cm}^3 / \det(A_{\text{talairach}})$ (`MRIestimateTIV`) when `talairach.xfm` is present |
 
+In FreeSurfer 8.2's aseg, label 24 holds the CSF outside the ventricles: 281 cm³ of CDMD's 1,187 cm³ `BrainSegVol` (`aseg.stats`). The panel therefore names `BrainSegVol` **Brain segmentation, with ventricles and CSF** and `BrainSegVolNotVent` **Brain without ventricles or CSF**.
+
 Regional `GrayVol` follows `mris_anatomical_stats -no-th3`: each triangle's mean corner thickness times its mean white/pial area, split equally to its three vertices and summed per region.
 
 FreeSurfer 8+ subject folders report every global measure and regional `GrayVol` across all atlases (folders without `talairach.xfm` omit eTIV and lateralised white matter if label 77 occurs; folders earlier than 8.0 omit cortical and total grey volumes). Browser-segmented T1 scans report only measures that stayed within 5% of FreeSurfer on three test heads ([validation](#global-volumes-and-grayvol)): `BrainSegVolNotVent`, `CerebralWhiteMatterVol` (and sides), and when fitted, `CortexVol` (and sides) and `TotalGrayVol`. `BrainSegVol`, `SupraTentorialVol` (MindSnap omits extracerebral CSF), `SubCortGrayVol`, regional `GrayVol` and eTIV are omitted for T1 scans.

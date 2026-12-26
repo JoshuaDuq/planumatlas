@@ -24,8 +24,8 @@ export const en = {
   volumes: 'Brain volumes',
   measure: 'Measure',
   volumeNames: {
-    BrainSegVol: 'Brain segmentation',
-    BrainSegVolNotVent: 'Brain without ventricles',
+    BrainSegVol: 'Brain segmentation, with ventricles and CSF',
+    BrainSegVolNotVent: 'Brain without ventricles or CSF',
     CortexVol: 'Cortical grey matter',
     CerebralWhiteMatterVol: 'Cerebral white matter',
     SubCortGrayVol: 'Subcortical grey matter',
@@ -193,8 +193,8 @@ export const fr: typeof en = {
   volumes: 'Volumes cérébraux',
   measure: 'Mesure',
   volumeNames: {
-    BrainSegVol: 'Cerveau segmenté',
-    BrainSegVolNotVent: 'Cerveau sans les ventricules',
+    BrainSegVol: 'Cerveau segmenté, avec ventricules et LCR',
+    BrainSegVolNotVent: 'Cerveau sans ventricules ni LCR',
     CortexVol: 'Substance grise corticale',
     CerebralWhiteMatterVol: 'Substance blanche cérébrale',
     SubCortGrayVol: 'Substance grise sous-corticale',

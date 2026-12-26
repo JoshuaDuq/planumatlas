@@ -38,6 +38,8 @@ For each label present in both brains, `landing.score` gives two measures. The f
 
 The two structures come from two separate NextBrain runs, so the score includes their disagreement as well as registration error. It does not separate the two. For one structure the two errors can cancel, so its miss is no bound on the registration's error there. Both runs also share one atlas prior, so an error common to both does not show.
 
+Painting each template voxel at its nearest voxel of this brain leaves holes where the field spreads the template's voxels further apart than this brain's 0.4 mm. Closing each painted structure (a 3 × 3 × 3-voxel closing, into unpainted voxels only) adds a median 4.8% to it (90th percentile 10.4%). It raises the median Dice of the volume classes by 0.005 to 0.027, and over all structures from 0.37 to 0.39. The Dice values are therefore slightly low. These figures were measured on 2026-12-25 and are stored in no file.
+
 ### The small-structure rule
 
 A structure under 100 mm³ (`SMALL_MM3`) takes no voxel shares from a registered map. Below that volume the median Dice is under 0.4 (0.12 under 20 mm³ and 0.36 from 20 to 100 mm³; Fig. 1a): most of the structure's own voxels hold whatever the map says beside it, not on it. Large structures land far better. Across the two MNI templates, deep grey matter and the lateral ventricles overlap this brain's own at Dice 0.80–0.92 and cortex at 0.72–0.74 (Fig. 1b; [published coordinates](published-coordinates.md)).

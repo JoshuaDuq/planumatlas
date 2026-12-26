@@ -13,7 +13,7 @@ The region detail of a NextBrain region shows a Luxol fast blue (LFB) section th
 
 | Input | Content | Pinned by |
 | :--- | :--- | :--- |
-| Donor sections | LFB sections of five hemispheres, registered to each donor's MRI, with label maps in the same frame: 0.1 mm sections for the index, about 7.9 µm sections for the plates. One [UCL BrainAtlas repository](../reference/references.md#cortical-and-subcortical-atlases) per donor | a commit per donor in `config/donor-sections.yaml` |
+| Donor sections | LFB sections of five hemispheres, registered to each donor's MRI, with label maps in the same frame: images with 0.1 mm pixels for the index, and with pixels of about 7.9 µm for the plates. One [UCL BrainAtlas repository](../reference/references.md#cortical-and-subcortical-atlases) per donor | a commit per donor in `config/donor-sections.yaml` |
 | Full atlas | `3dAtlas/atlas.labels.argmax.nii.gz` of the study's deposit ([doi:10.5522/04/24243835](https://doi.org/10.5522/04/24243835)) | sha256 in `config/donor-sections.yaml` |
 | Simplified atlas | The `atlas_simplified` priors Planum segments with ([internal anatomy](internal-anatomy.md)) | tree sha256 in `scripts/segment_nextbrain.py` |
 | Planum's labels | `data/nextbrain-cdmd/nextbrain-lut.txt` | `data/sources.json` |
@@ -32,7 +32,7 @@ Of the 263 labels, 214 pass (median Dice 0.89). Two of them have no plate (`with
 
 ### Section index
 
-Every 0.1 mm section was read with its label map. For each label on a section the index holds its area, its area on stained tissue, and the share of its border that meets bare slide. A pixel is stained tissue when it is neither the black mask nor white slide. Ninety-one sections were left out: 73 whose image and label map differ in size, and 18 with no LFB image.
+Every section was read at 0.1 mm per pixel with its label map. For each label on a section the index holds its area, its area on stained tissue, and the share of its border that meets bare slide. A pixel is stained tissue when it is neither the black mask nor white slide. Ninety-one sections were left out: 73 whose image and label map differ in size, and 18 with no LFB image.
 
 ### Selection
 
@@ -104,7 +104,7 @@ Donor 3, a right hemisphere, gives the seven sections. Its inferior colliculus l
 
 ### Outlines
 
-The picture is the 7.9 µm section, anterior up, on a 1,440-pixel square. The outlines come from the 0.1 mm label maps, the ones the order check measured. On four of the seven sections, the structures of the high-resolution label map lie away from those of the 0.1 mm map, by a median of 0.5 mm on two sections and 3.7 and 3.8 mm on the two others, where a fifth of the labelled area falls off the tissue. Two checks run on each plate: the tissue of the two resolutions must overlap (Dice at least 0.95), and each outline must overlap its label (intersection over union at least 0.85) with at least 90% of the label on stained tissue. A structure that fails is not drawn. Islands and holes under 0.04 mm² are not outlined.
+The picture is the section at 7.9 µm per pixel, anterior up, on a 1,440-pixel square. The outlines come from the 0.1 mm label maps, the ones the order check measured. On four of the seven sections, the structures of the high-resolution label map lie away from those of the 0.1 mm map, by a median of 0.5 mm on two sections and 3.7 and 3.8 mm on the two others, where a fifth of the labelled area falls off the tissue. Two checks run on each plate: the tissue of the two resolutions must overlap (Dice at least 0.95), and each outline must overlap its label (intersection over union at least 0.85) with at least 90% of the label on stained tissue. A structure that fails is not drawn. Islands and holes under 0.04 mm² are not outlined.
 
 Only structures whose position was checked are drawn, 45 outlines in all. One was refused: the hypoglossal nucleus at the level of the dorsal column nuclei, a 0.2 mm² strip with 82% of its label on tissue. The seven pictures hold 0.46 MB.
 

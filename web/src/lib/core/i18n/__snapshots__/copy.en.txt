@@ -823,20 +823,20 @@
   ],
   "noteUnit": "This teaching-set unit takes the score of the FreeSurfer structure most of it lies in on this brain.",
   "note": [
-   "[\"Alpha\"] → \"Mean meta-analytic consistency over this whole HCP-MMP area for each term, from Alpha: how much more often studies using the term report activation here than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.\"",
-   "[\"\"] → \"Mean meta-analytic consistency over this whole HCP-MMP area for each term, from : how much more often studies using the term report activation here than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.\""
+   "[\"Alpha\"] → \"Mean meta-analytic consistency over this whole HCP-MMP area for each term, from Alpha. Its z tests whether studies using the term report activation here more often than on average over the brain, and grows with the number of studies as well as with the difference. Not specific to the term, not what this brain does, and not what damage here would impair.\"",
+   "[\"\"] → \"Mean meta-analytic consistency over this whole HCP-MMP area for each term, from . Its z tests whether studies using the term report activation here more often than on average over the brain, and grows with the number of studies as well as with the difference. Not specific to the term, not what this brain does, and not what damage here would impair.\""
   ],
   "noteAtlas": [
-   "[\"Alpha\",\"\"] → \"Mean meta-analytic consistency over this whole Alpha area on fsaverage for each term, from : how much more often studies using the term report activation here than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.\"",
-   "[\"\",\"Alpha\"] → \"Mean meta-analytic consistency over this whole  area on fsaverage for each term, from Alpha: how much more often studies using the term report activation here than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.\""
+   "[\"Alpha\",\"\"] → \"Mean meta-analytic consistency over this whole Alpha area on fsaverage for each term, from . Its z tests whether studies using the term report activation here more often than on average over the brain, and grows with the number of studies as well as with the difference. Not specific to the term, not what this brain does, and not what damage here would impair.\"",
+   "[\"\",\"Alpha\"] → \"Mean meta-analytic consistency over this whole  area on fsaverage for each term, from Alpha. Its z tests whether studies using the term report activation here more often than on average over the brain, and grows with the number of studies as well as with the difference. Not specific to the term, not what this brain does, and not what damage here would impair.\""
   ],
   "noneShare": [
    "[\"Alpha\"] → \"No function’s areas cover Alpha of this region.\"",
    "[\"\"] → \"No function’s areas cover  of this region.\""
   ],
   "noteShare": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"The share of this Alpha region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z<NBSP>Alpha for each term, on fsaverage, and the mean z over that share, from ; listed by share times z. z measures how much more often studies using the term report activation there than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.\"",
-   "[\"\",\"Alpha\",\"\"] → \"The share of this  region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z<NBSP> for each term, on fsaverage, and the mean z over that share, from Alpha; listed by share times z. z measures how much more often studies using the term report activation there than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"The share of this Alpha region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z<NBSP>Alpha for each term, on fsaverage, and the mean z over that share, from ; listed by share times z. z tests whether studies using the term report activation there more often than on average over the brain, and grows with the number of studies as well as with the difference. Not specific to the term, not what this brain does, and not what damage here would impair.\"",
+   "[\"\",\"Alpha\",\"\"] → \"The share of this  region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z<NBSP> for each term, on fsaverage, and the mean z over that share, from Alpha; listed by share times z. z tests whether studies using the term report activation there more often than on average over the brain, and grows with the number of studies as well as with the difference. Not specific to the term, not what this brain does, and not what damage here would impair.\""
   ],
   "noteSpread": "Each peak counts for 6<NNBSP>mm around it, so a small region can take the values of its neighbours.",
   "population": "Clinical group",
@@ -1130,7 +1130,7 @@
   "termsHeading": "Neurosynth terms",
   "populationsHeading": "Neurosynth clinical groups",
   "caveat": "Activation maps show where studies report activation, not activity in this brain or what damage would impair.",
-  "consistencyNote": "Colour shows how much more often studies using the map’s term, clinical groups included, report activation in an area than on average over the brain. Some areas are reported often in every literature: for the largest terms, a random set of as many studies reaches about as many areas. A region does not serve only that function, and damage there does not necessarily cause a deficit.",
+  "consistencyNote": "Colour shows the z of a test of whether studies using the map’s term, clinical groups included, report activation in an area more often than on average over the brain. It grows with the number of studies as well as with the difference. Some areas are reported often in every literature: for the largest terms, a random set of as many studies reaches about as many areas. A region does not serve only that function, and damage there does not necessarily cause a deficit.",
   "overviewNote": "The overview combines several term maps, and its colours name functions, not values of z.",
   "compare": "Compare",
   "compareCancel": "Cancel",
@@ -2006,6 +2006,10 @@
    "thickness": "Reported per Desikan-Killiany region, the atlas a painted disorder is shown on; not measured in this brain.",
    "volume": "Reported per FreeSurfer structure; not measured in this brain."
   },
+  "unit": [
+   "[\"Alpha\"] → \"This teaching-set unit takes the differences reported for the whole FreeSurfer structure “Alpha”, which most of it lies in.\"",
+   "[\"\"] → \"This teaching-set unit takes the differences reported for the whole FreeSurfer structure “”, which most of it lies in.\""
+  ],
   "paper": "Paper",
   "toolbox": "Data (ENIGMA Toolbox)",
   "keyTitle": [
@@ -3382,8 +3386,8 @@
   "volumes": "Brain volumes",
   "measure": "Measure",
   "volumeNames": {
-   "BrainSegVol": "Brain segmentation",
-   "BrainSegVolNotVent": "Brain without ventricles",
+   "BrainSegVol": "Brain segmentation, with ventricles and CSF",
+   "BrainSegVolNotVent": "Brain without ventricles or CSF",
    "CortexVol": "Cortical grey matter",
    "CerebralWhiteMatterVol": "Cerebral white matter",
    "SubCortGrayVol": "Subcortical grey matter",

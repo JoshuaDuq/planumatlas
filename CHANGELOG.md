@@ -223,6 +223,33 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- **Functions** no longer scores the cerebellar cortex or the brainstem. A map's z is measured against
+  its mean over the whole brain. Most of each structure lies below that mean, so its average hid strong
+  local peaks, such as the anterior cerebellum's for motor. Sixteen deep structures are scored.
+- The **Functions** notes say what a map's z tests: whether studies using the term report activation in
+  an area more often than on average over the brain. The z grows with the number of studies as well as
+  with the difference.
+- The function **Spelling** is now **Orthographic processing**. About two thirds of its abstracts also
+  use "reading", and its profile says that the map is mostly that of reading words. Its lesion check is
+  the retrieval of learned spellings.
+- Lobe groups follow the Desikan-Killiany lobes. The white matter of the precentral gyrus is listed under
+  **Frontal white matter** and that of the postcentral gyrus under **Parietal white matter**. In the
+  NextBrain list, the entorhinal and parahippocampal cortex move to **Limbic**, and the paracentral
+  lobule to a **Central** group.
+- In the NextBrain list, the pineal gland is under **Epithalamus** and the septum pellucidum under
+  **Ventricles and CSF**. In French, « Ventricules et LCS » is now « Ventricules et LCR », and
+  NextBrain's « Rhinencéphale » is « Structures olfactives ».
+- The sheet of a teaching-set pallidal segment names the FreeSurfer structure whose case–control
+  differences it shows, the whole globus pallidus.
+- The arousal nucleus **Pontis oralis** is now **Oral pontine reticular nucleus** (PnO). "Pontine
+  reticular formation" no longer finds it, as the nucleus is one part of the formation.
+- Destrieux's precentral, postcentral and Heschl's gyri are no longer found by "M1", "S1" and "A1". A
+  primary area covers only part of its gyrus.
+- On the MNI template, **Selected bundles** in **Tracts** says that lengths are at the drawn size, 0.9 of
+  the template's own. The lengths CSV adds `drawn_scale`, 0.9 there and 1 on a person's brain.
+- **Brain volumes** names `BrainSegVol` **Brain segmentation, with ventricles and CSF**, and
+  `BrainSegVolNotVent` **Brain without ventricles or CSF**. FreeSurfer 8.2 labels the CSF outside the
+  ventricles too: 281 cm³ on CDMD.
 - Opening a tract in **Tracts** keeps the selected region. It stays outlined on the brain beside the
   tract, and selected in the other tabs.
 - The **Overlay** CSVs of peaks and of regions replace the `template` column with `space`, the template
@@ -523,6 +550,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   cluster table, overlap measurements and **Linked MRI** now agree at decimal thresholds.
 - **Your scan** rejects non-finite NextBrain labels. The fornix uses SuperSynth only when both
   sides meet the size and agreement criteria.
+- The body map's threshold reads Cohen's d ≥ 0.53. It said 0.5, but its z floor of 11.02 was computed
+  as d·√486, which holds for t, and the group maps are z converted from t.
 - The white matter of a selected gyrus is marked on a section in the accent colour, with or without
   **Focus**. It looked the same as the white matter around it.
 - A link to a view turned from **Superior** or **Inferior** reopens at the same angle.

@@ -14,6 +14,7 @@
     reportedRegion,
     type DisorderEffects,
   } from '../../lib/core/catalog/disorder-effects.ts';
+  import { labelOf } from '../../lib/core/catalog/labels.ts';
   import { decimal, grouped, percent } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -63,6 +64,14 @@
   const reported = $derived(region ? reportedRegion(disorders, region.id, units) : null);
   const effects = $derived(reported ? effectsOf(disorders!, reported) : []);
   const measure = $derived(reported?.startsWith('aseg:') ? 'volume' : 'thickness');
+  // A teaching-set unit, such as either pallidal segment, shows the whole aseg structure's effects.
+  const standsFor = $derived.by(() => {
+    if (!reported || reported === region?.id || !manifest) return null;
+    return labelOf(
+      manifest.regions.find((candidate) => candidate.id === reported)!,
+      lang,
+    )!.name;
+  });
   const withheld = $derived(
     disorders?.disorders.flatMap((disorder) => disorder.withheld?.[measure]?.[lang] ?? []) ?? [],
   );
@@ -155,6 +164,9 @@
       {/each}
       <p class="detail-note">{copy.note(percent(disorders!.false_discovery_rate, lang))}</p>
       <p class="detail-note">{copy.basis[measure]}</p>
+      {#if standsFor}
+        <p class="detail-note">{copy.unit(standsFor)}</p>
+      {/if}
       <div class="stimulation-sources">
         <a
           href="{disorders!.source.repository}/tree/{disorders!.source.commit}"

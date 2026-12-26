@@ -42,7 +42,7 @@ Each template's files were downloaded and checked against their SHA-256 checksum
 
 ### Scoring
 
-`mri_synthseg --parc --robust` labelled each template, and `mri_synthmorph apply -m nearest` carried the labels onto aseg's grid. The script then measured four quantities, the first three against CDMD's aseg. Hemisphere agreement is the share of lateralised tissue that lies on its own side. Dice was computed for 14 structures: thalamus, caudate, putamen, pallidum, hippocampus, amygdala and lateral ventricle on each side. Cortex Dice compares the carried cortex with aseg's. The round-trip distance, template → brain → template, was taken at every template brain voxel. An empty structure raises an error rather than scoring not-a-number (NaN), which would pass every limit.
+`mri_synthseg --parc --robust` labelled each template, and `mri_synthmorph apply -m nearest` carried the labels onto aseg's grid. The script then measured four quantities, the first three against CDMD's aseg. Hemisphere agreement is the share of lateralised tissue that lies on its own side. Dice was computed for 14 structures: thalamus, caudate, putamen, pallidum, hippocampus, amygdala and lateral ventricle on each side. Cortex Dice compares the carried cortex with aseg's. The round-trip distance, template → brain → template, was taken at every template brain voxel. It tests that the forward and inverse warps agree with each other, not that either aligns the template with this brain; the Dice values measure the alignment. An empty structure raises an error rather than scoring not-a-number (NaN), which would pass every limit.
 
 The acceptance limits were set after a pilot on CDMD, made on 2026-10-31, had registered MNI152NLin2009cAsym and MNI152NLin6Asym, so they were not chosen blind for those two templates. The pilot's own criteria were set before it ran. One was missed: a point carried through the field took the label the carried image has there at 95.6% of points, under the 99% required, and 99.99% of the misses had that label within one voxel. The check was dropped because both readings round to 1 mm grids. Its measurements are stored in no published file.
 
@@ -109,7 +109,7 @@ Each line shows all maps meeting the same display threshold as the single-point 
 | Lateralised tissue on its own side | ≥ 98% | 99.8% | 99.8% |
 | Deep grey and lateral ventricle Dice, range / median | each ≥ 0.70 / median ≥ 0.80 | 0.877–0.924 / 0.888 | 0.804–0.902 / 0.868 |
 | Cerebral cortex Dice | ≥ 0.65 | 0.74 | 0.72 |
-| Round trip, median / p95 | ≤ 0.5 / ≤ 1 mm | 0.06 / 0.23 mm | 0.05 / 0.18 mm |
+| Round trip (the two warps' agreement), median / p95 | ≤ 0.5 / ≤ 1 mm | 0.06 / 0.23 mm | 0.05 / 0.18 mm |
 | Published grid against full warp, p95 | ≤ 0.1 mm | 0.057 mm | 0.004 mm |
 
 SPM12's 1.5 mm nodes coincide with the TPM voxel lattice, so its grid error is rounding only.
@@ -174,7 +174,7 @@ On the MNI template the landing of a coordinate in its own space is exact, but i
 
 NextBrain fine nuclei were not checked against the carried reading; aseg-level structures were. A separate benchmark carries the template's own NextBrain structures through the MNI152NLin2009cAsym field ([registration landing](registration-landing.md)). The SPM12 field has no such measurement.
 
-Coordinates beyond the template's brain dilated by 4 mm are refused, not extrapolated.
+Coordinates beyond the template's brain dilated by 4 mm are refused, not extrapolated. SPM12's maps end at z −72 mm with the medulla still in them. Down to −76 mm there, a coordinate takes the displacement at −72 mm, carried straight down: 750 of the field's 655,600 nodes inside the margin, under the medulla (counted on 2026-12-25 and stored in no file).
 
 The licences differ by space. MNI152NLin2009cAsym is under the MNI template licence. SPM12 is under GPL-2.0 or later, and its maps derive from IXI (CC BY-SA 3.0) ([licences](../reference/references.md#mni-template-licence-and-gpl-20-published-coordinates)).
 

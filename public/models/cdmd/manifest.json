@@ -114,7 +114,7 @@
         "maximum_displacement_mm": 0.6,
         "source_volumes_unchanged": true
       },
-      "sha256": "5bc219856be15bdc8efa8ed1a9ec1854dfb87fbd0a165572b9dd42fb27256dd2",
+      "sha256": "1c3bfaf80afb49eb5d73a263b42ae6292dd7a3f9485329ade1c6cb53f9b52b3a",
       "citations": [
         "https://doi.org/10.1002/hbm.70357",
         "https://doi.org/10.1126/scitranslmed.adj4303"
@@ -3257,7 +3257,7 @@
     ],
     "people": 486,
     "floor": {
-      "d": 0.5,
+      "d": 0.53,
       "z": 11.02
     },
     "hemispheres": {
@@ -3353,7 +3353,7 @@
         }
       }
     },
-    "method": "Each group map is read at every fsaverage vertex's MNI152 coordinate from registration fusion (RF-ANTs), linearly interpolated, and each vertex of this brain takes the values of its nearest fsaverage vertex on the registered spheres. On the central strip, the cortex vertices Destrieux labels G_precentral, S_central, G_postcentral, G_and_S_paracentral or G_and_S_subcentral, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches 11.02 (Cohen's d 0.5 over 486 people); every other vertex is 0. Areas are on the mid-thickness surface. A vertex the parcel boundaries add takes the movement carrying the most weight among the source vertices it is made from, and 0 on a tie or where none carries any"
+    "method": "Each group map is read at every fsaverage vertex's MNI152 coordinate from registration fusion (RF-ANTs), linearly interpolated, and each vertex of this brain takes the values of its nearest fsaverage vertex on the registered spheres. On the central strip, the cortex vertices Destrieux labels G_precentral, S_central, G_postcentral, G_and_S_paracentral or G_and_S_subcentral, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches 11.02 (Cohen's d 0.53 over 486 people); every other vertex is 0. Areas are on the mid-thickness surface. A vertex the parcel boundaries add takes the movement carrying the most weight among the source vertices it is made from, and 0 on a tie or where none carries any"
   },
   "language_network": {
     "label": "Language network",
@@ -102468,7 +102468,7 @@
     {
       "id": "aan:left:pontis-oralis",
       "atlas": "aan",
-      "label": "Pontis oralis \u00b7 left",
+      "label": "Oral pontine reticular nucleus \u00b7 left",
       "source_name": "PnO",
       "source_label_id": 7305,
       "kind": "structure",
@@ -102477,7 +102477,7 @@
       "mri_registered": true,
       "tissue": "gray",
       "display_names": {
-        "en": "Pontis oralis",
+        "en": "Oral pontine reticular nucleus",
         "fr": "Noyau r\u00e9ticulaire pontique oral"
       },
       "system_names": {
@@ -102493,12 +102493,9 @@
       "aliases": {
         "en": [
           "PnO",
-          "Pontine reticular formation",
-          "Oral pontine reticular nucleus"
+          "Nucleus pontis oralis"
         ],
-        "fr": [
-          "Formation r\u00e9ticul\u00e9e pontique"
-        ]
+        "fr": []
       },
       "notes": {
         "en": "Segmented on this MRI by FreeSurfer\u2019s SegmentAAN, with a prior traced on diffusion MRI of five ex-vivo brains (Olchanyi et al. 2025). The mask marks about where the nucleus lies, not its outline in this person.",
@@ -102827,7 +102824,7 @@
     {
       "id": "aan:right:pontis-oralis",
       "atlas": "aan",
-      "label": "Pontis oralis \u00b7 right",
+      "label": "Oral pontine reticular nucleus \u00b7 right",
       "source_name": "PnO",
       "source_label_id": 7405,
       "kind": "structure",
@@ -102836,7 +102833,7 @@
       "mri_registered": true,
       "tissue": "gray",
       "display_names": {
-        "en": "Pontis oralis",
+        "en": "Oral pontine reticular nucleus",
         "fr": "Noyau r\u00e9ticulaire pontique oral"
       },
       "system_names": {
@@ -102852,12 +102849,9 @@
       "aliases": {
         "en": [
           "PnO",
-          "Pontine reticular formation",
-          "Oral pontine reticular nucleus"
+          "Nucleus pontis oralis"
         ],
-        "fr": [
-          "Formation r\u00e9ticul\u00e9e pontique"
-        ]
+        "fr": []
       },
       "notes": {
         "en": "Segmented on this MRI by FreeSurfer\u2019s SegmentAAN, with a prior traced on diffusion MRI of five ex-vivo brains (Olchanyi et al. 2025). The mask marks about where the nucleus lies, not its outline in this person.",
@@ -106133,7 +106127,7 @@
     "Consciousness (74 studies) was derived and left out: its map reached two areas, right MT at z 3.3 and the left fusiform face complex at 3.1, and no structure.",
     "Each domain is one abstract term chosen to name the clinical domain, and a study counts when its abstract uses the term, whatever task it ran. Consistency z grows with the number of such studies, so domains backed by large literatures (attention, language, working memory) reach more areas than executive function or social cognition; regions engaged by most demanding tasks, such as the anterior insula and intraparietal sulcus, reach several domains.",
     "A z of 3 marks where a term's studies report activation more often than they do on average over the brain. Some areas are reported often in every literature, so for the largest terms a random set of as many studies reaches about as many areas (for attention 119, against 100 on average in random sets). Belonging to a domain does not mean that an area is reported more often by its studies than by others.",
-    "Besides the cortex, each map is averaged over FreeSurfer's grey-matter structures (thalamus, caudate, putamen, pallidum, hippocampus, amygdala, accumbens, ventral diencephalon, cerebellar cortex and brainstem), each as a whole on SynthSeg's segmentation of the MNI152 template the maps are computed on. The 6 mm kernel is large beside the smaller nuclei, and studies report fewer subcortical coordinates, so these are weaker evidence than the cortical areas. White matter and NextBrain's finer nuclei are not scored, and a lesion check on them is reported as not measured. The teaching set's caudate, putamen, both pallidal segments, accumbens, thalamus, hippocampus and amygdala are drawn with the score of the structure most of each lies in on this brain; its other units, the geniculate bodies among them, which FreeSurfer files under the ventral diencephalon, are not scored.",
+    "Besides the cortex, each map is averaged over FreeSurfer's grey-matter structures (thalamus, caudate, putamen, pallidum, hippocampus, amygdala, accumbens and ventral diencephalon), each as a whole on SynthSeg's segmentation of the MNI152 template the maps are computed on. The cerebellar cortex and the brainstem are sampled but not scored: a map's z is measured against its mean over the whole brain, most of each lies below that mean, and a mean over the whole structure cancels strong local peaks, such as the anterior cerebellum's for motor. The 6 mm kernel is large beside the smaller nuclei, and studies report fewer subcortical coordinates, so these are weaker evidence than the cortical areas. White matter and NextBrain's finer nuclei are not scored, and a lesion check on them is reported as not measured. The teaching set's caudate, putamen, both pallidal segments, accumbens, thalamus, hippocampus and amygdala are drawn with the score of the structure most of each lies in on this brain; its other units, the geniculate bodies among them, which FreeSurfer files under the ventral diencephalon, are not scored.",
     "Neurosynth's MNI152 maps reach fsaverage by registration fusion (Wu et al. 2018), each vertex read where 1,490 people's registrations place it in MNI152 on average, at mid-thickness. That mapping places group results, not any one person's folds, and areas narrower than the 6 mm kernel share their neighbours' values.",
     "Searched terms are words chosen from Neurosynth's vocabulary for naming a function, task, stimulus, state or behaviour; unlike the curated functions, no map was checked against what it names or against lesion studies. A term's map shows where studies whose abstract uses it report activation, whatever their task. It is not specific to the term.",
     "A population term (schizophrenia, aphasia, smokers) gathers studies of that group, most comparing it with healthy people. Its map shows where those studies report coordinates, which can be of atrophy, metabolism or white matter as well as activation, not where damage causes the condition.",

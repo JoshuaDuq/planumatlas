@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } fro
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import manifest from '../../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
-import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
+import { loadTractCatalog, tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { tractEnds } from '../../lib/core/diffusion/ends.ts';
 import { TractLoadError } from '../../lib/core/diffusion/validation.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { bundleName, tractGroups, tractRows } from '../../lib/core/tracts.ts';
 import type { Engine } from '../../lib/engine/api.ts';
 import { createFakeEngine } from '../../lib/engine/fake.ts';
@@ -225,6 +226,35 @@ describe('the list', () => {
     expect(document.getElementById('native-diffusion-bundle-af-right-meta')).toBeNull();
   });
 
+  test('on the template the drawn bundles say their lengths are at its drawn size', async () => {
+    await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy('mni152')]);
+    const template = tractCatalog('mni152');
+    const engine = createFakeEngine({
+      manifest: manifest as unknown as Manifest,
+      tractBundles: template.bundles.map(({ id, name, initial }) => ({ id, name, initial })),
+    });
+    const native = {
+      scale: 0.9,
+      template_to_surface_ras_mm: [
+        [0.9, 0, 0, 0],
+        [0, 0.9, 0, 0],
+        [0, 0, 0.9, 0],
+        [0, 0, 0, 1],
+      ],
+    };
+    await ready(engine, {
+      anatomy: 'mni152',
+      manifest: {
+        ...manifest,
+        coordinate_spaces: { spaces: [{ id: 'mni152nlin2009casym', native }] },
+      },
+    });
+    await page.getByText('Selected bundles', { exact: false }).click();
+    await expect
+      .element(page.getByText('Lengths are at the drawn size, 0.9 of the template’s own.'))
+      .toBeVisible();
+  });
+
   test('turning a bundle on keeps the row spacing and updates the preview under search', async () => {
     await ready();
     const metrics = document.querySelector<HTMLElement>('.drawn')!;
@@ -266,6 +296,8 @@ describe('the list', () => {
     const fullList = [...metrics.querySelectorAll<HTMLElement>('.meta-name')];
     expect(fullList.every((node) => node.checkVisibility())).toBe(true);
     expect(fullList.map((node) => node.textContent)).toEqual(names('en'));
+    // CDMD's lengths are its own.
+    expect(metrics.querySelector('.note')).toBeNull();
 
     // A search narrows the rows, not the stage: every bundle drawn keeps its name.
     await search().fill('arcuate');

@@ -40,7 +40,7 @@ const record: BodyMapRecord = {
     { code: 3, id: 'tongue' },
   ],
   people: 486,
-  floor: { d: 0.5, z: 11.02 },
+  floor: { d: 0.53, z: 11.02 },
   hemispheres: { left: hemisphere('right', 0.643), right: hemisphere('left', 0.728) },
   validation: {},
 };
@@ -94,7 +94,7 @@ test("BODY-06 the table gives each part's area on the strip per hemisphere, and 
     .element(page.getByText(/64–73% of the foot’s map at that effect lies off the strip/))
     .toBeVisible();
   await expect.element(page.getByText(/A group average of 486 other adults/)).toBeVisible();
-  await expect.element(page.getByText(/Cohen’s d ≥ 0.5/)).toBeVisible();
+  await expect.element(page.getByText(/Cohen’s d ≥ 0.53/)).toBeVisible();
 });
 
 test('BODY-06 in French the areas take a no-break space and the decimal comma', async () => {

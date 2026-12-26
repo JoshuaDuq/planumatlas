@@ -39,6 +39,8 @@ export const en = {
       'Reported per Desikan-Killiany region, the atlas a painted disorder is shown on; not measured in this brain.',
     volume: 'Reported per FreeSurfer structure; not measured in this brain.',
   } satisfies Record<DisorderMeasure, string>,
+  unit: (structure: string) =>
+    `This teaching-set unit takes the differences reported for the whole FreeSurfer structure “${structure}”, which most of it lies in.`,
   paper: 'Paper',
   toolbox: 'Data (ENIGMA Toolbox)',
   keyTitle: (name: string) => `${name}: patients minus controls`,
@@ -78,6 +80,8 @@ export const fr: typeof en = {
       'Rapportée par région de Desikan-Killiany, l’atlas sur lequel un trouble peint est montré ; non mesurée dans ce cerveau.',
     volume: 'Rapporté par structure FreeSurfer ; non mesuré dans ce cerveau.',
   },
+  unit: (structure: string) =>
+    `Cette unité de l’ensemble pédagogique reçoit les différences rapportées pour toute la structure FreeSurfer «\u00a0${structure}\u00a0», qui en contient la plus grande partie.`,
   paper: 'Article',
   toolbox: 'Données (ENIGMA Toolbox)',
   keyTitle: (name: string) => `${name} : patients moins témoins`,

@@ -78,14 +78,14 @@ test('subcortical structures get French names and anatomical systems', () => {
     'fr',
   );
   assert.equal(vent.name, 'Ventricule latéral');
-  assert.equal(vent.group, 'Ventricules et LCS');
+  assert.equal(vent.group, 'Ventricules et LCR');
 
   const horn = labelOf(
     region({ atlas: 'aseg', kind: 'structure', source_name: 'Left-Inf-Lat-Vent' }),
     'fr',
   );
   assert.equal(horn.name, 'Corne temporale du ventricule latéral');
-  assert.equal(horn.group, 'Ventricules et LCS');
+  assert.equal(horn.group, 'Ventricules et LCR');
 
   const cc = labelOf(
     region({ atlas: 'aseg', kind: 'structure', hemisphere: 'midline', source_name: 'CC_Anterior' }),
@@ -200,7 +200,8 @@ test('NextBrain source names with French entries expand to their verified French
     head_of_caudate: { name: 'Tête du noyau caudé', group: 'Ganglions de la base' },
     core_of_nucleus_accumbens: { name: 'Cœur du noyau accumbens', group: 'Ganglions de la base' },
     optic_chiasm: { name: 'Chiasma optique', group: 'Voies visuelles' },
-    pineal_body: { name: 'Corps pinéal', group: 'Diencéphale' },
+    pineal_body: { name: 'Corps pinéal', group: 'Épithalamus' },
+    septum_pellucidum: { name: 'Septum pellucidum', group: 'Ventricules et LCR' },
     substantia_nigra: { name: 'Substance noire', group: 'Tronc cérébral' },
     periaqueductal_gray_substance: {
       name: 'Substance grise périaqueducale',
@@ -220,6 +221,7 @@ test('NextBrain source names with French entries expand to their verified French
       core_of_nucleus_accumbens: 101,
       optic_chiasm: 161,
       pineal_body: 506,
+      septum_pellucidum: 68,
       substantia_nigra: 9001,
       periaqueductal_gray_substance: 465,
       stratum_oriens_of_caudal_ca1: 565,
