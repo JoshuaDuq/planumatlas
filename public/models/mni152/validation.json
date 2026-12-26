@@ -4421,7 +4421,7 @@
     },
     "meshes": {
       "file": "arousal-nuclei.glb",
-      "sha256": "fc64723aed0c3ba51e670032982ae6229a3132c6ff90a60be6dfc10d0a2992d1",
+      "sha256": "6e79244d4e245ba668b5b7e8041c33cc9a0ae3ae042ea514dae990663a924bf5",
       "maximum_allowed_displacement_mm": 0.6,
       "regions": [
         {

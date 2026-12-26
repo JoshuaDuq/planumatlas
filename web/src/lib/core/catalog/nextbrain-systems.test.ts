@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Manifest, Region } from '../../types/index.ts';
+import { DESIKAN_LOBES } from './desikan-labels.ts';
 import { labelOf } from './labels.ts';
 import { nextbrainSystem } from './nextbrain-systems.ts';
 import { anatomies, readModel } from './test-support.ts';
@@ -37,4 +38,19 @@ test('a field drawn over several labels is grouped by them and named in both lan
   assert.equal(labelOf(region)!.name, 'Dentate gyrus');
   assert.equal(labelOf(region, 'fr')!.name, 'Gyrus denté');
   assert.equal(nextbrainSystem(region), 'Hippocampus');
+});
+
+// NextBrain's cortex labels are Desikan-Killiany's regions, so they take the lobe that atlas lists them under.
+test('NextBrain cortex takes the Desikan-Killiany lobe of the same region', () => {
+  const manifest = readModel<Manifest>('cdmd/manifest.json');
+  const cortex = manifest.regions.filter(
+    (region) =>
+      region.atlas === 'nextbrain' &&
+      (region.source_label_id as number) % 10000 > 2000 &&
+      (region.source_label_id as number) % 10000 < 2036,
+  );
+  assert.equal(cortex.length, 68);
+  for (const region of cortex) {
+    assert.equal(nextbrainSystem(region), DESIKAN_LOBES[region.source_name as string], region.id);
+  }
 });

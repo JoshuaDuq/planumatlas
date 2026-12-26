@@ -43,7 +43,7 @@ test('Anatomy finds a structure by the name another tab gives it', () => {
   const groups = (query: string) =>
     groupsMatching(anatomy.groups(settings), query, 'fr', false).map(({ group }) => group.name);
   expect(groups('noyaux gris centraux')).toEqual(['Ganglions de la base']);
-  expect(groups('liquide céphalo-rachidien')).toEqual(['Ventricules et LCS']);
+  expect(groups('liquide céphalo-rachidien')).toEqual(['Ventricules et LCR']);
 });
 
 test('Deficits finds the same deficits by either name, and says which words matched', () => {

@@ -823,20 +823,20 @@
   ],
   "noteUnit": "Cette unité de l’ensemble pédagogique reçoit la valeur de la structure FreeSurfer qui en contient la plus grande partie dans ce cerveau.",
   "note": [
-   "[\"Alpha\"] → \"Constance méta-analytique moyenne sur l’aire HCP-MMP entière pour chaque terme, d’après Alpha<NNBSP>: à quel point les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\"",
-   "[\"\"] → \"Constance méta-analytique moyenne sur l’aire HCP-MMP entière pour chaque terme, d’après <NNBSP>: à quel point les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\""
+   "[\"Alpha\"] → \"Constance méta-analytique moyenne sur l’aire HCP-MMP entière pour chaque terme, d’après Alpha. Son z teste si les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau, et croît avec le nombre d’études comme avec l’écart. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\"",
+   "[\"\"] → \"Constance méta-analytique moyenne sur l’aire HCP-MMP entière pour chaque terme, d’après . Son z teste si les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau, et croît avec le nombre d’études comme avec l’écart. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\""
   ],
   "noteAtlas": [
-   "[\"Alpha\",\"\"] → \"Constance méta-analytique moyenne sur l’aire Alpha entière, sur fsaverage, pour chaque terme, d’après <NNBSP>: à quel point les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\"",
-   "[\"\",\"Alpha\"] → \"Constance méta-analytique moyenne sur l’aire  entière, sur fsaverage, pour chaque terme, d’après Alpha<NNBSP>: à quel point les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\""
+   "[\"Alpha\",\"\"] → \"Constance méta-analytique moyenne sur l’aire Alpha entière, sur fsaverage, pour chaque terme, d’après . Son z teste si les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau, et croît avec le nombre d’études comme avec l’écart. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\"",
+   "[\"\",\"Alpha\"] → \"Constance méta-analytique moyenne sur l’aire  entière, sur fsaverage, pour chaque terme, d’après Alpha. Son z teste si les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau, et croît avec le nombre d’études comme avec l’écart. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\""
   ],
   "noneShare": [
    "[\"Alpha\"] → \"Les aires d’aucune fonction ne couvrent Alpha de cette région.\"",
    "[\"\"] → \"Les aires d’aucune fonction ne couvrent  de cette région.\""
   ],
   "noteShare": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"La part de cette région Alpha située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z<NBSP>Alpha pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après <NNBSP>; classées par part multipliée par z. Le z mesure à quel point les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\"",
-   "[\"\",\"Alpha\",\"\"] → \"La part de cette région  située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z<NBSP> pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après Alpha<NNBSP>; classées par part multipliée par z. Le z mesure à quel point les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"La part de cette région Alpha située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z<NBSP>Alpha pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après <NNBSP>; classées par part multipliée par z. Le z teste si les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau, et croît avec le nombre d’études comme avec l’écart. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\"",
+   "[\"\",\"Alpha\",\"\"] → \"La part de cette région  située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z<NBSP> pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après Alpha<NNBSP>; classées par part multipliée par z. Le z teste si les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau, et croît avec le nombre d’études comme avec l’écart. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.\""
   ],
   "noteSpread": "Chaque pic compte pour les 6<NNBSP>mm qui l’entourent<NNBSP>: une petite région peut donc prendre les valeurs de ses voisines.",
   "population": "Groupe clinique",
@@ -1130,7 +1130,7 @@
   "termsHeading": "Termes Neurosynth",
   "populationsHeading": "Groupes cliniques Neurosynth",
   "caveat": "Les cartes d’activation montrent où les études rapportent une activation, et non l’activité de ce cerveau ni les effets d’une lésion.",
-  "consistencyNote": "La couleur montre à quel point les études utilisant le terme de la carte, groupes cliniques compris, rapportent une activation dans une aire plus souvent qu’en moyenne dans le cerveau. Certaines aires sont souvent rapportées dans toutes les littératures<NNBSP>: pour les plus grands termes, un ensemble aléatoire d’autant d’études atteint à peu près autant d’aires. Une région ne sert pas uniquement cette fonction, et une lésion à cet endroit ne cause pas nécessairement un déficit.",
+  "consistencyNote": "La couleur montre le z d’un test<NNBSP>: les études utilisant le terme de la carte, groupes cliniques compris, rapportent-elles une activation dans une aire plus souvent qu’en moyenne dans le cerveau<NNBSP>? Il croît avec le nombre d’études comme avec l’écart. Certaines aires sont souvent rapportées dans toutes les littératures<NNBSP>: pour les plus grands termes, un ensemble aléatoire d’autant d’études atteint à peu près autant d’aires. Une région ne sert pas uniquement cette fonction, et une lésion à cet endroit ne cause pas nécessairement un déficit.",
   "overviewNote": "La vue d’ensemble combine plusieurs cartes de termes, et ses couleurs désignent des fonctions, non des valeurs de z.",
   "compare": "Comparer",
   "compareCancel": "Annuler",
@@ -2006,6 +2006,10 @@
    "thickness": "Rapportée par région de Desikan-Killiany, l’atlas sur lequel un trouble peint est montré<NNBSP>; non mesurée dans ce cerveau.",
    "volume": "Rapporté par structure FreeSurfer<NNBSP>; non mesuré dans ce cerveau."
   },
+  "unit": [
+   "[\"Alpha\"] → \"Cette unité de l’ensemble pédagogique reçoit les différences rapportées pour toute la structure FreeSurfer «<NBSP>Alpha<NBSP>», qui en contient la plus grande partie.\"",
+   "[\"\"] → \"Cette unité de l’ensemble pédagogique reçoit les différences rapportées pour toute la structure FreeSurfer «<NBSP><NBSP>», qui en contient la plus grande partie.\""
+  ],
   "paper": "Article",
   "toolbox": "Données (ENIGMA Toolbox)",
   "keyTitle": [
@@ -3382,8 +3386,8 @@
   "volumes": "Volumes cérébraux",
   "measure": "Mesure",
   "volumeNames": {
-   "BrainSegVol": "Cerveau segmenté",
-   "BrainSegVolNotVent": "Cerveau sans les ventricules",
+   "BrainSegVol": "Cerveau segmenté, avec ventricules et LCR",
+   "BrainSegVolNotVent": "Cerveau sans ventricules ni LCR",
    "CortexVol": "Substance grise corticale",
    "CerebralWhiteMatterVol": "Substance blanche cérébrale",
    "SubCortGrayVol": "Substance grise sous-corticale",

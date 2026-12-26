@@ -17,6 +17,7 @@
     lang,
     loaded,
     text,
+    note,
   }: {
     /** Every row in the list's order, whether or not the search keeps it. */
     rows: readonly TractRow[];
@@ -30,6 +31,8 @@
       range: string;
       noShown: string;
     };
+    /** What the lengths are measured on, where that is not the brain's own size. */
+    note?: string | undefined;
   } = $props();
 
   const drawn = $derived(
@@ -62,6 +65,7 @@
           </span>
         </p>
       {/each}
+      {#if note}<p class="note">{note}</p>{/if}
     </Disclosure>
     {#if !open}
       <ul class="preview" role="list">
@@ -111,8 +115,14 @@
     .more {
       color: var(--text-secondary);
     }
+    .note {
+      margin: 0;
+      padding-bottom: var(--space-2);
+      color: var(--text-secondary);
+    }
     .preview,
-    .meta {
+    .meta,
+    .note {
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       overflow-wrap: anywhere;

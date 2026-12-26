@@ -19,7 +19,7 @@ export interface WhiteMatterLabel {
   aliases: string[];
 }
 
-/** The lobe each parcel is listed under. */
+/** The lobe each parcel is listed under: its gyrus's in `DESIKAN_LOBES`. */
 const LOBES: Record<string, string> = {
   bankssts: TEMPORAL,
   caudalanteriorcingulate: CINGULATE,
@@ -43,9 +43,9 @@ const LOBES: Record<string, string> = {
   parsorbitalis: FRONTAL,
   parstriangularis: FRONTAL,
   pericalcarine: OCCIPITAL,
-  postcentral: CENTRAL,
+  postcentral: PARIETAL,
   posteriorcingulate: CINGULATE,
-  precentral: CENTRAL,
+  precentral: FRONTAL,
   precuneus: PARIETAL,
   rostralanteriorcingulate: CINGULATE,
   rostralmiddlefrontal: FRONTAL,

@@ -185,10 +185,15 @@ export const LENGTHS_CSV_TYPE = 'text/csv;charset=utf-8';
 /**
  * The lengths of the bundles loaded so far, one CSV row each (the native viewer's `snapshot()`), in
  * English whatever the interface language. A hidden bundle counts as zero shown, with blank metrics.
+ * Lengths are at the drawn size, `drawnScale` of the brain's own (0.9 on the MNI template).
  */
-export function buildLengthsCsv(bundles: readonly LoadedBundle[], minimum: number): string {
+export function buildLengthsCsv(
+  bundles: readonly LoadedBundle[],
+  minimum: number,
+  drawnScale: number,
+): string {
   const rows = [
-    'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm',
+    'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale',
   ];
   for (const bundle of bundles) {
     const shown = bundle.visible ? bundle.shown : 0;
@@ -199,6 +204,7 @@ export function buildLengthsCsv(bundles: readonly LoadedBundle[], minimum: numbe
         shown,
         minimum,
         ...[bundle.mean, bundle.min, bundle.max].map((value) => (shown ? value : '')),
+        drawnScale,
       ].join(','),
     );
   }

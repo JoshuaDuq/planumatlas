@@ -245,15 +245,16 @@ test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', 
       loaded({ name: 'He said "hi", left', visible: false }),
     ],
     40,
+    1,
   );
   assert.equal(
     csv,
     [
-      'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm',
-      'Arcuate · left,1234,1000,40,142.25,75,239.5',
-      "'=SUM(A1),1234,1000,40,142.25,75,239.5",
-      "'+x,1234,1000,40,142.25,75,239.5",
-      '"He said ""hi"", left",1234,0,40,,,',
+      'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale',
+      'Arcuate · left,1234,1000,40,142.25,75,239.5,1',
+      "'=SUM(A1),1234,1000,40,142.25,75,239.5,1",
+      "'+x,1234,1000,40,142.25,75,239.5,1",
+      '"He said ""hi"", left",1234,0,40,,,,1',
       '',
     ].join('\n'),
   );
@@ -262,8 +263,14 @@ test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', 
 });
 
 test('a bundle with no length left after the filter exports blank metrics', () => {
-  const csv = buildLengthsCsv([loaded({ shown: 0, mean: null, min: null, max: null })], 250);
-  assert.equal(csv.split('\n')[1], 'Arcuate · left,1234,0,250,,,');
+  const csv = buildLengthsCsv([loaded({ shown: 0, mean: null, min: null, max: null })], 250, 1);
+  assert.equal(csv.split('\n')[1], 'Arcuate · left,1234,0,250,,,,1');
+});
+
+test('on the template the lengths CSV states the drawn scale its lengths are measured at', () => {
+  const [header, row] = buildLengthsCsv([loaded({})], 40, 0.9).split('\n');
+  assert.equal(header!.split(',').at(-1), 'drawn_scale');
+  assert.equal(row, 'Arcuate · left,1234,1000,40,142.25,75,239.5,0.9');
 });
 
 test('TRACT-02: the 35 catalog bundles read as 16 rows whose names include the known tracts', () => {
@@ -331,6 +338,7 @@ test('TRACT-19: a CSV of the 35 catalog bundles has a header, 35 rows in catalog
   const bundles = TRACT_CATALOGS[0]!.bundles;
   const lines = buildLengthsCsv(
     bundles.map((b) => loaded({ id: b.id, name: b.name.en })),
+    1,
     1,
   ).split('\n');
   assert.equal(lines.length, 37);

@@ -23,7 +23,7 @@ source:
     lobules: [Diedrichsen_2009/atl-Anatom_space-SUIT_dseg.nii, cd9485752b10c385eb630a5d062cc9c8832fd1b94df1a11fec78c67b0a94ee96]
     lobule_names: [Diedrichsen_2009/atl-Anatom.tsv, dc682c847972bd37badaa979526cf22a25bc79cdf50f4f49c107391c517fe7ad]
 # Measured on CDMD on 2026-10-29: lobule Dice 0.65 (0.49 to 0.81), 98.5% of
-# the cerebellar cortex covered, 98.9% of labels on their own side. Group
+# the cerebellar cortex covered, 99.5% of labels on their own side. Group
 # template registration places lobule borders a few millimetres off; the
 # limits reject a failed registration, not a millimetre's drift.
 acceptance:

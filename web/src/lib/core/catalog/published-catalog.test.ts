@@ -177,16 +177,16 @@ describe('the published cdmd anatomy', () => {
   test('CAT-22: the published search totals are fixed', () => {
     const total = (query: string, lang: Language) =>
       catalogs[lang].search(query, settings({ lang })).total;
-    assert.equal(total('s', 'en'), 951);
+    assert.equal(total('s', 'en'), 949);
     assert.equal(total('noyau', 'fr'), 277);
     assert.equal(total('zzz', 'en'), 0);
     assert.equal(total('', 'en'), 0);
   });
 
-  test('CAT-24: a search for "s" is capped at 50 rows of 951', () => {
+  test('CAT-24: a search for "s" is capped at 50 rows of 949', () => {
     const found = catalogs.en.search('s', settings());
     assert.equal(found.rows.length, 50);
-    assert.equal(found.total, 951);
+    assert.equal(found.total, 949);
     assert.equal(catalogs.en.search('s', settings(), 5).rows.length, 5);
   });
 
@@ -290,9 +290,9 @@ describe('the published cdmd anatomy', () => {
     });
   });
 
-  test('CAT-25: a nextbrain cut adds 18 tissue groups', () => {
+  test('CAT-25: a nextbrain cut adds 19 tissue groups', () => {
     const groups = catalogs.en.groups(settings({ cutAtlas: 'nextbrain', cutActive: true }));
-    assert.equal(groups.filter((group) => group.kind === 'tissue').length, 18);
+    assert.equal(groups.filter((group) => group.kind === 'tissue').length, 19);
   });
 
   test('CAT-25: with the cortex hidden the structures are listed first', () => {
@@ -380,7 +380,7 @@ describe('the published cdmd anatomy', () => {
         'Limbique',
         'Moelle épinière',
         'Tronc cérébral',
-        'Ventricules et LCS',
+        'Ventricules et LCR',
       ],
     );
     assert.equal(switched.get('not-a-region'), null);
@@ -571,15 +571,15 @@ describe('the published cdmd anatomy', () => {
       ],
     );
     const records = [...domains.search!.terms.values()];
-    assert.equal(terms.regions.length, 379);
-    // Every sampled region, the 16 teaching units that carry a sampled structure's score, the areas
+    assert.equal(terms.regions.length, 376);
+    // Every scored region, the 16 teaching units that carry a sampled structure's score, the areas
     // of the two atlases that passed the gate (278 Julich-Brain, 400 Schaefer), and the regions of the
     // two listed by share (148 Destrieux, 68 Desikan-Killiany).
     assert.deepEqual(domains.region_atlases, ['julich', 'schaefer']);
     assert.deepEqual(domains.share_atlases, ['desikan', 'destrieux']);
     assert.equal(
       manifest.regions.filter((region) => scoredRegion(domains, region)).length,
-      379 + 16 + 278 + 400 + 148 + 68,
+      376 + 16 + 278 + 400 + 148 + 68,
     );
     // The share atlases' anatomical anchors: Heschl's gyrus, the calcarine sulcus, pars opercularis.
     const first = (id: string) => functionsAt(domains, id)[0]!.id;

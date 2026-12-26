@@ -72,7 +72,7 @@ describe('the options', () => {
       'Ganglions de la base',
       'Limbique',
       'Tronc cérébral',
-      'Ventricules et LCS',
+      'Ventricules et LCR',
     ]);
     // Sorted by the French names: by the English keys Brainstem would come second.
     expect(values()).toEqual(['', 'Basal ganglia', 'Limbic', 'Brainstem', 'Ventricles and CSF']);
@@ -95,7 +95,7 @@ describe('the options', () => {
       'Ganglions de la base',
       'Système limbique',
       'Tronc cérébral',
-      'Ventricules et LCS',
+      'Ventricules et LCR',
     ]);
     expect(values()[2]).toBe('Limbic');
   });

@@ -2,18 +2,25 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import { readRepoJson } from '../../../test/repo.ts';
 import type { DisorderEffects } from '../../lib/core/catalog/disorder-effects.ts';
-import type { Language, Region } from '../../lib/types/index.ts';
+import type { Language, Manifest, Region } from '../../lib/types/index.ts';
 import DisorderSection from './DisorderSection.svelte';
 
 const disorders = readRepoJson<DisorderEffects>('public/models/cdmd/disorder-effects.json');
 
-function section(id: string, lang: Language, painted = 'bipolar') {
+function section(
+  id: string,
+  lang: Language,
+  painted = 'bipolar',
+  units: Record<string, string> = {},
+  manifest?: Manifest,
+) {
   return render(DisorderSection, {
     props: {
       region: { id } as Region,
       lang,
       disorders,
-      units: {},
+      manifest,
+      units,
       painted,
       onpaint: null,
       onrestore() {},
@@ -67,5 +74,20 @@ test('a painted disorder gives what its paper found beyond the table', () => {
   );
   expect(section('desikan:left:14', 'en', 'parkinson')).toContain(
     'Bonferroni correction keeps 38 of the 68 regions. A 5% false discovery rate adds 15.',
+  );
+});
+
+// FreeSurfer's aseg has one pallidum label, so ENIGMA's pallidal differences cover both segments.
+test('a pallidal segment names the whole structure whose differences it shows', () => {
+  const manifest = readRepoJson<Manifest>('public/models/cdmd/manifest.json');
+  const units = { 'learning:left:pallidum-internal': 'aseg:left:13' };
+  expect(section('learning:left:pallidum-internal', 'en', 'bipolar', units, manifest)).toContain(
+    'takes the differences reported for the whole FreeSurfer structure “Globus pallidus”',
+  );
+  expect(section('learning:left:pallidum-internal', 'fr', 'bipolar', units, manifest)).toContain(
+    'pour toute la structure FreeSurfer «\u00a0Globus pallidus\u00a0»',
+  );
+  expect(section('aseg:left:13', 'en', 'bipolar', units, manifest)).not.toContain(
+    'teaching-set unit',
   );
 });

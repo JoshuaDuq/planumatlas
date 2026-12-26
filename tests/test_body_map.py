@@ -5,13 +5,14 @@ import shutil
 import numpy as np
 import pytest
 import yaml
+from scipy import stats
 
 from brain_model.layers import body_map
 from brain_model.sources import read_config
 
 CONFIG = read_config("cdmd")
 DEFINITION = body_map.read_definition()
-FLOOR = body_map.floor_z(DEFINITION)
+FLOOR = DEFINITION["floor_z"]
 PUBLISHED = CONFIG["output_directory"] / "manifest.json"
 
 
@@ -29,6 +30,15 @@ def test_a_strip_vertex_takes_the_part_whose_z_is_largest_and_only_from_the_floo
     assert codes.tolist() == [1, 2, 3, 0, 0]
     parts = {part["code"]: part["id"] for part in body_map.metadata(DEFINITION, {}, {}, {})["parts"]}
     assert [parts.get(code) for code in codes] == ["foot", "hand", "tongue", None, None]
+
+
+def test_the_floor_d_is_that_of_the_t_each_z_map_was_converted_from():
+    # A one-sample t is d · √people; TtoZ gives the z of the same upper tail over people − 1 df.
+    people = DEFINITION["people"]
+    z = stats.norm.isf(stats.t.sf(0.5 * np.sqrt(people), people - 1))
+    assert body_map.floor_d({**DEFINITION, "floor_z": z}) == pytest.approx(0.5)
+    # The floor was set as 0.5 · √486, which is that d only if the z were t.
+    assert body_map.floor_d({**DEFINITION, "floor_z": 0.5 * np.sqrt(people)}) == pytest.approx(0.533, abs=5e-4)
 
 
 @pytest.mark.parametrize(
@@ -142,6 +152,7 @@ def write_definition(tmp_path, change):
         (lambda d: d["sources"][0].update(sha256="0" * 63), "NeuroVault file"),
         (lambda d: d["registration_fusion"]["files"].pop("rh"), "Registration fusion"),
         (lambda d: d.update(people=0), "group's size"),
+        (lambda d: d.update(floor_z=0), "positive z"),
         (lambda d: d["gate"].update(minimum_component_share=1.5), "component share"),
         (lambda d: d["gate"]["landmarks"].update(G_cingul_Post_dorsal="foot"), "landmark"),
         (lambda d: d["citations"][0].pop("pmid"), "citation"),
