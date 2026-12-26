@@ -127,9 +127,9 @@ describe('the reference library the build writes', () => {
   });
 
   it('gives Planum the DOI of all its releases, not the DOI CITATION.cff has for one', () => {
-    const citationFile = readFileSync(resolve(repositoryRoot, 'CITATION.cff'), 'utf8');
     expect(library.planum.doi).toBe('10.5281/zenodo.24428325');
-    expect(citationFile).not.toContain(library.planum.doi);
+    const citation = { ...sources().citation, doi: '10.5281/zenodo.2' };
+    expect(libraryFrom(sources({ citation })).planum.doi).toBe('10.5281/zenodo.1');
     // A tree without git, as a source archive unpacks (vite.config.ts).
     expect(libraryFrom(sources({ commit: 'no-git-0.2.0' })).planum.version).toBe('0.2.0');
   });
