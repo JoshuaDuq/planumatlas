@@ -53,6 +53,7 @@
     slots = true,
     cited = false,
     calls = [],
+    onopened = () => {},
     connectivityPainted = null,
     disorderPainted = null,
     mriOpen = false,
@@ -77,6 +78,8 @@
     /** Hands the manifest over, which the atlas comparison and the network papers read. */
     cited?: boolean;
     calls?: unknown[];
+    /** Receives what returns the reader to the link a function was opened from. */
+    onopened?: (restoreRow: () => Promise<boolean>) => void;
     connectivityPainted?: string | null;
     disorderPainted?: string | null;
     mriOpen?: boolean;
@@ -152,7 +155,10 @@
   {parts}
   onparts={(shown) => calls.push({ parts: shown })}
   onselect={(id) => calls.push(`select:${id}`)}
-  onfunction={(id) => calls.push(`function:${id}`)}
+  onfunction={(id, restoreRow) => {
+    calls.push(`function:${id}`);
+    onopened(restoreRow);
+  }}
   openLinkedMri={(options) => calls.push({ mri: options })}
   {mriOpen}
   closeLinkedMri={() => calls.push('close mri')}

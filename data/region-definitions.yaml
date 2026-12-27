@@ -12,6 +12,10 @@
 # brackets, as on the partner's own sheet, and opens it; `{side}` in the partner's id is the side of
 # the region on screen.
 #
+# `functions` lists the words of a definition that open a function's map in the Functions tab. A sheet
+# links them only where that map reaches the region, on the side shown. The words say what this region
+# does in humans; of a motor, visual, auditory or somatosensory area, only that adjective is linked.
+#
 # `notes`, at the end, are Segmentation limits rows for regions whose manifest record has no note.
 references:
   - {id: destrieux-2010, short: Destrieux et al. (2010), pmid: '20547229', doi: 10.1016/j.neuroimage.2010.06.010}
@@ -520,6 +524,8 @@ definitions:
         Le sillon fronto-marginal longe le bord inférieur du pôle frontal. Le gyrus situé juste
         au-dessous se prolonge dans les gyri orbitaires. Les études d’imagerie associent cette
         partie du pôle frontal à la mémoire de travail et à la perception.
+    functions:
+      working-memory: {en: working memory, fr: mémoire de travail}
   # Destrieux (full text): place, and the inferior temporal gyrus in front. Grill-Spector (full
   # text): face-selective region on this gyrus. Pitcher (abstract): the name, and an early stage of
   # face processing in the right hemisphere. Pitcher 2011 (abstract), a review: parts of a face, at
@@ -533,13 +539,15 @@ definitions:
     sources: [destrieux-2010, grill-spector-2017, pitcher-2007, pitcher-2011]
     text:
       en: >-
-        The inferior occipital gyrus and sulcus lie on the lower outer surface of the occipital
-        lobe. The gyrus continues forward into the inferior temporal gyrus. On the right, the
-        occipital face area here processes facial features early in vision.
+        The inferior occipital gyrus and sulcus lie on the lower outer face of the occipital lobe.
+        The gyrus continues forward into the inferior temporal gyrus. On the right, the occipital
+        face area here processes facial features early in vision.
       fr: >-
         Le gyrus et le sillon occipitaux inférieurs occupent le bas de la face externe du lobe
         occipital. Le gyrus se prolonge en avant par le gyrus temporal inférieur. À droite, l’aire
         occipitale des visages analyse très tôt les traits du visage.
+    functions:
+      faces: {en: facial features, fr: traits du visage}
     connection:
       partner: 'destrieux:{side}:21'
       sources: [grill-spector-2017, pyles-2013, gschwind-2012]
@@ -566,12 +574,16 @@ definitions:
     sources: [destrieux-2010, rademacher-1993, white-1997, toyoda-2012, willoughby-2020]
     text:
       en: >-
-        On the medial surface, this lobule joins the upper ends of the precentral and postcentral
-        gyri. It contains primary motor and somatosensory areas for the opposite leg and foot.
+        On the medial face of the hemisphere, this lobule joins the upper ends of the precentral and
+        postcentral gyri. It contains primary motor and somatosensory areas for the opposite leg and
+        foot.
       fr: >-
         Sur la face médiale, ce lobule relie les extrémités supérieures des gyri précentral et
         postcentral. Il contient des aires motrices et somatosensorielles primaires de la jambe et
         du pied opposés.
+    functions:
+      motor: {en: motor, fr: motrices}
+      touch: {en: somatosensory, fr: somatosensorielles}
     connection:
       partner: 'learning:caudal-medulla'
       sources: [he-2023, jang-2014, welniarz-2017, schneider-1994, toyoda-2012]
@@ -603,6 +615,9 @@ definitions:
         L’opercule central relie les gyri précentral et postcentral sous le sillon central. Il
         contient une partie du cortex somatosensoriel secondaire. Son activité varie aussi avec
         les mouvements du larynx pendant la parole.
+    functions:
+      touch: {en: somatosensory, fr: somatosensoriel}
+      speech-production: {en: speech, fr: parole}
     connection:
       partner: 'destrieux:{side}:28'
       sources: [eickhoff-2010, disbrow-2003]
@@ -644,7 +659,7 @@ definitions:
     text:
       en: >-
         The anterior cingulate gyrus and sulcus lie beside the front of the corpus callosum on the
-        medial surface of the hemisphere.
+        medial face of the hemisphere.
       fr: >-
         Le gyrus et le sillon cingulaires antérieurs longent l’avant du corps calleux sur la face
         médiale de l’hémisphère.
@@ -676,6 +691,10 @@ definitions:
         Moitié antérieure du cortex cingulaire moyen, parfois appelée cortex cingulaire antérieur
         dorsal. Elle reçoit des signaux de douleur et contribue au choix des actions selon les
         récompenses ou les risques attendus.
+    functions:
+      pain: {en: pain, fr: douleur}
+      reward: {en: rewards, fr: récompenses}
+      decision-making: {en: choices, fr: choix}
     connection:
       partner: 'destrieux:{side}:18'
       sources: [menon-2010, taylor-2009, ghaziri-2017]
@@ -703,6 +722,8 @@ definitions:
       fr: >-
         Moitié postérieure du cortex cingulaire moyen, juste en avant du gyrus cingulaire
         postérieur. Ses aires motrices pourraient contribuer à orienter la tête et le corps.
+    functions:
+      motor: {en: motor, fr: motrices}
     connection:
       partner: 'destrieux:{side}:29'
       sources: [dum-2009, dum-1991, morecraft-1992]
@@ -734,6 +755,8 @@ definitions:
         La partie supérieure du gyrus cingulaire postérieur se situe entre le corps calleux et le
         précunéus. Cette région du réseau du mode par défaut s’active lors du rappel de souvenirs
         personnels et de la planification.
+    functions:
+      autobiographical-memory: {en: personal recollection, fr: souvenirs personnels}
     connection:
       partner: 'destrieux:{side}:16'
       sources: [van-den-heuvel-2008, khalsa-2014, wu-2016, bubb-2018]
@@ -793,6 +816,8 @@ definitions:
         Région occipitale en forme de coin entre les sillons pariéto-occipital et calcarin. Des
         parties de V1 (cortex visuel primaire), de V2 et probablement de V3 y représentent la
         moitié inférieure du champ visuel opposé.
+    functions:
+      visual-perception: {en: visual, fr: visuel}
     connection:
       partner: 'learning:{side}:lateral-geniculate'
       sources: [shan-2019, goodwin-2014]
@@ -823,16 +848,19 @@ definitions:
         et le sillon précentral. Elle correspond approximativement à l’aire 44 de Brodmann. À
         gauche, elle forme avec la partie triangulaire la région de Broca, impliquée dans le
         langage.
+    functions:
+      language: {en: language, fr: langage}
     connection:
       partner: 'destrieux:{side}:38'
       sources: [yagmurlu-2016, glasser-2008, catani-2007, marchina-2011]
       text:
         en: >-
-          The arcuate fasciculus links it to the [middle temporal gyrus]. This connection is
-          usually larger on the left, where damage can impair speech production.
+          The arcuate fasciculus links the opercular part to the [middle temporal gyrus]. This
+          connection is usually larger on the left, where damage can impair speech production.
         fr: >-
-          Le faisceau arqué la relie au [gyrus temporal moyen]. Cette connexion est généralement
-          plus développée à gauche, où sa lésion peut perturber la production de la parole.
+          Le faisceau arqué relie la partie operculaire au [gyrus temporal moyen]. Cette connexion
+          est généralement plus développée à gauche, où sa lésion peut perturber la production de la
+          parole.
   # Destrieux (full text): limits. Petrides (abstract): area 47/12, as far as the lateral orbital
   # sulcus. Badre (abstract), a review: the left pars orbitalis in controlled access to stored
   # concepts. Jackson (full text), a meta-analysis of 126 contrasts: controlled retrieval of meaning
@@ -880,11 +908,13 @@ definitions:
       en: >-
         The part of the inferior frontal gyrus between the horizontal and vertical branches of the
         lateral sulcus. It roughly corresponds to Brodmann area 45. On the left it forms Broca’s
-        region with the opercular part.
+        region with the opercular part. Both contribute to language.
       fr: >-
         Partie du gyrus frontal inférieur entre les rameaux horizontal et vertical du sillon
         latéral. Elle correspond approximativement à l’aire 45 de Brodmann. À gauche, elle forme
-        avec la partie operculaire la région de Broca.
+        avec la partie operculaire la région de Broca, impliquée dans le langage.
+    functions:
+      language: {en: language, fr: langage}
     connection:
       partner: 'destrieux:{side}:2'
       sources: [giampiccolo-2025, wu-2016b, hau-2016, duffau-2005]
@@ -915,6 +945,8 @@ definitions:
         Gyrus situé entre les sillons frontaux supérieur et inférieur, en avant du sillon
         précentral. Il contient une partie du cortex préfrontal dorsolatéral qui contribue au
         maintien et à la mise à jour des informations en mémoire de travail.
+    functions:
+      working-memory: {en: working memory, fr: mémoire de travail}
     connection:
       partner: 'destrieux:{side}:25'
       sources: [wang-2016, thiebaut-de-schotten-2014]
@@ -939,13 +971,15 @@ definitions:
     sources: [destrieux-2010, li-2013, ruan-2018]
     text:
       en: >-
-        The gyrus along the upper edge of the frontal lobe. Its posterior medial surface includes
+        The gyrus along the upper edge of the frontal lobe. The back of its medial face includes
         part of the supplementary motor area. Its anterior regions connect with cognitive control
         and default mode networks.
       fr: >-
         Gyrus qui longe le bord supérieur du lobe frontal. Sa face médiale comprend en arrière une
         partie de l’aire motrice supplémentaire. Ses régions antérieures sont reliées aux réseaux
         du contrôle cognitif et du mode par défaut.
+    functions:
+      motor: {en: motor, fr: motrice}
     connection:
       partner: 'destrieux:{side}:12'
       sources: [dick-2019]
@@ -972,10 +1006,12 @@ definitions:
     text:
       en: >-
         The long gyri form the posterior insula, deep in the lateral sulcus. The central sulcus of
-        the insula separates them from the short gyri in front.
+        the insula separates them from the short gyri in front. Imaging links the posterior insula
+        mainly to sensation and movement.
       fr: >-
-        Les gyri longs forment l’insula postérieure, au fond du sillon latéral. Le sillon central
-        de l’insula les sépare des gyri courts en avant.
+        Les gyri longs forment l’insula postérieure, au fond du sillon latéral. Le sillon central de
+        l’insula les sépare des gyri courts en avant. L’imagerie associe l’insula postérieure
+        surtout aux sensations et au mouvement.
     connection:
       partner: 'learning:{side}:thalamus'
       sources: [garcia-larrea-2012, dum-2009, ghaziri-2018, baier-2014, garcia-larrea-2010]
@@ -1007,6 +1043,9 @@ definitions:
         L’insula antérieure compte habituellement trois gyri courts, séparés des gyri longs par le
         sillon central de l’insula. Les études d’imagerie associent sa partie supérieure aux
         tâches cognitives et sa partie inférieure aux émotions et aux interactions sociales.
+    functions:
+      emotion: {en: emotion, fr: émotions}
+      social-cognition: {en: social processing, fr: interactions sociales}
     connection:
       partner: 'learning:{side}:amygdala'
       sources: [ghaziri-2018, hoistad-2008]
@@ -1031,12 +1070,14 @@ definitions:
     text:
       en: >-
         Also called the lateral occipital gyrus, it continues the middle temporal gyrus onto the
-        outer surface of the occipital lobe. It probably includes visual areas sensitive to object
+        outer face of the occipital lobe. It probably includes visual areas sensitive to object
         shape.
       fr: >-
         Aussi appelé gyrus occipital latéral, il prolonge le gyrus temporal moyen sur la face
         externe du lobe occipital. Il comprend probablement des aires visuelles sensibles à la
         forme des objets.
+    functions:
+      visual-perception: {en: visual, fr: visuelles}
     connection:
       partner: 'destrieux:{side}:37'
       sources: [herbet-2018, latini-2017, porta-2026]
@@ -1068,6 +1109,9 @@ definitions:
         Ce gyrus prolonge le lobule pariétal supérieur au-dessus du sillon occipital supérieur. Il
         contient probablement des parties de V3 et V3A, aires visuelles associées au traitement
         spatial.
+    functions:
+      visual-perception: {en: visual, fr: visuelles}
+      visuospatial: {en: spatial processing, fr: traitement spatial}
     connection:
       partner: 'destrieux:{side}:2'
       sources: [palejwala-2020, yeatman-2014]
@@ -1101,6 +1145,10 @@ definitions:
         Long gyrus de la face inférieure des lobes temporal et occipital, entre les sillons
         collatéral et occipito-temporal latéral. Il participe à la reconnaissance des objets. La
         réponse aux visages prédomine à droite et celle aux mots écrits à gauche.
+    functions:
+      object-recognition: {en: object recognition, fr: reconnaissance des objets}
+      faces: {en: faces, fr: visages}
+      reading: {en: written words, fr: mots écrits}
     connection:
       partner: 'destrieux:{side}:59'
       sources: [jitsuishi-2020, yeatman-2013, lerma-usabiaga-2018]
@@ -1128,18 +1176,20 @@ definitions:
       fr: >-
         Gyrus occipital situé entre les sillons calcarin et collatéral. Des parties du cortex
         visuel primaire (V1) et de V2 y représentent la moitié supérieure du champ visuel opposé.
+    functions:
+      visual-perception: {en: visual, fr: visuel}
     connection:
       partner: 'learning:{side}:lateral-geniculate'
       sources: [shan-2019, barton-2005]
       text:
         en: >-
           Fibres from the [lateral geniculate nucleus] reach this part of V1 through Meyer’s loop,
-          the temporal bend of the optic radiation. Damage to the loop can cause visual loss in
-          that quadrant.
+          the temporal bend of the optic radiation. Damage to the loop can cause visual loss in the
+          opposite upper quadrant.
         fr: >-
           Les fibres du [noyau géniculé latéral] rejoignent cette partie de V1 par la boucle de
           Meyer, courbe temporale des radiations optiques. Une lésion de la boucle peut entraîner
-          une perte de vision dans ce quadrant.
+          une perte de vision dans le quadrant supérieur opposé.
   # Destrieux (full text): limits, the hippocampus above it, the isthmus behind. Aminoff (full
   # text): contextual associations, spatial processing, episodic memory; the entorhinal cortex in
   # front, which feeds the hippocampus. Epstein (abstract): a region that responds to scenes.
@@ -1160,6 +1210,9 @@ definitions:
         Gyrus situé sous l’hippocampe, en dedans du sillon collatéral. Sa partie postérieure
         répond fortement aux scènes visuelles et participe au traitement spatial et à la mémoire
         épisodique.
+    functions:
+      scenes: {en: scenes, fr: scènes visuelles}
+      long-term-memory: {en: episodic memory, fr: mémoire épisodique}
     connection:
       partner: 'learning:{side}:hippocampus'
       sources: [garcia-2020, hyman-1986, uchida-2026]
@@ -1184,11 +1237,15 @@ definitions:
     sources: [destrieux-2010, chiavaras-2000, rudebeck-2018]
     text:
       en: >-
-        Four gyri above the eye socket form part of the orbitofrontal cortex. This atlas groups
-        the anterior, posterior, medial and lateral orbital gyri together.
+        Four gyri above the eye socket form part of the orbitofrontal cortex, which takes part in
+        emotion and in decisions. This atlas groups the anterior, posterior, medial and lateral
+        orbital gyri together.
       fr: >-
-        Quatre gyri situés au-dessus de l’orbite font partie du cortex orbitofrontal. Cet atlas
-        regroupe les gyri orbitaires antérieur, postérieur, médial et latéral.
+        Quatre gyri situés au-dessus de l’orbite font partie du cortex orbitofrontal, qui participe
+        aux émotions et à la prise de décision. Cet atlas regroupe les gyri orbitaires antérieur,
+        postérieur, médial et latéral.
+    functions:
+      emotion: {en: emotion, fr: émotions}
     connection:
       partner: 'learning:{side}:amygdala'
       sources: [folloni-2019, murray-2022]
@@ -1214,25 +1271,31 @@ definitions:
     text:
       en: >-
         The angular gyrus lies behind the supramarginal gyrus in the inferior parietal lobule. It
-        roughly corresponds to Brodmann area 39 and contributes to attention, number processing
-        and, especially on the left, reading and understanding meaning.
+        roughly corresponds to Brodmann area 39 and contributes to attention, number processing and,
+        especially on the left, reading and understanding meaning. Part of it, larger on the left,
+        belongs to the default mode network.
       fr: >-
         Le gyrus angulaire se situe derrière le gyrus supramarginal dans le lobule pariétal
         inférieur. Il correspond approximativement à l’aire 39 de Brodmann et participe à
         l’attention, au traitement des nombres et, surtout à gauche, à la lecture et à la
-        compréhension du sens.
+        compréhension du sens. Une partie, plus étendue à gauche, appartient au réseau du mode par
+        défaut.
+    functions:
+      attention: {en: attention, fr: attention}
+      number: {en: number processing, fr: traitement des nombres}
+      reading: {en: reading, fr: lecture}
     connection:
       partner: 'destrieux:{side}:15'
       sources: [wang-2016, thiebaut-de-schotten-2014]
       text:
         en: >-
-          The second branch of the superior longitudinal fasciculus (SLF II) links it to the
+          The second branch of the superior longitudinal fasciculus (SLF II) links this gyrus to the
           posterior [middle frontal gyrus]. Right SLF II damage is associated with left spatial
           neglect.
         fr: >-
-          La deuxième branche du faisceau longitudinal supérieur (FLS II) le relie à l’arrière du
-          [gyrus frontal moyen]. Une lésion du FLS II droit est associée à une négligence spatiale
-          gauche.
+          La deuxième branche du faisceau longitudinal supérieur (FLS II) relie ce gyrus à l’arrière
+          du [gyrus frontal moyen]. Une lésion du FLS II droit est associée à une négligence
+          spatiale gauche.
   # Destrieux (full text): course around the end of the lateral sulcus. Caspers (abstract): five
   # areas in the region of BA 40. Oberhuber (full text): speech and auditory short-term memory on
   # the left.
@@ -1251,6 +1314,8 @@ definitions:
         Ce gyrus du lobule pariétal inférieur contourne l’extrémité du sillon latéral. Il
         correspond approximativement à l’aire 40 de Brodmann. À gauche, il contribue à
         l’enchaînement des sons de la parole et à la mémoire auditive à court terme.
+    functions:
+      phonological: {en: sequencing speech sounds, fr: enchaînement des sons de la parole}
     connection:
       partner: 'destrieux:{side}:12'
       sources: [wang-2016, bernard-2020]
@@ -1279,13 +1344,16 @@ definitions:
     text:
       en: >-
         The lobule behind the postcentral sulcus and above the intraparietal sulcus. Its medial
-        extension, the precuneus, is labelled separately. It contributes to reaching, shifting
+        extension, the precuneus, is shown separately. The lobule contributes to reaching, shifting
         attention and manipulating information in working memory.
       fr: >-
         Lobule situé derrière le sillon postcentral et au-dessus du sillon intrapariétal. Son
-        prolongement médial, le précunéus, est représenté séparément. Il participe aux gestes
-        dirigés vers une cible, au déplacement de l’attention et à la manipulation d’informations
-        en mémoire de travail.
+        prolongement médial, le précunéus, est représenté séparément. Le lobule participe aux gestes
+        dirigés vers une cible, au déplacement de l’attention et à la manipulation d’informations en
+        mémoire de travail.
+    functions:
+      attention: {en: attention, fr: attention}
+      working-memory: {en: working memory, fr: mémoire de travail}
     connection:
       partner: 'destrieux:{side}:29'
       sources: [tomassini-2007, jang-2012, andersen-2014]
@@ -1315,6 +1383,8 @@ definitions:
         Le cortex somatosensoriel primaire occupe une partie de ce gyrus situé entre les sillons
         central et postcentral. Il représente surtout le côté opposé du corps, avec le visage en
         bas et la jambe en haut.
+    functions:
+      touch: {en: somatosensory, fr: somatosensoriel}
     connection:
       partner: 'learning:{side}:thalamus'
       sources: [delhaye-2018]
@@ -1346,6 +1416,8 @@ definitions:
         Gyrus situé entre le sillon précentral et le sillon central. Le cortex moteur primaire en
         arrière commande surtout le côté opposé du corps. Le pied, la main et la bouche y sont
         représentés de haut en bas. Le cortex prémoteur se situe en avant.
+    functions:
+      motor: {en: motor, fr: moteur}
     connection:
       partner: 'learning:caudal-medulla'
       sources: [jang-2014, welniarz-2017]
@@ -1375,6 +1447,8 @@ definitions:
         Partie médiale du lobule pariétal supérieur, entre la branche marginale du sillon
         cingulaire et le sillon pariéto-occipital. Le sillon sous-pariétal la sépare du gyrus
         cingulaire postérieur. Elle participe à l’imagerie visuospatiale et au rappel épisodique.
+    functions:
+      long-term-memory: {en: episodic recall, fr: rappel épisodique}
     connection:
       partner: 'destrieux:{side}:9'
       sources: [parvizi-2006, zhang-2012, leech-2014]
@@ -1406,6 +1480,9 @@ definitions:
         Le gyrus droit se situe en dedans du sillon olfactif, sur la face inférieure du lobe
         frontal. Selon les auteurs, il appartient au cortex orbitofrontal ou au cortex préfrontal
         ventromédial. Tous deux participent aux décisions liées aux récompenses.
+    functions:
+      decision-making: {en: decisions, fr: décisions}
+      reward: {en: rewards, fr: récompenses}
     connection:
       partner: 'learning:{side}:accumbens'
       sources: [heather-hsu-2020, haber-2016]
@@ -1429,13 +1506,14 @@ definitions:
     sources: [destrieux-2010, hamani-2011, palomero-gallagher-2015, holtzheimer-2017]
     text:
       en: >-
-        The cortex below the genu of the corpus callosum includes Brodmann area 25. Activity here
-        changes in depression. A trial of deep brain stimulation in this region found no
-        significant benefit over sham stimulation.
+        The cortex below the genu of the corpus callosum includes Brodmann area 25 and is linked to
+        emotion. Its activity is altered in depression. A trial of deep brain stimulation in this
+        region found no significant benefit over sham stimulation.
       fr: >-
-        Le cortex situé sous le genou du corps calleux comprend l’aire 25 de Brodmann. Son
-        activité est modifiée dans la dépression. Un essai de stimulation cérébrale profonde dans
-        cette région n’a montré aucun bénéfice significatif par rapport à une stimulation simulée.
+        Le cortex situé sous le genou du corps calleux comprend l’aire 25 de Brodmann et est associé
+        aux émotions. Son activité est modifiée dans la dépression. Un essai de stimulation
+        cérébrale profonde dans cette région n’a montré aucun bénéfice significatif par rapport à
+        une stimulation simulée.
     connection:
       partner: 'learning:{side}:amygdala'
       sources: [johansen-berg-2008, gutman-2009, riva-posse-2014]
@@ -1460,23 +1538,27 @@ definitions:
     sources: [destrieux-2010, morosan-2001]
     text:
       en: >-
-        Heschl’s gyrus lies on the upper surface of the temporal lobe, deep in the lateral sulcus.
-        The primary auditory cortex (Brodmann area 41) largely follows this gyrus, but their
-        boundaries differ.
+        Heschl’s gyrus lies on the upper face of the temporal lobe, deep in the lateral sulcus. The
+        primary auditory cortex (Brodmann area 41) largely follows this gyrus, but their boundaries
+        differ.
       fr: >-
         Le gyrus de Heschl se situe sur la face supérieure du lobe temporal, au fond du sillon
         latéral. Le cortex auditif primaire (aire 41 de Brodmann) suit en grande partie ce gyrus,
         mais leurs limites diffèrent.
+    functions:
+      auditory-perception: {en: auditory, fr: auditif}
     connection:
       partner: 'learning:{side}:medial-geniculate'
       sources: [maffei-2018, bartlett-2013, tanaka-1991, silva-2021]
       text:
         en: >-
-          The auditory radiation carries signals from the [medial geniculate nucleus] to the
-          primary auditory cortex. Bilateral damage to these fibres can cause severe hearing loss.
+          The auditory radiation carries signals from the [medial geniculate nucleus], in animals
+          mainly its ventral division (not shown), to the primary auditory cortex. Bilateral damage
+          can cause severe hearing loss.
         fr: >-
-          Les radiations auditives transmettent les signaux du [noyau géniculé médial] au cortex
-          auditif primaire. Leur atteinte bilatérale peut entraîner une perte auditive sévère.
+          Les radiations auditives transmettent les signaux du [noyau géniculé médial], chez
+          l’animal surtout de sa division ventrale (non représentée), au cortex auditif primaire.
+          Leur atteinte bilatérale peut entraîner une perte auditive sévère.
   # Destrieux (full text): limits, and the upper face's own three labels.
   # Bhaya-Grossman (full text): non-primary auditory cortex and phonological processing.
   # Connection: Brugge (abstract), patients with epilepsy: electrical stimulation of Heschl’s gyrus
@@ -1490,13 +1572,16 @@ definitions:
     sources: [destrieux-2010, bhaya-grossman-2022]
     text:
       en: >-
-        The outer surface of the superior temporal gyrus, between the lateral and superior
-        temporal sulci. Its upper surface is labelled separately. The gyrus contains non-primary
-        auditory cortex involved in perceiving speech sounds.
+        The outer face of the superior temporal gyrus, between the lateral and superior temporal
+        sulci. Its upper face is shown separately. The gyrus contains non-primary auditory cortex
+        involved in perceiving speech sounds.
       fr: >-
         Face externe du gyrus temporal supérieur, entre les sillons latéral et temporal supérieur.
         Sa face supérieure est représentée séparément. Le gyrus contient du cortex auditif non
         primaire qui participe à la perception des sons de la parole.
+    functions:
+      auditory-perception: {en: auditory, fr: auditif}
+      speech-perception: {en: perceiving speech sounds, fr: perception des sons de la parole}
     connection:
       partner: 'destrieux:{side}:33'
       sources: [brugge-2003, hamilton-2021]
@@ -1523,6 +1608,8 @@ definitions:
         Partie antérieure de la face supérieure du lobe temporal, cachée dans le sillon latéral.
         Elle s’étend du gyrus de Heschl au pôle temporal. Sa partie postérieure, à côté du gyrus de
         Heschl, appartient au cortex auditif.
+    functions:
+      auditory-perception: {en: auditory, fr: auditif}
   # Destrieux (full text): place and limits.
   # Shapleske (abstract): triangular, larger on the left on average, part of Wernicke's area.
   # Griffiths (abstract): analysis of many complex sounds.
@@ -1536,14 +1623,18 @@ definitions:
     sources: [destrieux-2010, shapleske-1999, griffiths-2002]
     text:
       en: >-
-        A triangular region behind Heschl’s gyrus on the upper surface of the temporal lobe. On
+        A triangular region behind Heschl’s gyrus on the upper face of the temporal lobe. On
         average, it is larger on the left, where it overlaps part of what is traditionally called
-        Wernicke’s area. Its secondary auditory cortex analyses complex sounds, including speech.
+        Wernicke’s area. The planum temporale contains secondary auditory cortex, which analyses
+        complex sounds, including speech.
       fr: >-
         Région triangulaire derrière le gyrus de Heschl, sur la face supérieure du lobe temporal.
         Elle est en moyenne plus étendue à gauche, où elle recouvre en partie la région
-        classiquement appelée aire de Wernicke. Son cortex auditif secondaire analyse les sons
-        complexes, dont la parole.
+        classiquement appelée aire de Wernicke. Le planum temporale contient du cortex auditif
+        secondaire, qui analyse les sons complexes, dont la parole.
+    functions:
+      auditory-perception: {en: auditory, fr: auditif}
+      speech-perception: {en: speech, fr: parole}
     connection:
       partner: 'destrieux:{side}:33'
       sources: [upadhyay-2008, cammoun-2015, kumar-2007, lumaca-2021]
@@ -1564,14 +1655,14 @@ definitions:
     sources: [destrieux-2010, conway-2018]
     text:
       en: >-
-        The lowest gyrus on the outer surface of the temporal lobe extends underneath it to the
+        The lowest gyrus on the outer face of the temporal lobe extends underneath it to the
         occipitotemporal sulcus. In monkeys, inferior temporal cortex helps recognize objects. In
-        humans, the corresponding cortex extends onto the medial surface.
+        humans, the corresponding cortex extends over the lower and medial faces of the lobe.
       fr: >-
         Le gyrus le plus bas de la face externe du lobe temporal se prolonge sous le lobe jusqu’au
         sillon occipito-temporal. Chez le singe, le cortex temporal inférieur participe à la
-        reconnaissance des objets. Chez l’humain, le cortex correspondant s’étend sur la face
-        médiale.
+        reconnaissance des objets. Chez l’humain, le cortex correspondant s’étend sur les faces
+        inférieure et médiale du lobe.
     connection:
       partner: 'destrieux:{side}:2'
       sources: [herbet-2018, panesar-2018]
@@ -1670,6 +1761,8 @@ definitions:
       fr: >-
         Les gyri occipitaux se rejoignent à l’arrière du lobe occipital. L’extrémité voisine du
         cortex visuel primaire (V1) représente le centre du champ visuel.
+    functions:
+      visual-perception: {en: visual, fr: visuel}
     connection:
       partner: 'learning:{side}:lateral-geniculate'
       sources: [prasad-2011, horton-2018]
@@ -1719,15 +1812,17 @@ definitions:
     sources: [destrieux-2010, hinds-2009, ribeiro-2023]
     text:
       en: >-
-        The primary visual cortex (V1) lines this sulcus on the medial surface of the occipital
-        lobe. Posteriorly, it separates the cuneus above from the lingual gyrus below. Its upper
+        The primary visual cortex (V1) lines this sulcus on the medial face of the occipital lobe.
+        Posteriorly, the sulcus separates the cuneus above from the lingual gyrus below. Its upper
         bank represents the lower half of the opposite visual field and its lower bank the upper
         half.
       fr: >-
         Le cortex visuel primaire (V1) borde ce sillon de la face médiale du lobe occipital. En
-        arrière, il sépare le cunéus en haut du gyrus lingual en bas. Sa berge supérieure
+        arrière, ce sillon sépare le cunéus en haut du gyrus lingual en bas. Sa berge supérieure
         représente la moitié inférieure du champ visuel opposé et sa berge inférieure la moitié
         supérieure.
+    functions:
+      visual-perception: {en: visual, fr: visuel}
     connection:
       partner: 'learning:{side}:lateral-geniculate'
       sources: [prasad-2011, usrey-2015]
@@ -1756,6 +1851,9 @@ definitions:
         entre les gyri précentral et postcentral. Sa paroi antérieure contient une partie du cortex
         moteur primaire (aire 4 de Brodmann). Son fond et sa paroi postérieure contiennent l’aire 3,
         qui fait partie du cortex somatosensoriel primaire.
+    functions:
+      motor: {en: motor, fr: moteur}
+      touch: {en: somatosensory, fr: somatosensoriel}
   # Destrieux (full text): course, the paracentral lobule in front, the precuneus behind.
   - id: destrieux:47
     source_name: S_cingul-Marginalis
@@ -1847,6 +1945,9 @@ definitions:
         Sillon situé entre les gyri frontaux moyen et inférieur. Souvent interrompu, il commence au
         sillon précentral. Il sépare les cortex préfrontaux dorsolatéral et ventrolatéral. Les aires
         qu’il contient interviennent dans la mémoire de travail et, à gauche, dans le langage.
+    functions:
+      working-memory: {en: working memory, fr: mémoire de travail}
+      language: {en: language, fr: langage}
   # Destrieux (full text): place inside the gyrus, variability, reach.
   - id: destrieux:54
     source_name: S_front_middle
@@ -1876,6 +1977,8 @@ definitions:
         proximité du pôle frontal. Le champ oculomoteur frontal, qui contribue à la commande du
         regard, se situe près de son extrémité postérieure. Sa localisation précise varie selon
         les études.
+    functions:
+      eye-movements: {en: eye movements, fr: commande du regard}
   # Destrieux (full text): size, orientation and the gyri it separates.
   - id: destrieux:56
     source_name: S_interm_prim-Jensen
@@ -1903,8 +2006,11 @@ definitions:
       fr: >-
         Sillon profond qui sépare les lobules pariétaux supérieur et inférieur. Il va du sillon
         postcentral vers le lobe occipital. La région comprend les sillons pariétaux transverses.
-        Les aires qu’il contient participent aux mouvements des bras et des yeux, à la manipulation
-        d’objets et à l’attention visuospatiale.
+        Les aires qu’il contient participent aux mouvements des bras, aux mouvements des yeux, à la
+        manipulation d’objets et à l’attention visuospatiale.
+    functions:
+      eye-movements: {en: eye movements, fr: mouvements des yeux}
+      spatial-attention: {en: visuospatial attention, fr: attention visuospatiale}
   # Destrieux (full text): the two sulci under one label, the lunate sulcus small and inconstant.
   # Allen (abstract), 110 adults: a lunate sulcus made of joined segments in 33% of left and 26% of
   # right hemispheres, the ape-like form in 1.4%; no match with functional borders.
@@ -1929,7 +2035,7 @@ definitions:
     sources: [destrieux-2010, kujovic-2013]
     text:
       en: >-
-        Two sulci on the upper outer surface of the occipital lobe. The superior occipital sulcus
+        Two sulci on the upper outer face of the occipital lobe. The superior occipital sulcus
         continues the intraparietal sulcus backward. The transverse occipital sulcus crosses it.
         This region probably includes parts of visual areas V3 and V3A.
       fr: >-
@@ -1937,6 +2043,8 @@ definitions:
         occipital supérieur prolonge le sillon intrapariétal en arrière. Le sillon occipital
         transverse le croise. Cette région comprend probablement des parties des aires visuelles
         V3 et V3A.
+    functions:
+      visual-perception: {en: visual, fr: visuelles}
   # Destrieux (full text): the notch included, a partial and variable limit between the lobes.
   # Malikovic (abstract, ten brains): V5 in the depths of this sulcus and beside it. Measured on
   # both brains: it holds 21 to 35% of V5. Segal (abstract): the ventral anterior occipital sulcus
@@ -1955,6 +2063,9 @@ definitions:
         comprend l’incisure préoccipitale, sur le bord inférieur. Le sillon ne marque qu’une partie
         de la limite entre les deux lobes, et sa forme varie. Sa profondeur contient une partie de
         l’aire visuelle V5 (MT), sensible au mouvement.
+    functions:
+      visual-perception: {en: visual, fr: visuelle}
+      motion: {en: motion, fr: mouvement}
   # Destrieux (full text): course, discontinuity, the gyri it separates. Bouhali (abstract): the
   # visual word form area in the left occipitotemporal sulcus.
   - id: destrieux:61
@@ -1969,6 +2080,8 @@ definitions:
         Le sillon occipito-temporal sépare le gyrus temporal inférieur du gyrus fusiforme sur la
         face inférieure du cerveau. Il comporte souvent plusieurs segments. À gauche, il contient
         l’aire de la forme visuelle des mots, qui participe à la reconnaissance des mots écrits.
+    functions:
+      reading: {en: written words, fr: mots écrits}
   # Destrieux (full text): the two sulci and the gyri on each side.
   # Rottschy (abstract): hOc3v and hOc4v in the collateral sulcus, putative ventral V3 and V4.
   # Beauchamp (abstract): colour-selective areas in the sulcus and on the fusiform gyrus.
@@ -1986,6 +2099,8 @@ definitions:
         sillon lingual. Il sépare le gyrus fusiforme des gyri parahippocampique et lingual. Sa
         partie postérieure contient des aires visuelles, dont probablement des parties de V3 et de
         V4, et une partie du cortex le long du sillon répond de préférence à la couleur.
+    functions:
+      visual-perception: {en: visual, fr: visuelles}
   # Destrieux (full text): course and the parts it separates.
   # Wojtasik (full text): areas Fo5 and Fo6 of the lateral orbitofrontal cortex on the gyri beside
   # it; rewards and emotion. The lateral orbital sulcus of that paper is part of the H-shaped sulci,
@@ -2004,6 +2119,8 @@ definitions:
         de la partie orbitaire du gyrus frontal inférieur et prolonge souvent le sillon frontal
         inférieur. Le cortex qui l’entoure appartient au cortex orbitofrontal latéral, qui participe
         au traitement des récompenses et des émotions.
+    functions:
+      emotion: {en: emotion, fr: émotions}
   # Destrieux (full text): course and the olfactory bulb and tract below it.
   # Chiavaras (abstract): lateral border of the gyrus rectus.
   - id: destrieux:64
@@ -2108,6 +2225,8 @@ definitions:
         sillon frontal supérieur, et les deux se rejoignent habituellement en surface. Le champ
         oculomoteur frontal, qui participe aux mouvements des yeux, se trouve près de cette
         jonction.
+    functions:
+      eye-movements: {en: eye movements, fr: mouvements des yeux}
   # Destrieux (full text): size, course, other names, the gyrus rectus below.
   - id: destrieux:71
     source_name: S_suborbital
@@ -2167,6 +2286,11 @@ definitions:
         le lobule pariétal inférieur. Selon la région, il s’active à la vue de visages ou de
         mouvements humains, à l’écoute du langage ou lorsqu’on cherche à comprendre ce que pensent
         les autres. La réponse au langage prédomine à gauche.
+    functions:
+      faces: {en: faces, fr: visages}
+      language: {en: language, fr: langage}
+      theory-of-mind: {en: inferring what others think, fr: comprendre ce que pensent les autres}
+      motion: {en: human movement, fr: mouvements humains}
   # Destrieux (full text): place, start, the two regions it separates.
   - id: destrieux:75
     source_name: S_temporal_transverse
@@ -2210,6 +2334,8 @@ definitions:
         Le putamen se situe entre la capsule externe et le globus pallidus. Il intervient surtout
         dans la commande du mouvement. Avec le noyau caudé, il forme le striatum dorsal, voie
         d’entrée majeure des signaux corticaux dans les ganglions de la base.
+    functions:
+      motor: {en: movement control, fr: commande du mouvement}
   # Singh-Bains (abstract): output of the dorsal striatum, indirect pathway.
   # Crossman (abstract): lateral segment, projection to the subthalamic nucleus. Ribas (abstract):
   # between the external and internal capsules.
@@ -2228,6 +2354,8 @@ definitions:
         se projette vers d’autres noyaux des ganglions de la base, dont le noyau sous-thalamique. Il
         fait partie de la voie indirecte, l’une des principales voies des ganglions de la base qui
         régulent le mouvement.
+    functions:
+      motor: {en: movement, fr: mouvement}
   # Singh-Bains (abstract): final output station of the direct and indirect pathways.
   # Crossman (abstract): medial segment, overactive in Parkinson's disease. Ribas (abstract):
   # lateral to the internal capsule. Haber (full text): output to the thalamus.
@@ -2263,6 +2391,9 @@ definitions:
         Noyau situé à l’extrémité antérieure et inférieure du striatum, là où se rejoignent le noyau
         caudé et le putamen. Il comprend un cœur central et, sur ses côtés médial et inférieur, une
         coquille. Il participe à la récompense et à la motivation.
+    functions:
+      reward: {en: reward, fr: récompense}
+      motivation: {en: motivation, fr: motivation}
     connection:
       partner: 'learning:{side}:vta'
       sources: [haber-2016]
@@ -2409,7 +2540,7 @@ definitions:
     text:
       en: >-
         A group of nuclei below the thalamus that regulate hormone release, autonomic functions,
-        body temperature, hunger, thirst and stress responses. The mammillary nuclei are labelled
+        body temperature, hunger, thirst and stress responses. The mammillary nuclei are shown
         separately.
       fr: >-
         Ensemble de noyaux sous le thalamus qui régulent la sécrétion hormonale, les fonctions
@@ -2509,12 +2640,15 @@ definitions:
     text:
       en: >-
         The hippocampal formation lies in the floor of the temporal horn of the lateral ventricle.
-        It includes the hippocampus proper (CA fields), dentate gyrus and subicular complex. It is
-        essential for remembering facts and events.
+        It includes the hippocampus proper (CA fields), dentate gyrus and subicular complex. It
+        belongs to the medial temporal lobe system essential for remembering facts and events.
       fr: >-
         La formation hippocampique occupe le plancher de la corne temporale du ventricule latéral.
         Elle comprend l’hippocampe proprement dit (champs CA), le gyrus denté et le complexe
-        subiculaire. Elle est essentielle à la mémoire des faits et des événements.
+        subiculaire. Elle appartient au système du lobe temporal médial, essentiel à la mémoire des
+        faits et des événements.
+    functions:
+      long-term-memory: {en: remembering facts and events, fr: mémoire des faits et des événements}
     connection:
       partner: 'destrieux:{side}:23'
       sources: [schultz-2014, aminoff-2013]
@@ -2543,6 +2677,10 @@ definitions:
         Groupe de noyaux profonds du lobe temporal qui participent aux émotions, à la motivation
         et aux réactions aux menaces et aux récompenses. L’Ensemble pédagogique inclut les zones
         de transition entre l’amygdale et le cortex, le striatum et l’hippocampe.
+    functions:
+      emotion: {en: emotion, fr: émotions}
+      motivation: {en: motivation, fr: motivation}
+      reward: {en: rewards, fr: récompenses}
     connection:
       partner: 'learning:{side}:bnST'
       sources: [lebow-2016]
@@ -2959,13 +3097,14 @@ definitions:
     sources: [hofer-2006, xiong-2024, park-2008, fabri-2013]
     text:
       en: >-
-        This atlas divides the corpus callosum into five segments of equal length. The second from
-        the front carries fibres linking prefrontal, premotor and supplementary motor areas across
-        the midline.
+        The second fifth of the corpus callosum from the front. The corpus callosum is the large
+        bundle of fibres that connects the two hemispheres. Fibres that link prefrontal, premotor
+        and supplementary motor areas cross in this region.
       fr: >-
-        Cet atlas divise le corps calleux en cinq segments de même longueur. Le deuxième à partir
-        de l’avant relie des aires préfrontales, prémotrices et motrices supplémentaires des deux
-        hémisphères.
+        Le deuxième des cinq segments de même longueur du corps calleux à partir de l’avant. Le
+        corps calleux est le grand faisceau de fibres qui relie les deux hémisphères. Des fibres qui
+        relient des aires préfrontales, prémotrices et motrices supplémentaires passent dans cette
+        région.
   # Hofer (abstract): premotor, then primary motor fibres, the latter farther back than in earlier
   # maps. Xiong (full text, 928 people): premotor, supplementary motor and motor fibres in the
   # anterior and middle parts. Fabri (full text): connects the hemispheres; motor activity in the
@@ -2991,11 +3130,13 @@ definitions:
     sources: [hofer-2006, fabri-2013]
     text:
       en: >-
-        This atlas divides the corpus callosum into five segments of equal length. The fourth from
-        the front carries fibres linking primary motor and somatosensory areas across the midline.
+        The fourth fifth of the corpus callosum from the front. The corpus callosum is the large
+        bundle of fibres that connects the two hemispheres. Fibres that link primary motor and
+        somatosensory areas cross in this region.
       fr: >-
-        Cet atlas divise le corps calleux en cinq segments de même longueur. Le quatrième à partir
-        de l’avant relie des aires motrices et somatosensorielles primaires des deux hémisphères.
+        Le quatrième des cinq segments de même longueur du corps calleux à partir de l’avant. Le
+        corps calleux est le grand faisceau de fibres qui relie les deux hémisphères. Des fibres qui
+        relient des aires motrices et somatosensorielles primaires passent dans cette région.
   # Hofer (abstract): parietal, temporal and occipital fibres.
   # Fabri (full text): auditory and visual activity in the splenium. Blaauw (full text): the
   # splenium, bulbous and farthest back.
@@ -3321,6 +3462,8 @@ definitions:
         globus pallidus. Il comprend un segment externe et un segment interne, réunis ici en une
         seule région. Le segment externe se projette vers d’autres noyaux des ganglions de la base,
         et le segment interne, vers le thalamus. Les deux contribuent au contrôle du mouvement.
+    functions:
+      motor: {en: movement, fr: mouvement}
   # Heinsen (abstract): link between forebrain and spinal cord, its three levels, the nuclei of
   # cranial nerves III to XII, vital functions and arousal. Sciacca (abstract): midbrain, pons and
   # medulla, cranial nerve nuclei and tracts. Benarroch (abstract): breathing and circulation.
@@ -3359,6 +3502,9 @@ definitions:
         putamen. Cette région correspond au noyau accumbens, qui participe à la récompense et à la
         motivation. Le noyau n’a pas de limite nette avec le reste du striatum, et la région ne le
         couvre donc qu’approximativement.
+    functions:
+      reward: {en: reward, fr: récompense}
+      motivation: {en: motivation, fr: motivation}
   # Rushmore (full text): a segmentation of several structures, with the hypothalamus, geniculate
   # nuclei, substantia nigra and red nucleus, in the definitions on which FreeSurfer is based.
   # Basile (full text): the red nucleus belongs to the midbrain. Measured on both brains against
@@ -3372,15 +3518,14 @@ definitions:
     sources: [rushmore-2022, basile-2021]
     text:
       en: >-
-        FreeSurfer groups several structures below the thalamus under one MRI segmentation label.
-        It includes the mammillary and geniculate nuclei, most of the hypothalamus and optic
-        tract, and part of the midbrain, including the red nucleus and most of the substantia
-        nigra.
+        FreeSurfer groups several structures below the thalamus in one region. It includes the
+        mammillary and geniculate nuclei, most of the hypothalamus and optic tract, and part of the
+        midbrain, including the red nucleus and most of the substantia nigra.
       fr: >-
-        FreeSurfer regroupe sous une même étiquette de segmentation en IRM plusieurs structures
-        situées sous le thalamus. Cette région comprend les noyaux mamillaires et géniculés, la
-        majeure partie de l’hypothalamus et du tractus optique, ainsi qu’une partie du
-        mésencéphale dont le noyau rouge et la majeure partie de la substance noire.
+        FreeSurfer regroupe en une seule région plusieurs structures situées sous le thalamus. Cette
+        région comprend les noyaux mamillaires et géniculés, la majeure partie de l’hypothalamus et
+        du tractus optique, ainsi qu’une partie du mésencéphale, dont le noyau rouge et la majeure
+        partie de la substance noire.
   # Desikan (abstract): one of 34 gyral regions. Klein (full text): its front and back limits are
   # unclear, one reason why a revision of the atlas removed it. Measured on both brains: the middle
   # of the sulcus; the inferior parietal region takes the part behind it, the superior and middle
@@ -3399,6 +3544,10 @@ definitions:
         régions temporales et pariétales voisines sont imprécises. Certaines parties du sillon
         répondent aux visages, aux mouvements humains et au langage. La réponse au langage
         prédomine à gauche.
+    functions:
+      faces: {en: faces, fr: visages}
+      motion: {en: human movement, fr: mouvements humains}
+      language: {en: language, fr: langage}
   # Klein (full text, appendix): limits of the region in the DKT protocol, a revision of
   # Desikan-Killiany. From the genu of the corpus callosum to the level of the mammillary bodies.
   # Measured on both brains: half on the anterior midcingulate gyrus and sulcus and about a third in
@@ -3418,6 +3567,10 @@ definitions:
         Partie du gyrus cingulaire située au-dessus du corps calleux, du genou jusqu’au niveau des
         corps mamillaires. Elle recouvre surtout le cortex cingulaire moyen antérieur, qui reçoit
         des signaux de douleur et guide les choix selon les récompenses ou les risques attendus.
+    functions:
+      pain: {en: pain, fr: douleur}
+      decision-making: {en: choices, fr: choix}
+      reward: {en: rewards, fr: récompenses}
     connection:
       partner: 'desikan:{side}:35'
       sources: [menon-2010, taylor-2009, ghaziri-2017]
@@ -3471,9 +3624,8 @@ definitions:
     sources: [klein-2012, hinds-2009, kujovic-2013, ribeiro-2023]
     text:
       en: >-
-        A wedge of occipital cortex above the calcarine sulcus, whose banks are labelled
-        separately. Parts of V1, V2 and probably V3 here represent the lower half of the opposite
-        visual field.
+        A wedge of occipital cortex above the calcarine sulcus, whose banks are shown separately.
+        Parts of V1, V2 and probably V3 here represent the lower half of the opposite visual field.
       fr: >-
         Région occipitale en forme de coin au-dessus du sillon calcarin, dont les berges sont
         représentées séparément. Des parties de V1, de V2 et probablement de V3 y représentent la
@@ -3538,6 +3690,10 @@ definitions:
         Long gyrus de la face inférieure des lobes temporal et occipital, entre le fond du sillon
         collatéral et celui du sillon occipito-temporal. Il participe à la reconnaissance des
         objets. La réponse aux visages prédomine à droite et celle aux mots écrits à gauche.
+    functions:
+      object-recognition: {en: object recognition, fr: reconnaissance des objets}
+      faces: {en: faces, fr: visages}
+      reading: {en: written words, fr: mots écrits}
     connection:
       partner: 'desikan:{side}:11'
       sources: [jitsuishi-2020, yeatman-2014, yeatman-2013, lerma-usabiaga-2018]
@@ -3566,6 +3722,10 @@ definitions:
         Cette région derrière le gyrus supramarginal comprend le gyrus angulaire, la fin du sillon
         temporal supérieur et une partie du gyrus occipital moyen. Le gyrus angulaire participe à
         l’attention, au traitement des nombres et, surtout à gauche, à la lecture.
+    functions:
+      attention: {en: attention, fr: attention}
+      number: {en: number processing, fr: traitement des nombres}
+      reading: {en: reading, fr: lecture}
     connection:
       partner: 'desikan:{side}:3'
       sources: [wang-2016, thiebaut-de-schotten-2014]
@@ -3589,14 +3749,14 @@ definitions:
     sources: [klein-2012, conway-2018]
     text:
       en: >-
-        The lowest gyrus on the outer surface of the temporal lobe extends underneath it to the
+        The lowest gyrus on the outer face of the temporal lobe extends underneath it to the
         occipitotemporal sulcus. In monkeys, inferior temporal cortex helps recognize objects. In
-        humans, the corresponding cortex extends onto the medial surface.
+        humans, the corresponding cortex extends over the lower and medial faces of the lobe.
       fr: >-
         Le gyrus le plus bas de la face externe du lobe temporal se prolonge sous le lobe jusqu’au
         sillon occipito-temporal. Chez le singe, le cortex temporal inférieur participe à la
-        reconnaissance des objets. Chez l’humain, le cortex correspondant s’étend sur la face
-        médiale.
+        reconnaissance des objets. Chez l’humain, le cortex correspondant s’étend sur les faces
+        inférieure et médiale du lobe.
     connection:
       partner: 'desikan:{side}:11'
       sources: [herbet-2018, panesar-2018]
@@ -3618,13 +3778,16 @@ definitions:
     sources: [klein-2012, vann-2009, leech-2014]
     text:
       en: >-
-        The isthmus curves behind the splenium of the corpus callosum. This label covers most of
-        the posterior cingulate gyrus, part of the default mode network, and most of the
-        retrosplenial cortex, involved in episodic memory and navigation.
+        The isthmus curves behind the splenium of the corpus callosum. This region covers most of
+        the posterior cingulate gyrus, which belongs to the default mode network, and most of the
+        retrosplenial cortex, which is involved in episodic memory and navigation.
       fr: >-
         L’isthme contourne le splénium du corps calleux par l’arrière. Cette région inclut
         l’essentiel du gyrus cingulaire postérieur, qui appartient au réseau du mode par défaut,
         et du cortex rétrosplénial, impliqué dans la mémoire épisodique et la navigation.
+    functions:
+      long-term-memory: {en: episodic memory, fr: mémoire épisodique}
+      navigation: {en: navigation, fr: navigation}
     connection:
       partner: 'desikan:{side}:16'
       sources: [bubb-2018, greicius-2009, wu-2016]
@@ -3647,13 +3810,15 @@ definitions:
     sources: [klein-2012, grill-spector-2001, kourtzi-2000]
     text:
       en: >-
-        The outer surface of the occipital lobe up to the pole. This atlas assigns the upper front
-        portion to parietal regions. The label includes part of the lateral occipital complex,
+        The outer face of the occipital lobe up to the pole. This atlas assigns the upper front
+        portion to parietal regions. The region includes part of the lateral occipital complex,
         involved in object recognition.
       fr: >-
         Face externe du lobe occipital jusqu’au pôle. Cet atlas rattache sa partie
         antérosupérieure aux régions pariétales. La région comprend une partie du complexe
         occipital latéral, qui participe à la reconnaissance des objets.
+    functions:
+      object-recognition: {en: object recognition, fr: reconnaissance des objets}
     connection:
       partner: 'desikan:{side}:7'
       sources: [grill-spector-2017, pyles-2013, gschwind-2012]
@@ -3674,13 +3839,16 @@ definitions:
     sources: [klein-2012, rudebeck-2018]
     text:
       en: >-
-        The orbitofrontal cortex lateral to the olfactory sulcus, above the eye socket. This label
-        covers most of the orbital gyri and intervening sulci. The region contributes to emotion
-        and decision-making.
+        The orbitofrontal cortex lateral to the olfactory sulcus, above the eye socket. The region
+        covers most of the orbital gyri and intervening sulci. It contributes to emotion and
+        decision-making.
       fr: >-
         Partie du cortex orbitofrontal située en dehors du sillon olfactif, au-dessus de l’orbite.
         Elle comprend la plupart des gyri orbitaires et des sillons qui les séparent. Elle
         participe aux émotions et à la prise de décision.
+    functions:
+      emotion: {en: emotion, fr: émotions}
+      decision-making: {en: decision-making, fr: prise de décision}
     connection:
       partner: 'learning:{side}:amygdala'
       sources: [folloni-2019, murray-2022]
@@ -3705,8 +3873,8 @@ definitions:
     text:
       en: >-
         The occipital gyrus between the calcarine and collateral sulci. Most cortex inside the
-        calcarine sulcus is labelled separately. Parts of V1 and V2 in this gyrus represent the
-        upper half of the opposite visual field.
+        calcarine sulcus is shown separately. Parts of V1 and V2 in this gyrus represent the upper
+        half of the opposite visual field.
       fr: >-
         Gyrus occipital entre les sillons calcarin et collatéral. L’essentiel du cortex du sillon
         calcarin est représenté séparément. Dans le gyrus lingual, des parties de V1 et de V2
@@ -3717,12 +3885,12 @@ definitions:
       text:
         en: >-
           Fibres from the [lateral geniculate nucleus] reach this part of V1 through Meyer’s loop,
-          the temporal bend of the optic radiation. Damage to the loop can cause visual loss in
-          that quadrant.
+          the temporal bend of the optic radiation. Damage to the loop can cause visual loss in the
+          opposite upper quadrant.
         fr: >-
           Les fibres du [noyau géniculé latéral] rejoignent cette partie de V1 par la boucle de
           Meyer, courbe temporale des radiations optiques. Une lésion de la boucle peut entraîner
-          une perte de vision dans ce quadrant.
+          une perte de vision dans le quadrant supérieur opposé.
   # Klein (full text, appendix): limits of the region in the DKT protocol, a revision of
   # Desikan-Killiany. Between the superior rostral and olfactory sulci. Measured on both brains: the
   # gyrus rectus and the lowest part of the medial face.
@@ -3736,13 +3904,16 @@ definitions:
     sources: [klein-2012, rolls-2020]
     text:
       en: >-
-        The region medial to the olfactory sulcus extends from the gyrus rectus onto the medial
-        surface of the frontal lobe. It forms part of the ventromedial prefrontal cortex, involved
-        in decisions about rewards.
+        The region medial to the olfactory sulcus extends from the gyrus rectus onto the medial face
+        of the frontal lobe. It forms part of the ventromedial prefrontal cortex, involved in
+        decisions about rewards.
       fr: >-
         Cette région située en dedans du sillon olfactif s’étend du gyrus droit à la face médiale
         du lobe frontal. Elle appartient au cortex préfrontal ventromédial, qui participe aux
         décisions liées aux récompenses.
+    functions:
+      decision-making: {en: decisions, fr: décisions}
+      reward: {en: rewards, fr: récompenses}
     connection:
       partner: 'learning:{side}:accumbens'
       sources: [heather-hsu-2020, haber-2016]
@@ -3770,6 +3941,8 @@ definitions:
         Gyrus situé entre les sillons temporaux supérieur et inférieur, avec une partie de leurs
         parois. À gauche, une lésion de sa partie postérieure et de la substance blanche
         sous-jacente peut perturber la compréhension du langage.
+    functions:
+      language-comprehension: {en: language comprehension, fr: compréhension du langage}
     connection:
       partner: 'desikan:{side}:8'
       sources: [martino-2013, bernard-2019, mahdy-ali-2021]
@@ -3797,12 +3970,15 @@ definitions:
     text:
       en: >-
         The gyrus below the hippocampus, medial to the collateral sulcus. The entorhinal cortex at
-        its front is labelled separately. The posterior part responds to scenes and contributes to
+        its front is shown separately. The posterior part responds to scenes and contributes to
         spatial processing and episodic memory.
       fr: >-
         Gyrus situé sous l’hippocampe, en dedans du sillon collatéral. Le cortex entorhinal à
         l’avant est représenté séparément. La partie postérieure répond aux scènes visuelles et
         participe au traitement spatial et à la mémoire épisodique.
+    functions:
+      scenes: {en: scenes, fr: scènes visuelles}
+      long-term-memory: {en: episodic memory, fr: mémoire épisodique}
     connection:
       partner: 'desikan:{side}:10'
       sources: [bubb-2018, greicius-2009, wu-2016, epstein-2008]
@@ -3837,6 +4013,8 @@ definitions:
         Ce lobule situé au-dessus du sillon cingulaire contient du cortex moteur primaire de la
         jambe et du pied opposés. Cet atlas rattache l’essentiel du cortex somatosensoriel
         primaire correspondant à la région postcentrale.
+    functions:
+      motor: {en: motor, fr: moteur}
     connection:
       partner: 'learning:caudal-medulla'
       sources: [he-2023, jang-2014, welniarz-2017, schneider-1994, toyoda-2012]
@@ -3867,16 +4045,19 @@ definitions:
         et le sillon précentral. Elle correspond approximativement à l’aire 44 de Brodmann. À
         gauche, elle forme avec la partie triangulaire la région de Broca, impliquée dans le
         langage.
+    functions:
+      language: {en: language, fr: langage}
     connection:
       partner: 'desikan:{side}:15'
       sources: [yagmurlu-2016, glasser-2008, catani-2007, marchina-2011]
       text:
         en: >-
-          The arcuate fasciculus links it to the [middle temporal gyrus]. This connection is
-          usually larger on the left, where damage can impair speech production.
+          The arcuate fasciculus links the opercular part to the [middle temporal gyrus]. This
+          connection is usually larger on the left, where damage can impair speech production.
         fr: >-
-          Le faisceau arqué la relie au [gyrus temporal moyen]. Cette connexion est généralement
-          plus développée à gauche, où sa lésion peut perturber la production de la parole.
+          Le faisceau arqué relie la partie operculaire au [gyrus temporal moyen]. Cette connexion
+          est généralement plus développée à gauche, où sa lésion peut perturber la production de la
+          parole.
   # Klein (full text, appendix): limits of the region in the DKT protocol, a revision of
   # Desikan-Killiany. Below the horizontal ramus, as far as the lateral arm of the H-shaped orbital
   # sulcus. Measured on both brains: 56 to 68% of it lies on the orbital gyri; it holds 32 to 39% of
@@ -3890,7 +4071,7 @@ definitions:
     sources: [klein-2012, petrides-2002, badre-2007, jackson-2021]
     text:
       en: >-
-        This label covers the inferior frontal gyrus below the horizontal branch of the lateral
+        This region covers the inferior frontal gyrus below the horizontal branch of the lateral
         sulcus, but most of it lies on the outermost orbital gyrus. It includes part of Brodmann
         area 47, linked to retrieving meanings from memory, especially on the left.
       fr: >-
@@ -3920,11 +4101,13 @@ definitions:
       en: >-
         The part of the inferior frontal gyrus between the horizontal and vertical branches of the
         lateral sulcus. It roughly corresponds to Brodmann area 45. On the left it forms Broca’s
-        region with the opercular part.
+        region with the opercular part. Both contribute to language.
       fr: >-
         Partie du gyrus frontal inférieur entre les rameaux horizontal et vertical du sillon
         latéral. Elle correspond approximativement à l’aire 45 de Brodmann. À gauche, elle forme
-        avec la partie operculaire la région de Broca.
+        avec la partie operculaire la région de Broca, impliquée dans le langage.
+    functions:
+      language: {en: language, fr: langage}
     connection:
       partner: 'desikan:{side}:11'
       sources: [giampiccolo-2025, wu-2016b, hau-2016, duffau-2005]
@@ -3950,13 +4133,16 @@ definitions:
     sources: [klein-2012, hinds-2009, ribeiro-2023]
     text:
       en: >-
-        The primary visual cortex (V1) lines the calcarine sulcus and extends onto the
-        neighbouring gyri. This label covers the cortex inside the sulcus. The upper bank
-        represents the lower half of the opposite visual field and the lower bank the upper half.
+        The primary visual cortex (V1) lines the calcarine sulcus and extends onto the neighbouring
+        gyri. This region covers the cortex inside the sulcus. The upper bank represents the lower
+        half of the opposite visual field and the lower bank the upper half.
       fr: >-
         Le cortex visuel primaire (V1) borde le sillon calcarin et s’étend sur les gyri voisins.
-        Cette région correspond au cortex situé dans le sillon. Sa berge supérieure représente la
-        moitié inférieure du champ visuel opposé et sa berge inférieure la moitié supérieure.
+        Cette région correspond au cortex situé dans le sillon. La berge supérieure du sillon
+        représente la moitié inférieure du champ visuel opposé et la berge inférieure la moitié
+        supérieure.
+    functions:
+      visual-perception: {en: visual, fr: visuel}
     connection:
       partner: 'learning:{side}:lateral-geniculate'
       sources: [prasad-2011, usrey-2015]
@@ -3985,6 +4171,8 @@ definitions:
         Une grande partie du cortex somatosensoriel primaire occupe ce gyrus entre le fond du
         sillon central et celui du sillon postcentral. Il représente surtout le côté opposé du
         corps, avec le visage en bas et la jambe en haut.
+    functions:
+      touch: {en: somatosensory, fr: somatosensoriel}
     connection:
       partner: 'learning:{side}:thalamus'
       sources: [delhaye-2018]
@@ -4008,9 +4196,9 @@ definitions:
     sources: [klein-2012, vogt-2016]
     text:
       en: >-
-        This region above the posterior half of the corpus callosum includes posterior
-        midcingulate cortex and some posterior cingulate cortex. Most of the latter falls within
-        the isthmus and precuneus labels.
+        This region above the posterior half of the corpus callosum includes posterior midcingulate
+        cortex and some posterior cingulate cortex. Most of the latter falls within the isthmus and
+        precuneus regions.
       fr: >-
         Cette région au-dessus de la moitié postérieure du corps calleux comprend du cortex
         cingulaire moyen postérieur et une partie du cortex cingulaire postérieur. Ce dernier se
@@ -4044,6 +4232,8 @@ definitions:
         Gyrus compris entre le fond du sillon précentral et celui du sillon central. Le cortex
         moteur primaire (aire 4 de Brodmann) borde la paroi antérieure du sillon central et
         commande surtout le côté opposé du corps. Le cortex prémoteur (aire 6) se situe en avant.
+    functions:
+      motor: {en: motor, fr: moteur}
     connection:
       partner: 'learning:caudal-medulla'
       sources: [jang-2014, welniarz-2017]
@@ -4071,6 +4261,8 @@ definitions:
         Cortex pariétal médial entre la branche marginale du sillon cingulaire et le sillon
         pariéto-occipital. Il participe à l’imagerie visuospatiale, au rappel d’événements passés
         et à la réflexion sur soi.
+    functions:
+      long-term-memory: {en: recall of past events, fr: rappel d’événements passés}
     connection:
       partner: 'desikan:{side}:10'
       sources: [parvizi-2006, zhang-2012, leech-2014]
@@ -4124,6 +4316,8 @@ definitions:
         La partie antérieure du gyrus frontal moyen s’étend jusqu’au pôle frontal. Elle comprend
         du cortex préfrontal dorsolatéral impliqué dans le maintien et la mise à jour des
         informations en mémoire de travail.
+    functions:
+      working-memory: {en: working memory, fr: mémoire de travail}
     connection:
       partner: 'learning:{side}:caudate'
       sources: [haber-2016]
@@ -4147,13 +4341,15 @@ definitions:
     sources: [klein-2012, li-2013, ruan-2018]
     text:
       en: >-
-        The gyrus along the upper edge of the frontal lobe. Its posterior medial surface includes
+        The gyrus along the upper edge of the frontal lobe. The back of its medial face includes
         part of the supplementary motor area. Its anterior regions connect with cognitive control
         and default mode networks.
       fr: >-
         Gyrus qui longe le bord supérieur du lobe frontal. Sa face médiale comprend en arrière une
         partie de l’aire motrice supplémentaire. Ses régions antérieures sont reliées aux réseaux
         du contrôle cognitif et du mode par défaut.
+    functions:
+      motor: {en: motor, fr: motrice}
     connection:
       partner: 'desikan:{side}:18'
       sources: [dick-2019]
@@ -4184,6 +4380,9 @@ definitions:
         Cette région au-dessus du sillon intrapariétal comprend aussi l’essentiel du gyrus
         occipital supérieur. Sa partie pariétale participe aux gestes dirigés vers une cible, au
         déplacement de l’attention et à la manipulation d’informations en mémoire de travail.
+    functions:
+      attention: {en: attention, fr: attention}
+      working-memory: {en: working memory, fr: mémoire de travail}
     connection:
       partner: 'desikan:{side}:24'
       sources: [tomassini-2007, jang-2012, andersen-2014]
@@ -4205,14 +4404,17 @@ definitions:
     sources: [klein-2012, bhaya-grossman-2022, shapleske-1999]
     text:
       en: >-
-        This gyrus above the superior temporal sulcus includes non-primary auditory cortex
-        involved in speech perception. The label extends into the lateral sulcus but excludes the
-        transverse temporal gyrus. On the left, its posterior part overlaps Wernicke’s area.
+        This gyrus above the superior temporal sulcus includes non-primary auditory cortex involved
+        in speech perception. The region extends into the lateral sulcus but excludes the transverse
+        temporal gyrus. On the left, the posterior part of the region overlaps Wernicke’s area.
       fr: >-
         Ce gyrus situé au-dessus du sillon temporal supérieur contient du cortex auditif non
-        primaire impliqué dans la perception de la parole. La région s’étend dans le sillon
-        latéral et exclut le gyrus temporal transverse. À gauche, sa partie postérieure chevauche
-        l’aire de Wernicke.
+        primaire impliqué dans la perception de la parole. La région s’étend dans le sillon latéral
+        et exclut le gyrus temporal transverse. À gauche, la partie postérieure de la région
+        chevauche l’aire de Wernicke.
+    functions:
+      auditory-perception: {en: auditory, fr: auditif}
+      speech-perception: {en: speech perception, fr: perception de la parole}
     connection:
       partner: 'desikan:{side}:34'
       sources: [brugge-2003, hamilton-2021]
@@ -4243,6 +4445,8 @@ definitions:
         Ce gyrus du lobule pariétal inférieur contourne l’extrémité du sillon latéral. Il
         correspond approximativement à l’aire 40 de Brodmann. À gauche, il contribue à
         l’enchaînement des sons de la parole et à la mémoire auditive à court terme.
+    functions:
+      phonological: {en: sequencing speech sounds, fr: enchaînement des sons de la parole}
     connection:
       partner: 'desikan:{side}:18'
       sources: [wang-2016, bernard-2020]
@@ -4269,13 +4473,13 @@ definitions:
     sources: [desikan-2006, bludau-2014]
     text:
       en: >-
-        This label covers only part of the frontal pole. Neighbouring regions include the medial
-        surface. Imaging links the lateral pole to working memory and perception, and the medial
-        pole to emotion and social cognition.
+        This region covers only part of the frontal pole. Neighbouring regions hold the rest,
+        including the medial side. Imaging links the lateral pole to working memory and perception,
+        and the medial pole to emotion and social cognition.
       fr: >-
-        Cette région ne couvre qu’une partie du pôle frontal. Sa face médiale appartient aux
-        régions voisines. L’imagerie associe la face latérale à la mémoire de travail et à la
-        perception, et la face médiale aux émotions et à la cognition sociale.
+        Cette région ne couvre qu’une partie du pôle frontal. Le reste, dont la face médiale,
+        appartient aux régions voisines. L’imagerie associe la face latérale à la mémoire de travail
+        et à la perception, et la face médiale aux émotions et à la cognition sociale.
     connection:
       partner: 'desikan:{side}:33'
       sources: [orr-2015, von-der-heide-2013]
@@ -4300,13 +4504,15 @@ definitions:
     sources: [klein-2012, herlin-2021, mesulam-2023, pascual-2015]
     text:
       en: >-
-        This label covers only part of the temporal pole (Brodmann area 38). The pole has several
+        This region covers only part of the temporal pole (Brodmann area 38). The pole has several
         subdivisions involved in face recognition, social and emotional processing and, chiefly on
         the left, word meaning.
       fr: >-
         Cette région ne recouvre qu’une partie du pôle temporal (aire 38 de Brodmann). Le pôle
         comprend plusieurs régions impliquées dans la reconnaissance des visages, les interactions
         sociales, les émotions et, surtout à gauche, le sens des mots.
+    functions:
+      emotion: {en: emotional, fr: émotions}
     connection:
       partner: 'desikan:{side}:12'
       sources: [hau-2016, von-der-heide-2013]
@@ -4327,23 +4533,27 @@ definitions:
     sources: [klein-2012, morosan-2001]
     text:
       en: >-
-        Heschl’s gyrus lies on the upper surface of the temporal lobe, deep in the lateral sulcus.
-        The primary auditory cortex (Brodmann area 41) largely follows this gyrus, but their
-        boundaries differ.
+        Heschl’s gyrus lies on the upper face of the temporal lobe, deep in the lateral sulcus. The
+        primary auditory cortex (Brodmann area 41) largely follows this gyrus, but their boundaries
+        differ.
       fr: >-
         Le gyrus de Heschl se situe sur la face supérieure du lobe temporal, au fond du sillon
         latéral. Le cortex auditif primaire (aire 41 de Brodmann) suit en grande partie ce gyrus,
         mais leurs limites diffèrent.
+    functions:
+      auditory-perception: {en: auditory, fr: auditif}
     connection:
       partner: 'learning:{side}:medial-geniculate'
       sources: [maffei-2018, bartlett-2013, tanaka-1991, silva-2021]
       text:
         en: >-
-          The auditory radiation carries signals from the [medial geniculate nucleus] to the
-          primary auditory cortex. Bilateral damage to these fibres can cause severe hearing loss.
+          The auditory radiation carries signals from the [medial geniculate nucleus], in animals
+          mainly its ventral division (not shown), to the primary auditory cortex. Bilateral damage
+          can cause severe hearing loss.
         fr: >-
-          Les radiations auditives transmettent les signaux du [noyau géniculé médial] au cortex
-          auditif primaire. Leur atteinte bilatérale peut entraîner une perte auditive sévère.
+          Les radiations auditives transmettent les signaux du [noyau géniculé médial], chez
+          l’animal surtout de sa division ventrale (non représentée), au cortex auditif primaire.
+          Leur atteinte bilatérale peut entraîner une perte auditive sévère.
   # Desikan (abstract): one of the atlas’s regions. Measured on both brains: the short and long
   # insular gyri and just under half of the circular sulcus. Uddin (full text): anatomy and
   # functions. Kurth (full text): sensation and movement behind, emotion and cognition in front.
@@ -4360,6 +4570,9 @@ definitions:
         L’insula se situe au fond du sillon latéral. L’imagerie associe sa partie postérieure aux
         sensations et au mouvement, et sa partie antérieure aux émotions, aux interactions
         sociales et aux tâches cognitives.
+    functions:
+      emotion: {en: emotion, fr: émotions}
+      social-cognition: {en: social processing, fr: interactions sociales}
     connection:
       partner: 'learning:{side}:thalamus'
       sources: [garcia-larrea-2012, dum-2009, ghaziri-2018, baier-2014, garcia-larrea-2010]
@@ -4402,15 +4615,15 @@ definitions:
     sources: [liu-2023, ture-1996, yamamoto-2020]
     text:
       en: >-
-        This atlas uses the term medial lenticulostriate for most of the corpus callosum, usually
-        supplied by pericallosal arteries. The name normally refers to arteries of the basal
-        ganglia. Too few infarcts were confined to this territory to map it, so the authors used
-        anatomical landmarks.
+        This atlas uses the term medial lenticulostriate for most of the corpus callosum, supplied
+        mainly by the pericallosal arteries. The name normally refers to arteries of the basal
+        ganglia. Too few infarcts were confined to this territory to map it, so the authors drew it
+        from earlier anatomical knowledge.
       fr: >-
         L’atlas désigne comme lenticulostrié médial l’essentiel du corps calleux, irrigué surtout
-        par les artères péricalleuses. Ce nom désigne habituellement des artères des ganglions de
-        la base. Faute d’un nombre suffisant d’infarctus limités à ce territoire, les auteurs
-        l’ont délimité à partir de données anatomiques.
+        par les artères péricalleuses. Ce nom désigne habituellement des artères des ganglions de la
+        base. Faute d’un nombre suffisant d’infarctus limités à ce territoire, les auteurs l’ont
+        délimité à partir de connaissances anatomiques antérieures.
   # Territory: Liu (full text), from the infarcts of 1,298 patients. Share of each region covered
   # measured on both brains; the drawn territory also takes about half to three quarters of the
   # inner globus pallidus, which these arteries do not supply. Donzelli (abstract, 21 brains):
@@ -4590,13 +4803,14 @@ definitions:
       en: >-
         This territory covers most of the hippocampus and adjacent white matter. The posterior
         cerebral artery supplies most of the hippocampus, with a smaller contribution from the
-        anterior choroidal artery. The authors used anatomical studies to draw this territory
+        anterior choroidal artery. The authors drew this territory from earlier anatomical knowledge
         because few infarcts were confined to it.
       fr: >-
         Ce territoire couvre la majeure partie de l’hippocampe et la substance blanche voisine.
-        L’artère cérébrale postérieure assure l’essentiel de l’irrigation de l’hippocampe, avec
-        une contribution moindre de l’artère choroïdienne antérieure. Les auteurs ont délimité ce
-        territoire d’après des études anatomiques, faute d’infarctus isolés en nombre suffisant.
+        L’artère cérébrale postérieure assure l’essentiel de l’irrigation de l’hippocampe, avec une
+        contribution moindre de l’artère choroïdienne antérieure. Les auteurs ont délimité ce
+        territoire à partir de connaissances anatomiques antérieures, faute d’infarctus isolés en
+        nombre suffisant.
   # Territory: Liu (full text), from the infarcts of 1,298 patients. Share of each region covered
   # measured on both brains. The drawn territory covers the pons and the medulla.
   # Salerno (full text): branches of the basilar artery for the pons; vertebral arteries and their
@@ -5239,13 +5453,12 @@ definitions:
         d’acétylcholine. Chez le singe, la partie verticale se projette vers l’hippocampe et la
         partie horizontale, vers le bulbe olfactif.
   # Robinson (full text), a meta-analysis of over 100 papers for each caudate nucleus: perception
-  # and action foci in the body, cognition and emotion foci in the head. Haber (full text): the
-  # caudate nucleus as part of the striatum. Place measured on both brains against NextBrain’s
-  # labels: in the wall of the lateral ventricle, behind the head.
+  # and action foci in the body, cognition and emotion foci in the head. Place measured on both
+  # brains against NextBrain’s labels: in the wall of the lateral ventricle, behind the head.
   - id: nextbrain:118
     also: [nextbrain:right:10118]
     source_name: body_of_caudate
-    sources: [robinson-2012, haber-2016]
+    sources: [robinson-2012]
     text:
       en: >-
         The body of the caudate nucleus runs along the outer wall of the lateral ventricle behind

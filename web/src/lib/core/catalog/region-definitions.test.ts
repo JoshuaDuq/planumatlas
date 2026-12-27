@@ -3,9 +3,13 @@ import records from '../../../../../data/region-definitions.yaml';
 import referenceFile from '../../../../../data/reference-records.json';
 import cdmd from '../../../../../public/models/cdmd/manifest.json';
 import mni152 from '../../../../../public/models/mni152/manifest.json';
+import cdmdDomains from '../../../../../public/models/cdmd/neuropsych-domains.json';
+import mni152Domains from '../../../../../public/models/mni152/neuropsych-domains.json';
 import type { Region } from '../../types/index.ts';
 import { labelOf } from './labels.ts';
+import { domainsOf, type NeuropsychDomains } from './neuropsych-domains.ts';
 import definitionOf, {
+  linkedText,
   noteOf,
   partnerOf,
   supplyOf,
@@ -107,6 +111,35 @@ describe('region definitions', () => {
               ).toBe(true);
           }
         }
+      }
+    },
+  );
+
+  const linking = definitions.filter(({ functions }) => functions);
+
+  test.each(linking.map((definition) => [definition.source_name, definition] as const))(
+    '%s links words of its text, each to a function whose map reaches it on every anatomy',
+    (_, definition) => {
+      const ids = Object.keys(definition.functions!);
+      const shown = definitionOf(definition.id)!;
+      for (const lang of ['en', 'fr'] as const) {
+        const pieces = linkedText(shown, lang, new Set(ids));
+        expect(pieces.map(({ text }) => text).join('')).toBe(definition.text[lang]);
+        const linked = pieces.filter(({ functionId }) => functionId);
+        for (const [index, { functionId }] of pieces.entries()) {
+          if (!functionId) continue;
+          expect(pieces[index - 1]!.text).not.toMatch(/\p{L}$/u);
+          expect(pieces[index + 1]!.text).not.toMatch(/^\p{L}/u);
+        }
+        expect(Object.fromEntries(linked.map((piece) => [piece.functionId, piece.text]))).toEqual(
+          Object.fromEntries(ids.map((id) => [id, definition.functions![id]![lang]])),
+        );
+      }
+      for (const [index, file] of [cdmdDomains, mni152Domains].entries()) {
+        const reached = drawnAs(anatomies[index]!, definition).flatMap(({ id }) =>
+          domainsOf(file as unknown as NeuropsychDomains, id).map((domain) => domain.id),
+        );
+        for (const id of ids) expect(reached, id).toContain(id);
       }
     },
   );

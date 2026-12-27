@@ -6,6 +6,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ## [Unreleased]
 
+### Added
+
+- Definitions of cortical and deep regions link functions they name, such as working memory or
+  face recognition, to their maps in the Functions tab. A function is linked where its map reaches
+  the region, on the side shown.
+
 ### Changed
 
 - Shortened region definitions and deficit summaries in English and French. Region sheets

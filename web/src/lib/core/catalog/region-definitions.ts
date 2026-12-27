@@ -3,6 +3,8 @@ import type { Language, Localised, Region } from '../../types/index.ts';
 
 export interface RegionDefinition {
   text: Localised;
+  /** The words of `text` that name a function in the Functions tab, by the function's id. */
+  functions: Record<string, Localised>;
   /** What it connects with. `{side}` in the partner's id stands for the region's own side. */
   connection: { partner: string; text: Record<Language, ConnectionText> } | null;
   sources: { label: string; href: string }[];
@@ -28,6 +30,7 @@ export interface DefinitionData {
     sources: string[];
     keep_note?: boolean;
     text: Localised;
+    functions?: Record<string, Localised>;
     /** The partner's name stands in brackets. */
     connection?: { partner: string; sources: string[]; text: Localised };
   }[];
@@ -56,9 +59,11 @@ function aroundPartner(sentence: string): ConnectionText {
 const data = records as DefinitionData;
 const references = new Map(data.references.map((reference) => [reference.id, reference]));
 const definitions = new Map<string, RegionDefinition>();
-for (const { id, also = [], text, sources, keep_note = false, connection } of data.definitions) {
+for (const record of data.definitions) {
+  const { id, also = [], text, sources, functions = {}, keep_note = false, connection } = record;
   const definition = {
     text,
+    functions,
     connection: connection
       ? {
           partner: connection.partner,
@@ -90,6 +95,30 @@ export const partnerOf = (
   { connection }: RegionDefinition,
   { hemisphere }: Pick<Region, 'hemisphere'>,
 ): string | null => connection?.partner.replace('{side}', hemisphere) ?? null;
+
+/** The text in pieces, the words of each function in `reached` on their own. */
+export function linkedText(
+  { text, functions }: RegionDefinition,
+  lang: Language,
+  reached: ReadonlySet<string>,
+): { text: string; functionId?: string }[] {
+  const whole = text[lang];
+  const links = Object.entries(functions)
+    .filter(([id]) => reached.has(id))
+    .map(([functionId, words]) => ({
+      functionId,
+      text: words[lang],
+      at: whole.indexOf(words[lang]),
+    }))
+    .sort((a, b) => a.at - b.at);
+  let from = 0;
+  const pieces = links.flatMap(({ at, ...link }) => {
+    const before = { text: whole.slice(from, at) };
+    from = at + link.text.length;
+    return [before, link];
+  });
+  return [...pieces, { text: whole.slice(from) }];
+}
 
 /** The definition as a reader sees it, its connection included. */
 export function fullText({ text, connection }: RegionDefinition, lang: Language): string {
