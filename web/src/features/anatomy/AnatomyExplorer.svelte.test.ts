@@ -443,8 +443,13 @@ describe('the sentences after the list', () => {
         const style = getComputedStyle(box);
         sample.style.font = style.font;
         await document.fonts.ready;
-        const width =
-          box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        // Not clientWidth: Chromium 159 leaves an input's padding out of it.
+        const width = [
+          style.borderLeftWidth,
+          style.paddingLeft,
+          style.paddingRight,
+          style.borderRightWidth,
+        ].reduce((room, edge) => room - parseFloat(edge), box.getBoundingClientRect().width);
         expect(sample.getBoundingClientRect().width).toBeLessThanOrEqual(width);
       }
     } finally {
