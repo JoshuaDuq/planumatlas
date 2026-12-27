@@ -114,19 +114,21 @@ export function surfaceOf(
   cubes.isolation = ISOLATION;
   cubes.field.set(field);
   cubes.update();
-  // MarchingCubes writes past its buffer silently; a surface that does not fit would come back cut.
-  if (cubes.count > capacity * 3)
+  // MarchingCubes stops at a full buffer with only a warning, so a full one may be a cut surface.
+  const { count } = cubes.geometry.drawRange;
+  if (count >= capacity * 3)
     throw new Error(`A lesion surface needs more than ${capacity} triangles.`);
-  const positions = new Float32Array(cubes.count * 3);
+  const positions = new Float32Array(count * 3);
   const point = new Vector3();
   const middle = size / 2;
-  for (let v = 0; v < cubes.count; v++) {
+  for (let v = 0; v < count; v++) {
+    const at = cubes.indexArray[v]! * 3;
     // The cubes span [-1, 1] over the field: back to the field's voxels, then the masks' grid, then RAS.
     point
       .set(
-        cubes.positionArray[v * 3]! * middle + middle + origin[0]!,
-        cubes.positionArray[v * 3 + 1]! * middle + middle + origin[1]!,
-        cubes.positionArray[v * 3 + 2]! * middle + middle + origin[2]!,
+        cubes.positionArray[at]! * middle + middle + origin[0]!,
+        cubes.positionArray[at + 1]! * middle + middle + origin[1]!,
+        cubes.positionArray[at + 2]! * middle + middle + origin[2]!,
       )
       .applyMatrix4(voxelToRas);
     positions.set([point.x, point.y, point.z], v * 3);
