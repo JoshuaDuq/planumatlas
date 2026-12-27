@@ -14,6 +14,10 @@ export const regionDefinitions = {
   get partnerOf() {
     return lazy.view.component?.partnerOf ?? null;
   },
+  /** Splits a definition around the functions it links; null until the texts are here. */
+  get linkedText() {
+    return lazy.view.component?.linkedText ?? null;
+  },
   /** Looks up a region's placement note; null until the texts are here. */
   get noteOf() {
     return lazy.view.component?.noteOf ?? null;

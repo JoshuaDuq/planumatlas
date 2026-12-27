@@ -306,7 +306,47 @@ describe('selected region', () => {
     test('names a partner the open brain does not draw without a link', async () => {
       await render(Fixture, { regionId: 'destrieux:left:28', without: 'learning:left:thalamus' });
       expect(text(definition()!)).toMatch(/through the thalamus\.$/);
-      expect(definition()!.querySelector('[role=button]')).toBeNull();
+      expect(definition()!.querySelector('[role=button]:not([data-function])')).toBeNull();
+    });
+
+    test.each([
+      ['destrieux:left:15', 'en', 'working memory', 'working-memory'],
+      ['destrieux:right:21', 'fr', 'visages', 'faces'],
+      ['learning:left:amygdala', 'en', 'emotion', 'emotion'],
+    ] as const)('%s opens a function from its words (%s)', async (regionId, lang, name, id) => {
+      const calls: string[] = [];
+      await render(Fixture, { regionId, lang, calls });
+      const link = page.getByRole('button', { name, exact: true });
+      await link.click();
+      (link.element() as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard(' ');
+      expect(calls).toEqual(Array(3).fill(`function:${id}`));
+    });
+
+    test('links a function only on the side its map reaches, and leaves the text as written', async () => {
+      const links = () => [...definition()!.querySelectorAll('[data-function]')].map(text);
+      const screen = await render(Fixture, { regionId: 'desikan:right:35' });
+      expect(links()).toEqual(['emotion', 'social processing']);
+      const written = text(definition()!);
+      expect(written).toMatch(
+        /anterior insula to emotion, social processing and cognitive tasks\. /,
+      );
+      await screen.rerender({ regionId: 'desikan:left:35' });
+      expect(links()).toEqual(['emotion']);
+      expect(text(definition()!)).toBe(written);
+    });
+
+    test('Restore returns to the word that opened the function, on that region alone', async () => {
+      let back!: () => Promise<boolean>;
+      const props = { onopened: (restore: () => Promise<boolean>) => (back = restore) };
+      const screen = await render(Fixture, { regionId: 'destrieux:left:15', ...props });
+      await page.getByRole('button', { name: 'working memory', exact: true }).click();
+      await screen.rerender({ regionId: null });
+      expect(await back()).toBe(false);
+      await screen.rerender({ regionId: 'destrieux:left:15' });
+      expect(await back()).toBe(true);
+      expect(text(document.activeElement!)).toBe('working memory');
     });
 
     test('takes the place of the note on what the unit gathers, which opens with its parts', async () => {

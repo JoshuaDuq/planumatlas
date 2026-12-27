@@ -6,6 +6,18 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ## [Unreleased]
 
+### Added
+
+- Definitions of cortical and deep regions link functions they name, such as working memory or
+  face recognition, to their maps in the Functions tab. A function is linked where its map reaches
+  the region, on the side shown.
+
+### Changed
+
+- Shortened region definitions and deficit summaries in English and French. Region sheets
+  distinguish atlas boundaries from anatomical landmarks. Deficit profiles give examples
+  that help distinguish similar symptoms.
+
 ## [0.2.0] - 2026-12-26
 
 Archived at [doi:10.5281/zenodo.25666790](https://doi.org/10.5281/zenodo.25666790).

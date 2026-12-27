@@ -39,7 +39,10 @@
     functionalRegionOf,
     type FunctionalRegions,
   } from '../../lib/core/catalog/functional-regions.ts';
-  import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';
+  import {
+    functionsAt,
+    type NeuropsychDomains,
+  } from '../../lib/core/catalog/neuropsych-domains.ts';
   import type { BoundaryCertainty } from '../../lib/core/catalog/boundary-certainty.ts';
   import type { SegmentationAgreement } from '../../lib/core/catalog/segmentation-agreement.ts';
   import type { ReceptorFingerprints } from '../../lib/core/catalog/receptor-fingerprints.ts';
@@ -63,7 +66,7 @@
   import { loadRegionDefinitions, regionDefinitions } from './region-definitions.svelte.ts';
   import DomainSection from './DomainSection.svelte';
   import FunctionalSection from './FunctionalSection.svelte';
-  import NetworkSection from './NetworkSection.svelte';
+  import { loadNetworkSection, networkSection } from './network-section.svelte.ts';
   import { loadReceptorSection, receptorSection } from './receptor-section.svelte.ts';
   import { loadStimulationSection, stimulationSection } from './stimulation-section.svelte.ts';
   import { ftractSection, loadFtractSection } from './ftract-section.svelte.ts';
@@ -256,6 +259,11 @@
     const id = definition && region ? regionDefinitions.partnerOf?.(definition, region) : null;
     return id && catalog.get(id) ? id : null;
   });
+  const definitionText = $derived.by(() => {
+    if (!definition || !region) return [];
+    const reached = new Set(domains ? functionsAt(domains, region.id).map(({ id }) => id) : []);
+    return regionDefinitions.linkedText!(definition, lang, reached);
+  });
   const noteInParts = $derived(definition !== null && !definition.keepNote);
   // A lesson says it in its own notes, but not that a position is estimated.
   const limits = $derived.by(() => {
@@ -275,6 +283,11 @@
   $effect(() => {
     if (mayHaveDonorTissue(region))
       void import('./DonorSection.svelte').then((module) => (DonorSection = module.default));
+  });
+
+  const NetworkSection = $derived(networkSection.component);
+  $effect(() => {
+    if (region) void loadNetworkSection();
   });
 
   const FtractSection = $derived(ftractSection.component);
@@ -350,6 +363,18 @@
     requestFocus(FOCUS_TARGETS.regionTitle, { focusVisible: false });
   });
 
+  let definitionBody = $state<HTMLElement>();
+  function openFunction(id: string) {
+    const regionId = region!.id;
+    onfunction(id, async () => {
+      await tick();
+      if (region?.id !== regionId) return false;
+      const link = definitionBody?.querySelector<HTMLElement>(`[data-function="${id}"]`);
+      link?.focus();
+      return link !== undefined && link === document.activeElement;
+    });
+  }
+
   const uid = $props.id();
   const copy = $derived(t(lang, 'inspector'));
   // Isolate and Hide wait behind More; once shown they stay for the next regions, and Restore always shows.
@@ -399,15 +424,16 @@
 </script>
 
 <!-- Not a button: the browser keeps those in one block, and a long name has to wrap with its sentence. -->
-{#snippet partnerLink(id: string, name: string)}<span
+{#snippet textLink(name: string, open: () => void, functionId?: string)}<span
     class="region-partner"
     role="button"
     tabindex="0"
-    onclick={() => openPartner(id)}
+    data-function={functionId}
+    onclick={open}
     onkeydown={(event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
-      openPartner(id);
+      open();
     }}
   >
     {name}
@@ -452,11 +478,17 @@
       </dd>
     </dl>
     {#if definition}
-      <p class="region-definition">
-        {definition.text[lang]}
+      <p class="region-definition" bind:this={definitionBody}>
+        {#each definitionText as { text, functionId }, index (index)}{#if functionId}{@render textLink(
+              text,
+              () => openFunction(functionId),
+              functionId,
+            )}{:else}{text}{/if}{/each}
         {#if definition.connection}
           {@const { before, name, after } = definition.connection.text[lang]}
-          {before}{#if partner}{@render partnerLink(partner, name)}{:else}{name}{/if}{after}
+          {before}{#if partner}{@render textLink(name, () =>
+              openPartner(partner),
+            )}{:else}{name}{/if}{after}
         {/if}
       </p>
       <SourceLinks {lang} sources={definition.sources} />
@@ -569,19 +601,21 @@
     <h3 class="index-caption">{copy.aboutIndex}</h3>
     <DomainSection region={measured} {lang} {domains} {onfunction} />
     {@render relatedDeficits?.()}
-    <NetworkSection
-      region={measured}
-      {lang}
-      colors={networkColors}
-      {cabNp}
-      striatal={striatalNetworks}
-      yeo17={networks17}
-      shares17={regionNetworks17}
-      citations={{
-        yeo: manifest?.networks?.citation as string | undefined,
-        cabNp: manifest?.cab_np?.citation as string | undefined,
-      }}
-    />
+    {#if NetworkSection}
+      <NetworkSection
+        region={measured}
+        {lang}
+        colors={networkColors}
+        {cabNp}
+        striatal={striatalNetworks}
+        yeo17={networks17}
+        shares17={regionNetworks17}
+        citations={{
+          yeo: manifest?.networks?.citation as string | undefined,
+          cabNp: manifest?.cab_np?.citation as string | undefined,
+        }}
+      />
+    {/if}
     {#if landmarkSelected === undefined}{@render relatedCircuits?.()}{/if}
     <Constituents
       {region}
