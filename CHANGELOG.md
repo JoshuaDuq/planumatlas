@@ -6,6 +6,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ## [Unreleased]
 
+### Changed
+
+- Shortened region definitions and deficit summaries in English and French. Region sheets
+  distinguish atlas boundaries from anatomical landmarks. Deficit profiles give examples
+  that help distinguish similar symptoms.
+
 ## [0.2.0] - 2026-12-26
 
 Archived at [doi:10.5281/zenodo.25666790](https://doi.org/10.5281/zenodo.25666790).

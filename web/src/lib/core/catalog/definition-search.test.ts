@@ -44,9 +44,12 @@ test('a term is found as whole words only', () => {
 test.each([
   ['visual cortex', 'en', 'calcarine'],
   ['auditory cortex', 'en', 'G_temp_sup-G_T_transv'],
+  ['motor cortex', 'en', 'G_precentral'],
   ['somatosensory cortex', 'en', 'G_postcentral'],
   ['cortex visuel', 'fr', 'calcarine'],
+  ['cortex auditif', 'fr', 'G_temp_sup-G_T_transv'],
   ['cortex moteur', 'fr', 'G_precentral'],
+  ['cortex somatosensoriel', 'fr', 'G_postcentral'],
 ] as const)('%s finds the region of the primary area first', (query, lang, source) => {
   expect(sourceName(find(query, lang)[0]!.id)).toContain(source);
 });

@@ -22,8 +22,8 @@ deficits:
     domain: {en: Language, fr: Langage}
     group: language-number
     summary:
-      en: Acquired language impairment can affect understanding, expression, naming, repetition, reading or writing in different combinations. Difficulties using language can occur alongside a separate disorder of speech-motor planning or control.
-      fr: Un trouble acquis du langage peut toucher la compréhension, l’expression, la dénomination, la répétition, la lecture ou l’écriture selon différentes combinaisons. Les difficultés de langage peuvent s’accompagner d’un trouble distinct de la planification ou du contrôle moteur de la parole.
+      en: Aphasia is an acquired language disorder. It can affect understanding, speaking, naming, repetition, reading or writing. A separate difficulty planning or controlling speech movements may occur alongside it.
+      fr: L’aphasie est un trouble acquis du langage. Elle peut toucher la compréhension, l’expression orale, la dénomination, la répétition, la lecture ou l’écriture. Un trouble distinct de la planification ou du contrôle des mouvements de la parole peut s’y ajouter.
     aliases:
       en:
         - language comprehension
@@ -52,8 +52,8 @@ deficits:
     domain: {en: Memory, fr: Mémoire}
     group: memory
     summary:
-      en: Acquired anterograde amnesia impairs the ability to learn and retain events or other new information beyond the immediate interval. Retrograde amnesia affects access to information learned before onset and can accompany this new-learning difficulty.
-      fr: L’amnésie antérograde acquise altère la capacité d’apprendre et de retenir durablement de nouveaux événements ou d’autres informations. L’amnésie rétrograde touche l’accès aux souvenirs et connaissances acquis avant le début du trouble et peut accompagner cette difficulté d’apprentissage.
+      en: Anterograde amnesia makes it difficult to form lasting memories of new events or information. Retrograde amnesia affects recall of events or information from before the onset of the disorder. Both can occur together.
+      fr: L’amnésie antérograde rend difficile la mémorisation durable de nouveaux événements ou de nouvelles informations. L’amnésie rétrograde perturbe le rappel de souvenirs ou de connaissances antérieurs au trouble. Les deux formes peuvent coexister.
     aliases:
       en: [memory loss, forgetfulness, anterograde amnesia, learning, hippocampus, Korsakoff syndrome]
       fr: [perte de mémoire, oubli, amnésie antérograde, apprentissage, hippocampe, syndrome de Korsakoff]
@@ -63,8 +63,8 @@ deficits:
     domain: {en: Spatial attention, fr: Attention spatiale}
     group: attention-executive
     summary:
-      en: Hemispatial neglect reduces attention or responses to one side of surrounding space after a focal brain injury. A person may overlook one side of the scene or one side of individual objects.
-      fr: La négligence spatiale réduit l’attention ou les réponses à un côté de l’espace environnant après une lésion cérébrale focale. La personne peut négliger un côté de la scène ou un côté des objets.
+      en: In hemispatial neglect, a person pays less attention to one side of space after a brain injury. They may overlook one side of a scene or the same side of each object in it.
+      fr: Après une lésion cérébrale, la personne prête moins attention à un côté de l’espace. Elle peut négliger une moitié de la scène ou le même côté de chacun des objets qui la composent.
     aliases:
       en: [neglect, inattention, unilateral neglect, visuospatial, visual exploration]
       fr: [héminégligence, négligence unilatérale, inattention, visuospatial, exploration visuelle]
@@ -74,8 +74,8 @@ deficits:
     domain: {en: Praxis, fr: Praxies}
     group: sensorimotor
     summary:
-      en: Acquired limb apraxia impairs skilled actions or imitation of postures beyond what elementary motor or sensory deficits or poor comprehension explain. Imitating gestures, pantomiming tool use without handling the tool and using real tools can be affected to different degrees.
-      fr: L’apraxie gestuelle acquise perturbe les actions habiles ou l’imitation de postures au-delà de ce qu’expliquent des troubles moteurs ou sensoriels élémentaires ou une mauvaise compréhension. L’imitation de gestes, la pantomime d’utilisation d’un outil sans le manipuler et l’utilisation réelle d’outils peuvent être atteintes à des degrés différents.
+      en: Limb apraxia impairs skilled gestures more than weakness, sensory loss or poor comprehension can explain. A person may struggle to imitate a gesture or show how to use a tool, yet perform better with the tool in hand.
+      fr: L’apraxie gestuelle perturbe les gestes appris au-delà de ce qu’expliquent une faiblesse, un déficit sensitif ou un trouble de compréhension. La personne peut avoir du mal à imiter un geste ou à mimer l’utilisation d’un outil, mais mieux réussir avec l’outil en main.
     aliases:
       en: [apraxia, gesture imitation, hand postures, finger postures, ideomotor apraxia, pantomime, tool use, object use, deep apraxia]
       fr: [apraxie, imitation de gestes, postures de la main, postures des doigts, apraxie idéomotrice, pantomime, utilisation d’outils, utilisation d’objets, apraxie profonde]
@@ -96,8 +96,8 @@ deficits:
     domain: {en: Visual recognition, fr: Reconnaissance visuelle}
     group: perception
     summary:
-      en: Acquired visual agnosia is difficulty recognizing visually presented stimuli beyond what a basic visual impairment can explain. It can affect recognition of everyday objects or of familiar faces.
-      fr: L’agnosie visuelle acquise est un trouble de la reconnaissance des stimuli présentés visuellement qui dépasse ce qu’explique une atteinte visuelle élémentaire. Elle peut toucher la reconnaissance des objets usuels ou des visages familiers.
+      en: Visual agnosia is difficulty recognizing familiar objects, faces or other stimuli by sight. A basic loss of vision alone cannot explain the difficulty.
+      fr: L’agnosie visuelle est une difficulté à reconnaître par la vue des objets usuels, des visages familiers ou d’autres stimuli. Un déficit visuel élémentaire ne suffit pas à l’expliquer.
     aliases:
       en: [agnosia, prosopagnosia, face blindness, face recognition, facial configuration, object agnosia, object recognition, visual form agnosia]
       fr: [agnosie, prosopagnosie, reconnaissance des visages, configuration faciale, agnosie des objets, reconnaissance des objets, agnosie visuelle des formes]
@@ -118,8 +118,8 @@ deficits:
     domain: {en: Vision, fr: Vision}
     group: perception
     summary:
-      en: Homonymous hemianopia is loss of vision in all or part of the same half of the visual field in both eyes after injury behind the optic chiasm. In laboratory tests, some people can detect stimuli within an area where clinical perimetry shows reduced sensitivity.
-      fr: L’hémianopsie homonyme est une perte visuelle qui touche tout ou partie du même hémichamp dans les deux yeux après une lésion située derrière le chiasma optique. En laboratoire, certaines personnes détectent des stimuli dans une zone où la périmétrie clinique montre une sensibilité réduite.
+      en: In homonymous hemianopia, vision is lost in all or part of the same half of the visual field in both eyes. The injury lies behind the optic chiasm. Laboratory tests sometimes reveal residual sensitivity in the affected field.
+      fr: L’hémianopsie homonyme touche tout ou partie de la même moitié du champ visuel des deux yeux. La lésion se situe derrière le chiasma optique. Les tests de laboratoire révèlent parfois une sensibilité résiduelle dans la zone atteinte.
     aliases:
       en: [homonymous hemianopsia, homonymous visual field loss]
       fr: [hémianopie homonyme, déficit homonyme du champ visuel]
@@ -140,8 +140,8 @@ deficits:
     domain: {en: Speech motor planning, fr: Planification motrice de la parole}
     group: language-number
     summary:
-      en: After a brain lesion, apraxia of speech impairs the planning and programming of movements for speech. Speech can be effortful and slow, with distorted sounds and disrupted timing or stress.
-      fr: Après une lésion cérébrale, l’apraxie de la parole perturbe la planification et la programmation des mouvements nécessaires à la parole. La parole peut être laborieuse et lente, avec des sons déformés et un rythme ou une accentuation perturbés.
+      en: Apraxia of speech disrupts the planning and programming of speech movements. Speech may be slow and effortful, with distorted sounds, uneven timing or misplaced stress.
+      fr: L’apraxie de la parole perturbe la planification et la programmation des mouvements nécessaires pour parler. La parole peut être lente et laborieuse, avec des sons déformés, un rythme irrégulier ou une accentuation inhabituelle.
     aliases:
       en: [speech apraxia, acquired apraxia of speech, acquired verbal apraxia, speech motor planning impairment]
       fr: [apraxie verbale, apraxie acquise de la parole, apraxie articulatoire, trouble de la planification motrice de la parole]
@@ -162,8 +162,8 @@ deficits:
     domain: {en: Visuomotor control, fr: Contrôle visuomoteur}
     group: sensorimotor
     summary:
-      en: Optic ataxia is inaccurate reaching toward a visible target after focal brain injury despite enough vision and movement to attempt the reach. Errors are often larger for peripheral targets than for targets the person is looking at.
-      fr: L’ataxie optique est un trouble de la précision du geste vers une cible visible après une lésion cérébrale focale, malgré une vision et une motricité suffisantes pour tenter de l’atteindre. Les erreurs sont souvent plus marquées pour les cibles périphériques que pour celles que la personne fixe.
+      en: In optic ataxia, a person reaches inaccurately for objects they can see. Errors often increase when the target is in peripheral vision. Basic visual or movement difficulties alone do not explain the errors.
+      fr: Dans l’ataxie optique, la personne dirige mal la main vers une cible qu’elle voit, surtout en vision périphérique. Des troubles visuels ou moteurs élémentaires ne suffisent pas à expliquer les erreurs.
     aliases:
       en: [optic misreaching, peripheral misreaching, Bálint syndrome]
       fr: [erreurs de pointage visuel, erreurs de pointage en vision périphérique, syndrome de Bálint]
@@ -184,8 +184,8 @@ deficits:
     domain: {en: Somatic sensation, fr: Sensibilité somatique}
     group: sensorimotor
     summary:
-      en: Reduced ability to feel touch, pressure or pinprick, or to sense limb position, can follow stroke. Lesions in and around the postcentral gyrus, parietal operculum and nearby white matter can affect these abilities in different combinations.
-      fr: Après un AVC, la perception du toucher, de la pression ou de la piqûre, ou encore la perception de la position d’un membre, peut diminuer. Des lésions du gyrus postcentral, de l’opercule pariétal et de la substance blanche voisine peuvent altérer ces fonctions dans des combinaisons différentes.
+      en: A stroke can reduce sensitivity to touch, pressure or pinprick or impair the sense of limb position. The combination varies with damage to the postcentral gyrus, parietal operculum or nearby white matter.
+      fr: Un AVC peut diminuer la sensibilité au toucher, à la pression ou à la piqûre, ou perturber la perception de la position des membres. Ces troubles se combinent différemment selon l’atteinte du gyrus postcentral, de l’opercule pariétal ou de la substance blanche voisine.
     aliases:
       en: [hypoesthesia, hypoaesthesia, numbness, somatic sensory loss, impaired somatic sensation]
       fr: [hypoesthésie, engourdissement, perte sensitive, déficit de la sensibilité somatique]
@@ -217,8 +217,8 @@ deficits:
     domain: {en: Valuation and choice, fr: Valeur et choix}
     group: attention-executive
     summary:
-      en: After acquired brain injury, some adults have difficulty choosing advantageously when options involve gains, losses or uncertainty. Gambling tasks can reveal difficulty learning from outcomes or adjusting choices to known odds.
-      fr: Après une lésion cérébrale acquise, certains adultes éprouvent des difficultés à faire des choix avantageux lorsque les options comportent des gains, des pertes ou une incertitude. Les tâches de jeu peuvent révéler une difficulté à tirer parti des résultats précédents ou à ajuster ses choix à des probabilités connues.
+      en: After brain injury, a person may struggle to weigh potential gains against losses. Gambling tasks can reveal difficulty learning from outcomes or adjusting choices to known odds.
+      fr: Après une lésion cérébrale, la personne peut avoir du mal à évaluer les gains et les pertes possibles. Les tâches de jeu peuvent révéler une difficulté à tirer parti des résultats précédents ou à adapter ses choix aux probabilités connues.
     aliases:
       en: [Iowa Gambling Task, decision-making under uncertainty, decision-making under risk, value-based choice]
       fr: [tâche de jeu de l’Iowa, prise de décision sous incertitude, prise de décision sous risque, choix fondé sur la valeur]
@@ -272,8 +272,8 @@ deficits:
     domain: {en: Motivation, fr: Motivation}
     group: social-emotional
     summary:
-      en: Abulia is a marked reduction in the spontaneous initiation of actions and speech, sometimes with less spontaneous thought. People may still speak or act when prompted, and the most severe loss of initiative approaches akinetic mutism.
-      fr: L’aboulie est une diminution marquée de l’initiative spontanée dans l’action et la parole, parfois accompagnée d’un appauvrissement de la pensée spontanée. La sollicitation peut encore susciter une réponse, et les formes les plus sévères se rapprochent du mutisme akinétique.
+      en: Abulia markedly reduces the initiative to act or speak. A person may still respond when prompted. In severe cases, the loss of initiative approaches akinetic mutism.
+      fr: L’aboulie se traduit par une forte baisse de l’initiative dans les actes et la parole. La personne peut encore répondre si on la sollicite. Les formes sévères se rapprochent du mutisme akinétique.
     aliases:
       en: [aboulia, loss of initiative, reduced spontaneous speech, caudate, basal ganglia, motivation]
       fr: [perte d’initiative, diminution de la parole spontanée, noyau caudé, noyaux gris centraux, motivation]
@@ -283,8 +283,8 @@ deficits:
     domain: {en: Movement, fr: Mouvement}
     group: sensorimotor
     summary:
-      en: Motor parkinsonism combines bradykinesia with rigidity or rest tremor. It can accompany neurodegeneration or follow focal injury to the substantia nigra or basal ganglia.
-      fr: Le syndrome parkinsonien moteur associe une bradykinésie à une rigidité ou à un tremblement de repos. Il peut accompagner une maladie neurodégénérative ou survenir après une lésion focale de la substance noire ou des noyaux gris centraux.
+      en: Parkinsonism combines slowed movement (bradykinesia) with rigidity or tremor at rest. It can accompany neurodegeneration or follow a focal injury to the substantia nigra or basal ganglia.
+      fr: Le syndrome parkinsonien associe une lenteur des mouvements (bradykinésie) à une rigidité ou à un tremblement de repos. Il peut accompagner une maladie neurodégénérative ou suivre une lésion focale de la substance noire ou des noyaux gris centraux.
     aliases:
       en: [motor parkinsonism, parkinsonian syndrome, secondary parkinsonism]
       fr: [syndrome parkinsonien moteur, parkinsonisme, syndrome parkinsonien secondaire]
@@ -305,8 +305,8 @@ deficits:
     domain: {en: Consciousness, fr: Conscience}
     group: attention-executive
     summary:
-      en: Coma is a state of unarousable unresponsiveness in which the eyes remain closed despite stimulation and the bedside examination shows no purposeful response. Focal injury to the upper brainstem is one structural cause in adults.
-      fr: Le coma est un état dans lequel la personne ne peut être éveillée, garde les yeux fermés malgré les stimulations et ne présente aucune réponse volontaire à l’examen clinique. Une lésion focale de la partie supérieure du tronc cérébral est une cause structurelle chez l’adulte.
+      en: A person in a coma cannot be awakened. Despite stimulation, the eyes stay closed and there is no purposeful response. In adults, one possible cause is a focal injury to the upper brainstem.
+      fr: Une personne dans le coma ne peut pas être réveillée. Malgré les stimulations, elle garde les yeux fermés et ne présente aucune réponse volontaire. Chez l’adulte, une lésion focale du haut du tronc cérébral est une cause possible.
     aliases:
       en: [brainstem coma, arousal, brainstem, reticular formation, tegmentum, pons]
       fr: [coma du tronc cérébral, éveil, tronc cérébral, formation réticulée, tegmentum, pont]
@@ -338,8 +338,8 @@ deficits:
     domain: {en: Vision, fr: Vision}
     group: perception
     summary:
-      en: Acquired loss or marked impairment of visual motion perception can make movement appear discontinuous. Laboratory tests can measure which components of motion perception are affected.
-      fr: Une perte ou une altération marquée et acquise de la perception visuelle du mouvement peut donner l’impression que les objets se déplacent par à-coups. Les épreuves de laboratoire permettent d’évaluer certaines composantes de la perception du mouvement.
+      en: Akinetopsia is a severe reduction or loss of visual motion perception. A moving object may appear to jump from one position to the next instead of moving smoothly.
+      fr: L’akinétopsie est une altération majeure ou une perte de la perception visuelle du mouvement. Un objet en mouvement peut sembler passer brusquement d’une position à une autre, par à-coups.
     aliases:
       en: [motion blindness, movement vision, V5, MT, occipitotemporal, patient LM]
       fr: [cécité au mouvement, vision du mouvement, V5, MT, occipito-temporal, patiente LM]
@@ -360,8 +360,8 @@ deficits:
     domain: {en: Cognition and affect, fr: Cognition et affect}
     group: attention-executive
     summary:
-      en: After an acquired cerebellar lesion in adulthood, difficulties can arise with executive function, visuospatial processing, language and regulation of affect. The pattern and severity vary, and cognitive or affective changes can occur with little motor incoordination.
-      fr: Après une lésion cérébelleuse acquise à l’âge adulte, des troubles des fonctions exécutives, du traitement visuospatial, du langage et de la régulation des affects peuvent apparaître. Leur profil et leur intensité varient, et des troubles cognitifs ou affectifs peuvent survenir malgré une incoordination motrice discrète.
+      en: Cerebellar injury in adults can disrupt executive functions such as planning, as well as spatial processing, language or emotional regulation. These difficulties can occur even when movement coordination is only mildly affected.
+      fr: Chez l’adulte, une lésion du cervelet peut perturber les fonctions exécutives, comme la planification, ainsi que le traitement visuospatial, le langage ou la régulation des émotions. Ces troubles peuvent survenir même si la coordination motrice est peu touchée.
     aliases:
       en: [Schmahmann syndrome, CCAS]
       fr: [syndrome de Schmahmann, CCAS]
@@ -371,8 +371,8 @@ deficits:
     domain: {en: Speech motor execution, fr: Exécution motrice de la parole}
     group: language-number
     summary:
-      en: Dysarthria is an acquired difficulty executing the movements of speech. Impaired strength, speed or coordination can affect articulation, voice and speech rhythm.
-      fr: La dysarthrie est une difficulté acquise à exécuter les mouvements de la parole. Une atteinte de la force, de la vitesse ou de la coordination peut modifier l’articulation, la voix et le rythme de la parole.
+      en: Dysarthria affects the execution of speech movements. Changes in muscle strength, speed or coordination can alter articulation, voice quality and speech rhythm.
+      fr: La dysarthrie perturbe l’exécution des mouvements nécessaires à la parole. Une modification de la force, de la vitesse ou de la coordination musculaire peut altérer l’articulation, la voix et le rythme de la parole.
     aliases:
       en: [slurred speech, motor speech execution disorder, acquired dysarthria, post-stroke dysarthria, dysarthria–clumsy hand syndrome]
       fr: [parole empâtée, trouble de l’exécution motrice de la parole, dysarthrie acquise, dysarthrie après AVC, syndrome dysarthrie–main malhabile]
@@ -393,8 +393,8 @@ deficits:
     domain: {en: Writing behaviour, fr: Comportement d’écriture}
     group: language-number
     summary:
-      en: After focal brain injury in adulthood, a person may begin writing spontaneously or in response to a prompt and continue far beyond what the situation calls for. The writing can be grammatically intact while the content is hard to follow and the placement of lines on the page is disordered.
-      fr: Après une lésion cérébrale focale à l’âge adulte, une personne peut se mettre à écrire spontanément ou sur sollicitation et poursuivre bien au-delà de ce que la situation demande. La grammaire peut rester correcte alors que le propos est difficile à suivre et que la disposition des lignes sur la page est désorganisée.
+      en: In acquired hypergraphia, a person writes far more than the situation calls for, spontaneously or when prompted. Grammar may remain intact even when the content is hard to follow and lines are disorganised on the page.
+      fr: Dans l’hypergraphie acquise, la personne écrit bien plus que la situation ne le demande, spontanément ou sur sollicitation. La grammaire peut rester correcte malgré un propos difficile à suivre et une disposition désordonnée des lignes.
     aliases:
       en: [hypergraphia, post-stroke hypergraphia, acquired hypergraphia, Yamadori-type hypergraphia]
       fr: [hypergraphie, hypergraphie après AVC, hypergraphie acquise, hypergraphie de type Yamadori]
@@ -459,8 +459,8 @@ deficits:
     domain: {en: Competitive visual attention, fr: Compétition attentionnelle visuelle}
     group: attention-executive
     summary:
-      en: Visual extinction is the repeated omission of a target on one side during simultaneous presentation with a target on the other side. The person can detect the target on its own, and visual extinction can occur with or without spatial neglect.
-      fr: L’extinction visuelle se manifeste par l’omission répétée d’une cible d’un côté lorsque deux cibles sont présentées simultanément, une de chaque côté. La personne peut détecter la cible présentée seule et l’extinction visuelle peut survenir avec ou sans négligence spatiale.
+      en: A person detects a visual target presented alone but repeatedly misses it when another appears simultaneously on the opposite side. Visual extinction can occur with or without spatial neglect.
+      fr: La personne détecte une cible visuelle présentée seule, mais l’omet à plusieurs reprises lorsqu’une autre apparaît en même temps du côté opposé. L’extinction visuelle peut survenir avec ou sans négligence spatiale.
     aliases:
       en: [extinction, visual double simultaneous stimulation, visual extinction on confrontation, bilateral visual stimulation]
       fr: [extinction, double stimulation visuelle simultanée, extinction visuelle à l’examen par confrontation, stimulation visuelle bilatérale]
@@ -503,8 +503,8 @@ deficits:
     domain: {en: Limb ownership, fr: Appartenance corporelle}
     group: attention-executive
     summary:
-      en: A person with somatoparaphrenia has a delusional conviction that one of their limbs is foreign to their body and may attribute it to someone else. Most reported cases involve a left limb after right-hemisphere injury, with rare cases involving a right limb after left-hemisphere injury.
-      fr: La personne atteinte de somatoparaphrénie a la conviction délirante qu’un de ses membres est étranger à son corps et peut l’attribuer à quelqu’un d’autre. La plupart des cas décrits concernent un membre gauche après une lésion de l’hémisphère droit, avec de rares cas touchant un membre droit après une lésion de l’hémisphère gauche.
+      en: A person with somatoparaphrenia is convinced that a limb does not belong to them and may attribute it to someone else. Most reported cases affect a left limb after right hemisphere injury. The reverse is rare.
+      fr: La personne atteinte de somatoparaphrénie est convaincue qu’un membre ne lui appartient pas et peut l’attribuer à autrui. La plupart des cas décrits touchent un membre gauche après une lésion de l’hémisphère droit. L’inverse est rare.
     aliases:
       en: [delusional limb disownership, delusional misattribution of limb ownership]
       fr: [délire de non-appartenance d’un membre, désappropriation délirante d’un membre]
@@ -536,8 +536,8 @@ deficits:
     domain: {en: Voluntary action control, fr: Contrôle volontaire de l’action}
     group: sensorimotor
     summary:
-      en: After acquired brain injury, a person with alien hand syndrome may experience apparently purposeful hand actions outside their voluntary control. These include movements that oppose the other hand, involuntary grasping or spontaneous raising of the arm, sometimes with a sense that the hand is foreign.
-      fr: Après une lésion cérébrale acquise, une personne atteinte du syndrome de la main étrangère peut présenter des gestes apparemment dirigés vers un but qui échappent à son contrôle volontaire. Il peut s’agir de mouvements qui contrarient l’autre main, d’une préhension involontaire ou d’une élévation spontanée du bras, parfois accompagnés d’un sentiment d’étrangeté de la main.
+      en: In alien hand syndrome, a hand acts outside voluntary control. It may grasp objects, oppose the other hand’s actions or rise spontaneously with the arm. Some people feel that the hand is foreign.
+      fr: Dans le syndrome de la main étrangère, une main échappe au contrôle volontaire. Elle peut saisir des objets, contrarier les gestes de l’autre main ou se soulever spontanément avec le bras. La personne ressent parfois la main comme étrangère.
     aliases:
       en: [alien hand, alien limb, anarchic hand, diagonistic dyspraxia, intermanual conflict]
       fr: [main étrangère, membre étranger, main anarchique, dyspraxie diagonistique, conflit intermanuel]
@@ -569,8 +569,8 @@ deficits:
     domain: {en: Odour perception, fr: Perception des odeurs}
     group: perception
     summary:
-      en: A familiar odour smells different when it is present, and may become unpleasant or difficult to recognise. This change can follow brain injury in adulthood and can occur with or without measurable loss of smell.
-      fr: Une odeur familière est perçue autrement en présence de sa source et peut devenir désagréable ou difficile à reconnaître. Cette modification peut suivre une lésion cérébrale à l’âge adulte et s’accompagner ou non d’une perte mesurable de l’odorat.
+      en: In parosmia, a familiar odour smells different and may become unpleasant or hard to identify. The change occurs when the source is present, even if overall sensitivity to odours remains normal.
+      fr: Dans la parosmie, une odeur familière est perçue différemment et peut devenir désagréable ou difficile à identifier. Cette déformation survient en présence de la source, même si la sensibilité globale aux odeurs reste normale.
     aliases:
       en: [parosmia, odour distortion, odor distortion, post-traumatic parosmia]
       fr: [parosmie, déformation des odeurs, distorsion olfactive, parosmie post-traumatique]
@@ -602,8 +602,8 @@ deficits:
     domain: {en: Emotional speech expression, fr: Expression émotionnelle de la parole}
     group: language-number
     summary:
-      en: After acquired brain injury, a person may have difficulty conveying emotion by varying the pitch, rhythm or loudness of speech. Understanding emotion in another person’s voice and using intonation to distinguish questions from statements can be affected differently.
-      fr: Après une lésion cérébrale acquise, une personne peut avoir du mal à transmettre une émotion en modulant la hauteur, le rythme ou l’intensité de sa voix. La compréhension des émotions dans la voix d’autrui et l’usage de l’intonation pour distinguer une question d’une affirmation peuvent être touchés différemment.
+      en: Expressive aprosodia makes it hard to convey emotion through pitch, rhythm or loudness. Understanding another speaker’s emotions and using intonation to mark a question can be affected separately.
+      fr: L’aprosodie expressive gêne l’expression des émotions par la hauteur, le rythme ou l’intensité de la voix. La perception des émotions dans la voix d’autrui et l’usage de l’intonation pour poser une question peuvent être atteints séparément.
     aliases:
       en: [expressive affective aprosodia, affective prosody production, motor aprosodia]
       fr: [aprosodie affective expressive, production de prosodie affective, aprosodie motrice]
@@ -668,8 +668,8 @@ deficits:
     domain: {en: Spontaneous limb use, fr: Utilisation spontanée des membres}
     group: sensorimotor
     summary:
-      en: After acquired brain injury, a person may spontaneously underuse a limb on one side while moving it more effectively when prompted. The degree of underuse exceeds what weakness or sensory loss explains.
-      fr: Après une lésion cérébrale acquise, une personne peut sous-utiliser spontanément un membre d’un côté tout en le mobilisant plus efficacement sur sollicitation. Cette sous-utilisation dépasse ce qu’expliquent la faiblesse ou un déficit sensitif.
+      en: In motor neglect, a person uses a limb less often on their own than when prompted. Weakness or sensory loss alone cannot explain the difference.
+      fr: Dans la négligence motrice, la personne utilise peu un membre spontanément mais le mobilise mieux sur demande. Une faiblesse ou un déficit sensitif ne suffisent pas à expliquer cet écart.
     aliases:
       en: [motor neglect, motor hemineglect, spontaneous contralesional limb underuse]
       fr: [négligence motrice, héminégligence motrice, sous-utilisation spontanée d’un membre controlatéral]
@@ -679,8 +679,8 @@ deficits:
     domain: {en: Auditory awareness, fr: Conscience auditive}
     group: attention-executive
     summary:
-      en: After acquired brain injury, a person may miss a sound on one side when two sounds are presented simultaneously, despite detecting that sound when it is presented alone. The result can depend on which ear receives the sound or on where the sound is perceived in space.
-      fr: Après une lésion cérébrale acquise, une personne peut ne pas signaler un son d’un côté lorsque deux sons sont présentés simultanément, alors qu’elle détecte ce son lorsqu’il est présenté seul. Le résultat peut dépendre de l’oreille qui reçoit le son ou de l’endroit où celui-ci est perçu dans l’espace.
+      en: A person hears a sound presented alone but may miss it when another sound occurs simultaneously on the opposite side. The effect can depend on the ear stimulated or the perceived location of the sound.
+      fr: La personne entend un son présenté seul, mais peut ne pas le signaler lorsqu’un autre son survient en même temps du côté opposé. L’effet peut dépendre de l’oreille stimulée ou de la localisation perçue du son.
     aliases:
       en: [auditory extinction, auditory double simultaneous stimulation, dichotic ear extinction]
       fr: [extinction auditive, extinction auditive en stimulation simultanée bilatérale, extinction d’une oreille en écoute dichotique]
@@ -690,8 +690,8 @@ deficits:
     domain: {en: Tactile awareness, fr: Conscience tactile}
     group: attention-executive
     summary:
-      en: After focal brain injury, a person may miss a touch on one side when both sides are touched at once, despite detecting a touch on that side when it is given alone. Tactile extinction can occur with or without visuospatial neglect and is assessed separately from loss of sensation to a single touch.
-      fr: Après une lésion cérébrale focale, une personne peut ne pas signaler un contact d’un côté quand les deux côtés sont stimulés simultanément, alors qu’elle détecte ce contact lorsqu’il est présenté seul. L’extinction tactile peut s’observer avec ou sans négligence visuospatiale et s’évalue séparément d’une perte de sensibilité à un contact isolé.
+      en: A person feels a touch on one side but may miss it when both sides are touched simultaneously. Tactile extinction can occur with or without visuospatial neglect.
+      fr: La personne perçoit un contact d’un côté mais peut ne pas le signaler si les deux côtés sont touchés en même temps. L’extinction tactile peut survenir avec ou sans négligence visuospatiale.
     aliases:
       en: [tactile extinction, somatosensory extinction, extinction during bilateral touch]
       fr: [extinction tactile, extinction somatosensorielle, extinction en stimulation tactile bilatérale]
@@ -701,8 +701,8 @@ deficits:
     domain: {en: Initiation of speech and action, fr: Initiation de la parole et de l’action}
     group: social-emotional
     summary:
-      en: In akinetic mutism, a person who is awake initiates little or no speech or purposeful movement. They may orient their gaze or track movement with their eyes. The loss of initiative is more profound than in abulia and exceeds what accompanying motor or language impairment can explain.
-      fr: Dans le mutisme akinétique, une personne éveillée prend très peu ou pas du tout l’initiative de parler ou d’effectuer des mouvements volontaires. Elle peut orienter son regard ou suivre un mouvement des yeux. Le défaut d’initiative est plus profond que dans l’aboulie et dépasse ce qu’explique un éventuel trouble moteur ou du langage.
+      en: In akinetic mutism, a person is awake but initiates little or no speech or purposeful movement. They may still track movement with their eyes. The loss of initiative exceeds that in abulia and cannot be explained by motor or language deficits alone.
+      fr: Dans le mutisme akinétique, la personne est éveillée mais ne prend guère ou pas l’initiative de parler ou de bouger. Elle peut encore suivre un mouvement des yeux. La perte d’initiative dépasse celle de l’aboulie et ne s’explique pas uniquement par des troubles moteurs ou langagiers.
     aliases:
       en: [akinetic mutism, acquired akinetic mutism]
       fr: [mutisme akinétique, mutisme akinétique acquis]
@@ -712,8 +712,8 @@ deficits:
     domain: {en: Voluntary motor output, fr: Commande motrice volontaire}
     group: sensorimotor
     summary:
-      en: Locked-in syndrome causes profound paralysis and loss of articulate speech while consciousness is preserved. The classic form permits communication through voluntary vertical eye movements and blinking, the incomplete form retains additional voluntary movements, and the total form abolishes all voluntary movement, including eye movements.
-      fr: Le syndrome d’enfermement associe une paralysie profonde et une anarthrie à une conscience préservée. La forme classique permet de communiquer par les mouvements oculaires verticaux et le clignement volontaire, la forme incomplète conserve d’autres mouvements volontaires et la forme totale abolit tout mouvement volontaire, y compris les mouvements oculaires.
+      en: In locked-in syndrome, consciousness is preserved despite profound paralysis and loss of speech. In the classic form, people communicate by blinking or looking up and down. The incomplete form allows other voluntary movements. The total form leaves none.
+      fr: Dans le syndrome d’enfermement, la conscience reste préservée malgré une paralysie profonde et la perte de la parole. Dans la forme classique, la personne communique en clignant des yeux ou en déplaçant le regard verticalement. La forme incomplète permet d’autres mouvements volontaires. La forme totale n’en permet aucun.
     aliases:
       en: [locked-in syndrome, LIS, ventral pons, quadriplegia, anarthria, preserved consciousness]
       fr: [syndrome d’enfermement, locked-in syndrome, LIS, pont ventral, tétraplégie, anarthrie, conscience préservée]
@@ -723,8 +723,8 @@ deficits:
     domain: {en: Remembering intentions, fr: Rappel des intentions}
     group: memory
     summary:
-      en: Difficulty remembering to carry out an intended action after a delay. The action may be due at a specified time or triggered by an event.
-      fr: Difficulté à se rappeler d’effectuer une action prévue après un délai. L’action doit être réalisée à un moment donné ou lorsque survient un événement particulier.
+      en: Difficulty remembering to carry out a plan at the right time or when a particular event occurs. For example, a person may forget to post a letter when passing a postbox.
+      fr: Difficulté à se souvenir d’une action à effectuer à l’heure convenue ou lorsqu’un événement survient. Par exemple, la personne peut oublier de poster une lettre en passant devant une boîte aux lettres.
     aliases:
       en: [prospective memory, remembering intentions, time-based memory, event-based memory, delayed intention, missed appointments]
       fr: [mémoire prospective, rappel des intentions, mémoire fondée sur le temps, mémoire fondée sur un événement, intention différée, rendez-vous oubliés]
@@ -745,8 +745,8 @@ deficits:
     domain: {en: Voluntary strength and movement, fr: Force et mouvement volontaires}
     group: sensorimotor
     summary:
-      en: Hemiparesis is weakness on one side of the body after stroke. The arm, leg and lower face may be affected to different degrees.
-      fr: L’hémiparésie est une faiblesse d’un côté du corps après un AVC. Le bras, la jambe et le bas du visage peuvent être atteints à des degrés différents.
+      en: Hemiparesis is weakness on one side of the body. After a stroke, it may affect the arm, leg and lower face to different degrees.
+      fr: L’hémiparésie est une faiblesse d’un côté du corps. Après un AVC, elle peut toucher à des degrés différents le bras, la jambe et la partie inférieure du visage.
     aliases:
       en: [hemiparesis, hemiplegia, post-stroke unilateral weakness, vascular hemiparesis, Dejerine syndrome, medial medullary syndrome, pure motor stroke, pure motor hemiparesis]
       fr: [hémiparésie, hémiplégie, faiblesse unilatérale après AVC, hémiparésie vasculaire, syndrome de Dejerine, syndrome bulbaire médial, AVC moteur pur, hémiparésie motrice pure]
@@ -756,8 +756,8 @@ deficits:
     domain: {en: Stretch-reflex regulation, fr: Régulation du réflexe d’étirement}
     group: sensorimotor
     summary:
-      en: After stroke, spasticity is an exaggerated muscle stretch reflex that becomes more pronounced as passive stretch gets faster. This profile covers the upper limb, where studies grade resistance to passive movement or use instruments to measure the stretch response.
-      fr: Après un AVC, la spasticité correspond à une exagération du réflexe d’étirement qui s’accentue lorsque l’étirement passif est plus rapide. Ce profil porte sur le membre supérieur, où les études cotent la résistance au mouvement passif ou mesurent la réponse à l’étirement par des méthodes instrumentées.
+      en: In spasticity, the faster a muscle is stretched passively, the stronger the exaggerated stretch reflex. After stroke, studies of the arm assess resistance to passive movement or record the muscle response directly.
+      fr: Dans la spasticité, le réflexe d’étirement est exagéré et s’accentue avec la vitesse de l’étirement passif du muscle. Après un AVC, les études du membre supérieur évaluent la résistance au mouvement passif ou enregistrent la réponse musculaire.
     aliases:
       en: [spasticity, spastic hypertonia, muscle tone, stretch reflex, Modified Ashworth Scale, elbow flexors]
       fr: [spasticité, hypertonie spastique, tonus musculaire, réflexe d’étirement, échelle d’Ashworth modifiée, fléchisseurs du coude]
@@ -800,8 +800,8 @@ deficits:
     domain: {en: Orientation in time, fr: Orientation dans le temps}
     group: memory
     summary:
-      en: After an acquired brain lesion, a person may lose track of the date, the time of day or when recent events occurred. The term chronotaraxis describes a predominantly temporal disturbance that can occur with preserved orientation to place and people.
-      fr: Après une lésion cérébrale acquise, une personne peut perdre ses repères quant à la date, à l’heure ou au moment où se sont déroulés des événements récents. Le terme chronotaraxie désigne un trouble à prédominance temporelle qui peut survenir alors que les repères relatifs aux lieux et aux personnes sont préservés.
+      en: A person may lose track of the date, time of day or sequence of recent events. In chronotaraxis, disorientation mainly affects time. The person may still know where they are and recognize the people around them.
+      fr: La personne peut perdre ses repères quant à la date, à l’heure ou à l’ordre des événements récents. Dans la chronotaraxie, la désorientation concerne surtout le temps. La personne peut encore savoir où elle se trouve et reconnaître son entourage.
     aliases:
       en: [chronotaraxis, time disorientation, temporal orientation]
       fr: [chronotaraxie, désorientation temporelle, désorientation dans le temps, orientation temporelle]
@@ -844,8 +844,8 @@ deficits:
     domain: {en: Affective sharing, fr: Partage affectif}
     group: social-emotional
     summary:
-      en: After brain injury, a person may respond less strongly to another person’s emotions or suffering. Emotion recognition, inferences about how someone feels and reported concern assess distinct aspects of social functioning.
-      fr: Après une lésion cérébrale, une personne peut réagir moins fortement aux émotions ou à la souffrance d’autrui. La reconnaissance des émotions, l’inférence sur ce que ressent autrui et la sollicitude déclarée évaluent des dimensions distinctes du fonctionnement social.
+      en: After brain injury, another person’s distress may evoke a weaker emotional response. Feeling concern, recognizing an emotion and inferring how someone feels are distinct abilities.
+      fr: Après une lésion cérébrale, la détresse d’autrui peut susciter une réaction émotionnelle moins forte. Se soucier d’autrui, reconnaître une émotion et déduire ce que ressent une personne sont des capacités distinctes.
     aliases:
       en: [emotional empathy, affective empathy, emotional contagion, empathy for pain, affective sharing]
       fr: [empathie émotionnelle, empathie affective, contagion émotionnelle, empathie pour la douleur, partage affectif]
@@ -910,8 +910,8 @@ deficits:
     domain: {en: Multisensory perception, fr: Perception multisensorielle}
     group: perception
     summary:
-      en: After a focal brain lesion in adulthood, a particular stimulus can repeatedly evoke an additional experience in another sensory modality. For example, hearing a particular sound can evoke a sensation of touch in the absence of skin contact.
-      fr: Après une lésion cérébrale focale à l’âge adulte, un stimulus donné peut déclencher de façon répétée une expérience supplémentaire dans une autre modalité sensorielle. Par exemple, un son particulier peut provoquer une sensation tactile en l’absence de contact avec la peau.
+      en: In acquired synaesthesia, a stimulus in one sense consistently evokes an additional sensation in another. For example, a particular sound may produce a sensation of touch without anything touching the skin.
+      fr: Dans la synesthésie acquise, un stimulus qui sollicite un sens déclenche de façon répétée une sensation dans un autre. Par exemple, un son précis peut provoquer une sensation tactile sans contact avec la peau.
     aliases:
       en: [acquired synesthesia, post-stroke synaesthesia, sound-touch synaesthesia, auditory-tactile synaesthesia]
       fr: [synesthésie après AVC, synesthésie auditivo-tactile]
@@ -921,8 +921,8 @@ deficits:
     domain: {en: Auditory perception, fr: Perception auditive}
     group: perception
     summary:
-      en: After a focal brain lesion, a person may hear melodies, songs or instrumental music without an external source. The music can occur in brief episodes or persist, and the person may recognize that it has no external source.
-      fr: Après une lésion cérébrale focale, une personne peut entendre des mélodies, des chansons ou de la musique instrumentale en l’absence de source sonore extérieure. La musique peut être entendue par épisodes brefs ou de façon prolongée, et la personne peut reconnaître qu’elle ne provient pas de l’environnement.
+      en: A person may hear melodies, songs or instrumental music when none is playing. These hallucinations may be brief or persistent, and the person may realise the music has no external source.
+      fr: La personne entend des mélodies, des chansons ou de la musique instrumentale alors qu’aucune musique ne joue. Ces hallucinations peuvent être brèves ou prolongées. La personne peut en reconnaître le caractère hallucinatoire.
     aliases:
       en: [musical hallucinations, musical hallucinosis, musical auditory hallucinations, post-lesion musical hallucinations]
       fr: [hallucinations musicales, hallucinose musicale, hallucinations auditives musicales, hallucinations musicales après lésion cérébrale]
@@ -987,8 +987,8 @@ deficits:
     domain: {en: Maintaining posture, fr: Maintien de la posture}
     group: sensorimotor
     summary:
-      en: Asterixis is a form of negative myoclonus in which brief, irregular interruptions of sustained muscle contraction cause lapses of posture, often visible with the arms outstretched and the wrists extended. It can follow focal brain injury or accompany a toxic or metabolic disturbance, and either cause can produce bilateral signs.
-      fr: L’astérixis est une forme de myoclonie négative dans laquelle de brèves interruptions irrégulières de la contraction musculaire entraînent des pertes de posture, souvent visibles bras tendus et poignets en extension. Il peut survenir après une lésion cérébrale focale ou lors d’un trouble toxique ou métabolique, et être bilatéral dans les deux situations.
+      en: Brief, irregular pauses in muscle contraction interrupt a sustained posture, often visibly when the arms and wrists are extended. This form of negative myoclonus can affect both sides after a focal brain injury or a toxic or metabolic disturbance.
+      fr: De brèves interruptions irrégulières de la contraction musculaire perturbent le maintien d’une posture, souvent de façon visible bras tendus et poignets en extension. Cette forme de myoclonie négative peut être bilatérale après une lésion cérébrale focale ou lors d’un trouble toxique ou métabolique.
     aliases:
       en: [asterixis, flapping tremor, unilateral asterixis]
       fr: [astérixis, tremblement en battements d’ailes, astérixis unilatéral]
@@ -1009,8 +1009,8 @@ deficits:
     domain: {en: Temporary retention and mental manipulation, fr: Maintien temporaire et manipulation mentale}
     group: memory
     summary:
-      en: Difficulty holding, updating or reorganizing information over brief delays after brain injury. Performance varies with the type of material, the task and the distribution of injury.
-      fr: Difficulté à maintenir, à mettre à jour ou à réorganiser des informations à court terme après une lésion cérébrale. Les performances varient selon la nature de l’information, la tâche et la distribution des lésions.
+      en: Working memory impairment makes it hard to hold and manipulate information briefly, for example to repeat a sequence in reverse order. The difficulty can vary with the task and the type of information.
+      fr: Un trouble de la mémoire de travail gêne le maintien et la manipulation d’informations sur une courte durée, par exemple pour répéter une suite à l’envers. La difficulté varie selon la tâche et la nature des informations.
     aliases:
       en: [working memory, spatial working memory, visuospatial working memory, mental manipulation, backward span]
       fr: [mémoire de travail, mémoire de travail spatiale, mémoire de travail visuospatiale, manipulation mentale, empan inverse]
@@ -1020,8 +1020,8 @@ deficits:
     domain: {en: Judging brief durations, fr: Jugement des durées brèves}
     group: attention-executive
     summary:
-      en: After a brain lesion, judging durations from hundreds of milliseconds to several seconds can become less precise or systematically biased. These tasks measure the duration of an interval and assess a different ability from knowing the date or time of day.
-      fr: Après une lésion cérébrale, le jugement de durées allant de quelques centaines de millisecondes à plusieurs secondes peut perdre en précision ou présenter un biais systématique. Ces épreuves mesurent l’estimation d’une durée, distincte de l’orientation dans le temps (date et heure).
+      en: After brain injury, a person may judge short intervals inconsistently or repeatedly overestimate or underestimate their duration. Judging elapsed time is distinct from knowing the date or time of day.
+      fr: Après une lésion cérébrale, la personne peut estimer de courtes durées de façon imprécise, les surestimer ou les sous-estimer systématiquement. Estimer le temps écoulé est une capacité distincte de celle de connaître la date ou l’heure.
     aliases:
       en: [interval timing, time perception, duration discrimination, temporal discrimination, subsecond timing, suprasecond timing]
       fr: [estimation des durées, perception du temps, discrimination des durées, discrimination temporelle, durées infrasecondes, durées suprasecondes]
@@ -1042,8 +1042,8 @@ deficits:
     domain: {en: Maintaining attention over time, fr: Maintien de l’attention dans le temps}
     group: attention-executive
     summary:
-      en: Sustained-attention impairment makes it difficult to maintain attention during a prolonged task after focal brain injury. Target detection may be poor throughout the task or decline as the task continues, depending on what the person is asked to monitor. Group studies link it mainly to right frontal and parietal injury, which is not coloured here.
-      fr: Après une lésion cérébrale focale, un trouble de l’attention soutenue se manifeste par une difficulté à maintenir son attention au cours d’une tâche prolongée. Selon ce que la personne doit surveiller, la détection des cibles peut être faible pendant toute la tâche ou se dégrader au fil du temps. Les études de groupe l’associent surtout à des lésions frontales et pariétales droites, non colorées ici.
+      en: A person may miss targets throughout a prolonged task or detect fewer as time passes. Group studies link sustained-attention difficulties mainly to right frontal and parietal injuries. These sites are not coloured here.
+      fr: La personne peut manquer des cibles dès le début d’une tâche prolongée ou en détecter de moins en moins au fil du temps. Les études de groupe associent surtout ce trouble de l’attention soutenue à des lésions frontales et pariétales droites, non colorées ici.
     aliases:
       en: [sustained attention, vigilance, vigilance decrement, maintaining concentration, time on task]
       fr: [attention soutenue, vigilance, déclin de vigilance, maintien de la concentration, durée de la tâche]
@@ -1086,8 +1086,8 @@ deficits:
     domain: {en: Remembering the origin and context of information, fr: Mémoire de l’origine et du contexte des informations}
     group: memory
     summary:
-      en: After acquired brain injury, a person may have difficulty remembering who provided information or where, when or in what context it was encountered. This can occur even when the person remembers the information itself, and it varies with the cues available at retrieval.
-      fr: Après une lésion cérébrale acquise, une personne peut avoir du mal à se rappeler qui lui a donné une information, ou encore où, quand ou dans quel contexte elle l’a reçue. Cette difficulté peut survenir même si la personne se souvient de l’information elle-même et varie selon les indices disponibles au moment du rappel.
+      en: A person may remember information but forget who provided it, where they learned it or when. The ability to recall the source can depend on the cues available.
+      fr: La personne se souvient d’une information mais peut oublier qui la lui a donnée, où ou quand elle l’a apprise. Le rappel de la source peut dépendre des indices disponibles.
     aliases:
       en: [source memory, source amnesia, context memory, who said what, memory for information origin, temporal order memory, recency judgements]
       fr: [mémoire de source, amnésie de source, mémoire du contexte, qui a dit quoi, origine des informations, mémoire de l’ordre temporel, jugements de récence]
@@ -1141,8 +1141,8 @@ deficits:
     domain: {en: Tracking a moving visual target, fr: Suivi oculaire d’une cible visuelle mobile}
     group: sensorimotor
     summary:
-      en: When following a visible moving target, the eyes may move too slowly in one or more directions and make brief saccades to catch up. Pursuit gain is the ratio of smooth eye velocity to target velocity and is interpreted alongside visual fields, gaze range and the initiation of voluntary saccades.
-      fr: Lors du suivi d’une cible mobile visible, les yeux peuvent se déplacer trop lentement dans une ou plusieurs directions et effectuer de brèves saccades de rattrapage. Le gain de poursuite est le rapport entre la vitesse de la composante lente du mouvement oculaire et celle de la cible. Il s’interprète en tenant compte du champ visuel, de l’amplitude du regard et du déclenchement des saccades volontaires.
+      en: When tracking a moving target, the eyes may lag behind and make quick movements (saccades) to catch up. Pursuit gain is the ratio of smooth eye velocity to target velocity.
+      fr: En suivant une cible mobile, les yeux peuvent prendre du retard et effectuer des saccades de rattrapage. Le gain de poursuite est le rapport entre la vitesse du mouvement oculaire lent et celle de la cible.
     aliases:
       en: [smooth pursuit, pursuit gain, tracking eye movements, saccadic pursuit, ocular tracking]
       fr: [poursuite oculaire lente, poursuite lisse, gain de poursuite, suivi oculaire, poursuite saccadée]
@@ -1152,8 +1152,8 @@ deficits:
     domain: {en: Reading unfamiliar letter strings aloud, fr: Lecture à voix haute de suites de lettres inconnues}
     group: language-number
     summary:
-      en: Phonological alexia is an acquired disproportionate difficulty reading pronounceable unfamiliar letter strings aloud relative to familiar words. It can accompany aphasia or a similar difficulty spelling unfamiliar letter strings.
-      fr: L’alexie phonologique est une difficulté acquise disproportionnée à lire à voix haute des suites de lettres inconnues prononçables, comparativement aux mots familiers. Elle peut être associée à une aphasie ou à une difficulté comparable à orthographier des suites de lettres inconnues.
+      en: In phonological alexia, reading unfamiliar but pronounceable letter strings aloud is much harder than reading familiar words. Aphasia or a similar difficulty spelling unfamiliar strings may accompany it.
+      fr: Dans l’alexie phonologique, lire à voix haute des suites de lettres prononçables mais inconnues est bien plus difficile que lire des mots familiers. Une aphasie ou une difficulté analogue à écrire ces suites peut s’y associer.
     aliases:
       en: [phonological alexia, phonological dyslexia, acquired phonological dyslexia, pseudoword reading, nonword reading, sublexical reading]
       fr: [alexie phonologique, dyslexie phonologique acquise, lecture de pseudomots, lecture de non-mots, lecture sublexicale]
@@ -1174,8 +1174,8 @@ deficits:
     domain: {en: Accessing word-specific pronunciations, fr: Accès aux prononciations propres aux mots}
     group: language-number
     summary:
-      en: Acquired difficulty reading words with irregular spelling-to-sound correspondences aloud compared with regularly spelled words. A common error is to pronounce an irregular word using the usual letter-to-sound correspondences.
-      fr: Difficulté acquise à lire à voix haute les mots aux correspondances graphèmes-phonèmes irrégulières par rapport aux mots réguliers. Une erreur fréquente consiste à prononcer un mot irrégulier en appliquant les correspondances habituelles entre lettres et sons.
+      en: In surface alexia, irregular words are harder to read aloud than regular words. A reader may apply the usual letter-to-sound rules to a word whose pronunciation is an exception.
+      fr: Dans l’alexie de surface, les mots irréguliers sont plus difficiles à lire à voix haute que les mots réguliers. La personne peut appliquer les règles habituelles de prononciation à un mot qui fait exception.
     aliases:
       en: [surface alexia, acquired surface dyslexia, surface dyslexia, regularization errors, irregular word reading, whole-word reading]
       fr: [alexie de surface, dyslexie de surface acquise, dyslexie de surface, erreurs de régularisation, lecture de mots irréguliers, lecture lexicale]
@@ -1185,8 +1185,8 @@ deficits:
     domain: {en: Attending to and exploring one’s own body, fr: Attention et exploration de son propre corps}
     group: attention-executive
     summary:
-      en: After acquired brain injury, a person may pay less attention to one side of their own body, for example during grooming or when feeling for objects attached to their clothes. This can occur alongside neglect of the surrounding space or when tests of surrounding space are normal.
-      fr: Après une lésion cérébrale acquise, une personne peut prêter moins d’attention à un côté de son propre corps, par exemple en faisant sa toilette ou en cherchant au toucher des objets fixés sur ses vêtements. Ce trouble peut accompagner une négligence de l’espace environnant ou survenir alors que l’exploration de cet espace est préservée aux épreuves.
+      en: In personal neglect, a person pays less attention to one side of their own body, for example when washing or dressing. Attention to the surrounding space may be impaired or preserved.
+      fr: Dans la négligence personnelle, la personne prête moins attention à un côté de son corps, par exemple en faisant sa toilette ou en s’habillant. L’attention portée à l’espace environnant peut être altérée ou préservée.
     aliases:
       en: [personal neglect, body neglect, neglect of personal space, grooming asymmetry, neglect of one side of the body]
       fr: [négligence personnelle, négligence corporelle, négligence de l’espace personnel, asymétrie de toilette, négligence d’un côté du corps]
@@ -1251,8 +1251,8 @@ deficits:
     domain: {en: Holding the eyes steadily away from centre, fr: Maintien stable des yeux en position excentrée}
     group: sensorimotor
     summary:
-      en: During sustained eccentric fixation, the eyes can drift back towards centre and make corrective saccades whose direction may reverse between right and left gaze. This gaze-holding difficulty can accompany conjugate gaze palsy, and an increase in spontaneous vestibular nystagmus during gaze in one direction can resemble it.
-      fr: Lors de la fixation prolongée d’une cible excentrée, les yeux peuvent dériver vers le centre puis effectuer des saccades correctrices dont le sens peut s’inverser entre le regard à droite et à gauche. Ce trouble du maintien du regard peut accompagner une paralysie conjuguée du regard, et la majoration d’un nystagmus vestibulaire spontané dans une direction du regard peut en imiter l’aspect.
+      en: When looking to one side, the eyes drift back toward the centre and make quick corrective movements. These can reverse direction when gaze shifts to the other side. Spontaneous vestibular nystagmus that intensifies in one direction can look similar.
+      fr: Lors du regard latéral, les yeux dérivent vers le centre puis effectuent des saccades correctrices. Leur sens peut s’inverser quand le regard change de côté. Un nystagmus vestibulaire spontané qui s’accentue dans une direction peut donner un aspect similaire.
     aliases:
       en: [gaze-evoked nystagmus, gaze-holding impairment, gaze holding failure, GEN, eccentric gaze instability]
       fr: [nystagmus évoqué par le regard, déficit de maintien du regard, instabilité du regard excentré, nystagmus du regard excentré]
@@ -1317,8 +1317,8 @@ deficits:
     domain: {en: Voluntary facial and oropharyngeal movement, fr: Motricité volontaire du visage et de l’oropharynx}
     group: sensorimotor
     summary:
-      en: After acquired brain injury, a person can lose voluntary control of movements of the face, jaw, tongue and throat on both sides, making it difficult to speak, chew or swallow on command. Some movements of the same muscles can still occur spontaneously, such as yawning, smiling or reflex swallowing.
-      fr: Après une lésion cérébrale acquise, une personne peut perdre le contrôle volontaire des mouvements du visage, de la mâchoire, de la langue et du pharynx des deux côtés. La parole, la mastication ou la déglutition sur commande deviennent alors difficiles, tandis que certains mouvements spontanés comme le bâillement, le sourire ou la déglutition réflexe peuvent rester possibles.
+      en: Loss of voluntary control of the face, jaw, tongue and throat on both sides makes speaking, chewing or swallowing on command difficult. Spontaneous smiling, yawning and reflex swallowing may remain possible.
+      fr: La perte bilatérale du contrôle volontaire du visage, de la mâchoire, de la langue et du pharynx gêne la parole, la mastication et la déglutition sur commande. Le sourire spontané, le bâillement et la déglutition réflexe peuvent rester possibles.
     aliases:
       en: [Foix-Chavany-Marie syndrome, anterior opercular syndrome, bilateral anterior opercular syndrome, biopercular syndrome, opercular–subopercular syndrome]
       fr: [syndrome de Foix-Chavany-Marie, syndrome operculaire antérieur, syndrome operculaire antérieur bilatéral, syndrome bioperculaire, syndrome operculo-sous-operculaire]
@@ -1372,8 +1372,8 @@ deficits:
     domain: {en: Word generation, fr: Production de mots}
     group: language-number
     summary:
-      en: After brain injury, a person may produce fewer words than expected when asked to list words beginning with a letter or belonging to a category within a time limit. Performance also depends on moving between groups of related words, and reduced verbal output may accompany difficulty generating nonverbal responses.
-      fr: Après une lésion cérébrale, une personne peut produire moins de mots que prévu lorsqu’il faut énumérer en temps limité des mots commençant par une lettre ou appartenant à une catégorie. La performance dépend aussi du passage d’un groupe de mots apparentés à l’autre, et la baisse de la production verbale peut s’accompagner de difficultés à générer des réponses dans des tâches non verbales.
+      en: In a timed task, a person produces fewer words than expected for a given letter or category. Performance depends partly on the ability to switch between groups of related words. Similar difficulties can occur on nonverbal tasks.
+      fr: En temps limité, la personne trouve moins de mots que prévu pour une lettre ou une catégorie donnée. La performance dépend notamment de la capacité à passer d’un groupe de mots apparentés à un autre. Des difficultés similaires peuvent survenir dans des tâches non verbales.
     aliases:
       en: [letter fluency, phonemic fluency, phonological fluency, category fluency, semantic fluency, word generation, word list generation, FAS, COWAT]
       fr: [fluence littérale, fluence phonémique, fluence phonologique, fluence catégorielle, fluence sémantique, évocation lexicale, production de mots, FAS, COWAT]
@@ -1416,8 +1416,8 @@ deficits:
     domain: {en: Reward learning, fr: Apprentissage par la récompense}
     group: attention-executive
     summary:
-      en: After a brain injury, it can be difficult to update a learned choice when the option that used to work becomes less rewarding and an alternative becomes more rewarding. Depending on the task, difficulty adapting after the reversal can accompany difficulty learning the initial association.
-      fr: Après une lésion cérébrale, il peut être difficile d’ajuster un choix appris lorsque l’option jusque-là avantageuse devient moins profitable et qu’une autre devient plus avantageuse. Selon la tâche, la difficulté à s’adapter après l’inversion peut s’accompagner d’une difficulté à apprendre l’association initiale.
+      en: A person may keep choosing a previously rewarding option after another becomes more rewarding. Depending on the task, they may also have trouble learning which option pays off in the first place.
+      fr: La personne peut continuer à choisir une option auparavant avantageuse alors qu’une autre rapporte désormais davantage. Selon la tâche, elle peut aussi avoir du mal à apprendre dès le départ quelle option est la plus avantageuse.
     aliases:
       en: [reversal learning, contingency reversal, discrimination reversal, deterministic reversal learning, probabilistic reversal learning, affective shifting, orbitofrontal]
       fr: [apprentissage par inversion, inversion de contingences, inversion de discrimination, inversion déterministe, inversion probabiliste, flexibilité affective, orbitofrontal]
@@ -1504,8 +1504,8 @@ deficits:
     domain: {en: Horizontal eye position, fr: Position horizontale des yeux}
     group: sensorimotor
     summary:
-      en: Tonic ocular lateropulsion is a horizontal deviation of both eyes to one side that becomes more apparent when visual fixation is briefly interrupted. The eyes can retain their full range of movement and may return to centre in several corrective saccades. Ipsipulsion describes deviation towards the side of the lesion.
-      fr: La latéropulsion oculaire tonique est une déviation horizontale conjuguée des yeux vers un côté, particulièrement visible après une brève interruption de la fixation visuelle. L’amplitude des mouvements oculaires peut rester entière, et le retour vers le centre peut nécessiter plusieurs saccades correctrices. L’ipsipulsion désigne une déviation du côté de la lésion.
+      en: Both eyes drift to one side when visual fixation is interrupted. They may return to centre in several quick movements despite a full range of motion. Deviation toward the side of the lesion is called ipsipulsion.
+      fr: Les deux yeux dévient du même côté lorsque la fixation visuelle est interrompue. Plusieurs saccades peuvent être nécessaires pour revenir au centre malgré une amplitude de mouvement préservée. Une déviation vers le côté de la lésion est appelée ipsipulsion.
     aliases:
       en: [ocular laterodeviation, tonic ocular lateropulsion, ocular ipsipulsion, lateral eye deviation after eye closure, Wallenberg syndrome, lateral medullary syndrome]
       fr: [latérodéviation oculaire, latéropulsion oculaire tonique, ipsipulsion oculaire, déviation des yeux après une brève fermeture des paupières, syndrome de Wallenberg, syndrome bulbaire latéral]
@@ -1570,8 +1570,8 @@ deficits:
     domain: {en: Motor learning, fr: Apprentissage moteur}
     group: sensorimotor
     summary:
-      en: After a brain lesion in adulthood, a person may have difficulty changing a familiar movement to compensate for a persistent disturbance, such as a rotated cursor or a force pushing the arm sideways. The difficulty can appear while a person practises the movement or in the residual change seen after the disturbance is removed.
-      fr: Après une lésion cérébrale à l’âge adulte, une personne peut avoir du mal à modifier un mouvement connu pour compenser une perturbation persistante, comme la rotation d’un curseur ou une force qui dévie le bras. La difficulté peut se manifester pendant la répétition du mouvement ou dans l’ajustement résiduel après le retrait de la perturbation.
+      en: After brain injury, a person may struggle to adjust a movement to a persistent disturbance, such as a force pushing the arm sideways. Tests measure the adjustment during practice and how much persists once the force is removed.
+      fr: Après une lésion cérébrale, la personne peut avoir du mal à adapter un mouvement à une perturbation répétée, par exemple une force qui dévie le bras. Les épreuves mesurent l’adaptation au fil des essais et ce qui en persiste après le retrait de la force.
     aliases:
       en: [prism adaptation, visuomotor rotation, force field, motor learning, aftereffect, error-based learning]
       fr: [adaptation prismatique, rotation visuomotrice, champ de force, apprentissage moteur, effet consécutif, apprentissage par l’erreur]
@@ -1581,8 +1581,8 @@ deficits:
     domain: {en: Language, fr: Langage}
     group: language-number
     summary:
-      en: 'After a focal brain injury, a person who already uses a sign language may have difficulty understanding signs or sentences, finding the signs they want to use, or combining them. A person can have aphasia in a sign language even when they can still communicate through nonsign gestures.'
-      fr: 'Après une lésion cérébrale focale, une personne qui maîtrise déjà une langue des signes peut avoir du mal à comprendre des signes ou des phrases, à retrouver les signes qu’elle veut employer ou à les combiner. Une aphasie en langue des signes peut survenir même si la personne peut encore communiquer par des gestes non linguistiques.'
+      en: After a focal brain injury, a sign language user may have difficulty understanding, retrieving or combining signs. The ability to communicate with nonlinguistic gestures can remain intact.
+      fr: Après une lésion cérébrale focale, une personne qui pratique une langue des signes peut avoir du mal à comprendre, retrouver ou combiner des signes. Elle peut rester capable de communiquer par des gestes non linguistiques.
     aliases:
       en: [sign language, American Sign Language, British Sign Language, deaf signers, ASL, BSL, sign anomia]
       fr: [langue des signes, langue des signes américaine, langue des signes britannique, personnes sourdes signeuses, ASL, BSL, anomie en langue des signes]
@@ -1603,8 +1603,8 @@ deficits:
     domain: {en: Sleep-related movement, fr: Mouvements liés au sommeil}
     group: sensorimotor
     summary:
-      en: Restless legs syndrome can begin after stroke, with an urge to move the legs that begins or worsens at rest, improves with movement and is worse in the evening or at night. Unpleasant sensations often accompany the urge, and clinicians look for other conditions that could explain the symptoms.
-      fr: Un syndrome des jambes sans repos peut débuter après un AVC, avec un besoin de bouger les jambes qui survient ou s’accentue au repos, s’atténue avec le mouvement et prédomine le soir ou la nuit. Des sensations désagréables accompagnent souvent ce besoin et la recherche d’autres causes fait partie de l’évaluation clinique.
+      en: Restless legs syndrome can begin after a stroke. The urge to move the legs appears or worsens at rest, especially in the evening or at night, and eases with movement. Unpleasant sensations often accompany it.
+      fr: Le syndrome des jambes sans repos peut débuter après un AVC. Le besoin de bouger les jambes apparaît ou s’accentue au repos, surtout le soir ou la nuit, et s’atténue avec le mouvement. Des sensations désagréables l’accompagnent souvent.
     aliases:
       en: [restless legs syndrome, RLS, Willis-Ekbom disease, urge to move, leg discomfort, pontine infarction]
       fr: [syndrome des jambes sans repos, SJSR, maladie de Willis-Ekbom, besoin de bouger, inconfort des jambes, infarctus pontique]
@@ -1614,8 +1614,8 @@ deficits:
     domain: {en: Memory, fr: Mémoire}
     group: memory
     summary:
-      en: 'Transient global amnesia begins suddenly with a marked inability to form new memories, often with repetitive questioning and a variable loss of access to memories from before the episode. Alertness and personal identity are preserved, and the attack resolves within 24 hours, although a gap in memory for the episode can remain.'
-      fr: 'L’ictus amnésique débute brutalement par une amnésie antérograde marquée, souvent accompagnée de questions répétitives et d’une amnésie rétrograde d’étendue variable. La vigilance et le sentiment d’identité restent préservés, et l’épisode se résout dans les 24 heures, avec une lacune mnésique parfois persistante pour la durée de l’ictus.'
+      en: A sudden inability to form new memories often leads to repeated questions. Earlier memories may also be affected, but the person remains alert and knows who they are. The episode resolves within 24 hours and may leave a memory gap.
+      fr: Une difficulté brutale et marquée à former de nouveaux souvenirs entraîne souvent des questions répétées. Des souvenirs antérieurs peuvent aussi devenir inaccessibles. La personne reste éveillée et sait qui elle est. L’épisode se résout en moins de 24 heures et peut laisser une lacune mnésique.
     aliases:
       en: [TGA, transient amnesia, CA1, diffusion-weighted imaging, sudden memory loss, autobiographical memory]
       fr: [amnésie globale transitoire, amnésie transitoire, CA1, IRM de diffusion, perte de mémoire soudaine, mémoire autobiographique]
@@ -1625,8 +1625,8 @@ deficits:
     domain: {en: Somatic sensation, fr: Sensibilité somatique}
     group: sensorimotor
     summary:
-      en: 'A pure sensory stroke presents with acute numbness, tingling or loss of sensation, typically on one side of the body, without weakness or other major focal neurological signs. It can affect the face, arm and leg together or be confined to smaller areas such as the hand and the area around the mouth.'
-      fr: 'Un AVC sensitif pur se manifeste par un engourdissement, des paresthésies ou une hypoesthésie d’apparition aiguë, le plus souvent d’un côté du corps, sans déficit moteur ni autre signe neurologique focal majeur. L’atteinte peut toucher à la fois la face, le bras et la jambe ou se limiter à des territoires plus restreints, comme la main et le pourtour de la bouche.'
+      en: A pure sensory stroke causes sudden numbness, tingling or sensory loss, usually on one side, without weakness or other major focal signs. It may affect the face, arm and leg together or just the hand and area around the mouth.
+      fr: Un AVC sensitif pur provoque un engourdissement, des fourmillements ou une perte de sensibilité d’apparition brutale, souvent d’un seul côté, sans faiblesse ni autre signe focal majeur. Il peut toucher le visage, le bras et la jambe ensemble ou seulement la main et le pourtour de la bouche.
     aliases:
       en: [pure hemisensory stroke, pure sensory lacunar syndrome, isolated sensory stroke, cheiro-oral syndrome, cheiro-oral-pedal syndrome]
       fr: [AVC hémisensitif pur, syndrome lacunaire sensitif pur, AVC sensitif isolé, syndrome chéiro-oral, syndrome chéiro-oro-podal]
@@ -1658,8 +1658,8 @@ deficits:
     domain: {en: Recognition memory, fr: Mémoire de reconnaissance}
     group: memory
     summary:
-      en: 'Recognition may involve recalling details of a prior encounter or sensing that an item has been encountered before. After brain injury these abilities can be affected to different degrees, depending on the lesion and the recognition task.'
-      fr: 'La reconnaissance peut s’appuyer sur le souvenir du contexte d’une rencontre antérieure ou sur le sentiment de familiarité. Après une lésion cérébrale, ces deux capacités peuvent être atteintes à des degrés différents selon la lésion et l’épreuve de reconnaissance.'
+      en: Recognition can rely on remembering details of an earlier encounter (recollection) or simply knowing that something has been encountered before (familiarity). Brain injury can affect these abilities to different degrees.
+      fr: La reconnaissance peut reposer sur le rappel de détails d’une expérience passée (recollection) ou sur le simple sentiment de déjà connaître ce que l’on perçoit (familiarité). Une lésion cérébrale peut perturber ces capacités à des degrés différents.
     aliases:
       en: [recognition memory, recollection, familiarity, remember-know, dual-process, perirhinal cortex]
       fr: [mémoire de reconnaissance, souvenir contextuel, recollection, familiarité, paradigme souvenir-savoir, cortex périrhinal]
@@ -1680,8 +1680,8 @@ deficits:
     domain: {en: Object-colour knowledge, fr: Connaissances sur la couleur des objets}
     group: perception
     summary:
-      en: After brain injury, patients can have difficulty recalling or recognising the typical colours of familiar objects. Comparing visual and verbal object–colour tasks with tests of hue discrimination, naming colour patches and knowledge of other object properties can show whether the impairment is selective.
-      fr: Après une lésion cérébrale, les patients peuvent avoir du mal à retrouver ou à reconnaître la couleur habituelle d’objets familiers. La comparaison d’épreuves visuelles et verbales d’association objet–couleur avec des tests de discrimination des teintes, de dénomination de pastilles colorées et de connaissances sur d’autres propriétés des objets permet de déterminer si le trouble est sélectif.
+      en: A person may have trouble recalling the usual colours of familiar objects. Tests of colour discrimination, colour naming and knowledge of other object properties help determine how specific this difficulty is.
+      fr: La personne peut avoir du mal à retrouver la couleur habituelle d’objets familiers. Les épreuves de discrimination et de dénomination des couleurs et l’évaluation des connaissances sur les autres propriétés des objets aident à préciser si ce trouble est sélectif.
     aliases:
       en: [object color knowledge, object colour knowledge, colour agnosia, color agnosia, typical object colours, knowing object colours]
       fr: [agnosie des couleurs, agnosie chromatique, couleur habituelle des objets, connaissances chromatiques, couleur des objets]
@@ -1735,8 +1735,8 @@ deficits:
     domain: {en: Behavioral and emotional regulation, fr: Régulation comportementale et émotionnelle}
     group: social-emotional
     summary:
-      en: Klüver–Bucy syndrome is an acquired cluster that can include hyperorality, changes in eating or sexual behaviour, reduced emotional reactivity, visual agnosia and excessive exploration of visual stimuli. Adults may show only part of the pattern, and memory impairment can accompany partial or complete forms.
-      fr: Le syndrome de Klüver–Bucy est un ensemble de signes acquis qui peut associer une hyperoralité, des modifications de la conduite alimentaire ou du comportement sexuel, une diminution de la réactivité émotionnelle, une agnosie visuelle et une exploration excessive des stimuli visuels. Chez l’adulte, le tableau peut être incomplet et des troubles de la mémoire peuvent accompagner les formes partielles ou complètes.
+      en: Klüver–Bucy syndrome can include exploring objects by mouth, changes in eating or sexual behaviour, reduced emotional responses, visual agnosia and excessive visual exploration. Adults may show only some of these signs. Memory may also be impaired.
+      fr: Le syndrome de Klüver–Bucy peut associer exploration orale des objets, changements alimentaires ou sexuels, baisse des réactions émotionnelles, agnosie visuelle et exploration visuelle excessive. Chez l’adulte, le tableau peut être incomplet et s’accompagner de troubles de la mémoire.
     aliases:
       en: [Kluver-Bucy syndrome, Kluver Bucy, hyperorality, hypermetamorphosis, altered sexual behavior, placidity]
       fr: [syndrome de Kluver-Bucy, hyperoralité, hypermétamorphose, comportement sexuel modifié, placidité]
@@ -1746,8 +1746,8 @@ deficits:
     domain: {en: Everyday numerical judgement, fr: Jugement numérique quotidien}
     group: attention-executive
     summary:
-      en: A focal brain injury can make it difficult to give a plausible numerical estimate for an everyday quantity whose exact value is unknown. A person may give strikingly high or low estimates despite being able to perform some calculations.
-      fr: Une lésion cérébrale focale peut gêner la production d’une estimation numérique plausible d’une grandeur du quotidien dont la valeur exacte est inconnue. La personne peut proposer des valeurs nettement trop élevées ou trop basses tout en restant capable d’effectuer certains calculs.
+      en: A person may give implausibly high or low estimates of everyday quantities, such as the weight of a familiar object. Some calculation skills can remain intact.
+      fr: La personne peut donner des estimations beaucoup trop élevées ou trop faibles de grandeurs courantes, comme le poids d’un objet familier. Certaines capacités de calcul peuvent rester intactes.
     aliases:
       en: [cognitive estimation, numerical estimates, implausible estimates, magnitude knowledge, CET-A]
       fr: [estimation cognitive, estimations numériques, estimations invraisemblables, connaissances des grandeurs, CET-A]
@@ -1779,8 +1779,8 @@ deficits:
     domain: {en: Place identification and belief, fr: Identification des lieux et croyances}
     group: social-emotional
     summary:
-      en: After acquired brain injury, a person may remain convinced despite clear counterevidence that a place exists in two locations, has moved or has merged with another place. The term covers several delusional forms of place misidentification, distinct from difficulty navigating and from delusional misidentification of people.
-      fr: Après une lésion cérébrale acquise, une personne peut rester persuadée, malgré des preuves contraires, qu’un lieu existe à deux endroits, qu’il a été déplacé ou qu’il a fusionné avec un autre. Le terme recouvre plusieurs formes d’identification délirante des lieux, à distinguer des difficultés de navigation et de l’identification délirante des personnes.
+      en: A person remains convinced that a place exists in two locations, has moved or has merged with another place, despite evidence to the contrary. This delusion about a place is distinct from difficulty finding one’s way.
+      fr: La personne reste convaincue, malgré les preuves contraires, qu’un lieu existe à deux endroits, a été déplacé ou a fusionné avec un autre. Cette conviction délirante portant sur un lieu se distingue d’une difficulté à s’orienter.
     aliases:
       en: [reduplicative paramnesia, spatial delusions, place reduplication, confabulatory mislocation, chimeric assimilation]
       fr: [paramnésie réduplicative, délires spatiaux, duplication des lieux, fausse localisation confabulatoire, assimilation chimérique]
@@ -1845,8 +1845,8 @@ deficits:
     domain: {en: Handwriting orientation, fr: Orientation de l’écriture manuscrite}
     group: language-number
     summary:
-      en: After a brain injury, a person may unintentionally write characters or strings as left–right mirror images, often with the left hand. Isolated letter reversals also occur in healthy older adults writing with the left hand. Most reported focal lesions are in the left hemisphere.
-      fr: Après une lésion cérébrale, une personne peut écrire involontairement des caractères ou des suites de signes dont la forme est inversée de gauche à droite, souvent de la main gauche. Des inversions isolées de lettres s’observent aussi chez des adultes âgés en bonne santé qui écrivent de la main gauche. La plupart des lésions focales rapportées touchent l’hémisphère gauche.
+      en: After brain injury, a person may unintentionally write letters or words as mirror images, often with the left hand. Most reported focal lesions involve the left hemisphere. Isolated letter reversals also occur in healthy older adults writing left-handed.
+      fr: Après une lésion cérébrale, la personne écrit parfois involontairement des lettres ou des mots en miroir, souvent de la main gauche. La plupart des lésions décrites touchent l’hémisphère gauche. Des adultes âgés en bonne santé inversent aussi parfois une lettre en écrivant de la main gauche.
     aliases:
       en: [mirror writing, mirrored handwriting, mirror script, specular writing]
       fr: [écriture miroir, écriture en miroir, écriture spéculaire, écriture manuscrite en miroir]
@@ -1889,8 +1889,8 @@ deficits:
     domain: {en: Speech fluency, fr: Fluence de la parole}
     group: language-number
     summary:
-      en: 'In palilalia, a speaker involuntarily repeats part or all of something they have just said, such as a syllable, word or phrase. The repetitions can accelerate as the voice grows quieter or continue at a steady rate and loudness.'
-      fr: 'La palilalie est la répétition involontaire d’une partie ou de la totalité de son propre énoncé, par exemple d’une syllabe, d’un mot ou d’un groupe de mots. Les répétitions peuvent s’accélérer et s’accompagner d’une baisse d’intensité vocale ou se poursuivre à un débit et à une intensité constants.'
+      en: In palilalia, a speaker involuntarily repeats their own syllables, words or phrases. The repetitions may become faster and quieter or continue at a steady rate and volume.
+      fr: Dans la palilalie, la personne répète involontairement les syllabes, les mots ou les phrases qu’elle vient de prononcer. Les répétitions peuvent s’accélérer et devenir moins audibles ou garder un débit et une intensité constants.
     aliases:
       en: [palilalia, involuntary self-repetition, repetition of one’s own words, palilalia aphone, autoecholalia]
       fr: [palilalie, répétition involontaire de ses propres paroles, palilalie aphone, autoécholalie]
@@ -1911,8 +1911,8 @@ deficits:
     domain: {en: Odour detection, fr: Détection des odeurs}
     group: perception
     summary:
-      en: 'A focal brain injury can reduce sensitivity to odours (hyposmia) or cause complete loss of odour detection (anosmia). A detection test measures whether a person notices that an odour is present.'
-      fr: 'Une lésion cérébrale focale peut entraîner une baisse de la sensibilité aux odeurs (hyposmie) ou une perte totale de leur détection (anosmie). Une épreuve de détection évalue la capacité à percevoir la présence d’une odeur.'
+      en: A brain injury can reduce sensitivity to odours (hyposmia) or abolish it (anosmia). Detection tests ask whether an odour is present, independently of the ability to identify it.
+      fr: Une lésion cérébrale peut diminuer la sensibilité aux odeurs (hyposmie) ou l’abolir (anosmie). Les épreuves de détection évaluent la capacité à percevoir une odeur indépendamment de la capacité à l’identifier.
     aliases:
       en: [anosmia, hyposmia, central anosmia, loss of smell, smell detection, odor detection, olfactory threshold]
       fr: [anosmie, hyposmie, anosmie centrale, perte de l’odorat, seuil olfactif, seuil de détection olfactive]
@@ -1944,8 +1944,8 @@ deficits:
     domain: {en: Delusional beliefs, fr: Idées délirantes}
     group: social-emotional
     summary:
-      en: 'After an acquired brain lesion, a person may develop a fixed false belief that their partner is unfaithful despite evidence to the contrary. The belief centres on infidelity and may coexist with other delusions or hallucinations.'
-      fr: 'Après une lésion cérébrale acquise, une personne peut développer la conviction délirante que son ou sa partenaire lui est infidèle malgré les preuves du contraire. Ce délire a pour thème l’infidélité et peut s’accompagner d’autres idées délirantes ou d’hallucinations.'
+      en: After brain injury, a person may remain convinced that their partner is unfaithful despite evidence to the contrary. Other delusions or hallucinations can accompany this belief.
+      fr: Après une lésion cérébrale, la personne peut rester convaincue que son ou sa partenaire lui est infidèle malgré les preuves du contraire. D’autres idées délirantes ou des hallucinations peuvent accompagner cette conviction.
     aliases:
       en: [Othello syndrome, Othello’s syndrome, delusion of infidelity, jealous-type delusion]
       fr: [syndrome d’Othello, délire de jalousie, délire d’infidélité, idées délirantes de jalousie]
@@ -2010,8 +2010,8 @@ deficits:
     domain: {en: Sympathetic control of the pupil and eyelid, fr: Contrôle sympathique de la pupille et de la paupière}
     group: sensorimotor
     summary:
-      en: The pupil on the side of the lesion is smaller but still reacts to light. The upper eyelid on that side often droops slightly and sweating may decrease on the same side of the face. The central form follows damage to the sympathetic pathway from the hypothalamus through the brainstem to the spinal cord.
-      fr: La pupille du côté de la lésion est plus petite mais reste réactive à la lumière. La paupière supérieure du même côté est souvent légèrement tombante et la sudation peut diminuer sur cette moitié du visage. La forme centrale résulte d’une atteinte de la voie sympathique qui relie l’hypothalamus à la moelle épinière en traversant le tronc cérébral.
+      en: Damage to the sympathetic pathway from the hypothalamus through the brainstem to the spinal cord can cause a small, reactive pupil on the affected side. The upper eyelid may droop slightly and facial sweating may decrease on that side.
+      fr: Une lésion de la voie sympathique reliant l’hypothalamus à la moelle par le tronc cérébral peut rétrécir la pupille du côté atteint. Elle reste réactive à la lumière. Du même côté, la paupière supérieure peut tomber légèrement et la transpiration du visage diminuer.
     aliases:
       en: [first-order Horner syndrome, central oculosympathetic palsy, Wallenberg syndrome, lateral medullary syndrome]
       fr: [syndrome de Horner central, paralysie oculosympathique centrale, syndrome de Wallenberg, syndrome bulbaire latéral]
@@ -2098,8 +2098,8 @@ deficits:
     domain: {en: Motivation and engagement, fr: Motivation et engagement}
     group: social-emotional
     summary:
-      en: After a stroke, a person may lose interest in familiar activities, show less emotion or engage less with others. They may also take less initiative. Apathy overlaps with the marked loss of initiative seen in abulia and can occur with or without depressed mood.
-      fr: Après un AVC, une personne peut se désintéresser de ses activités habituelles, manifester moins d’émotions ou rechercher moins souvent la compagnie des autres. Elle peut aussi prendre moins d’initiatives. L’apathie peut ainsi se rapprocher de l’aboulie, où la perte d’initiative est marquée. Elle peut s’accompagner ou non d’une humeur dépressive.
+      en: After stroke, apathy may reduce interest in familiar activities, emotional expression and contact with others. Reduced initiative can overlap with abulia. Depressed mood may or may not accompany these changes.
+      fr: Après un AVC, l’apathie peut réduire l’intérêt pour les activités habituelles, l’expression des émotions et les contacts avec autrui. La perte d’initiative peut se rapprocher de l’aboulie. Une humeur dépressive peut s’y associer.
     aliases:
       en: [poststroke apathy, apathy after stroke, loss of interest after stroke]
       fr: [apathie post-AVC, apathie après accident vasculaire cérébral, perte d’intérêt après AVC]
@@ -2131,8 +2131,8 @@ deficits:
     domain: {en: Aggressive behaviour, fr: Comportement agressif}
     group: social-emotional
     summary:
-      en: After a stroke, a person may start shouting insults or trying to hit others, sometimes during routine care. Assessment distinguishes these actions from feeling angry and considers whether confusion or difficulty communicating could explain them. Its lesion sites remain uncertain. A review of post-stroke anger points mainly to frontal, lenticulocapsular and pontine lesions.
-      fr: Après un AVC, une personne peut se mettre à proférer des insultes ou tenter de frapper son entourage, parfois lors des soins courants. L’évaluation distingue ces actes du sentiment de colère et recherche une éventuelle confusion ou des difficultés de communication susceptibles de les expliquer. Le siège des lésions en cause reste incertain. Une revue sur la colère après AVC désigne surtout des lésions frontales, lenticulocapsulaires et pontiques.
+      en: After a stroke, a person may shout insults or try to hit others, sometimes during routine care. Assessment distinguishes aggressive behaviour from feelings of anger and considers confusion and communication difficulties. The link with lesion location remains uncertain.
+      fr: Après un AVC, une personne peut proférer des insultes ou tenter de frapper autrui, parfois pendant les soins courants. L’évaluation distingue les actes agressifs du sentiment de colère et tient compte d’une confusion ou de difficultés de communication. Le lien avec la localisation de la lésion reste incertain.
     aliases:
       en: [poststroke aggression, aggression after stroke, post-stroke aggressive behavior, post-stroke aggressive behaviour]
       fr: [agressivité post-AVC, comportement agressif après AVC, agressivité après accident vasculaire cérébral]
@@ -2153,8 +2153,8 @@ deficits:
     domain: {en: Identification of familiar people, fr: Identification des personnes familières}
     group: social-emotional
     summary:
-      en: A person becomes convinced that someone close to them has been replaced by an identical impostor. They may recognise the resemblance and still deny the person’s identity. After brain injury, this belief can arise during face-to-face contact and be absent on the telephone. When a focal lesion causes a delusional misidentification, it usually involves the right hemisphere.
-      fr: La personne est convaincue qu’un sosie a pris la place d’un proche. Elle peut reconnaître la ressemblance tout en niant l’identité de ce proche. Après une lésion cérébrale, cette conviction peut se manifester en présence du proche et être absente au téléphone. Lorsqu’un délire d’identification est dû à une lésion focale, celle-ci touche le plus souvent l’hémisphère droit.
+      en: In Capgras syndrome, a person believes that an identical impostor has replaced someone close to them. They may recognize the resemblance yet deny the person’s identity. In some cases this happens face to face but not over the telephone.
+      fr: Dans le syndrome de Capgras, la personne est convaincue qu’un sosie a remplacé un proche. Elle peut reconnaître la ressemblance tout en niant l’identité du proche. Cette conviction se manifeste parfois en face à face mais pas au téléphone.
     aliases:
       en: [Capgras delusion, Capgras’ syndrome, delusion of doubles, impostor delusion, imposter delusion]
       fr: [illusion des sosies, délire des sosies, délire de Capgras, illusion de Capgras]
@@ -2263,8 +2263,8 @@ deficits:
     domain: {en: Retaining new memories over days, fr: Maintien des souvenirs récents sur plusieurs jours}
     group: memory
     summary:
-      en: A person may learn new information and recall it well after half an hour, yet forget unusually much of it over the next few days or weeks. A standard memory test may miss this pattern. The result depends in part on how well the information was learned initially.
-      fr: Une personne peut apprendre une information et bien la rappeler au bout d’une demi-heure, puis en oublier une part anormalement importante dans les jours ou semaines qui suivent. Une épreuve de mémoire classique peut méconnaître ce profil. Le résultat dépend en partie de la qualité de l’apprentissage initial.
+      en: A person may recall new information well after half an hour but forget an unusual amount over the next few days or weeks. Standard memory tests can miss this pattern. Interpretation depends on how well the information was learned initially.
+      fr: La personne peut bien rappeler une information après une demi-heure puis en oublier une part inhabituelle en quelques jours ou semaines. Les tests de mémoire classiques peuvent manquer ce profil. Son interprétation dépend de la qualité de l’apprentissage initial.
     aliases:
       en: [accelerated forgetting, ALF, long-term retention, one-week recall]
       fr: [oubli à long terme accéléré, oubli accéléré, rétention à long terme, rappel à une semaine]
@@ -2329,8 +2329,8 @@ deficits:
     domain: {en: Vertical and torsional eye coordination, fr: Coordination des mouvements oculaires verticaux et torsionnels}
     group: sensorimotor
     summary:
-      en: One eye rises and twists inwards while the other falls and twists outwards. The movements then reverse. The return is slow in the pendular form and fast in the jerk form. The former has been described with tumours compressing the optic chiasm and the latter with brainstem injuries.
-      fr: Un œil s’élève en intorsion tandis que l’autre s’abaisse en extorsion. Les mouvements s’inversent ensuite. Le retour est lent dans la forme pendulaire et rapide dans la forme à ressort. La première a été décrite avec des tumeurs comprimant le chiasma optique et la seconde avec des lésions du tronc cérébral.
+      en: One eye rises and twists inward as the other falls and twists outward, then the movements reverse. A slow return (pendular form) has been reported with tumours compressing the optic chiasm. A rapid return (jerk form) has been reported with brainstem injury.
+      fr: Un œil s’élève en intorsion tandis que l’autre s’abaisse en extorsion, puis le mouvement s’inverse. Un retour lent (forme pendulaire) a été décrit avec des tumeurs comprimant le chiasma optique et un retour rapide (forme à ressort) avec des lésions du tronc cérébral.
     aliases:
       en: [see-saw nystagmus, pendular seesaw nystagmus, jerk seesaw nystagmus, hemi-seesaw nystagmus, hemiseesaw nystagmus]
       fr: [nystagmus en balançoire, nystagmus à bascule pendulaire, nystagmus à bascule à ressort, nystagmus de type see-saw]
@@ -2450,8 +2450,8 @@ deficits:
     domain: {en: Procedural learning, fr: Apprentissage procédural}
     group: sensorimotor
     summary:
-      en: After a stroke, a person may have difficulty learning a repeating sequence of movements through practice. Some tasks reveal the sequence in advance. Others test whether the person responds faster when the same order recurs. Slow movements alone do not establish a learning problem.
-      fr: Après un AVC, une personne peut avoir du mal à apprendre par la pratique une suite répétée de mouvements. Certaines épreuves indiquent la séquence à l’avance. D’autres vérifient si la personne répond plus vite quand le même ordre se répète. La lenteur des mouvements ne suffit pas à établir un trouble de l’apprentissage.
+      en: After a stroke, practice may bring little improvement in a repeating sequence of movements. Some tests give the sequence in advance. Others measure whether responses speed up when the order repeats. Slow movement alone cannot establish a learning difficulty.
+      fr: Après un AVC, la répétition d’une suite de mouvements peut apporter peu de progrès. Certaines épreuves indiquent l’ordre à l’avance. D’autres mesurent si les réponses s’accélèrent quand la séquence se répète. La lenteur des mouvements ne suffit pas à établir un trouble de l’apprentissage.
     aliases:
       en: [procedural sequence learning, implicit motor learning, explicit motor sequence learning, serial reaction time, sequence-specific learning]
       fr: [apprentissage procédural de séquences, apprentissage moteur implicite, apprentissage explicite de séquences motrices, temps de réaction sériel, apprentissage spécifique à une séquence]
@@ -2472,8 +2472,8 @@ deficits:
     domain: {en: Multisensory attention, fr: Attention multisensorielle}
     group: attention-executive
     summary:
-      en: After brain injury, a person may detect a stimulus on its own yet miss it when a stimulus in another sense occurs at the same time on the opposite side. For example, a flash near one hand can prevent the person from noticing a touch on the other.
-      fr: Après une lésion cérébrale, une personne peut détecter un stimulus isolé mais ne plus le signaler lorsqu’un autre sens est sollicité en même temps du côté opposé. Par exemple, un éclair près d’une main peut l’empêcher de remarquer un contact sur l’autre.
+      en: A stimulus detected on its own may go unnoticed when a different sense is stimulated simultaneously on the opposite side. For example, a flash near one hand can mask a touch on the other.
+      fr: Un stimulus perçu isolément peut passer inaperçu lorsqu’un autre sens est sollicité en même temps du côté opposé. Par exemple, un éclair près d’une main peut masquer un contact sur l’autre.
     aliases:
       en: [cross-modal extinction, visual-tactile extinction, auditory-tactile extinction, intermodal extinction]
       fr: [extinction croisée entre modalités sensorielles, extinction visuotactile, extinction auditivo-tactile]
