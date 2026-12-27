@@ -259,7 +259,7 @@ jobs:
     timeout-minutes: 20
     container:
       # A tag's digest: curl -sI -H 'Accept: application/vnd.oci.image.index.v1+json' https://mcr.microsoft.com/v2/playwright/manifests/<tag> | grep -i docker-content-digest
-      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host
     strategy:
       fail-fast: false
@@ -336,7 +336,7 @@ jobs:
     timeout-minutes: 50
     container:
       # web-browser's image, which carries WebKit as well; its check covers this line.
-      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host
     strategy:
       fail-fast: false
