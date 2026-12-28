@@ -1,70 +1,71 @@
 # Body map
 
-**Circuits** › **Maps** › **Body map** colours the central strip of both hemispheres by the movement that raises activity most there: the opposite foot, the opposite hand or the tongue (Fig. 1). The maps are the Human Connectome Project (HCP) motor task's group averages of 486 adults, carried onto each brain through the registration of its folding, so the map is a group's and not this brain's own. On both brains the three parts lie in the expected order from the midline, and each is one piece to at least 97% of its area; the build refuses a brain that fails these criteria ([Validation](#validation)). It is published for sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and for the Montreal Neurological Institute (MNI) template.
+The body map divides the cortex around the central sulcus into the parts that respond most strongly to movement of the opposite foot, the opposite hand and the tongue (Fig. 1). It is derived from the group maps of the Human Connectome Project (HCP) motor task in 486 adults. We projected the maps onto `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and onto the MNI152NLin2009cAsym template, and assigned each vertex of this central strip to the movement with the highest value. On both brains, foot, hand and tongue follow the expected order from the midline, and at least 96.9% of the area of each part is in one piece. The map describes a group average and not the motor organisation of the subject.
 
 ```{figure} figures/body-map-1-light.webp
 :alt: Three panels. a, both hemispheres of CDMD from above, grey, with the central strip coloured blue for the foot beside the midline, raspberry for the hand lateral to it and green for the tongue at the lateral edges. b, the left hemisphere from its lateral side, with the foot at the top of the strip, the hand below it and the tongue lowest, above the Sylvian fissure. c, the map's panel, with the parts to choose, each part's area on the strip in each hemisphere beside its colour, and what the map leaves out.
 :name: fig-body-map-1
 
-**The body map of the foot, the hand and the tongue on the central strip.** **a**, [Both hemispheres from above](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&tab=circuits&map=body-map&internal=0&colors=tissue&view=superior), as the map opens. Each vertex of the strip takes the movement whose group map is highest there, among the opposite foot, the opposite hand and the tongue, where that effect is at least medium (Cohen's d ≥ 0.53). The foot lies beside the midline, the hand lateral to it and the tongue at the lateral edges. **b**, [The left hemisphere from its lateral side](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&tab=circuits&map=body-map&internal=0&colors=tissue&view=left), which maps the right foot and hand: the foot reaches over the vertex, the hand lies below it, and the tongue lowest, above the Sylvian fissure. **c**, The map's panel. Its table is the map's key: each part's area on the strip, measured on the mid-thickness surface, is 1,350, 1,594 and 2,068 mm² in the left hemisphere and 1,250, 1,666 and 1,984 mm² in the right. Panels **a** and **b** show CDMD `sub_013` under the Destrieux atlas, and scale bars are valid at the depth of the camera's target.
+**Foot, hand and tongue on the central strip.** CDMD `sub_013`, Destrieux atlas. Blue, foot; raspberry, hand; green, tongue. A vertex is coloured where the group effect of its movement is at least medium (Cohen's d ≥ 0.53). **a**, [Both hemispheres from above](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&tab=circuits&map=body-map&internal=0&colors=tissue&view=superior). **b**, [Left hemisphere, lateral view](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&tab=circuits&map=body-map&internal=0&colors=tissue&view=left), which represents the right foot and hand. **c**, Panel of the map, with the area of each part on the mid-thickness surface: foot, hand and tongue measure 1,350, 1,594 and 2,068 mm² on the left and 1,250, 1,666 and 1,984 mm² on the right. Scale bars are valid at the depth of the camera's target.
 ```
 
 ## Data
 
-| Input | Detail |
-| :--- | :--- |
-| Group maps | HCP WU-Minn motor task ([Barch et al. 2013](../reference/references.md#group-data-and-templates); [Van Essen et al. 2013](../reference/references.md#group-data-and-templates)), group z maps of 486 people from [NeuroVault collection 457](https://neurovault.org/collections/457/): images 3155 (left foot), 3157 (left hand), 3159 (right foot), 3161 (right hand) and 3163 (tongue), each the movement minus the average of the movements, on FSL's MNI152 at 2 mm; each pinned by SHA-256 in `config/body-map.yaml`; HCP Open Access Data Use Terms |
-| Registration | Registration fusion from MNI152 to `fsaverage` (RF-ANTs, [Wu et al. 2018](../reference/references.md#group-data-and-templates)), the mapping the function scores use |
-| Strip | Each brain's own Destrieux labels `G_precentral`, `S_central`, `G_postcentral`, `G_and_S_paracentral` and `G_and_S_subcentral`, inside `?h.cortex.label` |
+**Group maps.** We used the group z maps of the HCP WU-Minn motor task ([Barch et al., 2013; Van Essen et al., 2013](../reference/references.md#group-data-and-templates)) from [NeuroVault collection 457](https://neurovault.org/collections/457/): images 3155 (left foot), 3157 (left hand), 3159 (right foot), 3161 (right hand) and 3163 (tongue). Each contrasts one movement with the average of all movements in 486 people, on FSL's MNI152 grid at 2 mm. The HCP Open Access Data Use Terms apply.
 
-`scripts/fetch_body_map.py` downloads the five maps, checks them and carries each hemisphere's three candidate maps to `fsaverage` (`data/fsaverage/surf/?h.tfMRI_MOTOR_*-AVG_zstat1.mgz`, pinned in `data/sources.json`), so a build reads no file from outside the repository.
+**Registration.** Registration fusion (RF-ANTs; [Wu et al., 2018](../reference/references.md#group-data-and-templates)) gives the MNI152 coordinate of each `fsaverage` vertex.
 
-| Published | Content |
-| :--- | :--- |
-| `body-map-<atlas>.field` | One byte per vertex of `cortex-<atlas>.glb`, region by region in the manifest's region order, each region's in its mesh's vertex order: 0 none, 1 foot, 2 hand, 3 tongue. CDMD: Destrieux 358,511 bytes, HCP-MMP 447,870, Julich-Brain 422,464, Schaefer 434,569, Desikan-Killiany 296,804; the template 337,167 to 507,207 |
-| `manifest.json` › `body_map` | The files, the parts and their codes, the floor, each hemisphere's areas and off-strip shares, and the validation below |
+**Central strip.** The strip consists of the cortical vertices of each brain that FreeSurfer labels `G_precentral`, `S_central`, `G_postcentral`, `G_and_S_paracentral` or `G_and_S_subcentral` in the Destrieux atlas.
 
 ## Method
 
-`brain_model/layers/body_map.py` reads each map at every `fsaverage` vertex's MNI152 coordinate, linearly interpolated, and gives each vertex of the brain the values of its nearest `fsaverage` vertex on the registered spheres. On the strip, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches 11.02; every other vertex is 0. The maps' z were converted from one-sample t, so the floor is t 11.76 over 485 degrees of freedom, a medium effect (Cohen's d 0.53) over 486 people. It was set before the gate as 0.5 · √486, which is d 0.5 only for a t map. A vertex that the parcel borders add takes the part that carries the most weight among the source vertices it is made from, and 0 on a tie. Areas are measured on the mid-thickness surface.
+1. Each map was interpolated linearly at the MNI152 coordinate of every `fsaverage` vertex.
+2. Each vertex of the brain received the values of the nearest `fsaverage` vertex on the registered spheres.
+3. On the strip, each vertex was assigned to the opposite foot, the opposite hand or the tongue, whichever had the highest z, if that z was at least 11.02. All other vertices were left unassigned.
 
-In the viewer the shown atlas's file downloads when the map first opens, under 10 kB compressed for one atlas, and again for another atlas chosen while it is open. Each mesh reads its bytes from a small texture by vertex index (`gl_VertexID`), as cortical thickness does, so the map adds no vertex attribute to the cortex. The [language network](language-network.md) uses the same slot: opening one map clears the other at once.
+The threshold, z = 0.5 · √486, was set before the criteria below were tested. The z maps were converted from one-sample t values, and it corresponds to t = 11.76 (485 degrees of freedom) and to Cohen's d = 0.53, a medium effect.
 
 ## Display
 
-The cortex is grey, and the strip takes the parts' colours: blue for the foot, raspberry for the hand and green for the tongue, the first three of the deficits' finding colours. The panel offers every part or one alone, and its table, which is also the map's key, gives each part's area on the strip in each hemisphere. The map opens from above on both hemispheres, uncut and opaque, with the internal anatomy hidden, nothing selected and **Colour** set to **Tissue**; leaving it restores the earlier view, colour included. The URL parameter is `map=body-map`. Search also finds the map by "homunculus" and "somatotopy", and its row then shows the word that matched.
+**Circuits** › **Maps** › **Body map** shows the three parts, or one alone, on grey cortex with any cortical atlas. The panel gives the area of each part in each hemisphere. The map is not drawn on cut faces.
 
 ## Validation
 
-A first gate, set before any map was downloaded, held the whole maps to the bar that an earlier attempt with Individual Brain Charting maps had failed: at least half of each map's area above z 3.1 on the strip. Side, peak position and order passed on both brains, and the share failed. With 486 people, z 3.1 is a very small effect, and each map covered 25,000 to 43,000 mm² of cortex. Even at z 10, only 24 to 33% of the foot's map lay on the strip, where the foot's map also covers the supplementary motor area, the cingulate cortex and the parietal lobe. The first gate's figures were measured before the layer was built and are stored in no file. A second gate, set before the strip map was computed, tests the map drawn here, and the build refuses a brain that fails it (`body_map.measure`).
+We first tested the whole maps, with a criterion set before they were downloaded: at least half of the area of each map above z = 3.1 had to lie on the strip. This criterion was not met. With 486 participants, z = 3.1 is a very small effect, and each map covered 25,000–43,000 mm² of cortex. Even at z = 10, only 24–33% of the foot map lay on the strip, the rest including the supplementary motor area, the cingulate cortex and the parietal lobe. We therefore restricted the map to the strip and set the criteria of Table 1 before computing it. A brain that fails one of them is not published.
 
-| Criterion | Bar | CDMD left / right | Template left / right |
+**Table 1 | Acceptance criteria for the body map.** Two values are left and right hemispheres; ranges are over the three parts. Coordinates are area-weighted medians on the mid-thickness surface; those of the template are at its reduced scale.
+
+| Measurement | Criterion | CDMD | Template |
 | :--- | :--- | :--- | :--- |
-| Order: median height foot > hand > tongue; median distance from the midline the reverse | ordered | 71.7 > 64.5 > 47.8 mm / 71.3 > 57.4 > 37.6 mm | 48.7 > 36.0 > 10.8 mm / 50.4 > 35.5 > 9.2 mm |
-| Contiguity: each part's largest connected piece, as a share of its area | ≥ 0.80 | 0.97–1.00 / 0.99–1.00 | 0.97–1.00 / 0.99–1.00 |
-| Landmarks: the paracentral lobule won by the foot, the subcentral region by the tongue | largest share | 100%, 91% / 100%, 95% | 100%, 93% / 100%, 97% |
-| Size: each part's area | ≥ 100 mm² | 1,350–2,068 mm² / 1,250–1,984 mm² | 1,627–2,395 mm² / 1,474–2,236 mm² |
+| Height of foot, hand and tongue (mm) | Decreasing | 71.7, 64.5, 47.8 (left); 71.3, 57.4, 37.6 (right) | 48.7, 36.0, 10.8 (left); 50.4, 35.5, 9.2 (right) |
+| Distance of foot, hand and tongue from the midline (mm) | Increasing | 9.3, 33.8, 47.6 (left); 12.0, 38.1, 49.8 (right) | 9.1, 37.3, 51.9 (left); 8.5, 36.9, 51.6 (right) |
+| Largest connected piece, share of the part's area | ≥ 0.80 | 0.97–1.00; 0.99–1.00 | 0.97–1.00; 0.99–1.00 |
+| Foot's share of the assigned paracentral lobule | Largest | 100%; 100% | 100%; 100% |
+| Tongue's share of the assigned subcentral region | Largest | 91%; 95% | 93%; 97% |
+| Area of each part (mm²) | ≥ 100 | 1,350–2,068; 1,250–1,984 | 1,627–2,395; 1,474–2,236 |
 
-About 80% of each strip is assigned. The rest lies between the parts, where the trunk, the arm and the face would be; the task tests none of them.
+About 80% of the area of each strip is assigned. The rest lies between the parts, where the trunk, the arm and the face would be expected. The task tests none of them.
 
 ## Limitations
 
-The map is a group average of 486 other adults, carried onto each brain through the registration of its folding: it is not what this brain does, and the variation of the strip between people is averaged out. Only the central strip is drawn. At the floor, 64 to 74% of the foot's map lies off the strip, 11 to 19% of the hand's and 23 to 26% of the tongue's, and the panel says so. At the group maps' 2 mm resolution the motor and sensory banks of the central sulcus are not told apart, and 40 to 48% of each hand patch lies on the postcentral gyrus (measured once on the published fields; the manifest does not record it). Five movements were tested, so the trunk, single fingers and the face beyond the tongue are not mapped. The map is drawn on the cortical surface only: a cut shows tissue on its faces.
+The map is the average of 486 other adults, aligned to each brain by its folding. It does not measure the subject's own activation, and differences between people in the organisation of the strip are averaged out.
+
+Only the central strip is shown. Above the threshold, 64–74% of the area of the foot map, 11–19% of the hand map and 23–26% of the tongue map lies outside it.
+
+The 2 mm group maps do not separate the motor and sensory banks of the central sulcus. Between 40% and 48% of each hand area lies on the postcentral gyrus, and a part should not be read as primary motor cortex alone. The task included five movements, and single fingers, the arm, the trunk and the face other than the tongue are not mapped.
 
 ## Code availability
 
 Code
-: [`brain_model/layers/body_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/body_map.py), [`scripts/fetch_body_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_body_map.py), [`web/src/lib/engine/model/body-map.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/model/body-map.ts), [`web/src/lib/engine/model/circuit-maps.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/model/circuit-maps.ts), [`web/src/features/circuits/BodyMap.svelte`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/features/circuits/BodyMap.svelte)
+: [`scripts/fetch_body_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_body_map.py) (group maps on `fsaverage`), [`brain_model/layers/body_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/body_map.py) (assignment and criteria)
 
 Configuration
-: [`config/body-map.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/body-map.yaml); `body_map` in an anatomy's `layers` in [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml)
+: [`config/body-map.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/body-map.yaml) (sources, checksums, threshold and criteria); results in `body_map` of each brain's `manifest.json`
 
 Tests
-: `tests/test_body_map.py`, `web/src/lib/core/learning/body-map.test.ts`, `web/src/lib/engine/model/body-map.test.ts`, `web/src/lib/engine/render/body-map.svelte.test.ts`, `web/src/lib/state/body-map.svelte.test.ts`, `web/src/lib/controller/lesson.test.ts`, `web/src/features/circuits/BodyMap.svelte.test.ts`
+: `tests/test_body_map.py`
 
 ```bash
 uv run python scripts/fetch_body_map.py
 uv run python -m brain_model.build --anatomy cdmd --only body_map
-uv run pytest tests/test_body_map.py
-npm test --prefix web -- body-map
 ```

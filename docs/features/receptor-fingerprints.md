@@ -1,120 +1,67 @@
 # Receptor fingerprints
 
-Region details show the densities of up to 17 neurotransmitter receptors (Fig. 1b,d). Each density is a mean ± standard deviation (SD) measured by quantitative in vitro autoradiography in two to six post-mortem brains (Zilles, Palomero-Gallagher, Ruland, Amunts and colleagues, EBRAINS). A fingerprint reaches a region only through the name of the area or structure it was measured in: 30 Julich-Brain areas, the putamen, the globus pallidus, and the mediodorsal and anterior thalamic nuclei. The 36 published fingerprints reach 94 regions of the model, and the published file equals a rebuild from the pinned sources ([Validation](#validation)). Nothing is measured in the brain shown, and both hemispheres carry the same pooled values.
+We assigned published densities of up to 17 neurotransmitter receptors to 30 Julich-Brain areas, the putamen, the globus pallidus and two thalamic nuclei (Fig. 1). The densities were measured by quantitative in vitro autoradiography in post-mortem brains by Zilles, Palomero-Gallagher, Ruland, Amunts and colleagues, and are published on EBRAINS as 36 datasets of two to six donors each. The set of densities of one area is its receptor fingerprint. Each fingerprint was assigned to the atlas regions named after the area or structure in which it was measured, 94 regions in all. The subject on screen was not sampled, and because the published values pool the two hemispheres, left and right regions have the same densities.
 
 ```{figure} figures/receptor-fingerprints-1-light.webp
 :alt: Four panels. a, a translucent grey brain seen from the left with Area 44 outlined in the inferior frontal gyrus. b, the Receptor densities section of that area, with a bar and a mean ± SD for each of sixteen receptors, grouped by transmitter. c, the same brain with the putamen in orange. d, the Receptor densities section of the putamen, with fifteen receptors.
 :name: fig-receptor-fingerprints-1
 
-**Receptor fingerprints of a cortical area and of the putamen.** **a**, [Julich-Brain Area 44 (IFG)](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=julich&detail=learning&view=left&region=julich:left:2&focus=1) of the left hemisphere, selected under **Focus** and seen from the left. **b**, Its **Receptor densities** section with the ventral part chosen (dataset 44v: 9 hemispheres from 5 brains aged 72–79 years; NMDA 1,129 ± 382 fmol/mg, D<sub>1</sub> 69 ± 32 fmol/mg). **c**, [The teaching-set putamen](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=julich&detail=learning&view=left&region=learning:left:putamen&focus=1) of the left hemisphere, under **Focus**. **d**, Its fingerprint (dataset Pu: 3 hemispheres from 2 brains aged 72–77 years). D<sub>1</sub> is 252 fmol/mg, the highest D<sub>1</sub> mean published, so its bar is full, while the D<sub>1</sub> bar of Area 44v is 27% long. Values are mean ± s.d. Each bar is the region's mean as a share of that receptor's highest mean among the 36 fingerprints, so bars compare one receptor across regions. Panels **a** and **c** show CDMD `sub_013`, and scale bars are valid at the depth of the camera's target.
+**Receptor fingerprints of a cortical area and of the putamen.** **a**, [Julich-Brain area 44](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=julich&detail=learning&view=left&region=julich:left:2&focus=1) of the left hemisphere. **b**, Fingerprint of its ventral part, 44v (9 hemispheres from 5 donors aged 72–79 years). **c**, [Left putamen](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=julich&detail=learning&view=left&region=learning:left:putamen&focus=1). **d**, Fingerprint of the putamen (3 hemispheres from 2 donors aged 72–77 years). Values are means ± standard deviation in fmol/mg. The length of a bar is the mean divided by the highest mean of the same receptor among the 36 fingerprints. The putamen has the highest D<sub>1</sub> density (252 fmol/mg) and a full bar, whereas the bar of 44v (69 ± 32 fmol/mg) has 27% of that length. Panels **a** and **c** show `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), and scale bars are valid at the depth of the camera's target.
 ```
 
 ## Data
 
-The 36 datasets were published on EBRAINS by Zilles, Palomero-Gallagher and colleagues, except the six of the inferior frontal sulcus and junction (ifs1–ifs4, ifj1, ifj2), whose creators are Ruland, Palomero-Gallagher and Amunts (bucket `p22717-hbp-d000045_receptors-human-<key>_pub`). Thirty-two are read at version `v1.0` and the four hippocampal datasets (CA1, CA2, CA3 and DG) at `v2.0`. Zilles et al. (2015) document 18 of the datasets. The six of the inferior frontal sulcus and junction are documented by Ruland et al. (2022, [doi:10.1016/j.cortex.2022.03.019](https://doi.org/10.1016/j.cortex.2022.03.019), PMID 35568575), which identified those areas, and by Palomero-Gallagher and Zilles (2018). The configuration names no paper for the other 12 (no `documented_by`). Each dataset also has its own EBRAINS DOI ([receptor datasets](../reference/references.md#receptor-datasets)). Densities are in fmol/mg. The datasets are under CC BY-NC-SA 4.0.
+Each dataset gives the mean density of every receptor in one area or structure, its standard deviation (SD) over the sampled hemispheres, and the sex and age of the donors (Table 1). The donors are seven people (AR01–AR07) aged 61 to 79 years, and each of them contributed to at least four datasets. We used version 2.0 of the four hippocampal datasets and version 1.0 of the others. Their DOIs are listed under [receptor datasets](../reference/references.md#receptor-datasets), and their licence is CC BY-NC-SA 4.0 ([terms](../reference/references.md#cc-by-nc-sa-40-receptor-fingerprints-f-tract-cortical-layers)).
 
-Each dataset contributes three files, each pinned by its SHA-256 checksum. The fingerprint (`<key>_fp_<date>.tsv`) holds `density (mean)`, `density (sd)` and `density (unit)` for each receptor. The donors file (`subjects.tsv`) holds each donor's id, sex and age. The tissue-samples file (`tissue-samples.tsv`) holds each sample with its hemisphere and donor. For hOc1 the donors and samples are `subjects_all.csv` and `tissue-samples_all.csv`. For the six datasets of the inferior frontal sulcus (IFS) and inferior frontal junction (IFJ), the three files sit in `<key>_fp/` as `<key>_fp.tsv`, `subjects_all.csv` and `tissue-samples_all.csv`.
+**Table 1 | Datasets.** Donors, hemispheres and receptors are numbers per dataset.
 
-The configuration names each dataset's target regions by atlas and source name: Julich-Brain areas, structures of FreeSurfer's subcortical segmentation (aseg), NextBrain labels and units of Planum's teaching set.
+| Area or structure measured | Datasets | Donors | Hemispheres | Receptors |
+| :--- | ---: | ---: | ---: | ---: |
+| 3b, 4p, 7A, 44 (dorsal, ventral), 45, FG1, FG2, PF, PFcm, PFm, PFop, PFt, PGa, PGp, TE 1.0, TE 2.1, hOc1 | 18 | 3–6 | 4–9 | 15–16 |
+| hOc2 (dorsal, ventral), hOc3d, hOc3v | 4 | 3 | 6 | 15 |
+| IFS1–IFS4, IFJ1, IFJ2 | 6 | 4 | 7 | 17 |
+| CA1, CA2, CA3, dentate gyrus | 4 | 3 | 3 | 14 |
+| Putamen, globus pallidus, mediodorsal and anterior thalamic nuclei | 4 | 2 | 3 | 15 |
 
-| Group | Datasets | Target regions |
-| :--- | :--- | :--- |
-| Julich-Brain, Zilles et al. (2015) | 3b, 44d, 44v, 45, 4p, 7A, FG1, FG2, PF, PFcm, PFm, PFop, PFt, PGa, PGp, TE1_0, TE2_1, hOc1 | Area 44 takes 44d and 44v as dorsal and ventral parts; each other key names one area |
-| Julich-Brain, visual and hippocampal | hOc2d, hOc2v, hOc3d, hOc3v, CA1, CA2, CA3, DG | Area hOc2 takes hOc2d and hOc2v as parts; each other key names one area |
-| Julich-Brain, Ruland et al. (2022) | ifs1–ifs4, ifj1, ifj2 | Areas IFS1–IFS4, IFJ1, IFJ2 |
-| Putamen | Pu | aseg `Putamen`; NextBrain `putamen`, `posteroventral_putamen`; teaching-set putamen |
-| Globus pallidus | GP | aseg `Pallidum`; NextBrain external and internal segments; teaching-set external and internal pallidum |
-| Mediodorsal thalamic nucleus | ThMD | NextBrain's five divisions of the mediodorsal nucleus (MD) |
-| Anterior thalamic nucleus | ThA | NextBrain's anteroventral, anteromedial and anterodorsal nuclei |
+The first group is described in Zilles et al. (2015; [doi:10.1016/j.cortex.2014.07.007](https://doi.org/10.1016/j.cortex.2014.07.007)). Ruland et al. (2022; [doi:10.1016/j.cortex.2022.03.019](https://doi.org/10.1016/j.cortex.2022.03.019)) identified the areas of the inferior frontal sulcus and junction (IFS and IFJ), whose six datasets are documented by that study and by Palomero-Gallagher and Zilles (2018; [references](../reference/references.md#group-data-and-templates)). For the other 12 datasets we cite only the EBRAINS record.
 
-The receptors are, in display order: glutamate (AMPA, kainate, NMDA, mGluR2/3), GABA (GABA<sub>A</sub>, GABA<sub>B</sub>, GABA<sub>A</sub>/BZ), acetylcholine (M<sub>1</sub>, M<sub>2</sub>, M<sub>3</sub>, α<sub>4</sub>β<sub>2</sub>), noradrenaline (α<sub>1</sub>, α<sub>2</sub>), serotonin (5-HT<sub>1A</sub>, 5-HT<sub>2</sub>), dopamine (D<sub>1</sub>) and adenosine (A<sub>1</sub>). AMPA is α-amino-3-hydroxy-5-methyl-4-isoxazolepropionic acid and NMDA is N-methyl-D-aspartate. GABA is γ-aminobutyric acid, mGluR a metabotropic glutamate receptor, BZ the benzodiazepine binding site of the GABA<sub>A</sub> receptor and 5-HT 5-hydroxytryptamine (serotonin). M<sub>1</sub> to M<sub>3</sub> are muscarinic and α<sub>4</sub>β<sub>2</sub> is nicotinic. A fingerprint holds 14 to 17 of the receptors. GABA<sub>A</sub>/BZ is in 32 fingerprints, mGluR2/3 in 17 and A<sub>1</sub> in 6. The other 14 receptors are in all 36. The donors are AR01 to AR07, aged 61 to 79 years across datasets, with 2 to 6 donors and 3 to 9 sampled hemispheres per dataset.
+Fourteen receptors were measured in every dataset: AMPA, kainate and NMDA (glutamate); GABA<sub>A</sub> and GABA<sub>B</sub>; M<sub>1</sub>, M<sub>2</sub>, M<sub>3</sub> and α<sub>4</sub>β<sub>2</sub> (acetylcholine); α<sub>1</sub> and α<sub>2</sub> (noradrenaline); 5-HT<sub>1A</sub> and 5-HT<sub>2</sub> (serotonin); and D<sub>1</sub> (dopamine). The benzodiazepine binding site of the GABA<sub>A</sub> receptor was measured in 32 datasets (all but the hippocampal ones), mGluR2/3 (glutamate) in 17, and A<sub>1</sub> (adenosine) in the six of the IFS and IFJ.
+
+We withheld one published value, the SD of D<sub>1</sub> in area IFS1. It is given as 863 fmol/mg, which is the mean of A<sub>1</sub> in the same file, whereas the SD of D<sub>1</sub> is 27–44 fmol/mg in the five neighbouring areas, measured in the same brains. Areas PF, PFcm, PFop, PGa and PGp have no published SD for α<sub>2</sub>.
 
 ## Method
 
-### Fetch and parse
+Each fingerprint was assigned by name to the corresponding regions of both hemispheres. Cortical and hippocampal fingerprints were assigned to the Julich-Brain area of the same name (60 regions). The dorsal and ventral parts of areas 44 and hOc2 were measured separately, and these two areas have both fingerprints. Fingerprints of the deep structures were assigned to the corresponding structures of FreeSurfer's subcortical segmentation (4 regions), NextBrain (24) and the teaching set (6). A structure measured as a whole gives the same values to each of its subdivisions: the posteroventral putamen, the two segments of the globus pallidus, the five divisions of the mediodorsal nucleus, and the anteroventral, anteromedial and anterodorsal nuclei.
 
-`scripts/fetch_receptor_fingerprints.py` read `config/receptor-fingerprints.yaml` and processed each dataset in four steps:
-
-1. The three files were downloaded into `data/cache/receptor-fingerprints/<key>/`. A file is renamed into the cache only once complete. A SHA-256 mismatch stops the script.
-2. Each table was read. Lines quoted whole or separated by spaces (the IFS and IFJ files) were split into their columns. Missing columns, or a row with the wrong number of columns, stop the script.
-3. Every receptor label was mapped to its id through the configured spellings (`aliases`, for example `mGluR2_3` and `mGlu2/3`). An unknown receptor, a unit other than fmol/mg, or a receptor listed twice stops the script. A blank SD was stored as no SD (`null`), not as zero.
-4. The donors (id, sex, age) and the samples (id, hemisphere, donor) were read. Ages must be in years. A repeated sample, a sample without a hemisphere, or samples and subjects naming different donors stop the script.
-
-The result is `data/receptor-fingerprints.json`. With `--record`, the script registers that file in `data/sources.json` with every origin URL and SHA-256. `read_definition` refuses duplicate dataset keys, a key outside the schema (a value cut at a comma in a YAML flow mapping), a part other than dorsal or ventral, a region that takes one part alone, and two fingerprints on one region unless they are distinct parts.
-
-### Withheld values
-
-A published value known to be wrong is withheld with its evidence. Only an SD can be withheld, and the fetch fails once the source no longer holds the withheld value. One value is withheld: the D<sub>1</sub> SD of ifs1, published as 863 fmol/mg. It equals the A<sub>1</sub> mean of the same file (863 fmol/mg). In the five neighbouring IFS and IFJ areas, measured in the same brains, the D<sub>1</sub> SD is 27–44 fmol/mg. Separately, PF, PFcm, PFop, PGa and PGp publish no α<sub>2</sub> SD.
-
-### Assignment by name
-
-For every target in each hemisphere, `receptor_fingerprints.assign` requires exactly one region of that atlas whose `source_name` equals the target name (aseg names with `Left-` or `Right-`). Any other count fails the build. A target atlas the anatomy does not publish is skipped. A structure named as a whole gives the same values to each subdivision. Area 44 takes both of its parts, 44d and 44v (Fig. 1a,b), and the putamen dataset reaches the teaching-set putamen among its targets (Fig. 1c,d). On subject `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), the 36 datasets reach 94 regions: 60 Julich-Brain (30 areas, two hemispheres), 24 NextBrain, 6 teaching-set and 4 aseg. Areas 9, 46 and 47 are published on EBRAINS but name no Julich-Brain area, so they are left out.
-
-### Export
-
-`export` writes the published `public/models/<anatomy>/receptor-fingerprints.json`: the receptors, the withheld values with their reasons, each dataset (what was measured, part, DOI, sources, densities, donors, sampled hemispheres per side) and the region-to-dataset map. Fingerprints are carried per region, never per vertex or voxel.
+EBRAINS also publishes fingerprints of areas 9, 46 and 47. We excluded them because no Julich-Brain area has these names.
 
 ## Display
 
-The **Receptor densities** section of the region detail appears only for a region with a fingerprint. It stays mounted between selections, so its open state and the chosen part carry over. An area sampled in parts offers a **Sampled part** choice, **Dorsal** | **Ventral**. Rows are grouped by transmitter in display order. Each row shows the receptor symbol, a bar and the mean ± SD. A missing SD is drawn as "± —". A bar's length is the region's mean divided by the highest mean of that receptor among the 36 fingerprints (`highestMeans`). Bars therefore compare one receptor across regions, not receptors within a region (Fig. 1b,d).
+**Receptor densities**, in the sheet of a region, gives the mean ± SD of each receptor in fmol/mg. Each bar is the mean divided by the highest mean of that receptor among the 36 fingerprints (Fig. 1b,d). Bars can therefore be compared between regions for one receptor, and not between receptors.
 
-Notes under the rows name unmeasured receptors, receptors without a published SD, any withheld SD with its published value and reason, the hemispheres, donors and age range, what was measured, and, for the ifs and ifj areas, the reported difference between the hemispheres. Links lead to the EBRAINS dataset and its sources. `validateReceptorFingerprints` refuses a loaded file with a non-doi.org DOI, a non-positive mean, a negative SD, a withheld value still present, or a region taking anything but one fingerprint or one dorsal and one ventral part.
-
-### Compare receptor densities
-
-Open **Research data → Receptor densities → Compare receptor densities**. A is the selected sample. In area 44 and hOc2 the other sampled part starts in B. Otherwise choose a second published area from the list. The sample names are the original `measured_in` labels. Both columns use the same scale for a given receptor. Each column links to its own primary EBRAINS dataset.
-
-For each receptor measured in both samples, B − A is the signed difference of the two published means in fmol/mg. If either mean is absent, the difference is blank in the download and shown as a dash in the viewer. A missing SD does not prevent subtraction of available means. A withheld SD and an unpublished one are identified separately. Donor ages, donor counts and left and right hemisphere counts describe each full dataset. The donors can overlap between samples and a particular receptor may have fewer observations. These summary data do not give paired observations or support an individual or hemisphere-specific estimate.
-
-Choose a receptor name or use **View** to list all datasets for that receptor. Each dataset contributes once, independent of the number of Planum labels sharing its fingerprint. Available means run from highest to lowest, followed by unmeasured samples in source order. Select a second sample by name to return to the profiles with that dataset in B.
-
-The CSV contains one row per receptor and sample in the current view. Profile differences appear on B rows only. The raw means and SDs, missing-data status, pooled sample metadata, primary DOI and licence accompany every row. The original withheld SD stays out of the export. Changing the comparison leaves the atlas selection and its shared link unchanged.
-
-## Validation
-
-| Test | Criterion | Result |
-| :--- | :--- | :--- |
-| `brain_model.validate` (`receptor_fingerprints.validate`) | Manifest metadata and published file equal those rebuilt from sources | 36 datasets; 94 regions with a fingerprint; no dataset reaching no region |
-| `test_every_dataset_reaches_its_regions_in_both_hemispheres_of_cdmd` | Every dataset reaches a region; identical keys left and right | 30 Julich-Brain areas, including Area 44, IFS1, CA1 and hOc3v |
-| `test_an_area_sampled_in_parts_takes_both_and_aseg_names_carry_their_side` | Area 44 takes 44d and 44v; aseg putamen and pallidum on both sides | passes |
-| `test_an_atlas_the_anatomy_does_not_publish_is_skipped_but_a_missing_name_fails` | Absent atlas skipped; renamed CA2 fails | passes |
-| `test_two_fingerprints_on_one_region_must_be_distinct_parts` | Two parts of one kind, or a lone part, refused | passes |
-| `test_the_published_fingerprints_hold_the_ebrains_values` | Spot values equal EBRAINS | passes; values below |
-| `test_a_withheld_value_fails_the_fetch_once_the_source_changes`, `test_only_an_sd_can_be_withheld` | Withheld value pinned to its published value; only an SD | passes |
-| Parsing tests (unit, unknown receptor, quoted and space-separated lines, blank SD, repeated sample, value cut at a comma) | Each malformed input refused or read correctly | passes |
-| `web/src/lib/core/catalog/receptor-fingerprints.test.ts` | Bars as share of highest mean; CDMD catalogue validates; invalid assignments refused | passes |
-| `web/src/lib/core/learning/references.test.ts` | Source DOIs and PMIDs match the fetched records | passes |
-
-The spot values held against EBRAINS are, in fmol/mg: 44v NMDA 1,129 ± 382 and D<sub>1</sub> 69 ± 32; PF α<sub>2</sub> 837, no SD; ifs1 D<sub>1</sub> 78, SD withheld; ifs1 A<sub>1</sub> 863 ± 435. The same test checks that the Pu donors are AR04 and AR05.
+**Compare receptor densities** shows two fingerprints side by side with the difference between their means, or one receptor across all datasets, and exports the values as CSV. The difference is not a statistical test. The same donors can contribute to both datasets, and the published values are summaries that do not allow a paired comparison.
 
 ## Limitations
 
-Each fingerprint comes from two to six brains aged 61 to 79 years, not from the brain shown. Values are pooled over the sampled hemispheres, so both hemispheres show the same values. Ruland et al. (2022) report major differences between the hemispheres in the cyto- and receptor architecture of ifs1–ifs4, ifj1 and ifj2. The published densities do not separate the sides, so the viewer states the difference and does not show it.
+Each fingerprint rests on two to six donors aged 61 to 79 years. The number of hemispheres is that of the dataset, and some receptors may have been measured in fewer.
 
-A fingerprint reaches a region only by name. Areas 9, 46 and 47 name no Julich-Brain area and are not shown. A structure measured as a whole (globus pallidus, mediodorsal and anterior thalamic nuclei) gives identical values to each subdivision.
+The densities do not show differences between the hemispheres. Ruland et al. (2022) report major differences in the cyto- and receptor architecture of IFS1–IFS4, IFJ1 and IFJ2, which the pooled values cannot reproduce.
 
-The ifs1 D<sub>1</sub> SD is withheld. Five parietal areas publish no α<sub>2</sub> SD. Some receptors may have been measured in fewer hemispheres than the dataset lists.
-
-Bars compare a receptor across fingerprints, not receptors with each other.
-
-The data are under CC BY-NC-SA 4.0: non-commercial, share-alike ([licence](../reference/references.md#cc-by-nc-sa-40-receptor-fingerprints-f-tract-cortical-layers)).
+The assignment rests on names alone. The densities do not vary within a region, and they do not show how receptors are distributed in the subject.
 
 ## Code availability
 
 Code
-: [`scripts/fetch_receptor_fingerprints.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_receptor_fingerprints.py), [`brain_model/layers/receptor_fingerprints.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/receptor_fingerprints.py), [`web/src/lib/core/catalog/receptor-fingerprints.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/core/catalog/receptor-fingerprints.ts), [`web/src/features/inspector/ReceptorSection.svelte`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/features/inspector/ReceptorSection.svelte)
+: [`scripts/fetch_receptor_fingerprints.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_receptor_fingerprints.py) (download and reading), [`brain_model/layers/receptor_fingerprints.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/receptor_fingerprints.py) (assignment)
 
 Configuration
-: [`config/receptor-fingerprints.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/receptor-fingerprints.yaml)
+: [`config/receptor-fingerprints.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/receptor-fingerprints.yaml) (source files and checksums, assigned regions, withheld value)
 
 Tests
-: [`tests/test_receptor_fingerprints.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_receptor_fingerprints.py), `web/src/lib/core/catalog/receptor-fingerprints.test.ts`, `web/src/lib/core/learning/references.test.ts`
+: [`tests/test_receptor_fingerprints.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_receptor_fingerprints.py), `web/src/lib/core/catalog/receptor-fingerprints.test.ts`
 
 ```bash
-# downloads the 108 pinned files and writes data/receptor-fingerprints.json
-uv run python scripts/fetch_receptor_fingerprints.py --record
+uv run python scripts/fetch_receptor_fingerprints.py --record   # writes data/receptor-fingerprints.json
 uv run python -m brain_model.build --anatomy cdmd
 uv run python -m brain_model.validate --anatomy cdmd
-uv run pytest tests/test_receptor_fingerprints.py
 ```
-

@@ -1,44 +1,47 @@
 # Segmentation agreement
 
-Segmentation agreement compares NextBrain with FreeSurfer's aseg for five structures per hemisphere: caudate, putamen, thalamus, hippocampus and amygdala. Both segmentations come from the same 1 mm T1-weighted magnetic resonance imaging (MRI) scan of one brain, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD). Each structure's union of NextBrain labels was voxelised onto aseg's 1 mm grid, and every voxel was then counted as labelled by both segmentations, by aseg only or by NextBrain only. The region detail reports the three volumes with their Dice overlap coefficient (Dice), and the linked MRI inks the three categories (Fig. 1a,b). Dice is 0.791–0.908 on aseg's grid and 0.772–0.892 on NextBrain's 0.4 mm grid, where validation holds it to a floor of 0.8; the left amygdala is lowest on both and carries a documented floor of 0.77 (Fig. 1c). Neither segmentation is the reference, and agreement is not accuracy.
+We compared the segmentation of the NextBrain histological atlas with FreeSurfer's automatic subcortical segmentation (aseg) for the caudate, putamen, thalamus, hippocampus and amygdala of each hemisphere. Both segment the same 1 mm T1-weighted magnetic resonance imaging (MRI) scan of one subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD). The Dice overlap coefficient (Dice) was 0.772–0.892 on NextBrain's 0.4 mm grid and 0.791–0.908 on aseg's 1 mm grid (Fig. 1c). The left amygdala agreed least on both grids and was the only structure below our criterion of 0.8. The region sheet and the linked MRI show where the two segmentations differ. Neither is a reference, and their agreement does not measure the accuracy of either.
 
 ```{figure} figures/segmentation-agreement-1-light.webp
 :alt: Two close coronal T1 sections and a plot. a, the left amygdala, pale where both segmentations agree, with a magenta rim on its medial side labelled only by aseg and an orange band below it labelled only by NextBrain. b, the left thalamus, mostly pale, with an orange band below it labelled only by NextBrain and a few magenta voxels on its medial side. c, a dot plot of two Dice values for each of ten structures, all between 0.77 and 0.91.
 :name: fig-segmentation-agreement-1
 
-**Agreement of NextBrain and aseg on aseg's 1 mm grid.** **a**, The left amygdala on the coronal plane of **Linked MRI** at surface RAS (right, anterior, superior) y = 10 mm, after **Show on linked MRI** in the **Segmentation agreement** section of [its region detail](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=aseg&region=aseg:left:18&cortex=0&cut=coronal&pos=10&view=anterior). The panel runs from x = −8 mm (medial, left edge) to −38 mm and from z = −8 to 22 mm. The anterior-medial part of the amygdala is labelled by aseg only (magenta). **b**, The left thalamus at y = −16 mm ([its region detail](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=aseg&region=aseg:left:10&cortex=0&cut=coronal&pos=-16&view=anterior)), from x = 4 to −32 mm and from z = 6 to 42 mm. Its inferior border is labelled by NextBrain only (orange). Both planes are in the radiological convention and show the plane's own 0.5 mm pixels, so a 1 mm voxel of the map is two pixels wide. The inks are the viewer's, drawn over the scan: both (236, 236, 236), aseg only (235, 70, 210) and NextBrain only (255, 150, 30). **c**, Dice per structure. Blue circles are NextBrain against aseg on NextBrain's 0.4 mm grid (`validation.json`), and orange squares are the same comparison on aseg's 1 mm grid (`segmentation-agreement.json`). The dashed line marks the floor of 0.8, and the axis starts at 0.75. Scale bars, 5 mm.
+**Agreement of NextBrain and aseg.** **a**, [The left amygdala](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=aseg&region=aseg:left:18&cortex=0&cut=coronal&pos=10&view=anterior) on the coronal plane of **Linked MRI** at y = 10 mm (surface RAS: right, anterior, superior), from x = −8 mm (medial, left edge) to −38 mm and from z = −8 to 22 mm. **b**, [The left thalamus](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=aseg&region=aseg:left:10&cortex=0&cut=coronal&pos=-16&view=anterior) at y = −16 mm, from x = 4 to −32 mm and from z = 6 to 42 mm. Both planes are in the radiological convention. Colours show the 1 mm voxels labelled by both segmentations (pale grey), by aseg only (magenta) and by NextBrain only (orange). **c**, Dice for each structure on NextBrain's 0.4 mm grid (blue circles) and on aseg's 1 mm grid (orange squares). Dashed line, the criterion of 0.8; the axis starts at 0.75. Scale bars, 5 mm.
 ```
 
 ## Data
 
-| Input | Content |
-| :--- | :--- |
-| aseg | `mri/aseg.mgz` of the FreeSurfer 8.2 reconstruction: 256³ voxels, 1 mm, surface RAS (right, anterior, superior) through its tkregister matrix |
-| NextBrain | the subject's labels on their 0.4 mm grid in surface RAS (`nextbrain.load`; see [internal anatomy](internal-anatomy.md#method)) |
-| Compared structures | `validation.segmentation_agreement.aseg_labels` (left / right): caudate 11 / 50, putamen 12 / 51, thalamus 10 / 49, hippocampus 17 / 53, amygdala 18 / 54. Each is paired with the teaching unit of the same name in `config/learning-anatomy.yaml`: caudate (NextBrain labels 48, 118, 393), putamen (79, 349), thalamus (53 labels), hippocampal formation (52) and amygdala with transition areas (14). Only labels present on a side contribute. |
-| Published | `nextbrain-compared.volume` (uint8 on aseg's grid, cropped to 69 × 47 × 57 voxels from corner (96, 84, 97)) and `segmentation-agreement.json` |
+Each aseg structure was compared with the teaching-set structure that combines the corresponding NextBrain labels (Table 1). The segmentations are described in [internal anatomy](internal-anatomy.md#segmentation).
+
+**Table 1 | Compared structures.** Right NextBrain labels are the left labels plus 10,000.
+
+| Structure | aseg label, left / right | NextBrain labels |
+| :--- | ---: | :--- |
+| Caudate | 11 / 50 | 48, 118, 393 (head, body and tail) |
+| Putamen | 12 / 51 | 79, 349 |
+| Thalamus | 10 / 49 | 53 labels |
+| Hippocampus | 17 / 53 | 52 labels of the hippocampal formation |
+| Amygdala | 18 / 54 | 14 labels, including transition areas |
+
+The full lists are in `config/learning-anatomy.yaml`. The counts are published in `segmentation-agreement.json` and the compared volume in `nextbrain-compared.volume`.
 
 ## Method
 
-### Score on NextBrain's grid
+For the comparison on the 0.4 mm grid, we resampled aseg to NextBrain's grid by nearest neighbour and computed the Dice of each pair. Validation requires a Dice of at least 0.8. We accepted one exception, the left amygdala of CDMD, with a minimum of 0.77.
 
-`validate_segmentation.segmentation_agreement` expands the five units into ten left and right unions and codes them with `combine_labels`. It carries aseg onto the 0.4 mm grid by nearest neighbour. The largest shift on CDMD, from the centre of a 0.4 mm voxel to the centre of the aseg voxel it reads, is 0.693 mm. The score is the Dice coefficient of the NextBrain union $N$ and the aseg label $A$, both as sets of 0.4 mm voxels:
+For the comparison on the 1 mm grid, we assigned an aseg voxel to a NextBrain structure when more than half of the 0.4 mm voxels within it belonged to that structure. We then counted the voxels labelled by both segmentations, by aseg only and by NextBrain only.
 
-$$D = \frac{2\,\lvert N \cap A \rvert}{\lvert N \rvert + \lvert A \rvert}.$$
+The viewer shows the 1 mm comparison because voxel size alone causes part of the disagreement on the finer grid. NextBrain's structures resampled to 1 mm and back had a Dice of only 0.927–0.958 with the originals. Of the 0.4 mm voxels on which NextBrain and aseg disagreed, 18–32% were voxels on which aseg matched this 1 mm copy. These two ranges are not stored in a published file.
 
-Each score must reach `minimum_dice` (0.8). An anatomy may lower the floor for one structure on one side in `segmentation_agreement_exceptions`, stating the measurements that justify it. An exception the score no longer needs, or one that names no score, is refused. CDMD's left amygdala has a floor of 0.77 (measured 0.772).
+## Display
 
-On this grid part of every disagreement is aseg's 1 mm staircase. NextBrain against its own 1 mm voxelisation, carried back to the 0.4 mm grid, scores only Dice 0.927–0.958 across the ten structures. Of the 0.4 mm voxels where NextBrain and aseg disagree, 18–32% are voxels where aseg matches that 1 mm copy. These two ranges were computed from the published volume and the source labels. They are reported from that computation and are stored in no published file.
+In the sheet of a compared structure, **Segmentation agreement** gives the three volumes and the Dice on the 1 mm grid. **Show on linked MRI** colours the voxels of that structure by category, as in Fig. 1a, b.
 
-### Voxelisation on aseg's grid
+## Validation
 
-`segmentation_agreement.voxelise` finds, for each 0.4 mm voxel, the nearest aseg voxel along each axis (`axis_lookup`). The two grids must share axis directions, and their skew must not exceed 0.01 voxel. A compared unit lying off aseg's grid stops the build. For each 1 mm cell, `size` counts all 0.4 mm voxels that fall in it, unlabelled ones included, and `hits` counts those of each unit. The cell takes the unit's code where $2 \cdot \text{hits} > \text{size}$, strictly over half. The result is a uint8 volume with codes 1–10 (caudate left, caudate right, …, amygdala right) and 0 elsewhere.
+**Table 2 | Agreement on CDMD.** Counts are 1 mm³ voxels of aseg's grid.
 
-### Three-way counts
-
-For each structure, `count` gives `both` (union ∩ aseg label), `aseg_only` and `nextbrain_only` in 1 mm³ voxels. Each record names the aseg region, the teaching union and the NextBrain labels present, and a named region that is not published stops the build. The counts on CDMD follow, in 1 mm voxels, with Dice $= 2b / (2b + a + n)$ for $b$ voxels labelled by both, $a$ by aseg only and $n$ by NextBrain only:
-
-| Structure | Both | aseg only | NextBrain only | Dice, aseg grid | Dice, 0.4 mm grid |
+| Structure | Both | aseg only | NextBrain only | Dice, 1 mm grid | Dice, 0.4 mm grid |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | Caudate, left | 2,633 | 552 | 254 | 0.867 | 0.852 |
 | Caudate, right | 2,786 | 562 | 188 | 0.881 | 0.864 |
@@ -51,50 +54,28 @@ For each structure, `count` gives `both` (union ∩ aseg label), `aseg_only` and
 | Amygdala, left | 1,107 | 461 | 125 | 0.791 | 0.772 |
 | Amygdala, right | 1,224 | 292 | 141 | 0.850 | 0.830 |
 
-On aseg's grid Dice is 0.008–0.020 above the 0.4 mm score (Fig. 1c), so most of the disagreement is the methods'. aseg labels more than NextBrain for every structure except the thalamus (Fig. 1b).
+Dice was 0.008–0.020 higher on the 1 mm grid, so most of the disagreement does not come from voxel size. Every structure except the thalamus was larger in aseg than in NextBrain.
 
-The left amygdala disagrees at its anterior-medial boundary (Fig. 1a). On the 0.4 mm grid, 470 mm³ is called left amygdala by aseg only. Of that, NextBrain leaves 146 mm³ unlabelled and assigns most of the rest to entorhinal cortex (110 mm³), forebrain white matter (97 mm³), temporal pole (69 mm³), temporal claustrum (18 mm³) and optic tract (10 mm³). NextBrain's left amygdala (1,266 mm³) is smaller than aseg's (1,497 mm³) and than its own right (1,393 mm³). The aseg volume is the partial-volume-corrected value of `stats/aseg.stats`, whereas aseg's 1 mm voxels in the table (both plus aseg only) amount to 1,568 mm³. NextBrain's left amygdala was also the smaller estimate on the FreeSurfer 6.0 reconstruction (1,246 mm³, Dice 0.793). The exception was accepted on 2026-10-24. The measurements behind it are recorded with the exception in `config/model.yaml` and repeated in `validation.json` (`segmentation_agreement.exceptions`).
+The left amygdala differs at its anterior-medial border (Fig. 1a). On the 0.4 mm grid, aseg alone labels 470 mm³ as left amygdala. NextBrain leaves 146 mm³ of this unlabelled and assigns most of the rest to entorhinal cortex (110 mm³), forebrain white matter (97 mm³) and temporal pole (69 mm³). NextBrain's left amygdala has a volume of 1,266 mm³, against 1,497 mm³ for aseg's (corrected for partial volume, unlike the counts in Table 2) and 1,393 mm³ for NextBrain's right amygdala. It was also the smaller estimate on the dataset's own FreeSurfer 6.0 reconstruction (1,246 mm³; Dice, 0.793). We accepted the exception because the disagreement lies mainly at this border and does not indicate a misplaced structure.
 
-## Display
-
-`web/src/lib/core/catalog/segmentation-agreement.ts` checks the published file against the manifest regions. Codes must be unique and in 1–255. The aseg region must be the stated label, the union a teaching unit and every member a NextBrain region, all on the structure's side. Counts must be non-negative and not all zero.
-
-`comparedStructureOf` finds the structure that a selected aseg structure, teaching union or member NextBrain label belongs to. The **Segmentation agreement** section of the region detail then gives the three volumes with their ink swatches and the Dice (`agreementDice`). **Show on linked MRI** inks that structure on the [linked MRI](linked-mri.md) in place of the segmentation labels, with the inks of Fig. 1a,b and a key that names the structure. While it is shown, **Labels** holds its choice and the selection is not drawn, so no outline covers the inks at the structure's edge. Magenta and orange stay distinct under common colour-vision deficiencies and from the cyan crosshair (#4fb6e0). **Hide agreement** restores the overlay.
-
-## Validation
-
-| Test | Criterion | Result |
-| :--- | :--- | :--- |
-| NextBrain vs aseg on the 0.4 mm grid (`validate`) | Dice ≥ 0.8, or a documented floor | CDMD 0.772–0.892; left amygdala 0.772 against its 0.77 floor. MNI template 0.831–0.918, no exception |
-| Compared volume re-voxelised point by point through the full affines (`revoxelise`, sharing no code with `voxelise`) | equal to the published volume | equal |
-| `segmentation-agreement.json` counts against a recount on aseg | equal | equal |
-| Dice on aseg's grid | reported | CDMD 0.791–0.908 (per structure in the [method](#method) table); MNI template 0.849–0.937 |
-| `tests/test_segmentation_agreement.py` | Dice arithmetic; every declared structure clears its floor and equals the published score; exception rules | pass |
-| `tests/test_segmentation_agreement_map.py` | over-half rule; revoxelisation equals the build on any labels and axes; a unit off aseg's grid is refused; three-way counts | pass |
-| `web/src/lib/core/catalog/segmentation-agreement.test.ts` | structure lookup; refusal of a wrong atlas, label, side or repeated code; Dice and voxel category | pass |
+On the [MNI template](mni-template.md), Dice was 0.831–0.918 on the 0.4 mm grid and 0.849–0.937 on the 1 mm grid, without an exception.
 
 ## Limitations
 
-Neither segmentation is the reference. Two segmentations of one scan agreeing is not accuracy. Only five structures per side are compared. The counts and the figure are CDMD's; the [MNI template](mni-template.md) publishes the same two files for its own segmentations.
-
-Agreement is separate from [boundary certainty](boundary-certainty.md). The left amygdala is the structure the two segmentations agree on least, yet NextBrain labels it confidently.
-
-On the 0.4 mm grid, 18–32% of the disagreeing voxels would be coloured for voxel size alone. The map is therefore drawn on aseg's 1 mm grid, and the validation score stays on the 0.4 mm grid.
+The comparison covers five large structures per hemisphere and gives no information on smaller nuclei. Both segmentations use the same scan, and an error common to both would not be detected. Agreement also differs from [boundary certainty](boundary-certainty.md): NextBrain labels the left amygdala with high posterior probability although it is the structure on which the two segmentations agree least.
 
 ## Code availability
 
 Code
-: [`brain_model/labels/segmentation_agreement.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/segmentation_agreement.py), [`brain_model/validate_segmentation.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/validate_segmentation.py), [`brain_model/layers/learning.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/learning.py) (`combine_labels`, `expand_nextbrain`), [`web/src/lib/core/catalog/segmentation-agreement.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/core/catalog/segmentation-agreement.ts)
+: [`brain_model/labels/segmentation_agreement.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/segmentation_agreement.py) (1 mm grid), [`brain_model/validate_segmentation.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/validate_segmentation.py) (0.4 mm grid)
 
 Configuration
-: [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml), `validation.segmentation_agreement` (`minimum_dice: 0.8`, `aseg_labels`), and the anatomy's `segmentation_agreement_exceptions`
+: [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml) (`validation.segmentation_agreement` and `segmentation_agreement_exceptions`)
 
 Tests
-: [`tests/test_segmentation_agreement.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_segmentation_agreement.py), [`tests/test_segmentation_agreement_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_segmentation_agreement_map.py), `web/src/lib/core/catalog/segmentation-agreement.test.ts`
+: [`tests/test_segmentation_agreement.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_segmentation_agreement.py), [`tests/test_segmentation_agreement_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_segmentation_agreement_map.py)
 
 ```bash
 uv run python -m brain_model.build --anatomy cdmd
 uv run python -m brain_model.validate --anatomy cdmd
-uv run pytest tests/test_segmentation_agreement.py tests/test_segmentation_agreement_map.py
 ```
-

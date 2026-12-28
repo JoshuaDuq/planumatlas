@@ -1,100 +1,73 @@
 # Boundary certainty
 
-Boundary certainty rates each boundary between two touching NextBrain labels in one hemisphere. The rating is the share of interface voxels where NextBrain's own posteriors nearly chose the other label of the pair. The posteriors were recorded from the NextBrain segmentation of one brain, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD; [internal anatomy](internal-anatomy.md)), on its 0.4 mm grid (Fig. 1a). On CDMD, 1,728 boundaries are rated, which hold 99.1% of interface voxels; the median near-tie share is 0.195, and 329 boundaries (19%) are soft, with a share of at least 1/3 (Fig. 1d). The viewer draws the rating on the selected region's outline on a NextBrain cut and lists it in the region detail. The rating measures the model's competition between its own labels under one registration, not accuracy and not agreement with another segmentation.
+Boundary certainty measures how often the segmentation of the NextBrain histological atlas nearly chose the neighbouring label along the border between two structures. NextBrain gives each 0.4 mm voxel the label with the highest posterior probability. For each pair of touching labels in a hemisphere, we computed the near-tie share, the proportion of voxels at their interface where the other label of the pair was a close second. In `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), we rated 1,728 boundaries. Their median near-tie share was 0.195, and 329 (19%) were soft, with a share of at least one third (Fig. 1d). The rating describes how close the model came to another of its own labels. It measures neither anatomical accuracy nor agreement with another segmentation.
 
 ```{figure} figures/boundary-certainty-1-light.webp
 :alt: Four panels. a, a close coronal cut through the left thalamus in NextBrain colours, with one nucleus outlined partly by a solid line and partly by a dashed line. b, the same cut with the putamen outlined by a solid line all round. c, the Boundary certainty section of the first nucleus, listing its neighbours with a solid or dashed glyph, a bar and a percentage. d, a histogram of near-tie shares of all rated boundaries, most below one third.
 :name: fig-boundary-certainty-1
 
-**Firm and soft boundaries of NextBrain labels, rated by near-tie share.** **a**, [The magnocellular division of the left ventral anterior nucleus](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=coronal&pos=-2&view=anterior&cortex=0&cam=-19,25,-53,-19,25,2&region=nextbrain:left:283) (`nextbrain:left:283`) selected on a NextBrain cut. Its outline is solid where the boundary with the neighbour is firm, dashed where it is soft and grey where the pair is unrated. **b**, [The left putamen](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=coronal&pos=-2&view=anterior&cortex=0&cam=-19,25,-53,-19,25,2&region=nextbrain:left:79) (`nextbrain:left:79`) on the same cut, whose rated boundaries are all firm. Both panels show a coronal cut at surface RAS y = −2 mm with the cortex hidden, seen from the front with one camera. **c**, The **Boundary certainty** section of the nucleus in **a**, under **Research data**. A near tie holds on 34% of its rated boundary, and 6 of its 14 boundaries are soft. Each row gives the glyph of the rating, the neighbour and the near-tie share of that boundary. **d**, Near-tie shares of all rated pairs of CDMD's `boundary-certainty.json` (n = 1,728), in bins of 1/30. A pair is soft at a share of 1/3 or more (dashed line; orange, n = 329) and firm below it (blue, n = 1,399); the solid line marks the median share, 0.195. Scale bars in **a** and **b** are valid at the depth of the camera's target.
+**Firm and soft boundaries of NextBrain labels.** **a**, [The magnocellular division of the left ventral anterior nucleus](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=coronal&pos=-2&view=anterior&cortex=0&cam=-19,25,-53,-19,25,2&region=nextbrain:left:283) (`nextbrain:left:283`) on a coronal cut at y = −2 mm (surface RAS: right, anterior, superior), seen from the front with the cortex hidden. The outline is solid where the boundary is firm, dashed where it is soft and grey where it is not rated. **b**, [The left putamen](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=coronal&pos=-2&view=anterior&cortex=0&cam=-19,25,-53,-19,25,2&region=nextbrain:left:79) (`nextbrain:left:79`) on the same cut, with the same camera; all its rated boundaries are firm. **c**, The **Boundary certainty** section for the nucleus in **a**, whose near-tie share is 34% over all its rated boundaries; 6 of its 14 boundaries are soft. **d**, Near-tie shares of all rated boundaries on CDMD (n = 1,728; bins of 1/30). Blue, firm (n = 1,399); orange, soft (n = 329); dashed line, the threshold of 1/3; solid line, the median. Scale bars in **a** and **b** are valid at the depth of the camera's target.
 ```
 
 ## Data
 
-| Input | Content | Pinned by |
-| :--- | :--- | :--- |
-| NextBrain labels | `nextbrain-cdmd.mgz`, int32, 0.4 mm, surface RAS (right, anterior, superior) through `orig.mgz` | `data/sources.json` |
-| Posteriors | `max_p`, `second_p`, `second_seg` per hemisphere, written beside `seg.<side>.nii.gz` by the patched NextBrain run | provenance in `data/sources.json` (`near_ties.posteriors`) |
-| Near-tie volume | `nextbrain-cdmd-near-ties.mgz`, int32, on the label grid and affine: the runner-up label where the winner led by < 0.2; 0 elsewhere and where the runner-up is background. 1,061,305 voxels (7.5% of the 14,200,198 labelled voxels) on CDMD | `data/sources.json`, with `near_ties.margin` 0.2 |
+The ratings use the NextBrain labels of [internal anatomy](internal-anatomy.md#segmentation) and two values that we saved for each voxel in a rerun of the segmentation, which reproduced the labels exactly: the posterior probability of the chosen label, and the label and probability of the runner-up. NextBrain's released code discards these values.
 
 ## Method
 
-### Posterior recording
+### Near ties
 
-NextBrain's `segment_fireants.py`, as FreeSurfer 8.2 ships it, computes each voxel's winning posterior (`max_p`) in its label loop and discards it. `scripts/freesurfer/run_patched.py` runs the script with source patches, each of which must match the source exactly once. The patches add the runner-up posterior `second_p` and the runner-up label `second_seg`, and write both with `max_p`. They also save the registration, which [internal anatomy](internal-anatomy.md#structures-drawn-whole) uses. A label that takes a voxel moves the previous winner to second place, and a label that beats only the runner-up replaces it. The label update itself is unchanged, and the rerun reproduced the published labels byte for byte.
-
-### Near ties on the label grid
-
-`join_near_ties` (`scripts/segment_nextbrain.py`) processed each hemisphere in four steps:
-
-1. The posteriors and labels were read, and each was required to lie on the grid of `seg.<side>`.
-2. The hemisphere was refused if any runner-up posterior exceeded its winner's or a runner-up repeated its winner.
-3. A voxel was marked as a near tie where it was labelled, its runner-up was not background, and $p_\text{winner} - p_\text{second} < 0.2$ (`nextbrain.near_tie_margin`).
-4. The runner-up labels were placed on the joined grid by the same nearest-neighbour placement as the labels. A tie was kept only where the joined label was that hemisphere's own label, and right-hemisphere runner-ups took the +10,000 offset.
-
-`verify_margin` fails the build when the recorded margin differs from the configured one.
+A labelled voxel is a near tie when the posterior probability of its label exceeds that of the runner-up by less than 0.2 and the runner-up is not background. On CDMD, 7.5% of the 14,200,198 labelled voxels are near ties.
 
 ### Boundary rating
 
-`boundary_certainty.rate` works on the joined 0.4 mm grid. Two voxels touching across a face with different, non-background labels in the same hemisphere form an interface. Labels above 10,000 are right-hemisphere labels. Pairs across the midline are not rated, because each hemisphere was segmented separately. For a pair $(A, B)$, the interface $I_{AB}$ is the set of voxels of either label with a face neighbour in the other, each counted once. The near-tie share is
+The interface $I_{AB}$ of two labels $A$ and $B$ is the set of voxels of either label that share a face with a voxel of the other. The near-tie share of the boundary is
 
-$$s_{AB} = \frac{\lvert \{ v \in I_{AB} : \text{runner-up}(v) \text{ is the other label of the pair} \} \rvert}{\lvert I_{AB} \rvert},$$
+$$s_{AB} = \frac{\lvert \{ v \in I_{AB} : v \text{ is a near tie between } A \text{ and } B \} \rvert}{\lvert I_{AB} \rvert}.$$
 
-so a near tie against a third label does not count. A pair is rated when $\lvert I_{AB} \rvert \ge 50$ voxels (`minimum_interface_voxels`; 3.2 mm³; Fig. 1a,b). `export` writes `boundary-certainty.json` with `[region id, region id, interface voxels, near-tie voxels]` per rated pair. It fails if a rated label has no published region. The file is published only for a subject segmentation (`is_published`), since a warped atlas has no posteriors. Both published anatomies declare one (`procedure: subject-segmentation` in `config/model.yaml`), so the [MNI template](mni-template.md) has ratings of its own (see [Validation](#validation)).
-
-### CDMD
-
-On CDMD, 1,728 same-hemisphere pairs were rated and 2,383 smaller pairs were not. The rated pairs hold 99.1% of interface voxels. The median near-tie share of a rated boundary is 0.195 (n = 1,728 pairs; Fig. 1d). The mean share weighted by interface is 0.261. In 329 of the rated pairs the share is at least 1/3, the viewer's threshold for a soft boundary. The rating counts 1,061,035 near-tie voxels, 270 fewer than the near-tie volume holds: the two parts of the substantia nigra are drawn as one label on each side ([internal anatomy](internal-anatomy.md#meshing-and-bounded-smoothing)), and a near tie between them is no longer one. Of the near-tie voxels counted, 93.2% nearly went to a label that touches them across a face. Of labelled voxels, 1.8% have a winning posterior below 0.5, and 98.0% of those lie on a label boundary. The uncertain band is therefore about one voxel wide. The largest confusion is between the molecular and granular layers of the cerebellar cortex: 14,250 mm³ left and 14,817 mm³ right lie within the margin. The viewer shows CerebNet lobules there instead. The two winning-posterior shares and the cerebellar volumes were computed from the cached posteriors and the near-tie volume. They are reported from that computation and are stored in no published file.
+A near tie with a third label is not counted. We rated only interfaces of at least 50 voxels (3.2 mm³). Boundaries across the midline are not rated, because the hemispheres were segmented separately. A boundary is soft when $s_{AB} \ge 1/3$ and firm otherwise.
 
 ## Display
 
-`web/src/lib/core/catalog/boundary-certainty.ts` checks the published file against the manifest regions: same atlas and hemisphere, whole-number counts with a positive interface and no more near ties than interface voxels, and no pair rated twice. It defines `SOFT_SHARE = 1/3`. `boundariesOf` lists a region's rated boundaries, largest interface first. A boundary is soft when $s \ge 1/3$ and firm otherwise.
-
-The region detail of a NextBrain region with a rated boundary has a **Boundary certainty** section under **Research data** (Fig. 1c). Its first line gives the near-tie share over all the region's rated boundaries, weighted by interface, and the number of soft boundaries. The section then lists the eight largest boundaries and gives the rest as a count. Each row has a solid (firm) or dashed (soft) glyph, the neighbour's name, which selects the neighbour, and the share as a bar and a percentage. A [hippocampal field](internal-anatomy.md#hippocampal-fields) is not a label of the segmentation, so it has neither the section nor an outline on a cut. Its layers have both.
-
-A cut is labelled by NextBrain when **Internal anatomy** is set to **NextBrain** (`detail=nextbrain`), unless the colour is **Arterial territories**, **Striatal networks** or **Cerebellar functions**, or a paint is shown. On such a cut, `boundary-edges.ts` outlines the selected region in the fragment shader. A symmetric label-by-label texture holds 0 for an unrated pair and $1 + \operatorname{round}(254\,s)$ otherwise. The outline is solid black where firm, two-tone dashed where soft and grey where unrated, with a half-width of 1.5 screen pixels. Where the outline meets several neighbours within that width, it takes the highest share among them. A label too small to win any 0.8 mm cut block never meets another on a cut.
+When a cut shows NextBrain's labels, the outline of the selected region is solid along firm boundaries, dashed along soft ones and grey where the boundary is not rated. In the region sheet, **Boundary certainty**, under **Research data**, gives the near-tie share over all rated boundaries of the region, the number of soft boundaries and the share for each of the eight largest. A [hippocampal field](internal-anatomy.md#hippocampal-fields) has no rating of its own, but its layers do.
 
 ## Validation
 
-| Test | Criterion | Result |
-| :--- | :--- | :--- |
-| Published pairs against a recount per voxel and touching label (`validate`, independent of `rate`) | equal; none rated twice; none missing | equal for all 1,728 rated pairs (MNI template: 1,841) |
-| Pairs below 50 interface voxels | not rated | 2,383 (MNI template: 2,461) |
-| Share of interface voxels in rated pairs | reported | 99.1% (MNI template: 99.2%) |
-| Median near-tie share of a rated boundary | reported | 0.195, interface-weighted mean 0.261 (MNI template: 0.207 and 0.299) |
-| Near-tie voxels; share against a face neighbour | reported | 1,061,035; 93.2% (MNI template: 1,341,137; 93.5%) |
-| Near-tie volume | on the label grid; runner-up in the winner's hemisphere, never the winner; configured margin | holds |
-| `tests/test_boundary_certainty.py`, `tests/test_segment_nextbrain.py` | interface counted once per side; near ties against a third label excluded; midline and minimum rules; refusal of off-grid or other-margin near-tie volumes and of ratings that differ from the recount | pass |
-| `web/src/lib/core/catalog/boundary-certainty.test.ts` | boundaries listed largest first, soft from a third; a file naming another atlas, crossing the midline, repeating or miscounting a pair is refused | pass |
+**Table 1 | Boundary ratings on both brains.** The template is the [MNI template](mni-template.md).
 
-`validate` recounts the interfaces per voxel and touching label, not per pair, so the check does not reuse the counting of `rate`. The two share only the same-hemisphere test. The reported values are written to each anatomy's `validation.json` under `boundary_certainty`. On the MNI template 376 of the 1,841 rated pairs are soft (counted from its `boundary-certainty.json`).
+| Measurement | CDMD | Template |
+| :--- | ---: | ---: |
+| Rated boundaries | 1,728 | 1,841 |
+| Boundaries under 50 voxels, not rated | 2,383 | 2,461 |
+| Interface voxels in rated boundaries | 99.1% | 99.2% |
+| Median near-tie share | 0.195 | 0.207 |
+| Mean near-tie share, weighted by interface size | 0.261 | 0.299 |
+| Soft boundaries | 329 | 376 |
+| Near ties whose runner-up is the label of a face neighbour | 93.2% | 93.5% |
+
+On CDMD, 1.8% of labelled voxels have a winning posterior probability below 0.5, and 98.0% of these lie on a label boundary. The uncertain band is therefore about one voxel wide. The largest confusion is between the molecular and granular layers of the cerebellar cortex, where near ties occupy 14,250 mm³ on the left and 14,817 mm³ on the right. No published file stores these values, nor the median posterior given under Limitations.
 
 ## Limitations
 
-The rating is the model's own competition under one registration. Registration uncertainty is not included. On the MNI template, the subthalamic nucleus and the voxels it left take their ratings from the [second run](mni-template.md#subthalamic-nucleus) that placed them.
+The ratings depend on a single registration of the atlas to the scan and do not include the uncertainty of that registration. A firm boundary can therefore be misplaced. The left amygdala, for example, has a median winning posterior probability of 0.976, although it is the structure on which NextBrain and FreeSurfer [agree least](segmentation-agreement.md).
 
-The rating is not accuracy and not agreement with aseg. The left amygdala, the Dice exception of [segmentation agreement](segmentation-agreement.md), has a median winning posterior of 0.976 on its hemisphere grid (computed from the cached posteriors; stored in no published file). A firm boundary can still be misplaced.
-
-A per-region score would mostly encode thinness (boundary share), so only boundaries are rated. Pairs under 50 interface voxels and all pairs across the midline are unrated.
-
-Only subject segmentations have posteriors. A warped atlas has none, so no rating is published for it.
+We rate boundaries and not whole regions, because a regional score would mainly reflect how thin the region is. On the MNI template, the ratings of the subthalamic nucleus, and of the voxels that it vacated, come from the [second run](mni-template.md#subthalamic-nucleus) that placed it.
 
 ## Code availability
 
 Code
-: [`scripts/freesurfer/run_patched.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/freesurfer/run_patched.py), [`scripts/segment_nextbrain.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/segment_nextbrain.py) (`join_near_ties`), [`brain_model/labels/boundary_certainty.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/boundary_certainty.py), [`web/src/lib/core/catalog/boundary-certainty.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/core/catalog/boundary-certainty.ts), [`web/src/lib/engine/tissues/boundary-edges.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/tissues/boundary-edges.ts)
+: [`scripts/segment_nextbrain.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/segment_nextbrain.py) and [`scripts/freesurfer/run_patched.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/freesurfer/run_patched.py) (posterior probabilities), [`brain_model/labels/boundary_certainty.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/boundary_certainty.py) (ratings)
 
 Configuration
-: [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml): `nextbrain.near_tie_margin` (0.2), `nextbrain.minimum_interface_voxels` (50), the anatomy's `nextbrain.near_ties`
+: [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml) (`near_tie_margin`, `minimum_interface_voxels`)
 
 Tests
-: [`tests/test_boundary_certainty.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_boundary_certainty.py), `tests/test_segment_nextbrain.py`, `web/src/lib/core/catalog/boundary-certainty.test.ts`
+: [`tests/test_boundary_certainty.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_boundary_certainty.py), `tests/test_segment_nextbrain.py`
 
 ```bash
-# Rerun NextBrain with the posterior patch (FreeSurfer 8.2; only to regenerate)
-uv run python scripts/segment_nextbrain.py --anatomy cdmd --record
+uv run python scripts/segment_nextbrain.py --anatomy cdmd --record   # needs FreeSurfer 8.2
 uv run python -m brain_model.build --anatomy cdmd
 uv run python -m brain_model.validate --anatomy cdmd
-uv run pytest tests/test_boundary_certainty.py tests/test_segment_nextbrain.py
 ```
 
+The ratings are published in `boundary-certainty.json` as the interface and near-tie voxels of each pair.

@@ -1,141 +1,104 @@
 # Sections and cuts
 
-The **Section** tool cuts the model with a sagittal, coronal, axial or oblique plane (Fig. 1a–d) and caps every closed solid where the plane meets it. The caps are sections of the subject's own pial, white and structure surfaces, and each is coloured from a published integer label volume: the subject's 1 mm FreeSurfer grid or 0.8 mm blocks of its NextBrain segmentation. That volume is not chosen on its own. A cut shows inside what the stage shows outside, so its labels follow the masthead's **Atlas**, **Colour** and **Internal anatomy** ([Which labels a cut samples](#which-labels-a-cut-samples); Fig. 1e,f). The published Destrieux volume equals its FreeSurfer source voxel for voxel, and the 0.8 mm NextBrain blocks keep the label of 96.4% of their 0.4 mm source voxels. Nothing is re-segmented in the browser. The HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany cut labels are projections of surface labels into the grey-matter ribbon, not volumetric atlases.
+The **Section** tool cuts the three-dimensional model with a sagittal, coronal, axial or oblique plane and shows the anatomy on the cut face (Fig. 1). The outlines on a cut are intersections of the plane with the subject's own pial, white-matter and structure surfaces. The labels come from published volumes, either on the subject's 1 mm FreeSurfer grid or in 0.8 mm blocks of its NextBrain segmentation, and follow the atlas, colouring and internal anatomy of the model. For `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), the Destrieux volume is identical to its FreeSurfer source, and the blocks match 96.4% of the voxels of the 0.4 mm NextBrain grid, background included. The HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany labels on a cut are surface labels that we projected into the cortical ribbon.
 
 ```{figure} figures/sections-and-cuts-1-light.webp
 :alt: Six cuts through one brain. Top row, a sagittal, a coronal and an axial cut, each with NextBrain's deep labels inside the Destrieux cortical ribbon and white matter in white. Bottom row, an oblique cut, the same coronal cut with the teaching set's structures inside the same ribbon, and the coronal cut coloured by arterial territory.
 :name: fig-sections-and-cuts-1
 
-**Four orientations of the cutting plane and three label volumes on one cut.** **a**, [Sagittal cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=sagittal&pos=-12&view=right) at x = −12 mm, seen from the right. **b**, [Coronal cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=coronal&pos=-4&view=anterior) at y = −4 mm, seen from the front (the subject's right on the image's left). **c**, [Axial cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=axial&pos=22&view=superior) at z = 22 mm, seen from above (anterior up). **d**, [Oblique cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=oblique&az=90&cam=-1.3,353.5,-185.6,-1.3,17.9,8.2,0,-0.5,-0.866) through the origin at a tilt of 30° from axial and an azimuth of 90°, which runs along both hippocampi, seen from above (anterior up). **e**, [The coronal cut of **b**](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&cut=coronal&pos=-4&view=anterior) with **Internal anatomy** set to **Teaching set**, whose structures lie inside the same Destrieux ribbon. **f**, [The same cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&colors=territory&cut=coronal&pos=-4&view=anterior) with **Colour** set to **Arterial territories**. In **a**–**d** **Internal anatomy** is **NextBrain** under **Colour** **Regions**, so NextBrain's labels fill the cut inside the Destrieux ribbon. NextBrain divides the cerebellar cortex into its granular (dark blue) and molecular (pale) layers. Cortical colours are the Destrieux parcels' in **a**–**e**, and white matter keeps its tissue colour. Positions are FreeSurfer surface RAS coordinates (right, anterior, superior) in millimetres on CDMD `sub_013`, and the half-space on the positive side of each plane is removed. All panels share one scale, and scale bars are valid at the depth of the camera's target.
+**Four plane orientations and three label volumes.** **a**, [Sagittal cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=sagittal&pos=-12&view=right) at x = −12 mm, seen from the right. **b**, [Coronal cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=coronal&pos=-4&view=anterior) at y = −4 mm, seen from the front (the subject's right on the image's left). **c**, [Axial cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=axial&pos=22&view=superior) at z = 22 mm, seen from above (anterior up). **d**, [Oblique cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&cut=oblique&az=90&cam=-1.3,353.5,-185.6,-1.3,17.9,8.2,0,-0.5,-0.866) through the origin (tilt 30°, azimuth 90°), along both hippocampi, seen from above (anterior up). **e**, [The coronal cut of **b**](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&cut=coronal&pos=-4&view=anterior) with the teaching set of internal anatomy. **f**, [The same cut](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&colors=territory&cut=coronal&pos=-4&view=anterior) coloured by arterial territory. In **a**–**d**, NextBrain labels fill the cut inside the Destrieux ribbon, and white matter keeps its tissue colour. Positions are surface RAS coordinates on CDMD `sub_013`. All panels share one scale, and scale bars are valid at the depth of the camera's target.
 ```
 
 ## Data
 
-The viewer reads the files below from `public/models/<anatomy>/`. The grids listed are those of CDMD.
+**Table 1 | Volumes and surfaces drawn on a cut.** Grids and label counts are those of CDMD. The files are in `public/models/<anatomy>/`, and `tissue-labels.json` gives the affine, label table and checksums of each volume.
 
-| File | Contents | Published grid |
+| File | Contents | Grid |
 | :--- | :--- | :--- |
-| `tissues-destrieux.volume` | `aparc.a2009s+aseg.mgz`, 185 labels, `<u2` | $135 \times 141 \times 152$ at 1 mm, crop corner (62, 39, 43) of $256^3$ |
-| `tissues-hcp-mmp.volume`, `-julich.volume`, `-schaefer.volume`, `-desikan.volume` | Ribbon projections; 547, 483, 587 and 257 labels | as Destrieux |
-| `tissues-nextbrain.volume` | NextBrain 0.4 mm labels in $2^3$ blocks; 482 labels | $161 \times 183 \times 161$ at 0.8 mm (9.05 MiB decoded) |
-| `tissues-arterial.volume`, `-nettekoven.volume`, `-choi.volume` | Cut atlases of the [arterial territories](arterial-territories.md), [cerebellar functions](cerebellar-functions.md) and [striatal networks](striatal-networks.md) layers | as Destrieux |
-| `tissues-choi-confidence.volume` | The striatal networks' confidence classes (`outside`, `filled`, `low`, `confident`), `uint8`; filled and low voxels are drawn paler | $64 \times 34 \times 51$ at 1 mm, crop corner (97, 84, 104) |
-| `white-matter.volume` | FreeSurfer `wmparc` gyral white matter, 68 parcels, `uint8` | $122 \times 94 \times 141$ at 1 mm |
-| `tissue-envelopes.glb` | Native `lh`/`rh` pial and white surfaces, vertices and triangles unchanged | none |
-| `ribbon-<atlas>.labels` | One `<u2` region index per pial vertex, 216,726 vertices | none |
-| `tissue-labels.json` | Per volume: `shape`, `dtype`, `order: "F"`, `compression: "gzip"`, `byte_length`, `sha256`, `decoded_sha256`, `voxel_to_surface_ras_mm`, `voxel_spacing_mm`, `source_shape`, `crop_corner_voxel`, label table, `label_method`; `limitations` | none |
+| `tissues-destrieux.volume` | FreeSurfer `aparc.a2009s+aseg.mgz`; 185 labels | $135 \times 141 \times 152$ at 1 mm |
+| `tissues-hcp-mmp.volume`, `-julich.volume`, `-schaefer.volume`, `-desikan.volume` | Surface labels projected into the ribbon; 547, 483, 587 and 257 labels | as Destrieux |
+| `tissues-nextbrain.volume` | NextBrain segmentation in blocks; 482 labels | $161 \times 183 \times 161$ at 0.8 mm |
+| `tissues-arterial.volume`, `-nettekoven.volume`, `-choi.volume` | [Arterial territories](arterial-territories.md), [cerebellar functions](cerebellar-functions.md) and [striatal networks](striatal-networks.md) | as Destrieux |
+| `white-matter.volume` | FreeSurfer `wmparc.mgz`; 68 gyral white-matter parcels | $122 \times 94 \times 141$ at 1 mm |
+| `tissue-envelopes.glb` | FreeSurfer pial and white surfaces of both hemispheres, vertices and triangles unchanged | none |
+| `ribbon-<atlas>.labels` | Region of each of the 216,726 pial vertices | none |
 
-The sources are the subject's FreeSurfer 8.2 reconstruction (`aparc.a2009s+aseg.mgz`, `ribbon.mgz`, `wmparc.mgz`, `lh/rh.pial`, `lh/rh.white` and the annotations) and its NextBrain segmentation ([Destrieux, FreeSurfer and NextBrain citations](../reference/references.md#cortical-and-subcortical-atlases)).
+The sources are the subject's FreeSurfer 8.2 reconstruction and its NextBrain segmentation ([internal anatomy](internal-anatomy.md); [citations](../reference/references.md#cortical-and-subcortical-atlases)).
 
 ## Method
 
 ### Label volumes
 
-1. The distinct values of `aparc.a2009s+aseg.mgz` were re-coded as `uint16` indices (`np.unique` with inverse), so every FreeSurfer label survives. Each value took a hemisphere from its name prefix (`Left-`, `ctx_lh_`, `ctx-lh-` and the right-hand equivalents; otherwise midline) and counted as cortex when ≥ 11100.
-2. The Destrieux volume is this re-coded volume, unchanged.
-3. HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany were projected into the ribbon (`project_surface_atlas`). Cortical voxels (11101–11199 left, 12101–12199 right) first took the annotation's unlabelled entry 0. Each such voxel inside `ribbon.mgz` (label 3 left, 42 right) then took the label of its nearest pial or white vertex (`cKDTree` over both surfaces; index modulo the pial vertex count). Other tissue was left unchanged. `ribbon.mgz` had to share the source grid in shape, scanner affine and tkregister matrix (`validate_same_grid`).
-4. Each grid was cropped to its non-zero bounding box, the affine was offset by the crop corner, and the array was written in Fortran order with gzip (`compresslevel=9`, `mtime=0`). `encode_array` refuses non-finite data, out-of-range values and any change under the cast.
+The Destrieux volume contains every label of `aparc.a2009s+aseg.mgz`, unchanged. We derived the volumes of the other four surface atlases from it in two steps:
 
-### NextBrain cut blocks
+1. Cortical voxels (11101–11199 on the left, 12101–12199 on the right) were set to unlabelled. All other tissue kept its FreeSurfer label.
+2. Each of these voxels that lies inside the cortex of `ribbon.mgz` (label 3 or 42) received the label of the nearest vertex of the pial or white surface.
 
-NextBrain's labels were reduced to blocks of source voxels for the cut. The block edge is `round(cut_label_spacing_mm / 0.4 mm)` = `round(0.8 / 0.4)` = 2 source voxels, and the grid must be isotropic. Each $2 \times 2 \times 2$ block took its most frequent label (`block_majority`). A tie went to the label with fewer voxels in the whole volume, then to the smaller index. Blocks overhanging the grid counted missing voxels as background. The block affine is the source affine times $\operatorname{diag}(2, 2, 2, 1)$ with offset $(2 - 1)/2$ voxel. Labels that won no block (31 on CDMD) are listed in `labels_absent_from_cut` and appear on no cut. Structures of at least `minimum_mesh_volume_mm3` = 10 mm³ were also meshed. Surfaces and measurements keep the 0.4 mm grid, except the surfaces of the structures [drawn whole](internal-anatomy.md#structures-drawn-whole).
+### NextBrain blocks
+
+The 0.4 mm NextBrain labels were reduced to blocks of $2 \times 2 \times 2$ voxels, each given its most frequent label. Ties went to the label with fewer voxels in the whole volume. Surfaces and measurements use the 0.4 mm grid, except the surfaces of the structures [drawn whole](internal-anatomy.md#structures-drawn-whole).
 
 ### Gyral white matter
 
-Gyral white-matter parcels were taken from `wmparc.mgz`. Values 3001–3999 (left) and 4001–4999 (right) are parcels; unsegmented white matter (5001, 5002) is not. The codes are `uint8` (`np.searchsorted` over the present ids, plus one; 0 is background), so more than 255 parcels, or a parcel with no published region, fails the build. The volume serves the five surface-atlas cuts (`applies_to`).
+On a cut labelled by any of the five surface atlases, white matter is identified by the gyral parcels of `wmparc.mgz`. FreeSurfer assigns white matter within 5 mm of the cortex to the nearest Desikan-Killiany region, and deeper white matter belongs to no parcel.
 
 ### Closed solids
 
-Three kinds of closed solid are capped. Envelopes are the four native surfaces, each required to be watertight, winding-consistent and of positive volume. Ribbon parcels are built per parcel from the pial patch, the reversed white patch and a wall along each patch boundary edge (`ribbonWedges`). A triangle whose corners lie in different parcels is cut where the smoothed [parcel border](dissection-and-display.md) crosses it (`ribbonPatches`). The white surface is cut at the same share of the same edges, so a border runs from pial to white and meets the one drawn on the surface. On a scan opened with **Open your scan…**, triangles stay whole: a triangle belongs to the parcel holding most of its vertices, and a three-way tie goes to the lowest label, as in the build's check. Structures are the meshes of the shown internal-anatomy level and the spinal cord.
+A cut face is the section of closed solids of three kinds. The first are the pial and white surfaces of each hemisphere. The second are cortical parcels, each enclosed by a patch of the pial surface, the matching patch of the white surface and walls between them. The third are the structures of the displayed level of internal anatomy and the spinal cord.
 
-The three kinds are capped in bands ranked envelope (0), ribbon (1), structure (2), so a nucleus caps over the ribbon around it. Within a band, smaller solids (`segmentation_volume_mm3`) rank above larger ones. All caps lie on the plane with one polygon offset, so depth cannot order them. Caps instead draw from the highest ranked down, and each draws only where the stencil's top bit says no cap has drawn yet, then sets that bit (`claimPixels`). The lower seven bits count a stencil cap's windings. An earlier ordering by tiered offsets, one depth unit apart, let the cap below show through in lines along long thin triangles, since rounding at the depth the brain is seen reaches several units.
+A surface triangle whose corners belong to different parcels is divided along the smoothed [parcel border](dissection-and-display.md#parcel-borders). The border has the same position on the pial and white surfaces, and therefore meets the border drawn on the model. On a scan opened with **Open your scan…**, triangles are not divided. Each belongs to the parcel of most of its corners, or to the lowest label if all three differ.
 
-### Plane section
+Where solids overlap, structures are drawn over cortical parcels and both are drawn over the hemisphere surfaces. Among solids of one kind, the smaller is drawn over the larger.
 
-`sectionTriangles` intersects the plane with each solid. It visits only the triangles near the plane, through the solid's bounding volume hierarchy (`shapecast`):
+(which-labels-a-cut-samples)=
+### Choice of labels
 
-1. Each crossing edge gets one intersection point, keyed on its endpoints rounded to $10^{-8}$, so both triangles sharing the edge find the same point.
-2. A vertex exactly on the plane is displaced by a deterministic hash of its quantised position, far below a mesh edge.
-3. Segments are linked into closed loops, and the loops are projected onto the plane axes. A loop's nesting depth is counted from a seed point a short step inside it. Even-depth loops are outer boundaries, and odd-depth loops are holes of the nearest enclosing outer loop.
-4. Each outer loop with its holes is triangulated by earcut.
+The first of these rules that applies determines the volume from which a cut is labelled:
 
-A section is refused, and the solid is capped by the stencil method instead, for a non-manifold intersection (`branch`), an open loop (`open`, `cycle`), no seed point (`seed`), or an earcut result with no triangles or a deviation above $10^{-3}$ (`earcut`). The stencil method increments on back faces and decrements on front faces clipped by the plane, then fills a plane quad where the count is non-zero. While a plane is dragged, sections are built in a worker that holds each solid's geometry and serialised hierarchy. The last complete cut stays on screen until the next is ready.
+1. While regions are coloured by **Functions**, **Deficit**, **Lesion**, **Your highlights**, **Connectivity** or **Disorder**, the cut uses the surface atlas, because these colourings are defined on its regions.
+2. Under **Arterial territories**, **Striatal networks** or **Cerebellar functions**, the cut uses the volume of that map.
+3. With **Internal anatomy** set to **NextBrain**, the cut uses the NextBrain blocks.
+4. Otherwise the cut uses the surface atlas.
 
-### Which labels a cut samples
+The cortical ribbon always shows the parcels of the surface atlas (Fig. 1a–e), except under **Arterial territories**, which label it voxel by voxel (Fig. 1f). Where the sampled volume places cortex inside the white surface, the cut shows white matter.
 
-The label volume a cut samples, its cut atlas, is derived from the display settings on every change of the model (`cutAtlasFor`, `web/src/lib/core/catalog/cut-labels.ts`; `BrainSections`). The first rule that applies decides:
+### Label interpolation
 
-1. A paint (**Functions**, **Deficit**, **Lesion**, **Your highlights**, **Connectivity** or **Disorder**) names regions of the surface atlas, so the cut samples the surface atlas.
-2. A colouring drawn from a cut-only atlas samples that atlas: **Arterial territories** samples `arterial`, **Striatal networks** `choi` and **Cerebellar functions** `nettekoven`.
-3. An internal-anatomy level with labels of its own samples them: **NextBrain** samples `nextbrain`.
-4. Otherwise the cut samples the surface atlas.
+A cortical parcel or structure that has its own solid is drawn in one colour, that of its label. Under a surface atlas, the remaining area is drawn as white matter. Under NextBrain and the three maps, it is coloured point by point from the volume, as are the structures under the three maps. Each point receives the label with the largest summed trilinear weight over the eight surrounding voxels, the rule of the ANTs genericLabel interpolation. The result equals the voxel's label at voxel centres and is always a label of one of the eight voxels.
 
-A rule whose atlas the build does not publish is skipped, and a surface atlas with no published labels is an error. The cut's labels therefore never disagree with the surface. Switching the atlas relabels an open cut. The Anatomy list, hover, selection, names on the brain, and the readout and paint of the linked magnetic resonance imaging (MRI) planes ([Linked MRI](linked-mri.md)) all read the same derived atlas. A region that the current labels leave off the cut says which control shows it (`other-colour` or `other-detail`), and revealing it from the Anatomy search changes that control.
-
-The cortical ribbon keeps the surface atlas's parcel solids under **NextBrain** (Fig. 1a–d), **Striatal networks** and **Cerebellar functions**, so the cut's cortex is the surface's. Only the arterial territories, which the surface also draws per vertex, label the ribbon voxel by voxel (Fig. 1f). Where the surface atlas's parcels cap the ribbon, a voxel that the sampled volume calls cortex (Destrieux's `kind: cortex`, NextBrain's reused Desikan-Killiany `ctx-` block) lies inside the white surface, and is drawn and named as white matter.
-
-### Label sampling
-
-A cap point takes the label with the largest summed trilinear weight over its eight surrounding voxels (`LABEL_AT`, the ANTs genericLabel rule). `LABEL_AT` runs in the fragment shader on the graphics processing unit (GPU) and visits corners in the same order as `Volume.label` on the central processing unit (CPU), so ties break identically. The result is exact at voxel centres and never a label absent from the eight neighbours. Where a region has a parcel solid, the cap is that solid's geometry. Cut atlases with no parcel solids (NextBrain and the three maps) colour the envelope and structure caps from the label volume beneath them (`tissues/cap-labels.ts`), and code 0 keeps the cap's own colour. A map samples every structure cap it reaches, since a structure's own label (a caudate among the striatal networks) stays in its table where the map relabels its voxels.
-
-A [hippocampal field](internal-anatomy.md#hippocampal-fields) has no label in the volume, so its cap samples the layers it gathers. Hiding, isolating, painting or highlighting the field applies to them (`gatherersAt` in `web/src/lib/engine/tissues/palette.ts`), and pointing at the cap names the layer. With **Colour** set to Tissue nothing is sampled, and the cap shows the field as one structure. The cap of a structure [drawn whole](internal-anatomy.md#structures-drawn-whole) is the section of its drawn surface, in the structure's colour. Voxels of its label outside that surface keep the label where the cap of the white-matter envelope samples them.
+A [hippocampal field](internal-anatomy.md#hippocampal-fields) has no label of its own, and its face shows the NextBrain layers that it groups. The face of a structure [drawn whole](internal-anatomy.md#structures-drawn-whole) is the section of its drawn surface. Voxels of its label outside that surface are still coloured where the cut is sampled from the volume.
 
 ### Plane geometry
 
-Positions are computed in FreeSurfer surface RAS (right, anterior, superior) millimetres. On the [MNI template](mni-template.md#its-own-coordinate-space) they are shown and typed in MNI152NLin2009cAsym millimetres. Normals are +R (sagittal), +A (coronal) and +S (axial). An oblique normal is
+Positions are in FreeSurfer surface RAS coordinates (right, anterior, superior) in millimetres. On the [MNI template](mni-template.md#its-own-coordinate-space) they are displayed and entered in MNI152NLin2009cAsym millimetres. The normal $\mathbf{n}$ points right for a sagittal plane, anterior for a coronal plane and superior for an axial plane. For an oblique plane with tilt $t \in [0°, 90°]$ and azimuth $a \in [-180°, 180°]$,
 
-$$\mathbf{n} = (\sin t \cos a,\ \sin t \sin a,\ \cos t)$$
+$$\mathbf{n} = (\sin t \cos a,\ \sin t \sin a,\ \cos t).$$
 
-for tilt $t \in [0°, 90°]$ and azimuth $a \in [-180°, 180°]$. The offset range is the coordinate box projected on $\mathbf{n}$. The box is ±128 mm on each axis and is widened to the spinal cord's bounds while the cord is shown. For an oblique plane the range also stops where the plane's foot on its normal would pass the coordinate limit, the largest absolute bound of that box. The clipping plane removes the half-space $\mathbf{n} \cdot \mathbf{x} > d$, or the other half when reversed.
+A cut at offset $d$ removes the half-space $\mathbf{n} \cdot \mathbf{x} > d$, or the other half with **Reverse side**.
 
 ## Display
 
-**Section** chooses **Whole brain**, **Sagittal**, **Coronal**, **Axial** or **Oblique**. It offers no labels of its own, and the section bar names those the stage puts on the cut and the space of the positions (for example `1 mm grid, derived HCP labels, surface RAS coordinates`). A cut opens through the selected region or, with none selected, midway between the two thalami, in whole millimetres (`openingPoint`). The section bar sets the offset (0.5 mm steps). Its slider travels the anatomy, and the exact field takes any position in the offset range. It also sets, for an oblique plane, tilt and azimuth (1° steps, default 30° each). **Reverse side** keeps the other half. The camera turns to face the cut.
+A cut opens through the selected region or, without a selection, midway between the two thalami, and the camera turns to face it. Its colours follow **Colour**. Under the Yeo networks, a cut gives each parcel the colour of its dominant network, whereas the surface is coloured vertex by vertex ([functional networks](functional-networks.md)). Under **Striatal networks** and **Cerebellar functions**, only the labels of the map are coloured and other anatomy keeps its tissue colour. Drawn [tracts](tracts.md) within 2 mm of the plane are projected onto the face.
 
-Caps follow **Colour** as the surfaces do (`paintSolids`). With **Colour** set to Tissue, and only then, the subject's T1-weighted MRI scan modulates the lit face:
-
-$$c' = c\,\bigl(1 + s\,(2I - 1)\bigr), \qquad I = \operatorname{clamp}\!\left(\frac{T_1 - 85}{180 - 85},\,0,\,1\right),$$
-
-with $T_1$ the scan's intensity at the cap point and $s$ = `intensity.cut_strength` = 0.5. Under a palette (atlas, lobe, regions by lobe, Yeo 7 or Yeo 17 network, CAB-NP, territory, striatal, cerebellar or paint colours) $s = 0$. Under **Striatal networks** and **Cerebellar functions** only the map's own labels take colour on a cut. Every other label keeps its tissue colour, and the stage key says where the map is drawn. Under **Striatal networks** the surfaces keep their tissue colour. Under **Cerebellar functions** the cerebellar surfaces read the same volume 1 mm inside themselves ([cerebellar functions](cerebellar-functions.md#display)). Solid caps also tilt their shading normal along the in-plane T1 gradient by `solid_relief_mm` = 1.2 mm; no geometry moves. The face under the pointer is lifted toward white by 0.26, the selection by 0.45 (`HIGHLIGHT_LIFT`). A selected gyral white matter parcel is tinted 80% toward the theme accent at the tissue's own luminance instead, because a lift toward white hardly shows on white matter. Label textures are `R16UI` (`R8UI` for white matter) with nearest filtering, and a hidden label is discarded from the cap. **Focus** greys every cap except the selection and its constituents ([dissection and display](dissection-and-display.md)).
-
-Drawn [tracts](tracts.md) are laid on the cut. Each drawn bundle is clipped to the slab 2 mm either side of the plane (`TRACT_SLAB_MM`), tested on its real points, and flattened onto the face 0.5 mm toward the cut-away side (`FACE_LIFT_MM`), so the cap does not hide it. The bundle keeps its direction colours. The face moves with the cut, and without a cut there is none. [Linked MRI](linked-mri.md) draws the same 2 mm slab on each slice.
-
-The URL keys are `cut` (`sagittal`, `coronal`, `axial`, `oblique`), `pos` (surface RAS mm on every brain, to 0.01), `rev`, `tilt` and `az`. The labels need no key, because `atlas`, `colors` and `detail` decide them. An older link's `cuts` is ignored.
+With **Colour** set to **Tissue**, the T1-weighted (T1) magnetic resonance imaging (MRI) scan modulates the brightness of the face by up to 50% in either direction, linearly between intensities of 85 and 180. Under every colouring, the face is also shaded in slight relief along the T1 gradient. For the scan itself in the same planes, see [Linked MRI](linked-mri.md).
 
 ## Validation
 
-| Test | Criterion | Result |
-| :--- | :--- | :--- |
-| Volume round trip (`validate_volumes.py`; `test_volumes.py`) | Each volume decodes, matches both checksums, and placed by its affine equals its source; the crop rebuilds the full grid | passes |
-| Destrieux cut labels (`test_tissue_labels.py`) | Identical to `aparc.a2009s+aseg.mgz` | passes; 185 labels |
-| Projected cut labels (`test_tissue_labels.py`) | Non-cortical voxels equal Destrieux; every ribbon voxel holds its nearest-vertex label | passes |
-| NextBrain blocks (`test_nextbrain.py`) | Every block recounted label by label is its majority; ties go to the rarer label | passes |
-| White matter (`test_white_matter.py`) | Parcel voxels equal `wmparc.mgz` | passes; 68 parcels |
-| Envelopes (`test_solids.py`) | Identical topology; vertex error ≤ $2 \times 10^{-5}$ mm; closed and outward | $3.7 \times 10^{-6}$ mm |
-| Ribbon labels (`test_ribbons.py`) | Same partition as the annotation; no open wedge edge | 0 holes |
-| Ribbon parcels (`ribbon-wedges.test.ts`) | Every solid closed; its outer patch equals the smoothed parcel drawn on the surface in area within $10^{-4}$ | passes |
-| Structure solids not drawn whole (`validate.py`) | Displacement ≤ 0.6 mm; no voxel centre on the wrong side | 0.60 mm maximum; 0 misclassified centres |
-| Sectioner (`plane-section.test.ts`) | Box section has the square's area; holes kept; non-manifold cut reported | passes |
-| Worker (`solid-sections.test.ts`) | Worker caps equal main-thread caps; a failure rejects every build | passes |
-| GPU labels (`label-sampling.svelte.test.ts`, `gpu-sections.test.ts`) | `labelAt` equals `Volume.label`; GPU world-to-voxel equals CPU within $10^{-12}$ | passes |
-| Selected white matter (`white-matter.svelte.test.ts`) | The selected parcel takes the accent hue with its luminance unchanged to within 5%; other parcels keep their colour | passes |
-| Derived labels (`cut-labels.test.ts`, `sections.test.ts`, engine contract suite) | Atlas, colouring, level and paint give the cut atlas of the rules above; an atlas switch relabels an open cut; a failed load of labels no longer called for is not reported | passes |
-| Ribbon under another volume (`solid-assets.test.ts`, `palette.test.ts`) | The surface atlas's parcels cap the ribbon, unsampled, under NextBrain and the subcortical maps, not under the arterial territories; the volume's cortex inside the white surface is drawn white | passes |
-| Hippocampal fields on the cut (`palette.test.ts`, `gpu-sections.test.ts`) | Hiding, isolating, painting and highlighting a field applies to its layers | passes |
-| Tracts on the cut (`native-viewer.svelte.test.ts`, DIFF-38) | The face shows the tracts within 2 mm of it over the cap; it follows the cut whichever came first; no cut, no face | passes |
-| Planes (`coordinates.test.ts`, `sections.test.ts`) | Oblique frame orthonormal; every reachable oblique offset is a legal cut | passes |
+Decoded and placed by its affine, the Destrieux volume equals `aparc.a2009s+aseg.mgz` voxel for voxel. On CDMD, each ribbon projection covered 181,550 voxels on the left and 179,697 on the right, including unlabelled cortex (the medial wall and Julich-Brain's gap maps). The 47 left and 69 right cortical voxels outside the ribbon remained unlabelled. In the NextBrain blocks, 110,374 ties were resolved by the rule above.
 
-On CDMD (`validation.json`), each projected volume holds 181,550 left and 179,697 right ribbon voxels, with 47 (left) and 69 (right) cortical voxels outside the ribbon. The NextBrain reduction left 110,374 tied blocks, and 96.4% of source voxels equal their block's label. The build's whole-triangle wedges have 80, 170, 149, 231 and 32 pinch edges (Destrieux, HCP-MMP, Julich-Brain, Schaefer, Desikan-Killiany). The parcels the viewer cuts at the smoothed borders have none, and no open edge, over the ten published cortices. On the white surface their border points moved from the edge midpoints by a median of 0.02–0.05 mm, with a 95th percentile of 0.20–0.24 mm and a maximum of 1.04 mm. The structure-solid result covers 375 solids (32 of FreeSurfer's aseg, 235 of NextBrain and 108 of the teaching set). The other 12, drawn whole, are held to their stored surfaces ([internal anatomy](internal-anatomy.md#validation)).
+The published pial and white surfaces reproduce the FreeSurfer vertices to within $3.7 \times 10^{-6}$ mm. On CDMD, smoothing displaced the surfaces of 375 structure solids (32 from FreeSurfer's aseg, 235 from NextBrain and 108 from the teaching set) by at most 0.60 mm, and no voxel centre changed side. The other 12, drawn whole, are assessed under [internal anatomy](internal-anatomy.md#validation).
+
+Across the ten published cortices (five atlases on each of two anatomies), smoothing moved the parcel borders on the white surface by a median of 0.02–0.05 mm from the midpoints of the triangle edges. The 95th percentile was 0.20–0.24 mm and the maximum 1.04 mm.
 
 ## Limitations
 
-Cut labels are 1 mm (0.8 mm for NextBrain), so thin structures are coarser on a cut than on their surfaces. On CDMD, 31 NextBrain labels win no block and appear on no cut. Label boundaries are not anti-aliased. Voxel boundaries and the cortical surfaces need not coincide. The face of a structure [drawn whole](internal-anatomy.md#structures-drawn-whole) follows its drawn surface, which leaves out part of its label and can overlap its neighbours.
+The labels of a cut have a resolution of 1 mm, or 0.8 mm for NextBrain, and thin structures are therefore coarser on a cut than on their surfaces. On CDMD, 31 NextBrain labels are the most frequent label of no block and appear on no cut. Voxel boundaries need not coincide with the cortical surfaces.
 
-The HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany cut labels are ribbon-restricted projections of surface labels. Julich-Brain gap maps and the medial wall are unlabelled on a cut. A cut cannot show one cortical atlas while the surface shows another; [atlas comparison](atlas-comparison.md) lists how a region of one atlas overlaps another's. Under NextBrain or a subcortical map, the ribbon's parcels and the volume's deep labels come from different segmentations, and at their boundary a sliver of the volume's cortex is drawn as white matter.
+The HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany volumes are projections of surface labels and should not be used as volumetric atlases. Julich-Brain gap maps and the medial wall are unlabelled on a cut. A cut cannot show a different cortical atlas from the surface. [Atlas comparison](atlas-comparison.md) lists how the regions of two atlases overlap.
 
-On CDMD, 89 of the 277 aseg and NextBrain solids touch themselves across voxel corners (`pinch_edges` in `validation.json`), and their cuts can fall back to the stencil cap. FreeSurfer reported 8 surface defect holes (3 left, 5 right) before repair.
+With NextBrain or a subcortical map, the cortical parcels and the deep labels come from different segmentations. At their boundary, a thin strip of what the volume labels as cortex is drawn as white matter. The face of a structure [drawn whole](internal-anatomy.md#structures-drawn-whole) excludes part of its label and can overlap its neighbours.
 
-The T1 modulation and relief are illustrative. They are not optical or histological properties.
+The T1 modulation and the relief are illustrative and do not represent optical or histological properties.
 
 ## Code availability
 
@@ -143,16 +106,12 @@ Code
 : [`brain_model/labels/tissue_labels.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/tissue_labels.py), [`brain_model/labels/volumes.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/volumes.py), [`brain_model/labels/white_matter.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/white_matter.py), [`brain_model/labels/nextbrain.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/nextbrain.py), [`brain_model/surfaces/solids.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/surfaces/solids.py), [`brain_model/surfaces/ribbons.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/surfaces/ribbons.py), [`web/src/lib/engine/tissues/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/engine/tissues), [`web/src/lib/engine/slices/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/engine/slices)
 
 Configuration
-: [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml): `nextbrain.cut_label_spacing_mm`, `nextbrain.minimum_mesh_volume_mm3`, `nextbrain.segmentation_lattice_mm`, `appearance.intensity`, `validation.coordinate_tolerance_mm`
+: [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml) (`nextbrain`, `appearance.intensity`)
 
 Tests
-: `tests/test_tissue_labels.py`, `tests/test_volumes.py`, `tests/test_white_matter.py`, `tests/test_solids.py`, `tests/test_ribbons.py`, `tests/test_nextbrain.py`, `web/src/lib/engine/tissues/*.test.ts`, `web/src/lib/engine/slices/*.test.ts`, `web/src/lib/core/catalog/cut-labels.test.ts`, `web/src/lib/engine/diffusion/native-viewer.svelte.test.ts`
+: `tests/test_tissue_labels.py`, `tests/test_volumes.py`, `tests/test_white_matter.py`, `tests/test_solids.py`, `tests/test_ribbons.py`, `tests/test_nextbrain.py`, `web/src/lib/engine/tissues/*.test.ts`, `web/src/lib/core/catalog/cut-labels.test.ts`
 
 ```bash
 uv run python -m brain_model.build --anatomy cdmd
 uv run python -m brain_model.validate --anatomy cdmd
-uv run pytest tests/test_tissue_labels.py tests/test_volumes.py tests/test_white_matter.py tests/test_solids.py tests/test_ribbons.py tests/test_nextbrain.py
-npm test --prefix web -- tissues slices cut-labels
-npm run test:browser --prefix web -- label-sampling native-viewer
 ```
-

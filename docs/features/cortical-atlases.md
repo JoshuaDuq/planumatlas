@@ -1,138 +1,95 @@
 # Cortical atlases
 
-Five parcellations of the cortex are drawn on one brain's native pial surface, on solid ribbon wedges and on cut faces (Fig. 1): Destrieux, Desikan-Killiany, HCP-MMP1.0 (Human Connectome Project multimodal parcellation), Julich-Brain 3.1 and Schaefer 2018. Destrieux and Desikan-Killiany are the subject's own FreeSurfer annotations. The other three are group atlases carried from `fsaverage` to the subject by nearest vertex on registered spheres. Their boundaries are therefore projected estimates, not boundaries measured in this brain. The published anatomy holds 148 Destrieux parcels, 68 Desikan-Killiany regions, 360 HCP-MMP areas, 278 Julich-Brain areas and 400 Schaefer parcels. Each projection kept every source label and was reproduced byte for byte at validation. Julich-Brain leaves 24% of the pial area unassigned.
+Planum shows five published parcellations of the human cerebral cortex: Destrieux, Desikan-Killiany, HCP-MMP1.0 (Human Connectome Project multimodal parcellation), Julich-Brain 3.1 and Schaefer 2018 (Fig. 1). They are drawn on the pial surfaces of `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and of the MNI152NLin2009cAsym template. FreeSurfer assigned the labels of the first two to each brain. We projected the other three, which are group atlases, from the `fsaverage` surface through FreeSurfer's spherical registration, and their boundaries are therefore estimates. When we projected FreeSurfer's own two parcellations in the same way, they agreed with the subject's labels on 94% (Desikan-Killiany) and 83–84% (Destrieux) of the cortex. We expect lower agreement for the finer group atlases. Julich-Brain leaves 24% of the subject's pial surface unmapped.
 
 ```{figure} figures/cortical-atlases-1-light.webp
 :alt: Five views of the same left hemisphere from its lateral side, each coloured by a different cortical atlas: Destrieux gyri and sulci, Desikan-Killiany regions, HCP-MMP areas, Julich-Brain areas with large beige unmapped patches, and Schaefer parcels in seven network colours.
 :name: fig-cortical-atlases-1
 
-**Five cortical atlases on one native pial surface.** Each atlas is drawn in its own published colours, and counts are per hemisphere. **a**, [Destrieux](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&hemi=left&internal=0), 74 parcels per hemisphere. **b**, [Desikan-Killiany](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=desikan&detail=learning&view=left&hemi=left&internal=0), 34 regions. **c**, [HCP-MMP1.0](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=left&hemi=left&internal=0), 180 areas. **d**, [Julich-Brain 3.1](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=julich&detail=learning&view=left&hemi=left&internal=0), 139 areas. Beige is the unassigned gap-map cortex. **e**, [Schaefer 2018](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=schaefer&detail=learning&view=left&hemi=left&internal=0), 200 parcels in its published 7-network colours. All panels show the left hemisphere of CDMD `sub_013` from its lateral side, with the internal anatomy hidden and one camera, surface and scale. Scale bars are valid at the depth of the camera's target.
+**Five cortical atlases on one pial surface.** Left hemisphere of CDMD `sub_013`, lateral view, with each atlas in its published colours. Counts are per hemisphere. **a**, [Destrieux](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&hemi=left&internal=0), 74 parcels. **b**, [Desikan-Killiany](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=desikan&detail=learning&view=left&hemi=left&internal=0), 34 regions. **c**, [HCP-MMP1.0](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=left&hemi=left&internal=0), 180 areas. **d**, [Julich-Brain 3.1](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=julich&detail=learning&view=left&hemi=left&internal=0), 139 areas; beige, cortex that the atlas has not mapped (gap maps). **e**, [Schaefer 2018](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=schaefer&detail=learning&view=left&hemi=left&internal=0), 200 parcels in the colours of its 7-network order. All panels share one camera and one scale. Scale bars are valid at the depth of the camera's target.
 ```
 
 ## Data
 
-| Atlas | Input | Pinned by |
-| :--- | :--- | :--- |
-| Destrieux (`aparc.a2009s`) | Subject `label/{lh,rh}.aparc.a2009s.annot` and `mri/aparc.a2009s+aseg.mgz`, FreeSurfer 8.2 `recon-all` | sha256 in `data/sources.json`; `reconstruction.json` |
-| Desikan-Killiany (`aparc`) | Subject `label/{lh,rh}.aparc.annot`, the same `recon-all` run | sha256 in `data/sources.json` |
-| HCP-MMP1.0 | `fsaverage` `label/{lh,rh}.HCPMMP1.annot`, figshare files 5528816 and 5528819 (DOI 10.6084/m9.figshare.3498446.v2) | sha256 and md5 in `data/sources.json` |
-| Julich-Brain 3.1 | `fsaverage_surface/{lh,rh}.JulichBrainAtlas_3.1.label.gii`, EBRAINS bucket `d-f1fe19e8-99bd-44bc-9616-a52850680777` (DOI 10.25493/KNSN-XB4) | sha256 constants in `scripts/fetch_julich_brain.py` |
-| Schaefer 2018 | `Schaefer2018_400Parcels_{7,17}Networks_order.annot`, CBIG `FreeSurfer5.3/fsaverage/label` | sha256 in `data/sources.json` |
-| Registered spheres | `surf/{lh,rh}.sphere.reg` of `fsaverage` and of the subject | sha256 in `data/sources.json` |
+**Table 1 | The five parcellations.** Regions are per hemisphere.
 
-The pins are SHA-256 checksums (sha256), with an MD5 checksum (md5) beside them for HCP-MMP1.0. The Desikan-Killiany annotation was written by `recon-all` before the Destrieux annotation. The run's report (`reconstruction.json`) predates the copy of that annotation, so `unreported_outputs` in `config/model.yaml` declares the annotation and `data/sources.json` alone pins it.
+| Atlas | Regions | Defined by | Source of the labels | Licence |
+| :--- | ---: | :--- | :--- | :--- |
+| Destrieux (`aparc.a2009s`) | 74 | Gyri and sulci | FreeSurfer 8.2 `recon-all` of each brain | CC0 1.0 (CDMD data) |
+| Desikan-Killiany (`aparc`) | 34 | Gyri | FreeSurfer 8.2 `recon-all` of each brain | CC0 1.0 (CDMD data) |
+| HCP-MMP1.0 | 180 | Multimodal MRI | Projection to `fsaverage` by Mills (2016; [doi:10.6084/m9.figshare.3498446.v2](https://doi.org/10.6084/m9.figshare.3498446.v2)) | HCP Open Access Data Use Terms; CC BY 4.0 for the projection |
+| Julich-Brain 3.1 | 139 | Cytoarchitecture | Maximum-probability map on `fsaverage`, EBRAINS ([doi:10.25493/KNSN-XB4](https://doi.org/10.25493/KNSN-XB4)) | CC BY-NC-SA 4.0 |
+| Schaefer 2018, 400 parcels | 200 | Resting-state functional connectivity | 7- and 17-network orders on `fsaverage`, CBIG repository | MIT |
 
-The subject is `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD). CDMD's pial surfaces have 108,347 (left) and 108,379 (right) vertices and 216,690 and 216,754 triangles. Published region counts (`manifest.json`) are 148 Destrieux parcels (Fig. 1a), 68 Desikan-Killiany regions (Fig. 1b), 360 HCP-MMP areas (Fig. 1c), 278 Julich-Brain areas (Fig. 1d) and 400 Schaefer parcels (Fig. 1e). The manifest also holds non-region entries: 2 medial walls each for Destrieux, Desikan-Killiany, HCP-MMP and Schaefer, and 18 for Julich-Brain (per hemisphere, 7 gap maps and 2 medial masks). Desikan-Killiany leaves its medial wall outside every table entry (label −1, 8,162 left and 8,254 right vertices). The cut labels read it as annotation entry 0. The Destrieux annotation of this brain reads as label −1 on the same vertices, and the build publishes both as the non-region `Unknown` with source label −1.
-
-The atlases are those of Destrieux et al. (2010), Desikan et al. (2006), Glasser et al. (2016), Amunts et al. (2020) and Schaefer et al. (2018) ([references](../reference/references.md#cortical-and-subcortical-atlases)).
+The atlases are those of Destrieux et al. (2010), Desikan et al. (2006), Glasser et al. (2016), Amunts et al. (2020) and Schaefer et al. (2018) ([references](../reference/references.md#cortical-and-subcortical-atlases); [licences](../reference/references.md#licences)). The subject's pial surfaces have 108,347 (left) and 108,379 (right) vertices. The checksum of every annotation and registered sphere is in `data/sources.json`.
 
 ## Method
 
-### Julich-Brain as an annotation
+### Projection from fsaverage
 
-`scripts/fetch_julich_brain.py` refuses a GIFTI file whose sha256 differs from its constant. The file must hold one integer key per `fsaverage` vertex. The label table was sorted by key and each key became its table index. A key the table lacks stops the script. Colours were encoded as $R + 2^8 G + 2^{16} B$, the code an annotation stores at each vertex, and two labels with one colour stop the script. The annotation was written to `data/fsaverage/label/<hemi>.JulichBrain3.1.annot` with `write_annot` (nibabel 5.4.2) and read back. No label was changed.
+FreeSurfer registers the folding pattern of each hemisphere to that of `fsaverage` on a sphere (`sphere.reg`). We gave each vertex of the subject or template the label of the nearest `fsaverage` vertex on the registered spheres, without smoothing or interpolating the labels. A projection was accepted only if it kept every label of its source in each hemisphere, which all three did on both brains.
 
-### Projection through registered spheres
+The `fsaverage` version of HCP-MMP1.0 is itself a projection, from the `fs_LR` surface, and these labels have therefore passed through two registrations.
 
-`transfer_annotation` (`scripts/prepare_subject.py`) projects `HCPMMP1`, `JulichBrain3.1` and `Schaefer2018_400Parcels_7Networks_order` for an anatomy that declares `project_hcp_from`, as CDMD does. Each hemisphere went through four steps:
+### FreeSurfer's labels
 
-1. `resample_surface_labels` built a `cKDTree` (SciPy 1.18.1) on the `fsaverage` `sphere.reg` and gave each subject `sphere.reg` vertex the label of its nearest source vertex. Label identifiers were neither smoothed nor interpolated.
-2. The set of projected labels was required to equal the source's, so that none was lost and none invented.
-3. The annotation was written with the source colours and names and read back unchanged.
-4. 512 evenly spaced target vertices (`annotation_projection.verify_samples`) were re-derived by brute-force nearest neighbour.
+The subject's Destrieux and Desikan-Killiany labels are FreeSurfer's, unchanged. On the template we corrected one Destrieux label, a gyral crown that FreeSurfer had assigned to the right superior frontal sulcus ([MNI template](mni-template.md#right-superior-frontal-sulcus)). Smaller parts of other sulcal labels still lie on gyral crowns on both brains.
 
-Each hemisphere kept every label: 181 for HCP-MMP (180 areas and the unlabelled entry), 148 for Julich-Brain (139 areas, 7 gap maps and 2 medial masks) and 201 for Schaefer (200 parcels and the medial wall). HCP-MMP's `fsaverage` source is itself a published projection from `fs_LR` (the figshare record of the Data table, which the manifest's limitations name as the Mills projection), so its labels are two registrations from HCP space.
+### Parcel surfaces
 
-### Barycentric partition of the pial surface
+Each region is a separate mesh cut from the pial surface. A triangle whose three vertices have the same label belongs to that region. A triangle with several labels is divided into six at its edge midpoints and centroid, and each vertex receives the two pieces that touch it. Every vertex thus contributes a third of the area of each of its triangles to its own region. No vertex is moved, and the total area is conserved. The viewer then smooths the drawn borders without changing the areas it reports ([parcel borders](dissection-and-display.md#parcel-borders)).
 
-`build_cortex` (`brain_model/build.py`) read the native pial surface, which must be closed and of genus zero ($V - E + F = 2$). `partition_surface` (`brain_model/surfaces/geometry.py`) kept every single-label triangle and divided each mixed-label triangle into six. Its three edge midpoints and its centroid were added, and each corner owns the two triangles (corner, next midpoint, centroid) and (corner, centroid, previous midpoint). New points are means of their source vertices, and their normals are normalised means. No original vertex moved, so each region owns exactly one third of every triangle at each of its vertices and the pial area is conserved.
+For cut views, each region is closed into a solid between its pial and white surfaces, and the cortical voxels of the 1 mm segmentation receive the labels of the same atlas ([sections and cuts](sections-and-cuts.md)).
 
-Each region became one mesh with id `<atlas>:<hemisphere>:<source label>`. `cortical_region` marks `Unknown`, `unknown`, `???`, `Medial_wall`, `CorpusCallosumMask`, `BrainStemMask`, `Background+FreeSurfer_Defined_Medial_Wall` and every `GapMap-*` as `non-region`. Meshes carry `_SULC` (`sulc`), `_OPENNESS` (baked occlusion), `_T1` (the T1-weighted volume `orig.mgz`, sampled trilinearly at pial–white midpoints) and the categorical fields `_NETWORK` and `_TERRITORY`. `partition_vertex_labels` carries a categorical field to the added points without averaging. An edge midpoint takes the lower of its two values. A centroid takes the value that two of its three corners share, else the lowest.
+### Schaefer names
 
-The exported meshes hold these triangles, left and right: Destrieux 287,890 and 287,044; Desikan-Killiany 256,695 and 256,734; HCP-MMP 331,760 and 332,874; Julich-Brain 318,815 and 320,309; Schaefer 326,075 and 325,579.
-
-### Schaefer names and colours
-
-`seventeen_network_names` (`brain_model/layers/networks.py`) pairs each 7-network parcel with its 17-network parcel on `fsaverage` and fails unless the pairing is one to one. The 17-network names carry a location for 175 left and 170 right parcels. No 7-network visual or somatomotor parcel has one. `verify_palette` requires each parcel colour to lie within 12 per channel (`networks.maximum_color_jitter`) of its published Yeo colour. On CDMD every parcel survived projection. The largest share of a parcel's vertices outside its largest connected patch was 1.6% (right hemisphere), a value reported from the projection run and stored in no published file.
-
-### Ribbon wedges
-
-`export_ribbon_labels` (`brain_model/surfaces/ribbons.py`) writes `ribbon-<atlas>.labels`: one little-endian `uint16` region index per pial vertex, left then right. Each parcel closes into a wedge of its pial patch, its reversed white patch and walls along the patch boundary. The build checks the labels on whole triangles: a triangle belongs to the label held by most of its vertices, and a three-way tie goes to the lowest. It refuses any atlas with an open wedge edge. The viewer divides a triangle whose corners lie in different parcels along the smoothed border ([sections and cuts](sections-and-cuts.md#closed-solids)).
-
-### Cut-face labels
-
-`export_tissue_labels` (`brain_model/labels/tissue_labels.py`) started from `aparc.a2009s+aseg.mgz`. The Destrieux cut labels are those source labels. For every other atlas, Desikan-Killiany included, `project_surface_atlas` ran three steps:
-
-1. Voxels with a Destrieux cortical label (11101–11199 left, 12101–12199 right) were set to annotation entry 0, the unlabelled one.
-2. Each such voxel inside `ribbon.mgz` cortex (label 3 left, 42 right) took the annotation label of its nearest vertex among the stacked pial and white vertices (`cKDTree`, index modulo the vertex count).
-3. Every non-cortical voxel was left unchanged.
-
-The volume was cropped to its label bounding box and written as `tissues-<atlas>.volume` (gzip, `uint16`, Fortran order). Parcels were placed at their ribbon voxels (`place_cortex`). A parcel with no ribbon voxel keeps its surface placement, the mid-ribbon point nearest its vertex centroid.
+We label Schaefer's parcels with their names in the 17-network order, which give an anatomical location for 175 left and 170 right parcels. Colours and groups follow the 7-network order. The network in the name differs from that of the colour for 68 of the 400 parcels ([functional networks](functional-networks.md#the-17-networks)).
 
 ## Display
 
-The **Atlas** menu chooses the surface atlas (URL key `atlas`: `destrieux`, `desikan`, `hcp-mmp`, `julich`, `schaefer`). A cut is labelled by the same atlas unless **Colour** or **Internal anatomy** brings labels of its own ([sections and cuts](sections-and-cuts.md#which-labels-a-cut-samples)). `cortex-<atlas>.glb` loads for the chosen atlas and the others load on demand. The first atlas built measures the shading-field ranges and later atlases are held to them, so one decode serves every file. On a cut, `tissues-<atlas>.volume` is sampled on the graphics processing unit (GPU) and `ribbon-wedges.ts` closes each parcel from `ribbon-<atlas>.labels`.
+**Atlas** selects the parcellation shown on the surface and on cut faces. The medial wall and Julich-Brain's gap maps and medial masks are not counted as regions. In links and published files, a region is identified as `<atlas>:<hemisphere>:<source label>`, for example `hcp-mmp:left:8`, where the source label is its index in the annotation.
 
-The search field above the list finds regions by name, code or alias, in the interface language, without regard to case or accents. The groups of the list are found too, by the name they show, with or without the word "lobe" or "system" ("frontal lobe", « lobe frontal »). They come before the regions, and choosing one opens it in the list. A group stands for both sides, so a query that names a side gives groups only when no region matches. The word "network" (« réseau ») beside the name of one of the seven Yeo networks is ignored, so "default mode network" finds the Schaefer parcels that "default mode" finds. A query of up to three characters matches the start of a word, or any part of a name that has a number, so "SMA" finds the areas labelled SMA and not the suprachiasmatic nucleus. Common abbreviations of structures, such as STN, LGN and GPi (« NST », « CGL »), are aliases (`structure-abbreviations.ts`). The substantia nigra answers to SNc and SNr, whose two parts are drawn as one.
+The sheet of each Destrieux and Desikan-Killiany region opens with a definition and its references, in English and French (`data/region-definitions.yaml`). The Destrieux limits are those of Destrieux et al. (2010). The Desikan-Killiany limits are those of the revised protocol of Klein and Tourville (2012; [doi:10.3389/fnins.2012.00171](https://doi.org/10.3389/fnins.2012.00171)). We compared them with the regions drawn on both brains through their overlap with the Destrieux labels. Where a region covers less or more than its name says, as the posterior cingulate, the frontal pole and the orbital part of the inferior frontal gyrus do, the definition says so. The definitions of 38 of the 74 Destrieux regions and 33 of the 34 Desikan-Killiany regions end with a [connection](internal-anatomy.md#display) to another region. The regions of the other three atlases have no definition.
 
-Where the shown atlas has no match, the list first gives up to four of its regions and structures whose definition contains the words, under **Named in the definition of**, each with the sentence that contains them (`definition-search.ts`). A search that names a cortex lists cortical regions before the structures connected with them, and the region of the primary area first. A definition also names neighbours and projections, so such a match does not mean that the region is the area searched for. Up to four regions of each other atlas follow under its name, and choosing one shows that atlas and the region. Three numbers, such as `-42, 22, 6`, offer **Place −42, 22, 6**, which opens [**Add** › **Coordinate**](published-coordinates.md) with them. A position copied from a person's brain ends in "surface RAS" and is refused, because it is not an MNI coordinate. Every tab's search shows one line under its field, **Also in**, with the other tabs that find the same words and how many matches each has.
+The search field finds regions of all five atlases by name, code or common abbreviation, and also by the words of a definition. Definitions mention neighbours and connections, so a match in one does not mean that the region is the one searched for.
 
-Region names come from `web/src/lib/core/catalog/`. Julich-Brain areas group by lobe from their first location tag (e.g. `PreCG` → Frontal, `PostCG` → Parietal), as Destrieux groups the same gyri. Desikan-Killiany regions take the lobe Destrieux lists the same gyrus under (`desikan-labels.ts`). **Central** holds the regions that span the frontal and parietal lobes: Destrieux's paracentral lobule, subcentral gyrus and central sulcus, and Desikan-Killiany's paracentral lobule. Their French names come from NextBrain's table, whose cortex has the same names. Schaefer parcels show their 17-network name with CBIG's abbreviations spelled out. The atlas's own colours and groups are the 7-network ones, which differ from the name's network for 68 of the 400 parcels; the **Yeo 17 networks** colouring draws the name's ([functional networks](functional-networks.md#the-17-networks)).
-
-The sheet of each of the 74 Destrieux gyri and sulci and the 34 Desikan-Killiany regions opens with a definition and its references, from `data/region-definitions.yaml` ([internal anatomy](internal-anatomy.md#display)). The Destrieux limits are those of Destrieux et al. (2010). The Desikan-Killiany limits are those Klein and Tourville (2012, [doi:10.3389/fnins.2012.00171](https://doi.org/10.3389/fnins.2012.00171)) give in the revised protocol. They were compared with the regions drawn on both brains through their overlap with the Destrieux labels. Where a region covers less or more than its name says, such as the posterior cingulate, the frontal pole and the orbital part of the inferior frontal gyrus, the definition says so. The functions come from the other papers cited. A word that names one of the curated [functions](functions.md) opens its map in the Functions tab (`functions` in the file). It is a link only on the side where the region's own **Functions** section lists that function. The definitions of most gyri end with a [connection](internal-anatomy.md#display) to another region. The parcels of the other atlases have no definition.
-
-Desikan-Killiany is the atlas [disorder effects](disorder-effects.md) are reported on, and it has no atlas comparison. Pairwise overlap is in [atlas comparison](atlas-comparison.md).
+[Atlas comparison](atlas-comparison.md) gives the overlap between regions of two atlases.
 
 ## Validation
 
-| Test | Criterion | Result |
-| :--- | :--- | :--- |
-| `validate_transforms`, `tests/test_transforms.py` | Projected annotations re-derived byte for byte | HCP-MMP, Julich-Brain, Schaefer: identical, both hemispheres |
-| `projection_agreement`, `tests/test_transforms.py` | Agreement of a parcellation carried from `fsaverage` with the subject's own, by pial area; reported, no limit set | Desikan-Killiany 94% of cortex on each side (median Dice 0.94; lowest 0.77, right entorhinal); Destrieux 84% left and 83% right (median Dice 0.84 and 0.82; lowest 0.17, left subcallosal gyrus) |
-| `prepare_subject.py` transfer checks | Label set preserved; 512 samples match brute-force nearest vertex | HCP-MMP 181, Julich-Brain 148, Schaefer 201 labels per hemisphere |
-| `tests/test_registration.py` | Categorical transfer without averaging; invalid spheres fail | passes |
-| `tests/test_geometry.py`; `brain_model.validate` | Partition preserves area and vertex labels; exported area within relative $10^{-6}$ | passes; largest parent-plane error $6.1 \times 10^{-15}$ mm |
-| `tests/test_ribbons.py`; `brain_model.validate` | Every ribbon wedge closed (0 holes) | passes; pinches: 80 Destrieux, 32 Desikan-Killiany, 170 HCP-MMP, 149 Julich-Brain, 231 Schaefer |
-| `tests/test_tissue_labels.py`; `brain_model.validate` | Non-cortical voxels equal Destrieux; ribbon voxels equal nearest-vertex label | passes |
-| `tests/test_networks.py` | 7- and 17-network orders pair one to one; palette within jitter | passes |
-| `brain_model.validate` placements | Anchor inside own label | Desikan-Killiany 68 of 68; Julich-Brain 275 of 278 |
+Destrieux and Desikan-Killiany labels exist both on `fsaverage` and on each brain. We projected the `fsaverage` labels as we did those of the group atlases and compared them, by pial area, with the labels that FreeSurfer gave the brain itself (Table 2).
 
-A hole is a wedge edge that one face alone uses, and it stops the build. A pinch is a wedge edge that more than two faces share. Pinches are counted in `validation.json` and do not stop the build.
+**Table 2 | Agreement of projected labels with FreeSurfer's labels of the same brain.** Two values are left and right hemispheres. Area is the share of the cortex with the same label; Dice, the Dice overlap coefficient of each region.
 
-Each projected cut volume holds 181,550 left and 179,697 right ribbon voxels. A further 47 left and 69 right cortical voxels lie outside the ribbon and keep annotation entry 0.
-
-The three Julich-Brain parcels that the placement check leaves out have no ribbon voxel: CA2 (left) and CA3 (both sides) are placed on their surface. The same check passes for all 148 Destrieux parcels, 360 HCP-MMP areas and 400 Schaefer parcels (`validation.json`, `placements.anchors_inside_own_label`).
+| Parcellation | Brain | Area | Median Dice | Lowest Dice |
+| :--- | :--- | ---: | ---: | :--- |
+| Desikan-Killiany | CDMD | 94%, 94% | 0.94, 0.94 | 0.77, right entorhinal cortex |
+| | Template | 95%, 95% | 0.96, 0.95 | 0.82, right banks of the superior temporal sulcus |
+| Destrieux | CDMD | 84%, 83% | 0.84, 0.82 | 0.17, left subcallosal gyrus |
+| | Template | 85%, 83% | 0.84, 0.83 | 0.25, left subcallosal gyrus |
 
 ## Limitations
 
-The error of the group atlases themselves cannot be measured on this brain, which has no HCP-MMP, Julich-Brain or Schaefer labels of its own. The two FreeSurfer parcellations carried the same way show what the sphere registration does to coarser parcels: 6% of the cortex takes another Desikan-Killiany parcel (34 a side) and 16–17% another Destrieux parcel (74 a side). A larger share is expected for HCP-MMP's 180 areas and Schaefer's 200 a side, and HCP-MMP crosses a second registration, from `fs_LR` to `fsaverage`. FreeSurfer's own labelling uses the same registered sphere, so this is agreement between two estimates, not accuracy.
+Neither brain has HCP-MMP, Julich-Brain or Schaefer labels of its own, and we could not measure the error of these atlases directly. Table 2 shows the effect of the projection on coarser parcels. We expect it to misassign a larger share of the cortex for the 180 HCP-MMP areas and 200 Schaefer parcels of a hemisphere, and the HCP-MMP labels include the error of a second registration. FreeSurfer also uses the registered sphere to assign its own labels, and Table 2 therefore measures agreement between two estimates and not accuracy.
 
-HCP-MMP labels are two registrations from HCP space (`fs_LR` → `fsaverage` → subject). The mesh is native, but the labels are a group estimate.
+The boundaries of the three group atlases describe a group average on the folds of one brain. They are not the areal borders of the subject, and Schaefer's parcels do not show the subject's functional connectivity.
 
-Julich-Brain leaves 24.3% (left) and 24.2% (right) of the pial area in gap maps, cortex the atlas has not mapped (Fig. 1d). The largest is `GapMap-Temporal-to-Parietal` (9,870 mm² left, 11,823 mm² right).
+Julich-Brain's gap maps, the cortex that the atlas has not mapped, cover 24.3% (left) and 24.2% (right) of the subject's pial surface (Fig. 1d). The largest, `GapMap-Temporal-to-Parietal`, covers 9,870 mm² on the left and 11,823 mm² on the right.
 
-Schaefer parcels are a group resting-state estimate, not this brain's measured function.
+We draw Julich-Brain from its surface maps, and its volume maps place some areas elsewhere. On the template, the atlas's own probability of hOc5 (V5/MT) is 0 at 65% of the area drawn for it on the right, whose centre is at MNI (48, −58, 7). Malikovic et al. ([2007](https://pubmed.ncbi.nlm.nih.gov/16603710/)) give (49, −70, 11), in the anterior occipital sulcus. Right PF is drawn lower than in the volume maps. The sheets of both areas state this.
 
-Projected cut labels are ribbon-restricted nearest-vertex projections of surface labels, not published volumetric atlases. They may not coincide with the surfaces at voxel scale.
-
-Eleven areas lie over the hippocampus: H on HCP-MMP, and CA1, CA2, CA3, the dentate gyrus and the right medial subiculum on Julich-Brain. FreeSurfer measures no cortical thickness on ten of them. The eleventh, the left dentate gyrus, is drawn on the parahippocampal gyrus, where Julich-Brain's own volume map gives it a median probability of 0 on the template. The atlases project them onto the medial wall, so the drawn outline is not the hippocampus's own. The sheet says so and gives no area, functions, network, territory or overlap with another atlas for them. The region table, the territory browser and the statistics of a reader's own scan leave these measurements out too. Function maps and network colours still paint them.
-
-Julich-Brain is drawn from its surface maps, and its volume maps place some areas elsewhere. On the template, Julich-Brain's own probability of hOc5 (V5/MT) is 0 at 65% of the area drawn for it on the right, whose centre is at MNI (48, −58, 7). Malikovic et al. ([2007](https://pubmed.ncbi.nlm.nih.gov/16603710/)) give (49, −70, 11), in the anterior occipital sulcus. Right PF is drawn lower than in the volume maps. The sheets of both areas say so.
-
-Cut labels rest on one individual's 1 mm segmentation, with no claim of subvoxel accuracy.
-
-The atlases come under different licences. Julich-Brain is CC BY-NC-SA 4.0 (non-commercial, share-alike), HCP-MMP1.0 is under the HCP data use terms and Schaefer is MIT ([licences](../reference/references.md#licences)).
+Eleven areas lie over the hippocampus: area H of HCP-MMP on both sides, and Julich-Brain's CA1, CA2, CA3 and dentate gyrus on both sides and subicular complex on the right. The atlases project them onto the medial wall, and their outlines are not those of the hippocampus. For ten of them, FreeSurfer measures no thickness at more than half of the vertices. The eleventh, the left dentate gyrus, is drawn on the parahippocampal gyrus, where Julich-Brain's volume map gives it a median probability of 0 on the template. We report no surface area, function, network, territory or overlap for these eleven areas, on the published brains or on a user's own scan. Function maps and network colours still cover them.
 
 ## Code availability
 
 Code
-: [`scripts/fetch_julich_brain.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_julich_brain.py), [`scripts/prepare_subject.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_subject.py), [`brain_model/surfaces/registration.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/surfaces/registration.py), [`brain_model/surfaces/geometry.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/surfaces/geometry.py), [`brain_model/build.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/build.py), [`brain_model/surfaces/ribbons.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/surfaces/ribbons.py), [`brain_model/labels/tissue_labels.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/tissue_labels.py), [`brain_model/layers/networks.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/networks.py)
+: [`scripts/fetch_julich_brain.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_julich_brain.py), [`scripts/prepare_subject.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_subject.py) and [`brain_model/surfaces/registration.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/surfaces/registration.py) (projection), [`brain_model/surfaces/geometry.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/surfaces/geometry.py) (parcel surfaces), [`brain_model/surfaces/ribbons.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/surfaces/ribbons.py) and [`brain_model/labels/tissue_labels.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/tissue_labels.py) (cut views), [`brain_model/layers/networks.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/networks.py) (Schaefer names), [`brain_model/build.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/build.py)
 
 Configuration
-: [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml), `atlases`, `annotation_projection`, `networks`, `validation.relative_area_tolerance`
+: `atlases` in [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml)
 
 Tests
-: [`tests/test_registration.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_registration.py), [`tests/test_geometry.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_geometry.py), [`tests/test_ribbons.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_ribbons.py), [`tests/test_tissue_labels.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_tissue_labels.py), [`tests/test_networks.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_networks.py), [`tests/test_transforms.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_transforms.py)
+: [`tests/test_transforms.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_transforms.py) (Table 2), [`tests/test_registration.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_registration.py), [`tests/test_geometry.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_geometry.py), [`tests/test_ribbons.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_ribbons.py), [`tests/test_tissue_labels.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_tissue_labels.py), [`tests/test_networks.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_networks.py)
 
 ```bash
 uv run python scripts/fetch_julich_brain.py --record
@@ -140,4 +97,3 @@ uv run python scripts/prepare_subject.py --anatomy cdmd
 uv run python -m brain_model.build --anatomy cdmd
 uv run python -m brain_model.validate --anatomy cdmd
 ```
-

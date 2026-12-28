@@ -1,114 +1,93 @@
 # Lesion report
 
-A sphere of 3 to 30 mm radius placed on the brain or a cut face (Fig. 1a,b) is measured in the browser against the subject's published label volumes (1 mm grid; 0.8 mm for NextBrain). The report gives the tissue and regions inside it, ranks the functions and deficit findings whose regions it overlaps (Fig. 1c–e), and, when asked, counts the reconstructed streamlines that pass through it. For a 15 mm sphere the voxel count, 14,147 mm³, is within 0.1% of the sphere's volume, and tissue, region and streamline counts equal an independent measurement of the same files ([Validation](#validation)). The report measures overlap on one brain; it predicts no deficit.
+A lesion report lists the tissue, regions, functions, deficit findings and tracts inside a sphere placed on the brain. The sphere, of 3 to 30 mm radius, is measured against the subject's label volumes, on a grid of 1 mm (0.8 mm for NextBrain). Functions and deficits are ranked by how much of their regions lies inside, and the reconstructed streamlines that enter the sphere can be counted. For a 15 mm sphere, the measured volume was within 0.1% of the geometric volume, and the tissue, region and streamline counts equalled an independent measurement of the same files. The report describes overlap on one brain and predicts no deficit.
 
 ```{figure} figures/lesion-report-1-light.webp
 :alt: Five panels. a, a tissue-coloured brain seen from the left with a dashed ring and centre dot over the posterior end of the lateral sulcus and white patches of cortex inside the ring. b, a coronal cut coloured by region with the same ring over the left hemisphere. c, the report panel listing the lesion's size and centre, then five functions with bars and percentages, then the first three deficits. d, the view of a with gyri painted in six colours and a key of six functions. e, the same with a key of six deficit findings.
 :name: fig-lesion-report-1
 
-**A 15 mm sphere over the posterior ramus of the left lateral sulcus, as drawn, measured and reported.** **a**, [The lesion](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&colors=tissue&lesion=-45,-25,30,15) on the brain seen from the left, under **Colour** **Tissue**. The dashed ring marks the sphere's full extent and the dot its centre, and the cortex inside the radius is painted white. **b**, [Coronal cut at y = −25 mm](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&lesion=-45,-25,30,15&cut=coronal&pos=-25&view=anterior) through the centre, seen from the front (the left hemisphere on the image's right). The cut faces carry the Destrieux labels the sphere is measured against. **c**, The report of the lesion in **a**. It gives 14.1 cm³ in the left hemisphere, the functions with the largest shares inside (Multisensory integration 22%, Voice perception 17% and Speech perception 16% of their left territories) and the deficits whose cited regions the sphere reaches (Somatosensory loss, with up to 82% of a cited region inside, the posterior ramus of the lateral sulcus of the Destrieux atlas). **d**, The view of **a** with **On the brain** set to **Functions**, which paints the whole territories of the leading functions. **e**, The same with **On the brain** set to **Deficits**, which paints the cited regions of the leading findings. In **d** and **e** each region takes the colour of the first item of the key that claims it. All panels show CDMD `sub_013`, with the centre at (−45, −25, +30) mm in surface RAS coordinates. Scale bars are valid at the depth of the camera's target.
+**A sphere of 15 mm radius over the posterior ramus of the left lateral sulcus, and its report.** **a**, [The lesion](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&colors=tissue&lesion=-45,-25,30,15) from the left. The ring marks the sphere's extent, the dot its centre, and white the cortex inside the radius. **b**, [Coronal cut at y = −25 mm](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&lesion=-45,-25,30,15&cut=coronal&pos=-25&view=anterior) through the centre, seen from the front (left hemisphere on the image's right), with the Destrieux labels. **c**, The report: 14.1 cm³ in the left hemisphere, the functions with the largest shares of their left territories inside (multisensory integration 22%, voice perception 17%, speech perception 16%) and the first three deficits (somatosensory loss, with up to 82% of a cited region inside). **d**, **e**, The view of **a** with the whole territories of the leading functions (**d**) and the cited regions of the leading findings (**e**). A region shared by several items takes the colour of the first in the key. All panels show CDMD `sub_013`; the centre is at (−45, −25, +30) mm, surface RAS. Scale bars are valid at the depth of the camera's target.
 ```
 
 ## Data
 
-The lesion publishes no file. It reads, from `public/models/<anatomy>/` and `public/diffusion/<subject>/`:
+The published anatomies are `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and the [MNI template](mni-template.md) (Montreal Neurological Institute). Each has the inputs of Table 1.
 
-| Input | Used for |
+**Table 1 | Inputs.**
+
+| Input | Use |
 | :--- | :--- |
-| `tissues-<atlas>.volume` for the nine atlases in `tissue-labels.json` (Destrieux, HCP-MMP, Julich-Brain, Schaefer, Desikan-Killiany, NextBrain, arterial territories, Nettekoven cerebellar functions, Choi striatal networks) | Region volumes; each label's `region_id`, `name` and `kind` |
-| `white-matter.volume` | FreeSurfer `wmparc` gyral white matter (within 5 mm of cortex) |
-| `neuropsych-domains.json` | Each function's group and its territory: HCP-MMP areas and aseg structures with mean consistency z ≥ 3 (`threshold_z` in `config/neuropsych-domains.yaml`) |
-| `data/neuropsychology.yaml` | Each deficit finding's laterality and cited regions (`mappings`) |
-| `*.trk.gz`, `surface-space.json` | RecoBundles and TractSeg streamlines (35 bundle files on CDMD, 34 counted), or, on the [MNI template](mni-template.md) (Montreal Neurological Institute), the HCP1065 atlas's (23, 22 counted), and the scanner-to-surface transform |
-| Visible cortical meshes | The footprint |
-
-Label grids are described in [sections and cuts](sections-and-cuts.md#data), and bundles in [tracts](tracts.md). CDMD and the MNI template both publish the nine atlases of the first row and `white-matter.volume`.
+| Label volumes of nine atlases: Destrieux with FreeSurfer's aseg, HCP-MMP, Julich-Brain, Schaefer, Desikan-Killiany, NextBrain, [arterial territories](arterial-territories.md), [Nettekoven cerebellar functions](cerebellar-functions.md) and [Choi striatal networks](striatal-networks.md) | Tissue and region volumes |
+| FreeSurfer `wmparc` | Gyral white matter, within 5 mm of the cortex |
+| Neurosynth [function territories](functions.md): HCP-MMP areas and aseg structures with a mean consistency of *z* ≥ 3 | Functions |
+| [Deficit findings](deficits.md), with their side and cited regions | Deficits |
+| Reconstructed bundles of the subject, or of the HCP1065 atlas on the template ([tracts](tracts.md)) | Streamline counts |
 
 ## Method
 
-### Voxel membership
-
-A sphere is a centre $\mathbf{c}$ in surface RAS (right, anterior, superior) millimetres and a radius $r$ (Fig. 1a). A non-positive or non-finite radius raises an error. The sphere's bounding box is taken in voxel indices through each volume's inverse affine and clamped to the grid. A voxel belongs to the sphere when its centre $\mathbf{v}$, mapped to RAS through the volume's affine, satisfies $\lVert \mathbf{v}-\mathbf{c}\rVert^2 \le r^2$. Counts are kept per stored label and converted to mm³ by $\lvert\det A\rvert$ of the voxel-to-RAS matrix $A$.
-
 ### Tissue and regions
 
-Each Destrieux (`aparc.a2009s+aseg`) label is classed as cortex (by `kind`), outside (`Unknown`), white matter (`White-Matter`, `WM-hypointensities`, `CC_*`), fluid (`Ventricle`, `-Vent`, `CSF`), brainstem (`Brain-Stem`), cerebellar cortex (`*-Cerebellum-Cortex`) or deep grey (the remaining labelled structures). [FreeSurfer’s subcortical grey volume](https://surfer.nmr.mgh.harvard.edu/fswiki/MorphometryStats) excludes the brainstem and cerebellum. An unclassifiable label raises an error. For each atlas only the regions it owns are kept (Fig. 1b). The aseg structures are read once from the Destrieux volume, and `wmparc` from its own. Each region is reported as $\{V_\text{inside}, V_\text{whole}\}$, the whole being a count of every voxel of that label. A region's share is $V_\text{inside}/V_\text{whole}$.
+A voxel belongs to the sphere when its centre lies within the radius $r$ of the centre $\mathbf{c}$, in surface RAS (right, anterior, superior) millimetres. For each region we report the volume inside, $V_\text{inside}$, and the share $V_\text{inside}/V_\text{whole}$ of the region's total volume in the same label grid.
+
+Tissue classes come from the labels of `aparc.a2009s+aseg`: cortex, white matter (with the corpus callosum and white-matter hypointensities), cerebrospinal fluid, brainstem, cerebellar cortex and deep grey matter, which contains the remaining labelled structures. Unlabelled voxels are counted as outside the brain. Arterial territories are the exception to the share above: each is reported as a fraction of the lesion volume that lies in any territory.
 
 ### Functions
 
-For function $f$, let $T_f$ be its territory restricted to the hemispheres the lesion reaches plus the midline. The arterial territories do not count for this, because they cross the midline by a voxel or two. Its share is
+The share of function $f$ is
 
 $$s_f = \frac{\sum_{a \in T_f \cap L} V_\text{inside}(a)}{\sum_{a \in T_f} V_\text{whole}(a)},$$
 
-where $L$ is the set of regions the lesion reaches. The side restriction ignores a side the lesion only grazes, one whose largest region inside holds under 1% of the volume of the largest region inside on either side (`reachedSides`). A territory area with no label-volume size raises an error. Functions are ranked by $s_f$, and those under 1% (`SLIGHT_SHARE = 0.01`) are given only as a count. The five strongest are listed, and the rest fold under their count.
+where $L$ is the set of regions the sphere overlaps and $T_f$ the function's territory in the hemispheres the sphere overlaps, with midline structures. A hemisphere counts as overlapped when its largest region volume inside the sphere is at least 1% of the largest on either side. Functions with a share under 1% are counted but not listed.
 
 ### Deficit findings
 
-A finding's share is the largest $V_\text{inside}/V_\text{whole}$ among its cited regions that the lesion reaches. A cited [hippocampal field](internal-anatomy.md#hippocampal-fields) or teaching-set structure has no label of its own, so both volumes are the sums over the labels it is built from (`withStructures`). A bilateral finding reached on one side only (midline regions excluded, and a grazed side ignored as above) is marked as such. A finding on injuries to either side is not, because each of its patients was injured on one side. A deficit takes the largest share of its findings. Deficits are ranked by that share, the five strongest listed and the rest folded under their count. Findings under 1% are folded into a collapsed list.
-
-### Arterial territories
-
-A territory's share is of the lesion volume that falls in any territory, not of the territory: $V_\text{inside}(t)/\sum_{t'} V_\text{inside}(t')$.
+A finding is listed when the sphere overlaps at least one region it cites, and its share is the largest share among those regions. A deficit takes the largest share of its findings. A bilateral finding whose regions are overlapped in one hemisphere only is marked. Findings under 1% are listed separately.
 
 ### Streamlines
 
-Bundles are chosen by side: left when $c_x - r < 0$, right when $c_x + r > 0$, plus every bundle whose id names no side, which crosses the midline: the seven callosal segments (bundles `callosum-1` to `callosum-7`, files `callosum_1.trk.gz` to `callosum_7.trk.gz`) and the middle cerebellar peduncle (`mcp`). The whole-callosum file (`cc-1`) is skipped. The whole superior longitudinal fasciculus (SLF, `slf-left` and `slf-right`) is counted beside TractSeg's SLF I–III, which do not cover it: 19% of the left one's points and 11% of the right one's lie more than 5 mm from any SLF I–III streamline. The MNI template's atlas has neither callosal segments nor a middle cerebellar peduncle, so there only its 22 lateral bundles are counted and the callosum is not.
+We count the bundles of each hemisphere the sphere extends into and the bundles that cross the midline (the seven callosal segments and the middle cerebellar peduncle). A streamline is counted once when at least one of its points lies within $r$ of the centre. A segment that crosses the sphere between two outside points is not counted.
 
-The centre is moved into scanner RAS through `surface-space.json`. A streamline is counted once when any of its points satisfies $\lVert \mathbf{p}-\mathbf{c}\rVert \le r$. A segment passing through the sphere between two outside points is not counted.
-
-Bundles are counted in a worker, four downloading at a time. The worker keeps which 2 mm cells each counted bundle has a point in, and a bundle with no such cell within $r$ is counted as crossing none without its points being read. The worker also keeps the decoded points of the bundles within 5 mm of the lesion, 64 MiB at most, so a lesion placed again nearby downloads and decodes nothing. A bundle the Tracts tab has decoded is not downloaded again.
-
-### Footprint
-
-Every triangle of the visible cortical meshes whose centroid lies within $r$ is drawn with the surface's own normals in the overlay ink, with polygon offset −2 (Fig. 1a). A dashed ring of 128 segments (dash $0.11\,r$, gap $0.077\,r$) and a centre dot mark the extent. The ring and the dot sit on halos of 2 px and 1.5 px, measured in CSS (Cascading Style Sheets) pixels.
+The whole superior longitudinal fasciculus (SLF) is counted beside TractSeg's SLF I–III because these do not cover it: 19% of the points of the left SLF, and 11% of the right, lie more than 5 mm from any SLF I–III streamline. On the MNI template only the atlas's 22 lateral bundles are counted.
 
 ## Display
 
-**Lesion**, under **Add** in the stage dock, places the sphere (**Radius** slider 3–30 mm, initial 10 mm; `LESION_RADIUS`). The centre is rounded to 0.1 mm. The radius previews while dragged and is measured on release. A request overtaken by a later placement is dropped. The report is Anatomy's detail while no region is selected, and the Deficits tab's while no deficit is open there, so a lesion simulated from Deficits is read there.
-
-**On the brain** paints the lesion alone, the leading functions' whole territories or the cited regions of the leading findings, in six colours by rank (`FINDING_COLORS`), each region taking the colour of the first item that claims it (Fig. 1d,e). **Anatomy measured** lists tissue volumes, cortical regions on each cortical atlas (the one on screen first), deep structures, gyral white matter and arterial territories. Shares of 10% or more are shown to whole percent, and smaller shares to 0.1%. Positive shares below 0.1% and tissue volumes below 0.1 cm³ are marked with `<` to distinguish them from zero.
-
-Streamlines are counted only after **Count *n* bundles** is pressed, where the *n* bundles are those on the sides the sphere reaches and those that cross the midline. The note under the button reads "Downloads each bundle’s streamlines: tens of megabytes." The lesion is then counted again wherever it is placed, until it is removed, and a link with `lesiontract` counts on restore. Crossed bundles are listed by their share of streamlines, and the bundles the lesion misses are folded under one line that counts them ("*n* bundles not reached"). Activating a counted bundle draws only its crossing streamlines over a see-through cortex.
-
-A coordinate from [published coordinates](published-coordinates.md) uses the same sphere; placing either replaces the other. The link carries the lesion as `lesion=<x>,<y>,<z>,<r>`, `lesionmode=lesion|functions|deficits` and `lesiontract=<bundle>` ([sharing and snapshots](sharing-and-snapshots.md)).
+**Lesion**, under **Add**, places the sphere on the brain or on a cut face. **On the brain** colours the cortex inside the sphere, the whole territories of the six leading functions, or the cited regions of the six leading findings. A bundle can be drawn with only the streamlines that enter the sphere.
 
 ## Validation
 
-| Test | Criterion | Result |
-| :--- | :--- | :--- |
-| `published-data.test.ts`, tissue | 15 mm sphere at (−45, −25, 30) on CDMD equals an independent NumPy measurement of the same files | cortex 5,693, white 7,069, deep 0, fluid 1,127, outside 258 mm³ |
-| `published-data.test.ts`, regions | Same sphere, $V_\text{inside}$ of $V_\text{whole}$ | `destrieux:left:41` 964 of 1,181 mm³; `destrieux:left:38` 9 of 5,293; `hcp-mmp:left:139` 732 of 851; `wmparc:left:3031` 2,167 of 6,520 |
-| `published-data.test.ts`, streamlines | Same sphere against `af.left.trk.gz`, points through `scanner_ras_to_surface_ras` | 3,025 of 3,639 streamlines |
-| `published-data.test.ts`, findings | A sphere over the whole brain reaches, whole, every NextBrain region and teaching-set structure a finding cites, cerebellar lobules excepted | passes |
-| `engine/diffusion/tracts.test.ts`, SLF | 10 mm sphere at scanner RAS (−36, −25, 46) mm on CDMD | 773 of 4,285 streamlines of the whole left SLF, none of SLF I–III |
-| `measure.test.ts` | Voxel centres within $r$, boundary included; flipped, scaled and shifted affine; sphere past the grid; non-positive radius refused; FreeSurfer tissue classes; streamline counted once, segment-only crossings excluded | passes |
-| `functions.test.ts`, `findings.test.ts`, `report.test.ts`, `tracts.test.ts` | Side-restricted territory shares; unsized area refused; an arterial territory across the midline brings in no other side, nor does a side under 1%; one-side bilateral findings, and none for findings on either side; a structure measured over its labels; findings no label volume can reach; territory shares of the lesion; bundle choice across the midline | passes |
-| `marking.test.ts`, `lesion.test.ts` | Centroid footprint in world space with turned normals; halo widths in CSS pixels; each atlas read from its own volume | passes |
+We measured a 15 mm sphere centred at (−45, −25, 30) mm on CDMD with a separate NumPy script that read the same published files. Every value in Table 2 was equal in both.
 
-The tissue classes sum to 14,147 mm³, within 0.1% of the sphere's volume, $\tfrac{4}{3}\pi\,15^3 = 14{,}137$ mm³. Of Destrieux left region 41, 964/1,181 = 81.6% lies inside.
+**Table 2 | Measurements of one sphere.** Volumes in mm³.
+
+| Quantity | Inside | Whole |
+| :--- | ---: | ---: |
+| Cortex | 5,693 | – |
+| White matter | 7,069 | – |
+| Cerebrospinal fluid | 1,127 | – |
+| Outside the brain | 258 | – |
+| Lateral sulcus, posterior ramus (Destrieux) | 964 | 1,181 |
+| TPOJ1 (HCP-MMP) | 732 | 851 |
+| Supramarginal white matter (`wmparc` 3031) | 2,167 | 6,520 |
+| Left arcuate fasciculus, streamlines | 3,025 | 3,639 |
+
+The tissue classes sum to 14,147 mm³, within 0.1% of the sphere's volume (14,137 mm³).
 
 ## Limitations
 
-The lesion is a shape on one brain, measured against its labels. It is not a patient's lesion, and it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Membership follows the label grid: 1 mm, or 0.8 mm for NextBrain. The findings list requires overlap with a region named in the finding’s mappings. Of the 597 findings in `data/neuropsychology.yaml`, 221 cannot appear in it. 209 have empty mappings, among them the findings on fornix injury (`amnesia-fornix`) and mammillary body atrophy (`recollection-mammillary`). The other 12 cite only cerebellar lobules, which have a surface but no published label volume. The report gives the count under the list.
+A sphere has none of the vascular, white-matter or network shape of a real lesion, and its report is not a prediction for a patient. Functions and deficits are group associations mapped onto a reference anatomy. Function territories summarise peaks reported across studies and do not map the effects of lesions. A share refers to the function's own territory, which makes high shares more likely for small territories than for large ones, such as those of language or motor function.
 
-[Function territories](functions.md) summarize reported peaks across studies that may include clinical groups. They do not map the effects of lesions. A share is of the function's own territory, so a small territory reaches a high share more easily than a large one, such as language or motor. Deficit findings are group-level associations mapped onto a reference anatomy ([deficits](deficits.md)). Arterial territories are typical territories registered onto this brain ([arterial territories](arterial-territories.md)).
+Of the 597 findings, 221 can never be listed: 209 cite no region, among them those on fornix injury and mammillary body atrophy, and 12 cite only cerebellar lobules, which have no label volume.
 
-Streamline counts are reconstructions from one diffusion scan, not axons and not a measure of disconnection. The corticospinal bundle reaches mostly the leg area of the motor strip, so a lesion of the hand or face area crosses few of its streamlines or none ([tracts](tracts.md#limitations)). A streamline that two bundles both hold is counted in each: 1,154 are in both the left inferior and middle longitudinal fasciculi and 195 in both right ones, and the whole SLF shares 677 with the arcuate on the left and 364 on the right. The whole SLF also overlaps SLF I–III, so their counts are not to be added. An anatomy without its own tracts shows none. On the MNI template they are an averaged atlas's streamlines from 1,065 other people, and no callosal streamline is counted.
+Streamline counts come from one diffusion scan, or from an average of 1,065 other people on the template. They are not axon counts and do not measure disconnection. The reconstructed corticospinal bundle reaches mostly the leg area of the motor cortex, so a lesion of the hand or face area crosses few of its streamlines or none ([tracts](tracts.md#limitations)). A streamline assigned to two bundles is counted in each ([shared streamlines](tracts.md#cdmd-bundles)), so counts cannot be added between bundles. The whole SLF and SLF I–III are separate reconstructions of overlapping tracts, and their counts cannot be added either.
 
 ## Code availability
 
 Code
-: [`web/src/lib/engine/lesion/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/engine/lesion) (`lesion.ts`, `measure.ts`, `marking.ts`), [`web/src/lib/core/lesion/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/lesion) (`functions.ts`, `findings.ts`, `report.ts`, `tracts.ts`), [`web/src/lib/state/lesion.svelte.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/state/lesion.svelte.ts), [`web/src/features/lesion/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/features/lesion)
-
-Configuration
-: [`web/src/lib/types/constants.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/types/constants.ts) `LESION_RADIUS`; [`config/neuropsych-domains.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/neuropsych-domains.yaml) `threshold_z`
+: [`web/src/lib/engine/lesion/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/engine/lesion) (volumes and streamlines), [`web/src/lib/core/lesion/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/lesion) (functions, findings and report)
 
 Tests
-: `web/src/lib/engine/lesion/*.test.ts`, `web/src/lib/core/lesion/*.test.ts`, `web/src/features/lesion/LesionReport.svelte.test.ts`
+: `web/src/lib/engine/lesion/*.test.ts`, `web/src/lib/core/lesion/*.test.ts`
 
 ```bash
 npm test --prefix web -- lesion
 ```
-
-`published-data.test.ts` reads `public/models/cdmd/` and `public/diffusion/cdmd-sub-013/`, which the CDMD build and tract packaging write.
-

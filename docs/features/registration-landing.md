@@ -1,132 +1,92 @@
-# Registration landing
+# Registration accuracy
 
-Group maps reach this brain, subject `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), through a volume registration. Registration landing measures how well that registration places fine structures, and sets a rule for what a small structure may take from a registered map. The MNI152NLin2009cAsym template was reconstructed and segmented exactly like this brain, and each of its own NextBrain structures was carried through the published coordinate field and compared with this brain's structure of the same label. Over 508 structures the centre of a carried structure lands a median of 1.17 mm from this brain's own (90th percentile 2.93 mm), and the median Dice overlap coefficient (Dice) is 0.37, falling to 0.12 under 20 mm³ (Fig. 1a). A structure under 100 mm³ therefore takes no voxel shares from a registered map and names what the map holds within 3.0 mm of it instead. The score holds registration error together with the disagreement between two segmentation runs, and it measures one registration only. The result is published in **Provenance** under **Registered group maps**, beside each registered map's own registration check.
+We measured how accurately the registration from the MNI152NLin2009cAsym template to our single subject places fine anatomical structures, and used the result to decide which structures may take values from a registered group map. We transformed each structure that the NextBrain histological atlas segments on the template into the space of the subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), and compared it with the subject's structure of the same label. Across 508 structures, the median distance between centroids was 1.17 mm (90th percentile, 2.93 mm) and the median Dice overlap coefficient (Dice) was 0.37, falling to 0.12 for structures under 20 mm³ (Fig. 1a). Structures under 100 mm³ therefore take no values from a registered map. For these we list the map labels found within 3.0 mm instead.
 
 ```{figure} figures/registration-landing-1-light.webp
-:alt: Two plots. a, five bars of median Dice by the volume of the structure, rising from 0.12 for structures under 20 cubic millimetres to 0.67 for those of 500 to 2,000 cubic millimetres and 0.64 for the largest, the two smallest classes in orange. b, a dot plot of Dice for twelve deep grey structures, the two lateral ventricles and the cortex, carried from two MNI templates, with every structure but the cortex between 0.80 and 0.92 and the cortex at 0.72 and 0.74.
+:alt: Two plots. a, five bars of median Dice by the volume of the structure, rising from 0.12 for structures under 20 cubic millimetres to 0.67 for those of 500 to 2,000 cubic millimetres and 0.64 for the largest, the two smallest classes in orange. b, a dot plot of Dice for twelve deep grey structures, the two lateral ventricles and the cortex, registered from two MNI templates, with every structure but the cortex between 0.80 and 0.92 and the cortex at 0.72 and 0.74.
 :name: fig-registration-landing-1
 
-**Overlap of registered structures with this brain's own, by size and by structure.** **a**, Median Dice of the template's own NextBrain structures, carried through the published MNI152NLin2009cAsym field, against the structures of the same label on CDMD `sub_013`, by the volume of the structure on this brain (`validation.json`, `landing.by_volume`; n = 508 structures, with the number in each class above its bar). Orange marks the two classes under 100 mm³, in which a structure takes no shares from a registered map; blue marks the classes above. The score holds registration error together with the disagreement between two segmentation runs. **b**, Dice of twelve deep grey structures, the two lateral ventricles and the cerebral cortex of FreeSurfer's aseg, carried from each of the two MNI templates, against this brain's own (`validation.json`, `coordinate_spaces`). Blue circles are MNI152NLin2009cAsym and orange squares SPM12, and a line joins the two values of a structure. The horizontal axis starts at 0.7.
+**Overlap between registered structures and the subject's own segmentation.** **a**, Median Dice between the template's NextBrain structures, transformed through the published MNI152NLin2009cAsym field, and the structures of the same label in CDMD `sub_013`, by volume of the structure in the subject (n = 508 structures; the number in each class is given above its bar). Orange, the two classes under 100 mm³, which take no shares from a registered map; blue, the classes above. Dice reflects both registration error and disagreement between two segmentation runs. **b**, Dice for twelve deep grey structures, the two lateral ventricles and the cerebral cortex of FreeSurfer's subcortical segmentation (aseg), transformed from each of two MNI templates (blue circles, MNI152NLin2009cAsym; orange squares, SPM12). A line joins the two values of each structure, and the horizontal axis starts at 0.7. Source data are in `validation.json` (**a**, `landing.by_volume`; **b**, `coordinate_spaces`).
 ```
 
 ## Data
 
-| Input | Content | Pinned by |
-| :--- | :--- | :--- |
-| Template reconstruction | TemplateFlow `tpl-MNI152NLin2009cAsym_res-01_T1w`, header scaled by 0.90 to the mean brain volume of the 26 CDMD people (1,133 cm³ against the template's 1,548 cm³, as `config/model.yaml` records them), reconstructed with FreeSurfer 8.2 as anatomy `mni152` | `config/model.yaml`, `data/sources.json` |
-| Template structures | `nextbrain-mni152.mgz`: NextBrain on that reconstruction, 0.4 mm, same procedure as this brain's ([internal anatomy](internal-anatomy.md)) | `data/sources.json` |
-| Registration | `data/cdmd/coordinates/mni152nlin2009casym-field.nii.gz`, the field the viewer ships ([published coordinates](published-coordinates.md)) | `field_sha256` in the record |
-| This brain's structures | `nextbrain-cdmd.mgz` | `nextbrain_sha256` in the record |
+**Table 1 | Inputs.**
 
-The same reconstruction is published as a second brain, the [MNI template](mni-template.md). The benchmark reads its NextBrain volume, not the published meshes. As the benchmark's reference, the template has no landing record of its own: its striatal networks give a structure under the 100 mm³ floor no shares and name nothing round it.
+| Input | Content |
+| :--- | :--- |
+| Template | TemplateFlow `tpl-MNI152NLin2009cAsym_res-01_T1w`, scaled by 0.90 to the mean brain volume of the 26 CDMD participants (1,133 cm³; template, 1,548 cm³) and reconstructed with FreeSurfer 8.2 |
+| Template structures | NextBrain segmentation of that reconstruction at 0.4 mm, obtained with the procedure used for the subject ([internal anatomy](internal-anatomy.md)), except for the [subthalamic nucleus](mni-template.md#subthalamic-nucleus) |
+| Subject structures | NextBrain segmentation of `sub_013` at 0.4 mm |
+| Registration | The published MNI152NLin2009cAsym coordinate field, computed with SynthMorph ([published coordinates](published-coordinates.md)) |
 
-The record is `data/cdmd/coordinate-landing.json`. It holds one row per structure and the summary of those rows. The summary and the rule are published as `landing` in `manifest.json` and in `validation.json`.
+The scores of each structure and their summary are in `data/cdmd/coordinate-landing.json`, with checksums of the field and of both segmentations. The summary is also published as `landing` in `validation.json`.
 
 ## Method
 
-### Carrying the template's structures
+### Overlap and centroid distance
 
-`landing.carry` takes every labelled voxel of the template's NextBrain volume. Each voxel's position in template millimetres is its scanner position divided by 0.90 (the header scale). `coordinate_spaces.map_points` maps that position through the published field to this brain's surface RAS (right, anterior, superior), trilinear between the field's 1.5 mm nodes. The voxel's label is then painted on this brain's NextBrain grid at the nearest voxel. A voxel the field does not cover is counted and left out.
+We mapped the centre of every labelled voxel of the template through the field to the subject's surface RAS (right, anterior, superior) coordinates, with trilinear interpolation between the field's 1.5 mm nodes. Each label was assigned to the nearest voxel of the subject's 0.4 mm grid, and voxels outside the field (742) were excluded.
 
-### Scoring
+For each label present in both brains, we computed the Dice coefficient between the transformed structure and the subject's structure. We also computed the centroid distance, from the mean transformed position of the template's voxels to the centroid of the subject's structure.
 
-For each label present in both brains, `landing.score` gives two measures. The first is the Dice coefficient between the painted structure and this brain's own, on the 0.4 mm grid. The second is the centre miss, the distance between the mean landing point of the template's voxels and the centroid of this brain's structure.
+(the-small-structure-rule)=
+### Rule for small structures
 
-`landing.summarise` reports the median and 90th percentile of the centre miss, the median Dice, and the median Dice in five classes of the structure's volume on this brain (under 20, 100, 500 and 2,000 mm³, and above).
+Structures under 100 mm³ take no voxel shares from a registered map. Below this volume the median Dice was under 0.4, so most voxels of such a structure would receive the map's value for neighbouring tissue.
 
-### What the score holds
+For these structures we list the map labels in a neighbourhood instead. The neighbourhood contains the map's 1 mm voxels within 3.0 mm of the structure, a radius equal to the 90th percentile of the centroid distance rounded up to 0.1 mm. Every label that fills at least 1% of the labelled neighbourhood is listed, from largest to smallest. Several labels mean that a border of the map passes within 3.0 mm, and the map cannot show on which side the structure lies.
 
-The two structures come from two separate NextBrain runs, so the score includes their disagreement as well as registration error. It does not separate the two. For one structure the two errors can cancel, so its miss is no bound on the registration's error there. Both runs also share one atlas prior, so an error common to both does not show.
+The rule applies to [arterial territories](arterial-territories.md) and [striatal networks](striatal-networks.md). In a user's own map that was registered to the subject, a small structure has no value and no labels are listed ([overlays](overlays.md#region-table)). [Stroke cases](stroke-cases.md) and [published coordinates](published-coordinates.md) report only FreeSurfer's deep structures and cortical parcels, all of which exceed 100 mm³.
 
-Painting each template voxel at its nearest voxel of this brain leaves holes where the field spreads the template's voxels further apart than this brain's 0.4 mm. Closing each painted structure (a 3 × 3 × 3-voxel closing, into unpainted voxels only) adds a median 4.8% to it (90th percentile 10.4%). It raises the median Dice of the volume classes by 0.005 to 0.027, and over all structures from 0.37 to 0.39. The Dice values are therefore slightly low. These figures were measured on 2026-12-25 and are stored in no file.
+### Label-driven refinement
 
-### The small-structure rule
-
-A structure under 100 mm³ (`SMALL_MM3`) takes no voxel shares from a registered map. Below that volume the median Dice is under 0.4 (0.12 under 20 mm³ and 0.36 from 20 to 100 mm³; Fig. 1a): most of the structure's own voxels hold whatever the map says beside it, not on it. Large structures land far better. Across the two MNI templates, deep grey matter and the lateral ventricles overlap this brain's own at Dice 0.80–0.92 and cortex at 0.72–0.74 (Fig. 1b; [published coordinates](published-coordinates.md)).
-
-Such a structure names what the map holds round it instead. `landing.neighbourhood_counts` takes the map's 1 mm voxels within the landing radius of the structure (Euclidean distance from the voxels the structure occupies), and `landing.near` lists every value holding at least 1% of the labelled neighbourhood, largest first. The landing radius is the 90th percentile of the centre miss, rounded up to 0.1 mm. One name means only one value reaches 1% of the labelled neighbourhood. Other values can be present below that threshold. Several mean that a border passes that close, and the map cannot say on which side the structure lies.
-
-The rule applies to [arterial territories](arterial-territories.md) (`territories_near`) and [striatal networks](striatal-networks.md) (`striatal_networks_near`). A reader's own map follows it in the [overlay's region table](overlays.md#region-table) and in a series' **Map over time**, where such a structure has no value and names nothing round it. [Stroke cases](stroke-cases.md) and [published coordinates](published-coordinates.md) report only FreeSurfer's deep structures and cortical parcels, all above the floor. `landing.validate`, run by `brain_model.validate`, fails if any structure under the floor carries `territories`, `striatal_networks` or `cerebellar_functions`.
-
-The floor and the radius were set after the measurement was seen, from its own classes. They are not a prediction that was then tested.
-
-### A change must beat the record
-
-`scripts/measure_landing.py --record` refuses to replace the record with a result whose 90th-percentile centre miss is larger or whose median Dice is lower. A different registration, or a different person, is adopted only if it lands at least as well by this measurement. The record names the field and both segmentations by checksum, so a changed input has to be measured again.
-
-### A refinement that was tested and not adopted
-
-Because both brains hold the same NextBrain structures, a second registration can be driven by them. One was tested on 2026-11-21. After the registered field, a residual ANTs SyN registration (antspyx 0.6.3) was run on this brain's 0.4 mm NextBrain grid. Its metric was MeanSquares on three label-contrast images, in which each label has the same random intensity in both brains, with 100 × 70 × 40 iterations. A registration cannot be scored on the labels that drove it. Every structure under 2,000 mm³ was therefore hidden from one of two extra fits, its voxels given to the nearest visible label in both images, and scored by that fit.
-
-| Measure | Registered field | With the refinement |
-| :--- | ---: | ---: |
-| Hidden structures, median Dice: under 20 / 20–100 / 100–500 / 500–2,000 mm³ (442 structures) | 0.12 / 0.36 / 0.54 / 0.69 | 0.30 / 0.54 / 0.71 / 0.76 |
-| Hidden structures, centre miss: median / 90th percentile | 1.07 / 2.71 mm | 0.70 / 2.29 mm |
-| FreeSurfer's deep structures, median Dice (independent of NextBrain) | 0.881 | 0.884 |
-| FreeSurfer's cerebral cortex, Dice | 0.687 | 0.752 |
-| Left amygdala against FreeSurfer, Dice | 0.863 | 0.819 |
-| This brain's cortical points the template's cortex does not reach (198,492 mid-thickness vertices) | 23.5% | 15.1% |
-| Same Schaefer-400 parcel as this brain's own, over all points / where reached | 51.9% / 67.8% | 57.6% / 67.8% |
-
-The refinement lands structures and the cortical ribbon better, and names cortical areas no better once a point is in the cortex. It was not adopted, because the field it gives is not safe to publish on the 1.5 mm node grid the viewer reads. One grid cell folds (Jacobian determinant −0.08) and 160 cells are squeezed below 0.1, whereas the registered field's lowest determinant is 0.121 and none of its cells folds. The viewer's own inversion of the field, which [overlays](overlays.md) depend on, does not converge at 23 nodes. Smoothing the residual to the grid (Gaussian σ of 0.75 mm, then 1.5 mm) removes the fold but leaves the lowest determinant at 0.079 and 0.093, under the floor of 0.1 set before the smoothed fields were measured.
-
-The gain is real but comes with deformation too sharp for a coordinate field. The measurements of this subsection were made on 2026-11-21 with scripts that are not in the repository. They are reported here from that run, are stored in no published file and are recomputed by no test; its **Registered field** column was scored over the 442 hidden structures of that test and is not the record of the Validation table.
+We also tested whether a second registration, driven by the NextBrain labels themselves, would improve accuracy (ANTs SyN on label-contrast images). Structures were scored only with a fit from which they had been withheld. The median Dice of the withheld structures under 20 mm³ rose from 0.12 to 0.30, and that of structures of 20–100 mm³ from 0.36 to 0.54. The resulting field was too irregular to publish on the 1.5 mm node grid. One grid cell folded, and the inversion that [overlays](overlays.md#field-inversion) require failed at 23 nodes. Smoothing removed the fold but left the lowest Jacobian determinant at 0.079 to 0.093, below the minimum of 0.1 that we had set beforehand. We therefore kept the original field. The scripts for this test are not in the repository.
 
 ## Display
 
-**Provenance** › **Registered group maps** (`registeredMaps`, `web/src/lib/core/panels/provenance.ts`) leads with the benchmark: the number of structures, the median and 90th-percentile centre miss, the median Dice by volume class, and the rule. Each registered map follows with the check its own registration was scored by.
-
-In a region's sheet, a small structure's **Arterial territory** (`SupplySection.svelte`) and striatal networks (`NetworkSection.svelte`) list names without bars or percentages, and say whether one or several values reach the reporting threshold within the radius. Under the arterial colour, a small structure drawn whole takes a territory's colour only when a single territory reaches that threshold (`majorityTerritoryColor`).
+**Provenance** › **Registered group maps** gives the scores and the rule, followed by the registration check of each map. In the region sheet of a small structure, **Arterial territory** and the striatal networks list labels without percentages. Under **Colour** › **Arterial territories**, a small structure takes a territory's colour only when that territory alone reaches 1% of the neighbourhood.
 
 ## Validation
 
-| Test | Criterion | Result |
-| :--- | :--- | ---: |
-| `scripts/measure_landing.py` on CDMD, structures in both brains | reported | 508 structures |
-| Centre miss, median / 90th percentile | reported | 1.17 / 2.93 mm |
-| Median Dice, all structures | reported | 0.37 |
-| Landing radius | 90th-percentile centre miss, rounded up to 0.1 mm | 3.0 mm |
-| Template voxels the field does not cover | reported | 742 |
-| Median Dice, under 20 mm³ (191 structures) | reported | 0.12 |
-| Median Dice, 20–100 mm³ (129 structures) | reported | 0.36 |
-| Median Dice, 100–500 mm³ (82 structures) | reported | 0.53 |
-| Median Dice, 500–2,000 mm³ (40 structures) | reported | 0.67 |
-| Median Dice, 2,000 mm³ and above (66 structures) | reported | 0.64 |
-| `landing.validate` | The record's summary recomputes from its rows; no structure under 100 mm³ carries registered shares | holds |
-| Small structures named by arterial territory | reported | 344 (82 by one territory, 262 by two to five) |
-| Small structures named by striatal network | reported | 3 |
-| `tests/test_landing.py` | Carrying, scoring, summary, record, neighbourhood and rule | pass |
-| `web/src/lib/core/panels/provenance.test.ts` (`PROV-25`) | The row's text from the published numbers, in both languages | pass |
+**Table 2 | Registration accuracy on CDMD `sub_013`.** The two classes under 100 mm³ take no values from registered maps.
 
-The values of the table are those of `landing` in `validation.json`, of `data/cdmd/coordinate-landing.json` (uncovered voxels) and of the regions of `manifest.json` (small structures named). The class of 2,000 mm³ and above is held down by cortical parcels and cerebellar layers carried as volumes.
+| Volume in the subject | Structures | Median Dice |
+| :--- | ---: | ---: |
+| Under 20 mm³ | 191 | 0.12 |
+| 20–100 mm³ | 129 | 0.36 |
+| 100–500 mm³ | 82 | 0.53 |
+| 500–2,000 mm³ | 40 | 0.67 |
+| 2,000 mm³ and above | 66 | 0.64 |
+| All | 508 | 0.37 |
 
-`tests/test_landing.py` checks each step. A structure carried onto itself scores 1 and a shifted one its overlap. Uncovered voxels are counted, not painted. The summary groups overlap by volume and refuses an empty class. A wider miss or a lower overlap is worse than the record, and an equal result is not. A neighbourhood stops at its radius. Slivers under 1% and unlabelled tissue are not named. A small structure with shares fails validation.
+The largest class includes cortical parcels and cerebellar layers transformed as volumes, which lower its median. The 68 cortical parcels had Dice values of 0.32–0.79 (median, 0.62). For FreeSurfer's deep grey matter and lateral ventricles, Dice was 0.80–0.92 across the two MNI templates, and for the cortex it was 0.72–0.74 (Fig. 1b).
+
+Under the rule, 344 small structures (317 NextBrain regions and 27 teaching-set structures) have arterial territories listed (82 have one territory and 262 have two to five), and 3 have striatal networks listed.
+
+Validation fails if a structure under 100 mm³ takes shares from a registered map. A new registration replaces the current one only if its 90th-percentile centroid distance is no larger and its median Dice no lower.
 
 ## Limitations
 
-The benchmark measures one registration (MNI152NLin2009cAsym, SynthMorph; Hoffmann et al. 2024, [doi:10.1162/imag_a_00197](https://doi.org/10.1162/imag_a_00197)). The arterial atlas, the striatal atlas, the cerebellar atlas and the stroke lesions each use their own SynthMorph registration from another template. None of those templates has fine structures of its own to carry, so their landing on fine structures is not measured. The radius is applied to them as the same method's measured error, and each map's own check is published beside it.
+The scores combine registration error with disagreement between two separate NextBrain segmentations, and we could not separate the two. The errors may cancel for a given structure, so its centroid distance is not an upper bound on its registration error. Both segmentations also used the same atlas prior, and an error common to both would not be detected.
 
-Dice punishes a small structure for a miss that a large one absorbs: the median miss of 1.17 mm is most of the radius of a 20 mm³ sphere (1.7 mm). The classes describe overlap, not a different registration quality by size.
+The reported Dice values are slightly low. Nearest-voxel assignment leaves holes in the transformed structures, and filling them with a 3 × 3 × 3-voxel closing raised the overall median from 0.37 to 0.39.
 
-A name without shares is weaker than shares, on purpose. It does not say how much of the structure a territory supplies.
+Dice depends on the size of a structure as well as on the quality of its registration. The median centroid distance of 1.17 mm is most of the radius of a 20 mm³ sphere (1.7 mm), so the low scores of small structures do not show that registration is worse around them.
 
-The landing radius covers nine structures in ten. One in ten lands further off than the neighbourhood that was read.
+We measured one registration. The arterial atlas, the striatal atlas, the cerebellar atlas and the stroke lesions were each registered from another template with the same method (SynthMorph; Hoffmann et al., 2024; [doi:10.1162/imag_a_00197](https://doi.org/10.1162/imag_a_00197)). Those templates have no segmentation of fine structures, so their accuracy at this scale is unknown.
 
-Cortical parcels carried as volumes overlap at a Dice of 0.32–0.79 (median 0.62; 68 parcels of the record).
+We chose the 100 mm³ threshold and the 3.0 mm radius after examining these measurements and have not tested them on independent data. The centroid distance of about one structure in ten exceeds the radius. The listed labels also do not show how much of a structure each territory supplies.
 
 ## Code availability
 
 Code
-: [`brain_model/layers/landing.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/landing.py) (carry, score, summary, neighbourhood, rule), [`scripts/measure_landing.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/measure_landing.py) (record), [`web/src/lib/core/panels/provenance.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/core/panels/provenance.ts) (display)
-
-Configuration
-: [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml), `template_space` of anatomy `mni152`; `SMALL_MM3`, `VOLUME_CLASSES_MM3` and `MINIMUM_FRACTION` in `brain_model/layers/landing.py`
+: [`brain_model/layers/landing.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/landing.py) (scores and rule), [`scripts/measure_landing.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/measure_landing.py) (measurement)
 
 Tests
-: [`tests/test_landing.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_landing.py), [`web/src/lib/core/panels/provenance.test.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/core/panels/provenance.test.ts) (`PROV-25`)
+: [`tests/test_landing.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_landing.py), [`web/src/lib/core/panels/provenance.test.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/core/panels/provenance.test.ts)
 
 ```bash
-uv run python scripts/measure_landing.py            # prints the result beside the record
-uv run python scripts/measure_landing.py --record   # writes data/cdmd/coordinate-landing.json
-uv run pytest tests/test_landing.py
+uv run python scripts/measure_landing.py            # compare with the published record
+uv run python scripts/measure_landing.py --record   # replace the record
 ```

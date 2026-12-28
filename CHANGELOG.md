@@ -18,6 +18,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Shortened region definitions and deficit summaries in English and French. Region sheets
   distinguish atlas boundaries from anatomical landmarks. Deficit profiles give examples
   that help distinguish similar symptoms.
+- The README and the methods pages are rewritten and shortened, the methods pages by about half. Each
+  methods page opens with a summary of its data, main result and limits.
 
 ## [0.2.0] - 2026-12-26
 
