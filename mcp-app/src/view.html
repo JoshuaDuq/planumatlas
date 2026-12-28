@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Planum</title>
+    <style>
+      :root {
+        font:
+          400 14px/1.45 var(--font-sans, system-ui),
+          system-ui,
+          sans-serif;
+        color: var(--color-text-primary, light-dark(#232a30, #e9ebee));
+      }
+      body {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #views {
+        position: relative;
+        display: grid;
+        gap: 2px;
+      }
+      .panel {
+        position: relative;
+        height: clamp(240px, 62vw, 420px);
+        background: #000;
+        color: #aeb3ba;
+        border-radius: var(--border-radius-lg, 8px);
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      canvas:focus-visible {
+        outline: 2px solid #7fd0cc;
+        outline-offset: -2px;
+      }
+      @media (max-width: 519px) {
+        body:not(.full) #stage {
+          height: 76vw;
+        }
+        body:not(.full) #section {
+          height: calc(76vw + 80px);
+        }
+      }
+      @media (min-width: 520px) {
+        body:not(.message) #views:has(#section:not([hidden])) {
+          grid-template-columns: 3fr 2fr;
+        }
+      }
+      #section {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        padding-bottom: 44px;
+      }
+      #section canvas {
+        flex: 1 1 0;
+        min-height: 0;
+        cursor: pointer;
+      }
+      /* Beside the section, however large its panel. */
+      #section .edges {
+        position: absolute;
+        inset: var(--letters-down, 0) var(--letters-in, 0)
+          calc(var(--foot, 80px) + var(--letters-down, 0px));
+        line-height: 1;
+      }
+      #section [data-edge='top'] {
+        top: 0;
+      }
+      #section [data-edge='bottom'] {
+        bottom: 0;
+      }
+      /* Two lines always have room, so that the picture stays put while the section moves. */
+      #section p {
+        position: relative;
+        flex: none;
+        min-height: 32px;
+        margin: 0;
+        padding: 4px 10px 0;
+        font-size: 12px;
+        line-height: 16px;
+        color: #f1f2f4;
+      }
+      #section:not(.unmarked) p:has(i) {
+        padding-left: 30px;
+      }
+      /* As the line looks on the brain. */
+      #section p i {
+        position: absolute;
+        top: 11px;
+        left: 10px;
+        width: 14px;
+        height: 2px;
+        background: #7fd0cc;
+      }
+      .unmarked p i {
+        display: none;
+      }
+      #section p span {
+        display: block;
+      }
+      #ends {
+        position: absolute;
+        inset: auto 10px 0;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 600;
+        color: #aeb3ba;
+      }
+      #section input {
+        position: absolute;
+        inset: auto 28px 0;
+        width: calc(100% - 56px);
+        height: 44px;
+        margin: 0;
+        appearance: none;
+        background: none;
+        cursor: pointer;
+      }
+      #section input::-webkit-slider-runnable-track {
+        height: 2px;
+        background: #70777f;
+      }
+      #section input::-moz-range-track {
+        height: 2px;
+        background: #70777f;
+      }
+      #section input::-webkit-slider-thumb {
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        margin-top: -7px;
+        border-radius: 50%;
+        background: #7fd0cc;
+      }
+      #section input::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border: 0;
+        border-radius: 50%;
+        background: #7fd0cc;
+      }
+      #section input:focus-visible {
+        outline: none;
+      }
+      #section input:focus-visible::-webkit-slider-thumb {
+        box-shadow:
+          0 0 0 3px #000,
+          0 0 0 5px #7fd0cc;
+      }
+      #section input:focus-visible::-moz-range-thumb {
+        box-shadow:
+          0 0 0 3px #000,
+          0 0 0 5px #7fd0cc;
+      }
+      #section button {
+        position: absolute;
+        inset: auto 10px calc(var(--foot, 80px) + 8px) auto;
+        height: 44px;
+        color: #f1f2f4;
+        background: #000;
+      }
+      #unopened {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      #place {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 16px;
+      }
+      #tapped strong {
+        font-weight: 600;
+        color: var(--color-text-primary, light-dark(#232a30, #e9ebee));
+      }
+      .named #place {
+        display: contents;
+      }
+      .named :is(#tapped, #definition) {
+        order: -1;
+      }
+      #tapped {
+        display: flex;
+      }
+      #tapped i {
+        flex: none;
+        box-sizing: border-box;
+        width: 12px;
+        height: 12px;
+        margin: 4px 8px 0 0;
+        border: 1px solid #77828c;
+        border-radius: 3px;
+      }
+      #definition {
+        padding-left: 20px;
+      }
+      #about #definition {
+        margin: -8px 0 8px;
+      }
+      #definition small {
+        display: block;
+      }
+      #definition a {
+        display: inline-block;
+        margin-right: 12px;
+        padding: 4px 0;
+        color: inherit;
+      }
+      .edges {
+        pointer-events: none;
+      }
+      .edges span {
+        position: absolute;
+        font-size: 13px;
+        font-weight: 600;
+        color: #f1f2f4;
+        text-shadow:
+          0 0 3px #060709,
+          0 0 3px #060709;
+      }
+      .edges small {
+        margin-left: 1px;
+        font-size: 11px;
+        color: #aeb3ba;
+      }
+      [data-edge='top'] {
+        top: 8px;
+        left: 50%;
+        translate: -50%;
+      }
+      [data-edge='bottom'] {
+        bottom: 8px;
+        left: 50%;
+        translate: -50%;
+      }
+      [data-edge='left'] {
+        left: 10px;
+        top: 50%;
+        translate: 0 -50%;
+      }
+      [data-edge='right'] {
+        right: 10px;
+        top: 50%;
+        translate: 0 -50%;
+      }
+      #status {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        border-radius: var(--border-radius-lg, 8px);
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+        color: #f1f2f4;
+      }
+      .message :is(#stage, #section, #place) {
+        display: none;
+      }
+      .message #status {
+        position: static;
+        padding: 12px;
+        background: none;
+        color: inherit;
+      }
+      #retry {
+        justify-self: center;
+      }
+      /* The chevron stands under the swatches, the words under the names. */
+      summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::before {
+        content: '';
+        box-sizing: border-box;
+        width: 7px;
+        height: 7px;
+        margin: 0 3px 0 2px;
+        border: solid;
+        border-width: 0 1.5px 1.5px 0;
+        rotate: -45deg;
+      }
+      [open] summary::before {
+        rotate: 45deg;
+      }
+      #notes div {
+        display: grid;
+        gap: 8px;
+        padding: 0 0 12px 20px;
+      }
+      #about {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 8px;
+        padding: 12px 2px 2px;
+      }
+      #about p {
+        margin: 0;
+        max-width: 72ch;
+        text-wrap: pretty;
+      }
+      #key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #key li {
+        display: flex;
+        gap: 8px;
+      }
+      /* Names share a line only where none of them has a limit under it. */
+      #key:has(p:not(:empty)) li {
+        flex: 1 0 100%;
+      }
+      #key i {
+        flex: none;
+        width: 12px;
+        height: 12px;
+        margin-top: 5px;
+        border-radius: 3px;
+      }
+      #key strong {
+        margin-right: 4px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      #side::first-letter {
+        text-transform: uppercase;
+      }
+      p:empty {
+        display: none;
+      }
+      .quiet {
+        color: var(--color-text-secondary, light-dark(#555f68, #b6bcc3));
+      }
+      #foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+      }
+      #notes:not([hidden]) {
+        margin: -4px 0 -8px;
+      }
+      #foot p {
+        font-size: 12px;
+        flex: 1 1 260px;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 0 16px;
+        cursor: pointer;
+        color: inherit;
+        background: transparent;
+        border: 1px solid var(--color-border-primary, light-dark(#77828c, #7d848c));
+        border-radius: var(--border-radius-md, 6px);
+      }
+      #size {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 44px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        color: #f1f2f4;
+        border: 0;
+      }
+      #size path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+      }
+      .full main {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .full {
+        background: var(--color-background-primary, Canvas);
+        height: 100dvh;
+        box-sizing: border-box;
+      }
+      .full #views {
+        background: #25272b;
+        flex: 1;
+        min-height: 0;
+        grid-auto-rows: minmax(0, 1fr);
+      }
+      .full .panel {
+        height: auto;
+        min-height: 0;
+        border-radius: 0;
+      }
+      .full #stage canvas {
+        position: absolute;
+        inset: 0;
+      }
+      .full #about {
+        flex: none;
+        max-height: 38%;
+        box-sizing: border-box;
+        overflow: auto;
+        padding: 12px 16px 16px;
+      }
+      .full #status {
+        border-radius: 0;
+      }
+      /* Beside the pictures where there is width for it. */
+      @media (min-width: 800px) and (min-aspect-ratio: 4/3) {
+        .full main {
+          flex-direction: row;
+        }
+        .full #about {
+          width: clamp(280px, 30%, 380px);
+          max-height: none;
+        }
+      }
+      /* A refusal in full screen keeps the way out. */
+      .full.message main {
+        flex-direction: column;
+      }
+      .full.message #views {
+        flex: none;
+        min-height: 44px;
+        padding: 0 44px;
+        background: none;
+      }
+      .full.message #about {
+        width: auto;
+      }
+      .full.message #stage {
+        display: block;
+        position: absolute;
+        inset: 0 0 auto auto;
+        width: 44px;
+        height: 44px;
+        color: inherit;
+        background: none;
+      }
+      .full.message #stage > :not(#size) {
+        display: none;
+      }
+      .full.message #size {
+        color: inherit;
+      }
+      #size:focus-visible {
+        outline: 2px solid #7fd0cc;
+        outline-offset: -4px;
+      }
+      @media (pointer: fine) {
+        summary,
+        #open {
+          min-height: 36px;
+        }
+      }
+      /* A touch would leave the hover behind. */
+      @media (hover: hover) {
+        button:hover {
+          background: var(--color-background-secondary, light-dark(#f1f4f4, #25272b));
+        }
+        body:not(.message) #size:hover {
+          background: #25272b;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="views">
+        <div id="stage" class="panel">
+          <canvas tabindex="0" role="application"></canvas>
+          <div class="edges" aria-hidden="true"></div>
+          <button id="size" type="button" hidden>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" />
+            </svg>
+          </button>
+        </div>
+        <div id="section" class="panel" hidden>
+          <canvas role="img"></canvas>
+          <div class="edges" aria-hidden="true"></div>
+          <p role="status"></p>
+          <button type="button" hidden></button>
+          <div id="ends" aria-hidden="true" hidden></div>
+          <input type="range" hidden />
+        </div>
+        <div id="status" role="status"></div>
+        <button id="retry" type="button" hidden></button>
+      </div>
+      <div id="about" hidden>
+        <ul id="key"></ul>
+        <p id="limits"></p>
+        <p id="shared"></p>
+        <p id="missing"></p>
+        <div id="place" class="quiet">
+          <p id="side"></p>
+          <p id="tapped" aria-live="polite"><i hidden></i><span></span></p>
+        </div>
+        <p id="definition" aria-live="polite" hidden><span></span> <small class="quiet"></small></p>
+        <details id="notes" hidden>
+          <summary></summary>
+          <div></div>
+        </details>
+        <div id="foot">
+          <p id="source" class="quiet"></p>
+          <button id="open" type="button"></button>
+        </div>
+        <p id="unopened" class="quiet" role="status"></p>
+      </div>
+    </main>
+    <template>
+      <li>
+        <i></i>
+        <div>
+          <strong></strong> <span class="quiet"></span>
+          <p></p>
+        </div>
+      </li>
+    </template>
+    <script type="module">
+      /* view */
+    </script>
+  </body>
+</html>

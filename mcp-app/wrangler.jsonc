@@ -1,0 +1,19 @@
+// Deploy from this folder, after npm run build: npx wrangler deploy
+{
+  "name": "planum-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "mcp.planumatlas.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  // Errors only: an invocation log would keep the caller's IP address.
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } },
+  // The Worker answers every path, so its files are read through /mcp alone.
+  "assets": {
+    "directory": "dist/assets",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+  },
+}
