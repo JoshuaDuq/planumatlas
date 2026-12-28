@@ -12,20 +12,41 @@ interface Env {
   ASSETS: { fetch(url: string): Promise<Response> };
 }
 
-// A free Worker has 10 ms of CPU time a request, and the first one also compiles the code it runs.
-// Startup has a limit of its own, so a first call of each kind is made there, without the files.
-const [caller, called] = InMemoryTransport.createLinkedPair();
-await createServer(async () => '{"cuts":{}}').connect(called);
-for (const [id, [method, params]] of [
+const HTTP = {
+  sessionIdGenerator: undefined,
+  enableJsonResponse: true,
+  maxRequestBodySize: 100_000,
+};
+
+// A free Worker has 10 ms of CPU time a request, and the first ones also compile the code they run.
+// Startup has a limit of its own, so the same calls are made there, without the files, until the
+// code is compiled. An answer over HTTP cannot be made at startup, but a notification has none, and
+// goes through the same checks.
+const notification = { jsonrpc: '2.0', method: 'notifications/initialized' };
+const calls = [
   ['tools/list', {}],
   [
     'tools/call',
     { name: 'show_brain_regions', arguments: { regions: ['frontal lobe', 'basal ganglia'] } },
   ],
-].entries()) {
-  const answered = new Promise((resolve) => (caller.onmessage = resolve));
-  await caller.send({ jsonrpc: '2.0', id, method, params } as any);
-  await answered;
+] as const;
+for (let round = 0; round < 20; round++) {
+  const [caller, called] = InMemoryTransport.createLinkedPair();
+  await createServer(async () => '{"cuts":{}}').connect(called);
+  for (const [id, [method, params]] of calls.entries()) {
+    const answered = new Promise((resolve) => (caller.onmessage = resolve));
+    await caller.send({ jsonrpc: '2.0', id, method, params } as any);
+    await answered;
+  }
+  const transport = new WebStandardStreamableHTTPServerTransport(HTTP);
+  await createServer(async () => '').connect(transport);
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json, text/event-stream',
+  };
+  const request = new Request('https://mcp.planumatlas.com/mcp', { method: 'POST', headers });
+  const { status } = await transport.handleRequest(request, { parsedBody: notification });
+  if (status !== 202) throw new Error(`A notification got ${status} at startup.`);
 }
 
 export default {
@@ -53,11 +74,7 @@ export default {
       view = file.body!;
       return mark;
     });
-    const transport = new WebStandardStreamableHTTPServerTransport({
-      sessionIdGenerator: undefined,
-      enableJsonResponse: true,
-      maxRequestBodySize: 100_000,
-    });
+    const transport = new WebStandardStreamableHTTPServerTransport(HTTP);
     await server.connect(transport);
     const answer = await transport.handleRequest(request);
     if (!view) return answer;
