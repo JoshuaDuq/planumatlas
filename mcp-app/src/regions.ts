@@ -403,11 +403,11 @@ export const LIMITS: Record<string, Text | Text[]> = {
     'Only about a tenth of this shape is the diagonal band.',
     'Un dixième seulement de cette forme, environ, correspond à la bande diagonale.',
   ),
-  // Centres 4.2 mm (left) and 3.8 mm (right) above those of the Julich-Brain maps, carried to this
-  // brain by the published MNI registration; the subthalamic nucleus, 3.7 and 3.6 mm.
+  // Its centre is 4 mm above that of the Julich-Brain map carried to this brain, but that atlas puts
+  // the subthalamic nucleus 2 mm below CIT168, so about 2 mm is left.
   'zona-incerta': both(
-    'NextBrain places this region about 4 mm higher than the Julich-Brain atlas does, on top of a subthalamic nucleus that also extends too high.',
-    'NextBrain place cette région environ 4 mm plus haut que l’atlas Julich-Brain, au-dessus d’un noyau sous-thalamique qui remonte lui aussi trop haut.',
+    'NextBrain draws this region on top of a subthalamic nucleus that extends too high, so it is probably too high as well.',
+    'NextBrain dessine cette région au-dessus d’un noyau sous-thalamique qui remonte trop haut : elle est donc probablement trop haute elle aussi.',
   ),
   'lateral-geniculate-nucleus': both(
     'NextBrain’s label is small: 73 mm³ on the left and 62 mm³ on the right. Published volumes range from 60 to 160 mm³ (Aldusary et al. 2019).',

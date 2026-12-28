@@ -1114,7 +1114,7 @@ test('a shape that leaves out, or adds, a part of what its name says tells so in
     ['brainstem', /leaves out the crura cerebri/, /exclut les crus cerebri/],
     ['medial-septal-nucleus-and-diagonal-band', /Only about a tenth/, /Un dixième seulement/],
     ['medial-septal-nucleus-and-diagonal-band', /lateral septal/, /septal latéral/],
-    ['zona-incerta', /about 4 mm higher than/, /environ 4 mm plus haut que/],
+    ['zona-incerta', /probably too high as well/, /probablement trop haute elle aussi/],
     [
       'lateral-geniculate-nucleus',
       RegExp(`${left} mm³ on the left and ${right} mm³ on the right`),
