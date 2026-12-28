@@ -1,17 +1,23 @@
-# 0012 The tour's hands-on cards and the keyboard
+# 0012 Tour exercises from the keyboard
 
-The local UI revision implements option 1 for WP19 finding AT-08. Each exercise includes a button that moves focus to the relevant control. This works with single-key shortcuts disabled.
+Status: accepted.
 
-On **Welcome to Planum**, choose **Use arrow keys** to focus the model, then press an arrow key. On **Choose a region**, choose **Search regions**, type a name and press Enter. Opening a region in the tree or on the model also counts. On **Cut through it**, choose **Use arrow keys** to focus the section slider, then press an arrow key. Moving focus alone leaves the card in place. **Next** still skips the exercise.
+## Context
 
-The first two cards were **Turn the brain** and **Open a region** when the proposal below was written.
+Some cards of the guided tour ask the user to try something. They described only pointer gestures, and the card that asks for a region accepted only a click on the brain. The arrow keys, which turn the brain, moved between cards while a card had focus.
 
-## Original proposal
+## Decision
 
-- **Problem.** Two cards of the guided tour ask the reader to try something, under "Try it": Turn the brain ("Drag to turn it. Scroll or pinch to zoom…") and Open a region ("Click or tap any region of the brain."). Neither says how to do it from a keyboard, and the second cannot be done from one: it waits for a pick on the canvas (`onPick`), which no key makes; choosing a region in the tree or the search does not count. While the card holds focus its arrows step the cards (ArrowRight is Next), so the arrows that would turn the model step on instead. Next always moves on and the tour then selects a region itself, so nothing is blocked (WCAG 2.1.1 is met through Next), but the keyboard reader is asked to do what they cannot. Screen-reader users hear "Try it" (a polite live line) and the pointer instructions.
-- **Options.**
-  1. _Keyboard words, and the list counts._ Turn the brain adds "or, with the brain focused, the arrow keys"; Open a region adds "or choose one in the list", and a selection from the tree or the search completes the card as a pick does.
-  2. _Words only._ Add the keyboard sentence to both cards; a selection from the list still does not count, and Next remains the way on.
-  3. _Leave as is._ The tour is optional and Next works.
-- **Recommendation.** Option 1. It keeps the cards' hands-on intent for every reader. The tour's copy is in `areas/guide.ts` (both languages) and the pick hook in `features/guide/tour.ts`.
-- **Rules to change when built:** GUIDE (the stops' copy and what completes "Open a region").
+Each exercise has a button that moves focus to the control concerned.
+
+| Card              | Button             | Completed by                                                                  |
+| ----------------- | ------------------ | ----------------------------------------------------------------------------- |
+| Welcome to Planum | **Use arrow keys** | Turning the brain                                                             |
+| Choose a region   | **Search regions** | Selecting a region in the search, in the tree or on the brain                 |
+| Cut through it    | **Use arrow keys** | Moving the section slider                                                     |
+
+Moving focus alone does not complete an exercise, and **Next** skips it.
+
+## Consequences
+
+The exercises work with the single-key shortcuts turned off.

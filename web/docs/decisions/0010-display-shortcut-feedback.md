@@ -1,21 +1,19 @@
-# 0010 What a display shortcut says
+# 0010 Announcing display shortcuts
 
-The local UI revision implements option 1 for WP19 finding AT-06. After a keyboard
-command changes the display, the live region names the new setting in English or
-French. This includes I for isolation. A delayed action reports its result only
-after it finishes. If the selection disappears, the existing notice that tells
-the reader which region was lost takes priority.
+Status: accepted.
 
-The Display controls still report their own state. The keymap tests cover when
-keys apply, and the browser cases in `boot.svelte.test.ts` check what the live
-region says.
+## Context
 
-## Original proposal
+The single-key shortcuts for the display changed the picture without a message. A screen reader user could not tell which hemisphere was shown or whether the names were on (WCAG 4.1.3). The same settings in the Display popover are toggle buttons, whose state a screen reader reads.
 
-- **Problem.** The single-key display shortcuts act on the model and say nothing: C (cortex), U (internal anatomy), S (spinal cord), H (hemisphere, cycling both, left, right), E (exploded view), N (names on the brain), and F (focus) when nothing else changes. Pressed on the canvas, a screen reader user hears nothing and cannot tell which hemisphere is now shown, or whether names went on or off (WCAG 4.1.3). Only a change that drops the selection is said (CTRL-06). The same settings pressed in the Display popover are toggle buttons whose `aria-pressed` the screen reader reads, so the pointer route is not affected. The orbit chevrons are silent by an earlier decision (STAGE-27), which this does not reopen: a turn is not a state the reader needs named.
-- **Options.**
-  1. _Say the new state after a key._ The keymap's display commands announce, through `#announcer`, the setting as it now stands: "Cortex hidden", "Left hemisphere shown", "Names on the brain on", in both languages; a press from the Display popover stays silent, since its button already says it.
-  2. _Say it from both routes._ One sentence whatever the route; the popover's buttons would then be read twice (state and sentence).
-  3. _Leave them silent_ and list the shortcuts' effect in the shortcuts dialog's note, pointing to the Display popover to check.
-- **Recommendation.** Option 1. It follows decision 20 on #4 (changes the reader makes directly are announced, as the sheet's detents are) and adds no control. Strings go in `areas/display.ts`, reusing `sideShown` for H.
-- **Rules to change when built:** KEY-14 and KEY-23 (each key's sentence), with unit cases in `keymap.test.ts` and one browser case on the live region.
+## Decision
+
+After a shortcut, the live region names the new setting, for example "Cortex hidden". This applies to C (cortex), U (internal anatomy), S (spinal cord), H (hemisphere), E (exploded view), N (names on the brain), F (focus) and I (isolation).
+
+- A change that needs a download is announced once it is complete.
+- If the change clears the selection, only the existing notice that names the lost region is given.
+- A press in the Display popover is not announced, because the button already reports its state.
+
+## Consequences
+
+Turning the brain stays silent, because an orientation is not a setting. `boot.svelte.test.ts` checks what the live region says.

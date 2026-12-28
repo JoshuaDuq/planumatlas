@@ -1,14 +1,26 @@
 # 0002 Anatomy tree as an APG treegrid
 
-Status: accepted (user, #4). Chunks U7, A1.
+Status: accepted.
 
-- Pattern: WAI-ARIA APG Treegrid. `role=treegrid` with an accessible name; rows `role=row` with `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` on parents, `aria-selected` on the chosen region; cells `role=gridcell`. The name/select control and the visibility (eye) button are separate cells, so each button sits in its own cell.
-- Keyboard, with focus on a **row**:
-  - Down / Up: next / previous visible row. Home / End: first / last row.
-  - Right: on a collapsed parent, expand it; otherwise (an expanded parent, or a leaf) move focus to the row's first cell. A leaf row's Right therefore reaches its eye control, as legacy `navigator.js:18` does.
-  - Left: on an expanded parent, collapse it; otherwise move focus to the parent row.
-  - Enter / Space: select the region. `V` toggles the row's visibility (legacy, kept).
-- Keyboard, with focus in a **cell**: Right / Left move to the next / previous cell in the row; Left from the first cell returns to the row; Up / Down move to the same cell in the adjacent row; Enter / Space press the cell's button; Escape returns to the row (legacy meaning, kept); `V` as above.
-- Focus: roving tabindex, one tab stop (the focused row or cell). Rows under a closed ancestor are not in the order. Selection follows activation, not focus.
-- Hand-rolled (Bits has no treegrid). Must be screen-reader tested (NVDA, VoiceOver) before A1 merges.
-- Deviation: `deviations/u7-treegrid.md`.
+## Context
+
+A row of the anatomy tree has two controls, one that selects the region and one that shows or hides it. The APG tree pattern does not allow a control inside a tree item. The treegrid pattern gives each control its own cell.
+
+## Decision
+
+The tree has `role="treegrid"` and an accessible name. Rows carry `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` on parents and `aria-selected` on the selected region. The tree is one Tab stop, the focused row or cell, and moving focus does not select. Rows under a collapsed parent are skipped.
+
+| Key           | On a row                                                               | In a cell                                                     |
+| ------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Up, Down      | Previous or next visible row                                           | Same cell of the previous or next row                         |
+| Right         | Expands a collapsed parent, otherwise moves to the first cell          | Next cell                                                     |
+| Left          | Collapses an expanded parent, otherwise moves to the parent row        | Previous cell, or the row from the first cell                 |
+| Home, End     | First or last row                                                      | First or last cell of the row; with Ctrl, of the first or last row |
+| Enter, Space  | Selects the region                                                     | Presses the button of the cell                                |
+| Escape        |                                                                        | Returns to the row                                            |
+| `*`           | Expands the parents at the same level                                  |                                                               |
+| `V`           | Shows or hides the region                                              | Shows or hides the region                                     |
+
+## Consequences
+
+Bits UI has no treegrid, so `src/lib/ui/Treegrid.svelte` is our own. The unit and browser tests cover roles, states and keys. They do not replace a test with a screen reader.

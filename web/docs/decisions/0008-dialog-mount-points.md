@@ -1,9 +1,17 @@
-# 0008 Dialog mount points
+# 0008 Dialogs
 
-Status: decided under the delegation on #4 (standards-based). Chunks U5, S5b, H4, G5, T2, I2, I3b.
+Status: accepted; mount rule revised.
 
-- Every dialog is a native `<dialog>` opened with `showModal()`: top layer, inert background, Escape closes, focus returns to the opener (HTML standard).
-- Feature chunks export the dialog component; **only integration chunks mount it**, as a direct child of the app root, so stacking and `inert` never depend on region markup.
-- I3b mounts the keyboard shortcuts dialog (S5b) and the Provenance dialog (H4). I2 mounts the Linked MRI dialog (G5) and the Diffusion MRI dialog (T2).
-- Open/close state lives in the owning feature's store; openers call controller commands, and the focus registry (U2) records the opener.
-- The WebGL canvases inside G5 and T2 exist only while open (legacy frees them on close).
+## Context
+
+A dialog must appear above the page, make the rest of it inert and return focus when it closes, wherever its markup is.
+
+## Decision
+
+- Every dialog uses the `Dialog` wrapper around a native `<dialog>` opened with `showModal()`. The browser places it in the top layer, makes the page inert and closes it on Escape. The wrapper returns focus to the control that opened it, or to a fallback if that control is gone.
+- Dialogs of the whole page (shortcuts, provenance, linked MRI, statistics, a user's scan, feedback) are mounted by the regions in `src/app/regions/`.
+- A dialog that belongs to one section, such as the comparison of donor sections, is mounted by that section. We first required every dialog to be mounted at the root of the app, which the top layer makes unnecessary.
+
+## Consequences
+
+Whether a dialog is open is stored by the feature that owns it. The WebGL canvases of the linked MRI exist only while its dialog is open.
