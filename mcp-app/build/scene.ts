@@ -1,9 +1,9 @@
 /**
  * Writes dist/regions.json (names, notes and mesh ids), dist/scene.glb.gz (light meshes),
- * dist/scan.gz (the MRI around the brain), dist/parcels.gz (its cortical labels), dist/solids.gz
- * (each cortical region between the pial and white surfaces), dist/tracts.gz (a share of the
- * published streamlines) and dist/sections.json (where planes cross the solids and streamlines)
- * from the published CDMD model. Names come from the site's own label functions.
+ * dist/tracts.gz (a share of the published streamlines), dist/sections.json (where planes cross the
+ * solids and streamlines) and dist/assets/planes (every MRI section, with its cortical labels and
+ * the cuts of the cortical regions between the pial and white surfaces) from the published CDMD
+ * model. Names come from the site's own label functions.
  */
 import { createRequire, registerHooks } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -42,6 +42,7 @@ import { readTracts, TRACT_STEP_MM } from '../src/tracts.ts';
 import { readTrk } from '../../web/src/lib/engine/diffusion/tract-decode.ts';
 import { ribbonPatches, ribbonWedges } from '../../web/src/lib/engine/tissues/ribbon-wedges.ts';
 import type { Measures } from '../src/scan.ts';
+import { type Solid, writePlanes } from './planes.ts';
 import { areaOf, crossing, type Plane, PLANES, STEP_MM as CUT_STEP_MM } from '../src/section.ts';
 
 const MODELS = new URL('../../public/models/cdmd/', import.meta.url);
@@ -518,7 +519,7 @@ for (const file of ['learning.glb', 'arousal-nuclei.glb', 'cortex-destrieux.glb'
 
 /** The subject's own pial and white surfaces, closed into one solid per cortical region. */
 const envelopes = await io.read(new URL(manifest.solid_envelopes.file, MODELS).pathname);
-const solids: { id: string; steps: Int16Array; index: Uint32Array }[] = [];
+const solids: Solid[] = [];
 /** By atlas, the region of every vertex of the pial surface. */
 const vertexIds: string[][] = [];
 for (const atlas of ['desikan', 'destrieux']) {
@@ -764,21 +765,6 @@ for (let s = from[2]; s < from[2] + size[2]; s++) {
     }
   }
 }
-writeFileSync(new URL('scan.gz', DIST), gzipSync(scan, { level: 9 }));
-
-const steps = Buffer.concat(solids.map((solid) => Buffer.from(solid.steps.buffer)));
-writeFileSync(
-  new URL('solids.gz', DIST),
-  gzipSync(
-    Buffer.concat([
-      steps,
-      Buffer.alloc(-steps.length & 3),
-      ...solids.map(({ index }) => Buffer.from(index.buffer)),
-    ]),
-    { level: 9 },
-  ),
-);
-
 /** The published label of every cortical voxel, on the grid of the scan. */
 const tissue = JSON.parse(readFileSync(new URL('tissue-labels.json', MODELS), 'utf8')).atlases
   .desikan;
@@ -805,7 +791,6 @@ for (let k = 0, place = 0; k < deep; k++) {
     }
   }
 }
-writeFileSync(new URL('parcels.gz', DIST), gzipSync(named, { level: 9 }));
 /**
  * From the scan to the same head turned level: the rotation that best takes the published
  * registration's points onto the MNI template's, without its scaling, so millimetres stay the
@@ -865,7 +850,7 @@ const measures: Measures = {
   scan: { from, size },
   meshes: measured,
   tracts: crossings,
-  solids: solids.map(({ id, steps, index }) => [id, steps.length / 3, index.length]),
 };
 writeFileSync(new URL('sections.json', DIST), JSON.stringify(measures));
-console.log(`scan ${size.join(' × ')} mm`);
+const bytes = writePlanes(new URL('assets/planes/', DIST), measures.scan, scan, named, solids);
+console.log(`scan ${size.join(' × ')} mm; sections ${(bytes / 1e6).toFixed(1)} MB`);

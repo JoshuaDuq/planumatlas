@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import {
   registerAppResource,
   registerAppTool,
@@ -6,9 +5,10 @@ import {
 } from '@modelcontextprotocol/ext-apps/server';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import published from '../dist/regions.json' with { type: 'json' };
 import { bySize, isSulcus, planumLink } from './link.ts';
 import { findRegion, regionOf, sideIn } from './lookup.ts';
-import { bestPlane, crosses, levelCenterOf, reachOf, sectionAt } from './scan.ts';
+import { bestPlane, crosses, levelCenterOf, type Read, reachOf, sectionAt } from './scan.ts';
 import { type Plane, PLANES } from './section.ts';
 import { offsetInWords, sceneInWords, sectionInWords } from './words.ts';
 import {
@@ -21,11 +21,9 @@ import {
   UNPAIRED,
 } from './regions.ts';
 
-const DIST = new URL('../dist/', import.meta.url);
 const VIEW = 'ui://planum/region';
 
-const catalogue: Catalogue = JSON.parse(readFileSync(new URL('regions.json', DIST), 'utf8'));
-const view = readFileSync(new URL('view.html', DIST), 'utf8');
+const catalogue = published as unknown as Catalogue;
 
 export interface ShownRegion {
   name: string;
@@ -108,7 +106,7 @@ const refuse = (...texts: string[]) => ({
   content: texts.map((text) => ({ type: 'text' as const, text })),
 });
 
-export function createServer() {
+export function createServer(read: Read) {
   const server = new McpServer({ name: 'planum', version: '0.0.0' });
 
   registerAppTool(
@@ -139,7 +137,7 @@ export function createServer() {
       annotations: { readOnlyHint: true, openWorldHint: false },
       _meta: { ui: { resourceUri: VIEW } },
     },
-    ({ regions: asked, hemisphere, language: spoken }) => {
+    async ({ regions: asked, hemisphere, language: spoken }) => {
       const french = /^fr\b/i.test(spoken);
       const language: Language = french ? 'fr' : 'en';
       const found = asked.map((name) => findRegion(catalogue, name));
@@ -277,7 +275,8 @@ export function createServer() {
         },
         link: planumLink(regions, sides, language),
       };
-      const section = sectionAt(
+      const section = await sectionAt(
+        read,
         best.plane,
         best.at,
         drawn.flatMap(({ members }) => members),
@@ -357,18 +356,18 @@ export function createServer() {
       _meta: { ui: { visibility: ['app'] } },
     },
     // Not in `_meta`, which some clients drop. No model calls this tool.
-    ({ plane, at, members }) => ({
+    async ({ plane, at, members }) => ({
       content: [],
-      structuredContent: { section: sectionAt(plane, at, members) },
+      structuredContent: { section: await sectionAt(read, plane, at, members) },
     }),
   );
 
-  registerAppResource(server, 'Brain region view', VIEW, {}, () => ({
+  registerAppResource(server, 'Brain region view', VIEW, {}, async () => ({
     contents: [
       {
         uri: VIEW,
         mimeType: RESOURCE_MIME_TYPE,
-        text: view,
+        text: await read('view.html'),
         _meta: { ui: { prefersBorder: true } },
       },
     ],

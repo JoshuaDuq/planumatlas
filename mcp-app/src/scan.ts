@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { gunzipSync, gzipSync } from 'node:zlib';
-import { crossing, type Plane, PLANES, type Section, STEP_MM } from './section.ts';
+import sections from '../dist/sections.json' with { type: 'json' };
+import { type Plane, PLANES, type Section } from './section.ts';
 
 type Triple = [number, number, number];
 
@@ -17,36 +16,12 @@ export interface Measures {
   meshes: Record<string, { center: Triple; volume: number; areas: Profile }>;
   /** How many drawn streamlines of each tract cross every such plane. */
   tracts: Record<string, Profile>;
-  /** Vertex and index counts of the cortical solids, in the order solids.gz holds them. */
-  solids: [id: string, vertices: number, indices: number][];
 }
 
-const DIST = new URL('../dist/', import.meta.url);
-const measures: Measures = JSON.parse(readFileSync(new URL('sections.json', DIST), 'utf8'));
-const voxels = gunzipSync(readFileSync(new URL('scan.gz', DIST)));
-const parcels = gunzipSync(readFileSync(new URL('parcels.gz', DIST)));
+/** Reads a file of dist/assets, on disk or in a Worker. */
+export type Read = (path: string) => Promise<string>;
 
-/** The cortical solids: every vertex as three 16-bit steps, then every index in 32 bits. */
-const solids = (() => {
-  const { buffer } = new Uint8Array(gunzipSync(readFileSync(new URL('solids.gz', DIST))));
-  const total = measures.solids.reduce((sum, [, vertices]) => sum + vertices, 0);
-  const steps = new Int16Array(buffer, 0, total * 3);
-  let vertex = 0;
-  let byte = Math.ceil(steps.byteLength / 4) * 4;
-  return new Map(
-    measures.solids.map(([id, vertices, indices]) => {
-      const points = Float32Array.from(
-        steps.subarray(vertex * 3, (vertex += vertices) * 3),
-        (step) => step * STEP_MM,
-      );
-      const index = new Uint32Array(buffer, byte, indices);
-      byte += index.byteLength;
-      return [id, { points, index }];
-    }),
-  );
-})();
-
-const pack = (bytes: Uint8Array) => gzipSync(bytes, { level: 9 }).toString('base64');
+const measures = sections as unknown as Measures;
 
 const measured = <T>(found: T | undefined, id: string) => {
   if (!found) throw new Error(`${id} was not measured.`);
@@ -127,51 +102,25 @@ export function reachOf(ids: string[], plane: Plane): [number, number] {
 }
 
 /** The section, with the cuts of those of these meshes that are cortical. */
-export function sectionAt(plane: Plane, at: number, ids: string[]): Section {
+export async function sectionAt(
+  read: Read,
+  plane: Plane,
+  at: number,
+  ids: string[],
+): Promise<Section> {
   const meshes = [...new Set(ids)];
   meshes.forEach(profileOf);
   const { from, size } = measures.scan;
-  const { normal, across, up } = PLANES[plane];
+  const { normal } = PLANES[plane];
   if (at < from[normal]! || at >= from[normal]! + size[normal]!) {
     throw new Error(`The scan has no ${plane} plane at ${at} mm.`);
   }
-  const ends = ([axis, sign]: [number, number]): [number, number] => {
-    const [low, high] = [from[axis]!, from[axis]! + size[axis]! - 1];
-    return sign > 0 ? [low, high] : [-high, -low];
-  };
-  const [left, right] = ends(across);
-  const [bottom, top] = ends(up);
-  const pixels = new Uint8Array((right - left + 1) * (top - bottom + 1));
-  const names = new Uint8Array(pixels.length);
-  const voxel: Triple = [0, 0, 0];
-  voxel[normal] = at - from[normal]!;
-  let pixel = 0;
-  for (let y = top; y >= bottom; y--) {
-    voxel[up[0]] = up[1] * y - from[up[0]]!;
-    for (let x = left; x <= right; x++) {
-      voxel[across[0]] = across[1] * x - from[across[0]]!;
-      const place = voxel[0] + size[0] * (voxel[1] + size[1] * voxel[2]);
-      names[pixel] = parcels[place]!;
-      pixels[pixel++] = voxels[place]!;
-    }
-  }
-  return {
-    plane,
-    at,
-    across: [left, right],
-    up: [bottom, top],
-    pixels: pack(pixels),
-    parcels: pack(names),
-    cuts: Object.fromEntries(
-      meshes.flatMap((id) => {
-        const solid = solids.get(id);
-        if (!solid) return [];
-        const segments = crossing(solid.points, solid.index, plane, at);
-        const steps = Int16Array.from(segments, (mm) => Math.round(mm / STEP_MM));
-        return [[id, pack(new Uint8Array(steps.buffer))]];
-      }),
-    ),
-  };
+  const section: Section = JSON.parse(await read(`planes/${plane}/${at}.json`));
+  const cuts = meshes.flatMap((id) => {
+    const cut = section.cuts[id];
+    return cut === undefined ? [] : [[id, cut] as const];
+  });
+  return { ...section, cuts: Object.fromEntries(cuts) };
 }
 
 /** The centre of a structure's volume. */

@@ -9,6 +9,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { decodeState } from '../../web/src/lib/core/state/url-state.ts';
 import type { Catalogue } from '../src/regions.ts';
 import { colorOf, passes, readTracts } from '../src/tracts.ts';
+import { read } from '../src/disk.ts';
 import { createHttpApp } from '../src/http.ts';
 import { centerOf, levelCenterOf } from '../src/scan.ts';
 import { areaOf, type Section, STEP_MM, surrounds } from '../src/section.ts';
@@ -38,7 +39,7 @@ const drawn = readTracts(
 
 const client = new Client({ name: 'test', version: '0.0.0' });
 const [ours, theirs] = InMemoryTransport.createLinkedPair();
-await Promise.all([createServer().connect(theirs), client.connect(ours)]);
+await Promise.all([createServer(read).connect(theirs), client.connect(ours)]);
 
 async function ask(names: string | string[], rest: Record<string, string> = {}) {
   const args = { regions: [names].flat(), ...rest };

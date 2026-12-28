@@ -1,5 +1,6 @@
 import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { read } from './disk.ts';
 import { createServer } from './server.ts';
 
 export const PORT = 3917;
@@ -10,7 +11,7 @@ export function createHttpApp() {
   // Otherwise a malformed request is answered with a stack trace.
   app.set('env', 'production');
   app.post('/mcp', async (request, response) => {
-    const server = createServer();
+    const server = createServer(read);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     response.on('close', () => {
       void transport.close();

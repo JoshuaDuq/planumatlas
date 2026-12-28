@@ -52,6 +52,7 @@ supports MCP Apps, such as Claude or ChatGPT, it draws up to four named structur
 npm ci --prefix ../web --ignore-scripts
 npm ci && npm test          # builds first; the view's tests need Chrome
 npm start                  # http://127.0.0.1:3917/mcp
+npx wrangler dev           # the Cloudflare Worker, at http://localhost:8787/mcp
 node host/server.ts        # http://127.0.0.1:3918/host?region=thalamus, a local test host
 node eval/tool-choice.ts    # does Claude call the tool? needs a signed-in claude command
 ```
@@ -62,8 +63,19 @@ For Claude Desktop, add to `claude_desktop_config.json`, with absolute paths:
 { "mcpServers": { "planum": { "command": "node", "args": ["…/mcp-app/src/main.ts", "--stdio"] } } }
 ```
 
+## Hosting
+
+`src/worker.ts` serves the same tools on Cloudflare Workers, set up in `wrangler.jsonc` for
+`mcp.planumatlas.com`. `npm run build` writes every MRI section, 1 mm apart, to `dist/assets/planes`
+(462 files, 32 MB), so an answer reads one file instead of the whole scan. The local server reads the
+same files. It needs no account and keeps no session. The Worker logs errors, not requests.
+
+```bash
+npm run build && npx wrangler deploy
+```
+
 ## Before a public release
 
-- A hosted endpoint over HTTPS.
+- The first deployment, and the CPU time Cloudflare reports for it: the free plan allows 10 ms a request.
 - A trial in Claude and in ChatGPT. The view is 3.6 MB.
 - A privacy policy, a documentation page and the directory listings' screenshots.
