@@ -1106,6 +1106,40 @@ test('a limit is said once for two structures only where it names what it holds 
   assert.deepEqual(pieces.shown.commonLimits, []);
   assert.deepEqual(
     pieces.shown.regions.map(({ limits }) => limits.length),
-    [1, 1, 0],
+    // Each breaks into pieces, and is drawn smaller than its label.
+    [2, 2, 0],
   );
+});
+
+test('a shape at least a tenth smaller than its label says by how much', async () => {
+  const { meshes } = JSON.parse(readFileSync(new URL('sections.json', dist), 'utf8'));
+  const labels = new Map<string, any>(manifest.regions.map((each: any) => [each.id, each]));
+  const said: string[] = [];
+  for (const { id, name, members, cortical, tract, notes } of regions) {
+    const ids = Object.values(members).flat();
+    const note = notes.find(({ en }) => en.includes('% smaller than'));
+    // The fornix is not drawn from the label.
+    if (cortical || tract || id === 'fornix') {
+      assert.equal(note, undefined, id);
+      continue;
+    }
+    const total = (of: (id: string) => number) => ids.reduce((sum, each) => sum + of(each), 0);
+    const label = total((each) => labels.get(each).segmentation_volume_mm3);
+    const lost = 100 * (1 - total((each) => meshes[each].volume) / label);
+    assert.equal(Boolean(note), lost >= 10, `${name.en} lost ${lost.toFixed(1)}%`);
+    if (!note) continue;
+    said.push(id);
+    for (const text of [note.en, note.fr]) {
+      const percent = Number(text.match(/(\d+)\s?%/)![1]);
+      // The volumes in sections.json are whole cubic millimetres.
+      assert.ok(Math.abs(percent - lost) < 3, `${name.en}: ${percent}% said, ${lost.toFixed(1)}%`);
+    }
+    // Open fissures are left out on purpose; a cut corner is a fault of the drawing.
+    assert.equal(Boolean(note.limit), !id.startsWith('vermis'), id);
+  }
+  assert.ok(said.includes('stria-terminalis') && said.includes('vermis-x'), said.join());
+
+  const { shown, texts } = await ask('stria terminalis');
+  assert.match(shown.regions[0]!.limits.join(' '), /about 26% smaller than NextBrain’s label/);
+  assert.match(texts[0]!, /about 26% smaller than NextBrain’s label/);
 });

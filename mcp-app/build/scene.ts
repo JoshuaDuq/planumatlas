@@ -62,6 +62,8 @@ const LIMIT_MM = 1;
 const LIMIT_VOLUME = 0.02;
 /** A structure lies inside another that hides this share of it. */
 const HIDDEN = 0.75;
+/** A shape that lacks this share of its label's volume says so. */
+const SMALLER = 0.1;
 /** A region covers a sulcus when it has this share of the cortex that lines it. */
 const LINED = 0.05;
 /** Of the head kept around the brain on the MRI sections. */
@@ -589,7 +591,7 @@ function connected(indices: Uint32Array, vertices: number) {
   return [...pieces.values()].map((piece) => Uint32Array.from(piece));
 }
 
-/** In cubic metres, of a closed surface. */
+/** Of a closed surface, in the cube of the positions' unit. */
 function volumeOf(positions: Float32Array, index: Uint32Array) {
   let volume = 0;
   for (let i = 0; i < index.length; i += 3) {
@@ -823,6 +825,31 @@ for (const region of regions) {
     fr: reword(fullText(found[0], 'fr')),
   };
   region.definition = { text, sources: found[0].sources };
+}
+
+for (const region of segmented) {
+  const ids = Object.values(region.members).flat();
+  // A whole shape is not drawn from the label.
+  if (region.cortical || ids.some((id) => record(id).whole_shape)) continue;
+  const total = (of: (id: string) => number) => ids.reduce((sum, id) => sum + of(id), 0);
+  const drawnMm3 = total((id) => volumeOf(shapes.get(id)!.points, shapes.get(id)!.index));
+  const lost = 1 - Math.abs(drawnMm3) / total((id) => record(id).segmentation_volume_mm3);
+  if (lost < SMALLER) continue;
+  const percent = Math.round(lost * 100);
+  const [source] = region.sources;
+  region.notes.push(
+    source === 'CerebNet'
+      ? // The published surface leaves them out on purpose: brain_model/labels/cerebellum.py.
+        {
+          en: `The shape leaves out the fissures that this MRI shows as open. It is about ${percent}% smaller than CerebNet’s label.`,
+          fr: `La forme exclut les fissures visiblement ouvertes sur cette IRM. Elle est environ ${percent} % plus petite que l’étiquette de CerebNet.`,
+        }
+      : {
+          en: `Drawn about ${percent}% smaller than ${source}’s label: a smooth surface trims small shapes.`,
+          fr: `Dessin environ ${percent} % plus petit que l’étiquette de ${source} : une surface lisse rogne les petites formes.`,
+          limit: true,
+        },
+  );
 }
 
 const catalogue: Catalogue = {

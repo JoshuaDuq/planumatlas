@@ -34,6 +34,8 @@ supports MCP Apps, such as Claude or ChatGPT, it draws up to four named structur
 - Where a published name promises more than its label holds, a note says so. Most come from the site's
   segmentation limits, the rest from `LIMITS` in `src/regions.ts`.
   The card keeps these limits in view and folds away what describes the shape.
+- A shape at least 10% smaller than its label says by how much, which `build/scene.ts` measures. Surfaces
+  cut the corners of voxels in small nuclei and thin tracts, and leave open fissures out of the vermis.
 - A nucleus of the brainstem is drawn inside a grey outline of the midbrain, pons and medulla.
 - A structure that would hide another one asked for, as the midbrain hides the red nucleus, is
   see-through too. `build/scene.ts` measures which do. Two or more internal structures open from
