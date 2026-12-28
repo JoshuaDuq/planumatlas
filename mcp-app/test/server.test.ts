@@ -174,7 +174,6 @@ test('a name the atlas does not draw is refused, never answered with a near one'
   const absent = ['Broca’s area', 'M1', 'hippocampu', 'nucleus accumbens core', ''];
   for (const name of [
     ...absent,
-    'mammillary body',
     'angular gyrus',
     'prefrontal cortex',
     'inferior colliculus',
@@ -1095,13 +1094,69 @@ test('a shape in pieces, or without its vermis, says so in both languages', () =
   }
 });
 
+test('a shape that leaves out, or adds, a part of what its name says tells so in view', () => {
+  const measured = JSON.parse(readFileSync(new URL('sections.json', dist), 'utf8'));
+  const volume = (unit: string) =>
+    ['left', 'right'].map(
+      (side) =>
+        manifest.regions.find(({ id }: any) => id === `learning:${side}:${unit}`)
+          .segmentation_volume_mm3,
+    );
+  const [left, right] = volume('lateral-geniculate').map(Math.round);
+  const centers = ['left', 'right'].map(
+    (side) => measured.meshes[`learning:${side}:fastigial`].center,
+  );
+  const apart = Math.round(Math.hypot(...[0, 1, 2].map((k) => centers[0][k] - centers[1][k])));
+  for (const [id, en, fr] of [
+    ['pons', /leaves out most of the tegmentum/, /exclut la majeure partie du tegmentum/],
+    ['brainstem', /leaves out most of the tegmentum/, /exclut la majeure partie du tegmentum/],
+    ['midbrain', /leaves out the crura cerebri/, /exclut les crus cerebri/],
+    ['brainstem', /leaves out the crura cerebri/, /exclut les crus cerebri/],
+    ['medial-septal-nucleus-and-diagonal-band', /Only about a tenth/, /Un dixième seulement/],
+    ['medial-septal-nucleus-and-diagonal-band', /lateral septal/, /septal latéral/],
+    ['zona-incerta', /about 4 mm higher than/, /environ 4 mm plus haut que/],
+    [
+      'lateral-geniculate-nucleus',
+      RegExp(`${left} mm³ on the left and ${right} mm³ on the right`),
+      RegExp(`${left} mm³ à gauche et ${right} mm³ à droite`),
+    ],
+    ['fastigial-nucleus', /about 45 mm³ per side/, /environ 45 mm³ par côté/],
+    ['fastigial-nucleus', RegExp(`about ${apart} mm apart`), RegExp(`environ ${apart} mm`)],
+    ['fourth-ventricle', /is the cerebral aqueduct/, /est l’aqueduc cérébral/],
+    ['superior-longitudinal-fasciculus', /end in the temporal lobe/, /dans le lobe temporal/],
+    ['inferior-longitudinal-fasciculus', /end in the parietal lobe/, /dans le lobe pariétal/],
+    ['mammillary-nuclei', /not an outline of the entire/, /non du contour du corps/],
+  ] as [string, RegExp, RegExp][]) {
+    const { notes, general = [] } = regions.find((region) => region.id === id)!;
+    const limits = [...notes, ...general].filter(({ limit }) => limit);
+    assert.ok(
+      limits.some((limit) => en.test(limit.en) && fr.test(limit.fr)),
+      `${id}: ${en}`,
+    );
+  }
+});
+
+test('the mammillary nuclei answer to the name of the body they lie in', async () => {
+  for (const name of ['mammillary body', 'Mammillary bodies', 'corps mamillaires']) {
+    const { shown } = await ask(name);
+    assert.deepEqual(
+      shown.regions.map((region) => region.name),
+      ['Mammillary nuclei'],
+      name,
+    );
+  }
+});
+
 test('a limit is said once for two structures only where it names what it holds for', async () => {
   const both = await ask(['midbrain', 'brainstem']);
-  assert.match(both.shown.commonLimits.join(' '), /^In the midbrain, NextBrain misplaces/);
-  assert.deepEqual(
-    both.shown.regions.flatMap(({ limits }) => limits),
-    [],
-  );
+  assert.match(both.shown.commonLimits.join(' '), /^In the midbrain, NextBrain leaves out/);
+  const [midbrain, brainstem] = both.shown.regions.map(({ limits }) => limits);
+  assert.deepEqual(midbrain, []);
+  assert.equal(brainstem!.length, 1);
+  assert.match(brainstem![0]!, /^In the pons/);
+  const pons = await ask(['pons', 'brainstem']);
+  assert.match(pons.shown.commonLimits.join(' '), /^In the pons, NextBrain leaves out/);
+  assert.match(pons.shown.regions[1]!.limits.join(' '), /^In the midbrain/);
   const pieces = await ask(['stria terminalis', 'dorsal medial geniculate nucleus', 'putamen']);
   assert.deepEqual(pieces.shown.commonLimits, []);
   assert.deepEqual(

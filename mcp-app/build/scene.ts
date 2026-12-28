@@ -151,6 +151,12 @@ const REWORDED: [RegExp, string][] = [
     /Dans l’atlas NextBrain publié, ce nom a un autre contour ou désigne une autre région \(Dice ([\d,]+) avec l’atlas simplifié utilisé ici\)\./g,
     'L’atlas publié de NextBrain et l’atlas simplifié utilisé ici concordent peu sur cette structure (Dice $1 ; 1 : superposition parfaite).',
   ],
+  // It reads as if these nuclei lay in the shape; the limit on the pons says where they are.
+  [/ This territory does not delineate individual cranial nerve nuclei or fibre pathways\./g, ''],
+  [
+    / Ce territoire ne délimite pas individuellement les noyaux des nerfs crâniens ou les voies de fibres\./g,
+    '',
+  ],
   // The card gives no volume, and says how thick the slab is in words of its own.
   [/The volume is that of a slab about 5 mm thick at the midline\.\s*/g, ''],
   [/Le volume est celui d’une tranche d’environ 5 mm d’épaisseur sur la ligne médiane\.\s*/g, ''],
@@ -404,16 +410,16 @@ const segmented: Region[] = [...groups, ...single.values(), ...sulci];
 for (const [id, limit] of Object.entries(LIMITS)) {
   const region = segmented.find((each) => each.id === id);
   if (!region) throw new Error(`A limit is given for ${id}, which is not a region.`);
-  region.notes.push({ ...limit, limit: true });
+  region.notes.push(...[limit].flat().map((each) => ({ ...each, limit: true as const })));
 }
 for (const { members } of segmented) for (const id of Object.values(members).flat()) record(id);
 const regions = [...segmented, ...tracts];
 
 /** Sentences of the site's notes, and of those above, that give a limit, not the evidence for it. */
 const LIMITING =
-  /(?<!In this brain )NextBrain(?! names this label|’s label breaks)|geniculate nuclei are not included|The gaps in|can overlap|no separate vermis|FreeSurfer cuts|These cuts|FreeSurfer labels only|Its fibres continue|FreeSurfer’s label also|SegmentAAN|The nuclei of the brainstem|A sulcus is|Streamlines are not axons/;
+  /(?<!In this brain )NextBrain(?! names this label|’s label breaks)|geniculate nuclei are not included|The gaps in|can overlap|no separate vermis|FreeSurfer cuts|These cuts|FreeSurfer labels only|Its fibres continue|FreeSurfer’s label also|SegmentAAN|These are nuclei, not|The nuclei of the brainstem|A sulcus is|Streamlines are not axons/;
 /** Limits that name what they hold for, and can be said once below several names. */
-const SELF_STANDING = /^In the midbrain|no separate vermis|^FreeSurfer cuts/;
+const SELF_STANDING = /^In the (midbrain|pons)|no separate vermis|^FreeSurfer cuts/;
 /** A note as its description, then its limits. */
 function parted(note: Note): Note[] {
   if (note.limit) return [note];

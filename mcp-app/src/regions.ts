@@ -160,7 +160,18 @@ export const INTERNAL: Record<string, Unit> = {
   'substantia-innominata-and-basal-nucleus': { units: ['*:innominata'] },
   thalamus: { units: ['*:thalamus'] },
   hypothalamus: { units: ['*:hypothalamus'] },
-  'mammillary-nuclei': { units: ['*:mammillary'] },
+  // Drawn as the nuclei of the body, which its note says in view.
+  'mammillary-nuclei': {
+    units: ['*:mammillary'],
+    aliases: [
+      'mammillary body',
+      'mammillary bodies',
+      'mamillary body',
+      'mamillary bodies',
+      'corps mamillaire',
+      'corps mamillaires',
+    ],
+  },
   'lateral-geniculate-nucleus': {
     units: ['*:lateral-geniculate'],
     aliases: [
@@ -359,9 +370,14 @@ const MIDCINGULATE = both(
   'Its caudal region is mostly anterior midcingulate cortex.',
   'Sa région caudale correspond surtout au cortex cingulaire moyen antérieur.',
 );
-const STEM_NUCLEI = both(
-  'In the midbrain, NextBrain misplaces the ventral tegmental area and part of the substantia nigra, and draws the red nucleus too small.',
-  'Dans le mésencéphale, NextBrain place mal l’aire tegmentale ventrale et une partie de la substance noire, et dessine le noyau rouge trop petit.',
+const MIDBRAIN = both(
+  'In the midbrain, NextBrain leaves out the crura cerebri, the large fibre bundles at the front. It also misplaces the ventral tegmental area and part of the substantia nigra, and draws the red nucleus too small.',
+  'Dans le mésencéphale, NextBrain exclut les crus cerebri, les gros faisceaux de fibres à l’avant. Il place aussi mal l’aire tegmentale ventrale et une partie de la substance noire, et dessine le noyau rouge trop petit.',
+);
+// NextBrain gives most of what is missing to the white matter of the hindbrain.
+const PONS = both(
+  'In the pons, NextBrain leaves out most of the tegmentum, the back part, next to the fourth ventricle. The locus coeruleus, the raphe nuclei and the cranial nerve nuclei of the pons lie there.',
+  'Dans le pont, NextBrain exclut la majeure partie du tegmentum, la partie postérieure, contre le quatrième ventricule. C’est là que se trouvent le locus cœruleus, les noyaux du raphé et les noyaux des nerfs crâniens du pont.',
 );
 const NO_VERMIS = both(
   'The vermis of this lobule is not included.',
@@ -375,9 +391,33 @@ const BROKEN = both(
  * Where a name promises more, or something else, than its label holds. The measurements and papers
  * are in the comments of data/region-definitions.yaml and in docs/features/internal-anatomy.md.
  */
-export const LIMITS: Record<string, Text> = {
-  midbrain: STEM_NUCLEI,
-  brainstem: STEM_NUCLEI,
+export const LIMITS: Record<string, Text | Text[]> = {
+  midbrain: MIDBRAIN,
+  pons: PONS,
+  brainstem: [MIDBRAIN, PONS],
+  'fourth-ventricle': both(
+    'The narrow channel at its top is the cerebral aqueduct, which runs through the midbrain.',
+    'L’étroit canal à son sommet est l’aqueduc cérébral, qui traverse le mésencéphale.',
+  ),
+  'medial-septal-nucleus-and-diagonal-band': both(
+    'Only about a tenth of this shape is the diagonal band.',
+    'Un dixième seulement de cette forme, environ, correspond à la bande diagonale.',
+  ),
+  // Centres 4.2 mm (left) and 3.8 mm (right) above those of the Julich-Brain maps, carried to this
+  // brain by the published MNI registration; the subthalamic nucleus, 3.7 and 3.6 mm.
+  'zona-incerta': both(
+    'NextBrain places this region about 4 mm higher than the Julich-Brain atlas does, on top of a subthalamic nucleus that also extends too high.',
+    'NextBrain place cette région environ 4 mm plus haut que l’atlas Julich-Brain, au-dessus d’un noyau sous-thalamique qui remonte lui aussi trop haut.',
+  ),
+  'lateral-geniculate-nucleus': both(
+    'NextBrain’s label is small: 73 mm³ on the left and 62 mm³ on the right. Published volumes range from 60 to 160 mm³ (Aldusary et al. 2019).',
+    'L’étiquette de NextBrain est petite : 73 mm³ à gauche et 62 mm³ à droite. Les volumes publiés vont de 60 à 160 mm³ (Aldusary et al. 2019).',
+  ),
+  // In MNI space, the centres of the Julich-Brain maps are 7.2 mm apart.
+  'fastigial-nucleus': both(
+    'NextBrain draws this nucleus much smaller than it measures in post-mortem brains, about 45 mm³ per side (Tellmann et al. 2015). It also places the two nuclei too close together: their centres are about 2 mm apart, against 7 mm in the Julich-Brain atlas.',
+    'NextBrain dessine ce noyau beaucoup plus petit que dans les cerveaux post mortem, où il mesure environ 45 mm³ par côté (Tellmann et al. 2015). Il place aussi les deux noyaux trop près l’un de l’autre : environ 2 mm séparent leurs centres, contre 7 mm dans l’atlas Julich-Brain.',
+  ),
   posteriorcingulate: both(
     'This region holds posterior midcingulate cortex and only part of the posterior cingulate cortex, most of which lies in the isthmus and precuneus regions.',
     'Cette région comprend du cortex cingulaire moyen postérieur et une partie seulement du cortex cingulaire postérieur, situé surtout dans les régions de l’isthme et du précunéus.',
@@ -671,7 +711,7 @@ interface TractUnit {
   /** Given where a structure of the atlas has the published name. */
   name?: Text;
   aliases?: string[];
-  /** What docs/features/tracts.md says this one leaves out. */
+  /** What this one leaves out or adds, mostly from docs/features/tracts.md. */
   caution?: Text;
   general?: Text;
 }
@@ -698,6 +738,11 @@ export const TRACTS: Record<string, TractUnit> = {
     bundle: 'slf-*',
     view: 'lateral',
     aliases: ['SLF', 'FLS', 'superior longitudinal fascicle'],
+    // Ends by the nearest wmparc region: 19% of the left streamlines, 11% of the right.
+    caution: both(
+      'Some streamlines, about one in five on the left and one in ten on the right, end in the temporal lobe. This bundle is known to link the parietal and frontal lobes (Wang et al. 2016).',
+      'Certaines trajectoires, environ une sur cinq à gauche et une sur dix à droite, se terminent dans le lobe temporal. Ce faisceau est connu pour relier les lobes pariétal et frontal (Wang et al. 2016).',
+    ),
   },
   'superior-longitudinal-fasciculus-i': slf('I', 1),
   'superior-longitudinal-fasciculus-ii': slf('II', 2),
@@ -707,6 +752,11 @@ export const TRACTS: Record<string, TractUnit> = {
     bundle: 'ilf-*',
     view: 'lateral',
     aliases: ['ILF', 'inferior longitudinal fascicle'],
+    // Ends by the nearest wmparc region: 23% of the left streamlines, 43% of the right.
+    caution: both(
+      'Many streamlines, more on the right, end in the parietal lobe. This bundle is known to link the occipital and temporal lobes (Herbet et al. 2018).',
+      'Beaucoup de trajectoires, surtout à droite, se terminent dans le lobe pariétal. Ce faisceau est connu pour relier les lobes occipital et temporal (Herbet et al. 2018).',
+    ),
   },
   'inferior-fronto-occipital-fasciculus': {
     bundle: 'ifof-*',
