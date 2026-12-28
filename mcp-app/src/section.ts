@@ -13,6 +13,12 @@ export const PLANES: Record<
   axial: { normal: 2, across: [0, -1], up: [1, 1] },
 };
 
+/**
+ * The hemisphere a sagittal plane runs through, or null near the midline: the head is turned a
+ * little, and its midline lies between -6 and 6 mm.
+ */
+export const sideAt = (at: number) => (Math.abs(at) <= 6 ? null : at < 0 ? 'left' : 'right');
+
 /** Of the cortical solids and their cuts: 16-bit steps reach ±327 mm. */
 export const STEP_MM = 0.01;
 

@@ -1,13 +1,16 @@
 import { encodeState } from '../../web/src/lib/core/state/url-state.ts';
-import type { Language, Region, Side } from './regions.ts';
+import { type Language, type Region, type Side, sizeOf } from './regions.ts';
 
 /** The most regions one Planum link can highlight. */
 const MOST_HIGHLIGHTS = 12;
-/** Planum's names for the view's colours. */
-const COLORS = ['blue', 'raspberry', 'green', 'violet'] as const;
+/** The view's colours, by the names Planum has for them. */
+export const COLORS = ['blue', 'raspberry', 'green', 'violet'] as const;
 
-/** The structures on planumatlas.com, in the view's colours, on one side where both do not fit. */
-export function planumLink(regions: Region[], sides: Side[], language: Language): string {
+/**
+ * The structures on planumatlas.com, in the view's colours, on one side where both do not fit, and
+ * what the link leaves out.
+ */
+export function planumLink(regions: Region[], sides: Side[], language: Language) {
   // Planum draws one cortical atlas at a time, so a link with a sulcus leaves out the gyri.
   const sulci = regions.some(isSulcus);
   const structures = regions.filter(
@@ -49,10 +52,19 @@ export function planumLink(regions: Region[], sides: Side[], language: Language)
     ...shown,
     ...(tracts.length && { tracts, ...(structures.length && { keepTracts: true }) }),
   };
-  return `https://planumatlas.com/#${encodeState(state)}`;
+  const less = [
+    // Of a structure alone, Planum opens one side.
+    ...(structures.length && all.length > one.length && (one.length === 1 || highlights === one)
+      ? [`the ${sides[0]} side only`]
+      : []),
+    ...(structures.length && one.length > 1 && !highlights ? ['without these colours'] : []),
+    ...(sulci && regions.some((region) => region.cortical && !isSulcus(region))
+      ? ['the sulci without the gyri']
+      : []),
+  ];
+  return { url: `https://planumatlas.com/#${encodeState(state)}`, less };
 }
 
 export const isSulcus = ({ members }: Region) => /^destrieux:/.test(members.left[0] ?? '');
-const size = ({ members }: Region) => members.left.length + members.midline.length;
 /** Largest first, so that a part is drawn over the whole it belongs to. */
-export const bySize = (regions: Region[]) => regions.toSorted((a, b) => size(b) - size(a));
+export const bySize = (regions: Region[]) => regions.toSorted((a, b) => sizeOf(b) - sizeOf(a));

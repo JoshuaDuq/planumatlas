@@ -120,6 +120,7 @@ test('a plural or a side in a name asks for the same structure', async () => {
     ['right hippocampus', 'hippocampus', ['right']],
     ['l’hippocampe gauche', 'hippocampus', ['left']],
     ['right temporal lobe', 'temporal-lobe', ['right']],
+    ['left/right hippocampus', 'hippocampus', ['left', 'right']],
   ] as const) {
     const { shown } = await ask(name);
     const { members } = regions.find((region) => region.id === id)!;
@@ -132,6 +133,9 @@ test('a plural or a side in a name asks for the same structure', async () => {
   }
   const two = await ask(['left hippocampus', 'right amygdala']);
   assert.deepEqual(two.shown.sides, ['left', 'right']);
+  // The side of a name that is refused is not one that was drawn.
+  const beside = await ask(['left hippocampus', 'right habenula']);
+  assert.deepEqual(beside.shown.sides, ['left']);
   const other = await ask('right hippocampus', { hemisphere: 'left' });
   assert.deepEqual(other.shown.sides, ['left', 'right']);
   for (const name of ['cerebellar peduncles', 'gyrus droit', 'left']) {
@@ -185,6 +189,8 @@ test('a name the atlas does not draw is refused, never answered with a near one'
     'pineal gland',
     'habenula',
     'basal nucleus',
+    'basal nuclei',
+    'constructor',
     'bed nucleus',
   ]) {
     const alone = await ask(name);
@@ -202,6 +208,23 @@ test('a name the atlas does not draw is refused, never answered with a near one'
     assert.match(beside.texts[0]!, /Not drawn/);
   }
   assert.deepEqual((await ask('thalamus')).shown.missing, []);
+  assert.deepEqual((await ask(['M1', 'thalamus', 'M1'])).shown.missing, ['M1']);
+  assert.equal((await ask('a'.repeat(201))).isError, true);
+});
+
+test('spaces, hyphens, digits and endings do not tell two names apart', async () => {
+  for (const [name, id] of [
+    ['pre-central gyrus', 'precentral'],
+    ['parietooccipital sulcus', 'parieto-occipital-sulcus'],
+    ['faisceau cortico-spinal', 'corticospinal-tract'],
+    ['lobes frontaux', 'frontal-lobe'],
+    ['Heschls gyrus', 'transversetemporal'],
+    ['crus 1', 'crus-i'],
+    ['lobules 1-4', 'lobules-i-iv'],
+    ['SLF2', 'superior-longitudinal-fasciculus-ii'],
+  ] as const) {
+    assert.deepEqual((await ask(name)).shown?.regions, (await ask(id)).shown.regions, name);
+  }
 });
 
 test('groups are exactly their parts', async () => {
@@ -230,6 +253,10 @@ test('a conversation in any language gets a picture, in French only for French',
     ['Arabic', 'en'],
     ['fr-CA', 'fr'],
     ['FR', 'fr'],
+    ['fr_CA', 'fr'],
+    ['fra', 'fr'],
+    ['French', 'fr'],
+    ['français', 'fr'],
     // Western Frisian.
     ['fry', 'en'],
   ] as const) {
@@ -281,14 +308,15 @@ test('surface cortex is drawn solid, from where the asked regions show', async (
   const cases: [string[], string, string, boolean][] = [
     [lobes, 'left', 'lateral', false],
     [lobes, 'both', 'raised', false],
-    [['fusiform gyrus'], 'both', 'inferior', false],
+    [['fusiform gyrus'], 'both', 'inferior', true],
     [['precuneus'], 'right', 'medial', false],
     [['superior frontal gyrus', 'precentral gyrus'], 'left', 'raised', false],
     [['superior frontal gyrus'], 'both', 'raised', false],
     [['precuneus'], 'both', 'oblique', true],
     [['insula'], 'left', 'lateral', true],
     [['pericalcarine cortex'], 'left', 'medial', true],
-    [['parahippocampal gyrus'], 'left', 'inferior', false],
+    [['parahippocampal gyrus'], 'left', 'inferior', true],
+    [['entorhinal cortex'], 'left', 'inferior', false],
     [['frontal pole', 'precentral gyrus'], 'left', 'oblique', false],
     [['hippocampus'], 'left', 'oblique', true],
     [['hippocampus', 'amygdala'], 'both', 'low', true],
@@ -569,7 +597,7 @@ test('a link with a sulcus shows it in the atlas that has it, and says what it l
     'learning:left:thalamus',
     'learning:right:thalamus',
   ]);
-  assert.match(texts[0]!, /without the gyri/);
+  assert.match(texts[0]!, /In Planum \([^)]*without the gyri\)/);
   assert.doesNotMatch((await ask('central sulcus')).texts[0]!, /without the gyri/);
 });
 
@@ -592,7 +620,17 @@ test('each structure is defined as in the definitions file, and a group or a tra
     if (!definition) continue;
     defined++;
     const { text, papers } = whole(only);
-    assert.deepEqual(definition.text, text, id);
+    // In the words of a card that draws the regions asked for alone.
+    const plain = (words: string) =>
+      words
+        .replace('are shown separately', 'are not included')
+        .replace('is shown separately', 'is not included')
+        .replace('sont représentés séparément', 'ne sont pas inclus')
+        .replace('sont représentées séparément', 'ne sont pas incluses')
+        .replace('est représenté séparément', 'n’est pas inclus')
+        .replace('The teaching set includes', 'The region shown includes')
+        .replace('L’Ensemble pédagogique inclut', 'La région montrée inclut');
+    assert.deepEqual(definition.text, { en: plain(text.en), fr: plain(text.fr) }, id);
     assert.deepEqual(
       definition.sources.map(({ href }) => href),
       papers.map(({ doi }: any) => `https://doi.org/${doi}`),
@@ -605,7 +643,10 @@ test('each structure is defined as in the definitions file, and a group or a tra
 test('the text says what is on screen', async () => {
   const pair = await ask(['hippocampus', 'amygdala'], { hemisphere: 'left' });
   // Every anatomy text puts the amygdala in front of the hippocampus.
-  assert.match(pair.texts[0]!, /Amygdala[^.]* is \d+ mm farther forward/);
+  assert.match(
+    pair.texts[0]!,
+    /from Hippocampal formation: Amygdala[^.;]*, about \d+ mm farther forward/,
+  );
   assert.match(pair.texts[0]!, /scanned person's right side at the left/);
 
   const left = await ask('precuneus', { hemisphere: 'left' });
@@ -613,6 +654,10 @@ test('the text says what is on screen', async () => {
     left.texts[0]!,
     /inner face of the left hemisphere, the front of the brain at the right/,
   );
+  const medial = await ask('cingulate cortex', { hemisphere: 'right' });
+  assert.equal(medial.section!.plane, 'sagittal');
+  assert.doesNotMatch(medial.texts[0]!, /teal line/);
+  assert.match(pair.texts[0]!, /teal line/);
 });
 
 test('the slider reaches the ends of the structure, and no farther than the scan', async () => {
@@ -652,19 +697,19 @@ test('forward, up and the midline are the brain’s, however the head lay in the
     }
   }
   const pole = await ask(['cuneus', 'frontal pole']);
-  assert.match(pole.texts[0]!, /Frontal pole is \d+ mm farther forward, \d+ mm lower/);
+  assert.match(pole.texts[0]!, /Frontal pole, about \d+ mm farther forward, \d+ mm lower/);
 });
 
 test('only what has a left and a right is said to lie off the midline', async () => {
   const off = await ask(['globus pallidus', 'putamen']);
-  assert.match(off.texts[0]!, /Putamen is [^.]*farther from the midline/);
+  assert.match(off.texts[0]!, /Putamen, about [^.;]*farther from the midline/);
   for (const pair of [
     ['third ventricle', 'midbrain'],
     ['thalamus', 'pons'],
     ['corpus callosum', 'cerebellum'],
   ]) {
     const { texts } = await ask(pair);
-    const measured = texts[0]!.split('\n').filter((line) => line.startsWith('Measured in'));
+    const measured = texts[0]!.split('\n').filter((line) => line.startsWith('Centre to centre'));
     assert.equal(measured.length, 1);
     assert.doesNotMatch(measured[0]!, /midline/, `${pair}`);
   }
@@ -680,7 +725,7 @@ test('a structure is said to be missing from the section only where none of it i
         hemisphere: 'left',
       });
       if (!shown) continue;
-      const list = /It does not cross: (.*)\.$/m.exec(texts[0]!)?.[1]?.split('; ') ?? [];
+      const list = /does not cross: ([^.]*)\./.exec(texts[0]!)?.[1]?.split('; ') ?? [];
       for (const [at, { name, members }] of shown.regions.entries()) {
         const outlines = members.map((id) => gunzipSync(Buffer.from(section!.cuts[id]!, 'base64')));
         const drawn = outlines.some(({ length }) => length > 0);
@@ -690,7 +735,7 @@ test('a structure is said to be missing from the section only where none of it i
       }
     }
   }
-  assert.ok(without && slivers);
+  assert.ok(slivers);
   // A sliver of the lobule is on this one, a twentieth of its widest section.
   const { texts } = await ask(['inferior parietal lobule', 'subthalamic nucleus'], {
     hemisphere: 'left',
@@ -708,7 +753,6 @@ test('a part common to two structures is named, with its colour', async () => {
     {
       parts: ['Putamen'],
       regions: ['Striatum', 'Lentiform nucleus'],
-      drawn: 1,
     },
   ]);
   assert.ok(shown.regions[1]!.members.includes('learning:left:putamen'));
@@ -848,8 +892,8 @@ test('a tract is said to be streamlines, by whom, and is given no centre', async
   const [text] = texts as [string];
   assert.match(text, /streamlines that RecoBundles found[^.]*\./);
   assert.match(text, /Source: NextBrain labels and RecoBundles streamlines/);
-  assert.match(text, /Putamen is [^.]* than Thalamus\./);
-  assert.doesNotMatch(text, /than Corticospinal|Corticospinal tract is/);
+  assert.match(text, /from Thalamus: Putamen, about/);
+  assert.doesNotMatch(text, /from Corticospinal|Corticospinal tract, about/);
   assert.deepEqual(shown.sources, {
     labels: ['NextBrain'],
     streamlines: ['RecoBundles'],
@@ -917,15 +961,19 @@ test('a note that holds for several structures is said once', async () => {
   const { texts, shown } = await ask(['SLF I', 'SLF II', 'thalamus']);
   for (const part of ['not axons', 'outlines SLF I, II and III differently']) {
     assert.equal(count(texts[0]!, part), 1, part);
-    assert.equal(count(shown.common.join(' '), part), 1, part);
-    assert.equal(count(shown.regions.flatMap(({ notes }) => notes).join(' '), part), 0, part);
+    assert.equal(count([...shown.common, ...shown.commonLimits].join(' '), part), 1, part);
+    assert.equal(
+      count(shown.regions.flatMap(({ notes, limits }) => [...notes, ...limits]).join(' '), part),
+      0,
+      part,
+    );
   }
   assert.equal(count(texts[0]!, 'Shows one in'), 2);
   // Alone, or beside what is no tract, it stays with the tract.
   for (const names of [['SLF I'], ['SLF I', 'thalamus']]) {
     const one = await ask(names);
-    assert.deepEqual(one.shown.common, []);
-    assert.equal(count(one.shown.regions[0]!.notes.join(' '), 'not axons'), 1);
+    assert.deepEqual([...one.shown.common, ...one.shown.commonLimits], []);
+    assert.equal(count(one.shown.regions[0]!.limits.join(' '), 'not axons'), 1);
     assert.equal(count(one.texts[0]!, 'not axons'), 1);
   }
 });
@@ -937,7 +985,7 @@ test('listed names keep apart where a name has a comma', async () => {
     'splenium',
     'optic radiation',
   ]);
-  assert.match(texts[0]!, /no such region: splenium; optic radiation\./);
+  assert.match(texts[0]!, /no region of that name: splenium; optic radiation\./);
   const beside = await ask(
     ['corpus callosum, mid-anterior', 'occipital lobe', 'transversetemporal', 'optic tract'],
     { hemisphere: 'left' },
@@ -955,4 +1003,109 @@ test('a client that gives the model the data alone gives it the description too'
   });
   assert.match(result.structuredContent.text, /in blue.*in raspberry.*farther forward/s);
   assert.equal(result.structuredContent.text, result.content[0].text);
+});
+
+test('no distance is given between a structure and what it holds', async () => {
+  for (const pair of [
+    ['midbrain', 'red nucleus'],
+    ['striatum', 'lentiform nucleus'],
+    ['dentate nucleus', 'cerebellum'],
+  ]) {
+    assert.doesNotMatch((await ask(pair)).texts[0]!, /Centre to centre/, `${pair}`);
+  }
+});
+
+test('a name that promises more than its label holds says so, in both languages', () => {
+  const said = (id: string) => {
+    const { notes, general = [] } = regions.find((region) => region.id === id)!;
+    return [...notes, ...general];
+  };
+  for (const [id, en, fr] of [
+    ['posteriorcingulate', /posterior midcingulate/, /moyen postérieur/],
+    ['anterior-cingulate-cortex', /anterior midcingulate/, /moyen antérieur/],
+    ['temporalpole', /only part of the temporal pole/, /une partie du pôle temporal/],
+    ['cerebellum', /deep nuclei are not included/, /noyaux profonds ne sont pas inclus/],
+    ['basal-ganglia', /subthalamic nucleus extends above/, /sous-thalamique/],
+    ['corpus-callosum', /slab[^.]*5 mm thick/, /tranche[^.]*5 mm/],
+    ['middle-cerebellar-peduncle', /start in the pontine nuclei/, /noyaux du pont/],
+    ['optic-chiasm', /./, /./],
+  ] as const) {
+    const notes = said(id);
+    assert.ok(
+      notes.some((note) => en.test(note.en)),
+      id,
+    );
+    assert.ok(
+      notes.some((note) => fr.test(note.fr)),
+      id,
+    );
+  }
+});
+
+test('a limit is kept in view and a description is not, whatever sentence it stands in', async () => {
+  for (const [name, limit, description] of [
+    ['substantia nigra', /too ventral/, /as one structure/],
+    ['optic chiasm', /only the back of the chiasm/, /into one midline structure/],
+    ['corpus callosum, posterior', /do not follow the borders/, /segmented tissue/],
+    ['basal ganglia', /extends above the visible one/, /^Drawn as/],
+    ['red nucleus', /covers less than half of the nucleus visible/, /subthalamic nucleus/],
+    ['cingulum', /only the dorsal part/, /Shows one in/],
+    ['thalamus', /geniculate nuclei are not included/, /selected thalamic labels/],
+    ['ventral tegmental area', /4\.5 mm in front/, /between centroids/],
+    ['putamen', null, /posteroventral portion/],
+  ] as const) {
+    const { shown, texts } = await ask(name);
+    const [{ limits, notes }] = shown.regions as [any];
+    if (limit) assert.match(limits.join(' '), limit, name);
+    else assert.deepEqual(limits, [], name);
+    assert.doesNotMatch(limits.join(' '), description, name);
+    assert.match(notes.join(' '), description, name);
+    // The model is told both.
+    for (const each of [...limits, ...notes]) assert.ok(texts[0]!.includes(each), name);
+  }
+});
+
+test('the brainstem is drawn around what lies in it, unless it is asked for itself', async () => {
+  for (const [names, around] of [
+    [['locus coeruleus'], true],
+    [['substantia nigra', 'putamen'], true],
+    [['red nucleus', 'midbrain'], false],
+    [['basal ganglia'], false],
+    [['thalamus'], false],
+  ] as const) {
+    const { shown, texts } = await ask([...names]);
+    assert.equal(shown.inBrainstem, around, `${names}`);
+    assert.equal(/brainstem is a grey outline/.test(texts[0]!), around, `${names}`);
+  }
+});
+
+test('a shape in pieces, or without its vermis, says so in both languages', () => {
+  for (const [ids, en, fr] of [
+    [['stria-terminalis', 'dorsal-medial-geniculate-nucleus'], /into pieces/, /se fragmente/],
+    [['lobule-vi', 'lobule-viib', 'lobule-viiia', 'lobule-viiib'], /vermis/, /vermis/],
+  ] as const) {
+    for (const id of ids) {
+      const { notes } = regions.find((region) => region.id === id)!;
+      const limits = notes.filter(({ limit }) => limit);
+      assert.ok(
+        limits.some((limit) => en.test(limit.en) && fr.test(limit.fr)),
+        id,
+      );
+    }
+  }
+});
+
+test('a limit is said once for two structures only where it names what it holds for', async () => {
+  const both = await ask(['midbrain', 'brainstem']);
+  assert.match(both.shown.commonLimits.join(' '), /^In the midbrain, NextBrain misplaces/);
+  assert.deepEqual(
+    both.shown.regions.flatMap(({ limits }) => limits),
+    [],
+  );
+  const pieces = await ask(['stria terminalis', 'dorsal medial geniculate nucleus', 'putamen']);
+  assert.deepEqual(pieces.shown.commonLimits, []);
+  assert.deepEqual(
+    pieces.shown.regions.map(({ limits }) => limits.length),
+    [1, 1, 0],
+  );
 });

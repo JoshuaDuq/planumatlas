@@ -1,4 +1,4 @@
-/** Bundles src/view.ts and the meshes into dist/assets/view.html, which loads nothing else. */
+/** Bundles src/view.ts and the meshes into one page, which loads nothing else: dist/assets/view.json. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
@@ -25,5 +25,5 @@ const { outputFiles } = await build({
 // A closing tag inside a string would end the script element.
 const script = outputFiles[0]!.text.replaceAll('</script', '<\\/script');
 const html = readFileSync(at('src/view.html'), 'utf8').replace('/* view */', () => script);
-writeFileSync(at('dist/assets/view.html'), html);
-console.log(`view.html ${(html.length / 1e6).toFixed(2)} MB`);
+writeFileSync(at('dist/assets/view.json'), JSON.stringify(html));
+console.log(`view ${(html.length / 1e6).toFixed(2)} MB`);

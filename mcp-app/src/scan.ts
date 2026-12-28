@@ -28,7 +28,11 @@ const measured = <T>(found: T | undefined, id: string) => {
   return found;
 };
 const measure = (id: string) => measured(measures.meshes[id], id);
-const profileOf = (id: string) => measured(measures.meshes[id]?.areas ?? measures.tracts[id], id);
+const profiles = new Map([
+  ...Object.entries(measures.meshes).map(([id, { areas }]) => [id, areas] as const),
+  ...Object.entries(measures.tracts),
+]);
+const profileOf = (id: string) => measured(profiles.get(id), id);
 
 /** Every mesh's area on each plane: how much brain a section shows. */
 const brain = Object.fromEntries(
@@ -50,55 +54,63 @@ const ORIENTING = 0.5;
 /** Under this share of its widest section on a plane, a structure is a speck there. */
 const SEEN = 0.2;
 
+/** The amount of these meshes together on every plane that crosses them. */
+function amounts(ids: string[], plane: Plane) {
+  const sum = new Map<number, number>();
+  for (const id of ids) {
+    const { from, each } = profileOf(id)[plane];
+    each.forEach((area, step) => sum.set(from + step, (sum.get(from + step) ?? 0) + area));
+  }
+  return { sum, widest: Math.max(...sum.values()) };
+}
+
 /**
- * The plane that crosses the most of these structures, and of those the one that shows most of
- * them with enough brain around. Each structure is the list of its meshes on one side.
+ * The plane that shows the most of these structures, then the most of their sides, then the most
+ * of each with enough brain around. A structure is its meshes on each side drawn.
  */
-export function bestPlane(structures: string[][]) {
+export function bestPlane(structures: string[][][], except: Plane | null) {
   let best = { plane: 'coronal' as Plane, at: 0, score: -1 };
-  const profiles = structures.map((ids) => {
-    const areas = (plane: Plane) => {
-      const sum = new Map<number, number>();
-      for (const id of ids) {
-        const { from, each } = profileOf(id)[plane];
-        each.forEach((area, step) => sum.set(from + step, (sum.get(from + step) ?? 0) + area));
-      }
-      return { sum, widest: Math.max(...sum.values()) };
-    };
-    return { sagittal: areas('sagittal'), coronal: areas('coronal'), axial: areas('axial') };
-  });
+  const measured = structures.map((sides) =>
+    sides.map((ids) => ({
+      sagittal: amounts(ids, 'sagittal'),
+      coronal: amounts(ids, 'coronal'),
+      axial: amounts(ids, 'axial'),
+    })),
+  );
+  const most = structures.flat().length + 1;
   for (const plane of Object.keys(PLANES) as Plane[]) {
-    for (const at of new Set(profiles.flatMap((profile) => [...profile[plane].sum.keys()]))) {
-      const shares = profiles.map((profile) => {
-        const area = profile[plane].sum.get(at) ?? 0;
-        const widest = Math.max(...Object.values(profile).map((each) => each.widest));
-        return { seen: area >= SEEN * profile[plane].widest, of: area / widest };
-      });
+    if (plane === except) continue;
+    const planes = measured.flat().flatMap((side) => [...side[plane].sum.keys()]);
+    for (const at of new Set(planes)) {
+      const shares = measured.map((sides) =>
+        sides.map((side) => {
+          const area = side[plane].sum.get(at) ?? 0;
+          const widest = Math.max(...Object.values(side).map((each) => each.widest));
+          return { seen: area >= SEEN * side[plane].widest, of: area / widest };
+        }),
+      );
       const orienting = Math.min(1, brain[plane](at) / ORIENTING);
-      // A count, then a mean below one that only settles ties.
+      // Two counts, then a mean below one that only settles ties.
       const score =
-        shares.filter(({ seen }) => seen).length +
-        (orienting * shares.reduce((total, { of }) => total + of, 0)) / (shares.length + 1);
+        most * shares.filter((sides) => sides.some(({ seen }) => seen)).length +
+        shares.flat().filter(({ seen }) => seen).length +
+        (orienting * shares.flat().reduce((total, { of }) => total + of, 0)) / most;
       if (score > best.score) best = { plane, at, score };
     }
   }
   return best;
 }
 
-/** Whether anything of these parts is on the plane, however small. */
-export const crosses = (ids: string[], plane: Plane, at: number) =>
-  ids.some((id) => {
-    const { from, each } = profileOf(id)[plane];
-    return (each[at - from] ?? 0) > 0;
-  });
+/** How much of these parts is on the plane, as a share of the most that any such plane has. */
+export function shareOn(ids: string[], plane: Plane, at: number) {
+  const { sum, widest } = amounts(ids, plane);
+  return (sum.get(at) ?? 0) / widest;
+}
 
 /** The first and last planes that cross any of these meshes. */
 export function reachOf(ids: string[], plane: Plane): [number, number] {
-  const spans = ids.map((id) => profileOf(id)[plane]);
-  return [
-    Math.min(...spans.map(({ from }) => from)),
-    Math.max(...spans.map(({ from, each }) => from + each.length - 1)),
-  ];
+  const crossed = [...amounts(ids, plane).sum].filter(([, area]) => area > 0).map(([at]) => at);
+  return [Math.min(...crossed), Math.max(...crossed)];
 }
 
 /** The section, with the cuts of those of these meshes that are cortical. */
@@ -139,3 +151,8 @@ export function levelCenterOf(ids: string[]) {
     row.reduce((sum, value, column) => sum + value * center[column]!, 0),
   );
 }
+
+/** How far the head lay tipped back in the scanner, in degrees. The pictures keep that tilt. */
+export const NOSE_UP = Math.round(
+  (Math.atan2(-measures.level[2]![1]!, measures.level[2]![2]!) * 180) / Math.PI,
+);

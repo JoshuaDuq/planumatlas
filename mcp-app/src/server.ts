@@ -4,15 +4,26 @@ import {
   RESOURCE_MIME_TYPE,
 } from '@modelcontextprotocol/ext-apps/server';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
 import { z } from 'zod';
 import published from '../dist/regions.json' with { type: 'json' };
-import { bySize, isSulcus, planumLink } from './link.ts';
-import { findRegion, regionOf, sideIn } from './lookup.ts';
-import { bestPlane, crosses, levelCenterOf, type Read, reachOf, sectionAt } from './scan.ts';
+import { bySize, COLORS, planumLink, isSulcus } from './link.ts';
+import { byName, findRegion, regionOf, sidesIn } from './lookup.ts';
+import {
+  bestPlane,
+  levelCenterOf,
+  NOSE_UP,
+  type Read,
+  reachOf,
+  sectionAt,
+  shareOn,
+} from './scan.ts';
 import { type Plane, PLANES } from './section.ts';
-import { offsetInWords, sceneInWords, sectionInWords } from './words.ts';
+import { LEAST_MM, offsetInWords, sceneInWords, sectionInWords } from './words.ts';
 import {
   type Catalogue,
+  IN_BRAINSTEM,
+  INSIDE,
   type Language,
   MOST_REGIONS,
   NUMEROUS,
@@ -24,6 +35,7 @@ import {
 const VIEW = 'ui://planum/region';
 
 const catalogue = published as unknown as Catalogue;
+const named = byName(catalogue);
 
 export interface ShownRegion {
   name: string;
@@ -32,6 +44,8 @@ export interface ShownRegion {
   /** The structure has no left and right of its own. */
   midline: boolean;
   notes: string[];
+  /** Kept in view: the key of the directions, and where the shape is not what its name says. */
+  limits: string[];
   /** The meshes in this structure's colour. */
   members: string[];
   /** Drawn see-through, as it would hide another of them. */
@@ -42,23 +56,28 @@ export interface ShownRegion {
 export interface Shown {
   language: Language;
   subject: string;
+  /** How far the head lay tipped back in the scanner, in degrees. */
+  noseUp: number;
   /** Whose labels, and whose choice of streamlines, the picture is from. */
   sources: { labels: string[]; streamlines: string[] };
   sides: Side[];
   view: Region['view'];
   /** Drawn through a see-through cortex, not on it. */
   seeThrough: boolean;
+  /** One of them lies in the brainstem, which is drawn around it. */
+  inBrainstem: boolean;
   regions: ShownRegion[];
-  /** Notes that hold for several of them. */
+  /** Notes, and limits, that hold for several of them. */
   common: string[];
+  commonLimits: string[];
   /** One tract alone, whose streamlines take the colour of the way they run. */
   byDirection: boolean;
   /** Names asked for that this atlas does not draw. */
   missing: string[];
-  /** Parts that two of the regions have in common, and which one's colour they take. */
-  shared: { parts: string[]; regions: [string, string]; drawn: number }[];
+  /** Parts that two of the regions have in common; they take the second one's colour. */
+  shared: { parts: string[]; regions: [string, string] }[];
   /** The section that comes with the picture, and the planes the slider covers. */
-  section: { plane: Plane; at: number; reach: [number, number] };
+  section: { plane: Plane; surfaceRasMm: number; reach: [number, number] };
   link: string;
 }
 
@@ -94,20 +113,57 @@ export const TRACT_NAMES = [
 
 const DESCRIPTION = `Shows up to ${MOST_REGIONS} brain structures or tracts in interactive 3D and on an MRI section of one person (Planum atlas). Use it whenever the answer depends on where a brain structure lies, what it looks like or how structures relate in space, even if no picture was asked for. Do not use it for a structure only mentioned in passing, as in a question about a drug, a cell or a person. Ask for the exact structure when listed, not a larger one around it, and for all of them in one call. For functional or Brodmann areas, networks, lesions and tracts not listed, show the anatomical structure they lie in and say so. Not for diagnosis. It draws the lobes, the Desikan-Killiany gyri, the main sulci (such as Central sulcus), the ventricles, each cerebellar lobule (Lobules I–IV to Lobule X, Crus I, Crus II), Vermis VI to X, the corpus callosum in fifths (such as Corpus callosum, mid-anterior), the tracts ${TRACT_NAMES.join(', ')}, and: ${NAMED}.`;
 
-const COLORS = ['blue', 'raspberry', 'green', 'violet'];
 const DIRECTIONS = {
   en: 'Colour is direction: red left–right, green front–back, blue up–down.',
   fr: 'La couleur est la direction : rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
 };
 const names = (language: Language) =>
   catalogue.regions.map(({ name }) => name[language]).join('; ');
+/** Whether one of the two is part of the other, so that a distance between them says nothing. */
+const nested = (one: Region, other: Region) => {
+  const ids = ({ members }: Region) => Object.values(members).flat();
+  return (
+    INSIDE[one.id]?.includes(other.id) ||
+    INSIDE[other.id]?.includes(one.id) ||
+    ids(one).some((id) => ids(other).includes(id))
+  );
+};
+/** Under this share of its widest section, a structure is a speck there. */
+const BARELY = 0.05;
 const refuse = (...texts: string[]) => ({
   isError: true,
   content: texts.map((text) => ({ type: 'text' as const, text })),
 });
 
+// Built once: the Worker makes a server for every request, in little CPU time.
+const SHOW_INPUT = z.object({
+  regions: z
+    .array(z.string().max(200))
+    .min(1)
+    .max(MOST_REGIONS)
+    .describe(
+      'Anatomical names without their side, for example ["hippocampus", "amygdala"] or ["precentral gyrus"]',
+    ),
+  hemisphere: z
+    .enum(['left', 'right', 'both'])
+    .optional()
+    .describe('Omit unless the question is about one side'),
+  language: z
+    .string()
+    .default('en')
+    .describe(
+      'Language code of the conversation, for example "es". The picture is written in French for "fr" and in English for any other',
+    ),
+});
+const SECTION_INPUT = z.object({
+  plane: z.enum(Object.keys(PLANES) as [Plane, ...Plane[]]),
+  at: z.int().describe('Millimetres along the plane’s axis'),
+  members: z.array(z.string()).max(200).describe('Meshes to outline'),
+});
+const jsonSchemaValidator = new AjvJsonSchemaValidator();
+
 export function createServer(read: Read) {
-  const server = new McpServer({ name: 'planum', version: '0.0.0' });
+  const server = new McpServer({ name: 'planum', version: '0.0.0' }, { jsonSchemaValidator });
 
   registerAppTool(
     server,
@@ -115,43 +171,25 @@ export function createServer(read: Read) {
     {
       title: 'Show brain regions',
       description: DESCRIPTION,
-      inputSchema: {
-        regions: z
-          .array(z.string())
-          .min(1)
-          .max(MOST_REGIONS)
-          .describe(
-            'Anatomical names without their side, for example ["hippocampus", "amygdala"] or ["precentral gyrus"]',
-          ),
-        hemisphere: z
-          .enum(['left', 'right', 'both'])
-          .optional()
-          .describe('Omit unless the question is about one side'),
-        language: z
-          .string()
-          .default('en')
-          .describe(
-            'Language code of the conversation, for example "es". The picture is written in French for "fr" and in English for any other',
-          ),
-      },
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      inputSchema: SHOW_INPUT,
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: { ui: { resourceUri: VIEW } },
     },
     async ({ regions: asked, hemisphere, language: spoken }) => {
-      const french = /^fr\b/i.test(spoken);
+      const french = /^fr(a|e|ench|ançais)?(?!\p{L})/iu.test(spoken);
       const language: Language = french ? 'fr' : 'en';
-      const found = asked.map((name) => findRegion(catalogue, name));
-      const unknown = asked.filter((_, index) => !found[index]);
-      if (unknown.length === asked.length) {
+      const found = asked.map((name) => findRegion(named, name));
+      const unknown = [...new Set(asked.filter((_, index) => !found[index]))];
+      if (!found.some(Boolean)) {
         // The view shows the first text alone; the list is for the model.
         return french
           ? refuse(
               `Cette vue n’a pas de région nommée ${unknown.map((name) => `« ${name} »`).join(', ')}.`,
-              `Régions disponibles : ${names('fr')}.`,
+              `Régions disponibles : ${names('fr')}. Si l’une d’elles contient la structure demandée, refaire l’appel avec elle et dire laquelle est montrée.`,
             )
           : refuse(
               `This view has no region named ${unknown.map((name) => `“${name}”`).join(', ')}.`,
-              `Available regions: ${names('en')}.`,
+              `Available regions: ${names('en')}. If one of these contains the structure asked for, call again with it and say which one is shown.`,
             );
       }
       const regions = [...new Set(found.filter((region) => region !== undefined))];
@@ -161,7 +199,9 @@ export function createServer(read: Read) {
         (region) => region.cortical || (region.tract && region.view === 'lateral'),
       );
       const given = new Set(
-        [hemisphere, ...asked.map(sideIn)].filter((each) => each !== undefined),
+        [hemisphere, ...asked.flatMap((name, index) => (found[index] ? sidesIn(name) : []))].filter(
+          (each) => each !== undefined,
+        ),
       );
       const side = given.size > 1 ? 'both' : ([...given][0] ?? (lateral ? 'left' : 'both'));
       const sides: Side[] = side === 'both' ? ['left', 'right'] : [side];
@@ -187,7 +227,7 @@ export function createServer(read: Read) {
         .filter(({ length }) => length > 1)
         .map(([note]) => note!);
       const notesOf = ({ notes, general: own = [] }: Region) => [
-        ...(byDirection ? [DIRECTIONS] : []),
+        ...(byDirection ? [{ ...DIRECTIONS, limit: true }] : []),
         ...notes,
         ...own.filter(({ en }) => general.get(en)!.length === 1),
       ];
@@ -195,7 +235,8 @@ export function createServer(read: Read) {
         name: region.name[language],
         system: region.system[language] === region.name[language] ? null : region.system[language],
         midline: !region.members.left.length,
-        notes: notesOf(region).map((note) => note[language]),
+        notes: notesOf(region).flatMap((note) => (note.limit ? [] : note[language])),
+        limits: notesOf(region).flatMap((note) => (note.limit ? note[language] : [])),
         members: [...owner].filter(([, of]) => of === region).map(([id]) => id),
         open: regions.some(({ id }) => region.encloses.includes(id)),
       }));
@@ -218,30 +259,33 @@ export function createServer(read: Read) {
         }),
       );
 
-      const best = bestPlane(
-        regions.flatMap(({ members }, index) =>
-          (members.left.length ? sides.map((each) => members[each]) : [[]])
-            .map((each) =>
-              [...each, ...members.midline].filter((id) => drawn[index]!.members.includes(id)),
-            )
-            .filter((ids) => ids.length),
-        ),
-      );
-      const absent = regions.filter(
-        (_, index) => !crosses(drawn[index]!.members, best.plane, best.at),
-      );
-
-      const sources = (tract: boolean) => [
-        ...new Set(
-          regions.filter((region) => region.tract === tract).flatMap((region) => region.sources),
-        ),
-      ];
       const standpoint: Region['view'] =
         sides.length === 1 || (cortical && only === 'inferior')
           ? (only ?? 'lateral')
           : cortical && (only === 'lateral' || only === 'raised')
             ? 'raised'
             : 'oblique';
+      const best = bestPlane(
+        regions.map(({ members }, index) =>
+          (members.left.length ? sides.map((each) => members[each]) : [[]])
+            .map((each) =>
+              [...each, ...members.midline].filter((id) => drawn[index]!.members.includes(id)),
+            )
+            .filter((ids) => ids.length),
+        ),
+        // Seen from the side, a sagittal section has no edge to mark on the brain.
+        ['lateral', 'raised'].includes(standpoint) ? 'sagittal' : null,
+      );
+      const crossed = regions.map(({ name }, index) => ({
+        name: name.en,
+        share: shareOn(drawn[index]!.members, best.plane, best.at),
+      }));
+
+      const sources = (tract: boolean) => [
+        ...new Set(
+          regions.filter((region) => region.tract === tract).flatMap((region) => region.sources),
+        ),
+      ];
       const seeThrough =
         !cortical ||
         !only ||
@@ -249,31 +293,36 @@ export function createServer(read: Read) {
         (sides.length === 2 && only === 'medial') ||
         regions.some(({ buried }) => buried);
       const deep = regions.filter((region) => !region.cortical && !region.tract);
+      const link = planumLink(regions, sides, language);
       const shown: Shown = {
         language,
         subject: catalogue.subject,
+        noseUp: NOSE_UP,
         sources: { labels: sources(false), streamlines: sources(true) },
         sides,
         view: standpoint === 'oblique' && deep.length > 1 ? 'low' : standpoint,
         seeThrough,
+        inBrainstem:
+          regions.some(({ id }) => IN_BRAINSTEM.has(id)) &&
+          !regions.some(({ id }) => ['brainstem', 'midbrain', 'pons', 'medulla'].includes(id)),
         regions: drawn,
-        common: common.map((note) => note[language]),
+        common: common.flatMap((note) => (note.limit ? [] : note[language])),
+        commonLimits: common.flatMap((note) => (note.limit ? note[language] : [])),
         byDirection,
         missing: unknown,
         shared: shared.map(({ parts, of, by }) => ({
           parts: parts.map(({ name }) => name[language]),
           regions: [of.name[language], by.name[language]],
-          drawn: regions.indexOf(by),
         })),
         section: {
           plane: best.plane,
-          at: best.at,
+          surfaceRasMm: best.at,
           reach: reachOf(
             drawn.flatMap(({ members }) => members),
             best.plane,
           ),
         },
-        link: planumLink(regions, sides, language),
+        link: link.url,
       };
       const section = await sectionAt(
         read,
@@ -281,17 +330,20 @@ export function createServer(read: Read) {
         best.at,
         drawn.flatMap(({ members }) => members),
       );
-      const middle = (region: Region) =>
-        levelCenterOf([...region.members[sides[0]!], ...region.members.midline]);
+      const middles = (region: Region) =>
+        sides.map((each) => levelCenterOf([...region.members[each], ...region.members.midline]));
       const paired = ({ id, members }: Region) => members.left.length > 0 && !UNPAIRED.has(id);
       // The centre of a curved bundle can lie outside it.
       const [first, ...others] = regions.filter(({ tract }) => !tract);
-      const offsets = others.map((region) => ({
-        name: region.name.en,
-        offset: offsetInWords(middle(first!), middle(region), paired(first!) && paired(region)),
-      }));
+      const offsets = others
+        .filter((region) => !nested(first!, region))
+        .map((region) => ({
+          name: region.name.en,
+          offset: offsetInWords(middles(first!), middles(region), paired(first!) && paired(region)),
+        }))
+        .filter(({ offset }) => offset);
       const text = [
-        `Showing ${side === 'both' ? 'both hemispheres' : `the ${side} hemisphere`}:`,
+        `Drawn in a card, where the client shows cards: ${side === 'both' ? 'both hemispheres' : `the ${side} hemisphere`}.`,
         ...regions.map((region, index) =>
           [
             byDirection ? `- ${region.name.en}.` : `- ${region.name.en}, in ${COLORS[index]}.`,
@@ -305,7 +357,7 @@ export function createServer(read: Read) {
         ),
         ...(unknown.length
           ? [
-              `Not drawn, because this atlas has no such region: ${unknown.join('; ')}. The view says so.`,
+              `Not drawn, because this view has no region of that name: ${unknown.join('; ')}. The card says so.`,
             ]
           : []),
         sceneInWords(shown),
@@ -317,19 +369,21 @@ export function createServer(read: Read) {
         }),
         sectionInWords(
           section,
-          absent.map(({ name }) => name.en),
+          // The line is hidden where the section faces the reader.
+          !(standpoint === 'medial' && best.plane === 'sagittal'),
+          crossed.filter(({ share }) => !share).map(({ name }) => name),
+          crossed.filter(({ share }) => share && share < BARELY).map(({ name }) => name),
         ),
-        ...offsets
-          .filter(({ offset }) => offset)
-          .map(
-            ({ name, offset }) =>
-              `Measured in the scanned person with the head level, centre to centre: ${name} is ${offset} than ${first!.name.en}.`,
-          ),
+        ...(offsets.length
+          ? [
+              `Centre to centre of these labels${sides.length > 1 ? ', on the left side' : ''}, any misplacement or missing part noted above included, with the head level as in the MNI template, from ${first!.name.en}: ${offsets.map(({ name, offset }) => `${name}, ${offset}`).join('; ')}. Differences under ${LEAST_MM} mm are left out. Both pictures keep the head as it lay in the scanner, about ${NOSE_UP}° nose-up, so heights can look different there.`,
+            ]
+          : []),
         `Source: ${(['labels', 'streamlines'] as const)
           .filter((kind) => shown.sources[kind].length)
           .map((kind) => `${shown.sources[kind].join(', ')} ${kind}`)
           .join(' and ')} from one person's MRI (MGH CDMD ${catalogue.subject}).`,
-        `In Planum${regions.some(isSulcus) && regions.some((region) => region.cortical && !isSulcus(region)) ? ', which shows the sulci there without the gyri' : ''}: ${shown.link}`,
+        `In Planum${link.less.length ? ` (${link.less.join(', ')})` : ''}: ${link.url}`,
       ].join('\n');
       return {
         content: [{ type: 'text', text }],
@@ -346,13 +400,10 @@ export function createServer(read: Read) {
     'read_mri_section',
     {
       title: 'Read MRI section',
-      description: 'Used by the Planum view itself to move through the MRI. Shows nothing.',
-      inputSchema: {
-        plane: z.enum(Object.keys(PLANES) as [Plane, ...Plane[]]),
-        at: z.int().describe('Millimetres along the plane’s axis'),
-        members: z.array(z.string()).max(200).describe('Meshes to outline'),
-      },
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      description:
+        'Returns one MRI section, with the outlines of the given meshes, as data for the slider of the Planum card.',
+      inputSchema: SECTION_INPUT,
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: { ui: { visibility: ['app'] } },
     },
     // Not in `_meta`, which some clients drop. No model calls this tool.
@@ -367,7 +418,7 @@ export function createServer(read: Read) {
       {
         uri: VIEW,
         mimeType: RESOURCE_MIME_TYPE,
-        text: await read('view.html'),
+        text: JSON.parse(await read('view.json')),
         _meta: { ui: { prefersBorder: true } },
       },
     ],

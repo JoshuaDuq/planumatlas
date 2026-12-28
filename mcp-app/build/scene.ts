@@ -33,6 +33,8 @@ import {
   GROUPS,
   INTERNAL,
   type Language,
+  LIMITS,
+  type Note,
   type Region,
   SULCI,
   type Text,
@@ -89,15 +91,93 @@ const SOURCES: Record<string, string> = {
 
 /** The site's notes speak of the other units as shown beside this one, which they are not here. */
 const REWORDED: [RegExp, string][] = [
+  [/The teaching set includes/g, 'The region shown includes'],
+  [/L’Ensemble pédagogique inclut/g, 'La région montrée inclut'],
   [/(is|are) shown separately/g, '$1 not included'],
   [/est représenté(e?) séparément/g, 'n’est pas inclus$1'],
   [/sont représentées séparément/g, 'ne sont pas incluses'],
   [/sont représentés séparément/g, 'ne sont pas inclus'],
   [/is a separate teaching unit/g, 'is not included'],
   [/constitue une unité pédagogique distincte/g, 'n’est pas inclus'],
+  [
+    / geniculate units are not included; this union does not isolate a motor or sensory relay territory\./g,
+    ' geniculate nuclei are not included. No motor or sensory relay territory is shown apart.',
+  ],
+  [
+    /Les unités géniculées latérale et médiale dorsale ne sont pas incluses ; cette union n’isole pas un territoire relais moteur ou sensoriel\./g,
+    'Les noyaux géniculés latéral et médial dorsal ne sont pas inclus. Aucun territoire relais moteur ou sensoriel n’est montré à part.',
+  ],
+  // In view, a limit has to stand without the sentence before it.
+  [/Celle du noyau septal médial/g, 'L’étiquette du noyau septal médial'],
+  [
+    /Fragmentation of this thin structure reflects the segmentation; the display does not fill the gaps\./g,
+    'The gaps in this thin sheet come from NextBrain’s segmentation and are left unfilled.',
+  ],
+  [
+    /La fragmentation de cette structure fine reflète la segmentation ; l’affichage ne comble pas les lacunes\./g,
+    'Les lacunes de cette lame mince viennent de la segmentation de NextBrain et ne sont pas comblées.',
+  ],
+  [
+    /CerebNet’s SUIT-based labels include the corresponding anterior vermis within the hemispheric lobules\. Vermis I–V cannot be isolated as separate units in this set\./g,
+    'CerebNet’s labels follow the SUIT atlas, which has no separate vermis for lobules I–V: it is included here.',
+  ],
+  [
+    /Les étiquettes de CerebNet fondées sur SUIT incluent le vermis antérieur correspondant dans les lobules hémisphériques\. Le vermis I–V ne peut pas être isolé en unités distinctes dans cet ensemble\./g,
+    'Les étiquettes de CerebNet suivent l’atlas SUIT, qui n’a pas de vermis distinct pour les lobules I–V : il est inclus ici.',
+  ],
+  [
+    /NextBrain’s simplified atlas places its pars compacta about 2 mm too ventral, on the pars reticulata\./g,
+    'NextBrain places the pars compacta about 2 mm too ventral, on the pars reticulata. The label comes from the simplified version of the atlas.',
+  ],
+  [
+    /L’atlas simplifié de NextBrain place sa pars compacta environ 2 mm trop en position ventrale, sur la pars reticulata\./g,
+    'NextBrain place la pars compacta environ 2 mm trop ventralement, sur la pars reticulata. L’étiquette provient de la version simplifiée de l’atlas.',
+  ],
+  [
+    /NextBrain’s simplified atlas places this area about 4\.5 mm anterior to its place in the CIT168 atlas, measured between centroids on the MNI template\./g,
+    'NextBrain places this area about 4.5 mm in front of its place in the CIT168 atlas. The 4.5 mm are measured between centroids on the MNI template.',
+  ],
+  [
+    /L’atlas simplifié de NextBrain place cette aire environ 4,5 mm en avant de sa position dans l’atlas CIT168, écart mesuré entre centroïdes sur le gabarit MNI\./g,
+    'NextBrain place cette aire environ 4,5 mm en avant de sa position dans l’atlas CIT168. Ces 4,5 mm sont mesurés entre centroïdes sur le gabarit MNI.',
+  ],
+  [
+    /In the published NextBrain atlas, this name has a different outline or marks a different region \(Dice ([\d.]+) with the simplified atlas used here\)\./g,
+    'NextBrain’s published atlas and the simplified one used here agree poorly on this structure (Dice $1; 1 is a perfect match).',
+  ],
+  [
+    /Dans l’atlas NextBrain publié, ce nom a un autre contour ou désigne une autre région \(Dice ([\d,]+) avec l’atlas simplifié utilisé ici\)\./g,
+    'L’atlas publié de NextBrain et l’atlas simplifié utilisé ici concordent peu sur cette structure (Dice $1 ; 1 : superposition parfaite).',
+  ],
+  // The card gives no volume, and says how thick the slab is in words of its own.
+  [/The volume is that of a slab about 5 mm thick at the midline\.\s*/g, ''],
+  [/Le volume est celui d’une tranche d’environ 5 mm d’épaisseur sur la ligne médiane\.\s*/g, ''],
 ];
+const met = new Set<RegExp>();
 const reword = (text: string) =>
-  REWORDED.reduce((said, [from, to]) => said.replace(from, to), text);
+  REWORDED.reduce((said, [from, to]) => {
+    const reworded = said.replace(from, to);
+    if (reworded !== said) met.add(from);
+    return reworded;
+  }, text);
+
+const { parse } = createRequire(new URL('../../web/package.json', import.meta.url))('yaml');
+// The site's build reads YAML as a module, and so does its lookup.
+registerHooks({
+  load: (url, context, next) =>
+    url.endsWith('.yaml')
+      ? {
+          format: 'module',
+          source: `export default ${JSON.stringify(parse(readFileSync(new URL(url), 'utf8')))}`,
+          shortCircuit: true,
+        }
+      : next(url, context),
+});
+const {
+  default: definitionOf,
+  fullText,
+  noteOf,
+} = await import('../../web/src/lib/core/catalog/region-definitions.ts');
 
 const internal = Object.entries(INTERNAL).map(
   ([id, { units, name, aliases = [], drawnFrom, general }]): Region => {
@@ -118,6 +198,15 @@ const internal = Object.entries(INTERNAL).map(
       .map((note) => JSON.parse(note))
       .filter(Boolean)
       .map(({ en, fr }) => ({ en: reword(en), fr: reword(fr) }));
+    // What the site says of these labels under Segmentation limits.
+    const limits =
+      drawnFrom || LIMITS[id]
+        ? []
+        : unique(drawn.map((unit) => JSON.stringify(noteOf(unit, 'cdmd'))))
+            .map((note) => JSON.parse(note))
+            .filter(Boolean)
+            .map(({ en, fr }) => ({ en: reword(en), fr: reword(fr) }))
+            .filter(({ en }) => en);
     return {
       id,
       name: name ?? { en: label(first, 'en').name, fr: label(first, 'fr').name },
@@ -125,7 +214,7 @@ const internal = Object.entries(INTERNAL).map(
       aliases,
       // A union has its own name; the notes of its units describe units it does not show apart.
       notes: drawnFrom ? [drawnFrom.note ?? []].flat() : drawn.length === 1 ? notes : [],
-      general: general && [general],
+      general: [...(general ? [general] : []), ...limits],
       sources: drawnFrom
         ? [drawnFrom.source]
         : unique(drawn.map((unit) => SOURCES[record(unit).source_atlas]!)),
@@ -193,8 +282,8 @@ const sulci = Object.entries(SULCI).map(([id, { labels, name, aliases = [], view
     notes: [],
     general: [
       {
-        en: 'A sulcus is drawn as the cortex that lines it, which is also part of the gyri on its two sides.',
-        fr: 'Un sillon est dessiné comme le cortex qui le tapisse, qui fait aussi partie des gyrus de ses deux côtés.',
+        en: 'A sulcus is drawn as the cortex that lines it, which also belongs to the gyri on either side.',
+        fr: 'Un sillon est représenté par le cortex qui le tapisse, qui appartient aussi aux gyrus voisins.',
       },
     ],
     sources: ['Destrieux'],
@@ -240,7 +329,6 @@ const groups = Object.entries(GROUPS).map(
   },
 );
 
-const { parse } = createRequire(new URL('../../web/package.json', import.meta.url))('yaml');
 const diffusion = parse(
   readFileSync(new URL('../../data/diffusion-cdmd.yaml', import.meta.url), 'utf8'),
 );
@@ -287,13 +375,13 @@ const tracts = Object.entries(TRACTS).map(([id, tract]): Region => {
         en: `Shows one in ${share} of the streamlines that ${method} found in this person’s diffusion MRI.`,
         fr: `Montre une trajectoire sur ${share} parmi celles que ${method} a trouvées dans l’IRM de diffusion de cette personne.`,
       },
-      ...(tract.caution ? [tract.caution] : []),
+      ...(tract.caution ? [{ ...tract.caution, limit: true as const }] : []),
     ],
     general: [
       ...(tract.general ? [tract.general] : []),
       {
-        en: 'Streamlines are not axons, and their number does not measure a connection. On the MRI, each dot is where one of them crosses the section.',
-        fr: 'Les trajectoires ne sont pas des axones, et leur nombre ne mesure pas une connexion. Sur l’IRM, chaque point marque l’endroit où l’une d’elles traverse la coupe.',
+        en: 'Streamlines are not axons, and their number does not measure the strength of a connection. On the MRI, each dot is where a streamline crosses the section.',
+        fr: 'Les trajectoires ne sont pas des axones, et leur nombre ne mesure pas la force d’une connexion. Sur l’IRM, chaque point marque l’endroit où une trajectoire traverse la coupe.',
       },
     ],
     sources: [method],
@@ -311,8 +399,39 @@ const tracts = Object.entries(TRACTS).map(([id, tract]): Region => {
 });
 
 const segmented: Region[] = [...groups, ...single.values(), ...sulci];
+for (const [id, limit] of Object.entries(LIMITS)) {
+  const region = segmented.find((each) => each.id === id);
+  if (!region) throw new Error(`A limit is given for ${id}, which is not a region.`);
+  region.notes.push({ ...limit, limit: true });
+}
 for (const { members } of segmented) for (const id of Object.values(members).flat()) record(id);
 const regions = [...segmented, ...tracts];
+
+/** Sentences of the site's notes, and of those above, that give a limit, not the evidence for it. */
+const LIMITING =
+  /(?<!In this brain )NextBrain(?! names this label|’s label breaks)|geniculate nuclei are not included|The gaps in|can overlap|no separate vermis|FreeSurfer cuts|These cuts|FreeSurfer labels only|Its fibres continue|FreeSurfer’s label also|SegmentAAN|The nuclei of the brainstem|A sulcus is|Streamlines are not axons/;
+/** Limits that name what they hold for, and can be said once below several names. */
+const SELF_STANDING = /^In the midbrain|no separate vermis|^FreeSurfer cuts/;
+/** A note as its description, then its limits. */
+function parted(note: Note): Note[] {
+  if (note.limit) return [note];
+  const sentences = (text: string) => text.split(/(?<=[.!?]) (?=\p{Lu})/u);
+  const [en, fr] = [sentences(note.en), sentences(note.fr)];
+  if (en.length !== fr.length) throw new Error(`The two languages part differently: ${note.en}`);
+  const of = (limit: boolean) => {
+    const kept = (_: string, at: number) => LIMITING.test(en[at]!) === limit;
+    return { en: en.filter(kept).join(' '), fr: fr.filter(kept).join(' ') };
+  };
+  return [of(false), { ...of(true), limit: true as const }].filter((part) => part.en);
+}
+for (const region of regions) {
+  const parts = region.notes.flatMap(parted);
+  region.notes = parts.filter(({ en }) => !SELF_STANDING.test(en));
+  region.general = [
+    ...parts.filter(({ en }) => SELF_STANDING.test(en)),
+    ...(region.general ?? []).flatMap(parted),
+  ];
+}
 
 const io = new NodeIO()
   .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
@@ -695,24 +814,14 @@ for (const sulcus of sulci) {
   }
 }
 
-// The site's build reads YAML as a module, and so does its lookup.
-registerHooks({
-  load: (url, context, next) =>
-    url.endsWith('.yaml')
-      ? {
-          format: 'module',
-          source: `export default ${JSON.stringify(parse(readFileSync(new URL(url), 'utf8')))}`,
-          shortCircuit: true,
-        }
-      : next(url, context),
-});
-const { default: definitionOf, fullText } =
-  await import('../../web/src/lib/core/catalog/region-definitions.ts');
 for (const region of regions) {
   const found = Object.values(region.members).flat().map(definitionOf);
   // One of a part says too little of the whole.
   if (!found[0] || new Set(found.map((each) => each?.text)).size > 1) continue;
-  const text: Text = { en: fullText(found[0], 'en'), fr: fullText(found[0], 'fr') };
+  const text: Text = {
+    en: reword(fullText(found[0], 'en')),
+    fr: reword(fullText(found[0], 'fr')),
+  };
   region.definition = { text, sources: found[0].sources };
 }
 
@@ -854,3 +963,7 @@ const measures: Measures = {
 writeFileSync(new URL('sections.json', DIST), JSON.stringify(measures));
 const bytes = writePlanes(new URL('assets/planes/', DIST), measures.scan, scan, named, solids);
 console.log(`scan ${size.join(' × ')} mm; sections ${(bytes / 1e6).toFixed(1)} MB`);
+
+const unmet = REWORDED.filter(([from]) => !met.has(from));
+if (unmet.length)
+  throw new Error(`The site no longer says: ${unmet.map(([from]) => from).join(', ')}`);

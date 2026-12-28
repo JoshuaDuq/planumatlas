@@ -15,7 +15,9 @@ const { regions }: Catalogue = JSON.parse(
   readFileSync(new URL('../dist/regions.json', import.meta.url), 'utf8'),
 );
 const nameOf = (id: string) =>
-  regions.find(({ members }) => members.left.length === 1 && members.left[0] === id)!.name.en;
+  regions.find(
+    ({ members }) => members.left.length === 1 && members.left[0] === id.replace('right', 'left'),
+  )!.name.en;
 
 const { scan } = JSON.parse(
   readFileSync(new URL('../dist/sections.json', import.meta.url), 'utf8'),
@@ -99,27 +101,27 @@ test('a tap on the MRI names what is published there', async () => {
   const at = Number(await view.locator('#section input').inputValue());
   const { x, y, width, height } = await boxOf('#section canvas');
   const { from, size } = scan;
-  const scale = Math.min(width / size[1], height / size[2]);
+  const scale = Math.min(width / size[0], height / size[1]);
   const named = new Set<string>();
-  for (let s = from[2] + 1; s < from[2] + size[2] - 1; s++) {
-    for (let a = from[1] + 1; a < from[1] + size[1] - 1; a++) {
-      const id = cortexAt([at, a, s]);
+  // Axial, the person's right at the left and the front at the top.
+  for (let a = from[1] + 1; a < from[1] + size[1] - 1; a++) {
+    for (let r = from[0] + 1; r < from[0] + size[0] - 1; r++) {
+      const id = cortexAt([r, a, at]);
       const around = [
-        [at, a + 1, s],
-        [at, a - 1, s],
-        [at, a, s + 1],
-        [at, a, s - 1],
+        [r + 1, a, at],
+        [r - 1, a, at],
+        [r, a + 1, at],
+        [r, a - 1, at],
       ];
       if (!id || named.has(id) || around.some((point) => cortexAt(point) !== id)) continue;
       named.add(id);
-      // Sagittal, the front at the left.
-      const column = from[1] + size[1] - 0.5 - a;
-      const row = from[2] + size[2] - 0.5 - s;
+      const column = from[0] + size[0] - 0.5 - r;
+      const row = from[1] + size[1] - 0.5 - a;
       await page.mouse.click(
-        x + (width - size[1] * scale) / 2 + column * scale,
-        y + (height - size[2] * scale) / 2 + row * scale,
+        x + (width - size[0] * scale) / 2 + column * scale,
+        y + (height - size[1] * scale) / 2 + row * scale,
       );
-      const said = `${nameOf(id)} · left hemisphere`;
+      const said = `${nameOf(id)} · ${id.split(':')[1]} hemisphere`;
       await view.locator('#tapped span').filter({ hasText: said }).waitFor({ timeout: 2000 });
     }
   }
@@ -142,17 +144,17 @@ test('the MRI arrives where the client keeps _meta from the view', async () => {
     }),
   );
   assert.equal(dropped, 1);
-  assert.equal(await text('#section p'), 'Coronal MRI section (teal line)');
+  assert.equal(await text('#section p'), 'Coronal MRI section');
 });
 
 test('the view speaks French, letters included', async () => {
   const { text } = await open('region=thalamus&region=insula&language=fr');
   assert.match(await text('#key'), /Thalamus[^]*Insula/);
-  assert.equal(await text('#section p'), 'Coupe IRM axiale (ligne turquoise)');
+  assert.equal(await text('#section p'), 'Coupe IRM axiale');
   assert.equal(await text('#section .edges [data-edge=left]'), 'D');
   assert.equal(await text('#open'), 'Ouvrir dans Planum');
-  // Seen from the front and the side, always lettered by the side.
-  assert.equal(await text('#stage .edges [data-edge=left]'), 'A');
+  // Seen from the front and the side: by the side first, then by the front.
+  assert.equal(await text('#stage .edges [data-edge=left]'), 'AD');
 });
 
 /** Answers the reads of one MRI section as `answer` says. */
@@ -222,19 +224,19 @@ test('a section that fails leaves the slider with the picture, and can be asked 
       each.dispatchEvent(new Event('input'));
     }
   });
-  await view.locator('#section input[aria-valuetext="z = 14 mm"]').waitFor();
+  await view.locator('#section input[aria-valuetext^="z = 14 mm"]').waitFor();
   await view.locator('#section[data-at="14"]').waitFor();
-  assert.equal(await text('#section p'), 'Axial MRI section (teal line)');
+  assert.equal(await text('#section p'), 'Axial MRI section');
 
   await slide(view, 12);
   await view.locator('#section button').waitFor();
-  assert.equal(await text('#section p'), 'The MRI section did not load.');
+  assert.equal(await text('#section p'), 'That section did not load. The previous one is shown.');
   assert.equal(await slider.inputValue(), '14');
   failing = false;
   await view.locator('#section button').click();
   await view.locator('#section button').waitFor({ state: 'hidden' });
   assert.equal(await slider.inputValue(), '12');
-  assert.equal(await slider.getAttribute('aria-valuetext'), 'z = 12 mm');
+  assert.equal(await slider.getAttribute('aria-valuetext'), 'z = 12 mm, surface RAS');
   assert.notEqual(start, '14');
 });
 test('a slow answer does not draw over the next one', async () => {
@@ -252,8 +254,8 @@ test('a slow answer does not draw over the next one', async () => {
   );
   await slide(view, 14);
   await waiting;
-  await page.evaluate(() => (window as any).ask({ regions: ['precentral gyrus'] }));
-  await view.locator('#section canvas[aria-label*=Precentral]').waitFor();
+  await page.evaluate(() => (window as any).ask({ regions: ['precuneus'] }));
+  await view.locator('#section canvas[aria-label*=Precuneus]').waitFor();
   // Every section drawn from here on, by its label.
   await view.locator('#section canvas').evaluate((canvas: Element) => {
     const labels: string[] = [];
@@ -272,10 +274,10 @@ test('a slow answer does not draw over the next one', async () => {
   await view.locator(`#section[data-at="${next}"]`).waitFor();
   const labels: string[] = await view.locator('body').evaluate(() => (window as any).labels);
   assert.ok(labels.length && labels.every((label) => label.startsWith('Sagittal')), `${labels}`);
-  assert.equal(await text('#section p'), 'Sagittal MRI section (teal line)');
+  assert.match(await text('#section p'), /^Sagittal MRI section/);
   assert.match(
     await view.locator('#section canvas').getAttribute('aria-label'),
-    /^Sagittal MRI section: Precentral gyrus/,
+    /^Sagittal MRI section: Precuneus/,
   );
 });
 
@@ -333,6 +335,30 @@ test('a name the atlas lacks clears the picture before it', async () => {
   assert.equal(await text('#status'), 'This view has no region named “prefrontal cortex”.');
   assert.equal(await view.locator('#about').isHidden(), true);
   assert.equal(await view.locator('#stage').isHidden(), true);
+  assert.equal(await view.locator('#section').isHidden(), true);
+  // The protocol's own words are for the model.
+  const five = ['putamen', 'thalamus', 'caudate', 'insula', 'cuneus'];
+  await page.evaluate((regions: string[]) => (window as any).ask({ regions }), five);
+  await view.locator('#status').filter({ hasText: 'could not be drawn' }).waitFor();
+  assert.doesNotMatch(await text('#status'), /MCP|validation/);
+});
+
+test('a refusal in full screen is legible and leaves the way out', async () => {
+  const { page, view } = await open('region=thalamus');
+  await view.locator('#size').click();
+  await view.locator('body.full').waitFor();
+  await page.evaluate(() => (window as any).ask({ regions: ['prefrontal cortex'] }));
+  await view.locator('.message').waitFor();
+  const behind = await view
+    .locator('#views')
+    .evaluate((each: Element) => [
+      getComputedStyle(each).backgroundColor,
+      getComputedStyle(each.querySelector('#status')!).color,
+    ]);
+  assert.equal(await view.locator('#section').isHidden(), true);
+  assert.deepEqual(behind, ['rgba(0, 0, 0, 0)', 'rgb(35, 42, 48)']);
+  await view.locator('#size').click();
+  await view.locator('body:not(.full)').waitFor({ timeout: 5000 });
 });
 
 test('what two structures share, their notes and a link that does not open are written out', async () => {
@@ -346,11 +372,34 @@ test('what two structures share, their notes and a link that does not open are w
   await view.locator('#unopened').filter({ hasText: 'https://planumatlas.com/' }).waitFor();
 });
 
-test('a note that holds for two tracts is written once, after theirs', async () => {
+test('a limit that holds for two tracts is written once, in view', async () => {
   const { view, text } = await open('region=arcuate&region=uncinate');
-  assert.equal((await text('#notes')).split('not axons').length, 2);
-  assert.match(await view.locator('#notes p').last().textContent(), /^Streamlines are not axons/);
+  assert.equal((await text('#about')).split('not axons').length, 2);
+  assert.match(await text('#limits'), /Streamlines are not axons/);
+  assert.equal(await view.locator('#limits').isVisible(), true);
+  // What they share is folded after what each has of its own.
   assert.equal(await view.locator('#notes p').count(), 3);
+  assert.match(await view.locator('#notes p').last().textContent(), /^On the MRI, each dot/);
+});
+
+test('beside others, a structure keeps its own limit in view under its name', async () => {
+  const { page, view, text } = await open(
+    'region=caudate&region=putamen&region=ventral%20pallidum',
+  );
+  const rows = view.locator('#key li');
+  assert.deepEqual(
+    await rows.locator('p').evaluateAll((all: Element[]) => all.map((p) => !!p.textContent)),
+    [false, false, true],
+  );
+  assert.match(await rows.nth(2).textContent(), /Ventral pallidum.*much smaller/s);
+  assert.equal(await rows.nth(2).locator('p').isVisible(), true);
+  assert.doesNotMatch(await text('#notes'), /much smaller/);
+  assert.match(await text('#notes'), /head, body and tail/);
+  // A limit does not stay for the next answer.
+  await page.evaluate(() => (window as any).ask({ regions: ['caudate', 'putamen'] }));
+  await view.locator('#section canvas[aria-label*=Putamen]').waitFor();
+  await view.locator('#key li').nth(2).waitFor({ state: 'detached' });
+  assert.equal(await view.locator('#key p:not(:empty)').count(), 0);
 });
 
 /** The pixels of the 3D view, or of the section, as red, green, blue and alpha bytes. */
@@ -557,4 +606,200 @@ test('streamlines are named by a tap, on the brain and on the MRI', async () => 
   await view.locator('#tapped span').filter({ hasNotText: name }).waitFor({ timeout: 5000 });
   await page.mouse.click(box.x + spot.x * box.width, box.y + spot.y * box.height);
   await view.locator('#tapped span').filter({ hasText: name }).waitFor({ timeout: 5000 });
+});
+
+test('a gyrus is hidden by the folds in front of it', async () => {
+  for (const name of ['precentral gyrus', 'caudal middle frontal gyrus']) {
+    const { page, view, boxOf, text } = await open(`region=${encodeURIComponent(name)}`);
+    const pixels = await pixelsOf(page, view);
+    const { x, y, width } = await boxOf('#stage canvas');
+    const wide = Math.ceil(width);
+    const blue = pixels.flatMap(([r, , b], pixel) =>
+      b! > 90 && b! > r! * 2 ? [[pixel % wide, Math.floor(pixel / wide)]] : [],
+    );
+    // A tap names the nearest surface. At the edges, a pixel and its tap can part.
+    let own = 0;
+    for (let each = 0; each < 20; each++) {
+      const [across, down] = blue[Math.floor(((each + 0.5) * blue.length) / 20)]!;
+      await view.locator('#tapped span').evaluate((said: Element) => (said.textContent = ''));
+      await page.mouse.click(x - 13 + across!, y - 13 + down!);
+      await view.locator('#tapped span:not(:empty)').waitFor();
+      own += Number((await text('#tapped span')).toLowerCase().startsWith(name));
+    }
+    assert.ok(own >= 18, `${name}: ${own} of 20 blue points`);
+    await page.close();
+  }
+});
+
+test('a section seen face on has no line on the brain, and none in its caption', async () => {
+  const teal = (pixels: number[][]) =>
+    pixels.filter(([r, g, b]) => g! > 150 && g! - r! > 50 && g! >= b!).length;
+  const { page, view } = await open('region=precuneus');
+  const line = view.locator('#section p i');
+  assert.equal(teal(await pixelsOf(page, view)), 0);
+  assert.equal(await line.isVisible(), false);
+  await view.locator('#stage canvas').focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
+  assert.ok(teal(await pixelsOf(page, view)) > 50);
+  assert.equal(await line.isVisible(), true);
+});
+
+test('a picture appears after a name that was refused', async () => {
+  const { page, view } = await open('region=thalamus');
+  await page.evaluate(() => (window as any).ask({ regions: ['prefrontal cortex'] }));
+  await view.locator('.message').waitFor();
+  await page.evaluate(() => (window as any).ask({ regions: ['putamen'] }));
+  await view.locator('#section canvas[aria-label*=Putamen]').waitFor({ timeout: 5000 });
+  assert.equal(await view.locator('#status').isHidden(), true);
+});
+
+test('the reader stays as near as they came when the view changes size', async () => {
+  const { page, view, boxOf } = await open('region=thalamus');
+  const share = async () => {
+    const pixels = await pixelsOf(page, view);
+    return pixels.filter(([r, , b]) => b! > 90 && b! > r! * 2).length / pixels.length;
+  };
+  await view.locator('#size').click();
+  await view.locator('body.full').waitFor();
+  const whole = await share();
+  const { x, y, width, height } = await boxOf('#stage canvas');
+  await page.mouse.move(x + width / 2, y + height / 2);
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -200);
+  await page.waitForFunction(() => new Promise((done) => requestAnimationFrame(() => done(true))));
+  const near = await share();
+  assert.ok(near > whole * 1.5, `${near}, ${whole}`);
+  await page.setViewportSize({ width: 760, height: 820 });
+  await page.waitForFunction(() => new Promise((done) => requestAnimationFrame(() => done(true))));
+  assert.ok((await share()) > whole * 1.5);
+});
+
+test('the notes of one structure are folded, and its limits stay in view', async () => {
+  const { view, text } = await open('region=substantia%20nigra');
+  assert.match(await text('#key p'), /too ventral/);
+  assert.equal(await text('#notes summary'), 'About this structure');
+  assert.equal(await view.locator('#notes div').isVisible(), false);
+  assert.match(await text('#notes div'), /as one structure/);
+  const alone = await open('region=ventral%20pallidum');
+  assert.equal(await alone.view.locator('#notes').isHidden(), true);
+});
+
+test('the brainstem shows around a nucleus that lies in it', async () => {
+  const { page, view, boxOf } = await open('region=locus%20coeruleus');
+  const nucleus = await pixelsOf(page, view);
+  const wide = Math.ceil((await boxOf('#stage canvas')).width);
+  const blue = nucleus.flatMap(([r, , b], at) => (b! > 90 && b! > r! * 2 ? [at] : []));
+  const middle = blue[blue.length >> 1]!;
+  // In front of the nucleus, where the pons is.
+  const light = (pixels: number[][]) =>
+    pixels
+      .flatMap(([r], at) => {
+        const across = (at % wide) - (middle % wide);
+        const down = Math.floor(at / wide) - Math.floor(middle / wide);
+        return across > -30 && across < -10 && Math.abs(down) < 8 ? [r!] : [];
+      })
+      .toSorted((a, b) => a - b);
+  const around = light(nucleus);
+  // From the same standpoint, without the brainstem.
+  await page.evaluate(() => (window as any).ask({ regions: ['putamen'] }));
+  await view.locator('#section canvas[aria-label*=Putamen]').waitFor();
+  await view.locator('#status[hidden]').waitFor({ state: 'attached' });
+  const without = light(await pixelsOf(page, view));
+  const [one, other] = [around[around.length >> 1]!, without[without.length >> 1]!];
+  assert.ok(one > other + 15, `${one}, ${other}`);
+});
+
+test('the slider says which way it moves, and the MRI is large on a phone', async () => {
+  const { page, view, boxOf } = await open('region=thalamus&language=fr');
+  assert.deepEqual(await view.locator('#ends span').allTextContents(), ['I', 'S']);
+  await page.evaluate(() => (window as any).ask({ regions: ['cuneus'], language: 'fr' }));
+  await view.locator('#section canvas[aria-label*=Cunéus]').waitFor();
+  assert.deepEqual(await view.locator('#ends span').allTextContents(), ['G', 'D']);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.frames()[1].waitForFunction(() => innerWidth < 520);
+  const { width, height } = await boxOf('#section canvas');
+  assert.ok(Math.abs(height / (width + 0) - 0.76) < 0.03, `${width} by ${height}`);
+});
+
+test('cortex on the far side of the brain is drawn, seen from its inner face', async () => {
+  const { page, view } = await open(
+    'region=precentral%20gyrus&region=cingulate%20cortex&hemisphere=left',
+  );
+  const pink = (await pixelsOf(page, view)).filter(
+    ([r, g, b]) => r! > 60 && r! > g! * 1.6 && r! > b! * 1.2,
+  ).length;
+  assert.ok(pink > 3500, `${pink} pixels`);
+});
+
+test('an outline on the MRI does not widen a thin structure', async () => {
+  const { view } = await open('region=claustrum', (page) =>
+    page.addInitScript(() => {
+      const { fill } = CanvasRenderingContext2D.prototype;
+      (CanvasRenderingContext2D.prototype as any).fill = function (...rest: any[]) {
+        if (rest[0] instanceof Path2D)
+          Object.assign(window, { label: [rest[0], this.getTransform()] });
+        return (fill as any).apply(this, rest);
+      };
+    }),
+  );
+  const [inside, outside] = await view
+    .locator('#section canvas')
+    .evaluate((canvas: HTMLCanvasElement) => {
+      const context = canvas.getContext('2d')!;
+      const [path, place] = (window as any).label;
+      const { data, width } = context.getImageData(0, 0, canvas.width, canvas.height);
+      context.setTransform(place);
+      const counts = [0, 0];
+      for (let at = 0; at < data.length / 4; at++) {
+        if (data[at * 4 + 2]! - data[at * 4]! < 60) continue;
+        const within = context.isPointInPath(
+          path,
+          (at % width) + 0.5,
+          Math.floor(at / width) + 0.5,
+        );
+        counts[within ? 0 : 1]!++;
+      }
+      return counts;
+    });
+  assert.ok(inside > 50 && outside < inside * 0.3, `${inside} inside, ${outside} outside`);
+});
+
+test('at both ends of the slider the section still crosses the structure', async () => {
+  const { view, text } = await open('region=putamen');
+  const slider = view.locator('#section input');
+  for (const end of ['min', 'max']) {
+    const at = Number(await slider.getAttribute(end));
+    await slide(view, at);
+    await view.locator(`#section[data-at="${at}"]`).waitFor();
+    assert.doesNotMatch(await text('#section p'), /Does not cross/, `${at}`);
+  }
+});
+
+test('a long caption makes the MRI smaller and does not cover it', async () => {
+  const names = ['hippocampus', 'substantia nigra', 'red nucleus', 'optic chiasm'];
+  const { page, view, boxOf } = await open(
+    `${names.map((name) => `region=${encodeURIComponent(name)}`).join('&')}&language=fr`,
+  );
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.frames()[1].waitForFunction(() => innerWidth < 520);
+  const at = Number(await view.locator('#section input').getAttribute('max'));
+  await slide(view, at);
+  await view.locator(`#section[data-at="${at}"]`).waitFor();
+  const [picture, caption] = [await boxOf('#section canvas'), await boxOf('#section p')];
+  assert.ok(caption.height > 36, `${caption.height}`);
+  assert.ok(picture.y + picture.height <= caption.y + 1);
+  assert.ok(caption.y + caption.height <= (await boxOf('#section input')).y + 1);
+});
+
+test('the answer to a tap comes first under the pictures', async () => {
+  const { page, view, boxOf } = await open('region=substantia%20nigra');
+  const above = async () => (await boxOf('#tapped')).y < (await boxOf('#key')).y;
+  assert.equal(await above(), false);
+  const { x, y, width, height } = await boxOf('#stage canvas');
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await view.locator('#tapped strong').waitFor();
+  assert.equal(await above(), true);
+  // It does not stay for the next answer.
+  await page.evaluate(() => (window as any).ask({ regions: ['putamen'] }));
+  await view.locator('#section canvas[aria-label*=Putamen]').waitFor();
+  assert.equal(await above(), false);
 });

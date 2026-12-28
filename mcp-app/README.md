@@ -21,14 +21,20 @@ supports MCP Apps, such as Claude or ChatGPT, it draws up to four named structur
 - A name may be plural or give a side: "hippocampi", "left hippocampus". The side sets the hemisphere drawn.
 - A name outside that list is not drawn, and the card says so. If none is known, the answer lists the
   names available.
-- Every picture comes with one MRI section, on the plane that crosses the most of the structures with
-  enough brain around them.
+- Every picture comes with one MRI section, on the plane that crosses the most of the structures, then
+  the most of their sides, with enough brain around them. A view from the side gets no sagittal section.
   Internal structures are outlined by the cuts of their 3D meshes. Cortical regions are outlined
   between the pial and white surfaces, with the site's own `ribbon-wedges.ts`. Coronal and axial
   sections are radiological.
 - The fornix is drawn, outlined and credited from SuperSynth's segmentation, as on the site's 3D view.
 - Around internal structures and tracts the cortex is a neutral grey, clear where it faces the reader and
-  denser where a fold turns away. A teal line, the slider's colour, marks the section on the brain.
+  denser where a fold turns away. A teal line, the slider's colour, marks the section on the brain,
+  unless the section faces the reader.
+- Around surface cortex the brain is solid, and its folds hide what lies behind them.
+- Where a published name promises more than its label holds, a note says so. Most come from the site's
+  segmentation limits, the rest from `LIMITS` in `src/regions.ts`.
+  The card keeps these limits in view and folds away what describes the shape.
+- A nucleus of the brainstem is drawn inside a grey outline of the midbrain, pons and medulla.
 - A structure that would hide another one asked for, as the midbrain hides the red nucleus, is
   see-through too. `build/scene.ts` measures which do. Two or more internal structures open from
   slightly below, where fewer of them hide each other.
@@ -38,9 +44,10 @@ supports MCP Apps, such as Claude or ChatGPT, it draws up to four named structur
 - Tapping the brain or the section names a part and passes the name to the model, where the client allows it.
 - A tapped part is defined, with its main connection and links to the papers, from the site's `data/region-definitions.yaml`.
   Groups and tracts have no definition.
-- The model is told the viewpoint, the section and the distances between the structures' centres.
-  Tracts have no centre, so no distance is given for them. Distances are the scanned person's, along axes turned level with the MNI template by the published
-  registration.
+- The model is told the viewpoint, the section and how far each structure's centre lies from the first
+  one's, for differences of 4 mm or more. Tracts have no centre, and a structure and its own part get
+  no distance. Distances are the scanned person's, along axes turned level with the MNI template by the
+  published registration. The pictures keep the head as it lay in the scanner, about 16° nose-up.
 - A 3D view or a section that fails says so and can be tried again.
 - `build/scene.ts` simplifies the published meshes. No published vertex lies more than 1 mm from the
   simplified surface, and no internal structure changes by more than 2% of its published volume.
@@ -68,7 +75,8 @@ For Claude Desktop, add to `claude_desktop_config.json`, with absolute paths:
 `src/worker.ts` serves the same tools on Cloudflare Workers, set up in `wrangler.jsonc` for
 `mcp.planumatlas.com`. `npm run build` writes every MRI section, 1 mm apart, to `dist/assets/planes`
 (462 files, 32 MB), so an answer reads one file instead of the whole scan. The local server reads the
-same files. It needs no account and keeps no session. The Worker logs errors, not requests.
+same files. It needs no account and keeps no session, and reads one file a request, so that a batch
+cannot ask for hundreds. The Worker logs errors, not requests.
 
 ```bash
 npm run build && npx wrangler deploy
@@ -76,6 +84,5 @@ npm run build && npx wrangler deploy
 
 ## Before a public release
 
-- The first deployment, and the CPU time Cloudflare reports for it: the free plan allows 10 ms a request.
 - A trial in Claude and in ChatGPT. The view is 3.6 MB.
 - A privacy policy, a documentation page and the directory listings' screenshots.

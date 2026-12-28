@@ -1,11 +1,11 @@
 import { App, applyDocumentTheme, applyHostStyleVariables } from '@modelcontextprotocol/ext-apps';
-import { drawSection, pointAt, sectionEdges } from './picture.ts';
+import { drawSection, lettersAt, pointAt, sectionEdges, sliderEnds } from './picture.ts';
 import { regionOf } from './lookup.ts';
 import type { Catalogue } from './regions.ts';
 import { colorOf, readTracts } from './tracts.ts';
-import { PLANES, type Section, STEP_MM, surrounds } from './section.ts';
+import { PLANES, type Section, sideAt, STEP_MM, surrounds } from './section.ts';
 import type { Shown } from './server.ts';
-import { COLORS, createStage, DIRECTIONS, type Edges, type Letter, TAPPED } from './stage.ts';
+import { COLORS, createStage, DIRECTIONS, type Edges, TAPPED } from './stage.ts';
 import catalogue from '../dist/regions.json' with { type: 'json' };
 import scene from '../dist/scene.glb.gz';
 import tracts from '../dist/tracts.gz';
@@ -21,17 +21,18 @@ const COPY = {
     failed: 'The 3D view could not be drawn.',
     retry: 'Try again',
     notes: 'About these structures',
+    note: 'About this structure',
     left: 'left hemisphere',
     right: 'right hemisphere',
     both: 'both hemispheres',
     midline: 'midline',
     labels: (names: string) => `${names} labels`,
     streamlines: (names: string) => `${names} streamlines`,
-    source: (what: string[], subject: string) =>
-      `${what.join(' and ')} from one person’s MRI (MGH CDMD ${subject}). Not clinical anatomy.`,
+    source: (what: string[], subject: string, tilt: number) =>
+      `${what.join(' and ')} from one person’s MRI (MGH CDMD ${subject}), the head about ${tilt}° nose-up as it lay in the scanner. Not for diagnosis.`,
     canvas: (names: string) =>
       `3D brain with ${names} in colour. Drag or use the arrow keys to turn it. Enter names the part at the centre.`,
-    missing: (names: string) => `Not drawn, not in this atlas: ${names}.`,
+    missing: (names: string) => `Not available in this view: ${names}.`,
     shared: (parts: string, one: string, other: string) =>
       `Common to ${one} and ${other}, in the colour of ${other}: ${parts}.`,
     planes: {
@@ -39,12 +40,20 @@ const COPY = {
       coronal: 'Coronal MRI section',
       axial: 'Axial MRI section',
     },
-    line: (section: string) => `${section} (teal line)`,
+    through: {
+      left: ', left hemisphere',
+      right: ', right hemisphere',
+      midline: ' near the midline',
+    },
+    line: 'Teal line on the brain',
+    position: (at: string) => `${at}, surface RAS`,
     absent: (names: string) => `Does not cross: ${names}`,
+    absentAll: 'Crosses none of these structures.',
     noSection: 'The MRI section did not load.',
+    noMove: 'That section did not load. The previous one is shown.',
     move: 'Move the MRI section',
     tap: 'Tap the brain or the MRI to name a part.',
-    unnamed: 'No name in this atlas.',
+    unnamed: 'No name for this point.',
     open: 'Open in Planum',
     unopened: (url: string) => `The link did not open: ${url}`,
     enlarge: 'Full screen',
@@ -57,17 +66,18 @@ const COPY = {
     failed: 'La vue 3D n’a pas pu être affichée.',
     retry: 'Réessayer',
     notes: 'À propos de ces structures',
+    note: 'À propos de cette structure',
     left: 'hémisphère gauche',
     right: 'hémisphère droit',
     both: 'deux hémisphères',
     midline: 'ligne médiane',
     labels: (names: string) => `Régions ${names}`,
     streamlines: (names: string) => `trajectoires ${names}`,
-    source: (what: string[], subject: string) =>
-      `${capital(what.join(' et '))} tirées de l’IRM d’une personne (MGH CDMD ${subject}). Anatomie non clinique.`,
+    source: (what: string[], subject: string, tilt: number) =>
+      `${capital(what.join(' et '))} tirées de l’IRM d’une personne (MGH CDMD ${subject}), la tête inclinée d’environ ${tilt}° vers l’arrière, comme dans le scanner. Pas pour le diagnostic.`,
     canvas: (names: string) =>
       `Cerveau en 3D avec ${names} en couleur. Glissez ou utilisez les flèches pour le tourner. Entrée nomme la partie au centre.`,
-    missing: (names: string) => `Non affiché, absent de cet atlas : ${names}.`,
+    missing: (names: string) => `Non disponible dans cette vue : ${names}.`,
     shared: (parts: string, one: string, other: string) =>
       `Commun à ${one} et ${other}, dans la couleur de ${other} : ${parts}.`,
     planes: {
@@ -75,12 +85,20 @@ const COPY = {
       coronal: 'Coupe IRM coronale',
       axial: 'Coupe IRM axiale',
     },
-    line: (section: string) => `${section} (ligne turquoise)`,
+    through: {
+      left: ', hémisphère gauche',
+      right: ', hémisphère droit',
+      midline: ' près de la ligne médiane',
+    },
+    line: 'Ligne turquoise sur le cerveau',
+    position: (at: string) => `${at}, coordonnées RAS de surface`,
     absent: (names: string) => `Ne traverse pas : ${names}`,
+    absentAll: 'Ne traverse aucune de ces structures.',
     noSection: 'La coupe IRM n’a pas pu être chargée.',
+    noMove: 'Cette coupe n’a pas pu être chargée. La précédente reste affichée.',
     move: 'Déplacer la coupe IRM',
     tap: 'Touchez le cerveau ou l’IRM pour nommer une partie.',
-    unnamed: 'Sans nom dans cet atlas.',
+    unnamed: 'Aucun nom pour ce point.',
     open: 'Ouvrir dans Planum',
     unopened: (url: string) => `Le lien ne s’est pas ouvert : ${url}`,
     enlarge: 'Plein écran',
@@ -92,7 +110,9 @@ const COPY = {
 const element = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const canvas = element<HTMLCanvasElement>('canvas');
 const status = element('#status');
-let copy = navigator.language.startsWith('fr') ? COPY.fr : COPY.en;
+/** Of the last question. */
+let asking: 'en' | 'fr' = navigator.language.startsWith('fr') ? 'fr' : 'en';
+let copy = COPY[asking];
 
 function say(message: string | null) {
   status.textContent = message;
@@ -115,7 +135,6 @@ const app = new App({ name: 'Planum region view', version: '0.0.0' });
 let stage: ReturnType<typeof createStage> | undefined;
 let link = '';
 
-/** The bytes as a glTF file. */
 const inflate = (bytes: Uint8Array<ArrayBuffer>) =>
   new Response(
     new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),
@@ -123,10 +142,15 @@ const inflate = (bytes: Uint8Array<ArrayBuffer>) =>
 
 function letter(container: HTMLElement, edges: Edges) {
   container.replaceChildren(
-    ...(Object.entries(edges) as [string, Letter][]).map(([edge, name]) => {
+    ...Object.entries(edges).map(([edge, [first, second]]) => {
       const mark = document.createElement('span');
       mark.dataset.edge = edge;
-      mark.textContent = copy.letters[name];
+      mark.textContent = copy.letters[first!];
+      if (second) {
+        const next = document.createElement('small');
+        next.textContent = copy.letters[second];
+        mark.append(next);
+      }
       return mark;
     }),
   );
@@ -150,21 +174,24 @@ new ResizeObserver(() => redraw()).observe(element('#section canvas'));
 
 async function readSection(shown: Shown, at: number) {
   const { plane } = shown.section;
-  const result = await app.callServerTool({
-    name: 'read_mri_section',
-    arguments: {
-      plane,
-      at,
-      members: shown.regions.flatMap(({ members }) => members),
+  const result = await app.callServerTool(
+    {
+      name: 'read_mri_section',
+      arguments: {
+        plane,
+        at,
+        members: shown.regions.flatMap(({ members }) => members),
+      },
     },
-  });
+    { timeout: 10_000 },
+  );
   const section = result.structuredContent?.section as Section | undefined;
   if (result.isError || !section) throw new Error(`No ${plane} section at ${at} mm.`);
   return section;
 }
 
 async function showSection(shown: Shown, sent: Section | null, current: () => boolean) {
-  const { plane, at: start, reach } = shown.section;
+  const { plane, surfaceRasMm: start, reach } = shown.section;
   const { normal, across, up } = PLANES[plane];
   const picture = element<HTMLCanvasElement>('#section canvas');
   const slider = element<HTMLInputElement>('#section input');
@@ -177,7 +204,6 @@ async function showSection(shown: Shown, sent: Section | null, current: () => bo
   };
   const { cut, dots, nameable, moveTo } = await stage!;
   const served = Boolean(app.getHostCapabilities()?.serverTools);
-  element('#section').hidden = false;
   redraw = unmark = () => {};
   visit = async () => unmark();
   picture.onclick = null;
@@ -188,7 +214,7 @@ async function showSection(shown: Shown, sent: Section | null, current: () => bo
   letter(element('#section .edges'), sectionEdges(plane));
   // Some clients keep `_meta` from the view, which then reads the section itself.
   if (!sent && !served) {
-    slider.hidden = true;
+    slider.hidden = element('#ends').hidden = true;
     caption(copy.noSection);
     return;
   }
@@ -227,14 +253,27 @@ async function showSection(shown: Shown, sent: Section | null, current: () => bo
         .map(({ name }) => name)
         .join('; ');
     picture.ariaLabel = [copy.planes[plane], list(true)].filter(Boolean).join(': ');
-    caption(
-      [copy.line(copy.planes[plane]), list(false) && copy.absent(list(false))]
-        .filter(Boolean)
-        .join('. '),
-    );
+    const title = plane === 'sagittal' ? copy.through[sideAt(section.at) ?? 'midline'] : '';
+    caption(copy.planes[plane] + title);
+    const line = document.createElement('i');
+    line.role = 'img';
+    line.title = line.ariaLabel = copy.line;
+    const absent = document.createElement('span');
+    if (list(false))
+      absent.textContent =
+        shown.regions.length > 1 && !list(true) ? copy.absentAll : copy.absent(list(false));
+    element('#section p').prepend(line);
+    element('#section p').append(absent);
     // What a see-through structure holds goes over it.
     const layers = cuts.toSorted((a, b) => Number(b.open) - Number(a.open));
-    redraw = () => drawSection(picture, section, pixels!, layers, tapped);
+    redraw = () => {
+      drawSection(picture, section, pixels!, layers, tapped);
+      const foot = element('#section').clientHeight - picture.clientHeight;
+      element('#section').style.setProperty('--foot', `${foot}px`);
+      const { top, left } = lettersAt(picture, section);
+      element('#section').style.setProperty('--letters-down', `${top}px`);
+      element('#section').style.setProperty('--letters-in', `${left}px`);
+    };
     unmark = () => {
       tapped = null;
       redraw();
@@ -267,10 +306,18 @@ async function showSection(shown: Shown, sent: Section | null, current: () => bo
 
   slider.hidden = !served || reach[0] === reach[1];
   slider.ariaLabel = copy.move;
+  element('#ends').hidden = slider.hidden;
+  element('#ends').replaceChildren(
+    ...sliderEnds(plane).map((end) => {
+      const mark = document.createElement('span');
+      mark.textContent = copy.letters[end];
+      return mark;
+    }),
+  );
   [slider.min, slider.max] = reach.map(String) as [string, string];
   const place = (at: number) => {
     slider.value = String(at);
-    slider.ariaValueText = `${'xyz'[normal]} = ${String(at).replace('-', '−')} mm`;
+    slider.ariaValueText = copy.position(`${'xyz'[normal]} = ${String(at).replace('-', '−')} mm`);
   };
   place(start);
   const read = new Map(sent ? [[sent.at, sent]] : []);
@@ -278,19 +325,20 @@ async function showSection(shown: Shown, sent: Section | null, current: () => bo
   let busy = false;
   let asked = 0;
   let point: [number, number] | null = null;
-  const travel = async (to: [number, number] | null) => {
-    point = to;
+  const travel = async (next: [number, number] | null) => {
+    point = next;
     asked++;
     // One request at a time, then the place asked for since.
     if (busy) return;
     busy = true;
     for (let done = 0; done !== asked && current();) {
       done = asked;
-      const at = Number(slider.value);
+      // A later move takes the mark with it.
+      const [at, to] = [Number(slider.value), point];
       try {
         if (!read.has(at)) read.set(at, await readSection(shown, at));
         if (done !== asked || !current()) continue;
-        await draw(read.get(at)!, point);
+        await draw(read.get(at)!, to);
         drawn = at;
         element('#section').dataset.at = String(at);
       } catch (error) {
@@ -298,7 +346,7 @@ async function showSection(shown: Shown, sent: Section | null, current: () => bo
         if (done !== asked || !current()) continue;
         // The slider stays with the picture.
         if (drawn !== null) place(drawn);
-        caption(copy.noSection, () => {
+        caption(drawn === null ? copy.noSection : copy.noMove, () => {
           place(at);
           void travel(to);
         });
@@ -340,14 +388,17 @@ async function name(id: string | null, otherwise: string, shown: Shown) {
   const part = id ? named(id) : null;
   mark(part?.ids ?? []);
   const { language } = shown;
-  const label = part
-    ? [part.region.name[language], part.side ? copy[part.side] : copy.midline].join(' · ')
-    : otherwise;
   const own = part ? shown.regions.findIndex(({ members }) => members.includes(id!)) : -1;
   const swatch = element('#tapped i');
   swatch.hidden = !part;
   swatch.style.background = own === 0 && shown.byDirection ? DIRECTIONS : (COLORS[own] ?? TAPPED);
-  element('#tapped span').textContent = label;
+  const title = document.createElement('strong');
+  title.textContent = part?.region.name[language] ?? '';
+  element('#tapped span').replaceChildren(
+    ...(part ? [title, ` · ${part.side ? copy[part.side] : copy.midline}`] : [otherwise]),
+  );
+  // The answer to a tap goes under the pictures, before what does not change.
+  element('#about').classList.toggle('named', otherwise !== copy.tap);
   const definition = part?.region.definition;
   element('#definition span').textContent = definition?.text[language] ?? '';
   element('#definition').hidden = !definition;
@@ -363,8 +414,7 @@ async function name(id: string | null, otherwise: string, shown: Shown) {
     }),
   );
   // In full screen the text scrolls, and the pictures keep their size.
-  if (definition)
-    element('#about').scrollTop = element('#place').offsetTop - element('#about').offsetTop;
+  element('#about').scrollTop = 0;
   if (!app.getHostCapabilities()?.updateModelContext) return;
   const text = part
     ? `In the Planum view the reader last tapped: ${part.region.name.en}${part.side ? `, ${part.side} hemisphere` : ', midline'}. "This" may mean it.`
@@ -391,12 +441,19 @@ async function show(shown: Shown, section: Section | null) {
   const current = () => result === results;
   copy = COPY[shown.language];
   document.documentElement.lang = shown.language;
+  // Over whatever an earlier result left, a refusal included.
+  say(copy.loading);
+  // In place from the start, so that the text under it does not move when it is drawn.
+  element('#section').hidden = false;
+  element<HTMLDetailsElement>('#notes').open = false;
+  element('#about').classList.remove('named');
+  element('#about').scrollTop = 0;
   const side = shown.sides.length === 2 ? copy.both : copy[shown.sides[0]!];
   const several = shown.regions.length > 1;
   const paired = shown.regions.some(({ midline }) => !midline);
   element('#side').textContent = several && paired ? side : '';
   element('#key').replaceChildren(
-    ...shown.regions.map(({ name, system, midline, notes }, index) => {
+    ...shown.regions.map(({ name, system, midline, limits }, index) => {
       const row = element<HTMLTemplateElement>('template').content.cloneNode(true) as Element;
       const fill = (selector: string, text: string) => {
         row.querySelector(selector)!.textContent = text;
@@ -410,26 +467,25 @@ async function show(shown: Shown, section: Section | null) {
         '.quiet',
         several ? (midline ? place : '') : [system, place].filter(Boolean).join(' · '),
       );
-      fill('p', several ? '' : notes.join(' '));
+      fill('p', limits.join(' '));
       return row;
     }),
   );
-  const noted = several ? shown.regions.filter(({ notes }) => notes.length) : [];
+  element('#limits').textContent = shown.commonLimits.join(' ');
+  const noted = shown.regions.filter(({ notes }) => notes.length);
   element('#notes').hidden = !noted.length && !shown.common.length;
-  element('#notes summary').textContent = copy.notes;
+  element('#notes summary').textContent = several ? copy.notes : copy.note;
   element('#notes div').replaceChildren(
     ...noted.map(({ name, notes }) => {
       const line = document.createElement('p');
       const title = document.createElement('strong');
       title.textContent = `${name}. `;
-      line.append(title, notes.join(' '));
+      line.append(...(several ? [title] : []), notes.join(' '));
       return line;
     }),
-    ...shown.common.map((note) => {
-      const line = document.createElement('p');
-      line.textContent = note;
-      return line;
-    }),
+    ...(shown.common.length
+      ? [Object.assign(document.createElement('p'), { textContent: shown.common.join(' ') })]
+      : []),
   );
   element('#missing').textContent = shown.missing.length
     ? copy.missing(shown.missing.join('; '))
@@ -443,6 +499,7 @@ async function show(shown: Shown, section: Section | null) {
       .filter((kind) => shown.sources[kind].length)
       .map((kind) => copy[kind](shown.sources[kind].join(', '))),
     shown.subject,
+    shown.noseUp,
   );
   element('#open').textContent = copy.open;
   element('#about').hidden = false;
@@ -473,7 +530,10 @@ async function show(shown: Shown, section: Section | null) {
       canvas,
       inflate(scene),
       inflate(tracts).then((bytes) => readTracts(bytes, catalogue.tracts)),
-      (edges) => letter(element('#stage .edges'), edges),
+      (edges, marked) => {
+        letter(element('#stage .edges'), edges);
+        element('#section').classList.toggle('unmarked', !marked);
+      },
     );
     // A stage that could not start is started anew by the next attempt.
     stage.catch(() => (stage = undefined));
@@ -486,10 +546,7 @@ async function show(shown: Shown, section: Section | null) {
     dress(app.getHostContext());
   } catch (error) {
     if (!current()) return;
-    fail(copy.failed, () => {
-      say(copy.loading);
-      void show(shown, section);
-    });
+    fail(copy.failed, () => void show(shown, section));
     console.error(error);
   }
 }
@@ -502,8 +559,15 @@ function dress(context: ReturnType<App['getHostContext']>) {
   const full = context?.displayMode === 'fullscreen';
   document.body.classList.toggle('full', full);
   const size = element('#size');
-  size.hidden = !status.hidden || !context?.availableDisplayModes?.includes('fullscreen');
+  size.hidden =
+    (!full && !status.hidden) || !context?.availableDisplayModes?.includes('fullscreen');
   size.title = size.ariaLabel = full ? copy.reduce : copy.enlarge;
+  size
+    .querySelector('path')!
+    .setAttribute(
+      'd',
+      full ? 'M2 6h4V2M14 6h-4V2M2 10h4v4M14 10h-4v4' : 'M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4',
+    );
   void stage?.then(
     ({ zoomable }) => zoomable(full),
     () => {},
@@ -520,14 +584,21 @@ app.onhostcontextchanged = () => dress(app.getHostContext());
 /** The answer has no picture: nothing of an earlier one may stand for it. */
 function refuse(message: string) {
   results++;
+  copy = COPY[asking];
+  document.documentElement.lang = asking;
   element('#about').hidden = true;
   fail(message);
 }
-app.ontoolcancelled = () => refuse(copy.cancelled);
+app.ontoolinput = ({ arguments: input }) => {
+  asking = String(input?.language ?? 'en').startsWith('fr') ? 'fr' : 'en';
+};
+app.ontoolcancelled = () => refuse(COPY[asking].cancelled);
 app.ontoolresult = ({ isError, structuredContent, content, _meta }) => {
   if (isError || !structuredContent) {
     const [first] = content;
-    refuse(first?.type === 'text' ? first.text : copy.failed);
+    // A protocol error is written for the model.
+    const said = first?.type === 'text' && !first.text.startsWith('MCP error');
+    refuse(said ? first.text : COPY[asking].failed);
   } else {
     void show(
       structuredContent as unknown as Shown,

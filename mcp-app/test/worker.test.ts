@@ -67,7 +67,7 @@ test('the Worker gives the answers of the local server', async () => {
 });
 
 test('only a POST to /mcp is answered, and the files are not served by themselves', async () => {
-  for (const path of ['/', '/view.html', '/planes/axial/0.json']) {
+  for (const path of ['/', '/view.json', '/planes/axial/0.json']) {
     assert.equal((await worker.fetch(new URL(path, ADDRESS))).status, 404, path);
   }
   const get = await worker.fetch(ADDRESS);
@@ -82,16 +82,28 @@ test('a malformed or oversized request is refused without a stack trace', async 
   assert.equal((await post(`"${'a'.repeat(100_001)}"`)).status, 413);
 });
 
+test('a batch gets one picture, not a hundred', async () => {
+  const read = { jsonrpc: '2.0', method: 'resources/read', params: { uri: 'ui://planum/region' } };
+  const batch = Array.from({ length: 100 }, (_, id) => ({ ...read, id }));
+  const answers = (await (await post(JSON.stringify(batch))).json()) as any[];
+  assert.equal(answers.length, 100);
+  assert.equal(answers.filter(({ result }) => result).length, 1);
+});
+
 test('a file that cannot be read is an error, and is logged', async (context) => {
   const logged = context.mock.method(console, 'error', () => {}).mock;
   const ASSETS = { fetch: async () => new Response(null, { status: 404 }) };
   const ask = async (method: string, params: object) => {
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method, params });
-    const answer = await hostedServer.fetch(new Request(ADDRESS, posted(body)), { ASSETS });
+    const answer = await hostedServer.fetch(
+      new Request(ADDRESS, posted(body)),
+      { ASSETS },
+      { waitUntil() {} },
+    );
     return (await answer.json()) as any;
   };
   const view = await ask('resources/read', { uri: 'ui://planum/region' });
-  assert.match(view.error.message, /view\.html could not be read \(404\)/);
+  assert.match(view.error.message, /view\.json could not be read \(404\)/);
   const { result } = await ask('tools/call', {
     name: 'show_brain_regions',
     arguments: { regions: ['thalamus'] },

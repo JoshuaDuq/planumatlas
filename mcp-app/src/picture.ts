@@ -1,4 +1,4 @@
-import { type Letter } from './stage.ts';
+import type { Edges, Letter } from './stage.ts';
 import { type Plane, PLANES, type Section } from './section.ts';
 
 const ENDS: [Letter, Letter][] = [
@@ -8,12 +8,15 @@ const ENDS: [Letter, Letter][] = [
 ];
 
 /** The anatomical direction at each edge of a section. */
-export function sectionEdges(plane: Plane) {
+export function sectionEdges(plane: Plane): Edges {
   const { across, up } = PLANES[plane];
   const [left, right] = across[1] > 0 ? ENDS[across[0]]! : ENDS[across[0]]!.toReversed();
   const [bottom, top] = ENDS[up[0]]!;
-  return { left: left!, right: right!, bottom, top };
+  return { left: [left!], right: [right!], bottom: [bottom], top: [top] };
 }
+
+/** The directions the slider moves toward, at its two ends. */
+export const sliderEnds = (plane: Plane) => ENDS[PLANES[plane].normal]!;
 
 /** The section, as large as the canvas holds. */
 function fit(canvas: HTMLCanvasElement, columns: number, rows: number) {
@@ -22,6 +25,20 @@ function fit(canvas: HTMLCanvasElement, columns: number, rows: number) {
     scale,
     left: (canvas.width - columns * scale) / 2,
     top: (canvas.height - rows * scale) / 2,
+  };
+}
+
+/** Room for a letter beside the section, in CSS pixels: above or below it, and at its sides. */
+const LETTER = { high: 15, wide: 26 };
+/** How far in from the top and the left of the canvas the letters stand, beside the section. */
+export function lettersAt(canvas: HTMLCanvasElement, { across, up }: Section) {
+  const { left, top } = fit(canvas, across[1] - across[0] + 1, up[1] - up[0] + 1);
+  const ratio = canvas.width / canvas.clientWidth;
+  const [down, along] = [top / ratio, left / ratio];
+  // Without that room, they stand on the picture.
+  return {
+    top: down < LETTER.high ? 8 : down - LETTER.high,
+    left: Math.max(0, along - LETTER.wide),
   };
 }
 
@@ -90,9 +107,13 @@ export function drawSection(
     context.globalAlpha = 0.4;
     context.fill(inside);
     context.globalAlpha = 1;
-    context.lineWidth = (1.5 * ratio) / scale;
+    // Only inside the cut, so that the line does not widen a thin structure.
+    context.save();
+    context.clip(inside);
+    context.lineWidth = (2 * ratio) / scale;
     context.lineCap = 'round';
     context.stroke(outline);
+    context.restore();
     const radius = Math.max(0.5, (1.25 * ratio) / scale);
     for (const dot of dots) {
       context.fillStyle = dot.color;

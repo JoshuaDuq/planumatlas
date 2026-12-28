@@ -3,13 +3,14 @@ import {
   BufferGeometry,
   Color,
   CylinderGeometry,
+  EqualStencilFunc,
+  NotEqualStencilFunc,
+  ReplaceStencilOp,
   DirectionalLight,
   DoubleSide,
   Group,
   HemisphereLight,
   InstancedMesh,
-  LineBasicMaterial,
-  LineSegments,
   Mesh,
   MeshStandardMaterial,
   Object3D,
@@ -22,6 +23,9 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 // The decoder without WebAssembly, which a chat client's content policy blocks.
 import { MeshoptDecoder } from '../node_modules/meshoptimizer/meshopt_decoder_reference.js';
@@ -45,12 +49,16 @@ const VEIL = '#dcdcdc';
 /** The slider's own, for the line it moves. */
 const SECTION = '#7fd0cc';
 /** What stands for the three directions in the key. */
-export const DIRECTIONS = 'linear-gradient(90deg, #e5484d 33%, #46a758 33% 67%, #3e63dd 67%)';
+export const DIRECTIONS = 'linear-gradient(90deg, #f00 33%, #0f0 33% 67%, #00f 67%)';
 /** A tapped part that has no colour of its own. */
 export const TAPPED = '#ffffff';
 /** The brain's outside, drawn around whatever is asked for. */
 const SULCUS = /^destrieux:/;
 const CONTEXT = /^desikan:|lobule|crus|vermis|midbrain|pons|medulla/;
+/** The midbrain's label leaves out the nuclei in it: without them the outline has holes. */
+const STEM = /midbrain|pons|medulla|substantia-nigra|red-nucleus|:vta$|inferior-colliculus/;
+/** A gyrus is an open patch, and shows its inner face from the other side of the brain. */
+const BOTH_FACES = { side: DoubleSide, forceSinglePass: true };
 const FIELD_OF_VIEW = 30;
 /** A sulcus is a part of the cortex too, and is drawn this much nearer, over the same surface. */
 const NEARER = 0.001;
@@ -58,10 +66,13 @@ const NEARER = 0.001;
 const STREAMLINE_RADIUS_MM = 0.3;
 const rod = new CylinderGeometry(1, 1, 1, 5, 1, true);
 const KEY_TURN = Math.PI / 24;
+/** The cosine between the view and a section's normal over which its outline is left out. */
+const FACE_ON = 0.85;
 
 type Direction = [number, number, number];
 export type Letter = 'R' | 'L' | 'S' | 'I' | 'P' | 'A';
-export type Edges = Record<'left' | 'right' | 'top' | 'bottom', Letter>;
+/** One letter, or two where the picture is oblique. */
+export type Edges = Record<'left' | 'right' | 'top' | 'bottom', Letter[]>;
 
 /** The model's axes: x right, y superior, z posterior. */
 const ENDS: [Letter, Letter][] = [
@@ -70,18 +81,21 @@ const ENDS: [Letter, Letter][] = [
   ['A', 'P'],
 ];
 
-/** The anatomical direction nearest each edge of the picture. */
+/** Of the nearest direction, how much of the next one must there be to be lettered too. */
+const OBLIQUE = 0.65;
+
+/** The anatomical direction nearest each edge of the picture, then the next one if it is close. */
 function edgesOf(camera: PerspectiveCamera): Edges {
   const [across, upward] = [0, 1].map((column) => {
     const direction = new Vector3().setFromMatrixColumn(camera.matrixWorld, column).toArray();
-    const axis = direction.reduce(
-      (best, value, index) => (Math.abs(value) > Math.abs(direction[best]!) ? index : best),
-      0,
-    );
-    const [low, high] = ENDS[axis]!;
-    return direction[axis]! > 0 ? [low, high] : [high, low];
-  }) as [[Letter, Letter], [Letter, Letter]];
-  return { left: across[0], right: across[1], bottom: upward[0], top: upward[1] };
+    const size = (axis: number) => Math.abs(direction[axis]!);
+    const near = [0, 1, 2].toSorted((a, b) => size(b) - size(a));
+    const lettered = near.filter((axis) => size(axis) >= OBLIQUE * size(near[0]!)).slice(0, 2);
+    const toward = (sign: number) =>
+      lettered.map((axis) => ENDS[axis]![direction[axis]! * sign > 0 ? 1 : 0]);
+    return [toward(-1), toward(1)] as const;
+  });
+  return { left: across![0], right: across![1], bottom: upward![0], top: upward![1] };
 }
 
 /** Where the camera stands. */
@@ -93,16 +107,14 @@ function standpoint({ view, sides }: Shown): Direction {
     case 'medial':
       return [-outward, 0, 0];
     // OrbitControls turns about one fixed axis, up. From a hair behind it, the back of the brain is
-    // at the top seen from below, and the front seen from above.
+    // at the top.
     case 'inferior':
       return [0, -1, 0.001];
-    case 'superior':
-      return [0, 1, 0.001];
     // From the side, high enough to see over to the other hemisphere.
     case 'raised':
       return [outward, 0.6, 0];
     case 'oblique':
-      // Nearer the side than the front: at 45° the letters at the edges would be a toss-up.
+      // Nearer the side than the front, so that the first letter at each edge is the side's.
       return [outward * 0.8, 0.35, -0.7];
     // From above, the putamen and the caudate hide the pallidum and the subthalamic nucleus.
     case 'low':
@@ -147,9 +159,9 @@ export async function createStage(
   canvas: HTMLCanvasElement,
   glb: Promise<ArrayBuffer>,
   tracts: Promise<Map<string, Tract>>,
-  onTurn: (edges: Edges) => void,
+  onTurn: (edges: Edges, marked: boolean) => void,
 ) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true });
+  const renderer = new WebGLRenderer({ canvas, antialias: true, stencil: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new Scene();
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.01, 5);
@@ -172,19 +184,27 @@ export async function createStage(
 
   // Counted as transparent so that three.js draws them after what they are seen through.
   const lit = COLORS.map(
-    (color) => new MeshStandardMaterial({ color, roughness: 0.55, transparent: true }),
+    (color) =>
+      new MeshStandardMaterial({ color, roughness: 0.55, ...BOTH_FACES, transparent: true }),
   );
   /** Lets the colours of the directions through. */
   const plain = new MeshStandardMaterial({ roughness: 0.55 });
   const tissue = new MeshStandardMaterial({ color: TISSUE, roughness: 0.6 });
   // Depth first, then colour: only the nearest cortex tints what lies behind it.
   const nearest = new MeshStandardMaterial({ colorWrite: false, transparent: true });
+  /** Of a patch of cortex too, which is open and may show its inner face. */
+  const nearestOpen = new MeshStandardMaterial({
+    colorWrite: false,
+    ...BOTH_FACES,
+    transparent: true,
+  });
   // Clear where it faces the reader and dense where it turns away, so that the folds are seen to
   // pass in front.
-  const sheer = (color: string, least: number) => {
+  const sheer = (color: string, least: number, most = 0.8, faces = {}) => {
     const material = new MeshStandardMaterial({
       color,
       roughness: 0.6,
+      ...faces,
       transparent: true,
       depthWrite: false,
     });
@@ -192,16 +212,23 @@ export async function createStage(
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `float turned = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-        diffuseColor.a = mix(${least}, 0.8, turned * turned);
+        diffuseColor.a = mix(${least}, ${most.toFixed(2)}, turned * turned);
         #include <opaque_fragment>`,
       );
     };
-    material.customProgramCacheKey = () => `sheer ${least}`;
+    material.customProgramCacheKey = () => `sheer ${least} ${most}`;
     return material;
   };
   const veil = sheer(VEIL, 0.12);
-  const behind = COLORS.map((color) => sheer(color, 0.3));
-  const front = COLORS.map((color) => sheer(color, 0));
+  /** The same where a coloured structure lies behind, fainter, so that its folds do not cross it out. */
+  const veilOver = sheer(VEIL, 0.05, 0.3);
+  const inFront = { stencilWrite: true, stencilRef: 1 };
+  Object.assign(veil, inFront, { stencilFunc: NotEqualStencilFunc });
+  Object.assign(veilOver, inFront, { stencilFunc: EqualStencilFunc });
+  /** Of the brainstem, around the nuclei that lie in it. */
+  const shell = sheer(VEIL, 0.22, 0.45);
+  const behind = COLORS.map((color) => sheer(color, 0.6, 0.8, BOTH_FACES));
+  const front = COLORS.map((color) => sheer(color, 0, 0.8, BOTH_FACES));
   const over = COLORS.map((color) => {
     const material = new MeshStandardMaterial({
       color,
@@ -219,7 +246,18 @@ export async function createStage(
     };
     return material;
   });
-  const tapped = new MeshStandardMaterial({ color: TAPPED, roughness: 0.6 });
+  for (const material of [...lit, ...behind, ...over, plain])
+    Object.assign(material, inFront, { stencilZPass: ReplaceStencilOp });
+  // Counted as transparent so that it keeps its depth among what was asked for.
+  const tapped = new MeshStandardMaterial({
+    color: TAPPED,
+    roughness: 0.6,
+    ...BOTH_FACES,
+    transparent: true,
+  });
+  // A tapped fold of the see-through cortex goes behind what lies inside, and tints it from the front.
+  const backing = new MeshStandardMaterial({ color: TAPPED, roughness: 0.6, ...BOTH_FACES });
+  const pale = sheer(TAPPED, 0.45);
   let touched: (() => void) | null = null;
   let seen = false;
   let asked = new Set<string>();
@@ -228,12 +266,23 @@ export async function createStage(
   let around = new Set<string>();
   /** The brain's whole surface as drawn, whatever its colour. */
   let surface: string[] = [];
-  const plane = new LineSegments(
-    new BufferGeometry(), // Drawn after the see-through cortex, which hides its far side.
-    new LineBasicMaterial({ color: SECTION, transparent: true }),
-  );
-  plane.renderOrder = 5;
-  scene.add(plane);
+  /** The section's outline on the brain, over a dark edge that sets it off from the cortex. */
+  const outline = [
+    { color: '#060709', linewidth: 3.5, opacity: 0.55 },
+    { color: SECTION, linewidth: 1.5, opacity: 1 },
+  ].map((look, order) => {
+    const line = new LineSegments2(
+      new LineSegmentsGeometry(),
+      new LineMaterial({ ...look, transparent: true, depthWrite: false }),
+    );
+    // After the see-through cortex, which hides its far side.
+    line.renderOrder = 5 + order;
+    // Nothing is drawn until the first section, whose geometry has points to bound.
+    line.visible = false;
+    return line;
+  });
+  scene.add(...outline);
+  let section: Section | null = null;
   const veils = new Group();
   /** Forgets how near those structures are, before what they hold is drawn. */
   const fresh = new Mesh(new BufferGeometry(), nearest);
@@ -248,8 +297,13 @@ export async function createStage(
   controls.enableZoom = false;
 
   const draw = () => {
+    // Seen face on, a section has no edge on the brain: its outline would only follow the folds.
+    const away = camera.position.clone().sub(controls.target).normalize();
+    const facing = section && Math.abs([away.x, away.z, away.y][PLANES[section.plane].normal]!);
+    const marked = facing !== null && facing < FACE_ON;
+    for (const line of outline) line.visible = marked;
     renderer.render(scene, camera);
-    onTurn(edgesOf(camera));
+    onTurn(edgesOf(camera), marked);
   };
   controls.addEventListener('change', draw);
   const TURNS: Record<string, () => void> = {
@@ -277,16 +331,21 @@ export async function createStage(
   };
 
   let radius = 0;
-  /** Stands back until the whole brain, however it is turned, fits the narrower side. */
+  /** From where the whole brain, however it is turned, fits the narrower side. */
+  let farthest = 0;
+  /** Stands there, or as much nearer as the reader had come. */
   function frame() {
     if (!radius) return;
     const half = (FIELD_OF_VIEW * Math.PI) / 360;
     const narrow = Math.min(half, Math.atan(Math.tan(half) * camera.aspect));
-    const direction = camera.position.clone().sub(controls.target).normalize();
-    const distance = radius / Math.sin(narrow);
-    controls.minDistance = distance / 4;
-    controls.maxDistance = distance;
-    camera.position.copy(controls.target).addScaledVector(direction, distance);
+    const direction = camera.position.clone().sub(controls.target);
+    const nearness = farthest ? direction.length() / farthest : 1;
+    farthest = radius / Math.sin(narrow);
+    controls.minDistance = farthest / 4;
+    controls.maxDistance = farthest;
+    camera.position
+      .copy(controls.target)
+      .addScaledVector(direction.normalize(), farthest * nearness);
     controls.update();
   }
   new ResizeObserver(resize).observe(canvas);
@@ -307,25 +366,27 @@ export async function createStage(
 
   const middle = new Vector3();
   /** Draws where the section crosses the brain's surface. */
-  function trace(section: Section | null) {
-    plane.visible = section !== null;
-    if (section) {
+  function trace(shown: Section | null) {
+    section = shown;
+    if (shown) {
       // Drawn a hair outside the surface, so that the surface does not hide it.
-      const ends = surface.flatMap((id) => cut(id, section));
-      plane.geometry.dispose();
-      plane.geometry = new BufferGeometry().setFromPoints(
+      const ends = surface.flatMap((id) => cut(id, shown));
+      const { normal, across, up: upward } = PLANES[shown.plane];
+      const geometry = new LineSegmentsGeometry().setPositions(
         Array.from({ length: ends.length / 2 }, (_, end) => {
-          const { normal, across, up: upward } = PLANES[section.plane];
           const at = [0, 0, 0];
-          at[normal] = section.at;
+          at[normal] = shown.at;
           at[across[0]] = across[1] * ends[end * 2]!;
           at[upward[0]] = upward[1] * ends[end * 2 + 1]!;
           return new Vector3(at[0]! / 1000, at[2]! / 1000, -at[1]! / 1000)
             .sub(middle)
             .multiplyScalar(1.006)
-            .add(middle);
-        }),
+            .add(middle)
+            .toArray();
+        }).flat(),
       );
+      outline[0]!.geometry.dispose();
+      for (const line of outline) line.geometry = geometry;
     }
   }
 
@@ -335,9 +396,11 @@ export async function createStage(
   canvas.addEventListener('webglcontextrestored', () => draw());
   if (lending) {
     let lent = false;
-    new IntersectionObserver(([entry]) => {
-      if (entry!.isIntersecting === !lent) return;
-      lent = !entry!.isIntersecting;
+    new IntersectionObserver((entries) => {
+      // Several can wait: the last one says how things stand.
+      const { isIntersecting } = entries.at(-1)!;
+      if (isIntersecting === !lent) return;
+      lent = !isIntersecting;
       if (lent) lending.loseContext();
       else lending.restoreContext();
     }).observe(canvas);
@@ -381,9 +444,18 @@ export async function createStage(
         .filter((id) => !asked.has(id))
         .map((id) => meshes.get(id)!)
         .map((mesh) => ({ mesh, visible: mesh.visible, material: mesh.material }));
-      for (const { mesh } of before) Object.assign(mesh, { visible: true, material: tapped });
+      const folds = veils.children.filter(
+        (layer): layer is Mesh =>
+          layer instanceof Mesh && layer.material === veil && ids.includes(layer.userData.id),
+      );
+      for (const { mesh } of before) {
+        const folded = folds.some(({ geometry }) => geometry === mesh.geometry);
+        Object.assign(mesh, { visible: true, material: folded ? backing : tapped });
+      }
+      for (const fold of folds) fold.material = pale;
       touched = () => {
         for (const { mesh, ...was } of before) Object.assign(mesh, was);
+        for (const fold of folds) fold.material = veil;
       };
       draw();
     },
@@ -398,8 +470,8 @@ export async function createStage(
       .filter((id) => id.startsWith('learning:'))
       .toSorted((a, b) => Number(CONTEXT.test(a)) - Number(CONTEXT.test(b))),
     /** Moves the line that marks the section. */
-    moveTo(section: Section) {
-      trace(section);
+    moveTo(to: Section) {
+      trace(to);
       draw();
     },
     show(shown: Shown) {
@@ -425,7 +497,6 @@ export async function createStage(
       if (missing.length) throw new Error(`No mesh for ${missing.join(', ')}.`);
       const oneSide = shown.view === 'medial' ? shown.sides[0] : null;
       veils.clear();
-      veils.add(fresh);
       asked = new Set(color.keys());
       const through = new Map(
         shown.regions.flatMap(({ members, open: isOpen }, index) =>
@@ -448,26 +519,51 @@ export async function createStage(
           mesh.instanceColor = shown.byDirection ? mesh.userData.directions : null;
         }
         const own = through.get(id);
-        if (own === undefined && (!facing || !shown.seeThrough || !context || color.has(id)))
-          continue;
+        const stem = shown.inBrainstem && facing && STEM.test(id);
+        const veiled = shown.seeThrough && facing && context && !color.has(id);
+        if (own === undefined && !stem && !veiled) continue;
         // A see-through structure is painted under what it holds, whose colour the key gives, and
         // its folds over it.
         const layers =
           own === undefined
             ? ([
-                [3, nearest],
-                [4, veil],
+                ...(stem
+                  ? ([
+                      [-3, nearest],
+                      [-2, shell],
+                    ] as const)
+                  : []),
+                ...(veiled
+                  ? ([
+                      [3, nearest],
+                      [4, veil],
+                      [4, veilOver],
+                    ] as const)
+                  : []),
               ] as const)
             : ([
-                [-3, nearest],
+                [-3, nearestOpen],
                 [-2, behind[own]!],
-                [1, nearest],
+                [1, nearestOpen],
                 [2, front[own]!],
               ] as const);
         for (const [order, material] of layers) {
           const layer = new Mesh(mesh.geometry, material);
           layer.applyMatrix4(mesh.matrixWorld);
           layer.renderOrder = order;
+          layer.userData.id = id;
+          veils.add(layer);
+        }
+      }
+      // A solid cortex hides what lies behind it: nothing is forgotten.
+      if (shown.seeThrough || sheers.size) veils.add(fresh);
+      if (!shown.seeThrough && sheers.size) {
+        // It is only the see-through structures that are, and the cortex around them stays.
+        for (const id of around) {
+          const { geometry, matrixWorld } = meshes.get(id)!;
+          const layer = new Mesh(geometry, nearest);
+          layer.applyMatrix4(matrixWorld);
+          layer.renderOrder = -0.5;
           veils.add(layer);
         }
       }
@@ -487,6 +583,7 @@ export async function createStage(
       }
       middle.copy(center);
       trace(null);
+      farthest = 0;
       controls.target.copy(center);
       camera.position.copy(center).add(new Vector3(...standpoint(shown)));
       resize();
