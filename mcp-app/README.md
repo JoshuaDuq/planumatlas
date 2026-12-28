@@ -86,5 +86,8 @@ npm run build && npx wrangler deploy
 
 ## Before a public release
 
-- A trial in Claude and in ChatGPT. The view is 3.6 MB.
-- A privacy policy, a documentation page and the directory listings' screenshots.
+- A trial in the Claude app and in ChatGPT. The view is 3.6 MB.
+
+The [documentation page](../docs/features/claude-connector.md) and the
+[privacy policy](../docs/reference/connector-privacy.md) are part of the site's docs. A change to what
+the server receives or logs changes the policy too.

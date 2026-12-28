@@ -11,6 +11,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Definitions of cortical and deep regions link functions they name, such as working memory or
   face recognition, to their maps in the Functions tab. A function is linked where its map reaches
   the region, on the side shown.
+- A connector draws Planum's structures and tracts inside a conversation with Claude.
 
 ### Changed
 

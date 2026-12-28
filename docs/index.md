@@ -69,6 +69,7 @@ Each value in Table 1 was measured on CDMD `sub_013`, except where the template 
 - [Published coordinates](features/published-coordinates.md)
 - [Overlays](features/overlays.md)
 - [Sharing and snapshots](features/sharing-and-snapshots.md)
+- [Claude connector](features/claude-connector.md)
 :::
 
 :::{container}
@@ -179,6 +180,7 @@ features/lesion-report
 features/published-coordinates
 features/overlays
 features/sharing-and-snapshots
+features/claude-connector
 ```
 
 ```{toctree}
@@ -235,6 +237,7 @@ features/disorder-effects
 :caption: References
 
 reference/references
+reference/connector-privacy
 ```
 
 ```{toctree}
