@@ -34,7 +34,6 @@ import * as disorders from './areas/disorders.ts';
 import * as strokeCases from './areas/strokeCases.ts';
 import * as territories from './areas/territories.ts';
 import * as cerebellarFunctions from './areas/cerebellarFunctions.ts';
-import * as shortcuts from './areas/shortcuts.ts';
 import * as sides from './areas/sides.ts';
 import * as viewport from './areas/viewport.ts';
 import * as views from './areas/views.ts';
@@ -75,7 +74,6 @@ export const TRANSLATIONS = {
     strokeCases: strokeCases.en,
     territories: territories.en,
     cerebellarFunctions: cerebellarFunctions.en,
-    shortcuts: shortcuts.en,
     sides: sides.en,
     viewport: viewport.en,
     views: views.en,
@@ -115,7 +113,6 @@ export const TRANSLATIONS = {
     strokeCases: strokeCases.fr,
     territories: territories.fr,
     cerebellarFunctions: cerebellarFunctions.fr,
-    shortcuts: shortcuts.fr,
     sides: sides.fr,
     viewport: viewport.fr,
     views: views.fr,

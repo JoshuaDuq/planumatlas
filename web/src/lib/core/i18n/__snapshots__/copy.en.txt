@@ -2057,157 +2057,6 @@
   ],
   "caveat": "A group atlas from seven task-based fMRI datasets (Nettekoven et al. 2024), registered onto this brain from the SUIT template: not this brain’s measured function. Registration places borders a few millimetres off, and individual functional borders differ from the group’s. The atlas has no vestibular region, so lobule X lists other regions although it belongs to the vestibulocerebellum."
  },
- "shortcuts": {
-  "title": "Keyboard shortcuts and gestures",
-  "close": "Close",
-  "rangeTo": "to",
-  "groups": [
-   [
-    "Panel",
-    [
-     [
-      "/",
-      "Focus the search field"
-     ],
-     [
-      "← →",
-      "On the mode tabs: move between Anatomy, Functions, Deficits, Circuits and Tracts"
-     ],
-     [
-      "Esc",
-      "In a detail view: back to the list. Elsewhere: clear the search, then the selection, then the function or deficit"
-     ],
-     [
-      "↑ ↓",
-      "Move through results or the tree"
-     ],
-     [
-      "→ ←",
-      "In the tree: open or close a group, or reach a group’s eyes or a structure’s side keys"
-     ],
-     [
-      "Home End",
-      "First or last row of the tree or of the deficits"
-     ],
-     [
-      "Enter",
-      "Select the focused region"
-     ],
-     [
-      "V",
-      "Hide or show the focused side of a tree row"
-     ]
-    ]
-   ],
-   [
-    "Model",
-    [
-     [
-      "Tab",
-      "Move focus to the model"
-     ],
-     [
-      "← → ↑ ↓",
-      "Turn the model, once it has focus"
-     ],
-     [
-      "Shift ← → ↑ ↓",
-      "Move the model across the view, once it has focus"
-     ],
-     [
-      "+ −",
-      "Zoom the model in or out"
-     ],
-     [
-      "1 – 6",
-      "Left, right, anterior, posterior, superior, inferior view"
-     ],
-     [
-      "0",
-      "Return to the oblique view"
-     ],
-     [
-      "F",
-      "Focus the selected region, or end the focus"
-     ],
-     [
-      "I",
-      "Isolate or restore the selected region"
-     ],
-     [
-      "Ctrl Z",
-      "Undo the last hide, show or isolate (⌘ Z on a Mac)"
-     ]
-    ]
-   ],
-   [
-    "Display",
-    [
-     [
-      "C",
-      "Show or hide the cortex"
-     ],
-     [
-      "U",
-      "Show or hide internal anatomy"
-     ],
-     [
-      "S",
-      "Show or hide the spinal cord"
-     ],
-     [
-      "H",
-      "Cycle hemisphere: both, left, right"
-     ],
-     [
-      "E",
-      "Pull the structures apart, or put them back"
-     ],
-     [
-      "N",
-      "Show or hide names on the brain"
-     ],
-     [
-      "M",
-      "Open or close linked MRI slices; in Tracts, they draw the tracts"
-     ],
-     [
-      "?",
-      "Open this list"
-     ]
-    ]
-   ]
-  ],
-  "gestures": [
-   "Mouse and touch",
-   [
-    [
-     "Drag",
-     "Turn the model"
-    ],
-    [
-     "Drag with two fingers, right-drag or Shift-drag",
-     "Move the model across the view"
-    ],
-    [
-     "Pinch or scroll",
-     "Zoom in or out where you point"
-    ],
-    [
-     "Tap or click",
-     "Select a region"
-    ],
-    [
-     "Double-tap or double-click",
-     "Centre the view on that point. The model then turns around it."
-    ]
-   ]
-  ],
-  "singleKeys": "Single-key shortcuts",
-  "singleKeysOn": "On",
-  "singleKeysOff": "Off",
-  "singleKeysNote": "Letters, numbers, / and ? anywhere on the page"
- },
  "sides": {
   "glyphs": {
    "left": "L",
@@ -4493,6 +4342,157 @@
   "bibtexDownloaded": "BibTeX file downloaded.",
   "risDownloaded": "RIS file downloaded.",
   "intendedUse": "For research and education. Planum is not a medical device and must not be used for diagnosis, treatment or any other clinical decision."
+ },
+ "shortcuts": {
+  "title": "Keyboard shortcuts and gestures",
+  "close": "Close",
+  "rangeTo": "to",
+  "groups": [
+   [
+    "Panel",
+    [
+     [
+      "/",
+      "Focus the search field"
+     ],
+     [
+      "← →",
+      "On the mode tabs: move between Anatomy, Functions, Deficits, Circuits and Tracts"
+     ],
+     [
+      "Esc",
+      "In a detail view: back to the list. Elsewhere: clear the search, then the selection, then the function or deficit"
+     ],
+     [
+      "↑ ↓",
+      "Move through results or the tree"
+     ],
+     [
+      "→ ←",
+      "In the tree: open or close a group, or reach a group’s eyes or a structure’s side keys"
+     ],
+     [
+      "Home End",
+      "First or last row of the tree or of the deficits"
+     ],
+     [
+      "Enter",
+      "Select the focused region"
+     ],
+     [
+      "V",
+      "Hide or show the focused side of a tree row"
+     ]
+    ]
+   ],
+   [
+    "Model",
+    [
+     [
+      "Tab",
+      "Move focus to the model"
+     ],
+     [
+      "← → ↑ ↓",
+      "Turn the model, once it has focus"
+     ],
+     [
+      "Shift ← → ↑ ↓",
+      "Move the model across the view, once it has focus"
+     ],
+     [
+      "+ −",
+      "Zoom the model in or out"
+     ],
+     [
+      "1 – 6",
+      "Left, right, anterior, posterior, superior, inferior view"
+     ],
+     [
+      "0",
+      "Return to the oblique view"
+     ],
+     [
+      "F",
+      "Focus the selected region, or end the focus"
+     ],
+     [
+      "I",
+      "Isolate or restore the selected region"
+     ],
+     [
+      "Ctrl Z",
+      "Undo the last hide, show or isolate (⌘ Z on a Mac)"
+     ]
+    ]
+   ],
+   [
+    "Display",
+    [
+     [
+      "C",
+      "Show or hide the cortex"
+     ],
+     [
+      "U",
+      "Show or hide internal anatomy"
+     ],
+     [
+      "S",
+      "Show or hide the spinal cord"
+     ],
+     [
+      "H",
+      "Cycle hemisphere: both, left, right"
+     ],
+     [
+      "E",
+      "Pull the structures apart, or put them back"
+     ],
+     [
+      "N",
+      "Show or hide names on the brain"
+     ],
+     [
+      "M",
+      "Open or close linked MRI slices; in Tracts, they draw the tracts"
+     ],
+     [
+      "?",
+      "Open this list"
+     ]
+    ]
+   ]
+  ],
+  "gestures": [
+   "Mouse and touch",
+   [
+    [
+     "Drag",
+     "Turn the model"
+    ],
+    [
+     "Drag with two fingers, right-drag or Shift-drag",
+     "Move the model across the view"
+    ],
+    [
+     "Pinch or scroll",
+     "Zoom in or out where you point"
+    ],
+    [
+     "Tap or click",
+     "Select a region"
+    ],
+    [
+     "Double-tap or double-click",
+     "Centre the view on that point. The model then turns around it."
+    ]
+   ]
+  ],
+  "singleKeys": "Single-key shortcuts",
+  "singleKeysOn": "On",
+  "singleKeysOff": "Off",
+  "singleKeysNote": "Letters, numbers, / and ? anywhere on the page"
  },
  "receptors": {
   "heading": "Receptor densities",

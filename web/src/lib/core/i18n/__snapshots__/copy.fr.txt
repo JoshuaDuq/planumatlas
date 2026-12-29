@@ -2057,157 +2057,6 @@
   ],
   "caveat": "Un atlas de groupe issu de sept jeux de données d’IRMf de tâches (Nettekoven et al. 2024), recalé sur ce cerveau depuis le gabarit SUIT<NNBSP>: pas la fonction mesurée de ce cerveau. Le recalage décale les limites de quelques millimètres, et les limites fonctionnelles individuelles diffèrent de celles du groupe. L’atlas n’a pas de région vestibulaire<NNBSP>: le lobule X indique donc d’autres régions, bien qu’il appartienne au vestibulocervelet."
  },
- "shortcuts": {
-  "title": "Raccourcis clavier et gestes",
-  "close": "Fermer",
-  "rangeTo": "à",
-  "groups": [
-   [
-    "Panneau",
-    [
-     [
-      "/",
-      "Activer le champ de recherche"
-     ],
-     [
-      "← →",
-      "Sur les onglets de mode<NNBSP>: passer entre Anatomie, Fonctions, Déficits, Circuits et Faisceaux"
-     ],
-     [
-      "Échap",
-      "Dans une vue détaillée<NNBSP>: revenir à la liste. Ailleurs<NNBSP>: effacer la recherche, puis la sélection, puis la fonction ou le déficit"
-     ],
-     [
-      "↑ ↓",
-      "Parcourir les résultats ou l’arborescence"
-     ],
-     [
-      "→ ←",
-      "Dans l’arbre<NNBSP>: ouvrir ou fermer un groupe, ou atteindre les yeux d’un groupe ou les touches de côté d’une structure"
-     ],
-     [
-      "Début Fin",
-      "Première ou dernière ligne de l’arbre ou des déficits"
-     ],
-     [
-      "Entrée",
-      "Sélectionner la région ciblée"
-     ],
-     [
-      "V",
-      "Masquer ou afficher le côté ciblé d’une ligne de l’arbre"
-     ]
-    ]
-   ],
-   [
-    "Modèle",
-    [
-     [
-      "Tab",
-      "Placer le focus sur le modèle"
-     ],
-     [
-      "← → ↑ ↓",
-      "Faire tourner le modèle, une fois ciblé"
-     ],
-     [
-      "Maj ← → ↑ ↓",
-      "Déplacer le modèle dans la vue, une fois ciblé"
-     ],
-     [
-      "+ −",
-      "Zoomer ou dézoomer le modèle"
-     ],
-     [
-      "1 – 6",
-      "Vue gauche, droite, antérieure, postérieure, supérieure, inférieure"
-     ],
-     [
-      "0",
-      "Revenir à la vue oblique"
-     ],
-     [
-      "F",
-      "Cibler la région sélectionnée, ou cesser de la cibler"
-     ],
-     [
-      "I",
-      "Isoler ou rétablir la région sélectionnée"
-     ],
-     [
-      "Ctrl Z",
-      "Annuler le dernier masquage, affichage ou isolement (⌘ Z sur Mac)"
-     ]
-    ]
-   ],
-   [
-    "Affichage",
-    [
-     [
-      "C",
-      "Afficher ou masquer le cortex"
-     ],
-     [
-      "U",
-      "Afficher ou masquer l’anatomie interne"
-     ],
-     [
-      "S",
-      "Afficher ou masquer la moelle épinière"
-     ],
-     [
-      "H",
-      "Changer d’hémisphère<NNBSP>: les deux, gauche, droite"
-     ],
-     [
-      "E",
-      "Écarter les structures, ou les remettre en place"
-     ],
-     [
-      "N",
-      "Afficher ou masquer les noms sur le cerveau"
-     ],
-     [
-      "M",
-      "Ouvrir ou fermer les coupes IRM<NNBSP>; dans Faisceaux, elles tracent les faisceaux"
-     ],
-     [
-      "?",
-      "Ouvrir cette liste"
-     ]
-    ]
-   ]
-  ],
-  "gestures": [
-   "Souris et écran tactile",
-   [
-    [
-     "Glisser",
-     "Faire tourner le modèle"
-    ],
-    [
-     "Glisser à deux doigts, avec le bouton droit ou avec Maj",
-     "Déplacer le modèle dans la vue"
-    ],
-    [
-     "Pincer ou défiler",
-     "Zoomer ou dézoomer autour du point visé"
-    ],
-    [
-     "Toucher ou cliquer",
-     "Sélectionner une région"
-    ],
-    [
-     "Toucher deux fois ou double-cliquer",
-     "Centrer la vue sur ce point. Le modèle tourne ensuite autour de lui."
-    ]
-   ]
-  ],
-  "singleKeys": "Raccourcis à une touche",
-  "singleKeysOn": "Oui",
-  "singleKeysOff": "Non",
-  "singleKeysNote": "Lettres, chiffres, / et ? partout dans la page"
- },
  "sides": {
   "glyphs": {
    "left": "G",
@@ -4468,6 +4317,157 @@
   "bibtexDownloaded": "Fichier BibTeX téléchargé.",
   "risDownloaded": "Fichier RIS téléchargé.",
   "intendedUse": "Pour la recherche et l’enseignement. Planum n’est pas un dispositif médical et ne doit pas servir au diagnostic, au traitement ni à aucune autre décision clinique."
+ },
+ "shortcuts": {
+  "title": "Raccourcis clavier et gestes",
+  "close": "Fermer",
+  "rangeTo": "à",
+  "groups": [
+   [
+    "Panneau",
+    [
+     [
+      "/",
+      "Activer le champ de recherche"
+     ],
+     [
+      "← →",
+      "Sur les onglets de mode<NNBSP>: passer entre Anatomie, Fonctions, Déficits, Circuits et Faisceaux"
+     ],
+     [
+      "Échap",
+      "Dans une vue détaillée<NNBSP>: revenir à la liste. Ailleurs<NNBSP>: effacer la recherche, puis la sélection, puis la fonction ou le déficit"
+     ],
+     [
+      "↑ ↓",
+      "Parcourir les résultats ou l’arborescence"
+     ],
+     [
+      "→ ←",
+      "Dans l’arbre<NNBSP>: ouvrir ou fermer un groupe, ou atteindre les yeux d’un groupe ou les touches de côté d’une structure"
+     ],
+     [
+      "Début Fin",
+      "Première ou dernière ligne de l’arbre ou des déficits"
+     ],
+     [
+      "Entrée",
+      "Sélectionner la région ciblée"
+     ],
+     [
+      "V",
+      "Masquer ou afficher le côté ciblé d’une ligne de l’arbre"
+     ]
+    ]
+   ],
+   [
+    "Modèle",
+    [
+     [
+      "Tab",
+      "Placer le focus sur le modèle"
+     ],
+     [
+      "← → ↑ ↓",
+      "Faire tourner le modèle, une fois ciblé"
+     ],
+     [
+      "Maj ← → ↑ ↓",
+      "Déplacer le modèle dans la vue, une fois ciblé"
+     ],
+     [
+      "+ −",
+      "Zoomer ou dézoomer le modèle"
+     ],
+     [
+      "1 – 6",
+      "Vue gauche, droite, antérieure, postérieure, supérieure, inférieure"
+     ],
+     [
+      "0",
+      "Revenir à la vue oblique"
+     ],
+     [
+      "F",
+      "Cibler la région sélectionnée, ou cesser de la cibler"
+     ],
+     [
+      "I",
+      "Isoler ou rétablir la région sélectionnée"
+     ],
+     [
+      "Ctrl Z",
+      "Annuler le dernier masquage, affichage ou isolement (⌘ Z sur Mac)"
+     ]
+    ]
+   ],
+   [
+    "Affichage",
+    [
+     [
+      "C",
+      "Afficher ou masquer le cortex"
+     ],
+     [
+      "U",
+      "Afficher ou masquer l’anatomie interne"
+     ],
+     [
+      "S",
+      "Afficher ou masquer la moelle épinière"
+     ],
+     [
+      "H",
+      "Changer d’hémisphère<NNBSP>: les deux, gauche, droite"
+     ],
+     [
+      "E",
+      "Écarter les structures, ou les remettre en place"
+     ],
+     [
+      "N",
+      "Afficher ou masquer les noms sur le cerveau"
+     ],
+     [
+      "M",
+      "Ouvrir ou fermer les coupes IRM<NNBSP>; dans Faisceaux, elles tracent les faisceaux"
+     ],
+     [
+      "?",
+      "Ouvrir cette liste"
+     ]
+    ]
+   ]
+  ],
+  "gestures": [
+   "Souris et écran tactile",
+   [
+    [
+     "Glisser",
+     "Faire tourner le modèle"
+    ],
+    [
+     "Glisser à deux doigts, avec le bouton droit ou avec Maj",
+     "Déplacer le modèle dans la vue"
+    ],
+    [
+     "Pincer ou défiler",
+     "Zoomer ou dézoomer autour du point visé"
+    ],
+    [
+     "Toucher ou cliquer",
+     "Sélectionner une région"
+    ],
+    [
+     "Toucher deux fois ou double-cliquer",
+     "Centrer la vue sur ce point. Le modèle tourne ensuite autour de lui."
+    ]
+   ]
+  ],
+  "singleKeys": "Raccourcis à une touche",
+  "singleKeysOn": "Oui",
+  "singleKeysOff": "Non",
+  "singleKeysNote": "Lettres, chiffres, / et ? partout dans la page"
  },
  "receptors": {
   "heading": "Densités de récepteurs",

@@ -11,8 +11,10 @@ import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import * as comparison from './areas/comparison.ts';
 import * as mri from './areas/mri.ts';
 import * as provenance from './areas/provenance.ts';
+import * as shortcuts from './areas/shortcuts.ts';
 import { TRANSLATIONS, atlasSwitchLabel, t } from './index.ts';
 
+const SHORTCUTS = { en: shortcuts.en, fr: shortcuts.fr };
 const both = <A extends keyof typeof TRANSLATIONS.en>(area: A) => ({
   en: TRANSLATIONS.en[area],
   fr: TRANSLATIONS.fr[area],
@@ -59,15 +61,13 @@ test('atlas switch labels are short names, not the full atlas title', () => {
 });
 
 test('UI actions and shortcuts are fully translated in English and French', () => {
-  for (const lang of ['en', 'fr']) {
+  for (const lang of ['en', 'fr'] as const) {
     assert.ok(t(lang, 'header').atlas);
     assert.ok(t(lang, 'navigator').clearSearch);
     assert.ok(t(lang, 'inspector').centroid);
     assert.ok(t(lang, 'viewport').snapshot);
 
-    const keys = t(lang, 'shortcuts')
-      .groups.flatMap(([, items]) => items)
-      .map(([key]) => key);
+    const keys = SHORTCUTS[lang].groups.flatMap(([, items]) => items).map(([key]) => key);
     const escape = lang === 'fr' ? 'Échap' : 'Esc';
     for (const expectedKey of ['F', 'I', 'M', 'C', 'S', 'H', '0', '1 – 6', '/', escape]) {
       assert.ok(keys.includes(expectedKey), `Missing shortcut ${expectedKey} in ${lang}`);
@@ -135,7 +135,7 @@ test('every area file is composed into both languages, once', () => {
   // the network matrix's with its dialog, the body map, language network and visual field panels' with the panel, a coordinate's Julich-Brain
   // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the stimulation, boundary, layer, network and agreement sections' with the section, the Statistics sheet's with
   // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay popover's and region table's
-  // with the Overlay tool. The lesion report's, the atlas overlap's, the provenance sheet's, the receptor sections' and the scan's tissue names load with what shows them.
+  // with the Overlay tool. The lesion report's, the atlas overlap's, the provenance sheet's, the shortcuts dialog's, the receptor sections' and the scan's tissue names load with what shows them.
   // Each comparison or finder dialog's wording loads with the dialog.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
@@ -169,6 +169,7 @@ test('every area file is composed into both languages, once', () => {
           'comparison',
           'lesion',
           'provenance',
+          'shortcuts',
           'receptors',
           'mri',
           'bilateral-effects',
@@ -303,9 +304,9 @@ test('the spoken tract filter result counts bundles in the reader’s grammar', 
 });
 
 test('the French Escape row names the function and the deficit, as the English row does', () => {
-  const row = (lang: string) =>
-    t(lang, 'shortcuts')
-      .groups.flatMap(([, items]) => items)
+  const row = (lang: 'en' | 'fr') =>
+    SHORTCUTS[lang].groups
+      .flatMap(([, items]) => items)
       .find(([key]) => key === (lang === 'fr' ? 'Échap' : 'Esc'))![1];
   assert.match(row('en'), /function or deficit$/);
   assert.match(row('fr'), /la fonction ou le déficit$/);
@@ -402,6 +403,7 @@ test('I18N-05 · the strings later chunks asked for read as approved, in both la
     path.split('.').reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], {
       ...TRANSLATIONS[lang],
       comparison: lang === 'fr' ? comparison.fr : comparison.en,
+      shortcuts: SHORTCUTS[lang],
     });
   for (const [path, en, fr] of rows) {
     assert.equal(at('en', path), en, path);
@@ -446,10 +448,8 @@ test('I18N-08 · the linked MRI names its tissue labels and edge letters in the 
 });
 
 test('I18N-09 · the shortcut sheet’s Escape and M rows say what each key does', () => {
-  const row = (lang: string, key: string) =>
-    t(lang, 'shortcuts')
-      .groups.flatMap(([, items]) => items)
-      .find(([name]) => name === key)![1];
+  const row = (lang: 'en' | 'fr', key: string) =>
+    SHORTCUTS[lang].groups.flatMap(([, items]) => items).find(([name]) => name === key)![1];
   assert.equal(
     row('en', 'Esc'),
     'In a detail view: back to the list. Elsewhere: clear the search, then the selection, then the function or deficit',

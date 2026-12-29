@@ -12,8 +12,7 @@
 -->
 <script lang="ts">
   import { PHONE_QUERY, type Language } from '../../lib/types/index.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
-  import type { ShortcutGroup } from '../../lib/core/i18n/areas/shortcuts.ts';
+  import * as words from '../../lib/core/i18n/areas/shortcuts.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Dialog from '../../lib/ui/Dialog.svelte';
 
@@ -49,7 +48,7 @@
     gesturesFirst = !instant && matchMedia(`${PHONE_QUERY}, (pointer: coarse)`).matches;
   });
 
-  const copy = $derived(t(lang, 'shortcuts'));
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
   const singleKeysId = $props.id();
 
   /** A dash between two keys is a range, not a key to press. */
@@ -58,7 +57,7 @@
 </script>
 
 <!-- A group's terms are keys drawn as caps, or, for the gestures, words that are no key to press. -->
-{#snippet group([title, rows]: ShortcutGroup, keys: boolean)}
+{#snippet group([title, rows]: words.ShortcutGroup, keys: boolean)}
   <div class="shortcuts-section">
     <h3 class="shortcuts-group">{title}</h3>
     <dl class="shortcuts-list" class:gestures={!keys}>

@@ -7,6 +7,7 @@ import { page, userEvent } from 'vitest/browser';
 import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { domainName } from '../../lib/core/catalog/neuropsych-domains.ts';
 import * as provenance from '../../lib/core/i18n/areas/provenance.ts';
+import * as shortcuts from '../../lib/core/i18n/areas/shortcuts.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { ASSET_BASE } from '../../../build/site.ts';
 import disordersFile from '../../../../public/models/cdmd/disorder-effects.json' with { type: 'json' };
@@ -494,7 +495,7 @@ describe('the dialogs', () => {
     await shell.open();
     await userEvent.click(button('More settings'));
     await userEvent.click(page.getByRole('button', { name: /Keyboard shortcuts/ }));
-    const dialog = dialogNamed('Keyboard shortcuts and gestures');
+    const dialog = await dialogArrived('Keyboard shortcuts and gestures');
     await vi.waitFor(() => expect(dialog.open).toBe(true));
     expect(shell.app.ports.shortcutsOpen()).toBe(true);
     expect(dialog.parentElement).toBe(shell.target);
@@ -506,10 +507,10 @@ describe('the dialogs', () => {
 
   test('the menu item opens it with the entry animation for a pointer and without it for the keyboard', async () => {
     await shell.open();
-    const dialog = dialogNamed('Keyboard shortcuts and gestures');
     const item = page.getByRole('button', { name: /Keyboard shortcuts/ });
     await userEvent.click(button('More settings'));
     await userEvent.click(item);
+    const dialog = await dialogArrived('Keyboard shortcuts and gestures');
     await vi.waitFor(() => expect(dialog.open).toBe(true));
     expect(dialog.hasAttribute('data-instant')).toBe(false);
     await userEvent.keyboard('{Escape}');
@@ -528,8 +529,8 @@ describe('the dialogs', () => {
     await shell.open();
     shell.app.chooseLanguage('fr');
     shell.app.ports.toggleShortcuts({ instant: true });
-    flushSync();
-    expect(dialogNamed(t('fr', 'shortcuts').title).open).toBe(true);
+    const dialog = await dialogArrived(shortcuts.fr.title);
+    await vi.waitFor(() => expect(dialog.open).toBe(true));
   });
 
   test('when the control that opened a dialog has gone, focus returns to More settings', async () => {
@@ -557,9 +558,8 @@ describe('the dialogs', () => {
   test('? opens it and ? closes it, with no animation', async () => {
     await shell.open();
     press('?');
-    flushSync();
-    const dialog = dialogNamed('Keyboard shortcuts and gestures');
-    expect(dialog.open).toBe(true);
+    const dialog = await dialogArrived('Keyboard shortcuts and gestures');
+    await vi.waitFor(() => expect(dialog.open).toBe(true));
     expect(dialog.hasAttribute('data-instant')).toBe(true);
     press('?');
     flushSync();

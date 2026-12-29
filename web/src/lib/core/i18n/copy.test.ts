@@ -25,6 +25,7 @@ import * as overlayTable from './areas/overlayTable.ts';
 import * as scan from './areas/scan.ts';
 import * as scanBatch from './areas/scanBatch.ts';
 import * as serial from './areas/serial.ts';
+import * as shortcuts from './areas/shortcuts.ts';
 import * as statistics from './areas/statistics.ts';
 import * as template from './areas/template.ts';
 import * as bilateralEffects from './areas/bilateral-effects.ts';
@@ -51,7 +52,7 @@ import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
 // network and visual field panels', a coordinate's Julich-Brain probabilities', the donor, stimulation, boundary, layer, network and agreement sections', the Statistics
-// sheet's, the Overlay popover's and region table's, the lesion report's, the atlas overlap's, the provenance sheet's, the receptors', the scan's tissue names, the reader's scan's and its batch's wording load on demand, but are approved as
+// sheet's, the Overlay popover's and region table's, the lesion report's, the atlas overlap's, the provenance sheet's, the shortcuts dialog's, the receptors', the scan's tissue names, the reader's scan's and its batch's wording load on demand, but are approved as
 // the rest is. So is each comparison or finder dialog's.
 const TABLES = {
   en: {
@@ -84,6 +85,7 @@ const TABLES = {
     lesion: lesion.en,
     mri: mri.en,
     provenance: provenance.en,
+    shortcuts: shortcuts.en,
     receptors: receptors.en,
     'bilateral-effects': bilateralEffects.en,
     'cerebellar-lobules': cerebellarLobules.en,
@@ -135,6 +137,7 @@ const TABLES = {
     lesion: lesion.fr,
     mri: mri.fr,
     provenance: provenance.fr,
+    shortcuts: shortcuts.fr,
     receptors: receptors.fr,
     'bilateral-effects': bilateralEffects.fr,
     'cerebellar-lobules': cerebellarLobules.fr,

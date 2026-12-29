@@ -26,7 +26,6 @@
   import DataBar from '../../features/masthead/DataBar.svelte';
   import Masthead from '../../features/masthead/Masthead.svelte';
   import FeedbackDialog from '../../features/colophon/FeedbackDialog.svelte';
-  import ShortcutsDialog from '../../features/shortcuts/ShortcutsDialog.svelte';
   import { ROOM_BESIDE_PLATE_PX } from '../../lib/state/stage-layout.svelte.ts';
   import { getApp } from '../application.svelte.ts';
   import { prefetchOtherAtlas } from '../boot.ts';
@@ -127,6 +126,16 @@
 
   let shortcutsOpen = $state(false);
   let shortcutsInstant = $state(false);
+  // A chunk of its own, fetched when it is first opened.
+  let ShortcutsDialog =
+    $state<typeof import('../../features/shortcuts/ShortcutsDialog.svelte').default>();
+
+  async function showShortcuts(instant: boolean) {
+    // A missing deployment chunk already offers Reload through the page's preload-error notice.
+    ShortcutsDialog ??= (await import('../../features/shortcuts/ShortcutsDialog.svelte')).default;
+    shortcutsInstant = instant;
+    shortcutsOpen = true;
+  }
   let provenanceOpen = $state(false);
   let provenanceInstant = $state(false);
   let feedbackOpen = $state(false);
@@ -327,8 +336,10 @@
     app.registerPorts({
       startGuide: guide,
       toggleShortcuts({ instant }) {
-        shortcutsInstant = instant;
-        shortcutsOpen = !shortcutsOpen;
+        if (shortcutsOpen) {
+          shortcutsInstant = instant;
+          shortcutsOpen = false;
+        } else void showShortcuts(instant);
       },
       shortcutsOpen: () => shortcutsOpen,
     }),
@@ -443,10 +454,7 @@
     feedbackOpen = true;
   }}
   onGuide={() => guide()}
-  onShortcuts={(event) => {
-    shortcutsInstant = isKeyboardActivation(event);
-    shortcutsOpen = true;
-  }}
+  onShortcuts={(event) => void showShortcuts(isKeyboardActivation(event))}
   onStartOver={() => world?.anatomy.startOver()}
 >
   {#snippet data()}
@@ -511,17 +519,19 @@
   {/snippet}
 </Masthead>
 
-<ShortcutsDialog
-  bind:open={shortcutsOpen}
-  bind:instant={shortcutsInstant}
-  {lang}
-  {singleKeys}
-  onSingleKeys={(on) => {
-    app.keyPreference.set(on);
-    singleKeys = on;
-  }}
-  fallbackFocus={settingsButton}
-/>
+{#if ShortcutsDialog}
+  <ShortcutsDialog
+    bind:open={shortcutsOpen}
+    bind:instant={shortcutsInstant}
+    {lang}
+    {singleKeys}
+    onSingleKeys={(on) => {
+      app.keyPreference.set(on);
+      singleKeys = on;
+    }}
+    fallbackFocus={settingsButton}
+  />
+{/if}
 <FeedbackDialog
   bind:open={feedbackOpen}
   bind:instant={feedbackInstant}

@@ -116,12 +116,11 @@ describe('the one tooltip, when its trigger goes', () => {
 describe('the dialogs', () => {
   test('the native dialogs are children of the app root, and an open one makes the regions inert', async () => {
     await shell.open();
-    // Provenance joins them when first asked for; MastheadRegion's tests open it.
-    expect(dialogs().map(titleOf).sort()).toEqual(['Feedback', 'Keyboard shortcuts and gestures']);
-    for (const dialog of dialogs()) expect(dialog.parentElement).toBe(shell.target);
-
+    // The others join when first asked for; MastheadRegion's tests open them.
+    expect(dialogs().map(titleOf)).toEqual(['Feedback']);
     shell.app.ports.toggleShortcuts({ instant: true });
-    flushSync();
+    await vi.waitFor(() => expect(dialogs().some((dialog) => dialog.open)).toBe(true));
+    for (const dialog of dialogs()) expect(dialog.parentElement).toBe(shell.target);
     const open = dialogs().find((dialog) => dialog.open)!;
     expect(titleOf(open)).toBe('Keyboard shortcuts and gestures');
     expect(open.matches(':modal')).toBe(true);
@@ -172,7 +171,7 @@ describe('the ports', () => {
         expect(error.message, name).not.toMatch(/not mounted/),
       );
     }
-    expect(ports.shortcutsOpen()).toBe(true);
+    await vi.waitFor(() => expect(ports.shortcutsOpen()).toBe(true));
     // The docked Linked MRI is open but holds no keys: the shortcuts dialog has focus.
     await vi.waitFor(() => expect(shell.target.querySelector(':scope > .mpr-dock')).not.toBeNull());
     expect(ports.mprOpen()).toBe(false);
@@ -342,7 +341,7 @@ describe('the ports', () => {
     await shell.open();
     const { ports } = shell.app;
     ports.toggleShortcuts({ instant: true });
-    expect(ports.shortcutsOpen()).toBe(true);
+    await vi.waitFor(() => expect(ports.shortcutsOpen()).toBe(true));
     shell.close();
     expect(() => ports.toggleShortcuts({ instant: true })).toThrow(/not mounted/);
     expect(ports.shortcutsOpen()).toBe(false);
