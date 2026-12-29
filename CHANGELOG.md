@@ -19,6 +19,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The search in **Circuits** finds circuits by other names, such as Papez circuit, spinothalamic tract
   and indirect pathway.
 - **Overlay** opens AFNI files with several sub-bricks as a series.
+- A privacy page lists what the viewer keeps in the browser and which other servers it contacts. The ⋯
+  menu links to it.
 
 ### Changed
 
