@@ -9,6 +9,7 @@ import type {
   EngineCamera,
   EngineEvents,
   FrameRegionOptions,
+  FramedSight,
   FramingClearance,
   MoveOptions,
   OrbitPan,
@@ -35,7 +36,7 @@ import { HALF_TURNED, anatomicalBasis, cameraBasis, edgeLabels } from './render/
 import { scaleBar } from './render/scale-bar.ts';
 import { planFraming } from './render/scene.ts';
 import type { CameraPlan, EngineScene } from './render/scene.ts';
-import { SIGHT_SHOWN, chooseSight, clearlyShown, createSight, drawnMeshes } from './sight.ts';
+import { chooseSight, clearestOf, createSight, drawnMeshes, framedSight } from './sight.ts';
 import { rasToWorld } from './slices/coordinates.ts';
 import type { Frame } from './slices/coordinates.ts';
 
@@ -58,7 +59,7 @@ const WHOLE_ZOOM = 1;
 /** Beyond this the up vector differs from the named view's and a link carries it. */
 const UP_DIFFERS = 1e-3;
 export const MM_PER_M = 1000;
-/** The views a deficit's framing may turn to when its own heading hides coloured regions. */
+/** The views a deficit's framing may turn to when they show its coloured regions much better. */
 const SIGHT_VIEWS: readonly ViewName[] = [
   'oblique',
   'left',
@@ -585,13 +586,12 @@ export function createFraming({
   /** See `EngineCamera.outOfSight`. */
   function outOfSight(ids: readonly string[]): string[] {
     const shares = sightFrom(scene.destination.position, drawnMeshes(model, new Set(ids)));
-    return [...shares].filter(([, share]) => share < SIGHT_SHOWN).map(([id]) => id);
+    return [...framedSight(shares).unseen];
   }
 
   /**
-   * The framing along `direction`, unless it does not clearly show every one of `cited`: then the
-   * sight view's that clearly shows most, `barred` aside. The camera's up is left as the chosen framing
-   * needs it.
+   * The framing along `direction`, unless a sight view, `barred` aside, shows `cited` much better. The
+   * camera's up is left as the chosen framing needs it.
    */
   function clearestFraming(
     direction: Vector3,
@@ -599,25 +599,20 @@ export function createFraming({
     cited: ReadonlyMap<string, readonly Mesh[]>,
     barred: ViewName | null = null,
   ) {
-    let chosen = plan(direction);
-    let shares = sightFrom(chosen.position, cited);
-    let turned = false;
-    const up = camera.up.clone();
-    for (const name of SIGHT_VIEWS) {
-      if (clearlyShown(shares) === cited.size) break;
-      if (name === barred) continue;
-      camera.up.copy(upOf(name));
-      const candidate = plan(directionOf(name));
-      const candidateShares = sightFrom(candidate.position, cited);
-      if (clearlyShown(candidateShares) > clearlyShown(shares)) {
-        chosen = candidate;
-        shares = candidateShares;
-        turned = true;
-        up.copy(upOf(name));
-      }
-    }
-    camera.up.copy(up);
-    return { chosen, shares, turned };
+    const framingFrom = (heading: Vector3, up: Vector3) => {
+      camera.up.copy(up);
+      const chosen = plan(heading);
+      const shares = sightFrom(chosen.position, cited);
+      return { chosen, up, shares, sight: framedSight(shares) };
+    };
+    const present = framingFrom(direction, camera.up.clone());
+    const views = SIGHT_VIEWS.filter((name) => name !== barred);
+    const clearest = clearestOf(
+      present,
+      views.map((name) => () => framingFrom(directionOf(name), upOf(name))),
+    );
+    camera.up.copy(clearest.up);
+    return { ...clearest, turned: clearest !== present };
   }
 
   /** See `EngineCamera.clearestView`. */
@@ -652,16 +647,15 @@ export function createFraming({
   }
 
   /**
-   * Frame a deficit's regions together. When its own heading does not clearly show every coloured
-   * cortical region, or every structure where no cortex is cited, the view that clearly shows most is
-   * taken instead; returns those not clearly shown.
+   * Frame a deficit's regions together: its coloured cortical regions, or its structures where no
+   * cortex is cited, from the view that `clearestFraming` chooses.
    */
-  function frameRegions(ids: readonly string[]): string[] {
+  function frameRegions(ids: readonly string[]): FramedSight {
     const wanted = new Set(ids);
     const meshes = model.visibleMeshes.filter((mesh) =>
       wanted.has(mesh.userData['region_id'] as string),
     );
-    if (!meshes.length) return [];
+    if (!meshes.length) return framedSight(new Map());
     const box = boundsOf(meshes);
     const context = withContext(box);
     // A mapping wide enough to carry its own context is framed with the whole brain, so the lobes
@@ -680,7 +674,7 @@ export function createFraming({
     if (far && Math.sign(direction.x) === (far === 'right' ? 1 : -1)) direction.x *= -1;
     const fit = framingFit();
     const cortical = corticalMeshes(wanted);
-    const { chosen, shares } = clearestFraming(
+    const { chosen, sight } = clearestFraming(
       direction,
       (heading) => planFraming(camera, controls, fitted, heading, frameTo, fit, points),
       cortical.size ? cortical : drawnMeshes(model, wanted),
@@ -690,7 +684,7 @@ export function createFraming({
     held.release();
     moveCamera(chosen);
     rememberZoom();
-    return [...shares].filter(([, share]) => share < SIGHT_SHOWN).map(([id]) => id);
+    return sight;
   }
 
   function frameRegion(

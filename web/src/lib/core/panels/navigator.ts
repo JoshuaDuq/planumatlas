@@ -55,24 +55,39 @@ export function vocabularyOf(region: Pick<Region, 'kind' | 'atlas'>): Vocabulary
   return region.atlas === 'hcp-mmp' || region.atlas === 'schaefer' ? 'network' : 'lobe';
 }
 
-/** Group names that two vocabularies use at once, such as a Limbic lobe beside the Limbic system. */
+/**
+ * Group names that two vocabularies use at once, such as a Limbic lobe beside the Limbic system. A
+ * group drawn on cuts only does not change the name of the cortex it shares one with: it is held
+ * under its atlas instead, as `nextbrain:Insula`.
+ */
 export function sharedGroupNames(groups: readonly NamedGroup[]): Set<string> {
   const vocabularies = new Map<string, Set<Vocabulary>>();
-  for (const group of groups) {
-    const vocabulary = vocabularyOf(group.rows[0].region);
-    vocabularies.set(group.name, (vocabularies.get(group.name) ?? new Set()).add(vocabulary));
+  const cutOnly: { name: string; atlas: string }[] = [];
+  for (const { name, rows } of groups) {
+    const { region } = rows[0];
+    if (region.kind === 'tissue-region') cutOnly.push({ name, atlas: region.atlas! });
+    else vocabularies.set(name, (vocabularies.get(name) ?? new Set()).add(vocabularyOf(region)));
   }
-  return new Set([...vocabularies].filter(([, used]) => used.size > 1).map(([name]) => name));
+  const shared = new Set(
+    [...vocabularies].filter(([, used]) => used.size > 1).map(([name]) => name),
+  );
+  for (const { name, atlas } of cutOnly) {
+    const used = vocabularies.get(name);
+    if (used && !used.has('system')) shared.add(`${atlas}:${name}`);
+  }
+  return shared;
 }
 
-/** A shared name says which vocabulary it is from; any other name is shown as the atlas gives it. */
+/** A shared name says which vocabulary or atlas it is from; any other name is shown as the atlas gives it. */
 export function groupDisplayName(
   name: string,
   region: Pick<Region, 'kind' | 'atlas'>,
   shared: ReadonlySet<string>,
   lang: Language,
 ): string {
-  return shared.has(name) ? t(lang, 'navigator').groupIn[vocabularyOf(region)](name) : name;
+  if (shared.has(name)) return t(lang, 'navigator').groupIn[vocabularyOf(region)](name);
+  const { atlas } = region;
+  return shared.has(`${atlas}:${name}`) ? `${name} (${atlasSwitchLabel(atlas!, lang)})` : name;
 }
 
 /** The stage key's lobes, named as the tree beside it names their groups (a Limbic lobe beside the Limbic system). */
@@ -346,11 +361,16 @@ export function matchSegments(text: string, query: string): MatchSegment[] {
     at += point.length;
   }
   offsets.push(text.length);
-  const needle = spellings(query)
-    .map(fold)
-    .find((words) => folded.includes(words));
-  const index = needle ? folded.indexOf(needle) : -1;
-  if (index === -1 || !needle) return [{ text, match: false }];
+  const needles = spellings(query).map(fold);
+  // As typed, else with a hyphen or dash read as a space, which moves no offset.
+  const spaced = (words: string) => words.replace(/[-–]/g, ' ');
+  let needle = needles.find((words) => folded.includes(words));
+  if (!needle) {
+    folded = spaced(folded);
+    needle = needles.map(spaced).find((words) => words.trim() && folded.includes(words));
+  }
+  if (!needle) return [{ text, match: false }];
+  const index = folded.indexOf(needle);
   const start = offsets[index];
   let end = index + needle.length;
   // A match that ends inside one code point's folded form takes the whole code point.

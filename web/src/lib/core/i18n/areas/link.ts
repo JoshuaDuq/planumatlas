@@ -11,6 +11,10 @@ export const en = {
   stars: (count: number) => `${count.toLocaleString('en')} ${count === 1 ? 'star' : 'stars'}`,
   licence: 'Licence',
   notApplied: (fields: string) => `Part of this link could not be used: ${fields}.`,
+  notOnSubject: (items: string) => `Not available on this subject: ${items}.`,
+  // What was open on the subject just left.
+  onlyOn: (items: string, subject: string) => `Only on ${subject}: ${items}.`,
+  deselected: (region: string) => `Selection cleared: ${region}.`,
   fields: {
     anatomy: 'subject',
     atlas: 'atlas',
@@ -72,6 +76,9 @@ export const fr: typeof en = {
   stars: (count: number) => `${count.toLocaleString('fr')} ${count < 2 ? 'étoile' : 'étoiles'}`,
   licence: 'Licence (en anglais)',
   notApplied: (fields: string) => `Une partie du lien n’a pas pu être utilisée : ${fields}.`,
+  notOnSubject: (items: string) => `Non disponible sur ce sujet\u202f: ${items}.`,
+  onlyOn: (items: string, subject: string) => `Uniquement sur ${subject}\u202f: ${items}.`,
+  deselected: (region: string) => `Sélection effacée\u202f: ${region}.`,
   fields: {
     anatomy: 'sujet',
     atlas: 'atlas',

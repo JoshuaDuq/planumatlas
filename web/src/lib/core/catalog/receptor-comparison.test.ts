@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Manifest } from '../../types/index.ts';
+import { withoutBuild } from '../csv-test-support.ts';
 import { readModel } from './test-support.ts';
 import { fingerprintsOf, type ReceptorFingerprints } from './receptor-fingerprints.ts';
 import {
@@ -113,7 +114,7 @@ test('sample summaries count donors independently of the number of hemispheres',
 });
 
 test('paired exports preserve distinct sample DOIs, raw SDs and one signed difference per receptor', () => {
-  const lines = profileCsv(data, pair).trim().split('\r\n');
+  const lines = withoutBuild(profileCsv(data, pair)).trim().split('\r\n');
   assert.equal(lines.length, 35);
   assert.ok(lines[1].includes(',492,70,reported,3,72–77,1,3,' + dorsal.doi));
   assert.ok(lines[1].endsWith(',A,'));
@@ -126,7 +127,9 @@ test('paired exports preserve distinct sample DOIs, raw SDs and one signed diffe
 });
 
 test('one-receptor exports include unavailable samples and never publish the suppressed SD', () => {
-  const lines = seriesCsv(data, find('D1')).trim().split('\r\n');
+  const lines = withoutBuild(seriesCsv(data, find('D1')))
+    .trim()
+    .split('\r\n');
   assert.equal(lines.length, 37);
   const ifs1 = lines.find((line) => line.startsWith('ifs1,'))!;
   assert.ok(ifs1.includes(',78,,withheld,'));

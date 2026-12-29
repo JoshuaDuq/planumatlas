@@ -1569,6 +1569,29 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(catalog.search('manque du mot', 'en'), []);
   });
 
+  test('the standard names of aphasia, neglect, hemianopia and Horner syndrome find their profiles', () => {
+    for (const [query, lang, id] of [
+      ['global aphasia', 'en', 'aphasia'],
+      ['anomic aphasia', 'en', 'aphasia'],
+      ['receptive aphasia', 'en', 'aphasia'],
+      ['expressive aphasia', 'en', 'aphasia'],
+      ['aphasie globale', 'fr', 'aphasia'],
+      ['aphasie anomique', 'fr', 'aphasia'],
+      ['aphasie réceptive', 'fr', 'aphasia'],
+      ['aphasie expressive', 'fr', 'aphasia'],
+      ['négligence spatiale unilatérale', 'fr', 'neglect'],
+      ['hémianopsie latérale homonyme', 'fr', 'hemianopia'],
+      ['Claude Bernard Horner', 'fr', 'central-horner-syndrome'],
+      ['locked in', 'en', 'locked-in'],
+    ] as const) {
+      assert.deepEqual(
+        catalog.search(query, lang).map((deficit) => deficit.id),
+        [id],
+        query,
+      );
+    }
+  });
+
   test('a typo in everyday naming wording offers a searchable suggestion in the same language', () => {
     for (const [query, lang, expected, found] of [
       ['word fnding', 'en', 'word finding', ['aphasia']],

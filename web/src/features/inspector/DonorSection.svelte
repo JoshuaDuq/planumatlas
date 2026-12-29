@@ -8,6 +8,7 @@
   from one selection to the next.
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { Language, Region } from '../../lib/types/index.ts';
   import {
     brainstemIndex,
@@ -21,10 +22,13 @@
     readDonorPlate,
     type DonorPlate,
   } from '../../lib/core/catalog/donor-sections.ts';
+  import { mayHaveDonorTissue } from '../../lib/core/catalog/donor-region.ts';
   import * as donorCopy from '../../lib/core/i18n/areas/donor.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
+  import { FOCUS_TARGETS, rescueFocus } from '../../lib/ui/focus.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { stillShown } from '../../lib/ui/still-shown.ts';
+  import ReportFailure from '../lesion/ReportFailure.svelte';
   import BrainstemSections from './BrainstemSections.svelte';
   import PlateFrame from './PlateFrame.svelte';
   let {
@@ -51,7 +55,9 @@
   let brainstem = $state.raw<BrainstemIndex | null>(null);
   let open = $state(false);
   let shown = $state<{ code: number; plate: DonorPlate } | null>(null);
-  let failed = $state<number | null>(null);
+  let failed = $state.raw<{ code: number; error: unknown } | null>(null);
+  /** The region whose index could not be read, and why; no error while Retry reads it again. */
+  let failedIndex = $state.raw<{ region: string; error?: unknown } | null>(null);
   let picture = $state.raw<ImageBitmap | null>(null);
   /** False once the section unmounts; a plate read after that is closed. */
   let live = true;
@@ -59,28 +65,36 @@
   const ownPlate = $derived(code != null && codes?.has(code) === true);
   const level = $derived(brainstem && brainstemLevelOf(region, brainstem));
 
-  // Read on the first NextBrain region, and again on the next one after a failed read.
+  const unlisted = $derived(failedIndex && failedIndex.region === region?.id ? failedIndex : null);
+
+  /** The indexes that say whether a region has a section, each downloaded once unless its read failed. */
+  async function readIndexes(of: Region) {
+    const own = donorCode(of);
+    try {
+      if (own != null) codes = await donorSectionCodes();
+      if (own == null || !codes!.has(own)) brainstem = await brainstemIndex();
+      if (failedIndex?.region === of.id) failedIndex = null;
+    } catch (error) {
+      if (of.id === region?.id) failedIndex = { region: of.id, error };
+      console.error(error);
+    }
+  }
   $effect(() => {
-    if (code == null || codes) return;
-    donorSectionCodes().then(
-      (value) => (codes = value),
-      (error: unknown) => console.error(error),
-    );
+    if (region && mayHaveDonorTissue(region)) void readIndexes(region);
   });
 
-  // Read for the first region without a plate of its own, and again for the next after a failed read.
-  $effect(() => {
-    if (!region || brainstem || (code != null && (!codes || ownPlate))) return;
-    brainstemIndex().then(
-      (value) => (brainstem = value),
-      (error: unknown) => console.error(error),
-    );
-  });
+  async function retryIndexes() {
+    failedIndex = { region: region!.id };
+    await readIndexes(region!);
+    await tick();
+    // The region may turn out to have no section, which takes the focused heading with it.
+    if (!ownPlate && !level && !unlisted) rescueFocus(FOCUS_TARGETS.regionTitle);
+  }
 
   $effect(() => {
     const wanted = code;
     if (!open || wanted == null || !codes?.has(wanted)) return;
-    if (shown?.code === wanted || failed === wanted) return;
+    if (shown?.code === wanted || failed?.code === wanted) return;
     readDonorPlate(wanted).then(
       (result) => {
         // A later selection may have asked for another plate meanwhile, or the section unmounted.
@@ -90,7 +104,7 @@
         shown = { code: wanted, plate: result.plate };
       },
       (error: unknown) => {
-        failed = wanted;
+        failed = { code: wanted, error };
         console.error(error);
       },
     );
@@ -109,10 +123,17 @@
   const plate = $derived(shown && shown.code === code ? shown.plate : null);
 </script>
 
-{#if ownPlate || level}
+{#if ownPlate || level || unlisted}
   <div class="evidence-section donor-section">
     <Disclosure variant="section" summary={copy.heading} bind:open>
-      {#if level && brainstem}
+      {#if unlisted?.error}
+        <ReportFailure
+          error={unlisted.error}
+          message={copy.indexFailed}
+          {lang}
+          retry={() => void retryIndexes()}
+        />
+      {:else if level && brainstem}
         <BrainstemSections {lang} {open} start={level} levels={brainstem.levels} />
       {:else if plate && picture}
         {#if regions}
@@ -158,8 +179,13 @@
         <p class="detail-note">
           {copy.source(plate.case.replace('-', '‑'), plate.block, plate.section)}
         </p>
-      {:else if failed === code}
-        <p class="detail-note" role="alert">{copy.failed}</p>
+      {:else if failed && failed.code === code}
+        <ReportFailure
+          error={failed.error}
+          message={copy.failed}
+          {lang}
+          retry={() => (failed = null)}
+        />
       {:else}
         <div class="plate-wait" aria-hidden="true"></div>
       {/if}

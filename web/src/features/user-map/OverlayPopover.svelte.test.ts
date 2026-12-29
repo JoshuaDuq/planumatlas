@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+import { withoutBuild } from '../../lib/core/csv-test-support.ts';
 import * as neurovaultWords from '../../lib/core/i18n/areas/neurovault.ts';
 import * as overlayPopover from '../../lib/core/i18n/areas/overlayPopover.ts';
 import * as overlayTable from '../../lib/core/i18n/areas/overlayTable.ts';
@@ -248,7 +249,7 @@ test('Download region table saves every region’s values as CSV, saying so whil
     HTMLAnchorElement.prototype.click = click;
   }
   // The file read, its space and its repetition time name every row.
-  expect((await saved[0]!.text).split('\r\n')[1]).toBe(
+  expect(withoutBuild(await saved[0]!.text).split('\r\n')[1]).toBe(
     'hcp-mmp,left,L V1 ROI,,,4,4,1,,cdmd,z,unstated,mni,zstat1.nii,1.5,1.5,2.5',
   );
   await expect.element(page.getByRole('status')).not.toBeInTheDocument();

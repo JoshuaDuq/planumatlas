@@ -4,6 +4,7 @@ import {
   RESOURCE_MIME_TYPE,
 } from '@modelcontextprotocol/ext-apps/server';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
 import { z } from 'zod';
 import published from '../dist/regions.json' with { type: 'json' };
@@ -18,7 +19,7 @@ import {
   sectionAt,
   shareOn,
 } from './scan.ts';
-import { type Plane, PLANES } from './section.ts';
+import { FORMAT, type Plane, PLANES } from './section.ts';
 import { LEAST_MM, offsetInWords, sceneInWords, sectionInWords } from './words.ts';
 import {
   type Catalogue,
@@ -54,6 +55,7 @@ export interface ShownRegion {
 
 /** What the view draws and writes. */
 export interface Shown {
+  format: number;
   language: Language;
   subject: string;
   /** How far the head lay tipped back in the scanner, in degrees. */
@@ -163,6 +165,11 @@ const SECTION_INPUT = z.object({
 const jsonSchemaValidator = new AjvJsonSchemaValidator();
 
 export function createServer(read: Read) {
+  // The view tells a protocol error from a refusal, whose words are for the reader.
+  const readPlane: Read = (path) =>
+    read(path).catch(({ message }: Error) => {
+      throw new McpError(ErrorCode.InternalError, message);
+    });
   const server = new McpServer({ name: 'planum', version: '0.0.0' }, { jsonSchemaValidator });
 
   registerAppTool(
@@ -295,6 +302,7 @@ export function createServer(read: Read) {
       const deep = regions.filter((region) => !region.cortical && !region.tract);
       const link = planumLink(regions, sides, language);
       const shown: Shown = {
+        format: FORMAT,
         language,
         subject: catalogue.subject,
         noseUp: NOSE_UP,
@@ -325,7 +333,7 @@ export function createServer(read: Read) {
         link: link.url,
       };
       const section = await sectionAt(
-        read,
+        readPlane,
         best.plane,
         best.at,
         drawn.flatMap(({ members }) => members),
@@ -409,7 +417,7 @@ export function createServer(read: Read) {
     // Not in `_meta`, which some clients drop. No model calls this tool.
     async ({ plane, at, members }) => ({
       content: [],
-      structuredContent: { section: await sectionAt(read, plane, at, members) },
+      structuredContent: { format: FORMAT, section: await sectionAt(readPlane, plane, at, members) },
     }),
   );
 

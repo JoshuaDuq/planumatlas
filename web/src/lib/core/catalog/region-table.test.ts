@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { afterEach, beforeEach, test, vi } from 'vitest';
+import { readRepoJson } from '../../../../test/repo.ts';
 import { regionTableCsv, regionTableFilename, type RegionTableScope } from './region-table.ts';
 import type { Manifest } from '../../types/index.ts';
 import { asRegion, readModel } from './test-support.ts';
+
+const commit = '0123456789abcdef0123456789abcdef01234567';
+beforeEach(() => void vi.stubEnv('PLANUM_COMMIT', commit));
+afterEach(() => void vi.unstubAllEnvs());
 
 const area = asRegion({
   id: 'destrieux:left:1',
@@ -93,6 +98,8 @@ test('the region table names its columns once, in a fixed order', () => {
     'largest_network_share',
     'largest_territory',
     'largest_territory_share',
+    'planum_version',
+    'planum_commit',
   ]);
 });
 
@@ -164,6 +171,8 @@ test('an area’s row carries its measurements at full precision and its largest
       '0.5298988040478381',
       'mca-frontal',
       '0.9981600735970562',
+      readRepoJson<{ version: string }>('web/package.json').version,
+      commit,
     ].join(','),
   );
 });

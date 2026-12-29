@@ -218,9 +218,8 @@ export function createFakeCamera({
     // The fake draws nothing in front of anything.
     outOfSight: () => [],
     frameRegions(ids) {
-      if (!ids.some((id) => model.isRegionDrawn(id))) return [];
-      reframe();
-      return [];
+      if (ids.some((id) => model.isRegionDrawn(id))) reframe();
+      return { unseen: [], least: 1 };
     },
     frameRegion(id) {
       if (!model.isRegionDrawn(id)) return false;

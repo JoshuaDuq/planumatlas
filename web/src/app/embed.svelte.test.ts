@@ -7,9 +7,10 @@ import { page, userEvent } from 'vitest/browser';
 import { ASSET_BASE } from '../../build/site.ts';
 import manifestFile from '../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import domainsFile from '../../../public/models/cdmd/neuropsych-domains.json' with { type: 'json' };
+import { AssetError } from '../lib/core/assets/published-assets.ts';
 import { validateNeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
-import type { CreateEngine } from '../lib/engine/api.ts';
+import type { CreateEngine, Engine } from '../lib/engine/api.ts';
 import { createFakeEngine } from '../lib/engine/fake.ts';
 import type { Manifest } from '../lib/types/index.ts';
 import { expectAxeClean } from '../lib/ui/a11y-test-support.ts';
@@ -258,6 +259,119 @@ describe('an embedded link', () => {
     expect(new URLSearchParams(new URL(openLink().href).hash.slice(1)).get('tracts')).toBe(
       'cst-left',
     );
+  });
+
+  describe('SHELL-19 a notice stands in the line, in place of what is shown', () => {
+    const RETRY = 'A file could not be downloaded. Check the connection and try again.';
+    const CST = { id: 'cst-left', name: { en: 'cst-left', fr: 'cst-left' }, initial: false };
+    const lost = () => Promise.reject(new AssetError('asset-fetch', 'offline'));
+    const said = () => target.querySelector('.embed-notice')?.textContent;
+
+    /** The frame opened on `view`, over an engine `prepare` has broken. */
+    async function start(view: string, prepare: (engine: Engine) => void = () => {}) {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      open(`${view}&embed=1`);
+      const engine = createFakeEngine({
+        manifest,
+        domains: domains as never,
+        tractBundles: [CST],
+      });
+      prepare(engine);
+      const started = startApp(store, async () => engine);
+      store.embed!.invite();
+      await started;
+      flushSync();
+      return engine;
+    }
+
+    test('a region this anatomy no longer has; a region the reader then picks is still named', async () => {
+      const engine = await start('region=learning:gone&lang=en');
+      expect(target.querySelector('footer')!.textContent!.replace(/\s+/g, ' ')).toMatch(
+        /^Part of this link could not be used: selected region\. ?Not clinical anatomy ?Open in Planum/,
+      );
+      engine.model.select('destrieux:left:29');
+      await expect
+        .poll(() => target.querySelector('.embed-subject')!.textContent)
+        .toBe('Precentral gyrus, left');
+      expect(said()).toBe('Part of this link could not be used: selected region.');
+    });
+
+    test('a section that did not download, which Open in Planum then asks for again', async () => {
+      const view = 'cut=coronal&pos=-20&lang=en';
+      await start(view, (engine) => {
+        engine.sections.setMode = lost;
+      });
+      expect(said()).toBe(`Not loaded: section. ${RETRY}`);
+      // The address now names the scene on the stage, which has no section.
+      store.world!.links.write();
+      expect(location.hash).not.toContain('cut=');
+      openLink().focus();
+      expect(new URL(openLink().href).hash).toBe(`#${view}`);
+    });
+
+    test('a tract that did not download', async () => {
+      await start('tab=diffusion&tracts=cst-left&lang=fr', (engine) => {
+        engine.tracts.loadBundles = lost;
+      });
+      await expect
+        .poll(said)
+        .toBe(
+          'Échec du chargement\u202f: faisceaux. Un fichier n’a pas pu être téléchargé. Vérifiez la connexion et réessayez.',
+        );
+      expect(announcer.textContent).toContain(said());
+    });
+
+    test('a section and a tract that did not download, until another link is given', async () => {
+      await start('cut=coronal&tab=diffusion&tracts=cst-left&lang=en', (engine) => {
+        engine.sections.setMode = lost;
+        engine.tracts.loadBundles = lost;
+      });
+      await expect.poll(said).toContain(`Not loaded: tracts. ${RETRY}`);
+      expect(said()).toContain(`Not loaded: section. ${RETRY}`);
+      // Without a language: setting one retires every error.
+      location.hash = '#cut=axial&embed=1';
+      await expect.poll(said).toBe(`Not loaded: section. ${RETRY}`);
+      openLink().focus();
+      expect(new URL(openLink().href).hash).toBe('#cut=axial');
+      openLink().blur();
+      location.hash = '#view=left&embed=1';
+      await expect.poll(said).toBeUndefined();
+      expect(target.querySelector('.embed-subject')!.textContent).toBe('MGH CDMD sub_013');
+      openLink().focus();
+      expect(new URL(openLink().href).hash).toContain('view=left');
+    });
+
+    test.each([
+      [390, 844],
+      [600, 400],
+      [1280, 800],
+    ])('is read whole beside the statement and Open in Planum at %i px', async (width, height) => {
+      await page.viewport(width, height);
+      // It is off screen on the page; here it would push the frame down.
+      announcer.hidden = true;
+      await start('cut=coronal&lang=fr', (engine) => {
+        engine.sections.setMode = lost;
+      });
+      const boxes = ['.embed-notice', '.embed-statement', '.embed-open'].map((name) => {
+        const element = target.querySelector(name)!;
+        expect(element.checkVisibility(), name).toBe(true);
+        expect(element.scrollWidth, name).toBeLessThanOrEqual(element.clientWidth);
+        return element.getBoundingClientRect();
+      });
+      for (const [index, box] of boxes.entries()) {
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(width);
+        expect(box.bottom).toBeLessThanOrEqual(height);
+        for (const other of boxes.slice(index + 1)) {
+          expect(other.left >= box.right || other.top >= box.bottom).toBe(true);
+        }
+      }
+      // Lines of a readable length, and the stage keeps most of the frame.
+      expect(boxes[0]!.width).toBeGreaterThan(300);
+      expect(target.querySelector('main')!.getBoundingClientRect().height).toBeGreaterThan(
+        height * 0.75,
+      );
+    });
   });
 
   test('SHELL-20 Open in Planum opens the view on screen without embed, in a tab of its own', async () => {

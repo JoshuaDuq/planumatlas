@@ -1650,6 +1650,7 @@ describe('DataBar announcements', () => {
     expect(announced()).toBe('');
     props.status = 'switching';
     await expect.poll(announced).toBe('HCP-MMP: Loading…');
+    await new Promise((resolve) => setTimeout(resolve));
     Object.assign(props, { status: 'ready', atlas: 'hcp-mmp' });
     settled();
     await expect.poll(announced).toBe('Anatomy loaded.');

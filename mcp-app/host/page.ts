@@ -41,7 +41,11 @@ const context: NonNullable<ConstructorParameters<typeof AppBridge>[3]>['hostCont
 const bridge = new AppBridge(
   client,
   { name: 'test-host', version: '0.0.0' },
-  { openLinks: {}, serverTools: {}, updateModelContext: { text: {} } },
+  {
+    openLinks: {},
+    ...(!query.has('alone') && { serverTools: {} }),
+    updateModelContext: { text: {} },
+  },
   { hostContext: context },
 );
 bridge.onopenlink = async ({ url }) => {

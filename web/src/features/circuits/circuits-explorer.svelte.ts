@@ -117,8 +117,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
 
   /**
    * The landmark is said unless focus on its title says it. The control that opened it may have kept
-   * focus, and the selection's own sentence names the atlas's region and is soon replaced by what the
-   * landmark set on the stage.
+   * focus, and the selection's own sentence names the atlas's region.
    */
   function announceStep(regionBefore: string | undefined, keptFocus: boolean) {
     const { selectedRegion, lang, lesson: shown } = view.current;

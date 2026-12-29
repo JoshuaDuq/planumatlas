@@ -268,6 +268,7 @@ export function createSceneCommands({
       if (withdraw && withdrawPendingCut === withdraw) cancelPlacementCut();
       throw error;
     }
+    if (mode !== 'off') session.resolveNotice('cut');
     return current();
   }
 

@@ -155,6 +155,9 @@ async function boot(hash = '', create: CreateEngine = createEngine, ports = port
 const press = (key: string, target: EventTarget = document.body) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 
+/** Sentences of one task are read together, and each action of the reader's is a task of its own. */
+const nextTask = () => new Promise((resolve) => setTimeout(resolve));
+
 const cameraCalls = () =>
   engine.calls
     .filter((call) => call.domain === 'camera')
@@ -600,6 +603,7 @@ describe('the keymap', () => {
       ['s', 'Spinal cord shown'],
       ['s', 'Spinal cord hidden'],
     ] as const) {
+      await nextTask();
       press(key);
       await expect.poll(() => region.textContent, { message: key }).toBe(said);
     }
@@ -628,6 +632,7 @@ describe('the keymap', () => {
       ['i', 'Region isolated'],
       ['i', 'Isolation off'],
     ] as const) {
+      await nextTask();
       press(key);
       flushSync();
       expect(region.textContent).toBe(said);
@@ -869,6 +874,23 @@ describe('the link hooks', () => {
     expect(world.excursions.restorable).toBe(true);
     await world.links.restore({ state: {}, rejected: [] }, {});
     expect(world.excursions.restorable).toBe(false);
+  });
+
+  test('Restore after Reset display leaves the internal anatomy a deficit hid for the next atlas to bring back', async () => {
+    const { app } = await boot();
+    const { anatomy, excursions } = app.world!;
+    const { model, camera } = engine;
+    vi.spyOn(camera, 'frameRegions').mockImplementation((ids) =>
+      model.settings.internalVisible ? { unseen: ids, least: 0 } : { unseen: [], least: 1 },
+    );
+    await excursions.openDeficit('alexia');
+    expect(model.settings.internalVisible).toBe(false);
+    anatomy.resetDisplay();
+    expect(model.settings.internalVisible).toBe(true);
+    await anatomy.restoreBeforeReveal();
+    expect(model.settings.internalVisible).toBe(false);
+    await excursions.chooseAtlas('hcp-mmp');
+    expect(model.settings.internalVisible).toBe(true);
   });
 
   test('a link ends the Tracts excursion before it applies its own display', async () => {

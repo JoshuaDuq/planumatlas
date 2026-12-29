@@ -3,6 +3,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { loadTractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+import { withoutBuild } from '../../lib/core/csv-test-support.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { flushSync } from 'svelte';
 import { page, userEvent } from 'vitest/browser';
@@ -240,7 +241,7 @@ test('on the MNI template a landing in its own space or SPM12 is a location on a
   });
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   [...document.querySelectorAll('button')].find((b) => b.textContent === 'Download CSV')!.click();
-  expect((await files[0]!.text()).split('\r\n')).toEqual(
+  expect(withoutBuild(await files[0]!.text()).split('\r\n')).toEqual(
     expect.arrayContaining([
       'landing_mni152nlin2009casym_mm,,,,"-44, 4.7, 26.3"',
       'landing_surface_ras_mm,,,,"-40, 20, 7"',
@@ -341,7 +342,7 @@ test('the CSV leads with how it was placed, then every atlas’s shares of the s
   });
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   [...document.querySelectorAll('button')].find((b) => b.textContent === 'Download CSV')!.click();
-  const csv = await files[0]!.text();
+  const csv = withoutBuild(await files[0]!.text());
   const lines = csv.split('\r\n');
   expect(lines[0]).toBe('item,atlas,region_id,region,value');
   expect(lines).toEqual(
@@ -509,7 +510,7 @@ test('the CSV adds each listed probability and the maps it was read from', async
   [...document.querySelectorAll('button')]
     .find((b) => b.textContent!.trim() === 'Download CSV')!
     .click();
-  const lines = (await files[0]!.text()).split('\r\n');
+  const lines = withoutBuild(await files[0]!.text()).split('\r\n');
   expect(lines).toEqual(
     expect.arrayContaining([
       'julich_version,,,,3.1',
@@ -585,7 +586,7 @@ test('on the reader’s scan the report is of a point in the scan’s own space,
   });
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   [...document.querySelectorAll('button')].find((b) => b.textContent === 'Download CSV')!.click();
-  const lines = (await files[0]!.text()).split('\r\n');
+  const lines = withoutBuild(await files[0]!.text()).split('\r\n');
   expect(lines).toEqual(
     expect.arrayContaining([
       'entered_scanner_mm,,,,"-42, 22, 6"',
@@ -644,7 +645,7 @@ test('on a FreeSurfer folder a coordinate in MNI is placed by the folder’s own
   });
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   [...document.querySelectorAll('button')].find((b) => b.textContent === 'Download CSV')!.click();
-  const lines = (await files[0]!.text()).split('\r\n');
+  const lines = withoutBuild(await files[0]!.text()).split('\r\n');
   expect(lines).toEqual(
     expect.arrayContaining([
       'entered_mni_mm,,,,"-42, 22, 6"',

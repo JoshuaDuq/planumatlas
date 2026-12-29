@@ -15,7 +15,7 @@ import type { Circuit, CircuitCatalog, CircuitData } from '../core/learning/cata
 import { createFakeEngine } from '../engine/fake.ts';
 import type { FakeEngine } from '../engine/fake.ts';
 import type { Manifest } from '../types/index.ts';
-import { attachAnnouncer } from '../ui/announcer.svelte.ts';
+import { announce, attachAnnouncer } from '../ui/announcer.svelte.ts';
 import { createCatalogStore } from './catalog.svelte.ts';
 import {
   createEngineSync,
@@ -555,6 +555,9 @@ describe('the catalog store', () => {
 });
 
 describe('the announcer', () => {
+  // Sentences of one task are read together, and each action of the reader's is a task of its own.
+  const nextTask = () => vi.advanceTimersByTime(1);
+
   test('says a selection, then a notice, then the dissection count joined to the next sentence', () => {
     const { session } = build();
     const selectable = published.regions.find(
@@ -567,10 +570,12 @@ describe('the announcer', () => {
     flushSync();
     expect(region.textContent).toMatch(new RegExp(`^Selected: ${name}, `));
 
+    nextTask();
     session.notify({ kind: 'info', text: 'Something changed' });
     flushSync();
     expect(region.textContent).toBe('Something changed');
 
+    nextTask();
     engine.model.hideRegions([selectable.id]);
     flushSync();
     expect(region.textContent).toBe('1 part hidden');
@@ -586,6 +591,7 @@ describe('the announcer', () => {
     flushSync();
     engine.model.hideRegions([selectable.id]);
     flushSync();
+    nextTask();
     session.notify(null);
     engine.model.undoDissection();
     flushSync();
@@ -600,6 +606,7 @@ describe('the announcer', () => {
     flushSync();
     expect(region.textContent).toBe('Hidden: Precentral gyrus, left. 1 part hidden');
 
+    nextTask();
     speech.part('Shown: Precentral gyrus, left.');
     engine.model.showRegions([id]);
     flushSync();
@@ -615,9 +622,20 @@ describe('the announcer', () => {
     expect(region.textContent).toBe(
       'The 3D view was interrupted by the graphics driver. Restoring…',
     );
+    nextTask();
     session.setContextRestored();
     flushSync();
     expect(region.textContent).toBe('Anatomy loaded.');
+  });
+
+  test('a notice raised by the command another control reports is read before that report', () => {
+    const { session } = build();
+    session.notify({ kind: 'info', text: 'Selection cleared. Putamen is no longer shown.' });
+    flushSync();
+    announce('Anatomy loaded.');
+    expect(region.textContent).toBe(
+      'Selection cleared. Putamen is no longer shown. Anatomy loaded.',
+    );
   });
 });
 

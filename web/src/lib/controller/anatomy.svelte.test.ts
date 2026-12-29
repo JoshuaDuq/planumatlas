@@ -482,6 +482,84 @@ describe('the display toggles', () => {
     expect(session.state.notice?.text).toMatch(/^Selection cleared\. .+ is no longer shown\.$/);
   });
 
+  test('CTRL-41 an internal anatomy that draws the open structure under another id keeps it open, and says nothing', async () => {
+    const { anatomy, scene, session, ui } = build();
+    const seen: (string | undefined)[] = [];
+    unregister.push(
+      $effect.root(() => {
+        const state = createEngineSync(engine);
+        $effect(() => void seen.push(state.model.selectedRegion?.id));
+      }),
+    );
+    flushSync();
+    anatomy.selectRegion('learning:left:substantia-nigra');
+    flushSync();
+    await anatomy.chooseLayer(() => scene.chooseDetail('nextbrain'));
+    flushSync();
+    expect(engine.model.state).toMatchObject({
+      selectedRegion: { id: 'nextbrain:left:9001' },
+      focused: false,
+    });
+    expect(session.state.notice).toBeNull();
+    // No panel saw the selection end, and the list opens on the structure's group there.
+    expect(seen).toEqual([undefined, 'learning:left:substantia-nigra', 'nextbrain:left:9001']);
+    expect(session.state.expanded.size).toBe(2);
+    expect(ui.showDetail).toHaveBeenCalledOnce();
+
+    engine.model.setFocused(true, { keepsCortex: true });
+    await anatomy.chooseLayer(() => scene.chooseDetail('learning'));
+    expect(engine.model.state).toMatchObject({
+      selectedRegion: { id: 'learning:left:substantia-nigra' },
+      focused: true,
+      focusKeepsCortex: true,
+    });
+  });
+
+  test('CTRL-41 a structure chosen or focused while the level downloads is the one kept', async () => {
+    const { anatomy, scene } = build();
+    const load = engine.model.setDetail.bind(engine.model);
+    let land!: () => void;
+    const held = new Promise<void>((resolve) => (land = resolve));
+    vi.spyOn(engine.model, 'setDetail').mockImplementationOnce(async (id) => {
+      await held;
+      return load(id);
+    });
+    anatomy.selectRegion('learning:left:putamen');
+    const choosing = anatomy.chooseLayer(() => scene.chooseDetail('nextbrain'));
+    anatomy.selectRegion('learning:left:substantia-nigra');
+    engine.model.setFocused(true);
+    land();
+    await choosing;
+    expect(engine.model.state).toMatchObject({
+      selectedRegion: { id: 'nextbrain:left:9001' },
+      focused: true,
+    });
+  });
+
+  test('CTRL-41 a structure the new level divides is closed, and the notice says into how many parts', async () => {
+    const { anatomy, scene, session } = build();
+    anatomy.selectRegion('learning:left:putamen');
+    await anatomy.chooseLayer(() => scene.chooseDetail('nextbrain'));
+    expect(engine.model.state.selectedRegion).toBeNull();
+    expect(session.state.notice?.text).toBe(
+      'Selection cleared. NextBrain divides Putamen into 2 parts.',
+    );
+    // A part is not opened as its whole.
+    const { constituent_regions: parts } = published.regions.find(
+      ({ id }) => id === 'learning:left:putamen',
+    )!;
+    anatomy.selectRegion(parts![0]!);
+    session.setLang('fr');
+    await anatomy.chooseLayer(() => scene.chooseDetail('learning'));
+    expect(engine.model.state.selectedRegion).toBeNull();
+    expect(session.state.notice?.text).toMatch(/ n’est plus visible\.$/);
+    anatomy.selectRegion('learning:left:putamen');
+    await anatomy.chooseLayer(() => scene.chooseDetail('nextbrain'));
+    expect(session.state.notice?.text).toBe(
+      'Sélection effacée. Putamen\u202f: 2 parties dans NextBrain.',
+    );
+  });
+
   test('CTRL-41 a selection the reader ended, or a later command overtook, is not laid to the layer', async () => {
     const { anatomy, scene, session } = build();
     anatomy.selectRegion(SULCUS);
@@ -996,6 +1074,62 @@ describe('a link in a definition', () => {
     expect(anatomy.linkedFrom).toBeNull();
     anatomy.selectRegion(THALAMUS);
     expect(anatomy.linkedFrom).toBeNull();
+  });
+
+  test('is forgotten once its region is hidden and chosen again, or the reader starts over', async () => {
+    const { anatomy } = build();
+    anatomy.selectRegion(SULCUS);
+    await anatomy.followLink(THALAMUS);
+    await anatomy.hideSelection();
+    anatomy.showRegions([THALAMUS]);
+    anatomy.selectRegion(THALAMUS);
+    expect(anatomy.linkedFrom).toBeNull();
+
+    anatomy.selectRegion(SULCUS);
+    await anatomy.followLink(THALAMUS);
+    expect(anatomy.linkedFrom).toBe(SULCUS);
+    await anatomy.startOver();
+    // A lesson or a link selects on the model, past the reader's own choices.
+    engine.model.select(THALAMUS);
+    expect(anatomy.linkedFrom).toBeNull();
+  });
+
+  test('is kept when Undo gives back the region just hidden', async () => {
+    const { anatomy } = build();
+    anatomy.selectRegion(SULCUS);
+    await anatomy.followLink(THALAMUS);
+    await anatomy.hideSelection();
+    anatomy.undoDissection();
+    expect(engine.model.state.selectedRegion?.id).toBe(THALAMUS);
+    expect(anatomy.linkedFrom).toBe(SULCUS);
+  });
+
+  test('leads back through a region of another atlas, whose loading ended the selection', async () => {
+    const { anatomy } = build();
+    anatomy.selectRegion(SULCUS);
+    await anatomy.followLink(OTHER);
+    await anatomy.followLink(HCP);
+    expect(anatomy.linkedFrom).toBe(OTHER);
+    await anatomy.returnFromLink();
+    await engine.model.setAtlas('destrieux');
+    engine.model.select(OTHER);
+    expect(anatomy.linkedFrom).toBe(SULCUS);
+  });
+
+  test('is forgotten with the scene before a reveal, and the notice that offers it, when another scene opens', async () => {
+    const { anatomy, session } = build();
+    anatomy.selectRegion(SULCUS);
+    engine.model.setHemisphere('left');
+    await anatomy.followLink('destrieux:right:30');
+    expect(anatomy.revealedRegion).toBe('destrieux:right:30');
+    anatomy.forgetFollowed();
+    expect(anatomy.linkedFrom).toBeNull();
+    expect(anatomy.revealedRegion).toBeNull();
+
+    anatomy.resetDisplay();
+    expect(session.state.notice?.action).toBe('restore');
+    anatomy.forgetFollowed();
+    expect(session.state.notice).toBeNull();
   });
 });
 

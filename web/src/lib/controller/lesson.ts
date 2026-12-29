@@ -1,12 +1,13 @@
 import { beneathCortex } from '../core/catalog/labels.ts';
 import type { Circuit, CircuitCatalog, Landmark } from '../core/learning/catalog.ts';
+import type { CircuitMap } from '../core/learning/session.ts';
 import type { RevealSettings } from '../core/panels/clinical.ts';
 import type { ReaderFailure, ReaderState } from '../core/state/reader-state.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import type { Engine, MoveOptions, MprPlane, VisualFieldDot } from '../engine/api.ts';
 import type { LesionStore } from '../state/lesion.svelte.ts';
 import type { LessonStore, SessionStore } from '../state/session.svelte.ts';
-import type { Explorer, Vec3 } from '../types/index.ts';
+import type { Explorer, Vec3, ViewName } from '../types/index.ts';
 import { preparedOf } from '../state/display-state.ts';
 import type { PreparedDisplay } from '../state/display-state.ts';
 import { prepareCircuitMri, showCircuitLandmark } from './navigation/learning.ts';
@@ -34,12 +35,16 @@ export interface MriDialog {
 
 /** How much cortex around V1 the visual-field map frames, in millimetres. */
 const MAP_CONTEXT_MM = 30;
-// Seen from the subject's right, the medial pair shows both medial walls.
-const MAP_VIEW = 'right';
-// From above, both central strips run from the midline down to the Sylvian fissure. From the left, the
-// language network's frontal and temporal parts show on the hemisphere that holds most of it.
-const CORTEX_MAP_VIEWS = { 'body-map': 'superior', 'language-network': 'left' } as const;
-type CortexMap = keyof typeof CORTEX_MAP_VIEWS;
+/** The view each circuit map opens on. */
+export const MAP_VIEWS = {
+  // Seen from the subject's right, the medial pair shows both medial walls.
+  'visual-field': 'right',
+  // From above, both central strips run from the midline down to the Sylvian fissure.
+  'body-map': 'superior',
+  // Its frontal and temporal parts show on the hemisphere that holds most of it.
+  'language-network': 'left',
+} as const satisfies Record<CircuitMap, ViewName>;
+type CortexMap = Exclude<CircuitMap, 'visual-field'>;
 
 /**
  * Guided lessons: a lesson opens over the scene it found, draws and frames its
@@ -216,10 +221,10 @@ export function createLessons({
     model.setInternalVisible(false);
     // The stage syncs the map from the lesson; it is drawn here first so the pair stands where it is framed.
     visualField.show({ dot });
-    session.setView(MAP_VIEW);
+    session.setView(MAP_VIEWS['visual-field']);
     // Both V1s and the V2 and V3 around them, with the occipital lobes for context.
     const central = (['left', 'right'] as const).map((side) => visualField.centralRegion(side));
-    if (!camera.frameLandmark(central, MAP_VIEW, MAP_CONTEXT_MM)) {
+    if (!camera.frameLandmark(central, MAP_VIEWS['visual-field'], MAP_CONTEXT_MM)) {
       throw new Error(`The map's central regions are not drawn: ${central.join(', ')}`);
     }
     prepare(preparedOf(model.settings));
@@ -242,8 +247,8 @@ export function createLessons({
     model.setCortexVisible(true);
     model.setCortexOpacity(1);
     model.setInternalVisible(false);
-    session.setView(CORTEX_MAP_VIEWS[map]);
-    camera.applyView(CORTEX_MAP_VIEWS[map]);
+    session.setView(MAP_VIEWS[map]);
+    camera.applyView(MAP_VIEWS[map]);
     prepare(preparedOf(model.settings));
     return true;
   }

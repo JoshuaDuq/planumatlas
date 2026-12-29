@@ -5,6 +5,7 @@ import { count } from '../format.ts';
 import * as landmarkSections from './areas/landmark-sections.ts';
 import * as languageParcels from './areas/language-parcels.ts';
 import * as mpr from './areas/mpr.ts';
+import * as networks from './areas/networks.ts';
 import * as overlayTable from './areas/overlayTable.ts';
 import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import * as comparison from './areas/comparison.ts';
@@ -132,7 +133,7 @@ test('every area file is composed into both languages, once', () => {
   // Loaded on demand: the template's wording with that brain (`loadTemplateCopy`), the tour's with the
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,
   // the network matrix's with its dialog, the body map, language network and visual field panels' with the panel, a coordinate's Julich-Brain
-  // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the stimulation, boundary and layer sections' with the section, the Statistics sheet's with
+  // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the stimulation, boundary, layer, network and agreement sections' with the section, the Statistics sheet's with
   // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay popover's and region table's
   // with the Overlay tool. The lesion report's, the atlas overlap's, the provenance sheet's, the receptor sections' and the scan's tissue names load with what shows them.
   // Each comparison or finder dialog's wording loads with the dialog.
@@ -147,6 +148,8 @@ test('every area file is composed into both languages, once', () => {
           'serial',
           'info',
           'networkMatrix',
+          'networks',
+          'agreement',
           'bodyMapPanel',
           'languageNetworkPanel',
           'visualFieldPanel',
@@ -282,8 +285,7 @@ test('the MRI area names every tissue label in both languages', () => {
 });
 
 test('both languages explain the actual denominator and the display threshold', () => {
-  const english = t('en', 'networks');
-  const french = t('fr', 'networks');
+  const { en: english, fr: french } = networks;
   assert.match(english.notes.vertices, /vertices/);
   assert.match(english.notes.voxels, /voxels/);
   assert.match(french.notes.vertices, /sommets/);

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
@@ -29,7 +30,7 @@ import {
 const dist = new URL('../dist/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', models), 'utf8'));
 const published = new Set(manifest.regions.map(({ id }: { id: string }) => id));
-const { regions, tracts }: Catalogue = JSON.parse(
+const { regions, parcels: numbered, tracts }: Catalogue = JSON.parse(
   readFileSync(new URL('regions.json', dist), 'utf8'),
 );
 const drawn = readTracts(
@@ -466,9 +467,6 @@ test('structures are measured where the label volume has them', () => {
 });
 
 test('cortex on a section is where the published labels have it', async () => {
-  const { parcels: numbered }: Catalogue = JSON.parse(
-    readFileSync(new URL('regions.json', dist), 'utf8'),
-  );
   const { section, shown } = await ask(['precentral gyrus', 'postcentral gyrus'], {
     hemisphere: 'left',
   });
@@ -670,7 +668,7 @@ test('the slider reaches the ends of the structure, and no farther than the scan
       name: 'read_mri_section',
       arguments: { plane: section!.plane, at, members: members(shown).flat() },
     });
-  assert.deepEqual((await read(section!.at)).structuredContent, { section });
+  assert.deepEqual((await read(section!.at)).structuredContent, { format: shown.format, section });
   assert.equal((await read(500)).isError, true);
 });
 
@@ -782,6 +780,41 @@ test('a section is read only for meshes of the atlas, each once', async () => {
   assert.deepEqual(await read(Array(150).fill('desikan:left:24')), once);
   assert.equal((await read(['desikan:left:999'])).isError, true);
   assert.equal((await read(Array(201).fill('desikan:left:24'))).isError, true);
+});
+
+test('an answer of another shape has another format number', async () => {
+  // A card in an earlier conversation reads a stored answer only by this number.
+  const { shown, section } = await ask(['striatum', 'lentiform nucleus']);
+  const [region] = shown.regions;
+  const [common] = shown.shared;
+  const views = new Set([shown.view]);
+  for (const { name } of regions) {
+    for (const hemisphere of ['left', 'both']) {
+      views.add((await ask(name.en, { hemisphere })).shown.view);
+    }
+  }
+  const keys = [shown, region, common, shown.section, shown.sources, section].map((part) =>
+    Object.keys(part!).sort().join(' '),
+  );
+  const order = createHash('sha256').update(numbered.join()).digest('hex').slice(0, 8);
+  assert.deepEqual(
+    [shown.format, STEP_MM, [...views].sort().join(' '), ...keys, order],
+    [
+      1,
+      0.01,
+      'inferior lateral low medial oblique raised',
+      // The client gets the text beside them.
+      'byDirection common commonLimits format inBrainstem language link missing noseUp regions section seeThrough shared sides sources subject text view',
+      'limits members midline name notes open system',
+      'parts regions',
+      'plane reach surfaceRasMm',
+      'labels streamlines',
+      'across at cuts parcels pixels plane up',
+      // The order of the regions, which the pixels of a section count.
+      'e995da91',
+    ],
+    'Raise FORMAT in src/section.ts, then record the new shape here.',
+  );
 });
 
 test('a malformed request is not answered with paths of the server', async () => {

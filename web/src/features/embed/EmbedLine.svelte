@@ -1,21 +1,25 @@
 <!--
   The one line under the stage of a frame in a course page (embed=1): what is on it (its circuit,
-  tracts, coordinate or lesion, a region the reader picked, then the subject), that it is not clinical anatomy, which never gives way, Full screen where the
-  frame allows it, and Open in Planum: the same view, not embedded, in a tab of its own. The link is
-  rewritten whenever it may be followed, so it carries the view as it stands then.
+  tracts, coordinate or lesion, a region the reader picked, then the subject) or the standing notice in
+  its place, that it is not clinical anatomy, which never gives way, Full screen where the frame allows
+  it, and Open in Planum: the same view, not embedded, in a tab of its own. The link is rewritten
+  whenever it may be followed, so it carries the view as it stands then.
 -->
 <script lang="ts">
   import { withEmbed } from '../../lib/core/embed.ts';
   import { t } from '../../lib/core/i18n/index.ts';
-  import type { Language } from '../../lib/types/index.ts';
+  import type { Language, Notice } from '../../lib/types/index.ts';
   import IconButton, { iconGraphic } from '../../lib/ui/IconButton.svelte';
 
   interface Props {
     lang: Language;
-    /** The subject's name; empty until the anatomy index has named it. */
-    subject: string;
-    /** The circuit, tracts, coordinate or lesion on the stage, then the selected region. */
-    shown: string[];
+    /** What the full viewer's panel would say, its action aside; the announcer speaks it. */
+    notice: Notice | null;
+    /**
+     * The circuit, tracts, coordinate or lesion on the stage, the selected region and the subject; none
+     * until the anatomy index has named the subject. Under a notice, the region alone.
+     */
+    names: string[];
     /**
      * The address of the view on screen, not embedded, written now unless a link is still being
      * applied. Asked only as the reader may follow the link, never to render it.
@@ -25,7 +29,7 @@
     fullscreen: { active: boolean; ready: boolean; toggle: () => void } | null;
   }
 
-  let { lang, subject, shown, viewHref, fullscreen }: Props = $props();
+  let { lang, notice, names, viewHref, fullscreen }: Props = $props();
 
   const copy = $derived(t(lang, 'viewport'));
   const fullscreenLabel = $derived(fullscreen?.active ? copy.exitFullscreen : copy.fullscreen);
@@ -42,7 +46,9 @@
 
 <footer class="embed-line">
   <p class="embed-text">
-    <span class="embed-subject">{[...shown, subject].join(' · ')}</span>
+    {#if notice}
+      <span class="embed-notice" data-kind={notice.kind}>{notice.text}</span>{' '}
+    {/if}<span class="embed-subject">{names.join(' · ')}</span>
     <span class="embed-statement">{t(lang, 'footer').statementAlone}</span>
   </p>
   {#if fullscreen}
@@ -115,6 +121,40 @@
     .embed-subject:empty + .embed-statement {
       padding-left: 0;
       border-left: 0;
+    }
+    /* A notice is read whole, in the panel notice's inks (Notice.svelte). */
+    .embed-notice {
+      flex: 0 1 auto;
+      min-width: 0;
+      padding-block: var(--space-1);
+      color: var(--text-primary);
+      white-space: normal;
+    }
+    .embed-notice[data-kind='error'] {
+      color: var(--danger);
+    }
+    @media (min-width: 721px) {
+      .embed-notice + .embed-subject:empty + .embed-statement {
+        padding-left: var(--space-3);
+        border-left: 1px solid var(--border-subtle);
+      }
+    }
+    /* Where it would be a narrow column, it has the frame's width above the statement and controls. */
+    @media (max-width: 720px) {
+      .embed-line:has(.embed-notice) {
+        flex-wrap: wrap;
+        row-gap: 0;
+      }
+      .embed-text:has(.embed-notice) {
+        display: contents;
+      }
+      .embed-notice {
+        flex: 1 0 100%;
+        padding-bottom: 0;
+      }
+      .embed-notice ~ .embed-statement {
+        margin-right: auto;
+      }
     }
     /* A narrow frame has no width left for the subject; the statement wraps clear of the controls. */
     @media (max-width: 420px) {

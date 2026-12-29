@@ -1,0 +1,126 @@
+name: Connector
+
+# The Claude connector (mcp-app), which is deployed by hand. Its checks are a workflow of their own:
+# the site deploys on the result of tests.yml, so a failure here does not hold it back.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# As in tests.yml: a newer push to a pull request cancels the run before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      checked: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.checked == 'true' }}
+    steps:
+      # Commits and trees only, as in tests.yml.
+      - name: Checkout repository history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
+
+      # A push is compared with the commit before it, a pull request with its base branch.
+      - name: Detect changed paths
+        id: filter
+        if: github.event_name != 'workflow_dispatch'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            # What the Worker and its card are built from. mcp-app/test/inputs.test.ts fails when they
+            # import a file that is not here.
+            deployed: &deployed
+              - mcp-app/{build,src}/**
+              - mcp-app/{package-lock.json,wrangler.jsonc}
+              - data/{diffusion-cdmd,region-definitions}.yaml
+              - public/diffusion/cdmd-sub-013/**
+              - public/models/cdmd/**
+              - web/src/lib/core/{format,assets/tract-layout,diffusion/validation,state/url-state,user-map/display}.ts
+              - web/src/lib/core/catalog/{*-labels,*-labels.fr,classical-names,labels,networks,networks.fr}.ts
+              - web/src/lib/core/catalog/{nextbrain-systems,region-definitions,source-names}.ts
+              - web/src/lib/core/catalog/{structure-abbreviations,structure-groups,structure-groups.fr}.ts
+              - web/src/lib/engine/{diffusion/streamlines,diffusion/tract-decode,render/border-slide}.ts
+              - web/src/lib/engine/tissues/{ribbon-wedges,vertex-box}.ts
+              - web/src/lib/types/constants.ts
+            checked:
+              - *deployed
+              - mcp-app/{eval,host,test}/**
+              - mcp-app/{package.json,tsconfig.json}
+              # Compiled by the type check alone, which mcp-app/test/inputs.test.ts holds this to.
+              - web/src/lib/types/**
+              - web/src/lib/core/{clinical,i18n,learning}/**
+              - web/src/lib/core/{assets/local-anatomy,catalog/disorder-effects,catalog/stroke-cases}.ts
+              # Pins Playwright, and the three and yaml the build borrows from web/.
+              - web/package-lock.json
+              - .github/workflows/connector.yml
+              - .nvmrc
+
+      # Before the checks, so that a failure there does not hide it.
+      - name: Ask for a redeploy
+        if: github.event_name == 'push' && steps.filter.outputs.deployed == 'true'
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          ### The connector needs a redeploy
+
+          This push changes what `mcp.planumatlas.com` is built from. It keeps serving the version before
+          until it is deployed by hand. Once the checks of this run have passed, from an up-to-date `main`:
+
+          ```bash
+          npm ci --prefix web --ignore-scripts
+          cd mcp-app && npm ci && npm run build && npx wrangler deploy
+          ```
+          SUMMARY
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.checked == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      # web-browser's image in tests.yml, whose check of the image covers this line.
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+      options: --ipc=host
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/*/
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            mcp-app/package-lock.json
+            web/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix web --ignore-scripts
+          npm ci --prefix mcp-app
+
+      # Builds the card and the sections first (pretest), which the type check reads too.
+      - name: Build and run the tests
+        run: npm test --prefix mcp-app
+
+      - name: Type-check
+        run: npm run check --prefix mcp-app

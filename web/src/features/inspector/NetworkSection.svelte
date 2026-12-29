@@ -27,6 +27,7 @@
   } from '../../lib/core/catalog/networks.ts';
   import type { CabNpPartition } from '../../lib/core/catalog/networks.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
+  import * as networksCopy from '../../lib/core/i18n/areas/networks.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
@@ -62,7 +63,7 @@
 
   let open = $state(false);
 
-  const copy = $derived(t(lang, 'networks'));
+  const copy = $derived(lang === 'fr' ? networksCopy.fr : networksCopy.en);
   const shares = $derived(networksOf(region));
   // Every cortical region the seven are shared out over has shares of the 17: the same vertices
   // carry both. A striatal territory is Choi's map of the seven and has none.

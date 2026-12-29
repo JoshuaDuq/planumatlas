@@ -116,6 +116,11 @@ describe('the list', () => {
       expect(result.querySelector('mark')?.textContent).toBe(expected);
       if (query === 'AMNE') await expect.element(result).toHaveAccessibleName('Amnésie Mémoire');
     }
+    await search.fill('claude bernard horner');
+    expect(row('central-horner-syndrome').querySelector('mark')!.textContent).toBe(
+      'Claude Bernard-Horner',
+    );
+    await search.fill('voie mnesique');
     await withMedia([{ name: 'forced-colors', value: 'active' }], () => {
       const mark = row('amnesia').querySelector('mark')!;
       expect(getComputedStyle(mark).textDecorationLine).toBe('underline');

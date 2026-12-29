@@ -1,6 +1,7 @@
 import { Raycaster, Vector3 } from 'three';
 import type { Mesh } from 'three';
 import type { Region, RegionSight, ViewName } from '../types/index.ts';
+import type { FramedSight } from './api.ts';
 import type { FramingModel } from './framing.ts';
 import type { AtlasMesh } from './model/brain-atlas.ts';
 import { castTogether } from './model/ray-batch.ts';
@@ -60,9 +61,41 @@ export function chooseSight(
   return best.share < SIGHT_SHOWN ? null : { view: best.view, medial: best.medial };
 }
 
-/** How many of the regions in `shares` are clearly in sight. */
-export const clearlyShown = (shares: ReadonlyMap<string, number>) =>
-  [...shares.values()].filter((share) => share >= SIGHT_SHOWN).length;
+/** What a framing shows of the regions in `shares`, from the share of each it shows. */
+export const framedSight = (shares: ReadonlyMap<string, number>): FramedSight => ({
+  unseen: [...shares].filter(([, share]) => share < SIGHT_SHOWN).map(([id]) => id),
+  least: Math.min(1, ...shares.values()),
+});
+
+/**
+ * Whether `other` shows enough more than `now` to turn the camera or hide anatomy for: more of the
+ * regions, or all of them and more than twice as much of the least visible.
+ */
+export const showsMuchMore = (other: FramedSight, now: FramedSight) =>
+  other.unseen.length < now.unseen.length ||
+  (!other.unseen.length && now.least < other.least * TURN_SHARE);
+
+/** Whether any framing could show much more than `now`. */
+export const improvable = (now: FramedSight) => showsMuchMore({ unseen: [], least: 1 }, now);
+
+/**
+ * `present`, unless another framing shows much more: then the first to clearly show most of the regions,
+ * or, where another shows them all and twice as much of the least visible, the best at that.
+ */
+export function clearestOf<F extends { sight: FramedSight }>(
+  present: F,
+  others: readonly (() => F)[],
+): F {
+  let first = present;
+  let best = present;
+  for (const framed of others) {
+    if (!improvable(first.sight)) break;
+    const next = framed();
+    if (next.sight.unseen.length < first.sight.unseen.length) first = best = next;
+    else if (next.sight.least > best.sight.least) best = next;
+  }
+  return showsMuchMore(best.sight, first.sight) ? best : first;
+}
 
 /** What a camera at a point sees of the drawn cortex. */
 export function createSight(model: Pick<FramingModel, 'intersect'>) {

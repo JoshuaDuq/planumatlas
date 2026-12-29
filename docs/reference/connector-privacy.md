@@ -1,6 +1,6 @@
 # Connector privacy policy
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 This policy covers the Planum connector at `mcp.planumatlas.com`, which draws brain structures inside a conversation with an assistant such as Claude. Joshua Duquette develops Planum and is responsible for the connector.
 
@@ -15,6 +15,8 @@ When the assistant draws a card, it sends:
 The assistant also sends the name and version of its own software when it connects.
 
 When the slider or a tap moves the MRI section, the card sends the position of the section and the names of the parts to outline.
+
+When a conversation is reopened after an update of the connector, the card may send the names, the side and the language again to redraw the structures.
 
 The connector does not receive the conversation, uploaded files, or the user's name, email address or account. It uses no cookies and asks for no sign-in.
 

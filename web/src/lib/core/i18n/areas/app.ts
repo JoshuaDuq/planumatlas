@@ -1,6 +1,9 @@
 export const en = {
   spoken: (name: string, side: string) => `Selected: ${name}, ${side}`,
   selectionCleared: (name: string) => `Selection cleared. ${name} is no longer shown.`,
+  // The internal anatomy just chosen draws the structure as its parts.
+  selectionDivided: (name: string, level: string, parts: number) =>
+    `Selection cleared. ${level} divides ${name} into ${parts} parts.`,
   // A stage click took the place of a region the reader had opened a section of, or scrolled into.
   pickReplaced: (name: string) => `A click on the brain replaced ${name}.`,
   undoPick: 'Undo',
@@ -15,6 +18,8 @@ export const en = {
 export const fr: typeof en = {
   spoken: (name: string, side: string) => `Sélectionné : ${name}, ${side}`,
   selectionCleared: (name: string) => `Sélection effacée. ${name} n’est plus visible.`,
+  selectionDivided: (name: string, level: string, parts: number) =>
+    `Sélection effacée. ${name}\u202f: ${parts} parties dans ${level}.`,
   pickReplaced: (name: string) => `Un clic sur le cerveau a remplacé ${name}.`,
   undoPick: 'Annuler',
   cabNpAtlasOnly: (atlas: string) =>

@@ -27,6 +27,7 @@
   } from '../../lib/core/coordinates/spaces.ts';
   import { decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import * as words from '../../lib/core/i18n/areas/lesion.ts';
+  import * as networkWords from '../../lib/core/i18n/areas/networks.ts';
   import { framed, t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { regionWithSide, sharePercent } from '../../lib/core/lesion/report.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
@@ -434,7 +435,7 @@
           >
             <p class="detail-note">{copy.networksFrom}</p>
             {@render list(shares.networks, (id) => networkName(id, lang))}
-            <p class="detail-note">{t(lang, 'networks').caveat}</p>
+            <p class="detail-note">{(lang === 'fr' ? networkWords.fr : networkWords.en).caveat}</p>
           </Disclosure>
         </div>
       {/if}

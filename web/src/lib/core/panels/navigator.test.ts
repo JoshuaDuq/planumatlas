@@ -132,6 +132,72 @@ test('two families in one vocabulary keep their names', () => {
   assert.equal(sharedGroupNames([group('Limbic', structure), group('Limbic', tissue)]).size, 0);
 });
 
+test('the cortex keeps its names beside a group drawn on cuts only, which names its atlas', () => {
+  const tissue = region({ kind: 'tissue-region', atlas: 'nextbrain' });
+  const groups = [
+    { ...group('Insula', lobe), kind: 'cortex' },
+    { ...group('Limbique', lobe), kind: 'cortex' },
+    { ...group('Limbique', structure), kind: 'structure' },
+    { ...group('Thalamus', structure), kind: 'structure' },
+    { ...group('Insula', tissue), kind: 'tissue-region' },
+    { ...group('Limbique', tissue), kind: 'tissue-region' },
+    { ...group('Thalamus', tissue), kind: 'tissue-region' },
+  ];
+  assert.deepEqual(
+    labelledGroups(groups, 'fr').map((entry) => entry.label),
+    [
+      'Insula',
+      'Lobe limbique',
+      'Système limbique',
+      'Thalamus',
+      'Insula (NextBrain)',
+      'Système limbique',
+      'Thalamus',
+    ],
+  );
+});
+
+test.each(['en', 'fr'] as const)(
+  'the cortex list is the same at every internal anatomy level, and no other list repeats its names (%s)',
+  (lang) => {
+    const manifest = readModel<Manifest>(`${anatomies.default}/manifest.json`);
+    const catalog = createCatalog(manifest, lang);
+    const labels = (atlas: string, detail: string) => {
+      const settings = {
+        atlas,
+        detail,
+        cutAtlas: detail === 'nextbrain' ? detail : atlas,
+        cutActive: true,
+        hemisphere: 'both',
+        cortexVisible: true,
+        cortexOpacity: 1,
+        internalVisible: true,
+        spinalCordVisible: true,
+        surfaceColor: 'atlas',
+        internalConstituents: new Set(),
+        lang,
+      };
+      const named = labelledGroups(catalog.groups(asSettings(settings)), lang);
+      const of = (cortex: boolean) =>
+        named.filter((entry) => (entry.group.kind === 'cortex') === cortex).map((e) => e.label);
+      return { cortex: of(true), other: of(false) };
+    };
+    for (const { id } of manifest.atlases) {
+      const teaching = labels(id, 'learning').cortex;
+      assert.ok(teaching.length > 5, id);
+      for (const { id: detail } of manifest.detail_levels) {
+        const { cortex, other } = labels(id, detail);
+        assert.deepEqual(cortex, teaching, `${id} on ${detail}`);
+        assert.deepEqual(
+          other.filter((label) => cortex.includes(label)),
+          [],
+          `${id} on ${detail}`,
+        );
+      }
+    }
+  },
+);
+
 test('a qualified name is sorted by what the list shows, within its family', () => {
   const groups = [
     { ...group('Insula', lobe), kind: 'cortex' },
@@ -211,6 +277,11 @@ test('a search names the tree’s groups by their shown name, with or without th
   assert.deepEqual(named('left frontal lobe'), ['Frontal']);
   assert.deepEqual(named('left frontal lobe', true), []);
   assert.deepEqual(named('frontal', true), ['Frontal']);
+  // Beside NextBrain's cut-only cortex, the words alone name both and the lobe names one.
+  const parcels = { kind: 'tissue-region', atlas: 'nextbrain' } as const;
+  english.push(group('Frontal', 'tissue-region', parcels));
+  assert.deepEqual(named('frontal'), ['Frontal', 'Frontal (NextBrain)']);
+  assert.deepEqual(named('frontal lobe'), ['Frontal']);
 
   const french = [
     group('Pariétal', 'cortex', lobe),
@@ -246,6 +317,33 @@ test('a match is marked in the name without regard to case or accents', () => {
     { text: 'rce', match: false },
   ]);
   assert.deepEqual(matchSegments('Insula', 'insula'), [{ text: 'Insula', match: true }]);
+});
+
+test('a hyphen, a dash and a space mark the same words, at the original’s own characters', () => {
+  const marked = (text: string, query: string) =>
+    matchSegments(text, query).map((segment) =>
+      segment.match ? `[${segment.text}]` : segment.text,
+    );
+  for (const query of ['pariéto-occipital', 'parieto occipital', 'PARIETO–OCCIPITAL'])
+    assert.deepEqual(marked('Sillon pariéto-occipital · gauche', query), [
+      'Sillon ',
+      '[pariéto-occipital]',
+      ' · gauche',
+    ]);
+  assert.deepEqual(marked('Locked-in syndrome', 'locked in'), ['[Locked-in]', ' syndrome']);
+  assert.deepEqual(marked('Klüver–Bucy syndrome', 'kluver-b'), ['[Klüver–B]', 'ucy syndrome']);
+  // The same letter decomposed is two code units long.
+  assert.deepEqual(marked('Parie\u0301to-occipital', 'to occ'), [
+    'Parie\u0301',
+    '[to-occ]',
+    'ipital',
+  ]);
+  // The words as typed are marked before a hyphenated form of them.
+  assert.deepEqual(marked('Word-finding, word finding', 'word finding'), [
+    'Word-finding, ',
+    '[word finding]',
+  ]);
+  assert.deepEqual(marked('Insular cortex', '-'), ['Insular cortex']);
 });
 
 test('a straight and a typographic apostrophe match each other', () => {

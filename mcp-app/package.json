@@ -11,6 +11,7 @@
     "build": "node build/scene.ts && node build/view.ts",
     "start": "node src/main.ts",
     "pretest": "npm run build",
+    "check": "tsc",
     "test": "node --test 'test/*.test.ts'"
   },
   "dependencies": {

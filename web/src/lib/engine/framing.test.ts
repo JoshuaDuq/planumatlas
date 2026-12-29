@@ -13,7 +13,7 @@ import {
 } from 'three';
 import type { Raycaster } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import type { CutMode, ModelState, Region } from '../types/index.ts';
+import type { CutMode, ModelState, Region, ViewName } from '../types/index.ts';
 import { createFraming } from './framing.ts';
 import type { Framing, FramingModel } from './framing.ts';
 import { createHeldView } from './held-view.ts';
@@ -806,7 +806,7 @@ describe('framing parts of the anatomy', () => {
     it('turns to a level view that shows both sides when the heading hides one', () => {
       const stage = sighted(sightMeshes());
       stage.camera.applyView('left', { immediate: true });
-      assert.deepEqual(stage.camera.frameRegions(['lateral-left', 'lateral-right']), []);
+      assert.deepEqual(stage.camera.frameRegions(['lateral-left', 'lateral-right']).unseen, []);
       assert.ok(Math.abs(headingOf(stage).x) < 0.5, `heading ${headingOf(stage).toArray()}`);
     });
 
@@ -828,7 +828,7 @@ describe('framing parts of the anatomy', () => {
         intersect: covered((direction) => direction.y > 0.9),
       });
       stage.camera.applyView('left', { immediate: true });
-      assert.deepEqual(stage.camera.frameRegions(['ventral']), []);
+      assert.deepEqual(stage.camera.frameRegions(['ventral']).unseen, []);
       assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.inferior) < 1e-9);
     });
 
@@ -853,11 +853,11 @@ describe('framing parts of the anatomy', () => {
         ),
       });
       stage.camera.applyView('left', { immediate: true });
-      assert.deepEqual(stage.camera.frameRegions(['deep', 'enclosed']), ['enclosed']);
+      assert.deepEqual(stage.camera.frameRegions(['deep', 'enclosed']).unseen, ['enclosed']);
       assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.inferior) < 1e-9);
       // Under a cited cortex they have their own command, so they turn nothing.
       stage.camera.applyView('left', { immediate: true });
-      assert.deepEqual(stage.camera.frameRegions(['cortex', 'deep', 'enclosed']), []);
+      assert.deepEqual(stage.camera.frameRegions(['cortex', 'deep', 'enclosed']).unseen, []);
       assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.left) < 1e-9);
     });
 
@@ -871,7 +871,7 @@ describe('framing parts of the anatomy', () => {
         intersect: covered((direction) => direction.x > 0.9),
       });
       stage.camera.applyView('anterior', { immediate: true });
-      assert.deepEqual(stage.camera.frameRegions(['nucleus']), ['nucleus']);
+      assert.deepEqual(stage.camera.frameRegions(['nucleus']).unseen, ['nucleus']);
       assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.anterior) < 1e-9);
     });
 
@@ -892,11 +892,70 @@ describe('framing parts of the anatomy', () => {
         intersect: covered((direction, point) => direction.z > 0.9 && point.z < -0.06),
       });
       stage.camera.applyView('left', { immediate: true });
-      assert.deepEqual(stage.camera.frameRegions(['sliver']), ['sliver']);
+      assert.deepEqual(stage.camera.frameRegions(['sliver']).unseen, ['sliver']);
       assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.left) < 1e-9);
       // Once framed along that view, the tip is in sight and the region is still named.
       stage.camera.applyView('anterior', { immediate: true });
-      assert.deepEqual(stage.camera.frameRegions(['sliver']), ['sliver']);
+      assert.deepEqual(stage.camera.frameRegions(['sliver']).unseen, ['sliver']);
+    });
+
+    describe('of which each view sees a number of ten points', () => {
+      const VIEWS = Object.keys(VIEW_DIRECTIONS) as ViewName[];
+
+      /** The heading after framing these regions from the left, each given by the points a view sees of it. */
+      function framed(seen: Record<string, Partial<Record<ViewName, number>>>) {
+        const ids = Object.keys(seen);
+        const meshes = ids.map((id, row) => {
+          const points = Array.from({ length: 10 }, (_, i) => [row * 0.01, i * 0.001, 0]).flat();
+          const mesh = new Mesh(
+            new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3)),
+          ) as unknown as AtlasMesh;
+          mesh.userData['region_id'] = id;
+          return mesh;
+        });
+        const stage = fixture({
+          meshes,
+          regions: new Map(ids.map((id) => [id, { id, kind: 'cortex' } as Region])),
+          scale: FULL,
+          intersect: covered((direction, point) => {
+            const toward = (name: ViewName) => -direction.dot(VIEW_DIRECTIONS[name]);
+            const view = VIEWS.reduce((a, b) => (toward(b) > toward(a) ? b : a));
+            const id = ids[Math.round(point.x / 0.01)]!;
+            return Math.round(point.y / 0.001) < (seen[id]![view] ?? 0);
+          }),
+        });
+        stage.camera.applyView('left', { immediate: true });
+        const sight = stage.camera.frameRegions(ids);
+        const view = VIEWS.find(
+          (name) => headingOf(stage).distanceTo(VIEW_DIRECTIONS[name]) < 1e-9,
+        );
+        assert.ok(stage.scene.camera.up.distanceTo(upFor(view!)) < 1e-9, `upright from ${view}`);
+        return { view, ...sight };
+      }
+
+      it('turns to the view that shows most of a region once that is more than twice as much', () => {
+        const seen = { left: 2, anterior: 6, inferior: 9 };
+        assert.deepEqual(framed({ a: seen }), { view: 'inferior', unseen: [], least: 0.9 });
+        assert.equal(framed({ a: { ...seen, left: 5 } }).view, 'left');
+      });
+
+      it('judges several regions by the least visible, and gives up none in sight for another', () => {
+        const several = { a: { left: 9, superior: 6 }, b: { left: 2, superior: 5 } };
+        assert.deepEqual(framed(several), { view: 'superior', unseen: [], least: 0.5 });
+        assert.equal(framed({ ...several, a: { left: 9 } }).view, 'left');
+      });
+
+      it('does not turn for the regions in sight while another stays out of it', () => {
+        const seen = { a: { left: 2, superior: 9 }, b: {} };
+        assert.deepEqual(framed(seen), { view: 'left', unseen: ['b'], least: 0 });
+      });
+
+      it('turns to the first view that shows more regions, unless a later one shows twice as much', () => {
+        const from = (inferior: number) =>
+          framed({ a: { left: 9, anterior: 2, inferior }, b: { anterior: 2, inferior } }).view;
+        assert.equal(from(4), 'anterior');
+        assert.equal(from(5), 'inferior');
+      });
     });
 
     it('pulls back to the whole brain from the view that shows a function’s area, letting go of the view', () => {
@@ -928,7 +987,7 @@ describe('framing parts of the anatomy', () => {
     it('keeps the heading and names the region no level view can show', () => {
       const stage = sighted(sightMeshes());
       stage.camera.applyView('left', { immediate: true });
-      assert.deepEqual(stage.camera.frameRegions(['lateral-left', 'buried']), ['buried']);
+      assert.deepEqual(stage.camera.frameRegions(['lateral-left', 'buried']).unseen, ['buried']);
       assert.ok(headingOf(stage).distanceTo(VIEW_DIRECTIONS.left) < 1e-9);
     });
   });

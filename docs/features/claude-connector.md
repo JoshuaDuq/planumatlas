@@ -47,6 +47,9 @@ No card appears
 "This view has no region named …"
 : The structure is not in the list. Ask for the anatomical region that contains it, such as the inferior frontal gyrus for Broca's area.
 
+"This picture is from an earlier version of Planum"
+: The connector was updated after the card was drawn, and the card could not request the new version. Ask for the structure again.
+
 The 3D view or the section fails to load
 : Use **Try again** on the card. The 3D view needs WebGL 2.
 

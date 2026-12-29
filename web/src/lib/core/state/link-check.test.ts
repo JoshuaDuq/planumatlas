@@ -40,7 +40,10 @@ const known: KnownLinkIds = {
   lesionBundles: ({ centre: [x], radius }) => (x - radius < 0 ? ['af-left'] : []),
 };
 
-const check = (hash: string) => checkLink(decodeState(hash).state, known);
+const check = (hash: string, published = known) => {
+  const { state, rejected } = checkLink(decodeState(hash).state, published);
+  return { state, rejected };
+};
 
 test('a link naming only what this anatomy publishes passes whole', () => {
   const hash =
@@ -136,7 +139,7 @@ test('links to withdrawn tours reject only the circuit and step while retained p
   }
   for (const circuit of active.circuits) {
     const link = decodeState(`#tab=circuits&circuit=${circuit.id}&step=1`).state;
-    assert.deepEqual(checkLink(link, published), { state: link, rejected: [] });
+    assert.deepEqual(checkLink(link, published), { state: link, rejected: [], missing: [] });
   }
 });
 
@@ -254,6 +257,23 @@ test('STATE-70 highlights name regions the reader can select, or the whole set i
   }
 });
 
+test('STATE-70 a set dropped whole says which of its identifiers are not published, each once', () => {
+  const missing = (hash: string) => checkLink(decodeState(hash).state, known).missing;
+  assert.deepEqual(missing('mark=destrieux:left:29:blue,learning:corpus-callosum:pink'), [
+    'learning:corpus-callosum',
+  ]);
+  assert.deepEqual(
+    missing(
+      'hidden=aseg:left:17,gone:1,gone:2&mark=gone:1:pink,destrieux:left:medial-wall:blue' +
+        '&tab=diffusion&tracts=af-left,withdrawn',
+    ),
+    ['gone:1', 'gone:2', 'withdrawn', 'destrieux:left:medial-wall'],
+  );
+  // Published tracts dropped for want of their tab are not said to be missing.
+  assert.deepEqual(missing('tab=anatomy&tracts=af-left'), []);
+  assert.deepEqual(missing('region=nope&atlas=yeo'), []);
+});
+
 test('STATE-73 a NeuroVault map needs a brain its templates reach, and a template published for it', () => {
   const link = 'neurovault=10426:3.1,3155:2::unstated';
   assert.deepEqual(check(link), { state: decodeState(link).state, rejected: [] });
@@ -261,7 +281,7 @@ test('STATE-73 a NeuroVault map needs a brain its templates reach, and a templat
     state: { hemisphere: 'left' },
     rejected: ['neurovault'],
   });
-  assert.deepEqual(checkLink(decodeState(link).state, { ...known, neurovault: false }), {
+  assert.deepEqual(check(link, { ...known, neurovault: false }), {
     state: {},
     rejected: ['neurovault'],
   });

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { withoutBuild } from '../csv-test-support.ts';
 import { clusterCsv, peakLabel } from './cluster-csv.ts';
 import type { Cluster } from './clusters.ts';
 
@@ -39,7 +40,7 @@ test('the CSV has one row per peak at full precision, the cluster’s size on it
     threshold: 3.1,
   });
   assert.equal(
-    csv,
+    withoutBuild(csv),
     [
       'peak,sign,x_mm,y_mm,z_mm,value,statistic,cluster_size_mm3,cluster_voxels,threshold,space,read_as,file',
       '1,1,-38,-22,56,7.58,z,1248,156,3.1,unstated,mni152nlin2009casym,zstat1.nii.gz',

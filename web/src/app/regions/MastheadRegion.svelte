@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { ASSET_BASE } from '../../../build/site.ts';
   import { fetchAsset } from '../../lib/core/assets/asset-cache.ts';
   import { DISORDER_ATLAS } from '../../lib/core/catalog/disorder-effects.ts';
+  import type { Departure } from '../../lib/controller/links.ts';
   import { labelOf } from '../../lib/core/catalog/labels.ts';
   import { domainName, functionsAt } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { tractCatalog, type TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
@@ -247,6 +248,18 @@
   const settingsButton = () => masthead?.settingsButton() ?? null;
   let dataBar = $state<DataBar>();
 
+  // A subject chosen from the keyboard opened this page: focus goes back to the lists it was chosen in,
+  // unless the reader has moved on.
+  let returning = (history.state as Departure | null)?.keyboard ?? false;
+  $effect(() => {
+    if (!returning || !modelUsable(status)) return;
+    returning = false;
+    // The bar shows once the page has the new status (App.svelte).
+    void tick().then(() => {
+      if (document.activeElement === document.body) dataBar?.summaryButton()?.focus();
+    });
+  });
+
   async function guide(short = false) {
     // The tour and driver.js are a chunk of their own, fetched the first time the tour starts.
     let tour: typeof import('../../features/guide/tour.ts');
@@ -480,7 +493,8 @@
             excursions.chooseSurfaceColor(colour, anatomy.rememberInternalColour),
           )}
         onDetail={(id) => anatomy.chooseLayer(() => commands.chooseDetail(id))}
-        onAnatomy={world.links.switchAnatomy}
+        onAnatomy={(id) =>
+          world!.links.switchAnatomy(id, document.activeElement?.matches(':focus-visible'))}
         scan={world.userScan}
         onScan={openScan}
         onStatistics={openStatistics}

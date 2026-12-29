@@ -18,6 +18,8 @@ export const en = {
   picture: (number: number, plane: Plane) =>
     `Luxol fast blue ${plane} section from donor ${number}, with the donor’s label outlined.`,
   failed: 'The donor section could not be loaded.',
+  // The index of the regions that have a section.
+  indexFailed: 'The list of donor sections could not be loaded.',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   panHint: 'When zoomed in, drag or press the arrow keys to move the view.',
@@ -45,6 +47,7 @@ export const fr: typeof en = {
   picture: (number: number, plane: Plane) =>
     `Coupe ${FEMININE[plane]} colorée au Luxol fast blue, donneur ${number}, avec l’étiquette du donneur en contour.`,
   failed: 'La coupe du donneur n’a pas pu être chargée.',
+  indexFailed: 'La liste des coupes de donneurs n’a pas pu être chargée.',
   zoomIn: 'Zoom avant',
   zoomOut: 'Zoom arrière',
   panHint: 'Une fois la vue agrandie, faites glisser ou appuyez sur les flèches pour la déplacer.',

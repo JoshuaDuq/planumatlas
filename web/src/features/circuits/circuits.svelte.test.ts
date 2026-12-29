@@ -340,6 +340,11 @@ describe('the list', () => {
     await expect
       .poll(listed)
       .toEqual([['Cerebellum', ['ventral-spinocerebellar', 'dorsal-spinocerebellar']]]);
+    // A heading's words find what is listed under it, and are marked there.
+    await userEvent.fill(search(), 'pain');
+    await expect.poll(listed).toEqual([['Touch, pain and taste', under('somatosensory-taste')]]);
+    const marks = [...document.querySelectorAll('.group mark')];
+    expect(marks.map((mark) => mark.closest('h3') && mark.textContent)).toEqual(['pain']);
   });
 
   test('is French in French', async () => {
@@ -408,9 +413,9 @@ describe('the list', () => {
   test('search matches circuit titles, then Enter moves to the first result and Escape clears it', async () => {
     mount();
     const field = search();
-    await field.fill('basal ganglia');
+    await field.fill('ganglia motor');
     expect(rows().map((row) => row.dataset.circuit)).toEqual(['motor']);
-    expect(rowOf('motor').querySelector('mark')!.textContent).toBe('Basal ganglia');
+    expect(rowOf('motor').querySelector('mark')!.textContent).toBe('ganglia motor');
     expect(document.querySelector('[data-map]')).toBeNull();
     await expect.poll(() => announcer().textContent).toBe('1 guided circuit found');
     await userEvent.keyboard('{Enter}');

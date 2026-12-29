@@ -96,6 +96,7 @@ test('deficit search supports translated names, domains, synonyms and accents', 
   }
   assert.equal(catalog.search('', 'en').length, 1);
   assert.deepEqual(catalog.search('unlisted', 'en'), []);
+  assert.deepEqual(catalog.search('-', 'en'), [], 'a hyphen alone is not an empty search');
 });
 
 test('both exploration routes resolve the same cited association', () => {
@@ -318,6 +319,36 @@ test('an eponym matches with or without its possessive, and with either dash', (
     source: 'keyword',
     text: 'Dejerine–Roussy syndrome',
   });
+});
+
+test('a hyphen, a dash and a space are the same in a name or a keyword; a finding keeps its hyphens', () => {
+  const data = fixture();
+  data.deficits[0].name = { en: 'Locked-in syndrome', fr: 'Syndrome de Klüver–Bucy' };
+  data.deficits[0].aliases = { en: ['word finding'], fr: ['Claude Bernard-Horner'] };
+  data.deficits.push({
+    ...structuredClone(fixture().deficits[0]),
+    id: 'self-awareness',
+    name: { en: 'Self-awareness', fr: 'Conscience de soi' },
+  });
+  data.associations.push({
+    ...structuredClone(data.associations[0]),
+    id: 'self-awareness',
+    deficit: 'self-awareness',
+    network: { en: 'Appraisal of word-finding ability', fr: 'Évaluation' },
+  });
+  const catalog = create(data);
+  const ids = (query: string, lang: 'en' | 'fr' = 'en') =>
+    catalog.search(query, lang).map(({ id }) => id);
+  for (const query of ['locked in', 'locked-in', 'Locked–in syndrome'])
+    assert.deepEqual(ids(query), ['amnesia'], query);
+  assert.deepEqual(ids('claude bernard horner', 'fr'), ['amnesia']);
+  assert.deepEqual(ids('kluver bucy', 'fr'), ['amnesia']);
+  assert.equal(catalog.searchContext('amnesia', 'claude bernard horner', 'fr')?.source, 'keyword');
+  // The other profile only mentions word-finding ability.
+  assert.deepEqual(ids('word finding'), ['amnesia']);
+  assert.deepEqual(ids('word-finding'), ['amnesia', 'self-awareness']);
+  // The exact name still leads.
+  assert.equal(catalog.grouped('locked in syndrome', 'en')[0]!.deficits[0]!.id, 'amnesia');
 });
 
 test('search context retains the matching words only when the name and domain cannot explain a hit', () => {
