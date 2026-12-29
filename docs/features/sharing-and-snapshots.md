@@ -88,6 +88,48 @@ The anatomy is downloaded only after the visitor chooses **Load the 3D brain**. 
 
 The map's own file comes from NeuroVault and is not counted. Other views load about 8 MB (Desikan-Killiany with FreeSurfer's aseg) to 19 MB (Schaefer with NextBrain), and up to 20 MB on the MNI template. The frame does not install the offline copy of the viewer that the full page keeps. The [privacy page](../reference/privacy.md) lists what a frame sends before and after this choice.
 
+(linking-from-neurovault)=
+### Linking from NeuroVault
+
+A link opens a public [NeuroVault](https://neurovault.org/) image from its number:
+
+```text
+https://planumatlas.com/#anatomy=mni152&view=left&neurovault=3142
+```
+
+`anatomy=mni152` displays the map on the MNI template. Without it, the map is displayed on the MGH CDMD subject through a [registration of the template](overlays.md#field-inversion). The value of `neurovault` is a list of parts separated by colons, in this order. Only the image is required, and a part left empty takes its default, as in `3142:3.1::spm12`.
+
+| Part | Meaning | Values | When omitted |
+| --- | --- | --- | --- |
+| `image` | Number of the image in its NeuroVault address | Whole number of up to nine digits | Required |
+| `threshold` | Threshold $\tau$; the map is displayed where $\lvert v\rvert > \tau$ | 0 or more | [NeuroVault's display range](overlays.md#neurovault-range) if `max` is omitted too, 0.5 for a mask. With `max` alone, the map stays hidden until the visitor gives a threshold |
+| `max` | Magnitude at the end of the colour scale | Above `threshold` | Largest magnitude in the map, rounded up to three significant digits |
+| `space` | MNI template in which the map is read | `mni152nlin2009casym`, `spm12`, `unstated` | Template given by the record or the file name |
+| `colours` | Colour scale | `red-yellow`, `green-magenta` | `red-yellow`, then `green-magenta` for a second map |
+| `opacity` | Opacity of the map | Above 0 and up to 1 | 1 |
+| `voxels` | Minimum cluster size, in voxels | Whole number, 0 or more | 0 |
+
+Two images can be given, separated by a comma, with the second drawn over the first. If a part cannot be read, no map is opened and a notice says so.
+
+NeuroVault's display range depends only on the largest value of the map. Its lower limit is not a significance threshold and can lie below 1.96 in a *z* map. A series, or a map with no positive value, has no such range and stays hidden until the visitor gives a threshold. A page that knows the threshold of a map should give it in the link.
+
+These images are not displayed, and a notice gives the reason:
+
+- images recorded as *P* maps, parcellations or atlases;
+- images recorded as not in MNI space, or in a template other than generic MNI and MNI152NLin2009cAsym;
+- images without a NIfTI volume, or in a [format that **Overlay** does not read](overlays.md#data);
+- images that are private or do not exist. NeuroVault's reply does not let a browser tell these from a lost connection, so the notice names all three.
+
+To embed the map, add `embed=1` and write each `&` as `&amp;`:
+
+```html
+<iframe src="https://planumatlas.com/#anatomy=mni152&amp;view=left&amp;neurovault=3142&amp;embed=1"
+  title="NeuroVault image 3142 in Planum" width="800" height="600" loading="lazy"
+  allow="fullscreen" style="border: 0; max-width: 100%"></iframe>
+```
+
+[Embedded views](#embedded-views) describes the frame. The visitor's browser requests the record and the file from NeuroVault, and neither passes through Planum.
+
 ### Saved images
 
 **Save image (PNG)** draws the visible stage again at 2 or 3 image pixels per screen pixel. Side panels are not included. The caption, orientation letters, labels, colour keys and scale bar are drawn over the rendered image, which is not resampled.
