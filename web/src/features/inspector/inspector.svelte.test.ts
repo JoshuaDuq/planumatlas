@@ -239,17 +239,17 @@ describe('selected region', () => {
 
     test.each([
       ['en', 'The gyrus between the precentral and central sulci'],
-      ['fr', 'Gyrus situé entre le sillon précentral et le sillon central'],
+      ['fr', 'Le gyrus situé entre le sillon précentral et le sillon central'],
     ] as const)('stands under the name in %s, with links to its papers', async (lang, start) => {
       await render(Fixture, { regionId: 'destrieux:right:29', lang });
       expect(text(definition()!).startsWith(start)).toBe(true);
       const links = definition()!.nextElementSibling!.querySelectorAll('a');
       expect([...links].map((link) => link.href)).toEqual([
         'https://doi.org/10.1016/j.neuroimage.2010.06.010',
-        'https://doi.org/10.1093/cercor/3.4.313',
         'https://doi.org/10.1177/1073858405284255',
         'https://doi.org/10.1038/s41586-023-05964-2',
         'https://doi.org/10.1002/dneu.22455',
+        'https://doi.org/10.1016/b978-0-323-98817-9.00008-9',
         'https://doi.org/10.2340/16501977-1782',
       ]);
     });
@@ -327,13 +327,13 @@ describe('selected region', () => {
     test('links a function only on the side its map reaches, and leaves the text as written', async () => {
       const links = () => [...definition()!.querySelectorAll('[data-function]')].map(text);
       const screen = await render(Fixture, { regionId: 'desikan:right:35' });
-      expect(links()).toEqual(['emotion', 'social processing']);
+      expect(links()).toEqual(['taste', 'emotion', 'social processing']);
       const written = text(definition()!);
       expect(written).toMatch(
-        /anterior insula to emotion, social processing and cognitive tasks\. /,
+        /front part to emotion, social processing and cognitive tasks such as working memory\. /,
       );
       await screen.rerender({ regionId: 'desikan:left:35' });
-      expect(links()).toEqual(['emotion']);
+      expect(links()).toEqual(['taste', 'emotion']);
       expect(text(definition()!)).toBe(written);
     });
 
