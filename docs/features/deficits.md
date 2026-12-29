@@ -66,7 +66,7 @@ A query is compared with the name, domain, synonyms and findings of each deficit
 
 ## Display
 
-A profile shows the regions of all its findings together. A region cited by several findings has the colour of the first, and a finding without a region is hatched in the key. With more than three findings some colours can be hard to distinguish, and findings can be shown one at a time. Each finding gives the number of supporting studies of each design with their patients, and the number of qualifying studies. These counts do not grade the evidence.
+A profile shows the regions of all its findings together. A region cited by several findings has the colour of the first, and a finding without a region is hatched in the key. With more than three findings some colours can be hard to distinguish, and findings can be shown one at a time. When all the regions are cortical and the cerebellum or brainstem covers some of them, the internal anatomy is hidden if this brings more of them into view. Each finding gives the number of supporting studies of each design with their patients, and the number of qualifying studies. These counts do not grade the evidence.
 
 The sheet of a region lists the deficits mapped to it, those with the most supporting studies first. For a region of another cortical atlas, it lists the deficits of the Destrieux parcels that cover at least 10% of its pial area. The [lesion report](lesion-report.md#method) ranks deficits by the share of their cited regions that a simulated lesion reaches.
 

@@ -91,7 +91,7 @@ describe('opening a lesson', () => {
     assert.equal(scene.excursions.routeOpacity, 0.9);
   });
 
-  test('a lesson opened on a landmark ends Focus, after holding the scene that had it', async () => {
+  test('a lesson opened on a landmark sets its own Focus, after holding the scene that had the reader’s', async () => {
     const scene = createScene();
     // A cortical landmark, its own, so the step's pick alone would carry Focus on.
     const index = vision(scene).steps.findIndex((step) => step.id === 'v1');
@@ -106,24 +106,34 @@ describe('opening a lesson', () => {
     });
     await scene.excursions.openLessonLandmark('vision', index);
     assert.deepEqual(focusedWhenHeld, [true]);
-    assert.equal(scene.engine.model.settings.focused, false);
+    assert.equal(scene.engine.model.settings.focusKeepsCortex, true);
   });
 
-  test('a deep landmark opens focused, so it shows through the anatomy around it; a cortical one does not', async () => {
+  test('a deep landmark opens focused through the anatomy around it; a cortical one on the opaque cortex', async () => {
     const scene = createScene();
     const { model } = scene.engine;
     await scene.excursions.openCircuit('vision');
     await scene.excursions.openLessonStep(stepOf(scene, 'lgn'));
     assert.equal(model.state.selectedRegion?.id, 'nextbrain:left:484');
     assert.equal(model.settings.focused, true);
+    assert.equal(model.settings.focusKeepsCortex, false);
     await scene.excursions.openLessonStep(stepOf(scene, 'v1'));
-    assert.equal(model.settings.focused, false);
+    assert.equal(model.settings.focused, true);
+    assert.equal(model.settings.focusKeepsCortex, true);
     await scene.excursions.openLessonStep(stepOf(scene, 'lgn'));
     await scene.excursions.openLessonRoute();
     assert.equal(model.settings.focused, false);
   });
 
-  test('a cortical landmark other anatomy covers in its view opens focused', async () => {
+  test('a cerebellar lobule keeps the colours of the lobules around it', async () => {
+    const scene = createScene();
+    const { model } = scene.engine;
+    await onFirstLandmark(scene, 'cerebellar');
+    assert.equal(model.state.selectedRegion?.id, 'learning:lobule-v-left');
+    assert.equal(model.settings.focused, false);
+  });
+
+  test('a cortical landmark other anatomy covers in its view is seen through it', async () => {
     const scene = createScene();
     const { model, camera } = scene.engine;
     const v1 = vision(scene).steps[stepOf(scene, 'v1')]!;
@@ -134,6 +144,7 @@ describe('opening a lesson', () => {
     const mark = scene.engine.calls.findLastIndex((call) => call.method === 'frameLandmark');
     assert.ok(mark >= 0);
     assert.equal(model.settings.focused, true);
+    assert.equal(model.settings.focusKeepsCortex, false);
   });
 
   test('the whole route draws the internal anatomy that holds its deep landmarks', async () => {

@@ -167,6 +167,8 @@
     onclear: (() => void) | null;
     /** A constituent structure: opens it, as S2's `openConstituent`. */
     onregion: (id: string) => void;
+    /** A region the definition links to: S2's `followLink`. */
+    onpartner: (id: string) => void;
     /** Where the region's parts can be shown on their own (`partsSystem`); none where they cannot. */
     parts?: { detail: string; system: string } | null;
     /** Shows those parts: S2's `showParts`, which ends the selection and hands focus on. */
@@ -234,6 +236,7 @@
     onhighlight = () => {},
     onclear,
     onregion,
+    onpartner,
     parts = null,
     onparts,
     onselect,
@@ -355,7 +358,7 @@
   let opening: string | null = null;
   function openPartner(id: string) {
     opening = id;
-    onregion(id);
+    onpartner(id);
   }
   $effect(() => {
     if (region?.id !== opening) return;

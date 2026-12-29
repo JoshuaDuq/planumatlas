@@ -216,8 +216,15 @@
     return true;
   }
 
+  /** The region a definition's link left, on the tab that offers the way back to it. */
+  const linkedFrom = $derived(
+    world?.view.current.explorer === 'anatomy' ? world.anatomy.linkedFrom : null,
+  );
+
   /** A reveal from the tree changed the reader's settings, and the region it opened is still in front. */
   function anatomyRestorable(current: { explorer: string; selectedRegion: { id: string } | null }) {
+    // Back returns to the same scene.
+    if (linkedFrom) return false;
     return (
       current.explorer === 'anatomy' &&
       current.selectedRegion !== null &&
@@ -387,7 +394,12 @@
               busy: panels.deficits.opening,
               onclick: panels.deficits.returnToFinding,
             }
-          : undefined}
+          : linkedFrom
+            ? {
+                place: world.catalog.label(linkedFrom).name,
+                onclick: () => void world.anatomy.returnFromLink(),
+              }
+            : undefined}
         trailing={(world.excursions.restorable &&
           ((current.explorer === 'functions' && current.selectedFunction) ||
             (current.explorer === 'deficits' && current.selectedDeficit))) ||

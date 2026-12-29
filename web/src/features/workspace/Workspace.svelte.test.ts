@@ -41,7 +41,12 @@ interface Setup {
 
 async function mount(
   fields: Partial<World> = {},
-  extra: { slots?: 'stepper' | 'trailing' | 'both'; manyRows?: boolean; searching?: boolean } = {},
+  extra: {
+    slots?: 'stepper' | 'trailing' | 'both';
+    manyRows?: boolean;
+    searching?: boolean;
+    backPlace?: string;
+  } = {},
 ) {
   const world = $state(newWorld(fields));
   const calls: string[] = [];
@@ -382,6 +387,18 @@ describe('location bar', () => {
     await expect.element(path).toBeVisible();
     expect(path.element().querySelectorAll('ol > li')).toHaveLength(1);
     await expect.element(button('Back to Anatomy')).toHaveTextContent('Anatomy');
+  });
+
+  test('Back names the region a link was followed from, and leads there instead of to the list', async () => {
+    const { calls } = await mount(
+      { selectedRegion: { id: 'left:2' }, selection: { kind: 'region', label: 'x' } },
+      { backPlace: 'Postcentral gyrus' },
+    );
+    const back = button('Back to Postcentral gyrus');
+    await expect.element(back).toHaveTextContent('Postcentral gyrus');
+    await back.click();
+    expect(calls).toContain('detailBack');
+    expect(view()).toBe('detail');
   });
 
   test('Back moves focus once, to the selected row, though the old opener is still on screen', async () => {

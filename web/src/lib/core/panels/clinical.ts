@@ -21,12 +21,12 @@ export interface RevealSettings {
   detail: string;
   hemisphere: Hemisphere;
   cortex: boolean;
+  internal: boolean;
 }
 
 /** The reader's own settings a reveal can change, read before and after it to say which it did. */
 export function revealSettings(settings: DisplaySettings): RevealSettings {
-  const { atlas, surfaceColor, detail, cutActive, isolatedRegion, hemisphere, cortexVisible } =
-    settings;
+  const { atlas, surfaceColor, detail, cutActive, isolatedRegion, hemisphere } = settings;
   return {
     atlas,
     colour: surfaceColor,
@@ -34,7 +34,8 @@ export function revealSettings(settings: DisplaySettings): RevealSettings {
     cut: cutActive,
     isolated: Boolean(isolatedRegion),
     hemisphere,
-    cortex: cortexVisible,
+    cortex: settings.cortexVisible,
+    internal: settings.internalVisible,
   };
 }
 
@@ -101,6 +102,9 @@ export function revealNotice(
   if (before.hemisphere !== after.hemisphere) clauses.push(said.hemisphere[after.hemisphere]);
   if (before.cortex !== after.cortex) {
     clauses.push(after.cortex ? said.cortexShown : said.cortexHidden);
+  }
+  if (before.internal !== after.internal) {
+    clauses.push(after.internal ? said.internalShown : said.internalHidden);
   }
   if (cutMoved) clauses.push(said.cutMoved);
   if (!clauses.length) return null;

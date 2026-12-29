@@ -121,6 +121,18 @@ export function createAnatomyCommands(
   // The region a stage click replaced while the reader was in its detail, and where they were.
   let replaced = $state.raw<{ region: string; by: string; place: ReadingPlace } | null>(null);
 
+  /** The regions left through links in their definitions, latest last, and how each was seen. */
+  interface FollowedLink {
+    from: string;
+    to: string;
+    scene: ReaderState;
+    alone: Hemisphere | null;
+    place: ReadingPlace | null;
+  }
+  let followed = $state.raw<readonly FollowedLink[]>([]);
+  // The link whose region has not opened yet.
+  let following: FollowedLink | null = null;
+
   /** Open the tree branch that holds a region, so a selection is never out of sight. */
   function revealInTree(id: string) {
     const group = catalog.groups.find((entry) => entry.rows.some((row) => row.region.id === id));
@@ -169,8 +181,8 @@ export function createAnatomyCommands(
    * Frame the selected region from where the camera already is. A structure the opaque
    * cortex hides is framed with its surroundings and focused, so it shows in its colour through
    * everything ghosted around it. So is a cortical region chosen by name (`named`) that no view of the
-   * brain shows (`showOnBrain`). An open cut that misses a region chosen by name moves to it; true
-   * when it did.
+   * brain shows (`showOnBrain`), and a structure chosen by name that its neighbours still cover once
+   * framed. An open cut that misses a region chosen by name moves to it; true when it did.
    */
   function focusSelection({
     immediate = false,
@@ -186,15 +198,16 @@ export function createAnatomyCommands(
     const hidden = beneathCortex(region) && cortexVisible && cortexOpacity >= 1;
     const lost = named && region.kind === 'cortex';
     if ((hidden || lost) && !isolatedRegion) model.setFocused(true);
+    const coverable = named && region.kind === 'structure' && !hidden && !sections.active;
     // A cerebellar lobule behind the brainstem or the other side is seen from its own.
     const side = region.hemisphere;
-    if (named && region.kind === 'structure' && !hidden && !sections.active) {
-      if ((side === 'left' || side === 'right') && camera.outOfSight([id]).length) {
-        session.setView(side, { keepNotice: true });
-        camera.applyView(side, { immediate });
-      }
+    if (coverable && (side === 'left' || side === 'right') && camera.outOfSight([id]).length) {
+      session.setView(side, { keepNotice: true });
+      camera.applyView(side, { immediate });
     }
     camera.frameRegion(id, { immediate, context: hidden });
+    // One inside others, as the pallidum is, is covered from every side.
+    if (coverable && camera.outOfSight([id]).length) model.setFocused(true);
     return cutMoved;
   }
 
@@ -282,6 +295,9 @@ export function createAnatomyCommands(
     if (!same && session.state.notice?.focusRegion) session.notify(null);
     // Any other choice ends a stage click's offer for good.
     if (replaced && id !== replaced.by) replaced = null;
+    if (following?.to === id) followed = [...followed, following];
+    else if (id !== followed.at(-1)?.to) followed = [];
+    following = null;
     const scene = frame && !same ? reader.capture() : null;
     model.select(id);
     // What is open and where the detail stands now are not the reader's doing in the new region.
@@ -564,17 +580,61 @@ export function createAnatomyCommands(
     else selectRegion(id, { frame: sections.active });
   }
 
+  /** A link in a definition opens its region as a search does, and Back returns to the one it left. */
+  async function followLink(id: string) {
+    following = {
+      from: engineState.model.selectedRegion!.id,
+      to: id,
+      scene: reader.capture(),
+      alone: shownAlone,
+      place: ui.readingPlace(),
+    };
+    const { reason } = visibilityOf(model.regions.get(id)!, model.settings);
+    if (reason) await revealRegion(reason, id);
+    else selectRegion(id, { frame: true });
+  }
+
+  const linkedFrom = () => {
+    const last = followed.at(-1);
+    return last && last.to === engineState.model.selectedRegion?.id ? last : null;
+  };
+
+  /** Back from a followed link: the region it left, seen and read as it was. */
+  async function returnFromLink() {
+    const link = linkedFrom();
+    if (!link) throw new Error('No followed link to return from.');
+    const current = commands.begin();
+    const failures = await reader.apply(link.scene, current);
+    if (!current()) return;
+    followed = followed.slice(0, -1);
+    beforeReveal = null;
+    shownAlone = link.alone;
+    session.notify(null);
+    if (failures.length) {
+      commands.fail(
+        'restore',
+        new AggregateError(
+          failures.map(({ error }) => error),
+          'The region the link left was not fully restored.',
+        ),
+      );
+    }
+    await tick();
+    ui.restoreReadingPlace(link.place ?? { scrollTop: 0 });
+  }
+
   /** A constituent of an overview structure: show it with its own layers, then frame it. */
   async function openConstituent(id: string) {
     // One without a surface is shown on a cut.
     if (model.regions.get(id)!.kind === 'tissue-region') return showRegion(id);
     const current = commands.begin();
     const scene = reader.capture();
+    const before = settingsNow();
     try {
       model.setInternalSystem(null);
       if (await commands.openRegion(id, current)) {
         commands.succeeded('region');
-        showNamed(id, scene);
+        showNamed(id, scene, before);
       }
     } catch (error) {
       commands.failIfCurrent(current, 'region', error, undefined, () => {
@@ -827,6 +887,12 @@ export function createAnatomyCommands(
       return beforeReveal?.region ?? null;
     },
     openConstituent,
+    followLink,
+    /** The region whose definition's link opened the one in front, which Back returns to. */
+    get linkedFrom(): string | null {
+      return linkedFrom()?.from ?? null;
+    },
+    returnFromLink,
     showRegion,
     toggleInternalAnatomy,
     chooseInternalSystem,

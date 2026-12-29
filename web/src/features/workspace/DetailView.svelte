@@ -504,6 +504,7 @@
         onhighlight={() => toggleHighlight(current.selectedRegion!)}
         onclear={inspectingFinding ? null : () => void anatomy.clearSelection()}
         onregion={(id) => void anatomy.openConstituent(id)}
+        onpartner={(id) => void anatomy.followLink(id)}
         parts={current.explorer === 'anatomy' && current.selectedRegion
           ? partsSystem(current.selectedRegion, engine.model.regions)
           : null}

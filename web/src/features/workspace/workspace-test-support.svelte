@@ -19,6 +19,8 @@
     manyRows?: boolean;
     /** A search stands in front of the tree. */
     searching?: boolean;
+    /** The region Back leads to, in place of the list. */
+    backPlace?: string;
   };
   let {
     world,
@@ -27,6 +29,7 @@
     slots,
     manyRows = false,
     searching = false,
+    backPlace,
   }: Props = $props();
 
   let workspace = $state<Workspace>();
@@ -86,6 +89,9 @@
       world.selection = {};
     }}
     onReturn={() => calls.push('return')}
+    detailBack={backPlace
+      ? { place: backPlace, onclick: () => calls.push('detailBack') }
+      : undefined}
     onLocate={() => {
       calls.push('locate');
       return !searching;

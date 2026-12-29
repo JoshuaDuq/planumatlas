@@ -70,6 +70,7 @@ const settings: RevealSettings = {
   isolated: false,
   hemisphere: 'both',
   cortex: true,
+  internal: true,
 };
 
 test('opening a deficit claims no change when nothing in the reader’s settings changed', () => {

@@ -7,6 +7,7 @@ import {
   revealedRegions,
 } from '../core/catalog/neuropsych-domains.ts';
 import { createScene, sceneBefore } from './excursion-test-support.ts';
+import type { ReaderState } from '../core/state/reader-state.ts';
 import type { Scene } from './excursion-test-support.ts';
 
 const DEFICIT = 'acalculia';
@@ -727,6 +728,47 @@ describe('the stage key', () => {
       assert.equal(scene.engine.model.settings.cortexVisible, true);
       assert.equal(frame.mock.calls.length, 0);
     });
+  });
+});
+
+describe('a deficit citing cortex alone', () => {
+  const ALEXIA = 'alexia';
+
+  /** The internal anatomy covers every cited region, unless it hides nothing (`helps` false). */
+  async function opened({ helps }: { helps: boolean }) {
+    const scene = createScene();
+    const { model, camera } = scene.engine;
+    scene.reader.capture.mockReturnValue({ internalVisible: true } as ReaderState);
+    const cited = scene.clinical.mappedRegions(ALEXIA);
+    assert.ok(cited.every((id) => model.regions.get(id)!.kind === 'cortex'));
+    vi.spyOn(camera, 'frameRegions').mockImplementation((ids) =>
+      helps && !model.settings.internalVisible ? [] : ids,
+    );
+    await scene.excursions.openDeficit(ALEXIA);
+    return { scene, model, said: () => scene.session.state.notice?.text ?? '' };
+  }
+
+  test('hides the internal anatomy that covers it, and says so', async () => {
+    const { model, said } = await opened({ helps: true });
+    assert.equal(model.settings.internalVisible, false);
+    assert.match(said(), /internal anatomy hidden/i);
+    assert.doesNotMatch(said(), /sight/i);
+  });
+
+  test('keeps the internal anatomy when hiding it shows no more', async () => {
+    const { model, said } = await opened({ helps: false });
+    assert.equal(model.settings.internalVisible, true);
+    assert.doesNotMatch(said(), /internal anatomy hidden/i);
+    assert.match(said(), /sight/i);
+  });
+
+  test('gives the internal anatomy back to the next deficit or function', async () => {
+    for (const open of ['openDeficit', 'openFunction'] as const) {
+      const { scene, model } = await opened({ helps: true });
+      vi.spyOn(scene.engine.camera, 'frameRegions').mockReturnValue([]);
+      await scene.excursions[open](open === 'openDeficit' ? DEFICIT : 'language');
+      assert.equal(model.settings.internalVisible, true, open);
+    }
   });
 });
 
