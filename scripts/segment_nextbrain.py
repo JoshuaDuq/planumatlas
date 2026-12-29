@@ -5,7 +5,8 @@ the subject's own orig.mgz. An anatomy that declares `stiffer_registration` take
 the labels it names from a second run. The two hemispheres are then joined on one 0.4 mm
 grid in the subject's surface RAS, with a near-tie volume from the posteriors
 behind each label and NextBrain's own volume of it. A FreeSurfer step whose output is
-already in the work directory is not run again.
+already in the work directory is not run again; a directory made from another scan, model,
+FreeSurfer build or registration option is refused.
 """
 
 import argparse
@@ -28,7 +29,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.labels import boundary_certainty, nextbrain
 from brain_model.labels.volumes import offset_by, resample_nearest
-from brain_model.sources import ROOT, read_config, replace_sources, sha256, tree_sha256
+from brain_model.sources import (
+    ROOT,
+    claim_cache,
+    read_config,
+    replace_sources,
+    sha256,
+    tree_sha256,
+)
 
 CACHE = ROOT / "data/cache"
 RUNTIME = Path(__file__).resolve().parent / "freesurfer"
@@ -93,6 +101,29 @@ def verify_runtime(config, freesurfer):
         raise SystemExit(f"SuperSynth model checksum mismatch: {SUPERSYNTH['path']}")
     if tree_sha256(ATLAS["path"]) != ATLAS["tree_sha256"]:
         raise SystemExit(f"NextBrain atlas checksum mismatch: {ATLAS['path']}")
+
+
+def claim_runs(config, work):
+    """Refuse a run made from anything else, before hours are spent on the one beside it."""
+    directory = config["source_directory"] / "mri"
+    inputs = {
+        "orig_sha256": sha256(directory / "orig.mgz"),
+        # Its extent sets the crop.
+        "brain_sha256": sha256(directory / "brain.mgz"),
+        "crop_margin_voxels": CROP_MARGIN_VOXELS,
+        "supersynth_sha256": SUPERSYNTH["sha256"],
+        "atlas_tree_sha256": ATLAS["tree_sha256"],
+        "freesurfer_build": config["freesurfer_build"],
+        "patched_runtime_sha256": {
+            name: sha256(RUNTIME / name) for name in ("run_patched.py", "conv3d_slices.py")
+        },
+    }
+    claim_cache(work, inputs)
+    stiffer = nextbrain.stiffer_registration(config)
+    if stiffer:
+        claim_cache(work / STIFFER, {
+            **inputs, **{key: stiffer[key] for key in ("smooth_grad_sigma", "smooth_warp_sigma")},
+        })
 
 
 def crop_input(config, work):
@@ -451,6 +482,7 @@ def main():
         raise SystemExit(f"{config['anatomy']['id']} does not take a subject NextBrain segmentation.")
     work = args.work or CACHE / f"nextbrain-seg-{config['anatomy']['id']}"
     verify_runtime(config, args.freesurfer)
+    claim_runs(config, work)
     image, crop = crop_input(config, work)
     stiffer = nextbrain.stiffer_registration(config)
     run_freesurfer(args.freesurfer, work, image, args.threads, stiffer)

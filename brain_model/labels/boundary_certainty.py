@@ -43,7 +43,9 @@ def verify_margin(config, provenance):
     if recorded["near_ties"]["margin"] != margin:
         raise ValueError(
             f"{relative} was made with a {recorded['near_ties']['margin']} margin, not "
-            f"the configured {margin}; run scripts/segment_nextbrain.py again"
+            f"the configured {margin}; run scripts/segment_nextbrain.py "
+            f"--anatomy {config['anatomy']['id']} --record, which segments the scan again unless "
+            "its work directory holds a complete run with these inputs recorded"
         )
 
 
