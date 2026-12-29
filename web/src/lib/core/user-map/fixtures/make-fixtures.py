@@ -167,6 +167,17 @@ def int16_intercept():
     return nib.Nifti1Image.from_bytes(img.to_bytes())
 
 
+def int64_slope():
+    shape = (3, 2, 2)
+    hdr = header(np.int64, shape)
+    hdr.set_sform(affine(np.eye(3), (2, 2, 2), (-90, -126, -72)), code=4)
+    hdr["scl_slope"] = 0.5
+    hdr["scl_inter"] = 0
+    # The widest run of integers a float64 holds, and two larger ones that it holds too.
+    values = [0, 1, -1, 1000, -(2**31) - 1, 2**32 + 1, 2**53 - 1, 2**53, -(2**53), 2**53 + 2, 2**62, 7]
+    return hdr, np.reshape(np.array(values, np.int64), shape, order="F")
+
+
 FIXTURES = {
     "float32-sform.nii": float32_sform,
     "int16-be-qform.nii": int16_be_qform,
@@ -178,6 +189,7 @@ FIXTURES = {
     "uint32-be-slope-nan.nii": uint32_be_slope_nan,
     "qform-fixups.nii": qform_fixups,
     "int16-intercept.nii": int16_intercept,
+    "int64-slope.nii": int64_slope,
 }
 
 

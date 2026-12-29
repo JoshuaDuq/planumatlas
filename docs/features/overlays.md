@@ -15,7 +15,7 @@ A user's own statistical map or mask can be displayed on the subject's cortex, d
 
 | Input | Requirements or source |
 | :--- | :--- |
-| A user's map (`.nii`, `.nii.gz`) | NIfTI-1 with an sform or a qform, stored as 8-, 16- or 32-bit integers, float32 or float64. At most $32 \times 2^{20}$ voxels a volume and $64 \times 2^{20}$ values in all, about 60 volumes at 2 mm |
+| A user's map (`.nii`, `.nii.gz`) | NIfTI-1 with an sform or a qform, stored as 8-, 16- or 32-bit integers, int64, float32 or float64. At most $32 \times 2^{20}$ voxels a volume and $64 \times 2^{20}$ values in all, about 60 volumes at 2 mm |
 | A public [NeuroVault](https://neurovault.org/) image | Its record and file, downloaded when it is opened (CC0 1.0; [Gorgolewski et al. 2015](../reference/references.md#reference-datasets-and-tools)) |
 | Template registration | The fields of MNI152NLin2009cAsym and SPM12's tissue probability maps ([published coordinates](published-coordinates.md#data)) |
 | Subject surfaces | Pial and white surfaces, and the parcels of five [cortical atlases](cortical-atlases.md) |
@@ -24,7 +24,7 @@ A user's own statistical map or mask can be displayed on the subject's cortex, d
 
 ### Reading the file
 
-The affine is the sform when its code is set and the qform otherwise, as in nibabel. Coordinates in metres or micrometres are converted to millimetres, and unspecified units are read as millimetres. The stored scaling is applied and non-finite values become missing. When the header's code names scanner or Talairach space, **Overlay** reports this but still reads the map in the chosen template, because some software writes these codes for maps in template space.
+The affine is the sform when its code is set and the qform otherwise, as in nibabel. Coordinates in metres or micrometres are converted to millimetres, and unspecified units are read as millimetres. The stored scaling is applied and non-finite values become missing. An int64 file is refused if it holds an integer that a float64 cannot represent exactly. When the header's code names scanner or Talairach space, **Overlay** reports this but still reads the map in the chosen template, because some software writes these codes for maps in template space.
 
 A BIDS file name can give the space in its `space` entity. A map named `space-MNI152NLin2009cAsym` is read in that template unless the user has chosen another. For any other space, such as `T1w`, `MNI152NLin6Asym` or `IXI549Space` (the space of SPM12's tissue probability maps), the template stays as chosen, and **Overlay** reports the space in the name when the map is read in a different one.
 
@@ -114,7 +114,7 @@ Choosing a peak places it as a [published coordinate](published-coordinates.md) 
 | Mean T1 signal of 32 aseg structures of `bert` | FreeSurfer `mri_segstats`, which counts labelled voxels | Means within 0.0005; point counts equal in 30 |
 | 20,000 random points, inverse then forward field | Starting position | 95th percentile ≤ 0.1 mm; maximum < 1 mm |
 
-The cluster tests included missing voxels, plateaus, ties, clusters that touch only at an edge or corner, and oblique and anisotropic grids. Ten NIfTI files written by nibabel 5.5.0, covering all stored types, both byte orders and both transforms, were read as nibabel reads them, except for the zero voxels of the one integer map with an empty background and an intercept, which were read as zero.
+The cluster tests included missing voxels, plateaus, ties, clusters that touch only at an edge or corner, and oblique and anisotropic grids. Eleven NIfTI files written by nibabel 5.5.0, covering all stored types, both byte orders and both transforms, were read as nibabel reads them, except for the zero voxels of the one integer map with an empty background and an intercept, which were read as zero.
 
 A map that covers the whole template gave a value to at least 99.85% of the cortical vertices of each hemisphere, through either field. Gaussian blobs ($\sigma$ = 4 mm) centred on three MNI152NLin2009cAsym coordinates peaked within 0.9 mm of the positions at which **Coordinate** places them, the precision that a 1 mm grid allows.
 

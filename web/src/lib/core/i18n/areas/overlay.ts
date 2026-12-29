@@ -81,6 +81,8 @@ export const en = {
       `This file is truncated: its data needs ${grouped(needed)} bytes but the file has ${grouped(size)}.`,
     intercept: (intercept: number) => `This file’s scaling intercept (scl_inter) is ${intercept}.`,
     overflow: (value: number) => `This file holds the value ${value}, beyond the float32 range.`,
+    inexact: (value: string) =>
+      `This file holds the 64-bit integer ${value.replace('-', '−')}, which is too large to be read exactly.`,
     spatialUnits:
       'This grid uses unsupported spatial units. Convert the image geometry to millimetres.',
     orientation:
@@ -195,6 +197,8 @@ export const fr: typeof en = {
       `L’ordonnée à l’origine de la mise à l’échelle (scl_inter) de ce fichier vaut ${intercept}.`,
     overflow: (value: number) =>
       `Ce fichier contient la valeur ${value}, hors de la plage des float32.`,
+    inexact: (value: string) =>
+      `Ce fichier contient l’entier de 64 bits ${value.replace('-', '−')}, trop grand pour être lu exactement.`,
     spatialUnits:
       'Les unités spatiales de cette grille ne sont pas prises en charge. Convertissez la géométrie de l’image en millimètres.',
     orientation:

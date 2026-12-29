@@ -11,6 +11,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Definitions of cortical and deep regions link functions they name, such as working memory or
   face recognition, to their maps in the Functions tab. A function is linked where its map reaches
   the region, on the side shown.
+- **Overlay** opens NIfTI files stored as 64-bit integers.
 - A connector draws Planum's structures and tracts inside a conversation with Claude.
 - The **Anatomy** search finds structures by more textbook names, such as mammillary body, pineal gland
   and splenium, and arterial territories by the name of the artery.

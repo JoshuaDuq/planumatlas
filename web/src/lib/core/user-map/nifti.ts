@@ -70,7 +70,15 @@ const DATA_TYPES: Record<number, { bytes: number; read: Read; float?: true }> = 
   256: { bytes: 1, read: (view, offset) => view.getInt8(offset) },
   512: { bytes: 2, read: (view, offset, little) => view.getUint16(offset, little) },
   768: { bytes: 4, read: (view, offset, little) => view.getUint32(offset, little) },
+  1024: { bytes: 8, read: (view, offset, little) => exact(view.getBigInt64(offset, little)) },
 };
+
+/** An int64 as a number, refused where a float64 would hold a neighbour in its place. */
+function exact(stored: bigint): number {
+  const value = Number(stored);
+  if (BigInt(value) !== stored) throw new MapFileError('inexact', [String(stored)]);
+  return value;
+}
 
 /** `sizeof_hdr`: NIfTI-1's header. NIfTI-2's 540 bytes are refused. */
 const HEADER_BYTES = 348;
@@ -80,7 +88,7 @@ const EXTENSION_BYTES = 16 * 2 ** 20;
 /**
  * The most bytes a map file may hold, refused before it is read: the 352 bytes before the earliest
  * data (the header and its four extension-flag bytes), room for extensions, and MAX_VALUES values of
- * the widest type read, float64. So the largest series that can be shown fits with its extensions.
+ * the widest types read, float64 and int64. So the largest series that can be shown fits with its extensions.
  * A .nii.gz is held to it too: gzip grows only incompressible data, by 5 bytes in 65,535 (41 KB
  * here), which the room for extensions covers.
  */
@@ -99,7 +107,6 @@ const UNSUPPORTED_TYPES: Record<number, string> = {
   1: 'binary',
   32: 'complex64',
   128: 'RGB24',
-  1024: 'int64',
   1280: 'uint64',
   1536: 'float128',
   1792: 'complex128',
