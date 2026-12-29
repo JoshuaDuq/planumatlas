@@ -1,4 +1,4 @@
-import { untrack } from 'svelte';
+import { tick, untrack } from 'svelte';
 import { visibilityOf } from '../core/catalog/visibility.ts';
 import type { VisibilitySettings } from '../core/catalog/visibility.ts';
 import type { EngineUserMap } from '../engine/api.ts';
@@ -20,6 +20,7 @@ export function createMapReach({
   userMap: { readonly maps: readonly Pick<MapLayer, 'slot' | 'placed' | 'drawn' | 'playing'>[] };
   regions: ReadonlyMap<string, Region>;
 }) {
+  const asked: Promise<void>[] = [];
   let measured = $state.raw<Readonly<Record<number, ReadonlyMap<string, number | null>>>>({});
 
   for (const map of userMap.maps) {
@@ -28,7 +29,7 @@ export function createMapReach({
     $effect(() => {
       if (key === null) return;
       let current = true;
-      engine.maps[slot]!.cortexReach().then(
+      asked[slot] = engine.maps[slot]!.cortexReach().then(
         (reach) => {
           if (current) measured = { ...measured, [slot]: reach };
         },
@@ -45,6 +46,11 @@ export function createMapReach({
   }
 
   return {
+    /** Settles once the map a slot draws now is measured, or could not be. */
+    async settled(slot: number): Promise<void> {
+      await tick();
+      await asked[slot];
+    },
     /** Null until it is measured, or while no cortex is on screen; `largest` is null where the map has no value. */
     of(slot: number): { largest: number | null } | null {
       const reach = measured[slot];

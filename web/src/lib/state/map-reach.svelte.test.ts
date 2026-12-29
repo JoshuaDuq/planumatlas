@@ -52,10 +52,11 @@ const settled = () => new Promise((resolve) => setTimeout(resolve));
 test('NVLT-28 · only the cortex on screen counts, and none on screen says nothing', async () => {
   const { view, asked, store, stop } = setup();
   expect(store.of(0)).toBeNull();
-  asked[0]!(new Map([...Object.entries({ l: 2, r: 5, wall: 9 }), ['none', null]]));
+  const measured = store.settled(0).then(() => store.of(0));
   await settled();
+  asked[0]!(new Map([...Object.entries({ l: 2, r: 5, wall: 9 }), ['none', null]]));
   // The medial wall is covered by the internal anatomy.
-  expect(store.of(0)).toEqual({ largest: 5 });
+  expect(await measured).toEqual({ largest: 5 });
   view.current = { ...view.current, hemisphere: 'left' };
   expect(store.of(0)).toEqual({ largest: 2 });
   view.current = { ...view.current, internalVisible: false };

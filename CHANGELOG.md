@@ -54,6 +54,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The colour key of an overlay gives its limits to four significant digits.
 - When no value of an overlay on the visible cortex exceeds the threshold, the colour key says so and gives
   the largest value there.
+- Screen readers announce the title and the range of a NeuroVault map that a link opens.
 - A link that names a NeuroVault map opens in tissue colours, also when the map cannot be drawn.
 - A link that names a NeuroVault map without a threshold draws it over the range of NeuroVault's own
   viewer. The colour key says that this range is not a significance threshold.

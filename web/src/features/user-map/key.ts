@@ -57,6 +57,13 @@ export function mapKey(
   return { slot, title: copy.keyVolume(map.title, time ?? `${place}/${count}`), rows, note };
 }
 
+/** What a screen reader hears of a map a link drew: all that its key says. */
+export function mapSaid(map: MapLayer, lang: Language, reach: ReturnType<MapReach['of']>): string {
+  const { title, rows, note } = mapKey(map, lang, reach)!;
+  const scales = rows.map((row) => row.label).join(', ');
+  return [`${title}.`, scales && `${scales}.`, note].filter(Boolean).join(' ');
+}
+
 /** Says that the cortex on screen shows none of the map, which an empty brain alone could pass off as no effect. */
 function reachNote(
   { settings, minVoxels }: MapLayer,

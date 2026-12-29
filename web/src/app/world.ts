@@ -428,6 +428,7 @@ export async function composeWorld(
         openFunction: ports.openFunction,
         openDeficit: ports.openDeficit,
         showTracts: ports.showTracts,
+        sayMap: ports.sayMap,
       },
       followLanguage: language.follow,
       defaultAnatomy: published.default,

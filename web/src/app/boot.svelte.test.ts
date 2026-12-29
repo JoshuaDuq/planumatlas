@@ -125,6 +125,7 @@ function portStubs() {
     openLessonMri: vi.fn(),
     openLessonStep: vi.fn(),
     showTracts: vi.fn(async () => {}),
+    sayMap: vi.fn(),
     startGuide: vi.fn(),
     lowerSheet: vi.fn(),
     focusInDetail: () => false,

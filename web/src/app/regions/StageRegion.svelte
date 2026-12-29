@@ -25,7 +25,8 @@
   import type { SnapshotStage, SnapshotSubject } from '../../features/snapshot/snapshot.ts';
   import SectionPopover from '../../features/sections/SectionPopover.svelte';
   import CoordinatePopover from '../../features/lesion/CoordinatePopover.svelte';
-  import { mapCaptions, mapKey, mapKeys } from '../../features/user-map/key.ts';
+  import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import { mapCaptions, mapKey, mapKeys, mapSaid } from '../../features/user-map/key.ts';
   import LesionPopover from '../../features/lesion/LesionPopover.svelte';
   import Dock from '../../features/stage/Dock.svelte';
   import type { DockCommands } from '../../features/stage/dock-commands.ts';
@@ -522,6 +523,12 @@
       openStageTool: (tool, entry) => {
         if (tool === 'coordinate') typedCoordinate = { text: entry! };
         void dock!.openFromPanel(tool);
+      },
+      sayMap: async (map) => {
+        await world.mapReach.settled(map.slot);
+        if (map.drawn) {
+          announce(mapSaid(map, world.view.current.lang, world.mapReach.of(map.slot)));
+        }
       },
     });
     const offPick = world.engine.on('pick', ({ point }) => {

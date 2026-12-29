@@ -9,7 +9,7 @@ import type { MapLayer, UserMapStore } from '../../lib/state/user-map.svelte.ts'
 import type { CoordinateSpaces, Manifest } from '../../lib/types/index.ts';
 import { readRepoJson } from '../../../test/repo.ts';
 import { snapshotCaption } from '../snapshot/snapshot.ts';
-import { mapCaptions, mapKey, mapKeys } from './key.ts';
+import { mapCaptions, mapKey, mapKeys, mapSaid } from './key.ts';
 
 const spaces = readRepoJson<Manifest>('public/models/cdmd/manifest.json')
   .coordinate_spaces as CoordinateSpaces;
@@ -152,6 +152,18 @@ test('NVLT-28 · the key says when the cortex on screen shows nothing in range, 
   assert.equal(note(8, 20), '');
   assert.match(note(3.21, 0, true), /not a significance threshold\. No value/);
   assert.equal(mapKey(store({ settings }), 'en')!.note, '');
+});
+
+test('NVLT-29 · a screen reader hears the map’s title, both scales and what they are', () => {
+  assert.equal(
+    mapSaid(store({ title: 'Faces', byViewer: true }), 'en', { largest: 5 }),
+    'Faces. z 3.1 to 7.81, z −3.1 to −7.81. NeuroVault’s display range, not a significance threshold.',
+  );
+  const settings = { threshold: 9, max: 12, opacity: 1, colours: 'red-yellow' } as const;
+  assert.match(
+    mapSaid(store({ title: 'Faces', settings }), 'fr', { largest: 5 }),
+    /^Faces\. Aucune valeur sur le cortex cérébral affiché n’atteint cette plage\./,
+  );
 });
 
 test('the reported range and peak both clear the threshold that drew the cluster', () => {

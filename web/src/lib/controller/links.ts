@@ -138,6 +138,8 @@ export interface LinkHooks {
   openDeficit(id: string): void;
   /** Draw exactly these bundles on the Tracts tab, under its own busy and failure handling. */
   showTracts(ids: readonly string[]): Promise<void>;
+  /** Say a link's map, now drawn, as its key gives it. */
+  sayMap(map: MapLayer): void;
 }
 
 export interface LinksOptions {
@@ -346,6 +348,7 @@ export function createLinks({
       session.notify({ kind: 'info', text: copy.waiting(state.name) });
       return;
     }
+    hooks.sayMap(map);
     const read = readIn(coordinates!.metadata, map.space);
     const named = otherSpace(map.fileName, read);
     if (!named) return;

@@ -261,6 +261,56 @@ describe('an embedded link', () => {
     );
   });
 
+  describe('a NeuroVault map', () => {
+    /** The frame opened on image 3155, whose record names `template`, drawn once the engine is settled. */
+    async function drawn(view: string, template = 'GenericMNI') {
+      const site = globalThis.fetch;
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (!url.includes('neurovault.org')) return site(input, init);
+        if (!url.includes('/api/')) return new Response(new Uint8Array(4));
+        return Response.json({
+          name: 'Left hand',
+          file: 'http://neurovault.org/media/images/457/lh.nii.gz',
+          file_size: 4,
+          map_type: 'Z map',
+          target_template_image: template,
+          not_mni: false,
+        });
+      });
+      open(`${view}&neurovault=3155&embed=1`);
+      const engine = createFakeEngine({ manifest, domains: domains as never });
+      const started = startApp(store, async () => engine);
+      store.embed!.invite();
+      await started;
+      const [slot] = engine.userMap.maps;
+      await expect.poll(() => slot!.loading).toBe(true);
+      const region = 'destrieux:left:30';
+      slot!.reach = new Map([[region, 1.2]]);
+      slot!.settle({
+        shape: [2, 2, 2],
+        voxelMm: [2, 2, 2],
+        range: [0, 8],
+        binary: false,
+        intent: 5,
+        description: '',
+        volumes: 1,
+        secondsPerVolume: null,
+        cortexCovered: 1,
+      });
+    }
+
+    test('NVLT-29 its title, range and what the cortex shows of it are announced', async () => {
+      await drawn('atlas=destrieux&lang=en');
+      await expect
+        .poll(() => announcer.textContent)
+        .toBe(
+          'Left hand. z 2 to 6. NeuroVault’s display range, not a significance threshold. ' +
+            'No value on the cerebral cortex shown reaches this range. The largest there is 1.2 in magnitude.',
+        );
+    });
+  });
+
   describe('SHELL-19 a notice stands in the line, in place of what is shown', () => {
     const RETRY = 'A file could not be downloaded. Check the connection and try again.';
     const CST = { id: 'cst-left', name: { en: 'cst-left', fr: 'cst-left' }, initial: false };

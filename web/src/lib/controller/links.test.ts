@@ -166,6 +166,7 @@ function setup(
       openFunction() {},
       openDeficit() {},
       showTracts: async () => {},
+      sayMap() {},
       ...extras.hooks,
     },
     defaultAnatomy: 'cdmd',
@@ -1500,6 +1501,7 @@ describe('a link written on a whole route', () => {
         openFunction() {},
         openDeficit() {},
         showTracts: async () => {},
+        sayMap() {},
       },
       defaultAnatomy: 'cdmd',
       followLanguage: (lang) => lang,
@@ -1673,9 +1675,9 @@ describe('NeuroVault images in the link', () => {
     });
     return site;
   }
-  const site = () => {
+  const site = (hooks: Partial<LinkHooks> = {}) => {
     const answers = neurovault();
-    return Object.assign(setup({}, undefined, { coordinates: spaces }), { answers });
+    return Object.assign(setup({}, undefined, { coordinates: spaces, hooks }), { answers });
   };
   /** Settle the map a slot's engine is asked for. */
   async function settle({ engine }: ReturnType<typeof setup>, slot: number) {
@@ -1722,6 +1724,22 @@ describe('NeuroVault images in the link', () => {
     expect(page.userMap.maps[0]!.settings).toMatchObject({ threshold: 2, max: 6 });
     expect(encodeState({ neurovault: page.links.linkState().neurovault! })).toBe('neurovault=3155');
     expect(page.session.state.notice).toBeNull();
+  });
+
+  it('NVLT-29 a linked map is said once it is drawn, and never while it is not', async () => {
+    const sayMap = vi.fn<LinkHooks['sayMap']>();
+    const drawn = site({ sayMap });
+    await drawn.links.restore(decodeState('neurovault=3155:3.1'), {});
+    expect(sayMap).not.toHaveBeenCalled();
+    await settle(drawn, 0);
+    await expect.poll(() => sayMap.mock.calls).toEqual([[drawn.userMap.maps[0]]]);
+
+    const waiting = site({ sayMap: sayMap.mockClear() });
+    await waiting.links.restore(decodeState('neurovault=3155::6'), {});
+    waiting.links.report([]);
+    await settle(waiting, 0);
+    await expect.poll(() => waiting.session.state.notice).not.toBeNull();
+    expect(sayMap).not.toHaveBeenCalled();
   });
 
   it('NVLT-24 a linked map that is not drawn still takes the atlas’s colours off the brain', async () => {

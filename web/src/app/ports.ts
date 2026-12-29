@@ -33,6 +33,8 @@ export interface UiPorts
   openLessonStep(index: number): unknown;
   /** The Tracts panel's way to draw a link's bundles. */
   showTracts: LinkHooks['showTracts'];
+  /** The stage's way to say what the key of a link's map gives. */
+  sayMap: LinkHooks['sayMap'];
   /**
    * A stage tool opened from the panel, as its own press would: the Deficits list's Simulate a lesion,
    * or Coordinate with the numbers typed in the Anatomy search in its field.
@@ -86,6 +88,7 @@ const COMMANDS: Record<Exclude<keyof UiPorts, (typeof QUERIES)[number]>, true> =
   openLessonMri: true,
   openLessonStep: true,
   showTracts: true,
+  sayMap: true,
 };
 
 /**
