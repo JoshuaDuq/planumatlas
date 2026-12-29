@@ -48,6 +48,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   segmentation of it. When the level divides the structure, a notice gives the number of parts.
 - After a change of **Subject**, a notice names the circuit, map or colour that the new subject lacks and
   the region that was deselected. The camera turns to the regions of an open deficit.
+- A link that names a NeuroVault map opens in tissue colours, also when the map cannot be drawn.
 - CSV tables of published data end with the version and commit of Planum that exported them.
 - The **Anatomy** search lists similar names under "Did you mean" when nothing matches, and Enter no longer
   opens the first one. A search without results states which structures are not drawn.

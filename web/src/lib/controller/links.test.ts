@@ -1706,6 +1706,37 @@ describe('NeuroVault images in the link', () => {
       .toMatchObject({ kind: 'info', text: t('en', 'overlay').waiting('NeuroVault 3155') });
   });
 
+  it('NVLT-24 a linked map that is not drawn still takes the atlas’s colours off the brain', async () => {
+    const colours = (page: ReturnType<typeof site>) => [
+      page.engine.model.settings.surfaceColor,
+      page.links.linkState().surfaceColor,
+    ];
+    const missing = site();
+    missing.answers.down = true;
+    await missing.links.restore(decodeState('colors=network&neurovault=3155:3.1'), {});
+    // From the start, not once the failure is known.
+    expect(colours(missing)).toEqual(['tissue', 'network']);
+    await expect.poll(() => missing.userMap.maps[0]!.state.status).toBe('error');
+    expect(colours(missing)).toEqual(['tissue', 'network']);
+    missing.userMap.maps[0]!.remove();
+    expect(colours(missing)).toEqual(['network', 'network']);
+
+    const waiting = site();
+    await waiting.links.restore(decodeState('neurovault=3155'), {});
+    await settle(waiting, 0);
+    await expect.poll(() => waiting.userMap.maps[0]!.state.status).toBe('ready');
+    expect(waiting.userMap.drawn).toBe(false);
+    expect(colours(waiting)).toEqual(['tissue', 'atlas']);
+
+    // Opened from Overlay, an image that fails leaves the reader's colours.
+    const own = site();
+    own.answers.down = true;
+    const [asked] = decodeState('neurovault=3155:3.1').state.neurovault!;
+    await own.userMap.maps[0]!.open(asked!);
+    expect(own.userMap.maps[0]!.state.status).toBe('error');
+    expect(colours(own)).toEqual(['atlas', 'atlas']);
+  });
+
   it('NVLT-15 names a linked map that fails, with a retry that opens it', async () => {
     const page = site();
     const { links, session, userMap, answers } = page;

@@ -38,7 +38,8 @@ const isSeries = (map: MapLayer) => map.state.status === 'ready' && map.state.su
  * The reader's own maps, `MAP_SLOTS` of them: each its file, the template it is in, and how it is
  * drawn, the one added last on top. While any is shown, the surface colour is the tissue's, so no
  * atlas colour competes with the maps'; hiding or removing the last gives back the colour it
- * replaced, unless the reader has changed it meanwhile.
+ * replaced, unless the reader has changed it meanwhile. A link's image holds the tissue colour even
+ * when it cannot be drawn: under its name, the atlas's colours would read as the map.
  */
 export function createUserMapStore({
   engine,
@@ -50,10 +51,13 @@ export function createUserMapStore({
   let surface = $state<CortexSurface>('pial');
   let top = $state(MAP_SLOTS - 1);
   let heldColor: SurfaceColor | null = null;
+  const fromLink = new WeakSet<LinkedMap>();
+  const holds = ({ drawn, shown, asked }: MapLayer) =>
+    drawn || (shown && asked !== null && fromLink.has(asked));
 
-  /** The tissue colour is held while any map is drawn, and given back once none is. */
+  /** The tissue colour is held while any map is drawn or named by a link, and given back once none is. */
   function syncColor() {
-    if (maps.some((map) => map.drawn)) {
+    if (maps.some(holds)) {
       if (heldColor !== null || UNDER.includes(display.color)) return;
       heldColor = display.color;
       display.setColor('tissue');
@@ -162,7 +166,9 @@ export function createUserMapStore({
         const colours =
           image.colours ?? COLOUR_SCALE_IDS.find((id) => !taken.has(id)) ?? COLOUR_SCALE_IDS[0]!;
         taken.add(colours);
-        return [free[index]!, { ...image, colours }];
+        const asked = { ...image, colours };
+        fromLink.add(asked);
+        return [free[index]!, asked];
       });
       if (placed.length) setTop(placed.at(-1)![0].slot);
       return placed;
@@ -511,6 +517,10 @@ function createMapLayer({
     /** The NeuroVault image's number, or null for a file of the reader's. */
     get image(): number | null {
       return image?.image ?? null;
+    },
+    /** The NeuroVault image as it was asked for, or null for a file of the reader's. */
+    get asked(): LinkedMap | null {
+      return image;
     },
     /** The NeuroVault image and how it is drawn, as a link carries it; null for a file, or while hidden. */
     get linked(): LinkedMap | null {
