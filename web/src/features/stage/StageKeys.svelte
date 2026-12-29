@@ -375,7 +375,7 @@
 {#snippet rows(plate: KeyPlate)}
   <!-- svelte-ignore a11y_no_redundant_roles: list-style: none drops the list in Safari and VoiceOver. -->
   <ul
-    class="stage-key-list"
+    class="stage-key-list scroll-fade"
     role="list"
     aria-labelledby={plate.pickable ? undefined : `${plate.name}-key-title`}
     data-picked={plate.rows.some((row) => row.pressed) || undefined}
@@ -446,7 +446,7 @@
           <span class="stage-tool-chevron" aria-hidden="true"></span>
         </button>
       </div>
-      <div class="stage-key-body" id="{plate.name}-key-body" hidden={!open}>
+      <div class="stage-key-body scroll-fade" id="{plate.name}-key-body" hidden={!open}>
         <!-- The phone's region sheet can cover the foot of this long key. -->
         {#if commandFirst}{@render command(plate)}{/if}
         {#if plate.pickable}
@@ -522,7 +522,7 @@
       max-width: calc(100% - var(--vis-left) - var(--vis-right) - 2 * var(--stage-gutter));
       max-height: calc(
         100% - var(--vis-top) - var(--vis-bottom) - 3 * var(--stage-gutter) - var(--dock-height) -
-          var(--key-scale-room, 0px)
+          max(var(--key-scale-room, 0px), var(--key-anatomy-room, 0px))
       );
     }
     /* One flat plate. Bounded in pixels, so a note runs in a few full lines. */
@@ -766,6 +766,19 @@
       .stage-key-head,
       .stage-key-toggle {
         min-height: 44px;
+      }
+      .stage-key:has(.stage-key-toggle[aria-expanded='false']) {
+        flex-shrink: 0;
+      }
+      /* The 44px commands can fill a short key, so they scroll with the rows, under a fade that
+         reaches a command's text. */
+      .stage-key-body:has(> .stage-key-action) {
+        --scroll-fade: 24px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .stage-key-body:has(> .stage-key-action) > * {
+        flex-shrink: 0;
       }
       /* Wrapped direction and deficit titles share the scrolling space with their rows. */
       .stage-key:is([data-name='direction'], [data-map='deficit']) {
