@@ -1,3 +1,5 @@
+import type { CoordinateSpace } from '../../types/index.ts';
+
 /** NIFTI_INTENT_PVAL; under the codes for −log p, 23 and 24, the largest values are the strongest. */
 const P_VALUES = 22;
 
@@ -9,6 +11,16 @@ export function entity(name: string, key: string): string | null {
     .find((part) => part.startsWith(`${key}-`));
   const label = pair?.slice(key.length + 1);
   return label && /^[0-9a-z+]+$/i.test(label) ? label : null;
+}
+
+/** The space a file's name gives, where it is another than the published one the file is read in; or null. */
+export function otherSpace(
+  name: string,
+  { id, label }: Pick<CoordinateSpace, 'id' | 'label'>,
+): string | null {
+  const named = entity(name, 'space');
+  // BIDS calls the space of SPM12's templates IXI549Space.
+  return named === label || (named === 'IXI549Space' && id === 'spm12') ? null : named;
 }
 
 /**

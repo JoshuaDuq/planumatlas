@@ -7,6 +7,7 @@ import { decodeState, encodeState } from '../core/state/url-state.ts';
 import { SCAN_ANATOMY } from '../core/assets/local-anatomy.ts';
 import { judgeLostFile } from '../core/assets/lost-file.svelte.ts';
 import { AssetError } from '../core/assets/published-assets.ts';
+import * as overlayTable from '../core/i18n/areas/overlayTable.ts';
 import { t } from '../core/i18n/index.ts';
 import { createFakeEngine } from '../engine/fake.ts';
 import { createLessonStore, createSessionStore } from '../state/session.svelte.ts';
@@ -1635,7 +1636,7 @@ describe('names on the brain in the link', () => {
 describe('NeuroVault images in the link', () => {
   const spaces = {
     metadata: {
-      spaces: [{ id: 'mni152nlin2009casym' }],
+      spaces: [{ id: 'mni152nlin2009casym', label: 'MNI152NLin2009cAsym' }],
       unstated: { reads_as: 'mni152nlin2009casym', alternatives: [] },
     } as unknown as CoordinateSpaces,
     map: async () => null,
@@ -1653,7 +1654,7 @@ describe('NeuroVault images in the link', () => {
   };
   /** neurovault.org, answering every image; while `down`, its answers carry no CORS header. */
   function neurovault() {
-    const site = { down: false, fileGone: false };
+    const site = { down: false, fileGone: false, name: 'lh.nii.gz' };
     vi.stubGlobal('fetch', async (url: string, { mode }: RequestInit) => {
       if (site.down) throw new TypeError('Failed to fetch');
       if (site.fileGone && !url.includes('/api/')) {
@@ -1663,7 +1664,7 @@ describe('NeuroVault images in the link', () => {
       if (!url.includes('/api/')) return new Response(new Uint8Array(4));
       return Response.json({
         name: 'Left hand',
-        file: 'http://neurovault.org/media/images/457/lh.nii.gz',
+        file: `http://neurovault.org/media/images/457/${site.name}`,
         file_size: 4,
         map_type: 'Z map',
         target_template_image: 'GenericMNI',
@@ -1773,6 +1774,22 @@ describe('NeuroVault images in the link', () => {
     session.retryNotice();
     await settle(page, 0);
     await expect.poll(() => userMap.drawn).toBe(true);
+  });
+
+  it('NVLT-26 says when the file’s name gives another space than the map is read in', async () => {
+    const { nameSays } = overlayTable.en;
+    const page = site();
+    page.answers.name = 'space-MNI152NLin6Asym_stat-z_statmap.nii.gz';
+    await page.links.restore(decodeState('neurovault=3155:3.1'), {});
+    page.links.report([]);
+    await settle(page, 0);
+    await expect
+      .poll(() => page.session.state.notice)
+      .toMatchObject({
+        kind: 'info',
+        text: `NeuroVault 3155. ${nameSays('MNI152NLin6Asym', 'MNI152NLin2009cAsym')}`,
+      });
+    expect(page.userMap.maps[0]!.space).toBe('unstated');
   });
 
   it('NVLT-16 a link replaces the images and gives their colour back, and leaves the reader’s files', async () => {

@@ -10,7 +10,7 @@
   import * as tableWords from '../../lib/core/i18n/areas/overlayTable.ts';
   import { inScannerSpace, readIn } from '../../lib/core/coordinates/spaces.ts';
   import { clusterCsv, peakLabel } from '../../lib/core/user-map/cluster-csv.ts';
-  import { entity } from '../../lib/core/user-map/file-name.ts';
+  import { otherSpace as spaceInName } from '../../lib/core/user-map/file-name.ts';
   import { SMALL_MM3, regionCsv } from '../../lib/core/user-map/region-csv.ts';
   import {
     COLOUR_SCALE_IDS,
@@ -199,14 +199,11 @@
   // What the file says of its space against the template it is read in: its name, else its header.
   const otherSpace = $derived.by(() => {
     if (inScannerSpace(spaces, layer.space)) return null;
-    const { id, label } = readIn(spaces, layer.space);
-    const named = entity(ready.name, 'space');
-    // BIDS calls the space of SPM12's templates IXI549Space.
-    if (named && named !== label && !(named === 'IXI549Space' && id === 'spm12')) {
-      return tableCopy.nameSays(named, label);
-    }
+    const read = readIn(spaces, layer.space);
+    const named = spaceInName(layer.fileName, read);
+    if (named) return tableCopy.nameSays(named, read.label);
     const header = tableCopy.header[ready.summary.xform ?? 0];
-    return header ? tableCopy.headerSays(header, label) : null;
+    return header ? tableCopy.headerSays(header, read.label) : null;
   });
   // A map in this brain's own space is placed without a registration.
   const registered = $derived(!readIn(spaces, layer.space).native);

@@ -32,6 +32,7 @@ function store({
   return {
     slot,
     image,
+    fileName: name,
     state: {
       status: 'ready',
       name,

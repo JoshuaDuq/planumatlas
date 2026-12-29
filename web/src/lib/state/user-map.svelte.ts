@@ -438,6 +438,10 @@ function createMapLayer({
     get title() {
       return title;
     },
+    /** The name of the file the map was read from: at NeuroVault, not the image's number. */
+    get fileName(): string {
+      return record?.fileName ?? ('name' in state ? state.name : '');
+    },
     /** The clusters and peaks of the map as drawn, in its own template space. */
     get clusters() {
       return clusters;

@@ -77,13 +77,13 @@ function choose(name: string) {
 }
 
 /** neurovault.org, answering every image, or as a browser sees it for a number it does not have. */
-function neurovault(missing = false) {
+function neurovault(missing = false, file = 'faces.nii.gz') {
   const fetched = vi.fn(async (url: string) => {
     if (missing) throw new TypeError('Failed to fetch');
     if (!url.includes('/api/')) return new Response(new Uint8Array(4));
     return Response.json({
       name: 'Faces > maisons',
-      file: 'http://neurovault.org/media/images/457/faces.nii.gz',
+      file: `http://neurovault.org/media/images/457/${file}`,
       file_size: 4,
       map_type: 'T map',
       target_template_image: 'GenericMNI',
@@ -125,6 +125,18 @@ test('NVLT-20 · a NeuroVault image opens from its address, asks for its thresho
   engines.maps[1]!.settle(summary);
   await expect.element(page.getByRole('button', { name: nv.replace })).toBeEnabled();
   expect(maps.linked.map(({ image }) => image)).toEqual([3155, 3156]);
+});
+
+test('NVLT-26 · an image whose file name gives another space says so, as a file does', async () => {
+  neurovault(false, 'space-MNI152NLin6Asym_stat-t_statmap.nii.gz');
+  const { engines, field } = await form();
+  await userEvent.fill(field, '3155');
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  engines.maps[0]!.settle(summary);
+  await expect
+    .element(page.getByText(overlayTable.fr.nameSays('MNI152NLin6Asym', 'MNI')))
+    .toBeVisible();
 });
 
 test('NVLT-21 · text that names no image is refused in place, and nothing is asked of NeuroVault', async () => {

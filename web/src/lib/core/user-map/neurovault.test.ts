@@ -23,6 +23,7 @@ const signal = new AbortController().signal;
 const found = {
   name: 'a',
   file: 'https://neurovault.org/media/images/457/left%20hand.nii.gz',
+  fileName: 'left hand.nii.gz',
   statistic: null,
   space: UNSTATED,
 };
@@ -59,6 +60,7 @@ test('NVLT-2 · a record gives the name, statistic and template, and a file aske
   expect(await findImage(3155, signal)).toEqual({
     name: 'motor: left hand',
     file: 'https://neurovault.org/media/images/457/tfMRI_MOTOR_LH.nii.gz',
+    fileName: 'tfMRI_MOTOR_LH.nii.gz',
     statistic: 'z',
     space: UNSTATED,
   });
@@ -102,6 +104,24 @@ test('NVLT-3 · an image Overlay cannot draw truthfully is refused with its reas
     'fileSize',
     [MAX_FILE_BYTES + 1, MAX_FILE_BYTES],
   ]);
+});
+
+test('NVLT-26 · a generic MNI image is in the space its file’s name gives, where Planum publishes it', async () => {
+  const spaceOf = async (name: string, template: string) => {
+    const file = `http://neurovault.org/media/images/457/${name}`;
+    vi.stubGlobal('fetch', answer({ ...record, file, target_template_image: template }));
+    return (await findImage(3155, signal)).space;
+  };
+  const named = (space: string) => `task-rest_space-${space}_stat-z_statmap.nii.gz`;
+  expect(await spaceOf(named('MNI152NLin2009cAsym'), 'GenericMNI')).toBe('mni152nlin2009casym');
+  // Another space is never taken for one that is published: the image stays unstated.
+  for (const space of ['MNI152NLin6Asym', 'MNI152NLin2009aAsym', 'IXI549Space', 'T1w']) {
+    expect(await spaceOf(named(space), 'GenericMNI'), space).toBe(UNSTATED);
+  }
+  // The uploader's own statement outweighs the name.
+  expect(await spaceOf(named('MNI152NLin6Asym'), 'MNI152NLin2009cAsym')).toBe(
+    'mni152nlin2009casym',
+  );
 });
 
 test('NVLT-4 · a record that does not come is one reason, since a browser cannot say why', async () => {
