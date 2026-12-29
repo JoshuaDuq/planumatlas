@@ -44,8 +44,8 @@
      */
     planum?: boolean;
     /**
-     * The brainstem under its published id, whose Donor tissue shows the sections, and NextBrain's
-     * facial nucleus, too small for the cut.
+     * The brainstem under its published id, whose Donor tissue shows the sections, NextBrain's facial
+     * nucleus, too small for the cut, and the mesencephalic reticular formation.
      */
     brainstem?: boolean;
     shownAtlas?: 'destrieux' | 'hcp-mmp';
@@ -80,6 +80,16 @@
             ...region('t:right:facial', 'right', 'tissue-region', 'nextbrain', 'facial_nucleus'),
             source_label_id: 10666,
             cut_atlases: [],
+          }),
+          asRegion({
+            ...region('n:left:mrt', 'left', 'structure', 'aan', 'mRt'),
+            supplemental: true,
+            display_names: {
+              en: 'Mesencephalic reticular formation',
+              fr: 'Formation réticulée mésencéphalique',
+            },
+            system_names: { en: 'Brainstem', fr: 'Tronc cérébral' },
+            aliases: { en: [], fr: ['Noyau cunéiforme du mésencéphale'] },
           }),
         ]
       : []),

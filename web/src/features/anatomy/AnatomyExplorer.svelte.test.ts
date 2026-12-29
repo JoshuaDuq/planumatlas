@@ -8,7 +8,7 @@ import { tick } from 'svelte';
 import type { Elsewhere } from '../../lib/core/elsewhere.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { sectionRequest } from '../../lib/state/section-request.svelte.ts';
-import { loadDefinitionSearch } from './definition-search.svelte.ts';
+import { loadDefinitionSearch, loadSectionSearch } from './definition-search.svelte.ts';
 import Fixture from './anatomy-explorer-test-support.svelte';
 
 type Props = Parameters<typeof render<typeof Fixture>>[1];
@@ -395,6 +395,31 @@ describe('the sentences after the list', () => {
       });
     },
   );
+
+  test('the exact label of an outlined structure lists its section after the region so named, which Enter still selects', async () => {
+    const calls = mount({ brainstem: true, lang: 'fr' });
+    // Another name of the mesencephalic reticular formation begins with it.
+    await search('noyau cunéiforme');
+    await expect.poll(() => options().length).toBe(2);
+    expect(options()[0]!.textContent).toContain('Formation réticulée mésencéphalique');
+    await expect
+      .element(options()[1]!)
+      .toHaveAccessibleName(
+        'Noyau cunéiforme Bulbe rachidien caudal, noyaux gracile et cunéiforme',
+      );
+    expect(armed()).toBe(options()[0]);
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual(['select n:left:mrt']);
+  });
+
+  test('part of a label lists no section beside the region it names', async () => {
+    mount({ brainstem: true, lang: 'fr' });
+    await loadSectionSearch();
+    await search('noyau cunéi');
+    await expect.poll(() => options().length).toBe(1);
+    await tick();
+    expect(options()).toHaveLength(1);
+  });
 
   test('a region whose definition has the word is armed, above the names it comes close to', async () => {
     mount({ planum: true });

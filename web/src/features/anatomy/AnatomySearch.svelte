@@ -6,11 +6,12 @@
   counted after the list, with a button that switches to it. Where this atlas has none, the list is
   the first few of each other atlas, under its name: choosing one shows that atlas and the region.
   Before them come the brainstem structures outlined on a donor's sections, which open there, and the
-  regions whose definition names the words, each with the sentence that does. The
-  other tabs that find the same words are on the line under the field. Names a misspelling away come
-  last, under “Did you mean”, and are not armed for Enter. A region the colour or the internal anatomy
-  keeps off the cut is listed, and revealed by changing that. Selection clears the originating query
-  once the region is available.
+  regions whose definition names the words, each with the sentence that does. A structure outlined
+  there under exactly these words comes after the regions this atlas has for them. The other tabs
+  that find the same words are on the line under the field. Names a misspelling away come last, under
+  “Did you mean”, and are not armed for Enter. A region the colour or the internal anatomy keeps off
+  the cut is listed, and revealed by changing that. Selection clears the originating query once the
+  region is available.
 -->
 <script lang="ts">
   import {
@@ -42,6 +43,7 @@
   import {
     definitionSearch,
     loadDefinitionSearch,
+    loadSectionSearch,
     sectionSearch,
   } from './definition-search.svelte.ts';
   import GroupResult from './GroupResult.svelte';
@@ -171,9 +173,9 @@
       };
     }),
   );
-  /** Where nothing so named here can be chosen, the structures so named on the donor sections. */
+  /** The structures so named on the donor sections. */
   const onSections = $derived(
-    trimmed && !openable
+    trimmed
       ? sectionSearch.component?.(
           groups.flatMap((group) => group.rows),
           term,
@@ -181,8 +183,13 @@
         )
       : undefined,
   );
+  /** Beside a region that can be chosen, only the one whose label is exactly the words typed. */
   const sectionResults = $derived(
-    new Map(onSections?.results.map((result) => [`section:${result.structure}`, result])),
+    new Map(
+      onSections?.results
+        .filter(({ exact }) => exact || !openable)
+        .map((result) => [`section:${result.structure}`, result]),
+    ),
   );
   /** And the structures of the tree whose definition has them. */
   const named = $derived(
@@ -196,7 +203,7 @@
     new Map(named.map(({ sides, sentence }) => [sides[0]!.region.id, sentence])),
   );
   $effect(() => {
-    if (trimmed && !openable) void loadDefinitionSearch();
+    if (trimmed) void (openable ? loadSectionSearch() : loadDefinitionSearch());
   });
   /** The names a misspelt search comes close to, in one list, each row saying where it is. */
   const guesses = $derived(
@@ -300,7 +307,7 @@
       coordinate ? `${copy.placeCoordinate(trimmed)}.` : '',
       listedElsewhere ? `${noneHere}.` : '',
       sectionResults.size
-        ? `${onSections!.heading}. ${onSections!.results.map(({ label }) => label).join(', ')}.`
+        ? `${onSections!.heading}. ${[...sectionResults.values()].map(({ label }) => label).join(', ')}.`
         : '',
       named.length
         ? `${copy.namedInDefinition} ${named.map(({ sides }) => sides[0]!.label.name).join(', ')}.`
@@ -337,17 +344,20 @@
       current: sides.some((row) => row.region.id === selectedId),
     })),
   });
-  const groupsOfOptions = $derived<SearchGroup[]>([
-    { options: coordinate ? [{ value: COORDINATE }] : [] },
-    { options: [...groupsHere.keys()].map((value) => ({ value })) },
-    ...(sectionResults.size
+  const sectionOptions = $derived<SearchGroup[]>(
+    sectionResults.size
       ? [
           {
             heading: onSections!.heading,
             options: [...sectionResults.keys()].map((value) => ({ value })),
           },
         ]
-      : []),
+      : [],
+  );
+  const groupsOfOptions = $derived<SearchGroup[]>([
+    { options: coordinate ? [{ value: COORDINATE }] : [] },
+    { options: [...groupsHere.keys()].map((value) => ({ value })) },
+    ...(openable ? [] : sectionOptions),
     ...[
       ...(found.guess ? [] : sections).map((section) => ({
         ...section,
@@ -361,6 +371,8 @@
         .map((other) => ({ ...other, heading: copy.inAtlas(atlasSwitchLabel(other.set, lang)) })),
       ...(guesses.length ? [{ heading: copy.didYouMean, structures: guesses, guess: true }] : []),
     ].map(optionsOf),
+    // Below what can be chosen, so that Enter still opens the region.
+    ...(openable ? sectionOptions : []),
   ]);
 
   let root: HTMLElement;

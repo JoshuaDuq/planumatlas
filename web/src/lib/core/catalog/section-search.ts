@@ -78,6 +78,8 @@ export interface SectionResult<R> {
   structure: string;
   level: string;
   label: string;
+  /** The words are the whole label, not a part of it or another name. */
+  exact: boolean;
   /** Where it is outlined, in words. */
   place: string;
   /** The region whose Donor tissue shows the section. */
@@ -107,7 +109,8 @@ export default function sectionsNamed<R extends { region: Region; visible: boole
       rows.filter(({ region }) => brainstemKey(region) === key),
     );
     const row = held.find(({ visible }) => visible) ?? held[0];
-    return row ? [{ structure, level, label, place: levels[level]!, row }] : [];
+    const exact = own.join(' ') === phrase;
+    return row ? [{ structure, level, label, exact, place: levels[level]!, row }] : [];
   });
   return { heading: inSearch, results };
 }
