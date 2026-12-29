@@ -92,14 +92,25 @@ function stamped(response: Response): Response {
   return new Response(response.body, { status: 200, headers });
 }
 
+/** A cache and what it holds under a key; no cache where storage fails, so nothing is stored either. */
+async function lookUp(name: string, key: string): Promise<{ cache?: Cache; stored?: Response }> {
+  try {
+    const cache = await caches.open(name);
+    const stored = await cache.match(key);
+    return stored ? { cache, stored } : { cache };
+  } catch (error) {
+    console.error(`Cache storage failed; ${key} is fetched instead.`, error);
+    return {};
+  }
+}
+
 /** A build file from storage, else from the network, stored when it arrives whole. */
 async function buildAsset(event: FetchEvent, key: string): Promise<Response> {
-  const cache = await caches.open(ASSETS);
-  const stored = await cache.match(key);
+  const { cache, stored } = await lookUp(ASSETS, key);
   if (stored) return stored;
   // Its name is its content's hash, so the HTTP cache cannot hold other bytes under it.
   const response = await fetch(event.request);
-  if (whole(response)) event.waitUntil(cache.put(key, stamped(response.clone())));
+  if (cache && whole(response)) event.waitUntil(cache.put(key, stamped(response.clone())));
   return response;
 }
 
@@ -212,15 +223,14 @@ worker.addEventListener('fetch', (event) => {
 
   event.respondWith(
     (async () => {
-      const cache = await caches.open(CACHE);
-      const stored = await cache.match(keyOf(url));
+      const { cache, stored } = await lookUp(CACHE, keyOf(url));
       if (stored) return stored;
       // Revalidate: the HTTP cache may still hold bytes from before the deploy. Built from the
       // page's request, so it keeps that request's priority.
       const response = await fetch(new Request(request, { cache: 'no-cache' }));
       // A partial, failed or mismatched response must not become the copy every
       // later visit gets; the page sees it and reports it.
-      if (whole(response)) {
+      if (cache && whole(response)) {
         const copy = response.clone();
         event.waitUntil(copy.arrayBuffer().then((bytes) => store(url, bytes, copy.headers)));
       }

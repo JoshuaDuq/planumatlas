@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { onTestFinished, test, vi } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import type { BufferAttribute } from 'three';
 import {
   Box3,
@@ -436,6 +436,61 @@ test('a warm-up after a worker failure does nothing, leaving the failure to the 
   assert.doesNotThrow(idle[0]!);
   assert.equal(workers.length, 1, 'no second worker is started');
   await assert.rejects(sections.build(plane), /cut failed/);
+  sections.dispose();
+});
+
+/** The shim, but the first worker's script does not load: it drops its messages, then errs without one. */
+async function installLateWorker() {
+  const workers = await installWorkerShim();
+  const stored: number[] = [];
+  const Shim = globalThis.Worker as unknown as new () => (typeof workers)[number];
+  class LateWorker extends Shim {
+    override postMessage(message: WorkerMessage) {
+      if (this === workers[0]) return;
+      if (message.type === 'store') stored.push(message.id);
+      super.postMessage(message);
+    }
+  }
+  vi.stubGlobal('Worker', LateWorker);
+  vi.stubGlobal('dispatchEvent', () => true);
+  const fail = () => workers[0]!.onerror!(new Event('error') as never);
+  return { workers, stored, fail };
+}
+
+test('after a worker script that did not load, the next build cuts in another worker', async () => {
+  const { workers, stored, fail } = await installLateWorker();
+  const { sections, source } = fixture();
+  const lost = sections.build(plane);
+  fail();
+  await expect(lost).rejects.toMatchObject({ code: 'asset-fetch' });
+  const built = await sections.build(plane);
+  assert.equal(workers.length, 2);
+  assert.deepEqual(
+    stored,
+    sections.solids.map(({ id }) => id),
+    'the new worker is given the solids the first one never read',
+  );
+  assert.deepStrictEqual(
+    built!.find(({ id }) => id === sections.solids[0]!.id)?.positions,
+    sectionTriangles(source.geometry, source.matrixWorld, plane).positions,
+  );
+  sections.dispose();
+});
+
+test('a warm-up under way when the script did not load ends, and starts no other worker', async () => {
+  const { workers, fail } = await installLateWorker();
+  const idle: ((deadline?: IdleDeadline) => void)[] = [];
+  vi.stubGlobal('requestIdleCallback', (run: (deadline?: IdleDeadline) => void) => idle.push(run));
+  const { sections, source } = fixture();
+  const another = source.clone();
+  another.geometry = source.geometry.clone();
+  sections.add(another, new MeshBasicMaterial(), 0);
+  sections.warm();
+  idle[0]!({ didTimeout: false, timeRemaining: () => 0 });
+  assert.equal(idle.length, 2, 'the second solid waits for the next idle time');
+  fail();
+  idle[1]!();
+  assert.equal(workers.length, 1);
   sections.dispose();
 });
 

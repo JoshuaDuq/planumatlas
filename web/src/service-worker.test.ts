@@ -42,8 +42,10 @@ describe('the service worker', () => {
       const entries = storage.get(name)!;
       return {
         // A key as the page's code passes it, or as `keys()` lists it.
-        match: async (key: string | { key: string }) =>
-          entries.get(typeof key === 'string' ? key : key.key)?.clone(),
+        match: async (key: string | { key: string }) => {
+          if (self.broken === 'match') throw new DOMException('No storage.', 'UnknownError');
+          return entries.get(typeof key === 'string' ? key : key.key)?.clone();
+        },
         put: async (key: string, value: Response) => {
           entries.set(String(key), value);
         },
@@ -53,7 +55,10 @@ describe('the service worker', () => {
       };
     };
     const caches = {
-      open: async (name: string) => cacheFor(name),
+      open: async (name: string) => {
+        if (self.broken === 'open') throw new DOMException('No storage.', 'UnknownError');
+        return cacheFor(name);
+      },
       has: async (name: string) => storage.has(name),
       keys: async () => [...storage.keys()],
       delete: async (name: string) => storage.delete(name),
@@ -65,6 +70,8 @@ describe('the service worker', () => {
       claimed: false,
       /** Off, every fetch fails as a browser's does without a network. */
       online: true,
+      /** Which Cache Storage call fails, as on a damaged profile. */
+      broken: null as 'open' | 'match' | null,
       skipWaiting: () => {
         self.skipped = true;
       },
@@ -468,6 +475,27 @@ describe('the service worker', () => {
     const kept = worker.storage.get('planum-models')!.get(key);
     await worker.handOver(url, bodyOf(path));
     expect(worker.storage.get('planum-models')!.get(key)).toBe(kept);
+  });
+
+  describe.each(['open', 'match'] as const)('SW-15 while Cache Storage fails to %s', (broken) => {
+    it('fetches the file asked for as ever, stores nothing and logs why', async () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const worker = await bootWorker();
+      const model = 'models/bert/structures.glb';
+      const chunk = 'assets/tracts-Ab12Cd34.js';
+      worker.self.broken = broken;
+      const served = await worker.request(urlOf(worker, model));
+      expect(await served!.text()).toBe(bodyOf(model));
+      expect(await (await worker.request(`${ORIGIN}/neuroatlas/${chunk}`))!.text()).toBe(
+        bodyOf(chunk),
+      );
+      expect(worker.fetchedRequests.map(({ url, cache }) => [url, cache])).toEqual([
+        [urlOf(worker, model), 'no-cache'],
+        [`${ORIGIN}/neuroatlas/${chunk}`, 'default'],
+      ]);
+      expect([...worker.storage.values()].flatMap((entries) => [...entries.keys()])).toEqual([]);
+      expect(log).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('SW-12 the build’s hashed files', () => {

@@ -162,7 +162,10 @@ export class GeometryJobs {
     });
   }
 
-  /** The workers, or null where the platform has none; one that failed fails every later job. */
+  /**
+   * The workers, or null where the platform has none. One that threw fails every later job; after a
+   * script that did not load, the next job starts them again.
+   */
   private ensureWorkers(): Worker[] | null {
     if (this.failure) throw this.failure;
     if (this.workers) return this.workers;
@@ -179,12 +182,15 @@ export class GeometryJobs {
         else pending.resolve(data);
       };
       worker.onerror = (event) => {
-        this.failure =
-          workerLoadFailure(event, 'geometry') ??
-          new Error(event.message || 'Geometry work failed', { cause: event });
+        // The script the workers share fails for each of them; the first has ended them all.
+        if (this.workers !== workers) return;
+        const unloaded = workerLoadFailure(event, 'geometry');
+        const error =
+          unloaded ?? new Error(event.message || 'Geometry work failed', { cause: event });
+        if (!unloaded) this.failure = error;
         for (const each of workers) each.terminate();
         this.workers = null;
-        for (const pending of this.pending.values()) pending.reject(this.failure);
+        for (const pending of this.pending.values()) pending.reject(error);
         this.pending.clear();
       };
     }

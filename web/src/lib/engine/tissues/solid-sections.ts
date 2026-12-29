@@ -429,7 +429,7 @@ export class SolidSections {
     let next = 0;
     const run = (deadline?: IdleDeadline) => {
       // A failed worker is the next build's rejection to report; a warm-up has nothing to add.
-      if (this.workerError || !this.ensureWorker()) return;
+      if (this.workerError || (waiting && !this.worker) || !this.ensureWorker()) return;
       waiting ??= [...this.solids];
       while (next < waiting.length) {
         const solid = waiting[next++]!;
@@ -467,7 +467,8 @@ export class SolidSections {
   /**
    * The cut worker, or null where the platform has none (the caller then cuts
    * on its own thread). A worker that fails at run time is not a missing one:
-   * its error rejects the pending builds and every later one.
+   * its error rejects the pending builds and every later one. After a script
+   * that did not load, the next build starts another worker.
    */
   private ensureWorker(): Worker | null {
     if (this.workerError) throw this.workerError;
@@ -485,12 +486,12 @@ export class SolidSections {
       pending.resolve([...pending.local, ...event.data.results]);
     };
     worker.onerror = (event) => {
-      const error =
-        workerLoadFailure(event, 'section') ??
-        new Error(event.message || 'Cut build failed', { cause: event });
-      this.workerError = error;
+      const unloaded = workerLoadFailure(event, 'section');
+      const error = unloaded ?? new Error(event.message || 'Cut build failed', { cause: event });
+      if (!unloaded) this.workerError = error;
       worker.terminate();
       this.worker = null;
+      for (const solid of this.solids) solid.workerPosted = false;
       for (const pending of this.builds.values()) pending.reject(error);
       this.builds.clear();
     };
