@@ -248,11 +248,63 @@ test('Download region table saves every region’s values as CSV, saying so whil
   } finally {
     HTMLAnchorElement.prototype.click = click;
   }
-  // The file read, its space and its repetition time name every row.
+  // The map's title, its file, its space and its repetition time name every row.
   expect(withoutBuild(await saved[0]!.text).split('\r\n')[1]).toBe(
-    'hcp-mmp,left,L V1 ROI,,,4,4,1,,cdmd,z,unstated,mni,zstat1.nii,1.5,1.5,2.5',
+    'hcp-mmp,left,L V1 ROI,,,4,4,1,,cdmd,z,unstated,mni,zstat1,zstat1.nii,1.5,1.5,2.5',
   );
   await expect.element(page.getByRole('status')).not.toBeInTheDocument();
+});
+
+test('a title replaces the file’s name in both tables, and a NeuroVault image keeps its number', async () => {
+  neurovault();
+  const peak = { id: 1, sign: 1, voxels: 10, sizeMm3: 80, peaks: [{ mm: [1, 2, 3], value: 6 }] };
+  const map = await opened(
+    summary,
+    () => [peak as Cluster],
+    spaces,
+    async () => ({
+      anatomy: 'cdmd',
+      atlas: 'hcp-mmp',
+      regions: [
+        { id: 'v1', label: 'L V1 ROI', hemisphere: 'left', kind: 'cortex', atlas: 'hcp-mmp' },
+      ],
+      table: {
+        volumes: 1,
+        points: Uint32Array.of(4),
+        counts: Uint32Array.of(4),
+        means: Float64Array.of(1.5),
+        spread: { sd: Float64Array.of(1), median: Float64Array.of(1) },
+      },
+    }),
+  );
+  const saved: Promise<string>[] = [];
+  // The blob itself: fetch answers as NeuroVault here.
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    saved.push((blob as Blob).text());
+    return 'blob:saved';
+  });
+  /** The title and file columns, which both tables end with. */
+  const named = async () => {
+    map.setSettings({ ...map.settings, threshold: 3 });
+    const before = saved.length;
+    await userEvent.click(page.getByRole('button', { name: fr.download }));
+    await userEvent.click(page.getByRole('button', { name: overlayTable.fr.download }));
+    await expect.poll(() => saved.length).toBe(before + 2);
+    const tables = await Promise.all(saved.slice(before));
+    return tables.map((csv) => withoutBuild(csv).split('\r\n')[1]!.split(',').slice(-2));
+  };
+  expect(await named()).toEqual(Array(2).fill(['zstat1', 'zstat1.nii']));
+  map.setTitle('Case 1');
+  expect(await named()).toEqual(Array(2).fill(['Case 1', '']));
+
+  const image = { threshold: 3, max: null, space: null, colours: null, opacity: 1, minVoxels: 0 };
+  const reading = map.open({ image: 3155, ...image });
+  await expect.poll(() => map.engines.maps[0]!.loading).toBe(true);
+  map.engines.maps[0]!.settle(summary);
+  await reading;
+  map.setTitle('Case 2');
+  expect(await named()).toEqual(Array(2).fill(['Case 2', 'NeuroVault 3155']));
 });
 
 test('a region table that could not be made is announced', async () => {

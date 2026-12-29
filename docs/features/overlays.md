@@ -100,7 +100,7 @@ A structure under 100 mm³ has no value for a map that was registered to the ana
 
 **Overlay**, under **Add**, opens a map in MNI152NLin2009cAsym, in SPM12 (TPM), or as **MNI, template not stated**, which is read as MNI152NLin2009cAsym. The cortex can be drawn on the pial, mid-thickness or white surface with the same values. While a map is displayed, the brain is grey, and the only hues are the map's. Cut faces match the key exactly, whereas curved surfaces are shaded.
 
-Choosing a peak places it as a [published coordinate](published-coordinates.md) and reports the regions around it. The cluster table is saved as CSV with coordinates in template millimetres. A saved image includes the key, the threshold and the scale. A [link](sharing-and-snapshots.md) restores NeuroVault maps with their template, threshold, colour scale, opacity and minimum cluster size, but not a changed title, statistic or cortical surface. It never contains a user's own file.
+Choosing a peak places it as a [published coordinate](published-coordinates.md) and reports the regions around it. The cluster table is saved as CSV with coordinates in template millimetres. A saved image includes the key, the threshold and the scale. The file's name is the map's title until the user gives another. A new title replaces the file name in the key, in saved images and in both tables, whose `file` column is then empty. A NeuroVault image keeps its number there under any title. A [link](sharing-and-snapshots.md) restores NeuroVault maps with their template, threshold, colour scale, opacity and minimum cluster size, but not a changed title, statistic or cortical surface. It never contains a user's own file.
 
 ## Validation
 

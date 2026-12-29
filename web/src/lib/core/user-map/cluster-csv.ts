@@ -14,12 +14,15 @@ export function peakLabel(cluster: Pick<Cluster, 'id' | 'sign'>, index: number):
 export function clusterCsv(
   clusters: readonly Cluster[],
   {
+    title,
     file,
     space,
     readAs,
     statistic,
     threshold,
   }: {
+    title: string;
+    /** The map's file or its NeuroVault number, empty where the reader's title stands for the file. */
     file: string;
     /** The space chosen for the map, `unstated` where the reader named no template. */
     space: string;
@@ -44,6 +47,7 @@ export function clusterCsv(
         threshold,
         space,
         read_as: readAs,
+        title,
         file,
       })),
     ),

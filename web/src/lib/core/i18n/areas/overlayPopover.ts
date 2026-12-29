@@ -12,7 +12,7 @@ export const en = {
   play: 'Play',
   pause: 'Pause',
   title: 'Title',
-  titleHint: 'Names the map in the key and the saved image.',
+  titleHint: 'Names the map in the key, saved images and tables, in place of the file’s name.',
   value: 'Value',
   threshold: 'Threshold',
   thresholdHint:
@@ -69,7 +69,8 @@ export const fr: typeof en = {
   play: 'Lire',
   pause: 'Pause',
   title: 'Titre',
-  titleHint: 'Nomme la carte dans la légende et l’image enregistrée.',
+  titleHint:
+    'Nomme la carte dans la légende, les images enregistrées et les tableaux, à la place du nom du fichier.',
   value: 'Valeur',
   threshold: 'Seuil',
   thresholdHint:

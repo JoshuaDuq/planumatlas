@@ -1,12 +1,7 @@
 import { UNSTATED, readIn } from '../../lib/core/coordinates/spaces.ts';
 import { percent } from '../../lib/core/format.ts';
 import { scanCopy, t } from '../../lib/core/i18n/index.ts';
-import {
-  COLOUR_SCALES,
-  mapTitle,
-  scaleNumber,
-  volumeParts,
-} from '../../lib/core/user-map/display.ts';
+import { COLOUR_SCALES, scaleNumber, volumeParts } from '../../lib/core/user-map/display.ts';
 import type { MapLayer, UserMapStore } from '../../lib/state/user-map.svelte.ts';
 import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
 import type { CaptionFacts } from '../snapshot/snapshot.ts';
@@ -57,8 +52,8 @@ export function mapKeys(maps: UserMapStore, lang: Language): KeySources['maps'] 
 }
 
 /**
- * What the exported image's caption says of each drawn map, the one on top first: its title, then the
- * file when the title is not the file's, the template it was carried from, the scale, an opacity
+ * What the exported image's caption says of each drawn map, the one on top first: its title (a file's
+ * name only until the reader gives one), a NeuroVault image's number, the template it was carried from, the scale, an opacity
  * below full, and what it is drawn over.
  */
 export function mapCaptions(
@@ -87,7 +82,7 @@ function mapCaption(
   return {
     title: map.title,
     details: [
-      ...(map.title === mapTitle(state.name) ? [] : [state.name]),
+      ...(map.image === null || map.title === state.name ? [] : [state.name]),
       space.native?.scanner
         ? scanCopy(lang).overlay.caption
         : map.space === UNSTATED

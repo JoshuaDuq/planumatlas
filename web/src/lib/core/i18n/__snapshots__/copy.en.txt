@@ -4082,7 +4082,7 @@
   "play": "Play",
   "pause": "Pause",
   "title": "Title",
-  "titleHint": "Names the map in the key and the saved image.",
+  "titleHint": "Names the map in the key, saved images and tables, in place of the file’s name.",
   "value": "Value",
   "threshold": "Threshold",
   "thresholdHint": "Values whose magnitude is above it are drawn. The map is drawn once a threshold is given; 0 draws every value but zero.",

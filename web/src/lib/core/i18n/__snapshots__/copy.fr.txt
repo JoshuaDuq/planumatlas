@@ -4082,7 +4082,7 @@
   "play": "Lire",
   "pause": "Pause",
   "title": "Titre",
-  "titleHint": "Nomme la carte dans la légende et l’image enregistrée.",
+  "titleHint": "Nomme la carte dans la légende, les images enregistrées et les tableaux, à la place du nom du fichier.",
   "value": "Valeur",
   "threshold": "Seuil",
   "thresholdHint": "Les valeurs dont la grandeur le dépasse sont affichées. La carte s’affiche une fois le seuil donné<NNBSP>; 0 affiche toute valeur non nulle.",

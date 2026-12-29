@@ -17,6 +17,7 @@
     CORTEX_SURFACES,
     STATISTICS,
     mapNumber,
+    mapTitle,
     scaleNumber,
     validDisplay,
     volumeParts,
@@ -171,11 +172,17 @@
   const statisticValue = (value: number) =>
     `${layer.statistic ? `${layer.statistic} ` : ''}${mapNumber(value, lang, layer.settings)}`;
 
+  // A title the reader gave a file replaces its name in what is saved; a NeuroVault number is public.
+  const savedFile = $derived(
+    layer.image === null && layer.title !== mapTitle(ready.name) ? '' : ready.name,
+  );
+
   function download() {
     if (layer.clusters.status !== 'ready') return;
     downloadText(
       clusterCsv(layer.clusters.data, {
-        file: ready.name,
+        title: layer.title,
+        file: savedFile,
         space: layer.space,
         readAs: readIn(spaces, layer.space).id,
         statistic: layer.statistic,
@@ -209,19 +216,19 @@
     if (tabling === 'loading') return;
     tabling = 'loading';
     const named = {
-      file: ready.name,
+      title: layer.title,
+      file: savedFile,
       space: layer.space,
       readAs: readIn(spaces, layer.space).id,
       statistic: layer.statistic,
       secondsPerVolume: ready.summary.secondsPerVolume,
       registered,
     };
-    const title = layer.title;
     try {
       const made = await layer.regionTable();
       downloadText(
         regionCsv(made, named),
-        `planum-map-regions-${made.atlas}-${title.replace(/[^\w.-]+/g, '_')}.csv`,
+        `planum-map-regions-${made.atlas}-${named.title.replace(/[^\w.-]+/g, '_')}.csv`,
         'text/csv;charset=utf-8',
       );
       tabling = 'idle';

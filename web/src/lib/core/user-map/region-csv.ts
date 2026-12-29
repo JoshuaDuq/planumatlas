@@ -22,6 +22,7 @@ const cell = (value: number) => (Number.isNaN(value) ? '' : value);
 export function regionCsv(
   { anatomy, regions, table: { volumes, points, counts, means, spread } }: MapRegionTable,
   {
+    title,
     file,
     space,
     readAs,
@@ -29,6 +30,8 @@ export function regionCsv(
     secondsPerVolume,
     registered,
   }: {
+    title: string;
+    /** The map's file or its NeuroVault number, empty where the reader's title stands for the file. */
     file: string;
     /** The space chosen for the map, `unstated` where the reader named no template. */
     space: string;
@@ -64,6 +67,7 @@ export function regionCsv(
         statistic: statistic ?? '',
         space,
         read_as: readAs,
+        title,
         file,
       };
       if (spread) {

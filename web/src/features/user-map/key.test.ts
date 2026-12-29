@@ -27,9 +27,11 @@ function store({
   volumes = 1,
   secondsPerVolume = null as number | null,
   volume = 0,
+  image = null as number | null,
 } = {}) {
   return {
     slot,
+    image,
     state: {
       status: 'ready',
       name,
@@ -153,7 +155,7 @@ test('reopening a valid narrow scale restores both editable limits', () => {
   assert.ok(!body.includes('aria-invalid="true"'));
 });
 
-test('the caption gives the title, the file when renamed, the template, the scale by its statistic, a partial opacity and a deeper surface', () => {
+test('the caption gives the title, never the file it renames, the template, the scale by its statistic, a partial opacity and a deeper surface', () => {
   const caption = (overlay: ReturnType<typeof mapCaption>) => {
     const [, , , line] = snapshotCaption('en', {
       subject: 'MGH CDMD sub_013',
@@ -178,7 +180,6 @@ test('the caption gives the title, the file when renamed, the template, the scal
     ),
     [
       'Faces > Houses',
-      'zstat1.nii.gz',
       'from SPM12 (TPM)',
       '|z| > 3.1, colours to 7.81',
       'clusters of 20 voxels or more',
@@ -186,7 +187,12 @@ test('the caption gives the title, the file when renamed, the template, the scal
       'on the mid-thickness surface',
     ],
   );
-  // Under the file's own name, the file is not said twice; without a statistic the value is meant.
+  // A NeuroVault image keeps its number, which is public, under its own name and the reader's.
+  for (const title of ['Faces 3155', 'Faces > Houses']) {
+    const image = store({ name: 'NeuroVault 3155', image: 3155, title });
+    assert.deepEqual(caption(mapCaption(image)).slice(0, 2), [title, 'NeuroVault 3155']);
+  }
+  // Until it is renamed, the file's name is the title; without a statistic the value is meant.
   assert.deepEqual(caption(mapCaption(store({ statistic: null }))), [
     'zstat1',
     'from MNI, template not stated, read as MNI152NLin2009cAsym',
@@ -259,14 +265,12 @@ test('FUNC-61 · two drawn maps each have a key in their own colours, and the ca
   assert.deepEqual(lines.slice(-2), [
     [
       'Mask',
-      'mask.nii.gz',
       'from MNI, template not stated, read as MNI152NLin2009cAsym',
       '|value| > 0.5, colours to 1',
       'drawn over Faces > Houses',
     ],
     [
       'Faces > Houses',
-      'zstat1.nii.gz',
       'from MNI, template not stated, read as MNI152NLin2009cAsym',
       '|z| > 3.1, colours to 7.81',
     ],
