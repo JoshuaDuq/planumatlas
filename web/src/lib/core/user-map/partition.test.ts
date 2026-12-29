@@ -9,7 +9,13 @@ import { modelDirectory } from '../../engine/model/test-support.ts';
 import { smoothBorders } from '../../engine/render/border-smooth.ts';
 import type { Manifest } from '../../types/index.ts';
 import { anatomies, readModel } from '../catalog/test-support.ts';
-import { listedParents, partitionField, partitionParents, partitionPoints } from './partition.ts';
+import {
+  largestMagnitude,
+  listedParents,
+  partitionField,
+  partitionParents,
+  partitionPoints,
+} from './partition.ts';
 
 // One triangle whose corners are parcels 1, 1 and 2: its three edges and its centre are added.
 const corners = [
@@ -46,6 +52,11 @@ test('a parcel keeps its native vertices, then its edge midpoints in sorted orde
     [4, 1, 0, 0, 2, 0.5, 7, 1, 5, 0.5, 14 / 3, 2 / 3].map(Math.fround),
   );
   assert.deepEqual([...fields.get(2)!], [10, 1, 7, 1, 5, 0.5, 14 / 3, 2 / 3].map(Math.fround));
+});
+
+test('a field’s largest magnitude divides out its weights, and is null without a value', () => {
+  assert.equal(largestMagnitude(Float32Array.of(2, 1, -3, 0.5, 0, 0)), 6);
+  assert.equal(largestMagnitude(Float32Array.of(0, 0, 0, 0)), null);
 });
 
 test('a point slid along its edge or within its triangle takes its parents by where it lies', () => {

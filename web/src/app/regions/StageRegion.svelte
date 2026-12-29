@@ -15,7 +15,6 @@
   import { publishesSpinalCord } from '../../lib/core/state/scene-commands.ts';
   import { modelUsable } from '../../lib/core/state/session.ts';
   import type { CutMode, Explorer, Rgb, ViewName } from '../../lib/types/index.ts';
-  import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { createMprDialog } from '../../features/sections/mpr-dialog.svelte.ts';
@@ -25,7 +24,8 @@
   import type { SnapshotStage, SnapshotSubject } from '../../features/snapshot/snapshot.ts';
   import SectionPopover from '../../features/sections/SectionPopover.svelte';
   import CoordinatePopover from '../../features/lesion/CoordinatePopover.svelte';
-  import { mapCaptions, mapKey, mapKeys } from '../../features/user-map/key.ts';
+  import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import { mapCaptions, mapKey, mapKeys, mapSaid } from '../../features/user-map/key.ts';
   import LesionPopover from '../../features/lesion/LesionPopover.svelte';
   import Dock from '../../features/stage/Dock.svelte';
   import type { DockCommands } from '../../features/stage/dock-commands.ts';
@@ -523,6 +523,12 @@
         if (tool === 'coordinate') typedCoordinate = { text: entry! };
         void dock!.openFromPanel(tool);
       },
+      sayMap: async (map) => {
+        await world.mapReach.settled(map.slot);
+        if (map.drawn) {
+          announce(mapSaid(map, world.view.current.lang, world.mapReach.of(map.slot)));
+        }
+      },
     });
     const offPick = world.engine.on('pick', ({ point }) => {
       if (point) mpr.follow(point);
@@ -649,14 +655,46 @@
         {/key}
       {/if}
     {/snippet}
-    {#if app.embed}
-      <!-- A frame has no tools: the row of a section its link opened, on the dock's plate and in its place.
-           `stage` gives it the overlay palette (stage-vars.css). -->
-      <div
-        class="embed-dock stage"
-        {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
-        {@attach (node) => app.stage.observeDock(node)}
-      >
+    <Dock
+      bind:this={dock}
+      stage={app.stage}
+      media={app.media}
+      lang={current.lang}
+      status={current.status}
+      embedded={app.embed !== null}
+      {tractReference}
+      view={current}
+      cortexSurface={world.userMap.surface}
+      prepared={world.excursions.displayBaseline}
+      hasSpinalCord={publishesSpinalCord(model.manifest)}
+      explodable={!visualFieldMapOpen(current)}
+      onLesionPlacing={world.lesion.setPlacing}
+      onPlate={world.engine.camera.clearPlate}
+      onHighlightSets={current.explorer === 'anatomy' &&
+      !world.userMap.drawnMaps.length &&
+      ['cdmd', 'mni152'].includes(model.manifest.anatomy.id)
+        ? openHighlightSets
+        : undefined}
+      onRoom={() => {
+        // A sheet at the side takes none of the stage's height.
+        if (!app.media.sideways) app.ports.lowerSheet();
+      }}
+      {commands}
+      coordinatePopover={world.coordinates ? coordinatePopover : undefined}
+      overlayPopover={world.userMap.available && model.manifest.coordinate_spaces
+        ? overlayPopover
+        : undefined}
+    >
+      {#snippet sectionPopover({ close })}
+        <SectionPopover
+          controls={stage.sections}
+          lang={current.lang}
+          phone={app.media.phone}
+          embedded={app.embed !== null}
+          {close}
+        />
+      {/snippet}
+      {#snippet sectionBar()}
         <SectionBar
           controls={stage.sections}
           stage={app.stage}
@@ -666,69 +704,19 @@
           mriOpen={stage.mpr.open}
           onToggleMri={stage.toggleMri}
         />
-      </div>
-    {:else}
-      <Dock
-        bind:this={dock}
-        stage={app.stage}
-        media={app.media}
-        lang={current.lang}
-        status={current.status}
-        {tractReference}
-        view={current}
-        cortexSurface={world.userMap.surface}
-        prepared={world.excursions.displayBaseline}
-        hasSpinalCord={publishesSpinalCord(model.manifest)}
-        explodable={!visualFieldMapOpen(current)}
-        onLesionPlacing={world.lesion.setPlacing}
-        onPlate={world.engine.camera.clearPlate}
-        onHighlightSets={current.explorer === 'anatomy' &&
-        !world.userMap.drawnMaps.length &&
-        ['cdmd', 'mni152'].includes(model.manifest.anatomy.id)
-          ? openHighlightSets
-          : undefined}
-        onRoom={() => {
-          // A sheet at the side takes none of the stage's height.
-          if (!app.media.sideways) app.ports.lowerSheet();
-        }}
-        {commands}
-        coordinatePopover={world.coordinates ? coordinatePopover : undefined}
-        overlayPopover={world.userMap.available && model.manifest.coordinate_spaces
-          ? overlayPopover
-          : undefined}
-      >
-        {#snippet sectionPopover({ close })}
-          <SectionPopover
-            controls={stage.sections}
-            lang={current.lang}
-            phone={app.media.phone}
-            {close}
-          />
-        {/snippet}
-        {#snippet sectionBar()}
-          <SectionBar
-            controls={stage.sections}
-            stage={app.stage}
-            lang={current.lang}
-            view={current}
-            {tractReference}
-            mriOpen={stage.mpr.open}
-            onToggleMri={stage.toggleMri}
-          />
-        {/snippet}
-        {#snippet lesionPopover({ close, placing, setPlacing })}
-          <LesionPopover
-            lesion={world.lesion}
-            spaces={model.manifest.coordinate_spaces}
-            lang={current.lang}
-            {placing}
-            onPlacing={setPlacing}
-            {reportShown}
-            onReport={() => showReport(close)}
-          />
-        {/snippet}
-      </Dock>
-    {/if}
+      {/snippet}
+      {#snippet lesionPopover({ close, placing, setPlacing })}
+        <LesionPopover
+          lesion={world.lesion}
+          spaces={model.manifest.coordinate_spaces}
+          lang={current.lang}
+          {placing}
+          onPlacing={setPlacing}
+          {reportShown}
+          onReport={() => showReport(close)}
+        />
+      {/snippet}
+    </Dock>
     <RegionNames
       engine={world.engine}
       shown={namesDrawn({
@@ -848,7 +836,9 @@
       cases={!tractReference && world.strokeCases.cohort.status === 'ready'
         ? casesKey(world.strokeCases.cohort.data, world.strokeCases.chosen, current.lang)
         : null}
-      maps={tractReference || againstMap ? [] : mapKeys(world.userMap, current.lang)}
+      maps={tractReference || againstMap
+        ? []
+        : mapKeys(world.userMap, current.lang, world.mapReach)}
       {directionShown}
       onReveal={(event) => app.ports.lowerSheet({ instant: isKeyboardActivation(event) })}
       onPaintPick={world.excursions.pickPaint}
@@ -1031,30 +1021,6 @@
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--danger);
-    }
-    /* A frame's section row stands where the dock would, on its plate, drawn only while a plane is cut. */
-    .embed-dock {
-      position: absolute;
-      z-index: 3;
-      left: calc(var(--vis-left) + var(--stage-gutter));
-      bottom: calc(var(--vis-bottom) + var(--stage-gutter));
-      width: max-content;
-      max-width: calc(100% - var(--vis-left) - var(--vis-right) - 2 * var(--stage-gutter));
-      border: 1px solid transparent;
-      border-radius: var(--radius-control);
-    }
-    .embed-dock:has(> :global(.section-bar:is([data-shown], [data-failed]))) {
-      border-color: var(--stage-edge);
-      background: var(--overlay-plate);
-    }
-    /* No tools under it to be ruled off from. */
-    .embed-dock > :global(.section-bar) {
-      border-bottom: 0;
-    }
-    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .embed-dock:has(> :global(.section-bar[data-shown])) {
-        width: calc(100% - var(--vis-left) - var(--vis-right) - 2 * var(--stage-gutter));
-      }
     }
     /* The exit control: top end of the stage, on an opaque plate, clear of the keys (pushed below it), the letters and the dock (WCAG 2.4.11). */
     .exit-fullscreen {

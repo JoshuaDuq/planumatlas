@@ -21,23 +21,30 @@
     lang: Language;
     /** The phone layout uses the short label for the uncut brain. */
     phone: boolean;
+    /**
+     * In a course page's frame: the oblique plane only while its link has opened one, and no link to the
+     * methods, whose line would raise the popover over the colour key in a phone's frame.
+     */
+    embedded?: boolean;
     /** Closes the popover and returns focus to the Section tool. */
     close: () => void;
   }
 
-  let { controls, lang, phone, close }: Props = $props();
+  let { controls, lang, phone, embedded = false, close }: Props = $props();
 
   const uid = $props.id();
   const captionId = `cut-mode-label-${uid}`;
 
   const copy = $derived(t(lang, 'cuts'));
   const planes = $derived(
-    CUTS.map((plane) => ({
-      value: plane,
-      icon: `cut-${plane}` as const,
-      label: phone && plane === 'off' ? copy.fullShort : copy.modes[plane],
-      name: phone && plane === 'off' ? copy.modes.off : undefined,
-    })),
+    CUTS.filter((plane) => !embedded || plane !== 'oblique' || controls.plane === 'oblique').map(
+      (plane) => ({
+        value: plane,
+        icon: `cut-${plane}` as const,
+        label: phone && plane === 'off' ? copy.fullShort : copy.modes[plane],
+        name: phone && plane === 'off' ? copy.modes.off : undefined,
+      }),
+    ),
   );
 </script>
 
@@ -52,7 +59,7 @@
     close();
   }}
 />
-<p class="stage-methods"><MethodsLink page="section" {lang} /></p>
+{#if !embedded}<p class="stage-methods"><MethodsLink page="section" {lang} /></p>{/if}
 
 <style>
   @layer features {

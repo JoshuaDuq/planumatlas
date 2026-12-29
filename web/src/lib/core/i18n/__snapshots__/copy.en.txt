@@ -432,7 +432,7 @@
    "axial": "Axial",
    "oblique": "Oblique"
   },
-  "fullShort": "Full",
+  "fullShort": "Whole",
   "axes": {
    "off": "Position (mm)",
    "sagittal": "R coordinate (mm): − left / + right",
@@ -1694,6 +1694,17 @@
    "[\"Alpha\"] → \"clusters of Alpha voxels or more\"",
    "[\"\"] → \"clusters of  voxels or more\""
   ],
+  "byViewer": "NeuroVault’s display range, not a significance threshold.",
+  "captionByViewer": "NeuroVault’s display range, not a significance threshold",
+  "reachNone": "The map has no value on the cerebral cortex shown.",
+  "reachBelow": [
+   "[\"Alpha\"] → \"No value on the cerebral cortex shown reaches this range. The largest there is Alpha in magnitude.\"",
+   "[\"\"] → \"No value on the cerebral cortex shown reaches this range. The largest there is  in magnitude.\""
+  ],
+  "reachClusters": [
+   "[\"Alpha\"] → \"No cluster of Alpha voxels or more in this range reaches the cerebral cortex shown.\"",
+   "[\"\"] → \"No cluster of  voxels or more in this range reaches the cerebral cortex shown.\""
+  ],
   "surface": "Cortex surface",
   "surfaces": {
    "pial": "Pial",
@@ -1827,6 +1838,10 @@
     "[183] → \"This file holds the value 183, beyond the float32 range.\"",
     "[12345] → \"This file holds the value 12345, beyond the float32 range.\""
    ],
+   "inexact": [
+    "[\"Alpha\"] → \"This file holds the 64-bit integer Alpha, which is too large to be read exactly.\"",
+    "[\"\"] → \"This file holds the 64-bit integer , which is too large to be read exactly.\""
+   ],
    "spatialUnits": "This grid uses unsupported spatial units. Convert the image geometry to millimetres.",
    "orientation": "This file states no orientation (sform and qform codes are 0), so it cannot be placed.",
    "affineFinite": "This file’s affine has a non-finite entry.",
@@ -1849,7 +1864,8 @@
    "notMni": "NeuroVault finds that this image does not line up with its MNI template.",
    "labels": "This image is a parcellation: its values are label numbers, not measurements.",
    "pValues": "This is a map of p values, where the smallest are the strongest; a threshold here would draw the weakest.",
-   "noVolume": "NeuroVault holds no volume for this image."
+   "noVolume": "NeuroVault holds no volume for this image.",
+   "noFile": "NeuroVault did not provide this image’s file, which may be missing there."
   }
  },
  "reasons": {
@@ -2142,11 +2158,13 @@
   "imageCopied": "Image copied",
   "imageFailed": "Could not copy the image",
   "posterAlt": "Still picture of this brain, its regions in colour, with its tracts drawn through them",
+  "posterMapAlt": "Still picture of this brain in grey, from the left, without the map",
   "loadBrain": [
    "[\"Alpha\"] → \"Load the 3D brain (about Alpha<NNBSP>MB)\"",
    "[\"\"] → \"Load the 3D brain (about <NNBSP>MB)\""
   ],
   "openInPlanum": "Open in Planum",
+  "templateNotStated": "template not stated",
   "loadingAnatomy": "Loading anatomy…",
   "loadingWithTotal": [
    "[0,1] → \"Loading anatomy · 0.0<NNBSP>MB / 0.0<NNBSP>MB\"",

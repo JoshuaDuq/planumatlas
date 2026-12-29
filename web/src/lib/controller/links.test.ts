@@ -7,6 +7,7 @@ import { decodeState, encodeState } from '../core/state/url-state.ts';
 import { SCAN_ANATOMY } from '../core/assets/local-anatomy.ts';
 import { judgeLostFile } from '../core/assets/lost-file.svelte.ts';
 import { AssetError } from '../core/assets/published-assets.ts';
+import * as overlayTable from '../core/i18n/areas/overlayTable.ts';
 import { t } from '../core/i18n/index.ts';
 import { createFakeEngine } from '../engine/fake.ts';
 import { createLessonStore, createSessionStore } from '../state/session.svelte.ts';
@@ -165,6 +166,7 @@ function setup(
       openFunction() {},
       openDeficit() {},
       showTracts: async () => {},
+      sayMap() {},
       ...extras.hooks,
     },
     defaultAnatomy: 'cdmd',
@@ -1499,6 +1501,7 @@ describe('a link written on a whole route', () => {
         openFunction() {},
         openDeficit() {},
         showTracts: async () => {},
+        sayMap() {},
       },
       defaultAnatomy: 'cdmd',
       followLanguage: (lang) => lang,
@@ -1635,7 +1638,7 @@ describe('names on the brain in the link', () => {
 describe('NeuroVault images in the link', () => {
   const spaces = {
     metadata: {
-      spaces: [{ id: 'mni152nlin2009casym' }],
+      spaces: [{ id: 'mni152nlin2009casym', label: 'MNI152NLin2009cAsym' }],
       unstated: { reads_as: 'mni152nlin2009casym', alternatives: [] },
     } as unknown as CoordinateSpaces,
     map: async () => null,
@@ -1653,13 +1656,17 @@ describe('NeuroVault images in the link', () => {
   };
   /** neurovault.org, answering every image; while `down`, its answers carry no CORS header. */
   function neurovault() {
-    const site = { down: false };
-    vi.stubGlobal('fetch', async (url: string) => {
+    const site = { down: false, fileGone: false, name: 'lh.nii.gz' };
+    vi.stubGlobal('fetch', async (url: string, { mode }: RequestInit) => {
       if (site.down) throw new TypeError('Failed to fetch');
+      if (site.fileGone && !url.includes('/api/')) {
+        if (mode === 'no-cors') return new Response();
+        throw new TypeError('Failed to fetch');
+      }
       if (!url.includes('/api/')) return new Response(new Uint8Array(4));
       return Response.json({
         name: 'Left hand',
-        file: 'http://neurovault.org/media/images/457/lh.nii.gz',
+        file: `http://neurovault.org/media/images/457/${site.name}`,
         file_size: 4,
         map_type: 'Z map',
         target_template_image: 'GenericMNI',
@@ -1668,9 +1675,9 @@ describe('NeuroVault images in the link', () => {
     });
     return site;
   }
-  const site = () => {
+  const site = (hooks: Partial<LinkHooks> = {}) => {
     const answers = neurovault();
-    return Object.assign(setup({}, undefined, { coordinates: spaces }), { answers });
+    return Object.assign(setup({}, undefined, { coordinates: spaces, hooks }), { answers });
   };
   /** Settle the map a slot's engine is asked for. */
   async function settle({ engine }: ReturnType<typeof setup>, slot: number) {
@@ -1698,12 +1705,72 @@ describe('NeuroVault images in the link', () => {
 
   it('NVLT-14 says a linked map that is not drawn needs a threshold', async () => {
     const page = site();
-    await page.links.restore(decodeState('neurovault=3155'), {});
+    // Only an upper limit is given: Planum guesses no threshold beside it.
+    await page.links.restore(decodeState('neurovault=3155::6'), {});
     page.links.report([]);
     await settle(page, 0);
     await expect
       .poll(() => page.session.state.notice)
       .toMatchObject({ kind: 'info', text: t('en', 'overlay').waiting('NeuroVault 3155') });
+  });
+
+  it('NVLT-27 a link without a threshold draws the map, and keeps no numbers', async () => {
+    const page = site();
+    await page.links.restore(decodeState('neurovault=3155'), {});
+    page.links.report([]);
+    await settle(page, 0);
+    await expect.poll(() => page.userMap.drawn).toBe(true);
+    // 25% and 75% of the summary's largest value, 8.
+    expect(page.userMap.maps[0]!.settings).toMatchObject({ threshold: 2, max: 6 });
+    expect(encodeState({ neurovault: page.links.linkState().neurovault! })).toBe('neurovault=3155');
+    expect(page.session.state.notice).toBeNull();
+  });
+
+  it('NVLT-29 a linked map is said once it is drawn, and never while it is not', async () => {
+    const sayMap = vi.fn<LinkHooks['sayMap']>();
+    const drawn = site({ sayMap });
+    await drawn.links.restore(decodeState('neurovault=3155:3.1'), {});
+    expect(sayMap).not.toHaveBeenCalled();
+    await settle(drawn, 0);
+    await expect.poll(() => sayMap.mock.calls).toEqual([[drawn.userMap.maps[0]]]);
+
+    const waiting = site({ sayMap: sayMap.mockClear() });
+    await waiting.links.restore(decodeState('neurovault=3155::6'), {});
+    waiting.links.report([]);
+    await settle(waiting, 0);
+    await expect.poll(() => waiting.session.state.notice).not.toBeNull();
+    expect(sayMap).not.toHaveBeenCalled();
+  });
+
+  it('NVLT-24 a linked map that is not drawn still takes the atlas’s colours off the brain', async () => {
+    const colours = (page: ReturnType<typeof site>) => [
+      page.engine.model.settings.surfaceColor,
+      page.links.linkState().surfaceColor,
+    ];
+    const missing = site();
+    missing.answers.down = true;
+    await missing.links.restore(decodeState('colors=network&neurovault=3155:3.1'), {});
+    // From the start, not once the failure is known.
+    expect(colours(missing)).toEqual(['tissue', 'network']);
+    await expect.poll(() => missing.userMap.maps[0]!.state.status).toBe('error');
+    expect(colours(missing)).toEqual(['tissue', 'network']);
+    missing.userMap.maps[0]!.remove();
+    expect(colours(missing)).toEqual(['network', 'network']);
+
+    const waiting = site();
+    await waiting.links.restore(decodeState('neurovault=3155::6'), {});
+    await settle(waiting, 0);
+    await expect.poll(() => waiting.userMap.maps[0]!.state.status).toBe('ready');
+    expect(waiting.userMap.drawn).toBe(false);
+    expect(colours(waiting)).toEqual(['tissue', 'atlas']);
+
+    // Opened from Overlay, an image that fails leaves the reader's colours.
+    const own = site();
+    own.answers.down = true;
+    const [asked] = decodeState('neurovault=3155:3.1').state.neurovault!;
+    await own.userMap.maps[0]!.open(asked!);
+    expect(own.userMap.maps[0]!.state.status).toBe('error');
+    expect(colours(own)).toEqual(['atlas', 'atlas']);
   });
 
   it('NVLT-15 names a linked map that fails, with a retry that opens it', async () => {
@@ -1722,6 +1789,38 @@ describe('NeuroVault images in the link', () => {
     await settle(page, 0);
     await expect.poll(() => userMap.drawn).toBe(true);
     expect(session.state.notice).toBeNull();
+  });
+
+  it('NVLT-25 says when NeuroVault does not give the file, which a busy server may give on retry', async () => {
+    const page = site();
+    const { links, session, userMap, answers } = page;
+    answers.fileGone = true;
+    await links.restore(decodeState('neurovault=3155:3.1'), {});
+    links.report([]);
+    await expect.poll(() => session.state.notice?.action).toBe('retry');
+    expect(session.state.notice!.text).toBe(
+      `${t('en', 'overlay').failed('NeuroVault 3155')} ${t('en', 'overlay').reasons.noFile}`,
+    );
+    answers.fileGone = false;
+    session.retryNotice();
+    await settle(page, 0);
+    await expect.poll(() => userMap.drawn).toBe(true);
+  });
+
+  it('NVLT-26 says when the file’s name gives another space than the map is read in', async () => {
+    const { nameSays } = overlayTable.en;
+    const page = site();
+    page.answers.name = 'space-MNI152NLin6Asym_stat-z_statmap.nii.gz';
+    await page.links.restore(decodeState('neurovault=3155:3.1'), {});
+    page.links.report([]);
+    await settle(page, 0);
+    await expect
+      .poll(() => page.session.state.notice)
+      .toMatchObject({
+        kind: 'info',
+        text: `NeuroVault 3155. ${nameSays('MNI152NLin6Asym', 'MNI152NLin2009cAsym')}`,
+      });
+    expect(page.userMap.maps[0]!.space).toBe('unstated');
   });
 
   it('NVLT-16 a link replaces the images and gives their colour back, and leaves the reader’s files', async () => {

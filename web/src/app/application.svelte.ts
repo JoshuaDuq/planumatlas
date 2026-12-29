@@ -8,6 +8,7 @@ import type { RegionThicknessStore } from '../lib/state/cortical-thickness.svelt
 import type { Networks17Store } from '../lib/state/networks-17.svelte.ts';
 import type { RegionOverlapsStore } from '../lib/state/region-overlaps.svelte.ts';
 import type { MapOverlap } from '../lib/state/map-overlap.svelte.ts';
+import type { MapReach } from '../lib/state/map-reach.svelte.ts';
 import type { VisualFieldMapStore } from '../lib/state/visual-field-map.svelte.ts';
 import type { BodyMapStore } from '../lib/state/body-map.svelte.ts';
 import { flushSync, getContext } from 'svelte';
@@ -94,6 +95,8 @@ export interface World extends AppContext {
   regionOverlaps: RegionOverlapsStore;
   /** That map drawn against the open function, and the cortex both cover. */
   mapOverlap: MapOverlap;
+  /** What each of the reader's maps has on the cortex on screen. */
+  mapReach: MapReach;
 }
 
 /** Runs `build` where `$effect`s may be created and settles them, as a component's setup would. */

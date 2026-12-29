@@ -227,6 +227,15 @@ export function partitionField(
   return result;
 }
 
+/** The largest magnitude in a parcel's (sum, weight) field, or null where no vertex has a value. */
+export function largestMagnitude(field: Float32Array): number | null {
+  let largest = -1;
+  for (let at = 0; at < field.length; at += 2) {
+    if (field[at + 1]! > 0) largest = Math.max(largest, Math.abs(field[at]! / field[at + 1]!));
+  }
+  return largest < 0 ? null : largest;
+}
+
 /** Native vectors (xyz interleaved) on each parcel from its parents' by their shares, made unit length for normals. */
 export function partitionPoints(
   parents: Parents,

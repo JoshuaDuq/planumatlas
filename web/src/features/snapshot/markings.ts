@@ -43,8 +43,8 @@ export interface KeySwatch extends Rect {
 /** A colour key's plate, its swatches and its words. */
 export interface KeyMark {
   box: Rect;
-  /** Only row markings are clipped by the scrollable list. */
-  list?: { box: Rect; titleLines: number };
+  /** Only row markings are clipped by the scrollable list; the first `unclipped` texts are not. */
+  list?: { box: Rect; unclipped: number };
   fill: string;
   edge: string;
   swatches: KeySwatch[];
@@ -225,7 +225,11 @@ export function snapshotMarkings(
     let list: KeyMark['list'];
     // A folded key draws what it shows, its title; unfolded on screen, so is it in the image.
     if (plate.open) {
-      list = { box: local(find(node, '.stage-key-list')), titleLines: texts.length };
+      // Says what an overlay's range is, so it goes with the image. Other keys' notes do not.
+      if (plate.note && plate.map.startsWith('user-map')) {
+        texts.push(...words(find(node, '.stage-key-note')));
+      }
+      list = { box: local(find(node, '.stage-key-list')), unclipped: texts.length };
       const clip = list.box;
       const items = node.querySelectorAll<HTMLElement>('.stage-key-list > li');
       if (items.length !== plate.rows.length) {

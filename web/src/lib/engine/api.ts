@@ -742,6 +742,11 @@ export interface EngineMapSlot {
    * mid-thickness surface: where it is above its threshold, where the regions are, and both.
    */
   overlapAreas(regions: readonly string[]): Promise<OverlapAreas>;
+  /**
+   * The largest magnitude the map has on each region of the shown atlas's cortex, or null where it has
+   * no value. Rejects with an `AbortError` when a newer map or atlas was shown first.
+   */
+  cortexReach(): Promise<ReadonlyMap<string, number | null>>;
   /** Forget the map. */
   clear(): void;
 }

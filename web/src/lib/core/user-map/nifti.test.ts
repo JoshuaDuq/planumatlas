@@ -79,6 +79,22 @@ test('the sform places a map when its code is set, over a different qform', asyn
   await assertReadsAsNibabel('float32-sform.nii');
 });
 
+test('int64 values read as nibabel reads them, and one a float64 cannot hold is refused by its value', async () => {
+  await assertReadsAsNibabel('int64-slope.nii');
+  const holding = (value: bigint) =>
+    fixture('int64-slope.nii', (view) => view.setBigInt64(352, value, true));
+  // 2⁵³ + 1 is the first integer between two float64 values.
+  for (const value of [2n ** 53n + 1n, -(2n ** 53n) - 1n, 2n ** 63n - 1n]) {
+    await assert.rejects(readNifti(holding(value)), {
+      code: 'inexact',
+      params: [String(value)],
+    });
+  }
+  // uint64 is still refused by its type.
+  const unsigned = fixture('int64-slope.nii', (view) => view.setInt16(70, 1280, true));
+  await assert.rejects(readNifti(unsigned), /uint64 values \(data type 1280\)/);
+});
+
 test('an integer map’s background is zero under an intercept, as in the map it was saved from; a scan keeps every value', async () => {
   const name = 'int16-intercept.nii';
   await assertReadsAsNibabel(name);

@@ -176,14 +176,15 @@
   $effect.pre(() => {
     void sized;
     const { phone, coarsePointer: coarse } = media;
-    const sheetRoom = phone ? stage.sheetRoom : null;
+    // A frame has no sheet: the line under its stage grows once a map is drawn.
+    const phoneRoom = phone ? (stage.sheetRoom ?? stage.visibleRect) : null;
     const crowdedOut = phone && touring;
     const current = plates;
     untrack(() => {
       const active = document.activeElement;
       const holder =
         active instanceof HTMLElement ? active.closest<HTMLElement>('.stage-key') : null;
-      const rect = sheetRoom ?? stage.visibleRect;
+      const rect = phoneRoom ?? stage.visibleRect;
       const room = rect
         ? {
             width: rect.width,
@@ -202,7 +203,9 @@
         };
         const open = !crowdedOut && defaultOpen(sized, { phone, coarse }, room, above);
         crowd.set(plate.map, open);
-        above += keyHeight(sized, { phone, coarse }, folds.get(plate.map) ?? open) + KEY_GAP_PX;
+        above +=
+          keyHeight(sized, { phone, coarse }, folds.get(plate.map) ?? open, room?.width) +
+          KEY_GAP_PX;
       }
       if (!holder || !host?.contains(holder)) return;
       // Focus never falls to the page: a row that went leaves it on its plate's toggle, a plate that
@@ -800,6 +803,17 @@
       .stage-key[data-map='function'] .stage-key-list li {
         flex: 1 1 calc((100% - var(--space-3)) / 2);
         min-width: min(100%, 6em);
+      }
+      /* A map's two scales stand side by side where both ranges fit on a line. */
+      .stage-key[data-map^='user-map'] .stage-key-list {
+        display: flex;
+        flex-flow: row wrap;
+      }
+      .stage-key[data-map^='user-map'] .stage-key-list li {
+        flex: 1 1 74px;
+      }
+      .stage-key[data-map^='user-map'] .stage-key-list li:not(:only-child) {
+        min-width: fit-content;
       }
       .stage-key:is([data-map='territory'], [data-map='cerebellar']) .stage-key-action {
         min-height: 44px;

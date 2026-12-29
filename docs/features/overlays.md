@@ -15,7 +15,7 @@ A user's own statistical map or mask can be displayed on the subject's cortex, d
 
 | Input | Requirements or source |
 | :--- | :--- |
-| A user's map (`.nii`, `.nii.gz`) | NIfTI-1 with an sform or a qform, stored as 8-, 16- or 32-bit integers, float32 or float64. At most $32 \times 2^{20}$ voxels a volume and $64 \times 2^{20}$ values in all, about 60 volumes at 2 mm |
+| A user's map (`.nii`, `.nii.gz`) | NIfTI-1 with an sform or a qform, stored as 8-, 16- or 32-bit integers, int64, float32 or float64. At most $32 \times 2^{20}$ voxels a volume and $64 \times 2^{20}$ values in all, about 60 volumes at 2 mm |
 | A public [NeuroVault](https://neurovault.org/) image | Its record and file, downloaded when it is opened (CC0 1.0; [Gorgolewski et al. 2015](../reference/references.md#reference-datasets-and-tools)) |
 | Template registration | The fields of MNI152NLin2009cAsym and SPM12's tissue probability maps ([published coordinates](published-coordinates.md#data)) |
 | Subject surfaces | Pial and white surfaces, and the parcels of five [cortical atlases](cortical-atlases.md) |
@@ -24,7 +24,7 @@ A user's own statistical map or mask can be displayed on the subject's cortex, d
 
 ### Reading the file
 
-The affine is the sform when its code is set and the qform otherwise, as in nibabel. Coordinates in metres or micrometres are converted to millimetres, and unspecified units are read as millimetres. The stored scaling is applied and non-finite values become missing. When the header's code names scanner or Talairach space, **Overlay** reports this but still reads the map in the chosen template, because some software writes these codes for maps in template space.
+The affine is the sform when its code is set and the qform otherwise, as in nibabel. Coordinates in metres or micrometres are converted to millimetres, and unspecified units are read as millimetres. The stored scaling is applied and non-finite values become missing. An int64 file is refused if it holds an integer that a float64 cannot represent exactly. When the header's code names scanner or Talairach space, **Overlay** reports this but still reads the map in the chosen template, because some software writes these codes for maps in template space.
 
 A BIDS file name can give the space in its `space` entity. A map named `space-MNI152NLin2009cAsym` is read in that template unless the user has chosen another. For any other space, such as `T1w`, `MNI152NLin6Asym` or `IXI549Space` (the space of SPM12's tissue probability maps), the template stays as chosen, and **Overlay** reports the space in the name when the map is read in a different one.
 
@@ -37,7 +37,7 @@ A map of *P* values is refused, because a threshold would display its weakest va
 (from-neurovault)=
 ### NeuroVault maps
 
-**Open from NeuroVault** takes an image number or address. NeuroVault's record sets the title, the template and, for a T, Z or F map, the statistic. An image is refused when its record gives another template, marks it as not in MNI space, or describes it as a parcellation, an atlas or a *P* map. Images recorded as generic MNI open as **MNI, template not stated**. NeuroVault's estimate of whether a map is thresholded is not used.
+**Open from NeuroVault** takes an image number or address. NeuroVault's record sets the title, the template and, for a T, Z or F map, the statistic. An image is refused when its record gives another template, marks it as not in MNI space, or describes it as a parcellation, an atlas or a *P* map. An image recorded as generic MNI is read in MNI152NLin2009cAsym when its file name gives that space, and otherwise opens as **MNI, template not stated**. If the name gives another space, a notice reports it together with the template in which the map is read. NeuroVault's estimate of whether a map is thresholded is not used. When a file cannot be downloaded, the message states whether NeuroVault answered the request. [Linking from NeuroVault](sharing-and-snapshots.md#linking-from-neurovault) describes the links that open an image.
 
 ### Field inversion
 
@@ -59,9 +59,14 @@ Cut faces, deep structures and [Linked MRI](linked-mri.md) show the map resample
 
 ### Colour scale
 
-A value $v$ is displayed when $\lvert v\rvert > \tau$, where the threshold $\tau$ is chosen by the user. A statistical map has no default threshold and is not displayed until one is given. A map that contains only 0 and 1 is treated as a mask and displayed at $\tau = 0.5$.
+A value $v$ is displayed when $\lvert v\rvert > \tau$, where the threshold $\tau$ is chosen by the user. A statistical map has no default threshold and is not displayed until one is given, except when a link opens a NeuroVault image without one ([below](#neurovault-range)). A map that contains only 0 and 1 is treated as a mask and displayed at $\tau = 0.5$.
 
 Colour runs linearly from $\tau$ to a maximum $m$, above which it is constant: red to yellow for positive values and blue to cyan for negative ones. The default $m$ is the largest $\lvert v\rvert$, rounded up to three significant digits. Below full opacity, colours are mixed with the tissue in linear light, which gives lighter colours than the mixing of sRGB values in matplotlib.
+
+(neurovault-range)=
+A link that names a NeuroVault image without a threshold or a maximum displays it over the range on which NeuroVault's viewer opens it, from 25% to 75% of the largest positive value $v_{\max}$ of the map. Both limits are rounded to whole numbers unless both are below 1, and they apply to negative values with the opposite sign. The key, the caption of a saved image and **Overlay** state that this is NeuroVault's display range and not a significance threshold. The statement is removed when the user changes either limit, and until then a copied link contains no limits. A map with no positive value stays hidden until a threshold is given.
+
+This range follows from a single voxel, takes no account of the statistic or its degrees of freedom, and gives no information on significance. Among the T and Z maps we sampled, one from each of 58 collections, the lower limit was below 1.96 in 27. When $v_{\max}$ lies between 1.33 and 2 the lower limit rounds to 0, and every non-zero value is displayed.
 
 The statistic (*z*, *t*, *F* or *r*) is taken from the header's intent code or, if that is unset, from SPM's description or the output file names of FSL and SPM.
 
@@ -98,9 +103,9 @@ A structure under 100 mm³ has no value for a map that was registered to the ana
 
 ## Display
 
-**Overlay**, under **Add**, opens a map in MNI152NLin2009cAsym, in SPM12 (TPM), or as **MNI, template not stated**, which is read as MNI152NLin2009cAsym. The cortex can be drawn on the pial, mid-thickness or white surface with the same values. While a map is displayed, the brain is grey, and the only hues are the map's. Cut faces match the key exactly, whereas curved surfaces are shaded.
+**Overlay**, under **Add**, opens a map in MNI152NLin2009cAsym, in SPM12 (TPM), or as **MNI, template not stated**, which is read as MNI152NLin2009cAsym. The cortex can be drawn on the pial, mid-thickness or white surface with the same values. While a map is displayed, the brain is grey, and the only hues are the map's. When a link names a NeuroVault map that cannot be drawn, the brain is shown in tissue colours. Cut faces match the key exactly, whereas curved surfaces are shaded.
 
-Choosing a peak places it as a [published coordinate](published-coordinates.md) and reports the regions around it. The cluster table is saved as CSV with coordinates in template millimetres. A saved image includes the key, the threshold and the scale. The file's name is the map's title until the user gives another. A new title replaces the file name in the key, in saved images and in both tables, whose `file` column is then empty. A NeuroVault image keeps its number there under any title. A [link](sharing-and-snapshots.md) restores NeuroVault maps with their template, threshold, colour scale, opacity and minimum cluster size, but not a changed title, statistic or cortical surface. It never contains a user's own file.
+Choosing a peak places it as a [published coordinate](published-coordinates.md) and reports the regions around it. The cluster table is saved as CSV with coordinates in template millimetres. The key gives the limits of the scale to four significant digits, or to more when they are close together. The rounding does not change which values are displayed. When no value on the cerebral cortex shown exceeds $\tau$, the key says so and gives the largest $\lvert v\rvert$ there. The map can still have such values in the cerebellum, in deep structures, in white matter or on a hidden part of the cortex. Cortex that faces away from the viewer, such as the medial surface in a lateral view, counts as shown. A saved image includes the key, and its caption gives the threshold and the scale unrounded. The file's name is the map's title until the user gives another. A new title replaces the file name in the key, in saved images and in both tables, whose `file` column is then empty. A NeuroVault image keeps its number there under any title. A [link](sharing-and-snapshots.md) restores NeuroVault maps with their template, threshold, colour scale, opacity and minimum cluster size, but not a changed title, statistic or cortical surface. It never contains a user's own file.
 
 ## Validation
 
@@ -114,7 +119,7 @@ Choosing a peak places it as a [published coordinate](published-coordinates.md) 
 | Mean T1 signal of 32 aseg structures of `bert` | FreeSurfer `mri_segstats`, which counts labelled voxels | Means within 0.0005; point counts equal in 30 |
 | 20,000 random points, inverse then forward field | Starting position | 95th percentile ≤ 0.1 mm; maximum < 1 mm |
 
-The cluster tests included missing voxels, plateaus, ties, clusters that touch only at an edge or corner, and oblique and anisotropic grids. Ten NIfTI files written by nibabel 5.5.0, covering all stored types, both byte orders and both transforms, were read as nibabel reads them, except for the zero voxels of the one integer map with an empty background and an intercept, which were read as zero.
+The cluster tests included missing voxels, plateaus, ties, clusters that touch only at an edge or corner, and oblique and anisotropic grids. Eleven NIfTI files written by nibabel 5.5.0, covering all stored types, both byte orders and both transforms, were read as nibabel reads them, except for the zero voxels of the one integer map with an empty background and an intercept, which were read as zero.
 
 A map that covers the whole template gave a value to at least 99.85% of the cortical vertices of each hemisphere, through either field. Gaussian blobs ($\sigma$ = 4 mm) centred on three MNI152NLin2009cAsym coordinates peaked within 0.9 mm of the positions at which **Coordinate** places them, the precision that a 1 mm grid allows.
 

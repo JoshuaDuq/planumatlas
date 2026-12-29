@@ -3,13 +3,14 @@
 import '../styles/index.css';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page, userEvent, type Locator } from 'vitest/browser';
 import { ASSET_BASE } from '../../build/site.ts';
 import manifestFile from '../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import domainsFile from '../../../public/models/cdmd/neuropsych-domains.json' with { type: 'json' };
 import { AssetError } from '../lib/core/assets/published-assets.ts';
 import { validateNeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
+import type { MapSummary } from '../lib/core/user-map/display.ts';
 import type { CreateEngine, Engine } from '../lib/engine/api.ts';
 import { createFakeEngine } from '../lib/engine/fake.ts';
 import type { Manifest } from '../lib/types/index.ts';
@@ -135,7 +136,7 @@ describe('an embedded link', () => {
     expect(page.getByRole('contentinfo').element()).toBe(line);
     store.embed!.subject = { id: 'cdmd', display_name: 'MGH CDMD “sub_013”' };
     flushSync();
-    expect(line.textContent!.replace(/\s+/g, ' ')).toMatch(
+    expect(line.textContent!.trim().replace(/\s+/g, ' ')).toMatch(
       /^MGH CDMD sub_013 ?Not clinical anatomy ?Open in Planum/,
     );
     for (const [width, height] of [
@@ -190,6 +191,26 @@ describe('an embedded link', () => {
     expect(target.querySelector('.embed-poster')).toBeNull();
   });
 
+  test.each([
+    ['anatomy=mni152&', 'preview.png', 14],
+    ['anatomy=mni152&neurovault=3142&', 'preview-map-mni152.webp', 17],
+    ['neurovault=3142&', 'preview-map-cdmd.webp', 16],
+  ])(
+    'NVLT-31 %s opens on the still and the download of its own view',
+    async (view, still, size) => {
+      open(`${view}lang=en&embed=1`);
+      const poster = target.querySelector<HTMLImageElement>('.embed-poster img')!;
+      expect(new URL(poster.src).pathname).toBe(`${ASSET_BASE}${still}`);
+      await poster.decode();
+      expect([poster.naturalWidth, poster.naturalHeight]).toEqual([1200, 630]);
+      // Said to be without the map only where the link names one.
+      expect(poster.alt.includes('without the map')).toBe(view.includes('neurovault'));
+      await expect
+        .element(page.getByRole('button', { name: new RegExp(`\\(about ${size}\\sMB\\)$`) }))
+        .toBeVisible();
+    },
+  );
+
   test('SHELL-19 in French', async () => {
     open('atlas=hcp-mmp&lang=fr&embed=1');
     await expect
@@ -224,9 +245,70 @@ describe('an embedded link', () => {
     // The link applied, the scene it names is on the stage.
     expect(store.world!.view.current.selectedRegion?.id).toBe('destrieux:left:30');
     expect(engine.sections.state.mode).toBe('coronal');
-    // Its section row reads the stage's dark palette, in the light theme too.
-    const dock = getComputedStyle(target.querySelector('.embed-dock')!);
-    expect(dock.getPropertyValue('--surface-base')).toBe(dock.getPropertyValue('--overlay-plate'));
+  });
+
+  describe('SHELL-23 a visitor cuts the brain', () => {
+    async function start(view: string) {
+      open(`${view}&embed=1`);
+      const engine = createFakeEngine({ manifest, domains: domains as never });
+      const started = startApp(store, async () => engine);
+      store.embed!.invite();
+      await started;
+      return engine;
+    }
+    async function press(button: Locator) {
+      (button.element() as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+    }
+    const linked = () => {
+      openLink().dispatchEvent(new PointerEvent('pointerenter'));
+      return new URLSearchParams(new URL(openLink().href).hash.slice(1));
+    };
+
+    test('from the keyboard, by the one tool of the frame; Open in Planum carries it; Close brings the brain back', async () => {
+      const engine = await start('atlas=destrieux&lang=en');
+      const tools = [...target.querySelectorAll('.stage-tool')];
+      expect(tools.map((tool) => tool.textContent!.trim())).toEqual(['Section']);
+      const tool = page.getByRole('button', { name: 'Section', exact: true });
+      await press(tool);
+      const planes = page.getByRole('toolbar', { name: 'Cutting plane' });
+      await expect.element(planes).toBeVisible();
+      const names = [...planes.element().querySelectorAll('button')].map((plane) =>
+        (plane.getAttribute('aria-label') ?? plane.textContent)!.trim(),
+      );
+      expect(names).toEqual(['Whole brain', 'Sagittal', 'Coronal', 'Axial']);
+      await expectAxeClean();
+      await press(planes.getByRole('button', { name: 'Coronal' }));
+      await expect.poll(() => engine.sections.state.mode).toBe('coronal');
+      const row = page.getByRole('group', { name: 'Coronal section' });
+      await expect.element(row).toBeVisible();
+      expect(document.activeElement).toBe(tool.element());
+      await expectAxeClean();
+      expect(linked().get('cut')).toBe('coronal');
+      for (const width of [320, 390, 800]) {
+        await page.viewport(width, 480);
+        const dock = target.querySelector('.stage-dock')!.getBoundingClientRect();
+        const line = target.querySelector('.embed-line')!.getBoundingClientRect();
+        expect(dock.right, `${width}`).toBeLessThanOrEqual(width);
+        expect(dock.bottom, `${width}`).toBeLessThanOrEqual(line.top);
+        expect(tool.element().checkVisibility(), `${width}`).toBe(true);
+      }
+      expect(linked().has('embed')).toBe(false);
+
+      await press(row.getByRole('button', { name: /^Close section/ }));
+      await expect.poll(() => engine.sections.state.mode).toBe('off');
+      expect(document.activeElement).toBe(tool.element());
+      expect(linked().has('cut')).toBe(false);
+    });
+
+    test('an oblique plane is offered only while the link has opened one', async () => {
+      await start('atlas=destrieux&cut=oblique&lang=fr');
+      await press(page.getByRole('button', { name: 'Coupe', exact: true }));
+      const planes = page.getByRole('toolbar', { name: 'Plan de coupe' });
+      await expect
+        .element(planes.getByRole('button', { name: 'Oblique' }))
+        .toHaveAttribute('aria-pressed', 'true');
+    });
   });
 
   test('SHELL-19 a link’s tracts are drawn, named in the line and kept in Open in Planum', async () => {
@@ -261,6 +343,98 @@ describe('an embedded link', () => {
     );
   });
 
+  describe('a NeuroVault map', () => {
+    const summary: MapSummary = {
+      shape: [2, 2, 2],
+      voxelMm: [2, 2, 2],
+      range: [0, 8],
+      binary: false,
+      intent: 5,
+      description: '',
+      volumes: 1,
+      secondsPerVolume: null,
+      cortexCovered: 1,
+    };
+    /** The frame opened on image 3155, whose record names `template`, drawn once the engine is settled. */
+    async function drawn(view: string, template = 'GenericMNI') {
+      const site = globalThis.fetch;
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (!url.includes('neurovault.org')) return site(input, init);
+        if (!url.includes('/api/')) return new Response(new Uint8Array(4));
+        return Response.json({
+          name: 'Left hand',
+          file: 'http://neurovault.org/media/images/457/lh.nii.gz',
+          file_size: 4,
+          map_type: 'Z map',
+          target_template_image: template,
+          not_mni: false,
+        });
+      });
+      open(`${view}&neurovault=3155&embed=1`);
+      const engine = createFakeEngine({ manifest, domains: domains as never });
+      const started = startApp(store, async () => engine);
+      store.embed!.invite();
+      await started;
+      const [slot] = engine.userMap.maps;
+      await expect.poll(() => slot!.loading).toBe(true);
+      const region = 'destrieux:left:30';
+      slot!.reach = new Map([[region, 1.2]]);
+      slot!.settle(summary);
+      await expect.poll(() => store.world!.userMap.drawn).toBe(true);
+      flushSync();
+    }
+    const source = () => target.querySelector('.embed-sources');
+
+    test('NVLT-30 the line links the image’s record, and says when its template is a guess', async () => {
+      await drawn('atlas=destrieux&lang=en');
+      const link = page.getByRole('link', { name: /^NeuroVault 3155 \(opens in a new tab\)$/ });
+      expect((link.element() as HTMLAnchorElement).href).toBe(
+        'https://neurovault.org/images/3155/',
+      );
+      expect(source()!.textContent).toMatch(/\(template not stated\)\s*$/);
+      // A notice replaces the subject, and never the source.
+      store.session.notify({ kind: 'info', text: 'Something to say.' });
+      flushSync();
+      expect(target.querySelector('.embed-notice')!.textContent).toBe('Something to say.');
+      expect(source()).not.toBeNull();
+      await expectAxeClean();
+      store.world!.userMap.maps[0]!.setShown(false);
+      flushSync();
+      expect(source()).toBeNull();
+    });
+
+    test('NVLT-30 a stated template goes without saying, and the French line fits a phone', async () => {
+      await drawn('atlas=destrieux&lang=fr', 'MNI152NLin2009cAsym');
+      expect(source()!.textContent).not.toMatch(/gabarit/);
+      store.world!.userMap.maps[0]!.setSpace('unstated');
+      const [slot] = (store.world!.engine as ReturnType<typeof createFakeEngine>).userMap.maps;
+      await expect.poll(() => slot!.loading).toBe(true);
+      slot!.settle(summary);
+      await expect.poll(() => source()?.textContent).toMatch(/\(gabarit non précisé\)\s*$/);
+      for (const width of [320, 390, 600]) {
+        await page.viewport(width, 480);
+        const line = target.querySelector('footer')!;
+        expect(line.scrollWidth, `${width}`).toBeLessThanOrEqual(width);
+        expect(source()!.checkVisibility(), `${width}`).toBe(true);
+        // On a row of its own, over the statement.
+        expect(source()!.getBoundingClientRect().bottom, `${width}`).toBeLessThanOrEqual(
+          target.querySelector('.embed-statement')!.getBoundingClientRect().top + 0.5,
+        );
+      }
+    });
+
+    test('NVLT-29 its title, range and what the cortex shows of it are announced', async () => {
+      await drawn('atlas=destrieux&lang=en');
+      await expect
+        .poll(() => announcer.textContent)
+        .toBe(
+          'Left hand. z 2 to 6. NeuroVault’s display range, not a significance threshold. ' +
+            'No value on the cerebral cortex shown reaches this range. The largest there is 1.2 in magnitude.',
+        );
+    });
+  });
+
   describe('SHELL-19 a notice stands in the line, in place of what is shown', () => {
     const RETRY = 'A file could not be downloaded. Check the connection and try again.';
     const CST = { id: 'cst-left', name: { en: 'cst-left', fr: 'cst-left' }, initial: false };
@@ -286,7 +460,7 @@ describe('an embedded link', () => {
 
     test('a region this anatomy no longer has; a region the reader then picks is still named', async () => {
       const engine = await start('region=learning:gone&lang=en');
-      expect(target.querySelector('footer')!.textContent!.replace(/\s+/g, ' ')).toMatch(
+      expect(target.querySelector('footer')!.textContent!.trim().replace(/\s+/g, ' ')).toMatch(
         /^Part of this link could not be used: selected region\. ?Not clinical anatomy ?Open in Planum/,
       );
       engine.model.select('destrieux:left:29');

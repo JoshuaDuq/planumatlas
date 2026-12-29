@@ -23,6 +23,7 @@ const signal = new AbortController().signal;
 const found = {
   name: 'a',
   file: 'https://neurovault.org/media/images/457/left%20hand.nii.gz',
+  fileName: 'left hand.nii.gz',
   statistic: null,
   space: UNSTATED,
 };
@@ -59,6 +60,7 @@ test('NVLT-2 · a record gives the name, statistic and template, and a file aske
   expect(await findImage(3155, signal)).toEqual({
     name: 'motor: left hand',
     file: 'https://neurovault.org/media/images/457/tfMRI_MOTOR_LH.nii.gz',
+    fileName: 'tfMRI_MOTOR_LH.nii.gz',
     statistic: 'z',
     space: UNSTATED,
   });
@@ -104,15 +106,56 @@ test('NVLT-3 · an image Overlay cannot draw truthfully is refused with its reas
   ]);
 });
 
-test('NVLT-4 · a record that does not come is one reason, since a browser cannot say why; a file’s is a download’s', async () => {
+test('NVLT-26 · a generic MNI image is in the space its file’s name gives, where Planum publishes it', async () => {
+  const spaceOf = async (name: string, template: string) => {
+    const file = `http://neurovault.org/media/images/457/${name}`;
+    vi.stubGlobal('fetch', answer({ ...record, file, target_template_image: template }));
+    return (await findImage(3155, signal)).space;
+  };
+  const named = (space: string) => `task-rest_space-${space}_stat-z_statmap.nii.gz`;
+  expect(await spaceOf(named('MNI152NLin2009cAsym'), 'GenericMNI')).toBe('mni152nlin2009casym');
+  // Another space is never taken for one that is published: the image stays unstated.
+  for (const space of ['MNI152NLin6Asym', 'MNI152NLin2009aAsym', 'IXI549Space', 'T1w']) {
+    expect(await spaceOf(named(space), 'GenericMNI'), space).toBe(UNSTATED);
+  }
+  // The uploader's own statement outweighs the name.
+  expect(await spaceOf(named('MNI152NLin6Asym'), 'MNI152NLin2009cAsym')).toBe(
+    'mni152nlin2009casym',
+  );
+});
+
+test('NVLT-4 · a record that does not come is one reason, since a browser cannot say why', async () => {
   // A missing image and a busy server answer without a CORS header, which a browser rejects as it does
   // a lost connection.
   const blocked = vi.fn(async () => Promise.reject(new TypeError('Failed to fetch')));
   for (const fails of [blocked, answer({ detail: 'Not found.' }, 404), answer({}, 503)]) {
     vi.stubGlobal('fetch', fails);
     await expect(findImage(3155, signal)).rejects.toMatchObject({ code: 'noImage' });
-    await expect(downloadImage(found, signal)).rejects.toMatchObject({ code: 'asset-fetch' });
   }
+});
+
+test('NVLT-25 · a file NeuroVault refuses is told from a lost connection', async () => {
+  const code = () =>
+    downloadImage(found, signal).then(
+      () => null,
+      (error: { code: string }) => error.code,
+    );
+  const rejects = () => Promise.reject(new TypeError('Failed to fetch'));
+  // Chromium and WebKit on a 404 without a CORS header: the file's request rejects, an opaque one resolves.
+  const refused = vi.fn(async (_url: string, options?: RequestInit) =>
+    options?.mode === 'no-cors' ? new Response() : rejects(),
+  );
+  vi.stubGlobal('fetch', refused);
+  expect(await code()).toBe('noFile');
+  expect(refused.mock.calls.map(([url]) => url)).toEqual([found.file, found.file]);
+
+  vi.stubGlobal('fetch', vi.fn(rejects));
+  expect(await code()).toBe('asset-fetch');
+
+  // A connection lost part way through the file, and then back.
+  const cut = new ReadableStream({ start: (stream) => stream.error(new TypeError('network')) });
+  vi.stubGlobal('fetch', async () => new Response(cut));
+  expect(await code()).toBe('asset-fetch');
 });
 
 test('NVLT-5 · a file elsewhere than neurovault.org is never asked for', async () => {

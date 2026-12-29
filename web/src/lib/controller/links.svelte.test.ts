@@ -112,6 +112,7 @@ function build({ announce }: { announce: boolean }) {
           showTracts: async () => {},
           openFunction() {},
           openDeficit() {},
+          sayMap() {},
         },
         followLanguage: createLanguage(undefined).follow,
         defaultAnatomy: published.anatomy.id,

@@ -33,6 +33,13 @@ export const en = {
   statistic: 'Statistic',
   captionOver: (title: string) => `drawn over ${title}`,
   captionMinVoxels: (count: string) => `clusters of ${count} voxels or more`,
+  byViewer: 'NeuroVault’s display range, not a significance threshold.',
+  captionByViewer: 'NeuroVault’s display range, not a significance threshold',
+  reachNone: 'The map has no value on the cerebral cortex shown.',
+  reachBelow: (largest: string) =>
+    `No value on the cerebral cortex shown reaches this range. The largest there is ${largest} in magnitude.`,
+  reachClusters: (count: string) =>
+    `No cluster of ${count} voxels or more in this range reaches the cerebral cortex shown.`,
   surface: 'Cortex surface',
   surfaces: { pial: 'Pial', mid: 'Mid-thickness', white: 'White' },
   captionSurface: (name: string) => `on the ${name.toLowerCase()} surface`,
@@ -81,6 +88,8 @@ export const en = {
       `This file is truncated: its data needs ${grouped(needed)} bytes but the file has ${grouped(size)}.`,
     intercept: (intercept: number) => `This file’s scaling intercept (scl_inter) is ${intercept}.`,
     overflow: (value: number) => `This file holds the value ${value}, beyond the float32 range.`,
+    inexact: (value: string) =>
+      `This file holds the 64-bit integer ${value.replace('-', '−')}, which is too large to be read exactly.`,
     spatialUnits:
       'This grid uses unsupported spatial units. Convert the image geometry to millimetres.',
     orientation:
@@ -105,6 +114,7 @@ export const en = {
     pValues:
       'This is a map of p values, where the smallest are the strongest; a threshold here would draw the weakest.',
     noVolume: 'NeuroVault holds no volume for this image.',
+    noFile: 'NeuroVault did not provide this image’s file, which may be missing there.',
   },
 };
 
@@ -143,6 +153,13 @@ export const fr: typeof en = {
   statistic: 'Statistique',
   captionOver: (title: string) => `affichée par-dessus ${title}`,
   captionMinVoxels: (count: string) => `amas de ${count} voxels ou plus`,
+  byViewer: 'Plage d’affichage de NeuroVault, et non un seuil de significativité.',
+  captionByViewer: 'plage d’affichage de NeuroVault, et non un seuil de significativité',
+  reachNone: 'La carte n’a aucune valeur sur le cortex cérébral affiché.',
+  reachBelow: (largest: string) =>
+    `Aucune valeur sur le cortex cérébral affiché n’atteint cette plage. La plus grande y est de ${largest} en valeur absolue.`,
+  reachClusters: (count: string) =>
+    `Aucun amas de ${count} voxels ou plus dans cette plage n’atteint le cortex cérébral affiché.`,
   surface: 'Surface du cortex',
   surfaces: { pial: 'Piale', mid: 'Mi-épaisseur', white: 'Blanche' },
   captionSurface: (name: string) => `sur la surface ${name.toLowerCase()}`,
@@ -194,6 +211,8 @@ export const fr: typeof en = {
       `L’ordonnée à l’origine de la mise à l’échelle (scl_inter) de ce fichier vaut ${intercept}.`,
     overflow: (value: number) =>
       `Ce fichier contient la valeur ${value}, hors de la plage des float32.`,
+    inexact: (value: string) =>
+      `Ce fichier contient l’entier de 64 bits ${value.replace('-', '−')}, trop grand pour être lu exactement.`,
     spatialUnits:
       'Les unités spatiales de cette grille ne sont pas prises en charge. Convertissez la géométrie de l’image en millimètres.',
     orientation:
@@ -220,5 +239,6 @@ export const fr: typeof en = {
     pValues:
       'C’est une carte de valeurs p, où les plus petites sont les plus fortes\u202f; un seuil afficherait ici les plus faibles.',
     noVolume: 'NeuroVault ne contient aucun volume pour cette image.',
+    noFile: 'NeuroVault n’a pas fourni le fichier de cette image, qui en est peut-être absent.',
   },
 };

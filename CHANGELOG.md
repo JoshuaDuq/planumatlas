@@ -11,6 +11,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Definitions of cortical and deep regions link functions they name, such as working memory or
   face recognition, to their maps in the Functions tab. A function is linked where its map reaches
   the region, on the side shown.
+- **Overlay** opens NIfTI files stored as 64-bit integers.
+- Embedded views have the **Section** tool, which cuts the brain on the sagittal, coronal or axial plane.
+  **Open in Planum** keeps the section.
 - A connector draws Planum's structures and tracts inside a conversation with Claude.
 - The **Anatomy** search finds structures by more textbook names, such as mammillary body, pineal gland
   and splenium, and arterial territories by the name of the artery.
@@ -48,6 +51,20 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   segmentation of it. When the level divides the structure, a notice gives the number of parts.
 - After a change of **Subject**, a notice names the circuit, map or colour that the new subject lacks and
   the region that was deselected. The camera turns to the regions of an open deficit.
+- A NeuroVault image recorded as generic MNI is read in MNI152NLin2009cAsym when its file name gives that
+  space. When the name gives another one, a notice reports it.
+- The colour key of an overlay gives its limits to four significant digits.
+- When no value of an overlay on the visible cortex exceeds the threshold, the colour key says so and gives
+  the largest value there.
+- An embedded view that names a NeuroVault map opens on a still of its anatomy in grey. The stated download
+  size is now that of the anatomy and the map's view.
+- In an embedded view, the line under the model links to the NeuroVault record of the displayed map and says
+  when its template is not stated.
+- Screen readers announce the title and the range of a NeuroVault map that a link opens.
+- A link that names a NeuroVault map opens in tissue colours, also when the map cannot be drawn.
+- A link that names a NeuroVault map without a threshold draws it over the range of NeuroVault's own
+  viewer. The colour key says that this range is not a significance threshold.
+- An embedded view no longer downloads the rest of the viewer for offline use.
 - CSV tables of published data end with the version and commit of Planum that exported them.
 - The **Anatomy** search lists similar names under "Did you mean" when nothing matches, and Enter no longer
   opens the first one. A search without results states which structures are not drawn.
@@ -71,8 +88,14 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The definitions of the upper posterior cingulate gyrus, the posterior insula and the occipital pole
   no longer state roles or effects that their sources do not support.
 - Embedded views show errors in the line under the model.
+- Closing a section in an embedded view shows the whole brain again.
+- On a phone, **Section** names the uncut brain **Whole**, as screen readers do.
+- On a phone, the colour key of an overlay shows its two scales side by side, and starts collapsed where it
+  would leave the brain too little room.
 - A link whose file cannot be downloaded names the part that did not load and offers **Retry**. A link
   with unknown regions or tracts lists the identifiers that were not found.
+- When NeuroVault does not provide the file of an image, the message says so instead of naming the
+  connection.
 - Donor tissue and brainstem sections that fail to load show a message with **Retry**.
 - Cortical groups such as the insula keep their names when NextBrain is selected.
 - Screen readers announce a cleared selection together with "Anatomy loaded.", and keyboard focus returns

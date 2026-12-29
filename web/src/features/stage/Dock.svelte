@@ -17,6 +17,7 @@
     480 px, a phone's, where Add's popover says so in one line.
   - A click on the brain places the lesion only while the reader has chosen so in the Lesion popover and it is
     open.
+  - A frame (`embedded`) has the Section tool alone.
   - The dock root carries `data-own-keys`: the page's single-key shortcuts skip its controls.
   - On a phone, which hides the status bar, a mark on Display says its settings are away from their defaults.
   - On a phone an open popover's plate covers most of the stage, so the camera frames the anatomy above it
@@ -50,6 +51,8 @@
     media: Pick<Media, 'phone' | 'sideways'>;
     lang: Language;
     status: SessionState['status'];
+    /** In a course page's frame, which offers the Section tool alone. */
+    embedded?: boolean;
     /** The tract reference alone is shown: it has no sections, lesion or display settings. */
     tractReference: boolean;
     /** The display settings the Display popover shows, and what it says is away from its defaults. */
@@ -87,6 +90,7 @@
     media,
     lang,
     status,
+    embedded = false,
     tractReference,
     view,
     cortexSurface,
@@ -357,6 +361,7 @@
   bind:this={dock}
   class="stage-dock"
   data-shown={shown && !tractReference}
+  data-embedded={embedded ? '' : undefined}
   {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
 >
   <div
@@ -378,90 +383,92 @@
       {#snippet name()}<span id={sectionLabelId}>{copy.sectionTool}</span>{/snippet}
       {#snippet body({ close })}{@render sectionPopover({ close })}{/snippet}
     </StagePopover>
-    <StagePopover
-      bind:open={displayOpen}
-      tool="display"
-      hidden={tractReference}
-      {covered}
-      style={popoverStyle}
-      dialogLabelledby={displayLabelId}
-      ariaLabel={media.phone && marked
-        ? `${copy.displayTool}${t(lang, 'display').changed}`
-        : undefined}
-      {rescueFocus}
-    >
-      {#snippet name()}
-        <span id={displayLabelId}>{copy.displayTool}</span>
-        {#if marked}<span class="changed-mark" aria-hidden="true"></span>{/if}
-      {/snippet}
-      {#snippet body({ scrubbing })}
-        <DisplayPopover
-          {lang}
-          hemisphere={view.hemisphere}
-          cortexVisible={view.cortexVisible}
-          cortexOpacity={view.cortexOpacity}
-          {cortexSurface}
-          internalVisible={view.internalVisible}
-          spinalCordVisible={view.spinalCordVisible}
-          {hasSpinalCord}
-          exploded={view.exploded}
-          namesShown={view.namesShown}
-          {explodable}
-          {changes}
-          {scrubbing}
-          onHemisphere={commands.setHemisphere}
-          onCortexVisible={commands.setCortexVisible}
-          onCortexOpacity={commands.setCortexOpacity}
-          onCortexSurface={commands.setCortexSurface}
-          onInternalVisible={commands.setInternalVisible}
-          onSpinalCordVisible={commands.setSpinalCordVisible}
-          onExploded={commands.setExploded}
-          onNamesShown={commands.setNamesShown}
-          onHighlightSets={onHighlightSets &&
-            ((event) => {
-              displayOpen = false;
-              tools
-                .querySelector<HTMLElement>('.stage-tool[data-tool="display"]')
-                ?.focus({ preventScroll: true });
-              onHighlightSets?.(event);
-            })}
-          onResetDisplay={commands.resetDisplay}
-        />
-      {/snippet}
-    </StagePopover>
-    <StagePopover
-      bind:open={placeOpen}
-      tool="place"
-      offers={placeOptions.map(({ value }) => value).join(' ')}
-      hidden={tractReference}
-      {covered}
-      style={popoverStyle}
-      dialogLabelledby={placeLabelId}
-      tooltip={copy.placeHint(placeOptions.map(({ label }) => label).join(' · '))}
-      {rescueFocus}
-    >
-      {#snippet name()}<span id={placeLabelId}>{copy.placeTool}</span>{/snippet}
-      {#snippet body({ close })}
-        {#if placeOptions.length > 1}
-          <ChoiceGroup
-            class="place-choice stage-tabs"
-            label={copy.placeChoice}
-            options={placeOptions}
-            bind:value={() => placeTool, (next) => (placeChoice = next)}
+    {#if !embedded}
+      <StagePopover
+        bind:open={displayOpen}
+        tool="display"
+        hidden={tractReference}
+        {covered}
+        style={popoverStyle}
+        dialogLabelledby={displayLabelId}
+        ariaLabel={media.phone && marked
+          ? `${copy.displayTool}${t(lang, 'display').changed}`
+          : undefined}
+        {rescueFocus}
+      >
+        {#snippet name()}
+          <span id={displayLabelId}>{copy.displayTool}</span>
+          {#if marked}<span class="changed-mark" aria-hidden="true"></span>{/if}
+        {/snippet}
+        {#snippet body({ scrubbing })}
+          <DisplayPopover
+            {lang}
+            hemisphere={view.hemisphere}
+            cortexVisible={view.cortexVisible}
+            cortexOpacity={view.cortexOpacity}
+            {cortexSurface}
+            internalVisible={view.internalVisible}
+            spinalCordVisible={view.spinalCordVisible}
+            {hasSpinalCord}
+            exploded={view.exploded}
+            namesShown={view.namesShown}
+            {explodable}
+            {changes}
+            {scrubbing}
+            onHemisphere={commands.setHemisphere}
+            onCortexVisible={commands.setCortexVisible}
+            onCortexOpacity={commands.setCortexOpacity}
+            onCortexSurface={commands.setCortexSurface}
+            onInternalVisible={commands.setInternalVisible}
+            onSpinalCordVisible={commands.setSpinalCordVisible}
+            onExploded={commands.setExploded}
+            onNamesShown={commands.setNamesShown}
+            onHighlightSets={onHighlightSets &&
+              ((event) => {
+                displayOpen = false;
+                tools
+                  .querySelector<HTMLElement>('.stage-tool[data-tool="display"]')
+                  ?.focus({ preventScroll: true });
+                onHighlightSets?.(event);
+              })}
+            onResetDisplay={commands.resetDisplay}
           />
-        {/if}
-        <div class="place-body" data-place={placeTool}>
-          {#if placeTool === 'lesion'}
-            {@render lesionPopover({ close, placing, setPlacing: (next) => (placing = next) })}
-          {:else if placeTool === 'coordinate'}
-            {@render coordinatePopover?.({ close })}
-          {:else}
-            {@render overlayPopover?.({ close })}
+        {/snippet}
+      </StagePopover>
+      <StagePopover
+        bind:open={placeOpen}
+        tool="place"
+        offers={placeOptions.map(({ value }) => value).join(' ')}
+        hidden={tractReference}
+        {covered}
+        style={popoverStyle}
+        dialogLabelledby={placeLabelId}
+        tooltip={copy.placeHint(placeOptions.map(({ label }) => label).join(' · '))}
+        {rescueFocus}
+      >
+        {#snippet name()}<span id={placeLabelId}>{copy.placeTool}</span>{/snippet}
+        {#snippet body({ close })}
+          {#if placeOptions.length > 1}
+            <ChoiceGroup
+              class="place-choice stage-tabs"
+              label={copy.placeChoice}
+              options={placeOptions}
+              bind:value={() => placeTool, (next) => (placeChoice = next)}
+            />
           {/if}
-        </div>
-        {#if overlayNarrow}<p class="place-note">{copy.overlayNarrow}</p>{/if}
-      {/snippet}
-    </StagePopover>
+          <div class="place-body" data-place={placeTool}>
+            {#if placeTool === 'lesion'}
+              {@render lesionPopover({ close, placing, setPlacing: (next) => (placing = next) })}
+            {:else if placeTool === 'coordinate'}
+              {@render coordinatePopover?.({ close })}
+            {:else}
+              {@render overlayPopover?.({ close })}
+            {/if}
+          </div>
+          {#if overlayNarrow}<p class="place-note">{copy.overlayNarrow}</p>{/if}
+        {/snippet}
+      </StagePopover>
+    {/if}
   </div>
   {@render sectionBar?.()}
 </div>
@@ -604,6 +611,20 @@
           .stage-toolbar :global(.stage-tool) {
             font-size: var(--text-caption);
           }
+        }
+      }
+    }
+    /* A frame's one tool stands beside its row where both fit, which leaves the brain a line more. */
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
+      @media (min-width: 560px) {
+        .stage-dock[data-embedded] {
+          flex-direction: row;
+        }
+        .stage-dock[data-embedded] > :global(.section-bar:is([data-shown], [data-failed])) {
+          flex: 1;
+          min-width: 0;
+          border-bottom: 0;
+          border-left: 1px solid var(--overlay-border);
         }
       }
     }

@@ -14,6 +14,7 @@ import { createStageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { Manifest } from '../../lib/types/index.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
+import type { KeySources } from '../stage/stage-keys.ts';
 import { snapshotMarkings } from './markings.ts';
 import type { StageKeysModel } from './markings.ts';
 import { saveSnapshot, snapshotImage, snapshotPlan } from './snapshot.ts';
@@ -49,6 +50,7 @@ interface Live {
   legend: Legend | null;
   marks: { region: string; label: string }[];
   borders?: string | null;
+  maps?: KeySources['maps'];
 }
 
 let engine: FakeEngine;
@@ -274,6 +276,24 @@ describe('KEY-4 and FIG-1/FIG-2 the keys as the stage lays them out', () => {
     expect(lines.map((line) => line.text).join(' ')).toBe(label);
     expect(lines.map((line) => line.x)).toEqual(shown.map(() => lines[0]!.x));
     expect(new Set(lines.map((line) => line.y)).size).toBe(shown.length);
+  });
+
+  test('NVLT-27 an overlay’s key says in the image what its range is', async () => {
+    const note = 'NeuroVault’s display range, not a significance threshold.';
+    const rows = [{ id: 'positive', ramp: ['#ff0000', '#ffff00'], label: 'z 7 to 20' }];
+    await mount({ maps: [{ slot: 0, title: 'Faces', rows, note }] });
+    const said = markings().keys[0]!.texts.map(({ text }) => text.trim());
+    expect(said.join(' ')).toBe(`Faces ${note} z 7 to 20`);
+    // Below the rows, outside the list that cuts them.
+    const words = document.createRange();
+    words.selectNodeContents(plate('map').querySelector('.stage-key-note')!);
+    const box = words.getClientRects()[0]!;
+    const { left, top } = host().getBoundingClientRect();
+    const at = sampler(await snapshotImage(scene(), subject()));
+    const middle = Array.from({ length: Math.floor(box.width) }, (_, x) =>
+      Math.max(...at(box.left - left + x, box.top - top + box.height / 2).slice(0, 3)),
+    );
+    expect(Math.max(...middle)).toBeGreaterThan(100);
   });
 
   test('FIG-2 a row the list scrolls half out of view is cut at the list’s edge', async () => {

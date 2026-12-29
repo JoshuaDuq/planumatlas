@@ -1,22 +1,34 @@
 <!--
   What a frame in a course page (embed=1) shows until the reader asks for the brain: the site's still
-  picture (`public/preview.png`, its sharing image) and one control that names what it downloads. Nothing
+  picture (`public/preview.png`, its sharing image), or the anatomy in greys where the link names a
+  NeuroVault map, and one control that names what it downloads. Nothing
   of the anatomy is fetched before it is pressed (app/boot.ts). Lit by the stage, as its controls are.
 -->
 <script lang="ts">
   import { ASSET_BASE } from '../../../build/site.ts';
-  import { OPENING_DOWNLOAD_MB } from '../../lib/core/embed.ts';
+  import { framePoster } from '../../lib/core/embed.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
 
-  let { lang, onLoad }: { lang: Language; onLoad: () => void } = $props();
+  interface Props {
+    lang: Language;
+    link: Parameters<typeof framePoster>[0];
+    onLoad: () => void;
+  }
+  let { lang, link, onLoad }: Props = $props();
 
   const copy = $derived(t(lang, 'viewport'));
+  const poster = $derived(framePoster(link));
 </script>
 
 <div class="embed-poster">
-  <img src="{ASSET_BASE}preview.png" alt={copy.posterAlt} width="1200" height="630" />
-  <button type="button" onclick={onLoad}>{copy.loadBrain(OPENING_DOWNLOAD_MB)}</button>
+  <img
+    src="{ASSET_BASE}{poster.still}"
+    alt={link.neurovault?.length ? copy.posterMapAlt : copy.posterAlt}
+    width="1200"
+    height="630"
+  />
+  <button type="button" onclick={onLoad}>{copy.loadBrain(poster.megabytes)}</button>
 </div>
 
 <style>

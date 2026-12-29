@@ -36,7 +36,7 @@ A link that contains a NeuroVault image requests it as soon as the viewer opens.
 
 ## Embedded views
 
-A page that [embeds a view](../features/sharing-and-snapshots.md#embedded-views) loads the viewer in a frame. Cloudflare Web Analytics runs in the frame before the visitor chooses **Load the 3D brain**, and its report then gives the embedding site as the referring site. An embedded view does not contact GitHub and has no feedback form. It downloads the brain and any NeuroVault image only after that choice.
+A page that [embeds a view](../features/sharing-and-snapshots.md#embedded-views) loads the viewer in a frame. Cloudflare Web Analytics runs in the frame before the visitor chooses **Load the 3D brain**, and its report then gives the embedding site as the referring site. An embedded view does not contact GitHub and has no feedback form. It downloads the brain and any NeuroVault image only after that choice. It does not keep the viewer for offline use.
 
 ## Contact
 

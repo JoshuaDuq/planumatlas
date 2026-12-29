@@ -2,6 +2,7 @@ import { AssetError } from '../assets/published-assets.ts';
 import { UNSTATED } from '../coordinates/spaces.ts';
 import { NEUROVAULT } from '../methods.ts';
 import type { Statistic } from './display.ts';
+import { entity } from './file-name.ts';
 import { MapFileError } from './map-file-error.ts';
 import { MAX_FILE_BYTES } from './nifti.ts';
 
@@ -10,9 +11,10 @@ export interface NeuroVaultImage {
   name: string;
   /** The file's address, over HTTPS: the API gives it over HTTP, which a secure page may not ask for. */
   file: string;
+  fileName: string;
   /** What NeuroVault says the values are; null leaves it to the file's header. */
   statistic: Statistic | null;
-  /** The coordinate space NeuroVault states, or `unstated` for its generic MNI. */
+  /** The space NeuroVault states, or, for its generic MNI, the one the file's name gives; else `unstated`. */
   space: string;
 }
 
@@ -26,10 +28,12 @@ interface ImageRecord {
   not_mni: boolean | null;
 }
 
+/** The template's name at NeuroVault and in BIDS. */
+const MNI_2009C = 'MNI152NLin2009cAsym';
 /** NeuroVault's human templates; its others are a mouse's and a macaque's. */
 const TEMPLATES: Readonly<Record<string, string>> = {
   GenericMNI: UNSTATED,
-  MNI152NLin2009cAsym: 'mni152nlin2009casym',
+  [MNI_2009C]: 'mni152nlin2009casym',
 };
 const MAP_TYPES: Readonly<Record<string, Statistic>> = { 'Z map': 'z', 'T map': 't', 'F map': 'F' };
 
@@ -67,26 +71,43 @@ export async function findImage(image: number, signal: AbortSignal): Promise<Neu
   if (file.origin !== NEUROVAULT) {
     throw new Error(`NeuroVault image ${image} is stored elsewhere, at ${file.origin}.`);
   }
+  const fileName = decodeURIComponent(file.pathname.split('/').at(-1)!);
   return {
     name: record.name,
     file: file.href,
+    fileName,
     statistic: MAP_TYPES[record.map_type] ?? null,
-    space,
+    space: entity(fileName, 'space') === MNI_2009C ? TEMPLATES[MNI_2009C]! : space,
   };
 }
 
 /** The image's NIfTI file under its own name, read from here on as one the reader chose. */
-export async function downloadImage({ file }: NeuroVaultImage, signal: AbortSignal): Promise<File> {
-  const name = decodeURIComponent(new URL(file).pathname.split('/').at(-1)!);
+export async function downloadImage(
+  { file, fileName }: Pick<NeuroVaultImage, 'file' | 'fileName'>,
+  signal: AbortSignal,
+): Promise<File> {
+  let response: Response;
   try {
-    const response = await ask(file, signal);
-    return new File([await response.blob()], name);
+    response = await ask(file, signal);
   } catch (cause) {
-    throw signal.aborted
-      ? cause
-      : new AssetError('asset-fetch', `Could not download ${file}`, { cause });
+    // A missing file is refused without a CORS header and rejects as a lost connection does. An
+    // opaque request resolves whatever the status, so it tells the two apart.
+    const answers = await fetch(file, { method: 'HEAD', mode: 'no-cors', signal }).then(
+      () => true,
+      () => false,
+    );
+    if (signal.aborted) throw cause;
+    throw answers ? new MapFileError('noFile', [], { cause }) : lost(file, cause);
+  }
+  try {
+    return new File([await response.blob()], fileName);
+  } catch (cause) {
+    throw signal.aborted ? cause : lost(file, cause);
   }
 }
+
+const lost = (file: string, cause: unknown) =>
+  new AssetError('asset-fetch', `Could not download ${file}`, { cause });
 
 async function ask(url: string, signal: AbortSignal): Promise<Response> {
   const response = await fetch(url, { signal });

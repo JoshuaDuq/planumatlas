@@ -1694,6 +1694,17 @@
    "[\"Alpha\"] → \"amas de Alpha voxels ou plus\"",
    "[\"\"] → \"amas de  voxels ou plus\""
   ],
+  "byViewer": "Plage d’affichage de NeuroVault, et non un seuil de significativité.",
+  "captionByViewer": "plage d’affichage de NeuroVault, et non un seuil de significativité",
+  "reachNone": "La carte n’a aucune valeur sur le cortex cérébral affiché.",
+  "reachBelow": [
+   "[\"Alpha\"] → \"Aucune valeur sur le cortex cérébral affiché n’atteint cette plage. La plus grande y est de Alpha en valeur absolue.\"",
+   "[\"\"] → \"Aucune valeur sur le cortex cérébral affiché n’atteint cette plage. La plus grande y est de  en valeur absolue.\""
+  ],
+  "reachClusters": [
+   "[\"Alpha\"] → \"Aucun amas de Alpha voxels ou plus dans cette plage n’atteint le cortex cérébral affiché.\"",
+   "[\"\"] → \"Aucun amas de  voxels ou plus dans cette plage n’atteint le cortex cérébral affiché.\""
+  ],
   "surface": "Surface du cortex",
   "surfaces": {
    "pial": "Piale",
@@ -1827,6 +1838,10 @@
     "[183] → \"Ce fichier contient la valeur 183, hors de la plage des float32.\"",
     "[12345] → \"Ce fichier contient la valeur 12345, hors de la plage des float32.\""
    ],
+   "inexact": [
+    "[\"Alpha\"] → \"Ce fichier contient l’entier de 64 bits Alpha, trop grand pour être lu exactement.\"",
+    "[\"\"] → \"Ce fichier contient l’entier de 64 bits , trop grand pour être lu exactement.\""
+   ],
    "spatialUnits": "Les unités spatiales de cette grille ne sont pas prises en charge. Convertissez la géométrie de l’image en millimètres.",
    "orientation": "Ce fichier n’indique aucune orientation (codes sform et qform à 0)<NNBSP>: il ne peut pas être placé.",
    "affineFinite": "La matrice affine de ce fichier contient une valeur non finie.",
@@ -1849,7 +1864,8 @@
    "notMni": "Selon NeuroVault, cette image n’est pas alignée sur son gabarit MNI.",
    "labels": "Cette image est une parcellisation<NNBSP>: ses valeurs sont des numéros de parcelles, pas des mesures.",
    "pValues": "C’est une carte de valeurs p, où les plus petites sont les plus fortes<NNBSP>; un seuil afficherait ici les plus faibles.",
-   "noVolume": "NeuroVault ne contient aucun volume pour cette image."
+   "noVolume": "NeuroVault ne contient aucun volume pour cette image.",
+   "noFile": "NeuroVault n’a pas fourni le fichier de cette image, qui en est peut-être absent."
   }
  },
  "reasons": {
@@ -2122,11 +2138,13 @@
   "imageCopied": "Image copiée",
   "imageFailed": "Impossible de copier l’image",
   "posterAlt": "Image fixe de ce cerveau, ses régions en couleur, traversées par ses faisceaux",
+  "posterMapAlt": "Image fixe de ce cerveau en gris, vu de la gauche, sans la carte",
   "loadBrain": [
    "[\"Alpha\"] → \"Charger le cerveau en 3D (environ Alpha<NNBSP>Mo)\"",
    "[\"\"] → \"Charger le cerveau en 3D (environ <NNBSP>Mo)\""
   ],
   "openInPlanum": "Ouvrir dans Planum",
+  "templateNotStated": "gabarit non précisé",
   "snapshotSaved": [
    "[\"Alpha\"] → \"Image enregistrée<NNBSP>: Alpha.\"",
    "[\"\"] → \"Image enregistrée<NNBSP>: .\""

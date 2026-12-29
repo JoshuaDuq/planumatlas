@@ -3,7 +3,7 @@ import { START_DOT } from '../state/visual-field-map.svelte.ts';
 import { labelOf } from '../core/catalog/labels.ts';
 import { ALL_DOMAINS, validComparison } from '../core/catalog/neuropsych-domains.ts';
 import type { ClinicalCatalog } from '../core/clinical/catalog.ts';
-import { UNSTATED } from '../core/coordinates/spaces.ts';
+import { readIn, UNSTATED } from '../core/coordinates/spaces.ts';
 import { NEXTBRAIN_LEVEL, SCAN_ANATOMY, SUBREGION_LEVEL } from '../core/assets/local-anatomy.ts';
 import { onceJudged } from '../core/assets/lost-file.svelte.ts';
 import { tractCatalog } from '../core/diffusion/catalogs.ts';
@@ -20,6 +20,7 @@ import type { ReaderFailure, ReaderState } from '../core/state/reader-state.ts';
 import { publishesSpinalCord } from '../core/state/scene-commands.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import { PARAMS, decodeState, encodeState } from '../core/state/url-state.ts';
+import { otherSpace } from '../core/user-map/file-name.ts';
 import { mapFileReason } from '../core/user-map/map-file-error.ts';
 import type { Engine, MoveOptions } from '../engine/api.ts';
 import { VIEW_DIRECTIONS, viewForRestoredCut } from '../engine/render/camera-views.ts';
@@ -44,7 +45,7 @@ import type {
 } from '../types/index.ts';
 
 /** Failures of a linked image that asking NeuroVault again can cure. */
-const RETRIED: ReadonlySet<unknown> = new Set(['asset-fetch', 'noImage']);
+const RETRIED: ReadonlySet<unknown> = new Set(['asset-fetch', 'noImage', 'noFile']);
 
 const CUT_LINKS: ReadonlySet<string> = new Set(['sagittal', 'coronal', 'axial', 'oblique']);
 
@@ -137,6 +138,8 @@ export interface LinkHooks {
   openDeficit(id: string): void;
   /** Draw exactly these bundles on the Tracts tab, under its own busy and failure handling. */
   showTracts(ids: readonly string[]): Promise<void>;
+  /** Say a link's map, now drawn, as its key gives it. */
+  sayMap(map: MapLayer): void;
 }
 
 export interface LinksOptions {
@@ -322,7 +325,7 @@ export function createLinks({
     });
   }
 
-  /** Opens a link's image in the background, and says when it failed or still needs a threshold. */
+  /** Opens a link's image in the background, and says when it failed, needs a threshold or names another space. */
   async function openMap(map: MapLayer, image: LinkedMap) {
     await map.open(image);
     const { state } = map;
@@ -339,7 +342,20 @@ export function createLinks({
           retry: () => void openMap(map, image),
         }),
       });
-    } else if (!map.drawn) session.notify({ kind: 'info', text: copy.waiting(state.name) });
+      return;
+    }
+    if (!map.drawn) {
+      session.notify({ kind: 'info', text: copy.waiting(state.name) });
+      return;
+    }
+    hooks.sayMap(map);
+    const read = readIn(coordinates!.metadata, map.space);
+    const named = otherSpace(map.fileName, read);
+    if (!named) return;
+    const words = await import('../core/i18n/areas/overlayTable.ts');
+    if (map.image !== image.image || !map.drawn) return;
+    const { nameSays } = lang === 'fr' ? words.fr : words.en;
+    session.notify({ kind: 'info', text: `${state.name}. ${nameSays(named, read.label)}` });
   }
 
   /** The plane is not session state. It still belongs in the link. */

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { entity, holdsPValues } from './file-name.ts';
+import { entity, holdsPValues, otherSpace } from './file-name.ts';
 
 test('a BIDS entity is read as an entity, never from part of another word', () => {
   const name = 'sub-01_task-rest_space-MNI152NLin2009cAsym_res-2_stat-z_statmap.nii.gz';
@@ -18,6 +18,19 @@ test('a BIDS entity is read as an entity, never from part of another word', () =
   ]) {
     expect(entity(other, 'space'), other).toBeNull();
   }
+});
+
+test('a name gives another space only where it is not the one the file is read in', () => {
+  const mni = { id: 'mni152nlin2009casym', label: 'MNI152NLin2009cAsym' };
+  const spm = { id: 'spm12', label: 'SPM12 (TPM)' };
+  const named = (space: string) => `sub-01_space-${space}_stat-z.nii.gz`;
+  expect(otherSpace('zstat1.nii.gz', mni)).toBeNull();
+  expect(otherSpace(named('MNI152NLin2009cAsym'), mni)).toBeNull();
+  expect(otherSpace(named('MNI152NLin2009cAsym'), spm)).toBe('MNI152NLin2009cAsym');
+  expect(otherSpace(named('MNI152NLin6Asym'), mni)).toBe('MNI152NLin6Asym');
+  // BIDS's name for the space of SPM12's templates.
+  expect(otherSpace(named('IXI549Space'), spm)).toBeNull();
+  expect(otherSpace(named('IXI549Space'), mni)).toBe('IXI549Space');
 });
 
 test('p values are told by the NIfTI-1 intent code or the stat entity; log p and 1 − p are not p values', () => {

@@ -7,6 +7,7 @@ import {
   fileStatistic,
   mapTitle,
   validDisplay,
+  viewerRange,
 } from '../core/user-map/display.ts';
 import type { CortexSurface, MapDisplay, MapSummary, Statistic } from '../core/user-map/display.ts';
 import type { Cluster } from '../core/user-map/clusters.ts';
@@ -38,7 +39,8 @@ const isSeries = (map: MapLayer) => map.state.status === 'ready' && map.state.su
  * The reader's own maps, `MAP_SLOTS` of them: each its file, the template it is in, and how it is
  * drawn, the one added last on top. While any is shown, the surface colour is the tissue's, so no
  * atlas colour competes with the maps'; hiding or removing the last gives back the colour it
- * replaced, unless the reader has changed it meanwhile.
+ * replaced, unless the reader has changed it meanwhile. A link's image holds the tissue colour even
+ * when it cannot be drawn: under its name, the atlas's colours would read as the map.
  */
 export function createUserMapStore({
   engine,
@@ -50,10 +52,13 @@ export function createUserMapStore({
   let surface = $state<CortexSurface>('pial');
   let top = $state(MAP_SLOTS - 1);
   let heldColor: SurfaceColor | null = null;
+  const fromLink = new WeakSet<LinkedMap>();
+  const holds = ({ drawn, shown, asked }: MapLayer) =>
+    drawn || (shown && asked !== null && fromLink.has(asked));
 
-  /** The tissue colour is held while any map is drawn, and given back once none is. */
+  /** The tissue colour is held while any map is drawn or named by a link, and given back once none is. */
   function syncColor() {
-    if (maps.some((map) => map.drawn)) {
+    if (maps.some(holds)) {
       if (heldColor !== null || UNDER.includes(display.color)) return;
       heldColor = display.color;
       display.setColor('tissue');
@@ -86,6 +91,7 @@ export function createUserMapStore({
       changed: syncColor,
       colours: () => freeColours(slot),
       seriesElsewhere: () => maps.some((map) => map.slot !== slot && isSeries(map)),
+      linked: (image) => fromLink.has(image),
     }),
   );
 
@@ -162,7 +168,9 @@ export function createUserMapStore({
         const colours =
           image.colours ?? COLOUR_SCALE_IDS.find((id) => !taken.has(id)) ?? COLOUR_SCALE_IDS[0]!;
         taken.add(colours);
-        return [free[index]!, { ...image, colours }];
+        const asked = { ...image, colours };
+        fromLink.add(asked);
+        return [free[index]!, asked];
       });
       if (placed.length) setTop(placed.at(-1)![0].slot);
       return placed;
@@ -193,6 +201,7 @@ function createMapLayer({
   changed,
   colours,
   seriesElsewhere,
+  linked,
 }: {
   slot: number;
   engine: EngineMapSlot;
@@ -202,6 +211,8 @@ function createMapLayer({
   colours: () => ColourScale;
   /** Another slot holds a series: only one map may step through volumes. */
   seriesElsewhere: () => boolean;
+  /** The image was named by a link, not opened from Overlay. */
+  linked: (image: LinkedMap) => boolean;
 }) {
   let state = $state.raw<UserMapState>({ status: 'empty' });
   let space = $state(UNSTATED);
@@ -214,6 +225,8 @@ function createMapLayer({
     opacity: 1,
     colours: 'red-yellow',
   });
+  // The scale is NeuroVault's, for a link that gives none, until the reader changes it.
+  let byViewer = $state(false);
   let shown = $state(true);
   // What the key and caption call the map: its file's name and its statistic until the reader says.
   let title = $state('');
@@ -350,6 +363,16 @@ function createMapLayer({
     const own = defaultDisplay(summary, image?.colours ?? colours());
     if (!image) return own;
     const { threshold, max, opacity } = image;
+    const viewer =
+      linked(image) &&
+      threshold === null &&
+      max === null &&
+      !summary.binary &&
+      summary.volumes === 1
+        ? viewerRange(summary.range[1])
+        : null;
+    byViewer = viewer !== null;
+    if (viewer) return { ...own, ...viewer, opacity };
     return { ...own, threshold: threshold ?? own.threshold, max: max ?? own.max, opacity };
   }
 
@@ -426,11 +449,19 @@ function createMapLayer({
     get settings() {
       return settings;
     },
+    /** The map is drawn on the scale NeuroVault's viewer opens it on, which nobody chose as a threshold. */
+    get byViewer() {
+      return byViewer;
+    },
     get shown() {
       return shown;
     },
     get title() {
       return title;
+    },
+    /** The name of the file the map was read from: at NeuroVault, not the image's number. */
+    get fileName(): string {
+      return record?.fileName ?? ('name' in state ? state.name : '');
     },
     /** The clusters and peaks of the map as drawn, in its own template space. */
     get clusters() {
@@ -512,13 +543,17 @@ function createMapLayer({
     get image(): number | null {
       return image?.image ?? null;
     },
+    /** The NeuroVault image as it was asked for, or null for a file of the reader's. */
+    get asked(): LinkedMap | null {
+      return image;
+    },
     /** The NeuroVault image and how it is drawn, as a link carries it; null for a file, or while hidden. */
     get linked(): LinkedMap | null {
       if (!image || !shown) return null;
       if (state.status !== 'ready') return image;
       const own = defaultDisplay(state.summary, settings.colours);
       const { threshold, max, opacity, colours } = settings;
-      const valid = validDisplay(settings);
+      const valid = validDisplay(settings) && !byViewer;
       return {
         image: image.image,
         threshold: valid && threshold !== own.threshold ? threshold : null,
@@ -541,6 +576,7 @@ function createMapLayer({
     ): Promise<void> {
       image = source instanceof File ? null : source;
       record = null;
+      byViewer = false;
       if (!image) {
         template = from;
         space = from.chosen ? from.space : (named ?? from.space);
@@ -555,6 +591,7 @@ function createMapLayer({
     },
     /** A threshold, scale or opacity the stage cannot draw keeps the map hidden until it can. */
     setSettings(next: MapDisplay): void {
+      byViewer &&= next.threshold === settings.threshold && next.max === settings.max;
       settings = next;
       draw();
     },
@@ -572,6 +609,7 @@ function createMapLayer({
       file = null;
       image = null;
       record = null;
+      byViewer = false;
       space = template.space;
       engine.clear();
       state = { status: 'empty' };

@@ -3,6 +3,7 @@
   import { setContext } from 'svelte';
   import { getApp } from './application.svelte.ts';
   import { LINK_TRACTS, notLoadedNotice } from '../lib/controller/links.ts';
+  import { UNSTATED } from '../lib/core/coordinates/spaces.ts';
   import { withEmbed } from '../lib/core/embed.ts';
   import { t } from '../lib/core/i18n/index.ts';
   import { subjectName } from '../lib/core/panels/header.ts';
@@ -99,7 +100,7 @@
   }
 
   /** The link the frame was last given, in the address bar until it is applied. */
-  let given = location.href;
+  let given = $state.raw(location.href);
   /** Open in Planum: the view on screen, or the link as given while a part of it did not load. */
   const viewHref = () =>
     withEmbed(app.session.state.notice?.kind === 'error' ? given : currentLink(), false);
@@ -129,6 +130,13 @@
     return { notice, names: [...stageNames, ...picked, subject] };
   });
 
+  /** Where the maps on the stage come from, which no notice replaces. */
+  const sources = $derived(
+    (app.world?.userMap.drawnMaps ?? []).flatMap(({ image, space }) =>
+      image === null ? [] : [{ image, unstated: space === UNSTATED }],
+    ),
+  );
+
   // Asked once, as the masthead does.
   const fullscreenAvailable = document.fullscreenEnabled;
 </script>
@@ -148,6 +156,7 @@
     {:else}
       <EmbedPoster
         {lang}
+        link={decodeState(new URL(given).hash).state}
         onLoad={() => {
           embed.invite();
           // The control goes with the poster; the stage keeps focus for the keys.
@@ -160,6 +169,7 @@
     {lang}
     notice={embedded.notice}
     names={embedded.names}
+    {sources}
     {viewHref}
     fullscreen={fullscreenAvailable
       ? {

@@ -9,7 +9,7 @@ import type { MapLayer, UserMapStore } from '../../lib/state/user-map.svelte.ts'
 import type { CoordinateSpaces, Manifest } from '../../lib/types/index.ts';
 import { readRepoJson } from '../../../test/repo.ts';
 import { snapshotCaption } from '../snapshot/snapshot.ts';
-import { mapCaptions, mapKey, mapKeys } from './key.ts';
+import { mapCaptions, mapKey, mapKeys, mapSaid } from './key.ts';
 
 const spaces = readRepoJson<Manifest>('public/models/cdmd/manifest.json')
   .coordinate_spaces as CoordinateSpaces;
@@ -28,10 +28,12 @@ function store({
   secondsPerVolume = null as number | null,
   volume = 0,
   image = null as number | null,
+  byViewer = false,
 } = {}) {
   return {
     slot,
     image,
+    fileName: name,
     state: {
       status: 'ready',
       name,
@@ -52,6 +54,7 @@ function store({
     title,
     statistic,
     minVoxels,
+    byViewer,
   } as unknown as MapLayer;
 }
 
@@ -102,6 +105,65 @@ test('distinct limits remain distinct on both colour ramps and in the exported s
   );
   assert.equal(mapKey(layer, 'fr')!.rows[1]!.label, 'z de −0,9999 à −1,0001');
   assert.ok(mapCaption(layer).details.includes('|z| > 0.9999, colours to 1.0001'));
+});
+
+test('the key rounds long limits, and the caption keeps the scale as it is drawn', () => {
+  const labels = (threshold: number, max: number) => {
+    const settings = { threshold, max, opacity: 1, colours: 'red-yellow' } as const;
+    const layer = store({ range: [0, 1e6], statistic: null, settings });
+    return [mapKey(layer, 'en')!.rows[0]!.label, mapCaption(layer).details.at(-1)];
+  };
+  // NeuroVault's display range of image 647350.
+  assert.deepEqual(labels(0.0777945, 0.233383), [
+    '0.07779 to 0.2334',
+    '|value| > 0.0777945, colours to 0.233383',
+  ]);
+  // z at P = 0.05, 0.01 and 0.001, two-sided.
+  assert.equal(labels(1.96, 8)[0], '1.96 to 8');
+  assert.equal(labels(2.576, 8)[0], '2.576 to 8');
+  assert.equal(labels(3.290527, 8)[0], '3.291 to 8');
+  // Whole numbers stay whole, and limits closer than four digits stay apart.
+  assert.equal(labels(95740, 287200)[0], '95740 to 287200');
+  assert.equal(labels(100.001, 100.00256)[0], '100.001 to 100.00256');
+});
+
+test('NVLT-27 · a scale nobody chose is said to be NeuroVault’s, in the key and in the caption', () => {
+  const layer = store({ byViewer: true });
+  assert.match(mapKey(layer, 'en')!.note!, /NeuroVault.*not a significance threshold/);
+  assert.match(mapKey(layer, 'fr')!.note!, /NeuroVault.*non un seuil de significativité/);
+  assert.match(mapCaption(layer).details.at(-1)!, /NeuroVault.*not a significance threshold/);
+  assert.equal(mapKey(store(), 'en')!.note, '');
+  assert.ok(!mapCaption(store()).details.some((detail) => detail.includes('NeuroVault')));
+});
+
+test('NVLT-28 · the key says when the cortex on screen shows nothing in range, with the largest value there', () => {
+  const settings = { threshold: 7, max: 20, opacity: 1, colours: 'red-yellow' } as const;
+  const note = (largest: number | null, minVoxels = 0, byViewer = false) =>
+    mapKey(store({ range: [-9, 26], settings, minVoxels, byViewer }), 'en', { largest })!.note!;
+  assert.match(
+    note(3.21),
+    /^No value .* reaches this range\. The largest there is 3\.21 in magnitude\.$/,
+  );
+  // A value at the threshold is not drawn, and one just beyond it is.
+  assert.match(note(7), /largest there is 7 /);
+  assert.equal(note(7.001), '');
+  assert.match(note(null), /no value on the cerebral cortex shown/);
+  assert.match(note(3.21, 20), /No cluster of 20 voxels or more/);
+  assert.equal(note(8, 20), '');
+  assert.match(note(3.21, 0, true), /not a significance threshold\. No value/);
+  assert.equal(mapKey(store({ settings }), 'en')!.note, '');
+});
+
+test('NVLT-29 · a screen reader hears the map’s title, both scales and what they are', () => {
+  assert.equal(
+    mapSaid(store({ title: 'Faces', byViewer: true }), 'en', { largest: 5 }),
+    'Faces. z 3.1 to 7.81, z −3.1 to −7.81. NeuroVault’s display range, not a significance threshold.',
+  );
+  const settings = { threshold: 9, max: 12, opacity: 1, colours: 'red-yellow' } as const;
+  assert.match(
+    mapSaid(store({ title: 'Faces', settings }), 'fr', { largest: 5 }),
+    /^Faces\. Aucune valeur sur le cortex cérébral affiché n’atteint cette plage\./,
+  );
 });
 
 test('the reported range and peak both clear the threshold that drew the cluster', () => {
@@ -240,7 +302,7 @@ test('FUNC-61 · two drawn maps each have a key in their own colours, and the ca
   });
   const drawn = maps([over, under]);
   assert.deepEqual(
-    mapKeys(drawn, 'en')!.map(({ slot, title, rows }) => [
+    mapKeys(drawn, 'en', { of: () => null })!.map(({ slot, title, rows }) => [
       slot,
       title,
       rows.map((row) => row.ramp),
