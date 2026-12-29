@@ -361,6 +361,29 @@ describe('the sentences after the list', () => {
     });
   });
 
+  test.for([
+    ['en', 'facial nucleus', 'Facial nucleus Caudal pons, abducens and facial nuclei'],
+    ['fr', 'noyau facial', 'Noyau facial Pont caudal, noyaux abducens et facial'],
+  ] as const)(
+    'where the only region so named cannot be chosen, Enter opens the section (%s)',
+    async ([lang, query, name]) => {
+      const calls = mount({ brainstem: true, lang });
+      await search(query);
+      const option = page.getByRole('option', { name });
+      await expect.element(option).toBeInTheDocument();
+      expect(options()).toHaveLength(2);
+      expect(options()[1]!.getAttribute('aria-disabled')).toBe('true');
+      expect(document.querySelector('.none-here')).toBeNull();
+      await expect.poll(armed).toBe(option.element());
+      await userEvent.keyboard('{Enter}');
+      expect(calls).toEqual(['select aseg:midline:16']);
+      expect(sectionRequest.for('aseg:midline:16')).toMatchObject({
+        level: 'abducens-facial',
+        structure: 'facial',
+      });
+    },
+  );
+
   test('a region whose definition has the word is armed, above the names it comes close to', async () => {
     mount({ planum: true });
     // In the definition of the planum temporale, and one letter from the fixture's Speach nucleus.

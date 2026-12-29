@@ -43,7 +43,10 @@
      * speech, and a nucleus whose name is a letter from “speech”.
      */
     planum?: boolean;
-    /** The brainstem under its published id, whose Donor tissue shows the sections. */
+    /**
+     * The brainstem under its published id, whose Donor tissue shows the sections, and NextBrain's
+     * facial nucleus, too small for the cut.
+     */
     brainstem?: boolean;
     shownAtlas?: 'destrieux' | 'hcp-mmp';
     /** What the other tabs find, whatever the words. */
@@ -71,7 +74,14 @@
       }),
     ),
     ...(untrack(() => brainstem)
-      ? [region('aseg:midline:16', 'midline', 'structure', 'aseg', 'Brain-Stem')]
+      ? [
+          region('aseg:midline:16', 'midline', 'structure', 'aseg', 'Brain-Stem'),
+          asRegion({
+            ...region('t:right:facial', 'right', 'tissue-region', 'nextbrain', 'facial_nucleus'),
+            source_label_id: 10666,
+            cut_atlases: [],
+          }),
+        ]
       : []),
     region('a:left:cerebellum', 'left', 'structure', 'aseg', 'Left-Cerebellum-Cortex'),
     // Drawn once its layer downloads, which can fail.

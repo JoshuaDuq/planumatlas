@@ -57,7 +57,7 @@ The outlines were drawn from the 0.1 mm label maps. On four of the seven section
 
 ## Display
 
-**Donor tissue** is in the region sheet of a NextBrain region. The left and right regions of a label have the same section, on CDMD and on the [MNI template](mni-template.md). The brainstem sections are shown for the brainstem, midbrain, pons and medulla, and for the periaqueductal grey, pontine nuclei and inferior olive, which have no section of their own. Structures are numbered from anterior to posterior. The Anatomy search also finds the structures outlined on them, such as the hypoglossal nucleus, when no region of the brain has that name. A result opens the section with the structure marked.
+**Donor tissue** is in the region sheet of a NextBrain region. The left and right regions of a label have the same section, on CDMD and on the [MNI template](mni-template.md). The brainstem sections are shown for the brainstem, midbrain, pons and medulla, and for the periaqueductal grey, pontine nuclei and inferior olive, which have no section of their own. Structures are numbered from anterior to posterior. The Anatomy search also finds the structures outlined on them, such as the hypoglossal nucleus, when no region that can be selected has that name. A result opens the section with the structure marked.
 
 **Compare donor sections** shows a second label's section beside the first at the same scale. The two sections are not registered to each other. **Ruler** gives the straight distance between two points of a section to 0.1 mm. The length is approximate and applies only to the prepared section.
 

@@ -137,6 +137,14 @@
   const total = $derived(groupsHere.size + structureCount);
   /** Whether anything here has the words as typed: a guess does not. */
   const answered = $derived(found.guess ? groupsHere.size > 0 : total > 0);
+  /** Whether one of them can be chosen: a structure too small for the cut is listed, and cannot. */
+  const openable = $derived(
+    answered &&
+      (groupsHere.size > 0 ||
+        everySection.some(({ structures }) =>
+          structures.some((sides) => sides.some((row) => !UNREVEALABLE.has(row.reason))),
+        )),
+  );
   /** The sections as listed: the first RESULT_CAP structures, in their order. */
   const sections = $derived.by(() => {
     let room = RESULT_CAP;
@@ -163,9 +171,9 @@
       };
     }),
   );
-  /** Where no name here has the words, the structures so named on the donor sections. */
+  /** Where nothing so named here can be chosen, the structures so named on the donor sections. */
   const onSections = $derived(
-    trimmed && !answered
+    trimmed && !openable
       ? sectionSearch.component?.(
           groups.flatMap((group) => group.rows),
           trimmed,
@@ -188,7 +196,7 @@
     new Map(named.map(({ sides, sentence }) => [sides[0]!.region.id, sentence])),
   );
   $effect(() => {
-    if (trimmed && !answered) void loadDefinitionSearch();
+    if (trimmed && !openable) void loadDefinitionSearch();
   });
   /** The names a misspelt search comes close to, in one list, each row saying where it is. */
   const guesses = $derived(
