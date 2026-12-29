@@ -1,14 +1,22 @@
 // The stage status: the loading progress, the failure screen, and the focus and announcement rules.
+import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { localAnatomy } from '../../lib/core/assets/local-anatomy.ts';
 import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+import { keepsOpenScan } from '../../lib/state/kept-scan.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import Fixture from './stage-status-test-support.svelte';
 
 vi.mock('../../lib/core/assets/published-assets.ts', () => ({
   reloadWithoutStoredModels: vi.fn(),
 }));
+vi.mock('../../lib/core/assets/local-anatomy.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/core/assets/local-anatomy.ts')>()),
+  localAnatomy: vi.fn(() => null),
+}));
+vi.mock('../../lib/state/kept-scan.ts', () => ({ keepsOpenScan: vi.fn(() => false) }));
 
 const announced = () => document.getElementById('announcer')!.textContent;
 const message = () => document.getElementById('stage-message');
@@ -392,6 +400,75 @@ describe('context lost', () => {
     await view.rerender({ status: 'ready' });
     expect(announced()).toBe('');
     expect(message()).toBeNull();
+  });
+
+  describe('and not given back', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    const GONE =
+      'The 3D view did not come back. Reload the page from the browser’s menu or toolbar.';
+    const text = () => message()!.textContent?.trim();
+    const wait = async (ms: number) => {
+      await vi.advanceTimersByTimeAsync(ms);
+      flushSync();
+    };
+
+    test('says so after five seconds, aloud too, and focus stays on the message', async () => {
+      const view = await render(Fixture, { status: 'ready' });
+      document.getElementById('dock-tool')!.focus();
+      await view.rerender({ status: 'context-lost' });
+      await wait(4999);
+      expect(text()).toBe('The 3D view was interrupted by the graphics driver. Restoring…');
+      expect(document.activeElement).toBe(message());
+      expect(document.querySelectorAll('.stage-status button')).toHaveLength(0);
+      await wait(1);
+      expect(text()).toBe(GONE);
+      expect(document.activeElement).toBe(message());
+      await wait(1000);
+      expect(announced()).toBe(GONE);
+      vi.useRealTimers();
+      await expectAxeClean();
+    });
+
+    test('a view that returns late takes the message with it, and the next loss waits again', async () => {
+      const view = await render(Fixture, { status: 'context-lost' });
+      await wait(5000);
+      expect(text()).toBe(GONE);
+      await view.rerender({ status: 'ready' });
+      expect(message()).toBeNull();
+      await view.rerender({ status: 'context-lost' });
+      expect(text()).toBe('The 3D view was interrupted by the graphics driver. Restoring…');
+    });
+
+    test('a view that returns in time is never called lost', async () => {
+      const view = await render(Fixture, { status: 'context-lost' });
+      await wait(4000);
+      await view.rerender({ status: 'ready' });
+      await wait(6000);
+      expect(message()).toBeNull();
+      expect(announced()).toBe('');
+    });
+
+    test('says that reloading closes a scan the browser does not keep, in French under French', async () => {
+      vi.mocked(localAnatomy).mockReturnValue({} as ReturnType<typeof localAnatomy>);
+      const kept = vi.mocked(keepsOpenScan).mockReturnValue(false);
+      const view = await render(Fixture, { status: 'context-lost' });
+      await wait(5000);
+      expect(text()).toBe(`${GONE} Reloading closes your scan.`);
+      await view.rerender({ lang: 'fr' });
+      expect(text()).toContain('Le rechargement ferme votre IRM.');
+      view.unmount();
+      kept.mockReturnValue(true);
+      await render(Fixture, { status: 'context-lost' });
+      await wait(5000);
+      expect(text()).toBe(GONE);
+    });
   });
 
   test('every screen stands on the dark scene in the light theme, so the stage never changes ground', async () => {

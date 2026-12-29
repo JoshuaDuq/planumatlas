@@ -12,6 +12,8 @@
   import { tick, untrack } from 'svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { localAnatomy } from '../../lib/core/assets/local-anatomy.ts';
+  import { keepsOpenScan } from '../../lib/state/kept-scan.ts';
   import { captureInvoker } from '../../lib/ui/focus.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import Progress from '../../lib/ui/Progress.svelte';
@@ -40,9 +42,27 @@
   const percent = $derived(
     progress?.total ? Math.round((progress.loaded / progress.total) * 100) : undefined,
   );
+  /** How long the browser has to give a lost view back before the message says to reload. */
+  const RETURN_MS = 5000;
+  const contextLost = $derived(status === 'context-lost');
+  let gone = $state(false);
+  $effect(() => {
+    if (!contextLost) return;
+    const timer = setTimeout(() => {
+      gone = true;
+      announce(message);
+    }, RETURN_MS);
+    return () => {
+      clearTimeout(timer);
+      gone = false;
+    };
+  });
+  const lost = $derived(
+    !gone ? 'contextLost' : localAnatomy() && !keepsOpenScan() ? 'contextGoneScan' : 'contextGone',
+  );
   const message = $derived(
-    status === 'context-lost'
-      ? t(lang, 'errors').contextLost
+    contextLost
+      ? t(lang, 'errors')[lost]
       : status === 'error'
         ? shown.text
         : progress?.internal

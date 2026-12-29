@@ -10,6 +10,10 @@ export const en = {
   floatTargets:
     'This viewer needs WebGL 2 with floating-point render targets (EXT_color_buffer_float), which this browser or device does not provide. Use a current Firefox, Chrome, Edge or Safari with graphics acceleration turned on, or open Planum on another device.',
   contextLost: 'The 3D view was interrupted by the graphics driver. Restoring…',
+  // Chrome keeps WebGL blocked through a reload the page itself starts.
+  contextGone: 'The 3D view did not come back. Reload the page from the browser’s menu or toolbar.',
+  contextGoneScan:
+    'The 3D view did not come back. Reload the page from the browser’s menu or toolbar. Reloading closes your scan.',
   operations: {
     start: 'Could not load the anatomy.',
     link: 'Could not open this link.',
@@ -56,6 +60,10 @@ export const fr: typeof en = {
   floatTargets:
     'Cette visionneuse nécessite WebGL 2 avec des cibles de rendu à virgule flottante (EXT_color_buffer_float), que ce navigateur ou cet appareil ne fournit pas. Utilisez une version récente de Firefox, Chrome, Edge ou Safari avec l’accélération graphique activée, ou ouvrez Planum sur un autre appareil.',
   contextLost: 'La vue 3D a été interrompue par le pilote graphique. Restauration…',
+  contextGone:
+    'La vue 3D n’a pas pu être rétablie. Rechargez la page depuis le menu ou la barre d’outils du navigateur.',
+  contextGoneScan:
+    'La vue 3D n’a pas pu être rétablie. Rechargez la page depuis le menu ou la barre d’outils du navigateur. Le rechargement ferme votre IRM.',
   operations: {
     start: 'Impossible de charger l’anatomie.',
     link: 'Impossible d’ouvrir ce lien.',

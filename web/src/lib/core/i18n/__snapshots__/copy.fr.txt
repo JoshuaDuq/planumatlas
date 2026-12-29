@@ -893,6 +893,8 @@
   "webgl2": "Cette visionneuse nécessite WebGL 2, que ce navigateur ou cet appareil ne fournit pas. Utilisez une version récente de Firefox, Chrome, Edge ou Safari avec l’accélération graphique activée, ou ouvrez Planum sur un autre appareil.",
   "floatTargets": "Cette visionneuse nécessite WebGL 2 avec des cibles de rendu à virgule flottante (EXT_color_buffer_float), que ce navigateur ou cet appareil ne fournit pas. Utilisez une version récente de Firefox, Chrome, Edge ou Safari avec l’accélération graphique activée, ou ouvrez Planum sur un autre appareil.",
   "contextLost": "La vue 3D a été interrompue par le pilote graphique. Restauration…",
+  "contextGone": "La vue 3D n’a pas pu être rétablie. Rechargez la page depuis le menu ou la barre d’outils du navigateur.",
+  "contextGoneScan": "La vue 3D n’a pas pu être rétablie. Rechargez la page depuis le menu ou la barre d’outils du navigateur. Le rechargement ferme votre IRM.",
   "operations": {
    "start": "Impossible de charger l’anatomie.",
    "link": "Impossible d’ouvrir ce lien.",
