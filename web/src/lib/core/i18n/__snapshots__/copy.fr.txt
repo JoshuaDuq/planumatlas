@@ -4161,6 +4161,10 @@
   "headerSays": [
    "[\"Alpha\",\"\"] → \"L’en-tête du fichier indique Alpha. La carte est lue comme .\"",
    "[\"\",\"Alpha\"] → \"L’en-tête du fichier indique . La carte est lue comme Alpha.\""
+  ],
+  "nameSays": [
+   "[\"Alpha\",\"\"] → \"Le nom du fichier indique l’espace Alpha. La carte est lue comme .\"",
+   "[\"\",\"Alpha\"] → \"Le nom du fichier indique l’espace . La carte est lue comme Alpha.\""
   ]
  },
  "comparison": {

@@ -221,6 +221,33 @@ test('a template that fails leaves the file to be read again in the one before',
   expect(store.state).toEqual({ status: 'ready', name: 'zstat1.nii.gz', summary });
 });
 
+test('the template a file’s name gives goes with the file, and the reader’s own choice outweighs it', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { engine, store } = setup();
+  const read = async (result: MapSummary | Error) => {
+    const opened = store.open(file('space-X_map.nii'), 'x');
+    await loading(engine);
+    expect(store.space).toBe('x');
+    engine.settle(result);
+    await opened;
+  };
+  await read(summary);
+  expect([engine.loaded, store.space]).toEqual(['x', 'x']);
+  store.remove();
+  expect(store.space).toBe('unstated');
+  await read(new MapFileError('zeros'));
+  expect(store.space).toBe('unstated');
+
+  // Choosing "not stated" is a choice too.
+  void store.setSpace('spm12');
+  void store.setSpace('unstated');
+  const opened = store.open(file('space-X_map.nii'), 'x');
+  await loading(engine);
+  engine.settle(summary);
+  await opened;
+  expect([engine.loaded, store.space]).toEqual(['unstated', 'unstated']);
+});
+
 test('the cluster table follows the threshold the map is drawn at, not its scale or opacity', async () => {
   const peak = (threshold: number): Cluster[] => [
     {
@@ -407,7 +434,8 @@ test('a region’s course is the engine’s', async () => {
 async function drawnFirst(space = 'spm12') {
   const context = setup();
   const { engine, store } = context;
-  const opened = store.open(file('zstat1.nii.gz'), space);
+  void store.setSpace(space);
+  const opened = store.open(file('zstat1.nii.gz'));
   await loading(engine);
   engine.settle(summary);
   await opened;

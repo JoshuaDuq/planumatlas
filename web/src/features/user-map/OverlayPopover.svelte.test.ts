@@ -474,6 +474,93 @@ test('a header that names scanner or Talairach coordinates is said beside the te
     .not.toBeInTheDocument();
 });
 
+const templates = {
+  spaces: [
+    { id: 'mni152nlin2009casym', label: 'MNI152NLin2009cAsym', description: '' },
+    { id: 'spm12', label: 'SPM12 (TPM)', description: '' },
+  ],
+  unstated: { reads_as: 'mni152nlin2009casym', alternatives: [] },
+} as unknown as CoordinateSpaces;
+
+/** Choose a file and let it be read into `slot`. */
+async function chosen(engines: ReturnType<typeof createFakeUserMap>, name: string, slot = 0) {
+  choose(name);
+  const engine = engines.maps[slot]!;
+  await expect.poll(() => engine.loading).toBe(true);
+  engine.settle({ ...summary, xform: 1 });
+  await expect.element(page.getByText(name, { exact: true })).toBeVisible();
+}
+
+test('a BIDS name in MNI152NLin2009cAsym is read in it, unless the reader chose a template', async () => {
+  const engines = createFakeUserMap(true);
+  const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
+  await render(OverlayPopover, { map: maps, spaces: templates, lang: 'fr', onPlace() {} });
+  const space = () => maps.maps.map((map) => map.space);
+  await chosen(engines, 'sub-01_space-MNI152NLin2009cAsym_stat-z_statmap.nii.gz');
+  expect(space()[0]).toBe('mni152nlin2009casym');
+  await expect
+    .element(page.getByText('Le nom du fichier', { exact: false }))
+    .not.toBeInTheDocument();
+  // The next names no space, or one that is not published, so its template is not stated again.
+  await chosen(engines, 'zstat1.nii.gz');
+  expect(space()[0]).toBe('unstated');
+  await chosen(engines, 'sub-01_space-MNI152NLin6Asym_stat-z_statmap.nii.gz');
+  expect(space()[0]).toBe('unstated');
+  // Beside it, a second map is told by its own name.
+  await userEvent.click(page.getByRole('button', { name: fr.add }));
+  await chosen(engines, 'sub-02_space-MNI152NLin2009cAsym_stat-z_statmap.nii.gz', 1);
+  expect(space()).toEqual(['unstated', 'mni152nlin2009casym']);
+
+  await userEvent.click(page.getByRole('button', { name: fr.remove }));
+  void maps.maps[0]!.setSpace('spm12');
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  engines.maps[0]!.settle(summary);
+  await userEvent.click(page.getByRole('button', { name: fr.another }));
+  await chosen(engines, 'sub-03_space-MNI152NLin2009cAsym_stat-z_statmap.nii.gz');
+  expect(space()[0]).toBe('spm12');
+  await expect
+    .element(page.getByText(overlayTable.fr.nameSays('MNI152NLin2009cAsym', 'SPM12 (TPM)')))
+    .toBeVisible();
+  await userEvent.click(page.getByRole('button', { name: fr.add }));
+  await chosen(engines, 'sub-04_space-MNI152NLin2009cAsym_stat-z_statmap.nii.gz', 1);
+  expect(space()).toEqual(['spm12', 'spm12']);
+});
+
+test('a BIDS name that gives another space than the map is read in is said, in place of the header', async () => {
+  const { nameSays, headerSays, header } = overlayTable.fr;
+  const engines = createFakeUserMap(true);
+  const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
+  await render(OverlayPopover, { map: maps, spaces: templates, lang: 'fr', onPlace() {} });
+  const template = 'MNI152NLin2009cAsym';
+  // A participant's own space, and standard spaces that are not published here.
+  for (const name of ['T1w', 'individual', 'MNI152NLin6Asym', 'MNI305', 'Talairach']) {
+    await chosen(engines, `sub-01_space-${name}_stat-z_statmap.nii.gz`);
+    await expect.element(page.getByText(nameSays(name, template))).toBeVisible();
+    await expect.element(page.getByText(headerSays(header[1]!, template))).not.toBeInTheDocument();
+  }
+  // SPM12's space goes by its BIDS name.
+  await chosen(engines, 'sub-01_space-IXI549Space_stat-z_statmap.nii.gz');
+  await expect.element(page.getByText(nameSays('IXI549Space', template))).toBeVisible();
+  void maps.maps[0]!.setSpace('spm12');
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  engines.maps[0]!.settle({ ...summary, xform: 1 });
+  await expect.element(page.getByText(headerSays(header[1]!, 'SPM12 (TPM)'))).toBeVisible();
+  await expect
+    .element(page.getByText('Le nom du fichier', { exact: false }))
+    .not.toBeInTheDocument();
+  cleanup();
+
+  // A scan is read in its own space, which these names may well give.
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const own = createFakeUserMap(true);
+  const scan = createUserMapStore({ engine: own, display: { color: 'atlas', setColor() {} } });
+  await render(OverlayPopover, { map: scan, spaces: folder, lang: 'fr', onPlace() {} });
+  await chosen(own, 'sub-01_space-T1w_stat-z_statmap.nii.gz');
+  await expect
+    .element(page.getByText('Le nom du fichier', { exact: false }))
+    .not.toBeInTheDocument();
+});
+
 test('OVERLAY-2 · an empty table names the filter that emptied it, and offers no peak to choose', async () => {
   // Clusters at a threshold under 5 only; the fake leaves the minimum size to the reader.
   const map = await opened(summary, (threshold) =>

@@ -7,6 +7,7 @@
   import { tick } from 'svelte';
   import { nativeSpace, scannerSpace } from '../../lib/core/coordinates/spaces.ts';
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { entity } from '../../lib/core/user-map/file-name.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
   import type { CoordinateSpaces, Language, LinkedMap } from '../../lib/types/index.ts';
@@ -69,12 +70,15 @@
   }
 
   function read(file: File) {
+    // A BIDS name gives MNI152NLin2009cAsym by its published label.
+    const space = entity(file.name, 'space');
+    const named = spaces.spaces.find(({ label }) => label === space)?.id ?? null;
     if (adding && map.free !== null) {
       picked = readInto = map.free;
-      void map.add(file);
+      void map.add(file, named);
     } else {
       readInto = layer.slot;
-      void layer.open(file);
+      void layer.open(file, named);
     }
   }
 

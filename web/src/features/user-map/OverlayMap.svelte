@@ -10,6 +10,7 @@
   import * as tableWords from '../../lib/core/i18n/areas/overlayTable.ts';
   import { inScannerSpace, readIn } from '../../lib/core/coordinates/spaces.ts';
   import { clusterCsv, peakLabel } from '../../lib/core/user-map/cluster-csv.ts';
+  import { entity } from '../../lib/core/user-map/file-name.ts';
   import { SMALL_MM3, regionCsv } from '../../lib/core/user-map/region-csv.ts';
   import {
     COLOUR_SCALE_IDS,
@@ -188,10 +189,18 @@
   // Loaded with the tool rather than with the page.
   const tableCopy = $derived(lang === 'fr' ? tableWords.fr : tableWords.en);
   let tabling = $state<'idle' | 'loading' | 'error'>('idle');
-  // The space the file's header names, where that is not a template and the map is read in one.
-  const namedSpace = $derived(
-    inScannerSpace(spaces, layer.space) ? undefined : tableCopy.header[ready.summary.xform ?? 0],
-  );
+  // What the file says of its space against the template it is read in: its name, else its header.
+  const otherSpace = $derived.by(() => {
+    if (inScannerSpace(spaces, layer.space)) return null;
+    const { id, label } = readIn(spaces, layer.space);
+    const named = entity(ready.name, 'space');
+    // BIDS calls the space of SPM12's templates IXI549Space.
+    if (named && named !== label && !(named === 'IXI549Space' && id === 'spm12')) {
+      return tableCopy.nameSays(named, label);
+    }
+    const header = tableCopy.header[ready.summary.xform ?? 0];
+    return header ? tableCopy.headerSays(header, label) : null;
+  });
   // A map in this brain's own space is placed without a registration.
   const registered = $derived(!readIn(spaces, layer.space).native);
 
@@ -260,9 +269,7 @@
   </p>
 {/if}
 <p class="hint">{summary()}</p>
-{#if namedSpace}
-  <p class="hint">{tableCopy.headerSays(namedSpace, readIn(spaces, layer.space).label)}</p>
-{/if}
+{#if otherSpace}<p class="hint">{otherSpace}</p>{/if}
 <div class="stage-field">
   <Switch label={copy.show} bind:checked={() => layer.shown, (shown) => layer.setShown(shown)} />
 </div>

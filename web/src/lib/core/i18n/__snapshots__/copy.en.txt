@@ -4161,6 +4161,10 @@
   "headerSays": [
    "[\"Alpha\",\"\"] → \"The file’s header gives Alpha. The map is read as .\"",
    "[\"\",\"Alpha\"] → \"The file’s header gives . The map is read as Alpha.\""
+  ],
+  "nameSays": [
+   "[\"Alpha\",\"\"] → \"The file’s name gives the space Alpha. The map is read as .\"",
+   "[\"\",\"Alpha\"] → \"The file’s name gives the space . The map is read as Alpha.\""
   ]
  },
  "comparison": {

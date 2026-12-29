@@ -1,5 +1,5 @@
 /**
- * The Overlay tool's region table of a map, and the space its header names. Loaded with the tool; the rest
+ * The Overlay tool's region table of a map, and the space its header or name gives. Loaded with the tool; the rest
  * of the tool's wording is `overlay`.
  */
 export const en = {
@@ -16,6 +16,9 @@ export const en = {
   header: { 1: 'scanner coordinates', 3: 'Talairach coordinates' } as Record<number, string>,
   headerSays: (named: string, template: string): string =>
     `The file’s header gives ${named}. The map is read as ${template}.`,
+  /** The label of the BIDS `space` entity in the file's name, where the map is read in another space. */
+  nameSays: (named: string, template: string): string =>
+    `The file’s name gives the space ${named}. The map is read as ${template}.`,
 };
 
 export const fr: typeof en = {
@@ -31,4 +34,6 @@ export const fr: typeof en = {
   header: { 1: 'des coordonnées du scanner', 3: 'des coordonnées de Talairach' },
   headerSays: (named, template) =>
     `L’en-tête du fichier indique ${named}. La carte est lue comme ${template}.`,
+  nameSays: (named, template) =>
+    `Le nom du fichier indique l’espace ${named}. La carte est lue comme ${template}.`,
 };

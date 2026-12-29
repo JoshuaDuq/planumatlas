@@ -128,14 +128,14 @@ export function createUserMapStore({
     },
     /**
      * Read a map into an empty slot, on top of the map there is; its threshold and scale start at the
-     * defaults. A file is read in that map's template.
+     * defaults. A file is read in that map's template, or in `named` as `open` says.
      */
-    add(source: File | LinkedMap): Promise<void> {
+    add(source: File | LinkedMap, named: string | null = null): Promise<void> {
       const [map] = empty();
       if (!map) throw new Error('Every map slot holds a map.');
       const other = listed()[0];
       setTop(map.slot);
-      return map.open(source, other?.space);
+      return map.open(source, named, other?.template);
     },
     /** The NeuroVault images a link carries, the one on top last: never the reader's own files. */
     get linked(): LinkedMap[] {
@@ -205,6 +205,9 @@ function createMapLayer({
 }) {
   let state = $state.raw<UserMapState>({ status: 'empty' });
   let space = $state(UNSTATED);
+  // The template files are read in, and whether the reader chose it: only then does it outweigh the
+  // one a file's name gives, which holds for that file alone.
+  let template = { space: UNSTATED, chosen: false };
   let settings = $state.raw<MapDisplay>({
     threshold: Number.NaN,
     max: 1,
@@ -338,6 +341,7 @@ function createMapLayer({
     signal.throwIfAborted();
     record = found;
     space = asked.space ?? found.space;
+    template = { space, chosen: false };
     return downloadImage(found, signal);
   }
 
@@ -398,7 +402,10 @@ function createMapLayer({
     } catch (error) {
       if (signal.aborted || (error as Error).name === 'AbortError') return;
       // Another template that failed leaves the file to be read again in the one before.
-      if (!keep) file = null;
+      if (!keep) {
+        file = null;
+        space = template.space;
+      }
       failed(name, error);
     }
   }
@@ -411,6 +418,10 @@ function createMapLayer({
     /** The published template the file is read in, or `unstated`. */
     get space() {
       return space;
+    },
+    /** The template the next file is read in, unless its name gives one and the reader chose none. */
+    get template() {
+      return template;
     },
     get settings() {
       return settings;
@@ -519,18 +530,27 @@ function createMapLayer({
       };
     },
     /**
-     * Read a file in the chosen template, or `inSpace`, or a NeuroVault image in the one it states. Its
-     * threshold and scale start at the defaults, or as the link that names the image gives them.
+     * Read a file in the template the reader chose, else in `named`, the one its name gives, or a
+     * NeuroVault image in the one it states. Its threshold and scale start at the defaults, or as the
+     * link that names the image gives them.
      */
-    open(source: File | LinkedMap, inSpace: string = space): Promise<void> {
+    open(
+      source: File | LinkedMap,
+      named: string | null = null,
+      from: typeof template = template,
+    ): Promise<void> {
       image = source instanceof File ? null : source;
       record = null;
-      if (!image) space = inSpace;
+      if (!image) {
+        template = from;
+        space = from.chosen ? from.space : (named ?? from.space);
+      }
       return read(source, null);
     },
     /** Read the open map again in another template, keeping how it is drawn. */
     setSpace(next: string): Promise<void> {
       space = next;
+      template = { space, chosen: true };
       return file ? read(file, settings) : Promise.resolve();
     },
     /** A threshold, scale or opacity the stage cannot draw keeps the map hidden until it can. */
@@ -552,6 +572,7 @@ function createMapLayer({
       file = null;
       image = null;
       record = null;
+      space = template.space;
       engine.clear();
       state = { status: 'empty' };
       shown = true;
