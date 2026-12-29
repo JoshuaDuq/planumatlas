@@ -284,7 +284,7 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefix web
 
-      # Every Playwright image in this file, web-e2e's included, against the installed Playwright
+      # Every Playwright image in the workflows, web-e2e's included, against the installed Playwright
       # and the registry's digest for its tag. Run once on shard 1 instead of hitting MCR 4x.
       - name: Check the image matches Playwright
         if: matrix.shard == 1
@@ -293,10 +293,10 @@ jobs:
           version=$(node -p "require('./web/node_modules/playwright-core/package.json').version")
           tag="mcr.microsoft.com/playwright:v$version-noble"
           digest=$(curl -fsSI -H 'Accept: application/vnd.oci.image.index.v1+json' "https://mcr.microsoft.com/v2/playwright/manifests/v$version-noble" | tr -d '\r' | grep -i '^docker-content-digest:' | cut -d' ' -f2) || { echo "::error::The registry gave no digest for v$version-noble"; exit 1; }
-          images=$(sed -n 's/^ *image: \(mcr\.microsoft\.com\/playwright:\)/\1/p' .github/workflows/tests.yml)
-          test -n "$images" || { echo "::error::No Playwright image found in tests.yml"; exit 1; }
+          images=$(sed -n 's/^ *image: \(mcr\.microsoft\.com\/playwright:\)/\1/p' .github/workflows/*.yml)
+          test -n "$images" || { echo "::error::No Playwright image found in the workflows"; exit 1; }
           for image in $images; do
-            test "$image" = "$tag@$digest" || { echo "::error::The container image is $image; for Playwright $version set every image in tests.yml to $tag@$digest"; exit 1; }
+            test "$image" = "$tag@$digest" || { echo "::error::The container image is $image; for Playwright $version set every image in tests.yml and connector.yml to $tag@$digest"; exit 1; }
           done
 
       # Headed under Xvfb, so the browser has a mouse: headless Linux has no pointing device and

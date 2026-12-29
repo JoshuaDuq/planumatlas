@@ -40,6 +40,7 @@ left out. These distances are the subject's, along axes aligned with the MNI tem
 ```bash
 npm ci --prefix ../web --ignore-scripts
 npm ci && npm test          # builds first; the view's tests need Chrome
+npm run check               # types; reads the files of the build
 npm start                  # http://127.0.0.1:3917/mcp
 npx wrangler dev           # the Cloudflare Worker, at http://localhost:8787/mcp
 node host/server.ts        # http://127.0.0.1:3918/host?region=thalamus, a local test host
@@ -61,6 +62,9 @@ in `wrangler.jsonc`. `npm run build` writes every MRI section, 1 mm apart, to `d
 ```bash
 npm run build && npx wrangler deploy
 ```
+
+Deployment is manual. When a push to `main` changes a file the Worker is built from, the summary of the
+Connector workflow asks for a redeploy.
 
 Any change to what the server receives or logs also requires a change to the
 [privacy policy](../docs/reference/connector-privacy.md).

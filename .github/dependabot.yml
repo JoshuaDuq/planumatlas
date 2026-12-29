@@ -11,7 +11,8 @@ updates:
   # The Svelte app in web/. Pins that must move together come in one pull request:
   # @vitest/browser-playwright requires vitest's exact version and vitest-browser-svelte its major,
   # @types/three describes one three release, and @axe-core/playwright requires axe-core's minor.
-  # @playwright/test stays ungrouped because it also names the container image in tests.yml.
+  # @playwright/test stays ungrouped because it also names the container image in tests.yml and
+  # connector.yml.
   - package-ecosystem: npm
     directory: /web
     schedule:
@@ -35,6 +36,26 @@ updates:
           - "@types/three"
           - "axe-core"
           - "@axe-core/*"
+  # The Claude connector in mcp-app/, which ships its npm dependencies in the Worker and the card.
+  - package-ecosystem: npm
+    directory: /mcp-app
+    schedule:
+      interval: weekly
+    groups:
+      mcp:
+        patterns: ["@modelcontextprotocol/*", "zod"]
+      three:
+        patterns: ["three", "@types/three"]
+      gltf-transform:
+        patterns: ["@gltf-transform/*"]
+      connector-minor-and-patch:
+        update-types: ["minor", "patch"]
+        exclude-patterns:
+          - "@modelcontextprotocol/*"
+          - "zod"
+          - "three"
+          - "@types/three"
+          - "@gltf-transform/*"
   # The Python pipeline and the docs build (pyproject.toml and uv.lock), grouped by role so docs
   # bumps do not open separate PRs alongside pipeline dependencies.
   - package-ecosystem: uv
