@@ -72,7 +72,7 @@ A minimum cluster size $k$, in the file's voxels, removes clusters of fewer than
 
 ### Series
 
-The volumes of a series share one threshold and one colour scale, set from the range of all volumes. Clusters are listed for the volume displayed. Volume times come from the header's offset and spacing when it gives a unit of time. During playback, the frames between two volumes are linear interpolations.
+The volumes of a series lie along the file's fourth dimension, or along the fifth in an AFNI file of several sub-bricks. A fifth dimension with an intent code is refused, because the NIfTI-1 standard reserves it for vectors, matrices and the parameters of a statistic. The volumes of a series share one threshold and one colour scale, set from the range of all volumes. Clusters are listed for the volume displayed. Volume times come from the header's offset and spacing when it gives a unit of time. Sub-bricks have no times. During playback, the frames between two volumes are linear interpolations.
 
 ### Two maps
 

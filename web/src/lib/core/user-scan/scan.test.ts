@@ -137,6 +137,14 @@ describe('readScan', () => {
     expect(new Set((await readScan(scan)).volumes[0])).toEqual(new Set([0.125]));
   });
 
+  it('refuses several volumes along the fifth dimension, which a map may hold', async () => {
+    const scan = new Uint8Array(NIFTI_HEADER_BYTES + 2 * 4 * 5 * 6 * 2);
+    scan.set(new Uint8Array(file(1, 1, [-2, -3, -4])));
+    const view = new DataView(scan.buffer);
+    [5, 4, 5, 6, 1, 2].forEach((n, i) => view.setInt16(40 + 2 * i, n, true));
+    await expect(readScan(scan.buffer)).rejects.toMatchObject({ code: 'dimensions' });
+  });
+
   it('refuses a grid in metres or micrometres, which brainchop would read as millimetres', async () => {
     for (const spatial of [1, 3]) {
       const scan = file(1, 1, [-2, -3, -4]);

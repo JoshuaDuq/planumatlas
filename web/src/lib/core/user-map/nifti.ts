@@ -8,7 +8,10 @@ export const MAX_VOXELS = 32 * 2 ** 20;
 /** The most values a series may hold across its volumes: 256 MB as float32. */
 export const MAX_VALUES = 64 * 2 ** 20;
 
-/** A NIfTI-1 image as nibabel reads it: one 3-D volume, or a series of them along the fourth axis. */
+/**
+ * A NIfTI-1 image as nibabel reads it: one 3-D volume, or a series of them along the fourth axis,
+ * or a map's fifth.
+ */
 export interface NiftiImage {
   shape: [number, number, number];
   /** Voxel indices (i, j, k) to world millimetres, row-major 4×4, from nibabel's affine convention. */
@@ -123,7 +126,7 @@ export function readNifti(
 /**
  * Read a map for Overlay, where a zero voxel has no value. An intercept leaves integers no exact zero
  * (nibabel saves a float map so under an int16 header), so a value within half a stored step of zero
- * reads as zero: the file cannot tell the two apart.
+ * reads as zero: the file cannot tell the two apart. AFNI's sub-bricks are read as a series.
  */
 export function readMap(buffer: ArrayBuffer): Promise<NiftiImage> {
   return read(buffer, { units: 'convert', most: MAX_VOXELS, map: true });
@@ -138,8 +141,8 @@ interface Reading {
 async function read(buffer: ArrayBuffer, { units, most, map }: Reading): Promise<NiftiImage> {
   const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
   const view =
-    head[0] === 0x1f && head[1] === 0x8b ? await inflate(buffer, most) : new DataView(buffer);
-  const { little, shape, count, type, offset, end } = layout(view, most);
+    head[0] === 0x1f && head[1] === 0x8b ? await inflate(buffer, most, map) : new DataView(buffer);
+  const { little, shape, count, timed, type, offset, end } = layout(view, most, map);
   if (units === 'millimetres' && !usesMillimetres(view)) throw new MapFileError('spatialUnits');
   const voxels = shape[0] * shape[1] * shape[2];
   if (end > view.byteLength) {
@@ -178,17 +181,17 @@ async function read(buffer: ArrayBuffer, { units, most, map }: Reading): Promise
     shape,
     voxelToWorld,
     volumes,
-    ...seriesTiming(view, little, count),
+    ...(timed ? seriesTiming(view, little) : { secondsPerVolume: null }),
     xform,
     intent: view.getInt16(68, little),
     description,
   };
 }
 
-function seriesTiming(view: DataView, little: boolean, count: number) {
+function seriesTiming(view: DataView, little: boolean) {
   const unit = TIME_UNITS[view.getUint8(123) & 0x38];
   const spacing = view.getFloat32(92, little);
-  if (count < 2 || !unit || !Number.isFinite(spacing) || spacing <= 0) {
+  if (!unit || !Number.isFinite(spacing) || spacing <= 0) {
     return { secondsPerVolume: null };
   }
   const offset = view.getFloat32(136, little);
@@ -211,7 +214,7 @@ export function readMapFile(file: Blob): Promise<ArrayBuffer> {
  * then the file fills one buffer of the length it states. A stream that runs past it is cancelled
  * and refused, never cut short, so a small gzip of zeros cannot fill the tab's memory.
  */
-async function inflate(buffer: ArrayBuffer, most: number): Promise<DataView> {
+async function inflate(buffer: ArrayBuffer, most: number, map: boolean): Promise<DataView> {
   const reader = slices(buffer).pipeThrough(new DecompressionStream('gzip')).getReader();
   // The stream failing, read or cancelled (the next slice may have failed meanwhile), is a damaged gzip.
   const damaged = (cause: unknown): never => {
@@ -223,7 +226,7 @@ async function inflate(buffer: ArrayBuffer, most: number): Promise<DataView> {
     const { value: chunk } = await reader.read().catch(damaged);
     if (!chunk) return new DataView(file.buffer, 0, length);
     try {
-      file = kept(file, length, chunk, most);
+      file = kept(file, length, chunk, most, map);
     } catch (refused) {
       await reader.cancel().catch(damaged);
       throw refused;
@@ -241,6 +244,7 @@ function kept(
   length: number,
   chunk: Uint8Array,
   most: number,
+  map: boolean,
 ): Uint8Array<ArrayBuffer> {
   const total = length + chunk.length;
   if (length >= HEADER_BYTES) {
@@ -251,7 +255,7 @@ function kept(
   const header = Math.min(chunk.length, HEADER_BYTES - length);
   file.set(chunk.subarray(0, header), length);
   if (total < HEADER_BYTES) return file;
-  const { end } = layout(new DataView(file.buffer), most);
+  const { end } = layout(new DataView(file.buffer), most, map);
   if (total > end) throw new MapFileError('inflated', [end]);
   const whole = new Uint8Array(end);
   whole.set(file);
@@ -282,7 +286,7 @@ export function slices(buffer: ArrayBuffer): ReadableStream<Uint8Array<ArrayBuff
  * Where a file's values lie, from its header: everything checked before a value is read, so a
  * .nii.gz is refused for it before it is inflated.
  */
-function layout(view: DataView, most: number) {
+function layout(view: DataView, most: number, map: boolean) {
   const little = byteOrder(view);
   if (view.byteLength < HEADER_BYTES) throw new MapFileError('header');
 
@@ -294,7 +298,7 @@ function layout(view: DataView, most: number) {
     throw new MapFileError('magic');
   }
 
-  const { shape, count } = imageShape(view, little, most);
+  const { shape, count, timed } = imageShape(view, little, most, map);
 
   const code = view.getInt16(70, little);
   const type = DATA_TYPES[code];
@@ -314,7 +318,7 @@ function layout(view: DataView, most: number) {
   if (end > MAX_FILE_BYTES) {
     throw new MapFileError('declared', [end, MAX_FILE_BYTES]);
   }
-  return { little, shape, count, type, offset, end };
+  return { little, shape, count, timed, type, offset, end };
 }
 
 /** True for little-endian, from `sizeof_hdr`. */
@@ -328,7 +332,7 @@ function byteOrder(view: DataView): boolean {
   throw new MapFileError('notNifti');
 }
 
-function imageShape(view: DataView, little: boolean, most: number) {
+function imageShape(view: DataView, little: boolean, most: number, map: boolean) {
   const dim = Array.from({ length: 8 }, (_, i) => view.getInt16(40 + 2 * i, little));
   const rank = dim[0];
   if (rank < 3 || rank > 7) {
@@ -338,7 +342,10 @@ function imageShape(view: DataView, little: boolean, most: number) {
   if (sizes.some((n) => n < 1)) {
     throw new MapFileError('emptyAxis', [sizes.join(' × ')]);
   }
-  if (sizes.slice(4).some((n) => n > 1)) {
+  // The axis the volumes lie along, from 0. AFNI puts a dataset's sub-bricks on the fifth, without an
+  // intent (thd_niftiwrite.c); under one, NIfTI-1 keeps vectors or a statistic's parameters there.
+  const volumeAxis = map && sizes[3] === 1 && view.getInt16(68, little) === 0 ? 4 : 3;
+  if (sizes.slice(volumeAxis + 1).some((n) => n > 1)) {
     throw new MapFileError('dimensions', [sizes.join(' × ')]);
   }
   const shape = sizes.slice(0, 3) as [number, number, number];
@@ -346,11 +353,11 @@ function imageShape(view: DataView, little: boolean, most: number) {
   if (voxels > most) {
     throw new MapFileError('tooLarge', [shape.join(' × '), most]);
   }
-  const count = sizes[3] ?? 1;
+  const count = sizes[volumeAxis] ?? 1;
   if (voxels * count > MAX_VALUES) {
     throw new MapFileError('tooManyVolumes', [count, Math.floor(MAX_VALUES / voxels)]);
   }
-  return { shape, count };
+  return { shape, count, timed: count > 1 && volumeAxis === 3 };
 }
 
 /** nibabel's `get_best_affine()` after the fixes its header check makes on load, and its code. */

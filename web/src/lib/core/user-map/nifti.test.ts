@@ -261,6 +261,45 @@ test('a series reads each volume in the file’s order, and its spacing in secon
   assert.equal((await readNifti(series(3, 2 | 8, 0))).secondsPerVolume, null);
 });
 
+/** `series` as AFNI's thd_niftiwrite.c lays out sub-bricks, x × y × z × 1 × n, under `intent`. */
+function bricks(count: number, intent = 0, dims: number[] = [1, count]): ArrayBuffer {
+  const file = series(count, 2 | 8, 2);
+  const view = new DataView(file);
+  view.setInt16(40, 3 + dims.length, true);
+  dims.forEach((n, i) => view.setInt16(48 + 2 * i, n, true));
+  view.setInt16(68, intent, true);
+  return file;
+}
+
+test('AFNI’s sub-bricks along the fifth dimension read as a series without times, whole or gzipped', async () => {
+  const { volumes } = await readNifti(series(3, 2 | 8, 2));
+  for (const file of [bricks(3), gzip(bricks(3))]) {
+    const image = await readMap(file);
+    assert.deepEqual(image.volumes, volumes);
+    assert.deepEqual([image.secondsPerVolume, image.timeOffsetSeconds], [null, undefined]);
+  }
+  assert.equal((await readMap(bricks(1))).volumes.length, 1);
+  // Along the fourth the same volumes are a series in time.
+  assert.equal((await readMap(series(3, 2 | 8, 2))).secondsPerVolume, 2);
+});
+
+test('a fifth dimension that holds a vector, a statistic’s parameters or a second axis is refused', async () => {
+  // NIfTI-1: matrices, displacements, vectors, points, triangles, quaternions, RGB(A); then a T or P
+  // statistic, whose fifth dimension holds its parameters.
+  for (const intent of [1004, 1005, 1006, 1007, 1008, 1009, 1010, 2003, 2004, 3, 22]) {
+    await assert.rejects(readMap(bricks(3, intent)), { code: 'dimensions' }, `intent ${intent}`);
+  }
+  for (const dims of [
+    [3, 2],
+    [1, 3, 2],
+    [1, 1, 3],
+  ]) {
+    await assert.rejects(readMap(bricks(6, 0, dims)), { code: 'dimensions' }, dims.join());
+  }
+  // Only a map: every other reader keeps to four.
+  await assert.rejects(readNifti(bricks(3)), { code: 'dimensions' });
+});
+
 test('series times include the NIfTI time origin in the same units as the spacing', async () => {
   const times = async (units: number, spacing: number, offset: number) => {
     const file = series(3, 2 | units, spacing);
