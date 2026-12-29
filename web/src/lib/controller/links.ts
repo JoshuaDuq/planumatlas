@@ -44,7 +44,7 @@ import type {
 } from '../types/index.ts';
 
 /** Failures of a linked image that asking NeuroVault again can cure. */
-const RETRIED: ReadonlySet<unknown> = new Set(['asset-fetch', 'noImage']);
+const RETRIED: ReadonlySet<unknown> = new Set(['asset-fetch', 'noImage', 'noFile']);
 
 const CUT_LINKS: ReadonlySet<string> = new Set(['sagittal', 'coronal', 'axial', 'oblique']);
 

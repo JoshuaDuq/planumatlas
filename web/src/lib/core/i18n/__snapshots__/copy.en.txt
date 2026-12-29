@@ -1849,7 +1849,8 @@
    "notMni": "NeuroVault finds that this image does not line up with its MNI template.",
    "labels": "This image is a parcellation: its values are label numbers, not measurements.",
    "pValues": "This is a map of p values, where the smallest are the strongest; a threshold here would draw the weakest.",
-   "noVolume": "NeuroVault holds no volume for this image."
+   "noVolume": "NeuroVault holds no volume for this image.",
+   "noFile": "NeuroVault did not provide this image’s file, which may be missing there."
   }
  },
  "reasons": {

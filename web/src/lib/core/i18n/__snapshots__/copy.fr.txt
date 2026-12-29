@@ -1849,7 +1849,8 @@
    "notMni": "Selon NeuroVault, cette image n’est pas alignée sur son gabarit MNI.",
    "labels": "Cette image est une parcellisation<NNBSP>: ses valeurs sont des numéros de parcelles, pas des mesures.",
    "pValues": "C’est une carte de valeurs p, où les plus petites sont les plus fortes<NNBSP>; un seuil afficherait ici les plus faibles.",
-   "noVolume": "NeuroVault ne contient aucun volume pour cette image."
+   "noVolume": "NeuroVault ne contient aucun volume pour cette image.",
+   "noFile": "NeuroVault n’a pas fourni le fichier de cette image, qui en est peut-être absent."
   }
  },
  "reasons": {

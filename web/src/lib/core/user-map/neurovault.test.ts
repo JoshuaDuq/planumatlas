@@ -104,15 +104,38 @@ test('NVLT-3 · an image Overlay cannot draw truthfully is refused with its reas
   ]);
 });
 
-test('NVLT-4 · a record that does not come is one reason, since a browser cannot say why; a file’s is a download’s', async () => {
+test('NVLT-4 · a record that does not come is one reason, since a browser cannot say why', async () => {
   // A missing image and a busy server answer without a CORS header, which a browser rejects as it does
   // a lost connection.
   const blocked = vi.fn(async () => Promise.reject(new TypeError('Failed to fetch')));
   for (const fails of [blocked, answer({ detail: 'Not found.' }, 404), answer({}, 503)]) {
     vi.stubGlobal('fetch', fails);
     await expect(findImage(3155, signal)).rejects.toMatchObject({ code: 'noImage' });
-    await expect(downloadImage(found, signal)).rejects.toMatchObject({ code: 'asset-fetch' });
   }
+});
+
+test('NVLT-25 · a file NeuroVault refuses is told from a lost connection', async () => {
+  const code = () =>
+    downloadImage(found, signal).then(
+      () => null,
+      (error: { code: string }) => error.code,
+    );
+  const rejects = () => Promise.reject(new TypeError('Failed to fetch'));
+  // Chromium and WebKit on a 404 without a CORS header: the file's request rejects, an opaque one resolves.
+  const refused = vi.fn(async (_url: string, options?: RequestInit) =>
+    options?.mode === 'no-cors' ? new Response() : rejects(),
+  );
+  vi.stubGlobal('fetch', refused);
+  expect(await code()).toBe('noFile');
+  expect(refused.mock.calls.map(([url]) => url)).toEqual([found.file, found.file]);
+
+  vi.stubGlobal('fetch', vi.fn(rejects));
+  expect(await code()).toBe('asset-fetch');
+
+  // A connection lost part way through the file, and then back.
+  const cut = new ReadableStream({ start: (stream) => stream.error(new TypeError('network')) });
+  vi.stubGlobal('fetch', async () => new Response(cut));
+  expect(await code()).toBe('asset-fetch');
 });
 
 test('NVLT-5 · a file elsewhere than neurovault.org is never asked for', async () => {

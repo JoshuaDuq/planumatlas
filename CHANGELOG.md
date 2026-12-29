@@ -75,6 +75,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Embedded views show errors in the line under the model.
 - A link whose file cannot be downloaded names the part that did not load and offers **Retry**. A link
   with unknown regions or tracts lists the identifiers that were not found.
+- When NeuroVault does not provide the file of an image, the message says so instead of naming the
+  connection.
 - Donor tissue and brainstem sections that fail to load show a message with **Retry**.
 - Cortical groups such as the insula keep their names when NextBrain is selected.
 - Screen readers announce a cleared selection together with "Anatomy loaded.", and keyboard focus returns

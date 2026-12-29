@@ -37,7 +37,7 @@ A map of *P* values is refused, because a threshold would display its weakest va
 (from-neurovault)=
 ### NeuroVault maps
 
-**Open from NeuroVault** takes an image number or address. NeuroVault's record sets the title, the template and, for a T, Z or F map, the statistic. An image is refused when its record gives another template, marks it as not in MNI space, or describes it as a parcellation, an atlas or a *P* map. Images recorded as generic MNI open as **MNI, template not stated**. NeuroVault's estimate of whether a map is thresholded is not used.
+**Open from NeuroVault** takes an image number or address. NeuroVault's record sets the title, the template and, for a T, Z or F map, the statistic. An image is refused when its record gives another template, marks it as not in MNI space, or describes it as a parcellation, an atlas or a *P* map. Images recorded as generic MNI open as **MNI, template not stated**. NeuroVault's estimate of whether a map is thresholded is not used. When a file cannot be downloaded, the message states whether NeuroVault answered the request.
 
 ### Field inversion
 

@@ -78,15 +78,28 @@ export async function findImage(image: number, signal: AbortSignal): Promise<Neu
 /** The image's NIfTI file under its own name, read from here on as one the reader chose. */
 export async function downloadImage({ file }: NeuroVaultImage, signal: AbortSignal): Promise<File> {
   const name = decodeURIComponent(new URL(file).pathname.split('/').at(-1)!);
+  let response: Response;
   try {
-    const response = await ask(file, signal);
+    response = await ask(file, signal);
+  } catch (cause) {
+    // A missing file is refused without a CORS header and rejects as a lost connection does. An
+    // opaque request resolves whatever the status, so it tells the two apart.
+    const answers = await fetch(file, { method: 'HEAD', mode: 'no-cors', signal }).then(
+      () => true,
+      () => false,
+    );
+    if (signal.aborted) throw cause;
+    throw answers ? new MapFileError('noFile', [], { cause }) : lost(file, cause);
+  }
+  try {
     return new File([await response.blob()], name);
   } catch (cause) {
-    throw signal.aborted
-      ? cause
-      : new AssetError('asset-fetch', `Could not download ${file}`, { cause });
+    throw signal.aborted ? cause : lost(file, cause);
   }
 }
+
+const lost = (file: string, cause: unknown) =>
+  new AssetError('asset-fetch', `Could not download ${file}`, { cause });
 
 async function ask(url: string, signal: AbortSignal): Promise<Response> {
   const response = await fetch(url, { signal });

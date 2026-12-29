@@ -105,6 +105,7 @@ export const en = {
     pValues:
       'This is a map of p values, where the smallest are the strongest; a threshold here would draw the weakest.',
     noVolume: 'NeuroVault holds no volume for this image.',
+    noFile: 'NeuroVault did not provide this image’s file, which may be missing there.',
   },
 };
 
@@ -220,5 +221,6 @@ export const fr: typeof en = {
     pValues:
       'C’est une carte de valeurs p, où les plus petites sont les plus fortes\u202f; un seuil afficherait ici les plus faibles.',
     noVolume: 'NeuroVault ne contient aucun volume pour cette image.',
+    noFile: 'NeuroVault n’a pas fourni le fichier de cette image, qui en est peut-être absent.',
   },
 };

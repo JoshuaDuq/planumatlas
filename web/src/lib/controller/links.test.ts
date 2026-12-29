@@ -1653,9 +1653,13 @@ describe('NeuroVault images in the link', () => {
   };
   /** neurovault.org, answering every image; while `down`, its answers carry no CORS header. */
   function neurovault() {
-    const site = { down: false };
-    vi.stubGlobal('fetch', async (url: string) => {
+    const site = { down: false, fileGone: false };
+    vi.stubGlobal('fetch', async (url: string, { mode }: RequestInit) => {
       if (site.down) throw new TypeError('Failed to fetch');
+      if (site.fileGone && !url.includes('/api/')) {
+        if (mode === 'no-cors') return new Response();
+        throw new TypeError('Failed to fetch');
+      }
       if (!url.includes('/api/')) return new Response(new Uint8Array(4));
       return Response.json({
         name: 'Left hand',
@@ -1753,6 +1757,22 @@ describe('NeuroVault images in the link', () => {
     await settle(page, 0);
     await expect.poll(() => userMap.drawn).toBe(true);
     expect(session.state.notice).toBeNull();
+  });
+
+  it('NVLT-25 says when NeuroVault does not give the file, which a busy server may give on retry', async () => {
+    const page = site();
+    const { links, session, userMap, answers } = page;
+    answers.fileGone = true;
+    await links.restore(decodeState('neurovault=3155:3.1'), {});
+    links.report([]);
+    await expect.poll(() => session.state.notice?.action).toBe('retry');
+    expect(session.state.notice!.text).toBe(
+      `${t('en', 'overlay').failed('NeuroVault 3155')} ${t('en', 'overlay').reasons.noFile}`,
+    );
+    answers.fileGone = false;
+    session.retryNotice();
+    await settle(page, 0);
+    await expect.poll(() => userMap.drawn).toBe(true);
   });
 
   it('NVLT-16 a link replaces the images and gives their colour back, and leaves the reader’s files', async () => {
