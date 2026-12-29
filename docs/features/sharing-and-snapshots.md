@@ -97,7 +97,7 @@ A link opens a public [NeuroVault](https://neurovault.org/) image from its numbe
 https://planumatlas.com/#anatomy=mni152&view=left&neurovault=3142
 ```
 
-`anatomy=mni152` displays the map on the MNI template. Without it, the map is displayed on the MGH CDMD subject through a [registration of the template](overlays.md#field-inversion). The value of `neurovault` is a list of parts separated by colons, in this order. Only the image is required, and a part left empty takes its default, as in `3142:3.1::spm12`.
+`anatomy=mni152` displays the map on the MNI template. Without it, the map is displayed on the MGH CDMD subject through a [registration of the template](overlays.md#field-inversion). The value of `neurovault` is a list of parts separated by colons, in this order. Only the image is required, and a part left empty takes its default, as in `3142:3.1::spm12`. Links written in this form will keep working in later versions of Planum.
 
 | Part | Meaning | Values | When omitted |
 | --- | --- | --- | --- |
