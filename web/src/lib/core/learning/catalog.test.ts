@@ -488,6 +488,16 @@ const rejections: [string, (d: Copy) => void, string, ErrorConstructor?][] = [
     (d) => (vision(d).deficit = 'invented'),
     'Unknown clinical target: invented',
   ],
+  [
+    'search names in one language only',
+    (d) => (vision(d).aliases = { en: ['Geniculostriate pathway'] }),
+    'Missing aliases: vision.aliases.fr',
+  ],
+  [
+    'an empty search name',
+    (d) => (vision(d).aliases = { en: [' '], fr: [] }),
+    'Missing text: vision.aliases.en',
+  ],
   ['no circuit references', (d) => (vision(d).references = []), 'Missing references: vision'],
   [
     'circuit references that are not a list',

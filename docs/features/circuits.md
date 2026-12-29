@@ -106,6 +106,8 @@ Eight tours show a bundle of the subject's own diffusion MRI ([tracts](tracts.md
 
 ## Display
 
+The search covers the name, route and landmarks of each tour. Some tours are also found by other names in common use, such as *Papez circuit* or *pyramidal tract*, which the list shows as keywords.
+
 A tour opens on its whole route, with a number at the position of each landmark inside a see-through cortex. The numbers give the order of the landmarks and do not trace the fibres. Each landmark is then shown in turn on its own side of the brain, with the regions that cover it hidden, and can be located on the T1-weighted image in [linked MRI](linked-mri.md). A cortical or deep landmark keeps its atlas colour and the rest of the brain is grey. A landmark that other anatomy covers is shown through it.
 
 **Tour landmarks on MRI** shows a section through every landmark of the brain at the same scale. In **Place the markers**, the user marks each landmark on the unlabelled section, and the viewer gives the in-plane distance in millimetres from each mark to the landmark's reference point.

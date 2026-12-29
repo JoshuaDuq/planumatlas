@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { readRepoYaml } from '../../../test/repo.ts';
 import { tractCatalog } from './diffusion/catalogs.ts';
 import { bridgeText, circuitsMatching, elsewhere, noMatchText } from './elsewhere.ts';
+import type { CircuitData } from './learning/catalog.ts';
 import { tractRows, tractsMatching } from './tracts.ts';
 
 test('the other tabs that find something come in tab order; the searched tab is never counted', () => {
@@ -98,6 +100,53 @@ test('a circuit is found whether two words are typed with a dash, a hyphen or a 
   const hyphenated = [circuit('motor', 'Cortico-ponto-cerebellar pathway', 'cortex → pons')];
   assert.equal(circuitsMatching(hyphenated, groups, 'cortico ponto', 'en').length, 1);
   assert.deepEqual(circuitsMatching(hyphenated, groups, '-', 'en'), []);
+});
+
+test('several words match a circuit from the start of a word, one word anywhere in it', () => {
+  const loops = [
+    circuit('motor', 'Motor loops', 'Direct pathway · cortex → putamen'),
+    circuit('hyperdirect', 'Motor hyperdirect pathway', 'cortex → subthalamic nucleus'),
+    circuit('nigral', 'Nigrostriatal projection', 'substantia nigra (compacta part) → putamen'),
+  ];
+  const ids = (query: string) =>
+    circuitsMatching(loops, groups, query, 'en').map((found) => found.circuit.id);
+  assert.deepEqual(ids('direct pathway'), ['motor']);
+  assert.deepEqual(ids('direct'), ['motor', 'hyperdirect']);
+  assert.deepEqual(ids('striatal'), ['nigral']);
+  assert.deepEqual(ids('compacta part'), ['nigral']);
+  // Nothing has these words from the start of one, so the inside of a word will do.
+  assert.deepEqual(ids('striatal projection'), ['nigral']);
+});
+
+test('the published tours are found by the names courses use for them, each given as the reason', () => {
+  const data = readRepoYaml<CircuitData>('data/circuits.yaml');
+  const found = (query: string, lang: 'en' | 'fr') =>
+    circuitsMatching(data.circuits, data.groups, query, lang).map(({ circuit, match }) => [
+      circuit.id,
+      match,
+    ]);
+  const named: [string, 'en' | 'fr', string, string][] = [
+    ['papez', 'en', 'memory', 'Papez circuit'],
+    ['circuit de Papez', 'fr', 'memory', 'Circuit de Papez'],
+    ['spinothalamic tract', 'en', 'spinothalamic', 'Spinothalamic tract'],
+    ['anterolateral system', 'en', 'spinothalamic', 'Anterolateral system'],
+    ['faisceau spinothalamique', 'fr', 'spinothalamic', 'Faisceau spinothalamique'],
+    ['nigrostriatal pathway', 'en', 'nigrostriatal', 'Nigrostriatal pathway'],
+    ['voie nigrostriee', 'fr', 'nigrostriatal', 'Voie nigrostriée'],
+    ['direct pathway', 'en', 'motor', 'Direct pathway'],
+    ['indirect pathway', 'en', 'motor', 'Indirect pathway'],
+    ['pyramidal tract', 'en', 'corticospinal', 'Pyramidal tract'],
+    ['faisceau pyramidal', 'fr', 'corticospinal', 'Faisceau pyramidal'],
+    ['dorsal column pathway', 'en', 'touch', 'Dorsal column pathway'],
+    ['voie lemniscale', 'fr', 'touch', 'Voie lemniscale'],
+    ['dentatothalamic tract', 'en', 'cerebellar', 'Dentatothalamic tract'],
+  ];
+  for (const [query, lang, id, alias] of named) {
+    assert.deepEqual(found(query, lang), [[id, { alias }]], query);
+  }
+  assert.deepEqual(found('hyperdirect pathway', 'en'), [['motor-hyperdirect', 'name']]);
+  assert.deepEqual(found('voie directe', 'fr'), [['motor', 'route']]);
+  assert.deepEqual(found('voie hyperdirecte', 'fr'), [['motor-hyperdirect', 'name']]);
 });
 
 test('a tract is found by its name in either language, accents folded', () => {

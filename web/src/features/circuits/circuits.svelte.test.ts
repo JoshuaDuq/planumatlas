@@ -479,6 +479,14 @@ describe('the list', () => {
     expect(row.querySelector('.route')).toBeNull();
     await search().fill('V1');
     expect(row.querySelector('.landmark-match')).toBeNull();
+    await search().fill('papez');
+    const memory = rowOf('memory');
+    expect(memory.querySelector('.row-name')!.textContent!.trim()).toBe(
+      'Hippocampal–diencephalic pathway',
+    );
+    expect(memory.querySelector('.landmark-match')!.textContent!.trim()).toBe(
+      'Keyword · Papez circuit',
+    );
     expect(row.querySelector('.route mark')!.textContent).toBe('V1');
   });
 

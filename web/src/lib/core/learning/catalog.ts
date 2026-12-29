@@ -1,5 +1,5 @@
 import { VIEW_NAMES } from '../../types/index.ts';
-import type { Manifest, Region, ViewName } from '../../types/index.ts';
+import type { Language, Manifest, Region, ViewName } from '../../types/index.ts';
 import type { ClinicalCorrection, Translated } from '../clinical/types.ts';
 import { CIRCUIT_MAPS } from './session.ts';
 import type { CircuitMap } from './session.ts';
@@ -56,6 +56,8 @@ export interface AuthoredCircuit {
   group: string;
   deficit: string;
   name: Translated;
+  /** Search names only: another name of the route, or a former name of the circuit it belongs to. */
+  aliases?: Readonly<Record<Language, readonly string[]>>;
   summary: Translated;
   route: Translated;
   scope: Translated;
@@ -97,6 +99,16 @@ function requireTranslation(value: unknown, context: string) {
   for (const lang of ['en', 'fr']) requireText(translation?.[lang], `${context}.${lang}`);
   if (Object.keys(translation!).some((key) => !['en', 'fr'].includes(key))) {
     throw new Error(`Unexpected translation field: ${context}`);
+  }
+}
+
+/** A language may have none, but both are stated. */
+function requireAliases(value: unknown, context: string) {
+  const aliases = value as Record<string, unknown> | null;
+  for (const lang of ['en', 'fr']) {
+    const names = aliases?.[lang];
+    if (!Array.isArray(names)) throw new Error(`Missing aliases: ${context}.${lang}`);
+    for (const name of names) requireText(name, `${context}.${lang}`);
   }
 }
 
@@ -294,6 +306,7 @@ export function createCircuitCatalog(
     for (const key of ['name', 'summary', 'route', 'scope', 'clinical'] as const) {
       requireTranslation(circuit[key], `${circuit.id}.${key}`);
     }
+    if (Object.hasOwn(circuit, 'aliases')) requireAliases(circuit.aliases, `${circuit.id}.aliases`);
     if (!Array.isArray(circuit.references) || !circuit.references.length) {
       throw new Error(`Missing references: ${circuit.id}`);
     }

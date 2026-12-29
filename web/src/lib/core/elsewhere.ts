@@ -32,13 +32,18 @@ export function elsewhere(
     .filter(({ count }) => count > 0);
 }
 
-type SearchableCircuit = Pick<Circuit, 'name' | 'route' | 'group'> & {
+type SearchableCircuit = Pick<Circuit, 'name' | 'aliases' | 'route' | 'group'> & {
   steps: readonly Pick<Landmark, 'name'>[];
 };
 
+/** Why a circuit is shown. */
+export type CircuitMatch = 'name' | 'route' | 'group' | number | { alias: string };
+
 /**
  * Keep the first reason to show a circuit: its name, its route, the step index of an unlisted
- * landmark, or the group it is listed under. Hyphens and dashes count as spaces.
+ * landmark, another name it goes by, or the group it is listed under. Hyphens and dashes count as
+ * spaces. Several words match inside another only when no circuit has them from the start of a word:
+ * “direct pathway” is not the hyperdirect one.
  */
 export function circuitsMatching<C extends SearchableCircuit>(
   circuits: readonly C[],
@@ -48,20 +53,31 @@ export function circuitsMatching<C extends SearchableCircuit>(
 ) {
   const fold = (text: string) => foldForSearch(text, lang).replace(/[-–]/g, ' ').trim();
   const needles = spellings(query).map(fold);
-  const results: { circuit: C; match: 'name' | 'route' | 'group' | number }[] = [];
-  if (!needles[0]) return results;
-  const matches = (text: string) => needles.some((needle) => fold(text).includes(needle));
-  const listed = new Set(groups.filter(({ name }) => matches(name[lang])).map(({ id }) => id));
-  for (const circuit of circuits) {
-    if (matches(circuit.name[lang])) results.push({ circuit, match: 'name' });
-    else if (matches(circuit.route[lang])) results.push({ circuit, match: 'route' });
-    else {
-      const index = circuit.steps.findIndex((step) => matches(step.name[lang]));
-      if (index !== -1) results.push({ circuit, match: index });
-      else if (listed.has(circuit.group)) results.push({ circuit, match: 'group' });
-    }
-  }
-  return results;
+  type Result = { circuit: C; match: CircuitMatch };
+  const find = (holds: (text: string, needle: string) => boolean): Result[] => {
+    const matches = (text: string) => needles.some((needle) => holds(fold(text), needle));
+    return circuits.flatMap((circuit): Result[] => {
+      if (matches(circuit.name[lang])) return [{ circuit, match: 'name' }];
+      if (matches(circuit.route[lang])) return [{ circuit, match: 'route' }];
+      const step = circuit.steps.findIndex(({ name }) => matches(name[lang]));
+      if (step !== -1) return [{ circuit, match: step }];
+      const alias = circuit.aliases?.[lang].find(matches);
+      if (alias) return [{ circuit, match: { alias } }];
+      const group = groups.find(({ id }) => id === circuit.group);
+      return group && matches(group.name[lang]) ? [{ circuit, match: 'group' }] : [];
+    });
+  };
+  if (!needles[0]) return [];
+  const inside = (text: string, needle: string) => text.includes(needle);
+  const results = find((text, needle) =>
+    needle.includes(' ')
+      ? text
+          .split(needle)
+          .slice(0, -1)
+          .some((before) => !/[\p{L}\p{N}]$/u.test(before))
+      : inside(text, needle),
+  );
+  return results.length ? results : find(inside);
 }
 
 /** What an empty list is titled: only this tab found nothing when another one is offered. */

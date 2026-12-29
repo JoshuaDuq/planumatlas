@@ -198,6 +198,14 @@
                       />
                     </span>
                   {/if}
+                  {#if match && typeof match === 'object'}
+                    <span class="landmark-match">
+                      {`${t(lang, 'clinical').searchSource.keyword} · `}<QueryMatch
+                        text={match.alias}
+                        query={words}
+                      />
+                    </span>
+                  {/if}
                   <!-- The lesson opens on its route: a row carries it only as the reason it matched. -->
                   {#if match === 'route'}
                     <span class="route">

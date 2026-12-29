@@ -1871,6 +1871,7 @@ circuits:
   - id: memory
     group: hippocampal-formation
     name: { en: Hippocampal–diencephalic pathway, fr: Voie hippocampo-diencéphalique }
+    aliases: { en: [Papez circuit, Circuit of Papez], fr: [Circuit de Papez] }
     summary:
       en: Follow a branch from the left subiculum through the mammillary body to the anterior thalamus.
       fr: Suivez une branche qui relie le subiculum gauche au thalamus antérieur en passant par le corps mamillaire.
@@ -1956,6 +1957,7 @@ circuits:
   - id: motor
     group: basal-ganglia
     name: { en: Basal ganglia motor loops, fr: Boucles motrices des ganglions de la base }
+    aliases: { en: [Direct pathway, Indirect pathway], fr: [] }
     summary:
       en: Follow cortical input and pallidal output on the left, then explore two relays of the indirect branch.
       fr: Suivez les afférences corticales et les efférences pallidales à gauche, puis explorez deux relais de la voie indirecte.
@@ -2071,6 +2073,7 @@ circuits:
   - id: cerebellar
     group: cerebellum
     name: { en: Cerebellar output and crossing, fr: Sortie cérébelleuse et croisement }
+    aliases: { en: [Dentatothalamic tract, Dentatorubrothalamic tract], fr: [] }
     summary:
       en: Follow a crossed output branch from the left cerebellum to the right thalamus and primary motor cortex.
       fr: Suivez une voie efférente croisée du cervelet gauche au thalamus et au cortex moteur primaire droits.
@@ -2200,6 +2203,7 @@ circuits:
   - id: corticospinal
     group: descending-motor
     name: { en: Corticospinal descent and crossing, fr: Descente corticospinale et croisement }
+    aliases: { en: [Corticospinal pathway, Pyramidal tract], fr: [Faisceau pyramidal, Voie pyramidale, Voie corticospinale] }
     summary:
       en: Follow the main crossed branch from the left primary motor cortex through the brainstem to the right side of the cervical cord.
       fr: Suivez la principale branche croisée du cortex moteur primaire gauche jusqu’au côté droit de la moelle cervicale, en passant par le tronc cérébral.
@@ -2275,6 +2279,7 @@ circuits:
   - id: touch
     group: somatosensory-taste
     name: { en: Dorsal column–medial lemniscus pathway, fr: Voie des colonnes dorsales et du lemnisque médial }
+    aliases: { en: [DCML, Dorsal column pathway], fr: [Voie lemniscale] }
     summary:
       en: Follow touch signals from the right side of the body, carried by the dorsal columns and the medial lemniscus, along one branch through the left thalamus and cortex.
       fr: Du thalamus au cortex de l’hémisphère gauche, suivez une branche qui transmet les signaux tactiles du côté droit du corps, acheminés par les colonnes dorsales et le lemnisque médial.
@@ -2346,6 +2351,7 @@ circuits:
   - id: spinothalamic
     group: somatosensory-taste
     name: { en: Spinothalamic pathway, fr: Voie spinothalamique }
+    aliases: { en: [Spinothalamic tract, Anterolateral system, Anterolateral tract], fr: [Faisceau spinothalamique, Faisceau spino-thalamique] }
     summary:
       en: Follow pain- and temperature-related signals across the spinal cord to the right thalamus, then explore a possible continuation to the right parietal operculum.
       fr: Suivez des signaux liés à la douleur et à la température qui croisent dans la moelle et gagnent le thalamus droit, puis explorez un prolongement possible vers l’opercule pariétal droit.
@@ -2417,6 +2423,7 @@ circuits:
   - id: pontine-motor
     group: cerebellum
     name: { en: Motor corticopontocerebellar pathway, fr: Voie corticopontocérébelleuse motrice }
+    aliases: { en: [Cortico-ponto-cerebellar tract], fr: [Voie cortico-ponto-cérébelleuse] }
     summary:
       en: Follow a branch from the left primary motor cortex through the pons to the right cerebellar cortex.
       fr: Suivez une branche du cortex moteur primaire gauche au cortex cérébelleux droit en passant par le pont.
@@ -2489,6 +2496,7 @@ circuits:
   - id: nigrostriatal
     group: basal-ganglia
     name: { en: Nigrostriatal projection to the putamen, fr: Projection nigrostriée vers le putamen }
+    aliases: { en: [Nigrostriatal pathway, Nigrostriatal tract], fr: [Voie nigrostriée] }
     summary:
       en: Follow the dopaminergic projection from the substantia nigra to a sensorimotor territory of the putamen.
       fr: Suivez la projection dopaminergique de la substance noire vers un territoire sensorimoteur du putamen.
