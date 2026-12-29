@@ -12,6 +12,7 @@ import type { Scene } from './excursion-test-support.ts';
 
 const DEFICIT = 'acalculia';
 const OTHER_DEFICIT = 'amusia';
+const ALL_IN_SIGHT = { unseen: [], least: 1 };
 
 describe('an excursion into a deficit', () => {
   test('opens on the internal anatomy drawing most of its structures, not one drawing a few', async () => {
@@ -529,7 +530,7 @@ describe('an area opened from a profile', () => {
     frameWhole.mockRestore();
     const frameListed = vi
       .spyOn(scene.engine.camera, 'frameRegions')
-      .mockReturnValueOnce([hidden!.region]);
+      .mockReturnValueOnce({ unseen: [hidden!.region], least: 1 });
     assert.equal(await scene.excursions.openListedRegion(hidden!.region), true);
     expect(scene.session.state.notice?.text.match(/Out of sight/g)).toHaveLength(1);
     expect(scene.session.state.notice).toMatchObject({
@@ -543,11 +544,11 @@ describe('an area opened from a profile', () => {
     expect(scene.session.state.selectedFunction).toBe('language');
     expect(frameListed).toHaveBeenLastCalledWith([hidden!.region]);
     // Framed on its own, the area is in sight: the notice about the whole-brain view goes.
-    frameListed.mockReturnValueOnce([]);
+    frameListed.mockReturnValueOnce(ALL_IN_SIGHT);
     assert.equal(await scene.excursions.openListedRegion(hidden!.region), true);
     expect(scene.session.state.notice).toBeNull();
     // An area no view of it shows is said.
-    frameListed.mockReturnValueOnce([hidden!.region]);
+    frameListed.mockReturnValueOnce({ unseen: [hidden!.region], least: 1 });
     await scene.excursions.openListedRegion(hidden!.region);
     expect(scene.session.state.notice?.text).toMatch(/out of sight/i);
   });
@@ -738,11 +739,17 @@ describe('a deficit citing cortex alone', () => {
   async function opened({ helps }: { helps: boolean }) {
     const scene = createScene();
     const { model, camera } = scene.engine;
-    scene.reader.capture.mockReturnValue({ internalVisible: true } as ReaderState);
+    scene.reader.capture.mockImplementation(
+      () => ({ internalVisible: model.settings.internalVisible }) as ReaderState,
+    );
+    scene.reader.apply.mockImplementation(async ({ internalVisible }) => {
+      model.setInternalVisible(internalVisible);
+      return [];
+    });
     const cited = scene.clinical.mappedRegions(ALEXIA);
     assert.ok(cited.every((id) => model.regions.get(id)!.kind === 'cortex'));
     vi.spyOn(camera, 'frameRegions').mockImplementation((ids) =>
-      helps && !model.settings.internalVisible ? [] : ids,
+      helps && !model.settings.internalVisible ? ALL_IN_SIGHT : { unseen: ids, least: 1 },
     );
     await scene.excursions.openDeficit(ALEXIA);
     return { scene, model, said: () => scene.session.state.notice?.text ?? '' };
@@ -762,14 +769,214 @@ describe('a deficit citing cortex alone', () => {
     assert.match(said(), /sight/i);
   });
 
-  test('gives the internal anatomy back to the next deficit or function', async () => {
-    for (const open of ['openDeficit', 'openFunction'] as const) {
-      const { scene, model } = await opened({ helps: true });
-      vi.spyOn(scene.engine.camera, 'frameRegions').mockReturnValue([]);
-      await scene.excursions[open](open === 'openDeficit' ? DEFICIT : 'language');
-      assert.equal(model.settings.internalVisible, true, open);
-    }
+  const OTHER_ATLAS = 'hcp-mmp';
+  test.each<[string, (scene: Scene) => Promise<unknown>]>([
+    ['the next deficit', ({ excursions }) => excursions.openDeficit(DEFICIT)],
+    ['the next function', ({ excursions }) => excursions.openFunction('language')],
+    ['closing it', ({ excursions }) => excursions.closeDeficit()],
+    ['another tab', ({ excursions }) => excursions.chooseMode('anatomy')],
+    ['the list of the other evidence tab', ({ excursions }) => excursions.chooseMode('functions')],
+    [
+      'a search carried to Functions',
+      ({ excursions }) => excursions.searchIn('functions', 'reading'),
+    ],
+    [
+      'another atlas, then closing it',
+      async ({ excursions }) => {
+        await excursions.chooseAtlas(OTHER_ATLAS);
+        await excursions.closeDeficit();
+      },
+    ],
+    [
+      'another atlas, then another tab',
+      async ({ excursions }) => {
+        await excursions.chooseAtlas(OTHER_ATLAS);
+        await excursions.chooseMode('anatomy');
+      },
+    ],
+    [
+      'another atlas, then a function',
+      async ({ excursions }) => {
+        await excursions.chooseAtlas(OTHER_ATLAS);
+        await excursions.openFunction('language');
+      },
+    ],
+    [
+      'a lesson opened from it, once that is left',
+      async ({ excursions, circuits }) => {
+        await excursions.openLessonLandmark(circuits.all[0]!.id, 0);
+        await excursions.leaveLesson();
+      },
+    ],
+  ])('gives the internal anatomy back to %s', async (_, leave) => {
+    const { scene, model } = await opened({ helps: true });
+    vi.spyOn(scene.engine.camera, 'frameRegions').mockReturnValue(ALL_IN_SIGHT);
+    await leave(scene);
+    await scene.settled();
+    assert.equal(model.settings.internalVisible, true);
   });
+
+  test('gives back the internal anatomy alone after another atlas, not the scene from before', async () => {
+    const { scene, model } = await opened({ helps: true });
+    await scene.excursions.chooseAtlas(OTHER_ATLAS);
+    await scene.excursions.closeDeficit();
+    assert.equal(model.settings.internalVisible, true);
+    assert.equal(model.settings.atlas, OTHER_ATLAS);
+    assert.equal(scene.reader.apply.mock.calls.length, 0);
+  });
+
+  test('hides it again on the way back from the other evidence tab', async () => {
+    const { scene, model } = await opened({ helps: true });
+    await scene.excursions.chooseMode('functions');
+    await scene.excursions.chooseMode('deficits');
+    await scene.settled();
+    assert.equal(model.settings.internalVisible, false);
+    // One that hides nothing is still drawn on the way back, and the camera stays.
+    const frame = vi.spyOn(scene.engine.camera, 'frameRegions').mockReturnValue(ALL_IN_SIGHT);
+    await scene.excursions.openDeficit(DEFICIT);
+    frame.mockClear();
+    await scene.excursions.chooseMode('functions');
+    await scene.excursions.chooseMode('deficits');
+    await scene.settled();
+    assert.equal(frame.mock.calls.length, 0);
+  });
+
+  test('leaves the internal anatomy as the reader has set it since', async () => {
+    const { scene, model } = await opened({ helps: true });
+    model.setInternalVisible(true);
+    model.setInternalVisible(false);
+    await scene.excursions.chooseAtlas(OTHER_ATLAS);
+    await scene.excursions.closeDeficit();
+    assert.equal(model.settings.internalVisible, false);
+  });
+
+  test('gives it back after a region that shows it and Back to the finding', async () => {
+    const { scene, model } = await opened({ helps: true });
+    const view = scene.excursions.captureDeficitView();
+    await scene.excursions.openListedRegion('learning:left:thalamus');
+    assert.equal(model.settings.internalVisible, true);
+    await scene.excursions.restoreDeficitView(view);
+    assert.equal(model.settings.internalVisible, false);
+    await scene.excursions.chooseAtlas(OTHER_ATLAS);
+    assert.equal(model.settings.internalVisible, true);
+  });
+
+  test('gives it back after a finding shown alone, another atlas and all findings again', async () => {
+    const { scene, model } = await opened({ helps: true });
+    vi.spyOn(scene.engine.camera, 'outOfSight').mockImplementation((ids) => ids);
+    scene.excursions.pickPaint(scene.clinical.forDeficit(ALEXIA)[0]!.id);
+    await scene.excursions.chooseAtlas(OTHER_ATLAS);
+    scene.excursions.pickPaint(null);
+    await scene.excursions.closeDeficit();
+    assert.equal(model.settings.internalVisible, true);
+  });
+
+  test('gives it back after a scene kept in place, as Reset display keeps one, is restored', async () => {
+    const { scene, model } = await opened({ helps: true });
+    const { inPlace, chooseAtlas } = scene.excursions;
+    const kept = inPlace.capture();
+    model.setInternalVisible(true);
+    await inPlace.apply(kept, () => true);
+    assert.equal(model.settings.internalVisible, false);
+    await chooseAtlas(OTHER_ATLAS);
+    assert.equal(model.settings.internalVisible, true);
+  });
+
+  test('gives it back on the next subject, which the link opens without it', async () => {
+    const { scene, model } = await opened({ helps: true });
+    assert.equal(scene.excursions.hidInternal, true);
+    scene.excursions.forget();
+    assert.equal(scene.excursions.hidInternal, false);
+    scene.excursions.keepInternalHidden();
+    await scene.excursions.closeDeficit();
+    assert.equal(model.settings.internalVisible, true);
+  });
+
+  test('framed again on the next subject, is judged there anew', async () => {
+    const { scene, model, said } = await opened({ helps: true });
+    scene.excursions.forget();
+    scene.excursions.keepInternalHidden();
+    scene.session.notify(null);
+    scene.excursions.frameDeficit();
+    assert.equal(model.settings.internalVisible, false);
+    assert.match(said(), /internal anatomy hidden/i);
+    const frame = vi.spyOn(scene.engine.camera, 'frameRegions').mockReturnValue(ALL_IN_SIGHT);
+    scene.excursions.frameDeficit();
+    assert.deepEqual(frame.mock.lastCall![0], scene.clinical.mappedRegions(ALEXIA));
+    assert.equal(model.settings.internalVisible, true, 'nothing covers it there');
+  });
+
+  test('shows the internal anatomy a circuit’s map hid', async () => {
+    const scene = createScene();
+    const { model } = scene.engine;
+    scene.reader.capture.mockReturnValue({ internalVisible: true } as ReaderState);
+    await scene.excursions.openCortexMap('language-network');
+    assert.equal(model.settings.internalVisible, false);
+    await scene.excursions.openDeficit(ALEXIA);
+    assert.equal(model.settings.internalVisible, true);
+  });
+
+  test.each<[string, (scene: Scene) => Promise<unknown>]>([
+    ['closing', async () => undefined],
+    [
+      'opening a region, which holds the scene, then closing',
+      ({ excursions, clinical }) => excursions.openListedRegion(clinical.mappedRegions(ALEXIA)[0]!),
+    ],
+  ])('gives back what a finding of a linked deficit hid on %s', async (_, first) => {
+    const { scene, model } = await opened({ helps: true });
+    // The deficit as a link opens it: nothing held, the internal anatomy shown.
+    scene.excursions.forget();
+    model.setInternalVisible(true);
+    vi.spyOn(scene.engine.camera, 'outOfSight').mockImplementation((ids) => ids);
+    scene.excursions.pickPaint(scene.clinical.forDeficit(ALEXIA)[0]!.id);
+    assert.equal(model.settings.internalVisible, false);
+    await first(scene);
+    await scene.excursions.closeDeficit();
+    assert.equal(model.settings.internalVisible, true);
+  });
+
+  test.each<[string, (scene: Scene) => Promise<unknown>]>([
+    ['closed', ({ excursions }) => excursions.closeDeficit()],
+    ['restored from', ({ excursions }) => excursions.restoreBeforeExcursion()],
+  ])('a scene the reader had without it stays so once the deficit is %s', async (_, leave) => {
+    const { scene, model } = await opened({ helps: true });
+    await scene.excursions.closeDeficit();
+    model.setInternalVisible(false);
+    await scene.excursions.openDeficit(DEFICIT);
+    model.setInternalVisible(true);
+    await scene.excursions.openDeficit(ALEXIA);
+    await leave(scene);
+    await scene.excursions.chooseMode('anatomy');
+    assert.equal(model.settings.internalVisible, false);
+  });
+
+  test('a link’s own hidden internal anatomy stays hidden on its tab', async () => {
+    const { scene, model } = await opened({ helps: true });
+    scene.excursions.forget();
+    scene.excursions.chooseExplorer('anatomy');
+    assert.equal(model.settings.internalVisible, false);
+  });
+
+  test.each([
+    ['hides', 0.16, 0.92, false],
+    ['keeps', 0.36, 0.6, true],
+    ['tries nothing on', 0.5, 1, true],
+  ])(
+    '%s the internal anatomy over a region %d in sight, %d without it',
+    async (_, now, without, kept) => {
+      const scene = createScene();
+      const { model, camera } = scene.engine;
+      const tried: boolean[] = [];
+      vi.spyOn(camera, 'frameRegions').mockImplementation(() => {
+        tried.push(model.settings.internalVisible);
+        return { unseen: [], least: model.settings.internalVisible ? now : without };
+      });
+      await scene.excursions.openDeficit(ALEXIA);
+      assert.equal(model.settings.internalVisible, kept);
+      assert.equal(tried.at(-1), kept, 'framed last as it stays');
+      assert.equal(tried.includes(false), now < 0.5);
+    },
+  );
 });
 
 describe('regions said to be out of sight', () => {
@@ -778,7 +985,7 @@ describe('regions said to be out of sight', () => {
   test('are said no more once the reader has turned to them', async () => {
     const scene = createScene();
     const { camera } = scene.engine;
-    vi.spyOn(camera, 'frameRegions').mockReturnValue([ONE, TWO]);
+    vi.spyOn(camera, 'frameRegions').mockReturnValue({ unseen: [ONE, TWO], least: 1 });
     const hidden = vi.spyOn(camera, 'outOfSight').mockReturnValue([ONE, TWO]);
     await scene.excursions.openDeficit(DEFICIT);
     const said = () => scene.session.state.notice?.text ?? '';
@@ -795,7 +1002,10 @@ describe('regions said to be out of sight', () => {
 
   test('stay dismissed once the reader has dismissed the notice', async () => {
     const scene = createScene();
-    vi.spyOn(scene.engine.camera, 'frameRegions').mockReturnValue([ONE, TWO]);
+    vi.spyOn(scene.engine.camera, 'frameRegions').mockReturnValue({
+      unseen: [ONE, TWO],
+      least: 1,
+    });
     await scene.excursions.openDeficit(DEFICIT);
     scene.session.dismissNotice();
     vi.spyOn(scene.engine.camera, 'outOfSight').mockReturnValue([TWO]);

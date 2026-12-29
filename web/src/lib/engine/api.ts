@@ -384,6 +384,14 @@ export interface EngineSections {
 // Camera, framing and presentation
 // ---------------------------------------------------------------------------
 
+/** How well a framing shows the regions it was given. */
+export interface FramedSight {
+  /** Those under a tenth in sight. */
+  readonly unseen: readonly string[];
+  /** The share in sight of the least visible; 1 when it was given none. */
+  readonly least: number;
+}
+
 export interface EngineCamera {
   /** The camera still sits where a named view put it. */
   readonly viewHeld: boolean;
@@ -426,13 +434,12 @@ export interface EngineCamera {
   /** Frame a named view, as the view keys and presets do. Holds the view. */
   applyView(view: ViewName, options?: MoveOptions): void;
   /**
-   * Frame a deficit's regions together, from the side they lie on, or from the view that
-   * clearly shows most of its coloured cortical regions (its structures, where it cites no cortex) when
-   * that side does not show them all, but never the side opposite a one-sided mapping. Releases the
-   * view. Returns those of them under a tenth in sight. A no-op returning none, leaving the held view
-   * alone, when none of the ids is drawn.
+   * Frame a deficit's regions together, from the side they lie on, or from a view that clearly
+   * shows more of its coloured cortical regions (its structures, where it cites no cortex) or twice as
+   * much of the least visible, but never the side opposite a one-sided mapping. Releases the view.
+   * A no-op with none unseen, leaving the held view alone, when none of the ids is drawn.
    */
-  frameRegions(ids: readonly string[]): readonly string[];
+  frameRegions(ids: readonly string[]): FramedSight;
   /** Frame one drawn region from the current heading. Releases the view; false when it has no drawn mesh. */
   frameRegion(id: string, options?: FrameRegionOptions): boolean;
   /**
@@ -457,9 +464,9 @@ export interface EngineCamera {
     options?: MoveOptions,
   ): boolean;
   /**
-   * Pull back to everything drawn along the current heading, or, when that heading does
-   * not clearly show every cortical region of `showing`, from the view that clearly shows most of them,
-   * releasing the view. Returns those cortical regions of `showing` wholly out of sight.
+   * Pull back to everything drawn along the current heading, or from a view that shows the cortical
+   * regions of `showing` as much better as `frameRegions` turns for, releasing the view. Returns those
+   * wholly out of sight.
    */
   frameWhole(showing?: readonly string[]): readonly string[];
   /** Frame the drawn internal structures. */

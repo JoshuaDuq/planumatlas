@@ -31,6 +31,7 @@ import type { PreparedDisplay } from '../state/display-state.ts';
 import { createLessons } from './lesson.ts';
 import type { MriDialog, SceneReader, Shell } from './lesson.ts';
 import type { EngineModel } from '../engine/api.ts';
+import { improvable, showsMuchMore } from '../engine/sight.ts';
 import type { LesionStore } from '../state/lesion.svelte.ts';
 import { visibilityOf } from '../core/catalog/visibility.ts';
 import { paintKind } from '../core/state/paint.ts';
@@ -154,6 +155,16 @@ export function createExcursions(
   // The stroke cases that scene showed. The excursion clears them, giving back the display they found,
   // and Restore draws them again over it.
   let casesBefore: readonly string[] = [];
+  // The deficit in front hid the internal anatomy that covers its regions. Leaving it gives that back,
+  // unless the reader has shown it since: hidden after that, it is their own choice.
+  let hidInternal = false;
+  engine.on('change', ({ model: { internalVisible } }) => {
+    if (internalVisible) hidInternal = false;
+  });
+  // The scenes kept meanwhile: with one put back, it is the deficit that hides it again.
+  const hidIn = new WeakSet<ReaderState>();
+  // It came back while the deficit stays open, which is drawn anew when its tab is next in front.
+  let internalBack = false;
   // The display the open lesson's step or route set on the stage, which its readout and reset start from.
   let lessonDisplay = $state.raw<PreparedDisplay | null>(null);
 
@@ -164,14 +175,20 @@ export function createExcursions(
     anatomy: () => view.current.anatomy,
     render,
   });
-  const { chooseExplorer } = explorerChoice;
+  function chooseExplorer(value: Explorer) {
+    if (value !== 'deficits' && hidInternal) {
+      showInternalAgain();
+      internalBack = true;
+    }
+    explorerChoice.chooseExplorer(value);
+  }
   const lessons = createLessons({
     engine,
     session,
     lesson,
     circuits,
     commands,
-    reader,
+    reader: { ...reader, capture: () => withInternal(reader.capture()) },
     shell,
     mri,
     chooseExplorer,
@@ -197,7 +214,7 @@ export function createExcursions(
     chooseExplorer,
     leaveLesson: lessons.leave,
     leaveExcursion,
-    excursionHeld: () => beforeExcursion !== null,
+    excursionHeld: () => beforeExcursion !== null && !internalBack,
     openFunction: panels.openFunction,
     openDeficit: panels.openDeficit,
   });
@@ -229,6 +246,24 @@ export function createExcursions(
     };
   }
 
+  function showInternalAgain() {
+    if (hidInternal) model.setInternalVisible(true);
+  }
+
+  /** A scene to come back to after the deficit, with the internal anatomy it hid. */
+  const withInternal = (scene: ReaderState): ReaderState =>
+    hidInternal ? { ...scene, internalVisible: true } : scene;
+
+  /** A scene to come back to with the deficit still open. */
+  function keepOpen(scene: ReaderState): ReaderState {
+    if (hidInternal) hidIn.add(scene);
+    return scene;
+  }
+
+  function reopened(scene: ReaderState) {
+    hidInternal = hidIn.has(scene) && !model.settings.internalVisible;
+  }
+
   /** Before a command draws a deficit's paint or a held scene, which a drawn case would keep off or hide. */
   function clearCases() {
     if (strokeCases.chosen.length) strokeCases.clear();
@@ -245,7 +280,7 @@ export function createExcursions(
     // Restore draws the cases again over the display they found, not the one they hold.
     beforeExcursion = {
       restoreRow: fromLesson ? undefined : restoreRow,
-      scene: fromLesson ?? sceneUnderCases(),
+      scene: fromLesson ?? withInternal(sceneUnderCases()),
     };
     // Not left to the selection's clearing: an excursion that keeps the selection would keep them.
     if (casesBefore.length) strokeCases.clear();
@@ -253,12 +288,15 @@ export function createExcursions(
 
   /** A function or deficit ends Focus, once the scene Restore returns to has it. */
   function leaveForPaint(restoreRow?: () => Promise<boolean>) {
-    holdBeforeExcursion(lessons.takeBeforeLesson(), restoreRow);
+    showInternalAgain();
+    internalBack = false;
+    const beforeLesson = lessons.takeBeforeLesson();
+    holdBeforeExcursion(beforeLesson, restoreRow);
     clearCases();
     lesson.close();
     if (model.settings.focused) model.setFocused(false);
-    // The last deficit may have hidden it (`frameCited`).
-    if (beforeExcursion!.scene.internalVisible) model.setInternalVisible(true);
+    // A lesson's map hides it.
+    if (beforeLesson?.internalVisible) model.setInternalVisible(true);
   }
 
   /**
@@ -283,6 +321,7 @@ export function createExcursions(
     }
     beforeExcursion = null;
     excursionOrigin = null;
+    hidInternal = false;
     // The function or deficit in front opened the excursion, so the view from before it has it closed.
     if (excursion === 'functions') session.setFunction(null);
     else session.setDeficit(null);
@@ -316,6 +355,7 @@ export function createExcursions(
     if (!current()) return;
     beforeExcursion = null;
     excursionOrigin = null;
+    hidInternal = false;
     if (casesBefore.length) strokeCases.show(casesBefore);
     // Drawn first, so the workspace has drilled into the restored selection before the list replaces it.
     render();
@@ -340,6 +380,7 @@ export function createExcursions(
   async function closeDeficit(): Promise<void> {
     session.setDeficit(null);
     if (beforeExcursion) return putBack({ confirm: true });
+    showInternalAgain();
     render();
   }
 
@@ -485,7 +526,8 @@ export function createExcursions(
   }
 
   /**
-   * The atlas is then the reader's own: closing the excursion no longer replaces it. An atlas the
+   * The atlas is then the reader's own: closing the excursion no longer replaces it, and the internal
+   * anatomy a deficit hid is back at once, as nothing on the stage explains its absence. An atlas the
    * open function was measured on takes its paint; any other holds none of its areas, so the paint lifts.
    * The reader's highlights stay, as they have no atlas of their own: each is drawn where the new
    * atlas holds it.
@@ -498,6 +540,7 @@ export function createExcursions(
     // A connectivity paint names the areas of the atlas it was asked on; a disorder's lie on Desikan-Killiany.
     if (id !== model.settings.atlas) session.setConnectivitySeed(null);
     if (id !== DISORDER_ATLAS) session.setDisorderShown(null);
+    showInternalAgain();
     beforeExcursion = null;
     excursionOrigin = null;
     render();
@@ -570,7 +613,7 @@ export function createExcursions(
     model.select(shown[0]!);
     // With the context around it a deficit's regions get, not filling the stage on its own.
     render();
-    const unseen = camera.frameRegions(shown);
+    const { unseen } = camera.frameRegions(shown);
     // The whole-map notice described the old framing. Replace its information with the current view.
     session.notify(null);
     sayRevealed(before, unseen, {
@@ -592,6 +635,7 @@ export function createExcursions(
         'The finding view was not fully restored.',
       );
     }
+    reopened(scene);
     session.notify(null);
     render();
     return true;
@@ -664,7 +708,9 @@ export function createExcursions(
       (region) => visibilityOf(model.regions.get(region)!, model.settings).visible,
     );
     if (!painted.length || camera.outOfSight(drawn).length < drawn.length) return;
-    const { cortexVisible: cortex, internalVisible: internal, detail } = model.settings;
+    const { cortexVisible: cortex, internalVisible, detail } = model.settings;
+    // What the deficit hid is not the reader's display: `frameCited` hides it again where it covers.
+    const internal = internalVisible || hidInternal;
     const cited = clinical.forDeficit(deficit).find((finding) => finding.id === id)!.mappings;
     const turnedTo = drawn.length
       ? detail
@@ -691,17 +737,20 @@ export function createExcursions(
 
   /**
    * Frame a deficit's regions, returning those out of sight. The cerebellum and brainstem cover the
-   * underside of the cortex, so where only cortex is cited they are hidden if that shows more of it.
+   * underside of the cortex, so where only cortex is cited they are hidden if that shows much more.
    */
   function frameCited(ids: readonly string[]): readonly string[] {
-    const unseen = camera.frameRegions(ids);
+    const sight = camera.frameRegions(ids);
     const cortical = ids.every((id) => model.regions.get(id)!.kind === 'cortex');
-    if (!unseen.length || !cortical || !model.settings.internalVisible) return unseen;
+    if (!improvable(sight) || !cortical || !model.settings.internalVisible) return sight.unseen;
     model.setInternalVisible(false);
-    const covered = camera.frameRegions(ids);
-    if (covered.length < unseen.length) return covered;
+    const uncovered = camera.frameRegions(ids);
+    if (showsMuchMore(uncovered, sight)) {
+      hidInternal = true;
+      return uncovered.unseen;
+    }
     model.setInternalVisible(true);
-    return camera.frameRegions(ids);
+    return camera.frameRegions(ids).unseen;
   }
 
   /** A search carried to the other evidence tab opens that tab's list on the same words. */
@@ -771,7 +820,16 @@ export function createExcursions(
     openFunctionMri,
     openDeficitMri,
     openListedRegion,
-    captureDeficitView: sceneUnderCases,
+    captureDeficitView: () => keepOpen(sceneUnderCases()),
+    /** The scene reader for the commands whose notice puts back a scene in place. */
+    inPlace: {
+      capture: () => keepOpen(reader.capture()),
+      async apply(scene, current) {
+        const failures = await reader.apply(scene, current);
+        if (current()) reopened(scene);
+        return failures;
+      },
+    } satisfies SceneReader,
     restoreDeficitView,
     resumeDeficit: () => shell.showDetail(),
     focusListedRegion,
@@ -861,10 +919,24 @@ export function createExcursions(
       return lessons.routeOpacity;
     },
 
+    /** The open deficit hid the internal anatomy, which leaving it gives back. */
+    get hidInternal() {
+      return hidInternal;
+    },
+    /** Also on the subject a reader opens from such a deficit, whose link has it hidden. */
+    keepInternalHidden() {
+      hidInternal = !model.settings.internalVisible;
+    },
+    /** Frame the open deficit's regions, on a subject whose link carries no camera for them. */
+    frameDeficit() {
+      showInternalAgain();
+      frameFindings(clinical.mappedRegions(session.state.selectedDeficit!));
+    },
     /** A link's scene is the new baseline: no excursion or lesson has anything to go back to. */
     forget() {
       beforeExcursion = null;
       excursionOrigin = null;
+      hidInternal = false;
       lessons.forgetBeforeLesson();
     },
   };
