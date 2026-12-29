@@ -848,7 +848,9 @@
       cases={!tractReference && world.strokeCases.cohort.status === 'ready'
         ? casesKey(world.strokeCases.cohort.data, world.strokeCases.chosen, current.lang)
         : null}
-      maps={tractReference || againstMap ? [] : mapKeys(world.userMap, current.lang)}
+      maps={tractReference || againstMap
+        ? []
+        : mapKeys(world.userMap, current.lang, world.mapReach)}
       {directionShown}
       onReveal={(event) => app.ports.lowerSheet({ instant: isKeyboardActivation(event) })}
       onPaintPick={world.excursions.pickPaint}

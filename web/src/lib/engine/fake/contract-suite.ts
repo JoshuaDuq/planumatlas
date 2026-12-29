@@ -2028,6 +2028,7 @@ export function defineEngineContract(
         await assert.rejects(slot.clusters(0, 0, 0), none);
         await assert.rejects(slot.course(world().left.id), none);
         await assert.rejects(slot.regionTable(), none);
+        await assert.rejects(slot.cortexReach(), none);
         await assert.rejects(slot.overlapAreas([world().left.id]), exactly('No map is drawn.'));
         slot.show(null);
         slot.clear();

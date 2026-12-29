@@ -35,6 +35,11 @@ export const en = {
   captionMinVoxels: (count: string) => `clusters of ${count} voxels or more`,
   byViewer: 'NeuroVault’s display range, not a significance threshold.',
   captionByViewer: 'NeuroVault’s display range, not a significance threshold',
+  reachNone: 'The map has no value on the cerebral cortex shown.',
+  reachBelow: (largest: string) =>
+    `No value on the cerebral cortex shown reaches this range. The largest there is ${largest} in magnitude.`,
+  reachClusters: (count: string) =>
+    `No cluster of ${count} voxels or more in this range reaches the cerebral cortex shown.`,
   surface: 'Cortex surface',
   surfaces: { pial: 'Pial', mid: 'Mid-thickness', white: 'White' },
   captionSurface: (name: string) => `on the ${name.toLowerCase()} surface`,
@@ -150,6 +155,11 @@ export const fr: typeof en = {
   captionMinVoxels: (count: string) => `amas de ${count} voxels ou plus`,
   byViewer: 'Plage d’affichage de NeuroVault, et non un seuil de significativité.',
   captionByViewer: 'plage d’affichage de NeuroVault, et non un seuil de significativité',
+  reachNone: 'La carte n’a aucune valeur sur le cortex cérébral affiché.',
+  reachBelow: (largest: string) =>
+    `Aucune valeur sur le cortex cérébral affiché n’atteint cette plage. La plus grande y est de ${largest} en valeur absolue.`,
+  reachClusters: (count: string) =>
+    `Aucun amas de ${count} voxels ou plus dans cette plage n’atteint le cortex cérébral affiché.`,
   surface: 'Surface du cortex',
   surfaces: { pial: 'Piale', mid: 'Mi-épaisseur', white: 'Blanche' },
   captionSurface: (name: string) => `sur la surface ${name.toLowerCase()}`,

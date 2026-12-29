@@ -4,9 +4,11 @@ import { scanCopy, t } from '../../lib/core/i18n/index.ts';
 import {
   COLOUR_SCALES,
   keyLimits,
+  mapNumber,
   scaleNumber,
   volumeParts,
 } from '../../lib/core/user-map/display.ts';
+import type { MapReach } from '../../lib/state/map-reach.svelte.ts';
 import type { MapLayer, UserMapStore } from '../../lib/state/user-map.svelte.ts';
 import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
 import type { CaptionFacts } from '../snapshot/snapshot.ts';
@@ -22,6 +24,7 @@ const css = (ramp: readonly (readonly number[])[]) =>
 export function mapKey(
   map: MapLayer,
   lang: Language,
+  reach: ReturnType<MapReach['of']> = null,
 ): NonNullable<KeySources['maps']>[number] | null {
   const { state, settings, statistic } = map;
   if (!map.drawn || state.status !== 'ready') return null;
@@ -46,15 +49,42 @@ export function mapKey(
     });
   }
   const { slot } = map;
-  const note = map.byViewer ? copy.byViewer : '';
+  const note = [map.byViewer ? copy.byViewer : '', reachNote(map, reach, lang)]
+    .filter(Boolean)
+    .join(' ');
   if (state.summary.volumes < 2) return { slot, title: map.title, rows, note };
   const [place, count, time] = volumeParts(state.summary, map.volume, lang);
   return { slot, title: copy.keyVolume(map.title, time ?? `${place}/${count}`), rows, note };
 }
 
+/** Says that the cortex on screen shows none of the map, which an empty brain alone could pass off as no effect. */
+function reachNote(
+  { settings, minVoxels }: MapLayer,
+  reach: ReturnType<MapReach['of']>,
+  lang: Language,
+): string {
+  if (!reach) return '';
+  const { largest } = reach;
+  const copy = t(lang, 'overlay');
+  // Small clusters are taken out of the values themselves.
+  if (minVoxels > 1) {
+    return largest === null || largest <= Math.fround(settings.threshold)
+      ? copy.reachClusters(String(minVoxels))
+      : '';
+  }
+  if (largest === null) return copy.reachNone;
+  return largest > Math.fround(settings.threshold)
+    ? ''
+    : copy.reachBelow(mapNumber(largest, lang, settings));
+}
+
 /** The drawn maps' keys, the one on top first. */
-export function mapKeys(maps: UserMapStore, lang: Language): KeySources['maps'] {
-  return maps.drawnMaps.map((map) => mapKey(map, lang)!);
+export function mapKeys(
+  maps: UserMapStore,
+  lang: Language,
+  reach: Pick<MapReach, 'of'>,
+): KeySources['maps'] {
+  return maps.drawnMaps.map((map) => mapKey(map, lang, reach.of(map.slot))!);
 }
 
 /**

@@ -136,6 +136,24 @@ test('NVLT-27 · a scale nobody chose is said to be NeuroVault’s, in the key a
   assert.ok(!mapCaption(store()).details.some((detail) => detail.includes('NeuroVault')));
 });
 
+test('NVLT-28 · the key says when the cortex on screen shows nothing in range, with the largest value there', () => {
+  const settings = { threshold: 7, max: 20, opacity: 1, colours: 'red-yellow' } as const;
+  const note = (largest: number | null, minVoxels = 0, byViewer = false) =>
+    mapKey(store({ range: [-9, 26], settings, minVoxels, byViewer }), 'en', { largest })!.note!;
+  assert.match(
+    note(3.21),
+    /^No value .* reaches this range\. The largest there is 3\.21 in magnitude\.$/,
+  );
+  // A value at the threshold is not drawn, and one just beyond it is.
+  assert.match(note(7), /largest there is 7 /);
+  assert.equal(note(7.001), '');
+  assert.match(note(null), /no value on the cerebral cortex shown/);
+  assert.match(note(3.21, 20), /No cluster of 20 voxels or more/);
+  assert.equal(note(8, 20), '');
+  assert.match(note(3.21, 0, true), /not a significance threshold\. No value/);
+  assert.equal(mapKey(store({ settings }), 'en')!.note, '');
+});
+
 test('the reported range and peak both clear the threshold that drew the cluster', () => {
   const value = 3.0009765625;
   const settings = { ...narrow, threshold: 3.0005, max: 3.01 };
@@ -272,7 +290,7 @@ test('FUNC-61 · two drawn maps each have a key in their own colours, and the ca
   });
   const drawn = maps([over, under]);
   assert.deepEqual(
-    mapKeys(drawn, 'en')!.map(({ slot, title, rows }) => [
+    mapKeys(drawn, 'en', { of: () => null })!.map(({ slot, title, rows }) => [
       slot,
       title,
       rows.map((row) => row.ramp),

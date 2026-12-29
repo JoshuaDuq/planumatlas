@@ -1696,6 +1696,15 @@
   ],
   "byViewer": "Plage d’affichage de NeuroVault, et non un seuil de significativité.",
   "captionByViewer": "plage d’affichage de NeuroVault, et non un seuil de significativité",
+  "reachNone": "La carte n’a aucune valeur sur le cortex cérébral affiché.",
+  "reachBelow": [
+   "[\"Alpha\"] → \"Aucune valeur sur le cortex cérébral affiché n’atteint cette plage. La plus grande y est de Alpha en valeur absolue.\"",
+   "[\"\"] → \"Aucune valeur sur le cortex cérébral affiché n’atteint cette plage. La plus grande y est de  en valeur absolue.\""
+  ],
+  "reachClusters": [
+   "[\"Alpha\"] → \"Aucun amas de Alpha voxels ou plus dans cette plage n’atteint le cortex cérébral affiché.\"",
+   "[\"\"] → \"Aucun amas de  voxels ou plus dans cette plage n’atteint le cortex cérébral affiché.\""
+  ],
   "surface": "Surface du cortex",
   "surfaces": {
    "pial": "Piale",

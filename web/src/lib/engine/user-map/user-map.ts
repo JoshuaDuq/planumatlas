@@ -15,6 +15,7 @@ import type {
 } from '../../core/user-map/display.ts';
 import { MapFileError } from '../../core/user-map/map-file-error.ts';
 import {
+  largestMagnitude,
   listedParents,
   partitionField,
   partitionParents,
@@ -446,6 +447,8 @@ export function createUserMap({
     let carried: CarriedMap | null = null;
     let at: ((x: number, y: number, z: number) => number) | null = null;
     let painted: string | null = null;
+    // Each parcel's largest magnitude, for the map and atlas painted.
+    const reach = new Map<string, number | null>();
     let request = 0;
     let shown: MapDisplay | null = null;
     let drawnExtent = '';
@@ -468,9 +471,11 @@ export function createUserMap({
       if (!map || painted === id) return;
       const hemispheres = await layout(id);
       if (disposed || map !== carried || id !== atlas.settings.atlas) return;
+      reach.clear();
       for (const [hemisphere, { parents, meshes }] of hemispheres) {
         for (const [index, field] of partitionField(parents, map.cortex[hemisphere])) {
           const mesh = meshes.get(index)!;
+          reach.set(mesh.userData['region_id'] as string, largestMagnitude(field));
           const drawn = packed(mesh, ATTRIBUTE, field.length / 2);
           if (blend) {
             const kept = packed(mesh, PREVIOUS, field.length / 2).copyArray(drawn.array);
@@ -695,6 +700,16 @@ export function createUserMap({
             total.both += part.both;
           }
           return total;
+        },
+        async cortexReach(): Promise<ReadonlyMap<string, number | null>> {
+          if (!carried) throw new Error('No map is loaded.');
+          const map = carried;
+          const id = atlas.settings.atlas;
+          await paintCortex();
+          if (map !== carried || painted !== id) {
+            throw new SupersededError('A newer map or atlas was shown.');
+          }
+          return new Map(reach);
         },
         clear(): void {
           request++;

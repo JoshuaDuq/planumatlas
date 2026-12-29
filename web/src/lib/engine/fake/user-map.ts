@@ -20,6 +20,8 @@ export interface FakeMapSlot extends EngineMapSlot {
   /** Each [threshold, minVoxels, volume] the clusters and the drawn extent were asked for, in order. */
   readonly clusterSizes: readonly (readonly [number, number, number])[];
   readonly extents: readonly (readonly [number, number, number])[];
+  /** What `cortexReach` answers. */
+  reach: ReadonlyMap<string, number | null>;
   /** Settle the pending `load` with this summary, or reject it with this error. */
   settle(result: MapSummary | Error): void;
 }
@@ -91,6 +93,7 @@ function createFakeMapSlot(
     pending = null;
   };
   return {
+    reach: new Map(),
     get loaded() {
       return loaded;
     },
@@ -127,6 +130,10 @@ function createFakeMapSlot(
     async overlapAreas(regions) {
       if (!loaded || !shown) throw new Error('No map is drawn.');
       return areas(regions);
+    },
+    async cortexReach() {
+      if (!loaded) throw new Error('No map is loaded.');
+      return this.reach;
     },
     async clusters(threshold, minVoxels, volume) {
       if (!loaded) throw new Error('No map is loaded.');

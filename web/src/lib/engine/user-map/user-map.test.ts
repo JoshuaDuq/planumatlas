@@ -30,6 +30,7 @@ vi.mock('../../core/user-map/partition.ts', () => ({
   partitionParents: (_: unknown, parcels: Map<number, unknown>) => [...parcels.keys()],
   partitionField: (parents: number[], values: ArrayLike<number>) =>
     new Map(parents.map((index) => [index, new Float32Array(6).fill(values[0]!)])),
+  largestMagnitude: (field: Float32Array) => field[0]!,
   partitionPoints: (parents: number[], native: ArrayLike<number>) =>
     new Map(parents.map((index) => [index, Float32Array.from(native)])),
 }));
@@ -236,6 +237,24 @@ test('Julich-Brain gaps count as cortex for the map, unlike medial masks', async
 
   gap.source_name = 'CorpusCallosumMask';
   assert.equal((await first.overlapAreas(['b'])).map, areas.function);
+});
+
+test('the largest value on each region follows the map, its extent and the atlas', async () => {
+  const { first, atlas } = setup();
+  // The fake worker carries each job with its token, 1, 2 and so on, as the cortex's value.
+  await first.load(new ArrayBuffer(4), 'mni', 0);
+  assert.deepEqual([...(await first.cortexReach())].sort(), [
+    ['a', 1],
+    ['b', 1],
+  ]);
+  await first.extent(2, 5, 0);
+  assert.equal((await first.cortexReach()).get('a'), 2);
+  const superseded = assert.rejects(first.cortexReach(), { name: 'AbortError' });
+  first.clear();
+  await superseded;
+  await first.load(new ArrayBuffer(4), 'mni', 0);
+  atlas.settings.atlas = 'julich';
+  assert.equal((await first.cortexReach()).size, 2);
 });
 
 test('each map and extent is written over the cortex’s own buffer, and a removed map is hidden', async () => {

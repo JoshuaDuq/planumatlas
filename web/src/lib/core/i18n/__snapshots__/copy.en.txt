@@ -1696,6 +1696,15 @@
   ],
   "byViewer": "NeuroVault’s display range, not a significance threshold.",
   "captionByViewer": "NeuroVault’s display range, not a significance threshold",
+  "reachNone": "The map has no value on the cerebral cortex shown.",
+  "reachBelow": [
+   "[\"Alpha\"] → \"No value on the cerebral cortex shown reaches this range. The largest there is Alpha in magnitude.\"",
+   "[\"\"] → \"No value on the cerebral cortex shown reaches this range. The largest there is  in magnitude.\""
+  ],
+  "reachClusters": [
+   "[\"Alpha\"] → \"No cluster of Alpha voxels or more in this range reaches the cerebral cortex shown.\"",
+   "[\"\"] → \"No cluster of  voxels or more in this range reaches the cerebral cortex shown.\""
+  ],
   "surface": "Cortex surface",
   "surfaces": {
    "pial": "Pial",

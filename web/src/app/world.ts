@@ -38,6 +38,7 @@ import {
 } from '../lib/state/engine-sync.svelte.ts';
 import { createCortexHold } from '../lib/state/cortex-hold.svelte.ts';
 import { createMapOverlap } from '../lib/state/map-overlap.svelte.ts';
+import { createMapReach } from '../lib/state/map-reach.svelte.ts';
 import { createLesionStore } from '../lib/state/lesion.svelte.ts';
 import { createStrokeCasesStore } from '../lib/state/stroke-cases.svelte.ts';
 import { createFtractStore } from '../lib/state/ftract.svelte.ts';
@@ -307,6 +308,12 @@ export async function composeWorld(
       highlights,
     });
     const mapOverlap = createMapOverlap({ engine: engine.userMap, view, userMap, domains });
+    const mapReach = createMapReach({
+      engine: engine.userMap,
+      view,
+      userMap,
+      regions: model.regions,
+    });
     syncStrokeCases(view, strokeCases);
     syncPresentation(engine, view, engineState);
     syncLessonTract(engine.tracts, view, circuits, (error) => commands.fail('streamlines', error));
@@ -490,6 +497,7 @@ export async function composeWorld(
       regionNetworks17,
       regionOverlaps,
       mapOverlap,
+      mapReach,
       visualFieldMap,
       bodyMap,
       coordinates:
