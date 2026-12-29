@@ -75,7 +75,7 @@ When a file that the link needs cannot be downloaded, the notice names the part 
   allow="fullscreen" style="border: 0; max-width: 100%"></iframe>
 ```
 
-The frame shows the 3D model and one line of text with the subject, the displayed item, the statement "Not clinical anatomy" and **Open in Planum**, which opens the same view in the full viewer. For each displayed NeuroVault map, it also gives the image number as a link to its record, and "template not stated" when neither the record nor the link gives the MNI template of the map. Visitors can rotate and zoom the model, identify regions and move a section that the link opened. The frame has no panels. The profile of a function, deficit or circuit and the report of a lesion are therefore not shown.
+The frame shows the 3D model and one line of text with the subject, the displayed item, the statement "Not clinical anatomy" and **Open in Planum**, which opens the same view in the full viewer. For each displayed NeuroVault map, it also gives the image number as a link to its record, and "template not stated" when neither the record nor the link gives the MNI template of the map. Visitors can rotate and zoom the model, identify regions and cut the brain with **Section**, on the sagittal, coronal or axial plane. They can also move, reverse or close a section that the link opened. **Open in Planum** keeps the section. The frame has no panels and no other tools. The profile of a function, deficit or circuit and the report of a lesion are therefore not shown.
 
 When part of the link cannot be used or downloaded, the line shows the notice in place of the subject and the displayed item. The link to a NeuroVault record stays. After a failed download, **Open in Planum** opens the link as it was given to the frame, which requests the file again.
 
@@ -86,7 +86,7 @@ The anatomy is downloaded only after the visitor chooses **Load the 3D brain**. 
 | MGH CDMD | 13.1 MB | 16.2 MB |
 | MNI template | 14.3 MB | 16.7 MB |
 
-The map's own file comes from NeuroVault and is not counted. Other views load about 8 MB (Desikan-Killiany with FreeSurfer's aseg) to 19 MB (Schaefer with NextBrain), and up to 20 MB on the MNI template. The frame does not install the offline copy of the viewer that the full page keeps. The [privacy page](../reference/privacy.md) lists what a frame sends before and after this choice.
+The map's own file comes from NeuroVault and is not counted. The first section opened in a frame downloads a further 14 MB. Other views load about 8 MB (Desikan-Killiany with FreeSurfer's aseg) to 19 MB (Schaefer with NextBrain), and up to 20 MB on the MNI template. The frame does not install the offline copy of the viewer that the full page keeps. The [privacy page](../reference/privacy.md) lists what a frame sends before and after this choice.
 
 (linking-from-neurovault)=
 ### Linking from NeuroVault

@@ -3,7 +3,7 @@
 import '../styles/index.css';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page, userEvent, type Locator } from 'vitest/browser';
 import { ASSET_BASE } from '../../build/site.ts';
 import manifestFile from '../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import domainsFile from '../../../public/models/cdmd/neuropsych-domains.json' with { type: 'json' };
@@ -245,9 +245,70 @@ describe('an embedded link', () => {
     // The link applied, the scene it names is on the stage.
     expect(store.world!.view.current.selectedRegion?.id).toBe('destrieux:left:30');
     expect(engine.sections.state.mode).toBe('coronal');
-    // Its section row reads the stage's dark palette, in the light theme too.
-    const dock = getComputedStyle(target.querySelector('.embed-dock')!);
-    expect(dock.getPropertyValue('--surface-base')).toBe(dock.getPropertyValue('--overlay-plate'));
+  });
+
+  describe('SHELL-23 a visitor cuts the brain', () => {
+    async function start(view: string) {
+      open(`${view}&embed=1`);
+      const engine = createFakeEngine({ manifest, domains: domains as never });
+      const started = startApp(store, async () => engine);
+      store.embed!.invite();
+      await started;
+      return engine;
+    }
+    async function press(button: Locator) {
+      (button.element() as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+    }
+    const linked = () => {
+      openLink().dispatchEvent(new PointerEvent('pointerenter'));
+      return new URLSearchParams(new URL(openLink().href).hash.slice(1));
+    };
+
+    test('from the keyboard, by the one tool of the frame; Open in Planum carries it; Close brings the brain back', async () => {
+      const engine = await start('atlas=destrieux&lang=en');
+      const tools = [...target.querySelectorAll('.stage-tool')];
+      expect(tools.map((tool) => tool.textContent!.trim())).toEqual(['Section']);
+      const tool = page.getByRole('button', { name: 'Section', exact: true });
+      await press(tool);
+      const planes = page.getByRole('toolbar', { name: 'Cutting plane' });
+      await expect.element(planes).toBeVisible();
+      const names = [...planes.element().querySelectorAll('button')].map((plane) =>
+        (plane.getAttribute('aria-label') ?? plane.textContent)!.trim(),
+      );
+      expect(names).toEqual(['Whole brain', 'Sagittal', 'Coronal', 'Axial']);
+      await expectAxeClean();
+      await press(planes.getByRole('button', { name: 'Coronal' }));
+      await expect.poll(() => engine.sections.state.mode).toBe('coronal');
+      const row = page.getByRole('group', { name: 'Coronal section' });
+      await expect.element(row).toBeVisible();
+      expect(document.activeElement).toBe(tool.element());
+      await expectAxeClean();
+      expect(linked().get('cut')).toBe('coronal');
+      for (const width of [320, 390, 800]) {
+        await page.viewport(width, 480);
+        const dock = target.querySelector('.stage-dock')!.getBoundingClientRect();
+        const line = target.querySelector('.embed-line')!.getBoundingClientRect();
+        expect(dock.right, `${width}`).toBeLessThanOrEqual(width);
+        expect(dock.bottom, `${width}`).toBeLessThanOrEqual(line.top);
+        expect(tool.element().checkVisibility(), `${width}`).toBe(true);
+      }
+      expect(linked().has('embed')).toBe(false);
+
+      await press(row.getByRole('button', { name: /^Close section/ }));
+      await expect.poll(() => engine.sections.state.mode).toBe('off');
+      expect(document.activeElement).toBe(tool.element());
+      expect(linked().has('cut')).toBe(false);
+    });
+
+    test('an oblique plane is offered only while the link has opened one', async () => {
+      await start('atlas=destrieux&cut=oblique&lang=fr');
+      await press(page.getByRole('button', { name: 'Coupe', exact: true }));
+      const planes = page.getByRole('toolbar', { name: 'Plan de coupe' });
+      await expect
+        .element(planes.getByRole('button', { name: 'Oblique' }))
+        .toHaveAttribute('aria-pressed', 'true');
+    });
   });
 
   test('SHELL-19 a link’s tracts are drawn, named in the line and kept in Open in Planum', async () => {

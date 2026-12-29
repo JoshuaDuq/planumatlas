@@ -12,6 +12,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   face recognition, to their maps in the Functions tab. A function is linked where its map reaches
   the region, on the side shown.
 - **Overlay** opens NIfTI files stored as 64-bit integers.
+- Embedded views have the **Section** tool, which cuts the brain on the sagittal, coronal or axial plane.
+  **Open in Planum** keeps the section.
 - A connector draws Planum's structures and tracts inside a conversation with Claude.
 - The **Anatomy** search finds structures by more textbook names, such as mammillary body, pineal gland
   and splenium, and arterial territories by the name of the artery.
@@ -86,6 +88,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The definitions of the upper posterior cingulate gyrus, the posterior insula and the occipital pole
   no longer state roles or effects that their sources do not support.
 - Embedded views show errors in the line under the model.
+- Closing a section in an embedded view shows the whole brain again.
+- On a phone, **Section** names the uncut brain **Whole**, as screen readers do.
 - A link whose file cannot be downloaded names the part that did not load and offers **Retry**. A link
   with unknown regions or tracts lists the identifiers that were not found.
 - When NeuroVault does not provide the file of an image, the message says so instead of naming the

@@ -8,7 +8,7 @@ export const en = {
     oblique: 'Oblique',
   },
   // Whole brain in the phone's single-row chooser; its accessible name stays the full one.
-  fullShort: 'Full',
+  fullShort: 'Whole',
   axes: {
     off: 'Position (mm)',
     sagittal: 'R coordinate (mm): − left / + right',

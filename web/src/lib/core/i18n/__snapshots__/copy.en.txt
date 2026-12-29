@@ -432,7 +432,7 @@
    "axial": "Axial",
    "oblique": "Oblique"
   },
-  "fullShort": "Full",
+  "fullShort": "Whole",
   "axes": {
    "off": "Position (mm)",
    "sagittal": "R coordinate (mm): − left / + right",

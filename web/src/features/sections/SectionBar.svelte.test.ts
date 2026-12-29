@@ -248,10 +248,10 @@ describe('the Section popover', () => {
     await page.viewport(320, 740);
     await mount({ phone: true }, { width: 320, height: 700 });
     await openSection();
-    expect(control('button', 'Whole brain').textContent!.trim()).toBe('Full');
+    expect(control('button', 'Whole brain').textContent!.trim()).toBe('Whole');
     const planes = [...locate('toolbar', 'Cutting plane').element().querySelectorAll('button')];
     expect(planes.map((plane) => plane.textContent!.trim())).toEqual([
-      'Full',
+      'Whole',
       'Sagittal',
       'Coronal',
       'Axial',
