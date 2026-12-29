@@ -11,15 +11,13 @@
     checked: boolean;
     /** The visible label, which names the switch. */
     label: string;
-    disabled?: boolean;
-    class?: string;
   };
 
-  let { checked = $bindable(), label, disabled = false, class: className }: Props = $props();
+  let { checked = $bindable(), label }: Props = $props();
 </script>
 
-<label class={['switch-field', className]} data-disabled={disabled ? '' : undefined}>
-  <Switch.Root bind:checked {disabled} class="switch-track">
+<label class="switch-field">
+  <Switch.Root bind:checked class="switch-track">
     <Switch.Thumb class="switch-thumb" />
   </Switch.Root>
   <span>{label}</span>
@@ -36,10 +34,6 @@
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
       cursor: pointer;
-    }
-    .switch-field[data-disabled] {
-      color: var(--text-tertiary);
-      cursor: default;
     }
     .switch-field :global(.switch-track) {
       position: relative;
@@ -71,21 +65,6 @@
       transform: translateX(16px);
       background: var(--surface-base);
     }
-    /* Disabled, as every control: the sunken ground and tertiary ink. The thumb still says on or off. */
-    .switch-field :global(.switch-track:disabled) {
-      border-color: var(--border-subtle);
-      background: var(--surface-sunken);
-    }
-    .switch-field :global(.switch-track:disabled .switch-thumb) {
-      background: var(--text-tertiary);
-    }
-    .switch-field :global(.switch-track[data-state='checked']:disabled) {
-      border-color: var(--text-tertiary);
-      background: var(--text-tertiary);
-    }
-    .switch-field :global(.switch-track[data-state='checked']:disabled .switch-thumb) {
-      background: var(--surface-sunken);
-    }
   }
 
   @layer a11y {
@@ -107,12 +86,6 @@
       }
       .switch-field :global(.switch-track[data-state='checked'] .switch-thumb) {
         background: Canvas;
-      }
-      .switch-field :global(.switch-track:disabled) {
-        border-color: GrayText;
-      }
-      .switch-field[data-disabled] {
-        color: GrayText;
       }
     }
   }

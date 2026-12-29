@@ -41,7 +41,7 @@
     action?: Snippet<[node: TreegridNode<T>, id: string]>;
     /** Enter or Space on a row. */
     onactivate?: (node: TreegridNode<T>) => void;
-    /** Single-key shortcuts on a row or in a cell, by lower-case key (the legacy `V` for visibility). */
+    /** Single-key shortcuts on a row or in a cell, by lower-case key (`V` for visibility). */
     rowKeys?: Record<string, (node: TreegridNode<T>) => void>;
     /**
      * Lower-case single characters left to the page when pressed on a row (its own shortcuts).

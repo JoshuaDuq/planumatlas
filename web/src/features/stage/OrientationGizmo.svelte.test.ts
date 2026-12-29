@@ -476,7 +476,7 @@ describe('the toolbar', () => {
     expect(active()).toBe(button('After'));
   });
 
-  test('marks its keys as its own (decision 7)', async () => {
+  test('marks its keys as its own', async () => {
     await mount();
     expect(gizmo().hasAttribute('data-own-keys')).toBe(true);
   });

@@ -1,4 +1,4 @@
-<!-- Fixture for the anatomy tree tests: a small catalog and the stores I1 composes around the tree. Not shipped. -->
+<!-- Fixture for the anatomy tree tests: a small catalog and the stores the app composes around the tree. Not shipped. -->
 <script lang="ts">
   import type { CatalogGroup } from '../../lib/core/catalog/catalog.ts';
   import { GROUPS } from './anatomy-tree-test-support.ts';
@@ -67,7 +67,7 @@
 />
 <button id="after">after</button>
 <button id="pick-cingulate" onclick={() => (selectedId = 'd:left:3')}>pick cingulate</button>
-<!-- A press must not take focus: S5a's walk keys run from wherever focus already is. -->
+<!-- A press must not take focus: the walk keys run from wherever focus already is. -->
 <button id="walk-down" onmousedown={(e) => e.preventDefault()} onclick={() => tree.moveFocus(1)}>
   walk down
 </button>

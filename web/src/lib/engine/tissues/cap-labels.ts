@@ -19,7 +19,7 @@ export interface CapLabelUniforms {
   [uniform: string]: IUniform;
 }
 
-/** The part of a cut layer (E4a) that the caps sample. */
+/** The part of a cut layer that the caps sample. */
 export interface CutLayer {
   texture: Data3DTexture;
   palette: DataTexture;

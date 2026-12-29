@@ -1,5 +1,5 @@
 // Full screen for the stage in a real browser: the toggle, labels that follow `fullscreenchange`, the
-// focus hand-offs to and from the stage's exit control, and the failure notice (g6-fullscreen-*).
+// focus hand-offs to and from the stage's exit control, and the failure notice.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { userEvent } from 'vitest/browser';

@@ -1,6 +1,5 @@
 // What the Linked MRI dialog says: the structure under the crosshair, the readout, and the names of
-// each plane's controls. Fixed expected words; the legacy source is not imported:
-// tests state business rules.
+// each plane's controls. Fixed expected words.
 import { describe, expect, test } from 'vitest';
 import { stagedFrame } from '../../lib/engine/slices/coordinates.ts';
 import {

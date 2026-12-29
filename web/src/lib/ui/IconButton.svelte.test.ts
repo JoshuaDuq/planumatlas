@@ -53,7 +53,7 @@ describe('IconButton', () => {
     expect(el('More').getAttribute('aria-pressed')).toBe('false');
   });
 
-  test('draws the legacy path data, the legacy sizes and strokes', async () => {
+  test('draws each icon’s path data, size and stroke', async () => {
     render(IconButton, { icon: 'search', label: 'Search' });
     const svg = el('Search').querySelector('svg')!;
     expect(svg.getAttribute('width')).toBe('14');

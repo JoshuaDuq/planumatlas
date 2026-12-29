@@ -1,9 +1,9 @@
 <!--
   The Display popover's body: how much of the model is drawn.
-  - Hemisphere is a radio group (decision 6): arrows move and select. Choosing the side already shown does
+  - Hemisphere is a radio group (decision 0003): arrows move and select. Choosing the side already shown does
     nothing, so a second click never refits the camera and throws away the orbit.
   - The cortex opacity and surface rows are removed, not greyed, while the cortex is hidden; the slider
-    does not take the value back while the reader holds the thumb (U4 `RangeField`). The spoken value is
+    does not take the value back while the reader holds the thumb (`RangeField`). The spoken value is
     the percentage. The surface is the Overlay tool's one setting, offered here for the brain alone.
   - The spinal cord is absent, not disabled, when the subject publishes none (the S key says why). The
     exploded view is absent while the visual-field map pairs the hemispheres.
@@ -395,7 +395,6 @@
       .cortex-controls {
         padding-left: calc(20px + var(--space-2));
       }
-      /* The tick box itself is 20 px, as the legacy touch rule has it. */
       input[type='checkbox'] {
         width: 20px;
         height: 20px;

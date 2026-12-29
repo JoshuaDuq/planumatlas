@@ -4,9 +4,6 @@ import type { Manifest, Region } from '../../types/index.ts';
 import * as networks from './networks.ts';
 import { anatomies, readModel } from './test-support.ts';
 
-// The legacy file's third test (both languages explain the denominator and the 5 % threshold)
-// reads `t('en' | 'fr', 'networks')` from i18n, which C1 owns; C1's tests carry it.
-
 test('cortical surfaces and projected NextBrain compositions declare their different samples', () => {
   assert.equal(networks.networkBasis({ atlas: 'destrieux', kind: 'cortex' }), 'vertices');
   assert.equal(networks.networkBasis({ atlas: 'hcp-mmp', kind: 'cortex' }), 'vertices');

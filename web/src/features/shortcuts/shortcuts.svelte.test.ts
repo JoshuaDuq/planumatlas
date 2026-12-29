@@ -1,6 +1,6 @@
 // The shortcuts dialog in Chromium: APG Dialog (Modal) keyboard paths, the focus hand-offs,
 // `data-instant`, the key list against the keymap, and axe. The key
-// handling itself is S5a's (controller/keymap.test.ts).
+// handling itself is tested in controller/keymap.test.ts.
 import { beforeEach, describe, expect, test } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -224,7 +224,7 @@ describe('keyboard, focus and instant', () => {
     expect(dialog().hasAttribute('data-instant')).toBe(true);
     expect(document.activeElement).toBe(title());
     await closing(() => userEvent.keyboard('?'));
-    // Nothing had focus when it opened, so focus stays on the page, as in legacy.
+    // Nothing had focus when it opened, so focus stays on the page.
     expect(document.activeElement).toBe(document.body);
   });
 

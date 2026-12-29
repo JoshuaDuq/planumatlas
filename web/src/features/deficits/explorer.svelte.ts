@@ -12,7 +12,7 @@ import { FOCUS_TARGETS, focusHeading, requestFocus } from '../../lib/ui/focus.ts
 import { scrollToTop } from '../../lib/ui/scroll.ts';
 import { loadProfileBody } from './profile-body.svelte.ts';
 
-/** What the Deficits panels reach outside the stores for; I1 composes them from the controller. */
+/** What the Deficits panels reach outside the stores for; the app composes them from the controller. */
 export interface DeficitsDeps {
   clinical: ClinicalCatalog;
   /** The findings' and publications' text, which downloads after the catalog. */
@@ -21,7 +21,7 @@ export interface DeficitsDeps {
   /** The language and the open deficit key a failure to the profile it happened in. */
   session: Pick<SessionStore, 'state' | 'setClinicalQuery'>;
   view: Pick<ViewStore, 'current'>;
-  /** The S3 controller's members the tab calls (`createExcursions`). */
+  /** The excursion controller's members the tab calls (`createExcursions`). */
   excursions: Pick<
     Excursions,
     | 'openDeficit'
@@ -40,7 +40,7 @@ export interface DeficitsDeps {
     | 'showBeneathCortex'
   > &
     Partial<Pick<Excursions, 'regionRow'>>;
-  /** X1's entry point, which opens a function under its own runner. */
+  /** The Functions tab's entry point, which opens a function under its own runner. */
   openFunction: (id: string) => unknown;
   /** The stroke cases on a region's sheet. */
   strokeCases: Pick<StrokeCasesStore, 'available' | 'reveal'>;
@@ -122,9 +122,9 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
   }
 
   /**
-   * The panels' entry point (`openDeficit(id): unknown`, S3's `deps.panels`). The profile renders at
+   * The panels' entry point (the excursion controller's `deps.panels`). The profile renders at
    * once and the brain is prepared behind it; once the profile for `id` is in the page it starts at
-   * its top and its heading takes focus (deviation x2-focus-after-render).
+   * its top and its heading takes focus.
    */
   async function openDeficit(id: string): Promise<boolean> {
     regionReturn = null;

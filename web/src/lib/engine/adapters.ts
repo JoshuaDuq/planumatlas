@@ -40,10 +40,9 @@ const frameOf = ({ center, normal, u, v, edges }: PlaneFrame): Frame => ({
 });
 
 /**
- * `BrainAtlas` as the contract's model. The class stays a 1-1 port; what the contract adds are reads
- * the application used to make on the model's fields (`layers`, `envelopes`, `visibleMeshes`) and the
- * one prefetch that names its file. `inSight`, `seenAt` and `point` are the engine's: they need the camera, the cut
- * and what is marked.
+ * `BrainAtlas` as the contract's model. The contract adds reads of the model's fields (`layers`,
+ * `envelopes`, `visibleMeshes`) and the one prefetch that names its file. `inSight`, `seenAt`
+ * and `point` are the engine's: they need the camera, the cut and what is marked.
  */
 export function createEngineModel(
   atlas: BrainAtlas,
@@ -140,7 +139,6 @@ export function createEngineModel(
     async ensureEnvelopes(onProgress) {
       await atlas.ensureEnvelopes(onProgress);
     },
-    ensureSpinalCord: (onProgress) => atlas.ensureSpinalCord(onProgress),
     ensureSupplementalLayer: (id, onProgress) => atlas.ensureSupplementalLayer(id, onProgress),
     async prefetchLayer(id) {
       // An atlas or a detail level: the supplemental layers load with their own commands.

@@ -1,14 +1,14 @@
 <!--
-  Find a region: U6's combobox over the catalog's ranked matches,
-  with the sentences that say what else there is, after the list. The tree's groups the words name
-  come first, and choosing one opens it there. One option stands for a structure's sides, as one tree
-  row does, and the matches another structure set holds follow under its name (2026-11-20 review).
-  Matches that another atlas draws are counted after the list, with a button that switches to it.
-  Where this atlas has none, the list is the first few of each other atlas, under its name: choosing
-  one shows that atlas and the region. Before them come the regions whose definition names the words,
-  each with the sentence that does. The other tabs that find the same words are on the line under
-  the field (U1). A region the colour or the internal anatomy keeps off the cut is listed, and
-  revealed by changing that. Selection clears the originating query once the region is available.
+  Find a region: SearchCombobox over the catalog's ranked matches, with the sentences that say what
+  else there is, after the list. The tree's groups the words name come first, and choosing one opens
+  it there. One option stands for a structure's sides, as one tree row does, and the matches another
+  structure set holds follow under its name (2026-11-20 review). Matches that another atlas draws are
+  counted after the list, with a button that switches to it. Where this atlas has none, the list is
+  the first few of each other atlas, under its name: choosing one shows that atlas and the region.
+  Before them come the regions whose definition names the words, each with the sentence that does. The
+  other tabs that find the same words are on the line under the field. A region the colour or the
+  internal anatomy keeps off the cut is listed, and revealed by changing that. Selection clears the
+  originating query once the region is available.
 -->
 <script lang="ts">
   import {
@@ -303,7 +303,7 @@
     return ranked.find((row) => row.visible) ?? ranked[0]!;
   }
 
-  /** U6 never offers a disabled option, so a structure that cannot be revealed is not chosen here. */
+  /** The combobox never offers a disabled option, so a structure that cannot be revealed is not chosen here. */
   function choose(value: string, from?: Element) {
     if (value === COORDINATE) {
       onCoordinate!(trimmed);

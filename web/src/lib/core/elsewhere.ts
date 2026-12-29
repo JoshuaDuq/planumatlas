@@ -1,4 +1,4 @@
-// A search typed in one tab, run against the other tabs' catalogues (U1): each tab that finds
+// A search typed in one tab, run against the other tabs' catalogues: each tab that finds
 // something is offered under the field as a way on, with the count it would list. Region aliases
 // stay nomenclature (destrieux-labels.ts), so a symptom or a tract is found where it is catalogued,
 // not as a region.

@@ -1,6 +1,6 @@
-// The Circuits tab's collaborators for tests, composed as I1 composes them: the real S3 controller,
+// The Circuits tab's collaborators for tests, composed as the app composes them: the real excursion controller,
 // stores and catalogs over the fake engine, with the controller's `openMri` panel entry point routed
-// to the explorer under test. The scene reader, workspace shell, MRI dialog and X2's `openDeficit`
+// to the explorer under test. The scene reader, workspace shell, MRI dialog and the deficits' `openDeficit`
 // belong to other chunks and are recorders. Not shipped.
 import { flushSync } from 'svelte';
 import { vi } from 'vitest';
@@ -30,7 +30,7 @@ import type { CircuitData } from '../../lib/core/learning/catalog.ts';
 import { parseVisualFieldTerritories } from '../../lib/core/learning/visual-field.ts';
 import type { ReaderFailure, ReaderState } from '../../lib/core/state/reader-state.ts';
 import { createSceneCommands } from '../../lib/core/state/scene-commands.ts';
-import type { DomainsData, FunctionalRegionsData, MprPlane } from '../../lib/engine/api.ts';
+import type { MprPlane } from '../../lib/engine/api.ts';
 import { createFakeEngine } from '../../lib/engine/fake.ts';
 import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
 import { createLessonStore, createSessionStore } from '../../lib/state/session.svelte.ts';
@@ -67,8 +67,8 @@ export function createWorld({
   );
   const engine = createFakeEngine({
     manifest,
-    domains: domains as unknown as DomainsData,
-    functionalRegions: functionalRegions as unknown as FunctionalRegionsData,
+    domains,
+    functionalRegions,
     visualFieldTerritories: parseVisualFieldTerritories(retinotopyFile),
   });
   const engineSync = createEngineSync(engine);
@@ -140,7 +140,7 @@ export function createWorld({
   };
   const openDeficit = vi.fn();
 
-  // The panels' entry points are the explorer's own, as I1 wires them.
+  // The panels' entry points are the explorer's own, as the app wires them.
   const excursions = createExcursions(
     { engine, session, lesson, view },
     {

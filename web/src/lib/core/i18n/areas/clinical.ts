@@ -18,14 +18,14 @@ export const en = {
   viaAtlas: (atlas: string) => `(via ${atlas})`,
   // The Deficits list's first group while a region is selected.
   atRegion: 'Involving this region',
-  // Under a cortical region of another atlas than the one the findings are mapped on.
   // Under the linked deficits' two columns.
   studyDesigns:
     'Supporting studies. Group: lesion mapping and meta-analyses. Cases: case reports and series.',
+  // Under a cortical region of another atlas than the one the findings are mapped on.
   mappedOnNote: (atlas: string) =>
     `The evidence is mapped on ${atlas} regions that overlap this one, not on this region itself.`,
   holdsShare: (share: string) => `Holds ${share} of this region`,
-  // Above the list: the Lesion tool (4.2).
+  // Above the list: the Lesion tool.
   simulateLesion: 'Simulate a lesion',
   activeMap: 'On the brain',
   resume: 'Resume',

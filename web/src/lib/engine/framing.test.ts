@@ -355,7 +355,7 @@ describe('the exploded view', () => {
   });
 });
 
-describe('the magnification after a framing (deviation e7-zoom-after-framing)', () => {
+describe('the magnification after a framing', () => {
   it('keeps the distance Focus chose when the stage next resizes', () => {
     const stage = fixture({ meshes: drawn() });
     stage.camera.applyView('left', { immediate: true });
@@ -363,7 +363,7 @@ describe('the magnification after a framing (deviation e7-zoom-after-framing)', 
     assert.equal(stage.camera.frameRegion('small', { immediate: true }), true);
     const focused = stage.distance();
     assert.ok(focused < whole / 2, 'Focus came in close');
-    // Legacy re-fitted the whole brain times the stale magnification of 1 here, jumping back out.
+    // Refitting the whole brain here would jump back out.
     stage.resize(390, 792);
     assert.ok(Math.abs(stage.distance() - focused) < 1e-12);
   });
@@ -414,7 +414,7 @@ describe('the magnification after a framing (deviation e7-zoom-after-framing)', 
   });
 });
 
-describe('the heading of a move in flight (deviation e7-heading-in-flight)', () => {
+describe('the heading of a move in flight', () => {
   it('frames the whole brain along the heading the eased move is going to', () => {
     const stage = fixture();
     stage.camera.applyView('right', { immediate: true });

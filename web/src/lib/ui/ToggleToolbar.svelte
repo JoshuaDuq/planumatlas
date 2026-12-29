@@ -1,15 +1,15 @@
 <!--
-  An action, or a choice too expensive to apply by arrowing past it: view presets, cut mode,
-  paint picks. APG Toolbar of `aria-pressed` toggle buttons (decision 0003, deviation
-  u3-segmented-controls): one Tab stop, arrows/Home/End move focus only, Enter and Space press.
-  The parent owns what is pressed; this holds no state. Roving is Toolbar.svelte's (roving.ts):
-  the Tab stop is the focused button, else the pressed one, else the first enabled one; the
-  vertical arrows move like the horizontal ones. Plain buttons with an explicit `aria-pressed`.
+  An action, or a choice too expensive to apply by arrowing past it: view presets, cut mode, paint
+  picks. APG Toolbar of `aria-pressed` toggle buttons (decision 0003): one Tab stop, arrows/Home/End
+  move focus only, Enter and Space press. The parent owns what is pressed; this holds no state. Roving
+  is roving.ts's: the Tab stop is the focused button, else the pressed one, else the first enabled
+  one; the vertical arrows move like the horizontal ones. Plain buttons with an explicit
+  `aria-pressed`.
 -->
 <script lang="ts" generics="Value extends string">
   import { iconGraphic } from './IconButton.svelte';
   import type { IconName } from './icons.ts';
-  import { roving } from './Toolbar.svelte';
+  import { roving } from './roving.ts';
 
   interface Item {
     value: Value;

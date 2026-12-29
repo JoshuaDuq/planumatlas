@@ -1,4 +1,4 @@
-<!-- Fixture for the Linked MRI tests: the app's grid (layout.css) with a panel, the stage and a footer around it, an opener that loads the scan then shows the MRI (S3's openLinkedMri), and a fallback stop. Not shipped. -->
+<!-- Fixture for the Linked MRI tests: the app's grid (layout.css) with a panel, the stage and a footer around it, an opener that loads the scan then shows the MRI (as openLinkedMri does), and a fallback stop. Not shipped. -->
 <script lang="ts">
   import type { FakeEngine } from '../../lib/engine/fake.ts';
   import type { EngineSync } from '../../lib/state/engine-sync.svelte.ts';

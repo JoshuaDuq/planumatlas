@@ -1,4 +1,4 @@
-// The notice's two kinds and its Retry (U9), in a real browser on the real tokens.
+// The notice's two kinds and its Retry, in a real browser on the real tokens.
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';

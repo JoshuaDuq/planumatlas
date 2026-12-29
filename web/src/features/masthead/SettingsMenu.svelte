@@ -3,10 +3,9 @@
   APG Disclosure, not a menu (decision 0005): the trigger carries aria-expanded and aria-controls,
   the panel holds two radio groups (decision 0003, APG Radio Group) and its commands.
   - a pointer choice or a command closes the panel and focuses ⋯; a keyboard choice keeps it open
-    so arrows can walk the options (deviation h2-close-on-keyboard-choice);
-  - every change is announced (WCAG 4.1.3, deviation h2-settings-announcements);
-  - a command closes the panel first, so the dialog it opens captures ⋯ as its invoker
-    (deviation h2-focus-before-dialog).
+    so arrows can walk the options;
+  - every change is announced (WCAG 4.1.3);
+  - a command closes the panel first, so the dialog it opens captures ⋯ as its invoker.
 -->
 <script lang="ts">
   import { tick } from 'svelte';
@@ -370,7 +369,7 @@
     }
     .menu-row :global(.choice-group [role='radio']) {
       flex: 1;
-      /* The text may outgrow U3's fixed height at 200 % text or with WCAG 1.4.12 spacing. */
+      /* The text may outgrow ChoiceGroup's fixed height at 200 % text or with WCAG 1.4.12 spacing. */
       height: auto;
       min-height: calc(var(--control-height) - 4px);
     }

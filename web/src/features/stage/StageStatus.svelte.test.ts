@@ -149,7 +149,7 @@ describe('loading', () => {
   });
 
   test('the focus ring is 3:1 against its screen in both themes, with the stage ring rule present', async () => {
-    // The stage's own rule (G1, #107): a teal overlay ring for everything inside the viewport.
+    // The stage's own rule (stage-vars.css): a teal overlay ring for everything inside the viewport.
     const stageRing = document.head.appendChild(document.createElement('style'));
     stageRing.textContent =
       '@layer features { #viewport :focus-visible { outline-color: var(--overlay-accent); } }';
@@ -375,7 +375,7 @@ describe('error', () => {
 });
 
 describe('context lost', () => {
-  test('says the view was interrupted, with no Retry and no bar, and leaves the announcing to S1', async () => {
+  test('says the view was interrupted, with no Retry and no bar, and leaves the announcing to speech.ts', async () => {
     await render(Fixture, { status: 'context-lost' });
     expect(message()!.textContent?.trim()).toBe(
       'The 3D view was interrupted by the graphics driver. Restoring…',

@@ -1,5 +1,5 @@
 // The stage dock against the APG Toolbar and non-modal Dialog patterns and WCAG 2.2 (1.4.4, 1.4.12, 2.1.1,
-// 2.4.3, 2.5.8), over the fake engine in a real browser. U5's popover rules (one open, Escape, Tab-out,
+// 2.4.3, 2.5.8), over the fake engine in a real browser. The popover's own rules (one open, Escape, Tab-out,
 // outside press) are proved in its own tests; here only what the dock wires onto them.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Mock } from 'vitest';
@@ -247,7 +247,7 @@ describe('the toolbar', () => {
     tool('Display').focus();
     await userEvent.keyboard('{Tab}');
     expect(active()).toBe(control('button', 'After'));
-    // The Tab stop is the focused tool, else the first, as in the legacy dock.
+    // The Tab stop is the focused tool, else the first.
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
     expect(active()).toBe(tool('Section'));
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
@@ -305,7 +305,7 @@ describe('the toolbar', () => {
       expect(radio.scrollWidth, radio.textContent!).toBe(radio.clientWidth);
   });
 
-  test('the dock root marks its keys as its own (decision 7), and no control does', async () => {
+  test('the dock root marks its keys as its own, and no control does', async () => {
     await mount();
     expect(dock().hasAttribute('data-own-keys')).toBe(true);
     expect(dock().querySelectorAll('[data-own-keys]')).toHaveLength(0);
@@ -984,7 +984,7 @@ describe('size, reflow and media', () => {
     }
   });
 
-  test('hemisphere buttons and tick boxes have the legacy sizes', async () => {
+  test('hemisphere buttons and tick boxes have their pointer and touch sizes', async () => {
     await mount();
     const sizes = async () => {
       await open('Display');

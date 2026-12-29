@@ -44,7 +44,6 @@ export const en = {
   thisRegion: 'this region',
   exceptionMeta: (share: string, volume: string) => `${share} of it · ${volume}\u202fcm³ (MNI)`,
   clear: 'Clear cases',
-  loading: 'Loading the cohort…',
   failed: 'The cohort could not be loaded.',
   drawFailed: 'The lesions could not be drawn.',
   note: (total: number) =>
@@ -100,7 +99,6 @@ export const fr: typeof en = {
   thisRegion: 'cette région',
   exceptionMeta: (share: string, volume: string) => `${share} atteinte · ${volume}\u202fcm³ (MNI)`,
   clear: 'Effacer les cas',
-  loading: 'Chargement de la cohorte…',
   failed: 'La cohorte n’a pas pu être chargée.',
   drawFailed: 'Les lésions n’ont pas pu être dessinées.',
   note: (total: number) =>

@@ -385,7 +385,6 @@ test('a failed cord download leaves the brain alone and the next request retries
     (error) => error === failure,
   );
   assert.equal(atlas.spinalCordLoadState, 'error');
-  assert.equal(atlas.spinalCordLoadError, failure);
   assert.equal(atlas.settings.spinalCordVisible, false);
   assert.ok(atlas.visibleMeshes.length > 0);
   assert.equal(atlas.canSelect(cord), false);

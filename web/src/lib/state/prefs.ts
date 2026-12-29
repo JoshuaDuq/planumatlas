@@ -1,5 +1,5 @@
 /**
- * The reader's remembered choices, under the keys the legacy viewer already wrote, the star count,
+ * The storage keys of the reader's remembered choices, the star count,
  * their FreeSurfer licence for their own scan, and a note of the scan they keep in this browser.
  */
 export const PREF_KEYS = {

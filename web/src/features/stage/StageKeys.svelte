@@ -22,7 +22,7 @@
     LoadStatus,
     SurfaceColor,
   } from '../../lib/types/index.ts';
-  import { roving } from '../../lib/ui/Toolbar.svelte';
+  import { roving } from '../../lib/ui/roving.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
   import {

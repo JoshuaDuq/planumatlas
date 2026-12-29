@@ -1,7 +1,7 @@
 <!--
   The Deficits list, for the workspace's list slot: a search field over deficits
   grouped by domain. A list of buttons, not a listbox: rows open a profile, they are not options. The
-  list is one Tab stop, walked with the arrow keys, Home and End (U6's `listNav`).
+  list is one Tab stop, walked with the arrow keys, Home and End (`listNav`).
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
@@ -26,15 +26,12 @@
   let {
     explorer,
     view,
-    showShortcut,
     elsewhere,
     onElsewhere,
   }: {
     explorer: DeficitsExplorer;
     view: View;
-    /** Shows the `/` hint; false when single-key shortcuts are off. */
-    showShortcut: boolean;
-    /** The other tabs that find the same words (U1). */
+    /** The other tabs that find the same words. */
     elsewhere: (query: string) => Elsewhere[];
     /** Carries the words to another tab. */
     onElsewhere: (mode: Explorer, query: string) => void | Promise<void>;
@@ -91,7 +88,7 @@
   }
 
   // The count is said after typing pauses, for every settled query, a cleared one included, and
-  // again when a different query settles on the same count (deviation x2-results-announcement).
+  // again when a different query settles on the same count.
   // A language change says nothing, so the sentence is read without tracking the language.
   const announcer = createDebouncedAnnouncer();
   $effect(() => () => announcer.dispose());
@@ -155,7 +152,7 @@
     label={text.search}
     inside
     clearLabel={navigator.clearSearch}
-    {showShortcut}
+    showShortcut
     controls="{uid}-list"
     onquery={(value) => explorer.setQuery(value)}
   />

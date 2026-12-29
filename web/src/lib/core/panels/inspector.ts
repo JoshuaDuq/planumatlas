@@ -1,29 +1,6 @@
-import type { Explorer, Language, Region } from '../../types/index.ts';
+import type { Language, Region } from '../../types/index.ts';
 import { count } from '../format.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
-
-/**
- * What the inspector shows when a region is or is not selected.
- *
- * The empty anatomy panel is a hint. It does not repeat atlas, surface,
- * hemisphere or cut — those belong to the View and Sections tasks.
- */
-export function inspectorEmptyChrome({
-  selectedRegion,
-  explorer,
-}: {
-  selectedRegion: Region | null;
-  explorer: Explorer;
-}) {
-  const hasRegion = Boolean(selectedRegion);
-  const quiet = !hasRegion && explorer !== 'anatomy';
-  return {
-    hideTitle: !hasRegion,
-    hideHint: quiet,
-    hideFacts: !hasRegion,
-    hideActions: !hasRegion,
-  };
-}
 
 /** A learning-atlas union can carry fifty source ids; past this many they are counted. */
 const MAX_LISTED_SOURCE_IDS = 8;

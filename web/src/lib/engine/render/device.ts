@@ -57,7 +57,7 @@ export function gpuRendererName(
 /**
  * Whether the machine's GPU is integrated, read from a throwaway WebGL context. The context is
  * released once the name is read: browsers cap live contexts, and this probe runs on every call.
- * Errors propagate (see docs/decisions/deviations/e1-render-primitives.md).
+ * Errors propagate.
  */
 export function detectIntegratedGpu(): boolean {
   if (typeof document === 'undefined') return false;

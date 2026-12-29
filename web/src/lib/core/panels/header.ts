@@ -17,7 +17,7 @@ interface NamedEntry {
 }
 
 /**
- * The published title without its quotation marks: "SNAIL subj_1", dataset and subject together. The
+ * The published title without its quotation marks: "MGH CDMD sub_013", dataset and subject together. The
  * reader's scan is named in the reader's language.
  */
 export function subjectName(entry: NamedEntry | null | undefined, lang: string): string {

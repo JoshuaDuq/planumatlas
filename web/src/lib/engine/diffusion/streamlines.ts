@@ -1,7 +1,7 @@
 import { DiffusionInputError } from '../../core/diffusion/validation.ts';
 import type { DiffusionInputCode } from '../../core/diffusion/validation.ts';
 
-/** The code legacy gave streamline failures; C3's union does not list it, and only `instanceof` is read downstream. */
+/** `DiffusionInputCode` does not list this code; only `instanceof` is read downstream. */
 const STREAMLINES = 'streamlines' as DiffusionInputCode;
 
 export interface LengthSummary {

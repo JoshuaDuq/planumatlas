@@ -45,17 +45,10 @@ maps:
   - id: t1
     file: cdmd-sub-013/sub_013_t1w.nii.gz
     name: { en: T1 reference, fr: Référence T1 }
-    colormap: gray
-    # 0 to just above the scan's maximum (523.8).
-    range: [0, 525]
-    opacity: 1
   # Tensor FA (b = 0, 800, 1500) of the subject's own diffusion scan, resampled onto the T1 grid.
   - id: fa
     file: cdmd-sub-013/fa.nii.gz
     name: { en: Fractional anisotropy (FA), fr: Anisotropie fractionnelle (FA) }
-    colormap: viridis
-    range: [0, 1]
-    opacity: 0
 bundles:
   - id: af-left
     file: cdmd-sub-013/af.left.trk.gz

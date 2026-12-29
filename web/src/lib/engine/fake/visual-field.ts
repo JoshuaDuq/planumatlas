@@ -2,13 +2,10 @@ import type { VisualAreaAnchor, VisualFieldTerritories } from '../../core/learni
 import type { EngineVisualField, ScreenPoint, Vec3, VisualFieldDot } from '../api.ts';
 
 export interface FakeVisualField extends EngineVisualField {
-  /** What the stage draws, and whether a click reads the cortex. */
+  /** What the stage draws. */
   readonly shown: { dot: VisualFieldDot | null } | null;
-  readonly probing: boolean;
   /** Every dot the stage was asked to follow, in order. */
   readonly followed: readonly VisualFieldDot[];
-  /** The named areas' borders are drawn. */
-  readonly areasShown: boolean;
 }
 
 /** The map with no cortex: it keeps the real validation; tests raise `visualFieldPoint` themselves. */
@@ -23,19 +20,12 @@ export function createFakeVisualField(
   project: (points: readonly Vec3[]) => (ScreenPoint | null)[],
 ): FakeVisualField {
   let shown: FakeVisualField['shown'] = null;
-  let probing = false;
   let areasShown = false;
   const followed: VisualFieldDot[] = [];
   return {
     available,
     get shown() {
       return shown;
-    },
-    get probing() {
-      return probing;
-    },
-    get areasShown() {
-      return areasShown;
     },
     followed,
     async showAreas(on) {
@@ -65,9 +55,7 @@ export function createFakeVisualField(
       if (!available) throw new Error('This anatomy publishes no retinotopy.');
       followed.push(dot);
     },
-    setProbing(next) {
-      probing = next;
-    },
+    setProbing() {},
     centralRegion,
     async territories() {
       if (!territories) throw new Error('This fake publishes no retinotopy territories.');

@@ -1,7 +1,7 @@
 <!--
   The Linked MRI's serial sections: SERIES_COUNT evenly spaced sections of one plane, cropped to the
   labelled brain so they share one scale, after a localizer on the crossing plane that marks where
-  they lie. Pictures are images, as the planes' are (deviations/g5-canvas-not-interactive.md): a click
+  they lie. Pictures are images, as the planes' are: a click
   places the crosshair, and the section it lands on shows it.
 -->
 <script lang="ts">

@@ -1,6 +1,6 @@
 /**
- * Named focus requests, replacing the legacy `getElementById(...).focus()` calls across panels. An owner
- * registers how to find its element; anyone else asks for it by name.
+ * Named focus requests across panels. An owner registers how to find its element; anyone else asks
+ * for it by name.
  */
 export const FOCUS_TARGETS = {
   settings: 'settings',

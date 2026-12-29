@@ -6,8 +6,8 @@
  * read, the next within SKIP_WINDOW of it closing appears at once and without its entry.
  * Keyboard focus shows it at once; focus that a press moves does not. Escape, a press or a scroll
  * hides it (WCAG 1.4.13: dismissible).
- * The pointer can cross the gap to the tooltip and read it (hoverable), inside `inGraceArea`.
- * The legacy 150 ms departure delay is replaced by that area (deviations/u5-tooltip-grace-area.md).
+ * The pointer can cross the gap to the tooltip and read it (hoverable), inside `inGraceArea`;
+ * there is no departure delay.
  */
 export const SHOW_DELAY = 500;
 export const SKIP_WINDOW = 300;

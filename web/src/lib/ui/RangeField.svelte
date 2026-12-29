@@ -19,7 +19,6 @@
     max,
     step = 1,
     format,
-    disabled = false,
     oninput,
     onchange,
   }: {
@@ -30,7 +29,6 @@
     step?: number;
     /** The value as text in the reader's language: the readout and `aria-valuetext`. */
     format: (value: number) => string;
-    disabled?: boolean;
     oninput?: (value: number) => void;
     onchange?: (value: number) => void;
   } = $props();
@@ -59,7 +57,6 @@
       {min}
       {max}
       {step}
-      {disabled}
       value={draft}
       aria-valuetext={format(draft)}
       onfocus={() => (rangeFocused = true)}

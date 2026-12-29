@@ -10,7 +10,7 @@ from scipy.ndimage import distance_transform_edt
 
 from ..labels import nextbrain
 from ..labels.placement import placements, source_labels
-from ..labels.volumes import validate_same_grid
+from ..labels.volumes import encode_cropped_volume, validate_same_grid
 from ..sources import ROOT, declares
 from . import landing
 from .registration import cut_atlas_record, dice, grid_counts
@@ -326,8 +326,6 @@ def compose(config, definition, regions, grids, unit_grids):
 
 def export_cut_atlas(config, definition, image, codes, labels, regions):
     """aparc+aseg's labels, with every parenchyma voxel the atlas reaches taking its territory."""
-    from ..labels.volumes import encode_cropped_volume
-
     territory_image, values = drawn(config, definition)
     validate_same_grid(territory_image, image)
     published = {region["id"] for region in regions}

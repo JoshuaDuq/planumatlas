@@ -1,5 +1,5 @@
 <!--
-  One tool of the stage dock and the popover it opens. U5's non-modal
+  One tool of the stage dock and the popover it opens. The non-modal
   `Popover` (stage variant) does the opening: one open at a time, Escape returns focus to the tool, it stays
   open through a press on the stage or a Tab out until its tool closes it, a keyboard open or close is instant. Its
   content is one `role="dialog"` named by `dialogLabelledby`
@@ -7,7 +7,7 @@
   - The popover is placed by the dock (`style`), above it, on its start edge (place-popover.ts).
   - It closes when its tool goes (`hidden`: the tract reference has no sections or display settings) or the
     dock goes (`covered`: loading, or under the phone sheet). If focus was on the tool or inside the popover,
-    it moves to a tool that is left instead of dropping to the page (deviation g2-focus-when-tool-hidden).
+    it moves to a tool that is left instead of dropping to the page.
   The classes `stage-field-label`, `stage-field` and `stage-command` are for every popover body on the stage.
   - While a pointer holds a slider, the plate clears off the picture it adjusts (`data-scrubbing`): its ground,
     its edge and everything beside the slider's row fade out, the row keeps a strip of the plate, and all come
@@ -29,7 +29,7 @@
     covered: boolean;
     /** The tool's accessible name, where its drawn text is not it. */
     ariaLabel?: string;
-    /** What the tool holds, where its name does not say: U5's tooltip. */
+    /** What the tool holds, where its name does not say: its tooltip. */
     tooltip?: string;
     /** Left, width and maximum height from `placePopover`. */
     style: string;

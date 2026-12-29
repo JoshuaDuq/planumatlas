@@ -1,4 +1,3 @@
-// placePopover against the legacy cases.
 import { describe, expect, test } from 'vitest';
 import { placePopover } from './place-popover.ts';
 

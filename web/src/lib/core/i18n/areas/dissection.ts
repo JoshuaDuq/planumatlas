@@ -8,7 +8,7 @@ export const en = {
   hidePart: (name: string, side: string) => `Hide ${name}, ${side}`,
   showPart: (name: string, side: string) => `Show ${name}, ${side}`,
   partial: 'partially hidden',
-  // The part sentence of an eye press, joined with the hidden count (a1-eye-announcement).
+  // The part sentence of an eye press, joined with the hidden count.
   partHidden: (name: string, side: string) => `Hidden: ${name}, ${side}.`,
   partShown: (name: string, side: string) => `Shown: ${name}, ${side}.`,
 };

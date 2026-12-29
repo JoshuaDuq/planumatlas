@@ -8,7 +8,7 @@ import type { Side } from '../stage/stage-labels.ts';
 /** Stage geometry in CSS pixels, matching the stage styles: gutter, marking line height, caption gaps. */
 export const SNAPSHOT_LAYOUT = Object.freeze({ gutter: 16, line: 16, letterGap: 12, scaleGap: 8 });
 
-/** What the stage keys report of themselves (`StageKeys.model`, G3): the plates as drawn, with each one's fold. */
+/** What the stage keys report of themselves (`StageKeys.model`): the plates as drawn, with each one's fold. */
 export interface StageKeysModel {
   model(): (KeyPlate & { open: boolean })[];
 }

@@ -1,6 +1,6 @@
 <!--
   Fixture for the dissection bar tests: the one-step history the model keeps (each hide pushes the
-  count it replaced, Undo pops it, Restore all is a step of its own) and the two focus targets I1
+  count it replaced, Undo pops it, Restore all is a step of its own) and the two focus targets the app
   provides around the bar, the tree's tab stop and the tab in front. Not shipped.
 -->
 <script lang="ts">

@@ -579,7 +579,6 @@
    "[\"Alpha\",\"\"] → \"Only the Alpha tract bundles reconstructed in  are listed.\"",
    "[\"\",\"Alpha\"] → \"Only the  tract bundles reconstructed in Alpha are listed.\""
   ],
-  "retry": "Reload reference dataset",
   "tryAgain": "Try again",
   "matches": [
    "[0] → \"0 tract bundles\"",
@@ -620,7 +619,6 @@
   "mean": "mean",
   "range": "range",
   "noShown": "No streamlines meet this length filter.",
-  "about": "About this data",
   "perSegment": "Per segment",
   "endsUnfiltered": "Region percentages include all streamlines in this run, even those hidden by the length filter.",
   "profileRun": [
@@ -1320,7 +1318,6 @@
   ]
  },
  "inspector": {
-  "title": "Anatomical details",
   "clearSelection": "Clear selection",
   "noRegionSelected": "No region selected",
   "aboutIndex": "About this region",
@@ -3506,7 +3503,6 @@
    "fit-failed": "Meshed from the labels; the surface fit did not run on this device",
    "subject": "White and pial surfaces from the subject folder"
   },
-  "time": "Time",
   "stages": {
    "segmentation": "Reading and segmentation",
    "surfaces": "Cortical surfaces",
@@ -5116,7 +5112,6 @@
    "[\"Alpha\",\"\"] → \"Arrow Alpha of \"",
    "[\"\",\"Alpha\"] → \"Arrow  of Alpha\""
   ],
-  "first": "Initial change",
   "hidden": "Not revealed",
   "direct": "Direct branch",
   "indirect": "Indirect branch",
@@ -5222,7 +5217,6 @@
    "[\"\",\"Alpha\"] → \" of it · Alpha<NNBSP>cm³ (MNI)\""
   ],
   "clear": "Clear cases",
-  "loading": "Loading the cohort…",
   "failed": "The cohort could not be loaded.",
   "drawFailed": "The lesions could not be drawn.",
   "note": [

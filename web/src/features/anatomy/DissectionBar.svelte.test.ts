@@ -1,5 +1,5 @@
 // The dissection bar, as behaviour in Chromium: what it shows, what its buttons do, and where focus goes
-// when a button disables itself or the bar leaves (deviations/a3-focus-fallback.md).
+// when a button disables itself or the bar leaves.
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -40,7 +40,7 @@ describe('what the bar shows', () => {
       'Undo',
       'Restore all',
     ]);
-    // The count is plain text: S1's announcer speaks it, so a live region here would say it twice.
+    // The count is plain text: the announcer speaks it, so a live region here would say it twice.
     expect(bar.querySelector('[aria-live], [role="status"], [role="alert"]')).toBeNull();
   });
 

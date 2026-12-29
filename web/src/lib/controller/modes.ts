@@ -117,7 +117,7 @@ export function createModes({
   leaveExcursion: (value: Explorer) => Promise<void>;
   /** The scene from before a function or deficit is still held, so the open item is still drawn. */
   excursionHeld: () => boolean;
-  /** The panels' entry points (busy state, failure wording), fired and not awaited, as legacy did. */
+  /** The panels' entry points (busy state, failure wording), fired and not awaited. */
   openFunction: (id: string) => unknown;
   openDeficit: (id: string) => unknown;
 }) {

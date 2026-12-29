@@ -31,7 +31,6 @@ export const en = {
   // Only the dataset's own bundles are listed: a tract it does not reconstruct is not a misspelling.
   noMatchHint: (count: number, dataset: string) =>
     `Only the ${count} tract bundles reconstructed in ${dataset} are listed.`,
-  retry: 'Reload reference dataset',
   tryAgain: 'Try again',
   // Spoken, not shown.
   matches: (count: number) => `${count} tract ${count === 1 ? 'bundle' : 'bundles'}`,
@@ -52,7 +51,6 @@ export const en = {
   mean: 'mean',
   range: 'range',
   noShown: 'No streamlines meet this length filter.',
-  about: 'About this data',
   // A tract's profile. The count is this tracking run's, not a connection strength.
   perSegment: 'Per segment',
   endsUnfiltered:
@@ -102,7 +100,6 @@ export const fr: typeof en = {
   search: 'Rechercher des faisceaux',
   noMatchHint: (count: number, dataset: string) =>
     `Seuls les ${count} faisceaux reconstruits dans ${dataset} sont listés.`,
-  retry: 'Recharger les données de référence',
   tryAgain: 'Réessayer',
   matches: (count: number) => `${count} ${count === 1 ? 'faisceau' : 'faisceaux'}`,
   loaded: (name: string) => `Chargé : ${name}`,
@@ -123,7 +120,6 @@ export const fr: typeof en = {
   mean: 'moyenne',
   range: 'étendue',
   noShown: 'Aucune trajectoire ne satisfait ce filtre de longueur.',
-  about: 'À propos de ces données',
   perSegment: 'Par segment',
   endsUnfiltered:
     'Les pourcentages par région incluent toutes les trajectoires de ce suivi, même celles masquées par le filtre de longueur.',

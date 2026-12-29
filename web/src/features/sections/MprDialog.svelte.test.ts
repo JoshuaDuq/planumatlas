@@ -1,6 +1,6 @@
 // The Linked MRI dialog over the fake engine in a real browser: what the reader gets from the three
 // planes, the keyboard and the pointer, the phone's one-plane mode, the live region and the saved
-// PNG. Each test states one rule with fixed expected values; the legacy viewer is not imported.
+// PNG. Each test states one rule with fixed expected values.
 // The engine's own maths are proved in mpr-dialog.test.ts.
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';

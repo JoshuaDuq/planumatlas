@@ -7,7 +7,7 @@ import strokeCases from '../../../../public/models/cdmd/stroke-cases.json' with 
 import type { StrokeCases } from '../core/catalog/stroke-cases.ts';
 import { parseVisualAreaAnchors } from '../core/learning/visual-field.ts';
 import type { Manifest } from '../types/index.ts';
-import type { SegmentationAgreementData } from './api.ts';
+import type { SegmentationAgreement } from '../core/catalog/segmentation-agreement.ts';
 import { defineEngineContract } from './fake/contract-suite.ts';
 import { createFakeEngine } from './fake.ts';
 
@@ -15,7 +15,7 @@ const published = manifest as unknown as Manifest;
 const cabNp = { atlas: 'hcp-mmp', regions: {} };
 const functionalRegions = { atlas: 'hcp-mmp' };
 
-const segmentationAgreement = agreement as unknown as SegmentationAgreementData;
+const segmentationAgreement = agreement as unknown as SegmentationAgreement;
 const visualAreaAnchors = parseVisualAreaAnchors(
   retinotopy,
   published.retinotopy!.visual_areas.areas.map(({ name }) => name),

@@ -22,15 +22,11 @@
     id,
     label,
     describedby,
-    class: className,
     options = [],
     groups,
     value = $bindable(),
-    select = $bindable(),
     disabled = false,
     onchange,
-    onpointerenter,
-    onfocus,
   }: {
     /** Lets a visible `<label for={id}>` name the select and focus it on click. */
     id?: string;
@@ -38,17 +34,12 @@
     label?: string;
     /** The id of the note that describes the select. */
     describedby?: string;
-    class?: string;
     options?: readonly SelectOption[];
     /** Grouped options (`<optgroup>` when `label` is set, plain options otherwise). */
     groups?: readonly SelectOptionGroup[];
     value?: string;
-    /** Underlying element reference for focus rescue or imperative synchronization. */
-    select?: HTMLSelectElement;
     disabled?: boolean;
     onchange?: (value: string) => void;
-    onpointerenter?: () => void;
-    onfocus?: () => void;
   } = $props();
 
   // The open list holds the focus on its options. Escape there closes the list, and nothing around it.
@@ -58,16 +49,12 @@
 </script>
 
 <select
-  bind:this={select}
   {id}
-  class={className}
   aria-label={label}
   aria-describedby={describedby}
   {disabled}
   bind:value
   onchange={(event) => onchange?.(event.currentTarget.value)}
-  {onpointerenter}
-  {onfocus}
   {onkeydown}
 >
   {#if groups}

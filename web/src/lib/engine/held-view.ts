@@ -79,7 +79,7 @@ export function createHeldView({ controls, host, onChange }: HeldViewOptions): H
     }, GESTURE_GRACE_MS);
   };
   // A key with a modifier is the browser's (zoom) or the page's, not a camera move; the app's own key
-  // handler ignores it too (deviations/e7-held-view-modified-keys.md).
+  // handler ignores it too.
   const onCanvasKey = (event: KeyboardEvent) => {
     if ((event.target as Element).tagName !== 'CANVAS' || !CAMERA_KEYS.has(event.key)) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;

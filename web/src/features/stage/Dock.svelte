@@ -1,23 +1,23 @@
 <!--
   The stage dock: one plate of three worded tools, Section, Display and Add, each opening a popover. Add
   holds the three that bring something onto the brain, Lesion, Coordinate and Overlay, as one segmented
-  choice over the chosen one's body (they were three tools after a rule before). APG Toolbar (deviation
-  g2-dock-toolbar): the row is a labelled `role="toolbar"` with one Tab stop; ← → ↑ ↓ and Home/End move
+  choice over the chosen one's body. APG Toolbar: the row is a labelled
+  `role="toolbar"` with one Tab stop; ← → ↑ ↓ and Home/End move
   between the visible tools, Enter and Space open. The tract reference has none of them, so the dock is not
   drawn over it.
-  - U5's popover keeps its trigger and its content together, so the popovers' controls sit inside the toolbar
+  - `Popover` keeps its trigger and its content together, so the popovers' controls sit inside the toolbar
     element. Only the tools rove (`.stage-tool`); keys inside a popover are the popover's own.
   - The popovers are placed above the whole dock on its start edge, inside the visible stage (place-popover.ts).
     One stays open while the reader works beside it, until its tool, Escape or another tool closes it.
   - On a wider screen the open popover takes a band off the stage's left (`stage.setPlateBand`), so the camera
     frames the anatomy beside it, unless that would leave the anatomy less than 320 px (a 1024 px window keeps 352).
-  - Section's popover and the section row above the tools are G4's, the Lesion's and Coordinate's bodies the
-    lesion feature's: they come in as snippets. Coordinate is offered only with a body (published spaces).
+  - Section's popover and the section row above the tools are the sections feature's, the Lesion's
+    and Coordinate's bodies the lesion feature's: they come in as snippets. Coordinate is offered only with a body (published spaces).
   - Overlay, the reader's own NIfTI map, is offered only with a body, and not on a stage narrower than
     480 px, a phone's, where Add's popover says so in one line.
   - A click on the brain places the lesion only while the reader has chosen so in the Lesion popover and it is
     open.
-  - The dock root carries `data-own-keys` (decision 7): the page's single-key shortcuts skip its controls.
+  - The dock root carries `data-own-keys`: the page's single-key shortcuts skip its controls.
   - On a phone, which hides the status bar, a mark on Display says its settings are away from their defaults.
   - On a phone an open popover's plate covers most of the stage, so the camera frames the anatomy above it
     (`onPlate`) while it is open, and a tool that opens asks for the stage's room (`onRoom`: the sheet
@@ -64,7 +64,7 @@
     explodable?: boolean;
     commands: Omit<DockCommands, 'chooseView' | 'resetView'>;
     onHighlightSets?: (event: MouseEvent) => void;
-    /** G4: the body of the Section popover, and the section row above the tools. */
+    /** The body of the Section popover, and the section row above the tools. */
     sectionPopover: Snippet<[{ close: () => void }]>;
     sectionBar?: Snippet;
     /** The Lesion popover's body, with the choice of what a click on the brain does. */

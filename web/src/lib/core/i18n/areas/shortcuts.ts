@@ -4,7 +4,7 @@ export type ShortcutGroup = [heading: string, rows: [key: string, description: s
 export const en = {
   title: 'Keyboard shortcuts and gestures',
   close: 'Close',
-  // Read after the dash of a key range such as 1 – 6 (deviations/s5b-shortcut-strings.md).
+  // Read after the dash of a key range such as 1 – 6.
   rangeTo: 'to',
   groups: [
     [

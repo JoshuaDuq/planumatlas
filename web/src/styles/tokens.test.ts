@@ -29,8 +29,7 @@ const dark = themeRule(":root[data-theme='dark']");
 const grey = themeRule(":root[data-theme='grey']");
 const black = themeRule(":root[data-theme='black']");
 
-// Taken once from tokens.css (the light set is the legacy palette apart from --overlay-control-border,
-// see deviations/u1-overlay-control-contrast.md, and the dark --thumb-ring, u1-thumb-ring-contrast.md).
+// Taken once from tokens.css.
 const LIGHT = {
   'color-scheme': 'light',
   '--text-primary': '#232a30',

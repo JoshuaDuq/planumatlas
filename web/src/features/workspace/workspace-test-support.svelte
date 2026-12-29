@@ -1,6 +1,6 @@
 <!--
-  Fixture for the workspace tests: the session the composing chunk (I1) owns, as a plain reactive
-  `world`, and a list and detail that register their current item as A1 and X-chunks will. Not shipped.
+  Fixture for the workspace tests: the session the app owns, as a plain reactive
+  `world`, and a list and detail that register their current item as the real ones do. Not shipped.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';

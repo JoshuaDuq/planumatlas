@@ -26,6 +26,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Back** returns to the previous region after a link in a definition.
 - On a phone, an open colour key takes at most half of the stage and scrolls, and a result chosen
   from a search opens at half height, below the brain.
+- Region definitions give the position, main role or effect of damage where one was missing, name the
+  species when the evidence comes from animals, and cite stronger sources.
 
 ### Fixed
 
@@ -34,6 +36,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Small nuclei chosen by name in **By system**, such as the globus pallidus, are shown through the
   structures around them.
 - Parts and tables that hide the cortex to show a region say so and offer to restore the view.
+- The definitions of the upper posterior cingulate gyrus, the posterior insula and the occipital pole
+  no longer state roles or effects that their sources do not support.
 
 ## [0.2.0] - 2026-12-26
 

@@ -49,11 +49,11 @@ export interface SectionControlsDeps {
     model: Pick<EngineModel, 'state' | 'anchorOf' | 'manifest' | 'cabNp'>;
     camera: Pick<EngineCamera, 'faceCut'>;
   };
-  /** The sections' display snapshot, replaced on every engine `change` (S1's engine sync). */
+  /** The sections' display snapshot, replaced on every engine `change` (engine-sync). */
   engineState: { readonly sections: SectionsState };
   commands: Pick<SceneCommands, 'begin' | 'cut'>;
   session: Pick<SessionStore, 'setView'>;
-  /** S3's `openLinkedMri`: loads the scan, then opens G5's dialog. */
+  /** Loads the scan, then opens the Linked MRI dialog. */
   openLinkedMri: (options: { instant: boolean; signal?: AbortSignal }) => Promise<unknown>;
 }
 
@@ -73,8 +73,8 @@ export function createSectionControls({
   let pendingPlane = $state<CutMode | null>(null);
   // Counts the plane choices: only the latest one settling ends the pending plane.
   let choices = 0;
-  // A failure is said and shown until the reader acts on the section again, or another command changes
-  // the plane (g4-pending-after-failure).
+  // A failure is said and shown until the reader acts on the section again, or another command
+  // changes the plane.
   let failure = $state.raw<{
     error: unknown;
     mode: CutMode;
@@ -151,7 +151,7 @@ export function createSectionControls({
       report(error);
     } finally {
       // Also after a failure, so the bar says why instead of preparing for ever; and only for the latest
-      // choice, so an overtaken one cannot end a newer plane's preparation (g4-pending-after-failure).
+      // choice, so an overtaken one cannot end a newer plane's preparation.
       if (choice === choices) pendingPlane = null;
     }
   }
@@ -308,7 +308,7 @@ export function createSectionControls({
       }
     },
 
-    /** The bar's Linked MRI, and the `M` key (the keymap's `openMpr` port, I2). */
+    /** The bar's Linked MRI, and the `M` key (the keymap's `openMpr` port). */
     async openLinkedMri(options: { instant: boolean; signal?: AbortSignal }) {
       const { signal } = options;
       if (opening || signal?.aborted) return;
@@ -337,7 +337,7 @@ export function createSectionControls({
         : null;
     },
 
-    /** The cut on screen, for the exported image's caption (G6); null while none is, or while it is prepared. */
+    /** The cut on screen, for the exported image's caption; null while none is, or while it is prepared. */
     get current() {
       if (!sections.active || pendingPlane) return null;
       const { mode, tilt, azimuth } = sections.state;

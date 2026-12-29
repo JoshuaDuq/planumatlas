@@ -638,7 +638,7 @@ export async function composeWorld(
         setHemisphere: displayKey('hemisphere', world.anatomy.setHemisphere),
         setExploded: displayKey('exploded', world.anatomy.setExploded),
         setNamesShown: displayKey('namesShown', session.setNamesShown),
-        // The engine remembers the zoom after each (E7), as the legacy keys did.
+        // The engine remembers the zoom after each.
         orbitBy(turn) {
           session.cameraMoved();
           camera.orbitBy(turn);

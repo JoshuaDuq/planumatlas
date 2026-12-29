@@ -138,7 +138,7 @@ describe('choosing a plane', () => {
     expect(controls.plane).toBe('off');
     expect(controls.failure).toBe(error);
     expect(logged).toHaveBeenCalledWith(error);
-    // The next change of the cut replaces the failure, as the next render did in legacy.
+    // The next change of the cut replaces the failure.
     await engine.sections.setMode('axial');
     expect(controls.failure).toBeNull();
   });

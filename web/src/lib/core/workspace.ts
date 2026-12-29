@@ -88,7 +88,7 @@ export interface ContextSelection {
 
 /**
  * The strip's accessible name: its visible words (the label, then the side glyph), then the side as a word
- * (WCAG 2.5.3 Label in Name; deviations/k20-strip-label-in-name.md).
+ * (WCAG 2.5.3 Label in Name).
  */
 export function selectionName({ label = '', side, sideWord }: ContextSelection): string {
   return side && sideWord ? `${label} ${side}, ${sideWord}` : label;
@@ -201,8 +201,8 @@ const finders = new Set<Find>();
 
 /**
  * A list registers how to find its current item: the selected tree row, the open function,
- * deficit or circuit row. The workspace asks without knowing any list's markup
- * (it replaces legacy's selector string). Returns the unregister function.
+ * deficit or circuit row. The workspace asks without knowing any list's markup.
+ * Returns the unregister function.
  */
 export function registerCurrentItem(find: Find): () => void {
   finders.add(find);

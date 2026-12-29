@@ -2,12 +2,13 @@
   The keyboard shortcuts sheet: the keys grouped by
   area and what a mouse or finger does on the model. The single-key shortcuts are turned on and off
   above the keys they are (WCAG 2.1.4).
-  Opened by the settings menu's item and by `?` through `open`; mounted only by I3b (decision 0008).
-  Native modal Dialog: trap, Escape, inert page, `data-instant` and focus return are U5's. It does
+  Opened by the settings menu's item and by `?` through `open`; mounted only by
+  MastheadRegion (decision 0008).
+  Native modal Dialog: trap, Escape, inert page, `data-instant` and focus return are `Dialog`'s. It does
   not isolate keys: `?` must reach the page keymap to close it.
-  - the title takes initial focus, not Close (deviations/s5b-initial-focus.md);
-  - one <div> per group, not an unnamed <section> (deviations/s5b-group-structure.md);
-  - a range's dash is read as "to" (deviations/s5b-shortcut-strings.md).
+  - the title takes initial focus, not Close;
+  - one <div> per group, not an unnamed <section>;
+  - a range's dash is read as "to".
 -->
 <script lang="ts">
   import { PHONE_QUERY, type Language } from '../../lib/types/index.ts';

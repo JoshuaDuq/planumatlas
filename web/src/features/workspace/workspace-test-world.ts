@@ -1,4 +1,4 @@
-// The session the composing chunk owns, as plain data, for the workspace tests.
+// The session the app owns, as plain data, for the workspace tests.
 import type { ContextSelection } from '../../lib/core/workspace.ts';
 import type { Explorer, Language, Notice } from '../../lib/types/index.ts';
 

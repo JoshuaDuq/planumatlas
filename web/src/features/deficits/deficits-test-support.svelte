@@ -1,4 +1,4 @@
-<!-- Fixture for the Deficits tests: the four panels as I1 composes them, over the real catalogs and a fake session. Not shipped. -->
+<!-- Fixture for the Deficits tests: the four panels as the app composes them, over the real catalogs and a fake session. Not shipped. -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { View } from '../../lib/state/view.svelte.ts';
@@ -35,7 +35,6 @@
     restoreHold = null,
     restoreFails = null,
     regionRow,
-    showShortcut = true,
     strokeCases = true,
     complete = true,
     readProse = async () => splitClinicalData(authoredRecords as AuthoredClinicalData).prose,
@@ -56,7 +55,6 @@
     restoreFails?: Error | null;
     /** The region row the excursion was opened from. */
     regionRow?: () => Promise<boolean>;
-    showShortcut?: boolean;
     /** Whether the anatomy has a stroke cohort. */
     strokeCases?: boolean;
     /** Stands in for the download of the findings' text. */
@@ -204,7 +202,6 @@
     <DeficitList
       {explorer}
       {view}
-      {showShortcut}
       elsewhere={(query) =>
         query && functionMatches ? [{ mode: 'functions', count: functionMatches }] : []}
       onElsewhere={(mode, query) => {
@@ -233,7 +230,7 @@
       grid-template-columns: 380px 380px;
       height: 600px;
     }
-    /* H5's location bar styles the one trailing button. */
+    /* The location bar styles the one trailing button. */
     .trailing :global(button) {
       padding: var(--space-2) var(--panel-inset);
       border: 0;

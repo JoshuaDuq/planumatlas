@@ -148,10 +148,10 @@ describe('region definitions', () => {
     const labels = definitionOf('destrieux:left:29')!.sources.map(({ label }) => label);
     expect(labels).toEqual([
       'Destrieux et al. (2010)',
-      'Rademacher et al. (1993)',
       'Chouinard & Paus (2006)',
       'Gordon et al. (2023)',
       'Welniarz et al. (2017)',
+      'Thompson & Thompson (2023)',
       'Jang (2014)',
     ]);
   });

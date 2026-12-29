@@ -1,12 +1,7 @@
 import { readIn } from '../../core/coordinates/spaces.ts';
 import type { Cluster } from '../../core/user-map/clusters.ts';
 import type { MapCourse } from '../../core/user-map/course.ts';
-import type {
-  CortexSurface,
-  MapDisplay,
-  MapOverlap,
-  MapSummary,
-} from '../../core/user-map/display.ts';
+import type { CortexSurface, MapDisplay, MapSummary } from '../../core/user-map/display.ts';
 import type { OverlapAreas } from '../../core/user-map/overlap.ts';
 import type { MapRegionTable } from '../../core/user-map/region-table.ts';
 import { MAP_SLOTS, validDisplay } from '../../core/user-map/display.ts';
@@ -33,7 +28,6 @@ export interface FakeUserMap extends EngineUserMap {
   readonly maps: readonly FakeMapSlot[];
   readonly top: number;
   readonly surface: CortexSurface;
-  readonly overlap: MapOverlap | null;
 }
 
 /** The maps without a brain: `load` waits until the test settles it, so its loading state can be seen. */
@@ -48,7 +42,6 @@ export function createFakeUserMap(
 ): FakeUserMap {
   let top = MAP_SLOTS - 1;
   let surface: CortexSurface = 'pial';
-  let overlap: MapOverlap | null = null;
   const maps = Array.from({ length: MAP_SLOTS }, () =>
     createFakeMapSlot(spaces, table, courses, areas, regionTables),
   );
@@ -70,12 +63,7 @@ export function createFakeUserMap(
     setSurface(next) {
       surface = next;
     },
-    get overlap() {
-      return overlap;
-    },
-    setOverlap(next) {
-      overlap = next;
-    },
+    setOverlap() {},
   };
 }
 

@@ -2,13 +2,12 @@
   The provenance sheet: what the loaded anatomy's
   own published records say about where it came from, as term/definition rows, then the intended
   use. A tract reference is another subject: it shows its own rows instead. Opened by the shell
-  (the colophon's button, the phone menu's item) through `open`; mounted only by I3b (decision
-  0008). Native modal Dialog: trap, Escape, inert page, `data-instant` and focus return are U5's.
-  - initial focus is the title, not Close (deviations/h4-initial-focus.md);
-  - published data is English whatever the UI language: it carries `lang="en"`
-    (deviations/h4-lang-of-parts.md);
-  - a re-render that removes the focused link moves focus to the title, not to the page
-    (deviations/h4-rerender-focus.md).
+  (the colophon's button, the phone menu's item) through `open`; mounted only by
+  MastheadRegion (decision 0008). Native modal Dialog: trap, Escape, inert page, `data-instant` and
+  focus return are `Dialog`'s.
+  - initial focus is the title, not Close;
+  - published data is English whatever the UI language: it carries `lang="en"`;
+  - a re-render that removes the focused link moves focus to the title, not to the page.
   Under them, the works behind what is on screen: read from `references.json` the first time
   the dialog opens, copied as text or saved as BibTeX and RIS.
 -->

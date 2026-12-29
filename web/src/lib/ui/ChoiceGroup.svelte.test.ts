@@ -123,7 +123,7 @@ describe('ChoiceGroup', () => {
     await expect.element(radio('Français')).toHaveTextContent('FR');
   });
 
-  test('items carry no own-keys marker: the region does (conductor decision 7)', async () => {
+  test('items carry no own-keys marker: the region does', async () => {
     render(ChoiceGroup, { options: hemispheres, value: 'both', label: 'Hemisphere' });
     expect(document.querySelectorAll('[data-own-keys]')).toHaveLength(0);
   });

@@ -1,7 +1,7 @@
 /**
  * What the Linked MRI dialog does beside drawing:
  * whether it is open, which plane a compact view shows, and the moves of the shared crosshair: a slider, a
- * click, the wheel. I2 builds one, registers `show`, `openPreparedPlane`, `close` and `isOpen` as the
+ * click, the wheel. StageRegion builds one, registers `show`, `openPreparedPlane`, `close` and `isOpen` as the
  * `showMri`, `openPreparedPlane`, `closeMpr` and `mprOpen` ports, and mounts `MprDialog` with it.
  */
 import { readoutOf } from '../../lib/core/coordinates/readout.ts';
@@ -39,7 +39,7 @@ const clamp = (value: number) => Math.max(-COORDINATE_LIMIT, Math.min(COORDINATE
 
 /**
  * The coordinate after one wheel notch, or null when the wheel cannot move it (a horizontal wheel,
- * or the end of the range), so the page keeps the event (deviations/g5-wheel-modifiers.md).
+ * or the end of the range), so the page keeps the event.
  * Scrolling down moves toward the negative end, one of the reader's millimetres (`step`) a notch
  * whatever the delta.
  */
@@ -198,7 +198,7 @@ export function createMprDialog({
     },
     /** The `mprOpen` question. */
     isOpen: () => open,
-    /** The `showMri` port: S3 has loaded the scan. */
+    /** The `showMri` port, called once the scan is loaded. */
     show,
     /** The lesson's prepared plane: loads, and shows only if the step has not moved on. */
     async openPreparedPlane(name: MprPlane, canOpen: () => boolean) {

@@ -1,5 +1,4 @@
-// The anatomy explorer in Chromium: the search over a real catalog against the APG combobox table,
-// the legacy navigator cases, as behaviour.
+// The anatomy explorer in Chromium: the search over a real catalog against the APG combobox table.
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
@@ -84,7 +83,7 @@ describe('results', () => {
       'Putamen, left and right: Internal anatomy hidden. Activate to reveal.',
     );
     await expect.element(hidden).toBeInTheDocument();
-    // Not a native `title`: the reason is in the name, and U5's one tooltip carries it on hover.
+    // Not a native `title`: the reason is in the name, and the page's one tooltip carries it on hover.
     expect(document.querySelectorAll('[role="listbox"] [title]')).toHaveLength(0);
     expect(hidden.element().querySelector('[data-tooltip]')?.getAttribute('data-tooltip')).toBe(
       'Putamen, left and right: Internal anatomy hidden. Activate to reveal.',
@@ -644,7 +643,7 @@ describe('browsing scope', () => {
     await userEvent.keyboard('{ArrowRight}');
     expect(calls).toEqual(['scope']);
     await expect.element(page.getByRole('radio', { name: 'By system' })).toBeChecked();
-    // Inside the anatomy, A3's picker shows under the scope.
+    // Inside the anatomy, the system picker shows under the scope.
     await expect.element(page.getByText('System picker')).toBeVisible();
     await page.getByRole('radio', { name: 'By system' }).click();
     expect(calls).toEqual(['scope']);

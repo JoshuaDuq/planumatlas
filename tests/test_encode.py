@@ -161,21 +161,6 @@ def test_quantized_normals_require_the_extension_that_defines_them():
     assert "KHR_mesh_quantization" in gltf["extensionsUsed"]
 
 
-def test_a_file_can_decline_both_quantizing_steps():
-    packed, ranges = reencode(
-        exported(cortical_scene()), normals=False, fields=False
-    )
-    gltf = read_json_chunk(packed)
-    assert ranges == {}
-    assert "extensionsRequired" not in gltf
-    for primitive in primitives(gltf):
-        # Indices and the network index narrow either way: both are exact.
-        assert gltf["accessors"][primitive["indices"]]["componentType"] == UINT16
-        assert gltf["accessors"][primitive["attributes"]["_NETWORK"]][
-            "componentType"
-        ] == UINT8
-
-
 def test_a_shared_range_is_used_rather_than_the_files_own():
     # Two cortical files carry the same fields, and one decode in the viewer
     # serves both only if the build holds the second to the first's span.

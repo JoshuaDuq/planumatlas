@@ -30,8 +30,7 @@ export function networkPalette({ networks, colors }: NetworkMetadata): DataTextu
  * keeps whatever colour its region already had, so nothing invents a network where the parcellation
  * declines to put one. A null colour leaves its texel four zeros, as texel 0.
  *
- * Float, as the per-vertex attribute this replaced was: a byte per channel would round the linear
- * colours and move the pixels drawn.
+ * Float: a byte per channel would round the linear colours and move the pixels drawn.
  */
 export function paletteTexture(colors: readonly (Rgb | null)[]): DataTexture {
   if (colors.length >= PALETTE_SIZE) {

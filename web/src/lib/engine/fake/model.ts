@@ -8,18 +8,12 @@ import type {
   SurfaceColor,
 } from '../../types/index.ts';
 import { HEMISPHERES, SURFACE_COLORS } from '../../types/index.ts';
-import type {
-  BoundaryCertaintyData,
-  CabNpData,
-  DomainsData,
-  EngineCamera,
-  EngineModel,
-  FunctionalRegionsData,
-  OnProgress,
-  SegmentationAgreementData,
-  SpinalCordLoad,
-  Vec3,
-} from '../api.ts';
+import type { EngineCamera, EngineModel, SpinalCordLoad, Vec3 } from '../api.ts';
+import type { BoundaryCertainty } from '../../core/catalog/boundary-certainty.ts';
+import type { FunctionalRegions } from '../../core/catalog/functional-regions.ts';
+import type { CabNpPartition } from '../../core/catalog/networks.ts';
+import type { NeuropsychDomains } from '../../core/catalog/neuropsych-domains.ts';
+import type { SegmentationAgreement } from '../../core/catalog/segmentation-agreement.ts';
 import { belongsToDetail, defaultDetailOf, visibilityOf } from '../../core/catalog/visibility.ts';
 import { labelOf } from '../../core/catalog/labels.ts';
 import { FAMILY_ATLAS, familyColor } from '../../core/catalog/lobe-families.ts';
@@ -46,8 +40,8 @@ export interface FakeModelOptions {
   cabNp?: FakeFile;
   functionalRegions?: FakeFile;
   domains?: FakeFile;
-  boundaryCertainty?: BoundaryCertaintyData;
-  segmentationAgreement?: SegmentationAgreementData;
+  boundaryCertainty?: BoundaryCertainty;
+  segmentationAgreement?: SegmentationAgreement;
   /** Called after every state change, as the real model's `change` event. */
   changed: () => void;
   /** The camera `seenAt` looks through, made after the model. */
@@ -65,8 +59,6 @@ export interface FakeModel extends EngineModel {
   setCutState(cut: { atlas: string; active: boolean }): void;
   /** The visual-field map pairs the hemispheres, or lets them go (`BrainAtlas.showVisualField`). */
   setMedialPair(paired: boolean): void;
-  /** Mark a layer downloaded (what `loadLayer` does). */
-  loadLayer(id: string): void;
   attachMri(): void;
   /** The map the cerebellar surfaces draw (`BrainAtlas.setCerebellarMap`). */
   attachCerebellarMap(): void;
@@ -95,7 +87,7 @@ function spread(key: string, span: number): number {
 }
 
 /**
- * In-memory stand-in for `BrainAtlas`. Visibility is C2's `visibilityOf` itself, so a selection is accepted or
+ * In-memory stand-in for `BrainAtlas`. Visibility is `visibilityOf` itself, so a selection is accepted or
  * refused for the reasons the real model gives. A region's geometry counts as downloaded when its atlas layer
  * is. Every download resolves at once.
  */
@@ -184,6 +176,15 @@ export function createFakeModel({
     changed();
   }
 
+  async function ensureSpinalCord() {
+    if (!(manifest.supplemental_layers ?? []).some((layer) => layer.id === 'pam50')) {
+      throw new Error('This anatomy does not publish a spinal cord.');
+    }
+    layers.add('pam50');
+    spinalCord = 'ready';
+    update();
+  }
+
   /** `BrainAtlas.setAtlasBorders`'s refusals. */
   const requireBorders = (atlas: string, overlay: string) => {
     if (overlay === atlas)
@@ -237,9 +238,9 @@ export function createFakeModel({
     manifest,
     regions,
     // A test supplies only the fields it reads; the contract types the whole published file.
-    cabNp: (cabNp ?? null) as unknown as CabNpData | null,
-    functionalRegions: (functionalRegions ?? null) as unknown as FunctionalRegionsData | null,
-    domains: (domains ?? null) as unknown as DomainsData | null,
+    cabNp: (cabNp ?? null) as unknown as CabNpPartition | null,
+    functionalRegions: (functionalRegions ?? null) as unknown as FunctionalRegions | null,
+    domains: (domains ?? null) as unknown as NeuropsychDomains | null,
     boundaryCertainty: boundaryCertainty ?? null,
     segmentationAgreement: segmentationAgreement ?? null,
     receptors: null,
@@ -453,12 +454,12 @@ export function createFakeModel({
       values.isolatedRegion = null;
       update();
     },
-    async setSpinalCordVisible(visible, onProgress?: OnProgress) {
+    async setSpinalCordVisible(visible) {
       requireBoolean(visible, 'Spinal cord visibility');
       if (disposed) throw new Error('BrainAtlas has been disposed.');
       const request = ++spinalCordRequest;
       if (visible) {
-        await model.ensureSpinalCord(onProgress);
+        await ensureSpinalCord();
         if (request !== spinalCordRequest) return;
       }
       values.spinalCordVisible = visible;
@@ -591,14 +592,6 @@ export function createFakeModel({
     async ensureEnvelopes() {
       envelopes = true;
     },
-    async ensureSpinalCord() {
-      if (!(manifest.supplemental_layers ?? []).some((layer) => layer.id === 'pam50')) {
-        throw new Error('This anatomy does not publish a spinal cord.');
-      }
-      layers.add('pam50');
-      spinalCord = 'ready';
-      update();
-    },
     async ensureSupplementalLayer(id) {
       if (!(manifest.supplemental_layers ?? []).some((layer) => layer.id === id)) {
         throw unknownLayer(`This anatomy publishes no supplemental layer ${id}.`);
@@ -667,9 +660,6 @@ export function createFakeModel({
       medialPair = paired;
       if (paired) values.exploded = false;
       update();
-    },
-    loadLayer(id) {
-      layers.add(id);
     },
     attachMri() {
       mri = true;

@@ -4,7 +4,7 @@
   display settings away from their defaults with Reset display, the count and the Provenance button. A plain <footer>, no live region (the count changes are
   visual; mode and selection changes announce through the announcer). Phones hide it: the
   statement moves to the sheet grip and Provenance to the ⋯ menu.
-  The button exists once the owner supplies `onprovenance` (legacy shipped it hidden until boot).
+  The button exists once the owner supplies `onprovenance`.
 -->
 <script lang="ts">
   import { tick } from 'svelte';

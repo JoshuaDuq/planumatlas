@@ -519,7 +519,7 @@ export function createNativeTractViewer(
     },
     async load() {
       const initial = catalog.bundles.filter((bundle) => bundle.initial);
-      // Downloaded and decoded together, then added in catalogue order after the outline, as before.
+      // Downloaded and decoded together, then added in catalogue order after the outline.
       await Promise.all([loadOutline(), ...initial.map(loadTract)]);
       for (const bundle of initial) await loadBundle(bundle);
     },

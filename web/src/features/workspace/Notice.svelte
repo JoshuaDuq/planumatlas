@@ -2,8 +2,8 @@
   The one visible notice: text,
   at most one action (reload, retry, restore or undo) and a dismiss. An error is set in danger ink and
   stands until dismissed or retried. It follows the mode tabs in the DOM in both shells, so focus
-  inside it survives a shell change; H6's grip styles it into the sheet. It is not a live region: the
-  one polite announcer speaks the text (S1), errors too, so there is no role=alert and no focus move.
+  inside it survives a shell change; the sheet's grip styles it into the sheet. It is not a live region: the
+  one polite announcer speaks the text, errors too, so there is no role=alert and no focus move.
 -->
 <script lang="ts">
   import { tick } from 'svelte';

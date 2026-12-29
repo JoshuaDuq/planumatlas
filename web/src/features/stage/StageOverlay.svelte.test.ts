@@ -512,7 +512,7 @@ describe('hints', () => {
     expect(help().textContent!.trim()).toBe(t('fr', 'viewport').navigationHint);
   });
 
-  test('name touch gestures on a coarse pointer (decision 21)', async () => {
+  test('name touch gestures on a coarse pointer', async () => {
     await mount({ media: { phone: false, coarsePointer: true } });
     expect(help().textContent!.trim()).toBe('Drag to rotate, pinch to zoom, tap to inspect');
     live.tractReference = true;

@@ -118,5 +118,3 @@ export function createPorts() {
     },
   };
 }
-
-export type Ports = ReturnType<typeof createPorts>;

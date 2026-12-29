@@ -1,12 +1,12 @@
 <!--
-  A native <progress>. Without a value it is indeterminate; with one it is a determinate bar of
-  value / max. Named by `label`, which axe and screen readers require on a progressbar.
+  A native <progress>. Without a value it is indeterminate; with one it is a determinate bar out
+  of 100. Named by `label`, which axe and screen readers require on a progressbar.
 -->
 <script lang="ts">
-  let { label, value, max = 1 }: { label: string; value?: number; max?: number } = $props();
+  let { label, value }: { label: string; value?: number } = $props();
 </script>
 
-<progress aria-label={label} {value} {max}></progress>
+<progress aria-label={label} {value} max="100"></progress>
 
 <style>
   @layer components {

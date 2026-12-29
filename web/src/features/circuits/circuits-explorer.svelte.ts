@@ -28,7 +28,7 @@ export interface CircuitExplorerDeps {
     CircuitCatalog,
     'all' | 'groups' | 'unavailable' | 'get' | 'reference' | 'revised'
   >;
-  /** The S3 controller's members the tab calls (`createExcursions`). */
+  /** The excursion controller's members the tab calls (`createExcursions`). */
   excursions: Pick<
     Excursions,
     | 'openCircuit'
@@ -42,7 +42,7 @@ export interface CircuitExplorerDeps {
   >;
   /** A region's label under the display settings in force (its group is named under the landmark). */
   labelOf: (regionId: string) => RegionLabel;
-  /** X2's entry point, which opens a deficit under its own runner. */
+  /** The Deficits tab's entry point, which opens a deficit under its own runner. */
   openDeficit: (id: string) => unknown;
   /** The visual-field map the tab offers beside its lessons. */
   map: VisualFieldExplorer;
@@ -118,7 +118,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
   /**
    * The landmark is said unless focus on its title says it. The control that opened it may have kept
    * focus, and the selection's own sentence names the atlas's region and is soon replaced by what the
-   * landmark set on the stage (deviations/x3-step-announcement.md).
+   * landmark set on the stage.
    */
   function announceStep(regionBefore: string | undefined, keptFocus: boolean) {
     const { selectedRegion, lang, lesson: shown } = view.current;
@@ -207,7 +207,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     /**
      * Whether the selected region is the lesson's landmark (true), or the reader is exploring another
      * one (false); undefined without a lesson. A landmark on its way counts as selected, so the lesson
-     * keeps its place while its region changes. I1 hands it to `RegionDetail`.
+     * keeps its place while its region changes. `RegionDetail` reads it.
      */
     get landmarkSelected(): boolean | undefined {
       return step
@@ -352,7 +352,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
       if (restore) return { restore, selection };
     },
     /**
-     * The entry point S3 takes as `panels.openMri`: the lesson's Linked MRI under
+     * The entry point the excursion controller takes as `panels.openMri`: the lesson's Linked MRI under
      * this tab's busy run, with its progress and its failure text.
      */
     openMri: (signal?: AbortSignal) =>
