@@ -317,6 +317,17 @@ describe('from the other lists', () => {
       .toBeVisible();
   });
 
+  test('names in Anatomy that are only spelt like the words are not counted as matches', async () => {
+    await shell.open({ hash: '#tab=diffusion' });
+    const field = page.getByRole('searchbox', { name: 'Search tracts' });
+    const anatomy = page.getByRole('button', { name: /^Show in Anatomy/ });
+    await type(field, 'thalamus');
+    await expect.element(anatomy).toBeVisible();
+    await field.fill('thalamsu');
+    await expect.element(page.getByText(/^No match for “thalamsu”/).first()).toBeVisible();
+    await expect.element(anatomy).not.toBeInTheDocument();
+  });
+
   test('Deficits lists every other tab that finds the words, in tab order', async () => {
     await shell.open({ hash: '#tab=deficits' });
     await type(page.getByRole('searchbox', { name: 'Search deficits' }), 'corticospinal');

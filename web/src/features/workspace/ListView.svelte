@@ -107,7 +107,8 @@
       return elsewhere(from, {
         // The regions named, not the on-screen regions a hidden match is drawn within, and the groups.
         anatomy: () => {
-          const regions = catalog.search(words, Infinity).rows.filter((row) => !row.via).length;
+          const found = catalog.search(words, Infinity);
+          const regions = found.guess ? 0 : found.rows.filter((row) => !row.via).length;
           const groups = groupsMatching(catalog.groups, words, lang, regions > 0).length;
           return { count: groups + regions, groups };
         },
