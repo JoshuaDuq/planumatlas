@@ -45,6 +45,24 @@ after(async () => {
   host.kill();
 });
 
+/** Where an element of the view is on the page. Chromium versions differ on whether Playwright's own
+ * box, and its picture of the element, count the frame's border and padding. */
+async function boxIn(page: any, view: any, selector: string) {
+  const [left, top] = await page.locator('iframe').evaluate((frame: HTMLIFrameElement) => {
+    const { x, y } = frame.getBoundingClientRect();
+    const { paddingLeft, paddingTop } = getComputedStyle(frame);
+    return [
+      x + frame.clientLeft + parseFloat(paddingLeft),
+      y + frame.clientTop + parseFloat(paddingTop),
+    ];
+  });
+  const box = await view.locator(selector).evaluate((element: Element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+  return { ...box, x: left + box.x, y: top + box.y };
+}
+
 async function open(query: string, prepare: (page: any) => Promise<unknown> = async () => {}, ready = '#status[hidden]') {
   const page = await browser.newPage({ viewport: { width: 760, height: 900 } });
   // Keeps where the view last drew its ring, in pixels of the section.
@@ -59,12 +77,7 @@ async function open(query: string, prepare: (page: any) => Promise<unknown> = as
   await page.goto(`http://127.0.0.1:3918/host?${query}`);
   const view = page.frameLocator('iframe');
   await view.locator(ready).waitFor({ state: 'attached' });
-  // Playwright leaves the frame's padding and border out of a box inside it.
-  const inset = 13;
-  const boxOf = async (selector: string) => {
-    const { x, y, width, height } = await view.locator(selector).boundingBox();
-    return { x: x + inset, y: y + inset, width, height };
-  };
+  const boxOf = (selector: string) => boxIn(page, view, selector);
   const text = (selector: string): Promise<string> => view.locator(selector).textContent();
   return { page, view, boxOf, text };
 }
@@ -547,7 +560,9 @@ test('beside others, a structure keeps its own limit in view under its name', as
 
 /** The pixels of the 3D view, or of the section, as red, green, blue and alpha bytes. */
 async function pixelsOf(page: any, view: any, of = '#stage canvas'): Promise<number[][]> {
-  const png: Buffer = await view.locator(of).screenshot();
+  const { x, y, width, height } = await boxIn(page, view, of);
+  const clip = { x: Math.floor(x), y: Math.floor(y), width: Math.ceil(width), height: Math.ceil(height) };
+  const png: Buffer = await page.screenshot({ clip });
   const bytes: number[] = await page.evaluate(async (base64: string) => {
     const image = await createImageBitmap(
       await (await fetch(`data:image/png;base64,${base64}`)).blob(),
@@ -621,8 +636,7 @@ test('a tap finds what lies inside, not the structure around it', async () => {
     r! > 150 && r! > g! * 1.8 && r! > b! * 1.2 ? [[pixel % wide, Math.floor(pixel / wide)]] : [],
   );
   const [across, down] = red[red.length >> 1]!;
-  // The picture starts at the frame's edge, which `boxOf` steps over.
-  await page.mouse.click(x - 13 + across!, y - 13 + down!);
+  await page.mouse.click(x + across!, y + down!);
   await view.locator('#tapped i:not([hidden])').waitFor({ state: 'attached' });
   assert.match(await text('#tapped span'), /^Red nucleus/);
 });
@@ -638,7 +652,7 @@ test('a tapped part is defined, with its papers, until the next tap', async () =
     b! > 150 && b! > r! * 2 ? [[pixel % wide, Math.floor(pixel / wide)]] : [],
   );
   const [across, down] = blue[blue.length >> 1]!;
-  await page.mouse.click(x - 13 + across!, y - 13 + down!);
+  await page.mouse.click(x + across!, y + down!);
   await view.locator('#definition').waitFor();
   const gyrus = whole(definitions.find(({ id }: any) => id === 'desikan:24'));
   const { papers } = gyrus;
@@ -765,7 +779,7 @@ test('a gyrus is hidden by the folds in front of it', async () => {
     for (let each = 0; each < 20; each++) {
       const [across, down] = blue[Math.floor(((each + 0.5) * blue.length) / 20)]!;
       await view.locator('#tapped span').evaluate((said: Element) => (said.textContent = ''));
-      await page.mouse.click(x - 13 + across!, y - 13 + down!);
+      await page.mouse.click(x + across!, y + down!);
       await view.locator('#tapped span:not(:empty)').waitFor();
       own += Number((await text('#tapped span')).toLowerCase().startsWith(name));
     }
