@@ -171,3 +171,26 @@ def test_offered_terms_list_on_share_atlas_regions_by_the_share_their_areas_cove
     # Under 1% of Heschl's gyrus is TA2: below the floor, so anxiety lists nowhere there.
     assert destrieux["terms"]["anxiety"] == []
     assert published["shares"]["desikan"] == {"regions": [], "terms": {term: [] for term, *_ in published["terms"]}}
+
+
+def test_the_term_tables_hold_the_curated_tables_scores():
+    """Two scripts wrote the same maps' means: whole in the curated table, to four decimals in the term tables."""
+    curated = json.loads(neuropsych_domains.SCORES.read_text(encoding="utf-8"))
+    table = json.loads(neurosynth_terms.SCORES.read_text(encoding="utf-8"))
+    atlas = json.loads(neurosynth_terms.ATLAS_SCORES.read_text(encoding="utf-8"))
+    rows = {term: values for term, *values in table["terms"]}
+    atlas_rows = dict(atlas["terms"])
+    # A domain with a `without` term is scored on other studies than its term alone.
+    shared = {domain: term for domain, term in curated["terms"].items() if domain not in curated["without"]}
+    differing = set()
+    for domain, term in shared.items():
+        studies, areas, structures = rows[term]
+        columns = [(curated["scores"][domain], table["areas"], areas),
+                   (curated["structure_scores"][domain], table["structures"], structures),
+                   *((curated["atlas_scores"][name][domain], atlas["parcels"][name], values)
+                     for name, values in zip(atlas["atlases"], atlas_rows[term]))]
+        if studies != curated["derivation"]["studies"][domain] or any(
+                dict(zip(names, values)) != pytest.approx(whole, rel=0, abs=0.5e-4 + 1e-9)
+                for whole, names, values in columns):
+            differing.add(term)
+    assert shared and differing == set()
