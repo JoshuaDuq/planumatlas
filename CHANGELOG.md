@@ -27,6 +27,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A deficit opens from another side where this shows all its regions and more than twice as much of the
   least visible one.
 - **Back** returns to the previous region after a link in a definition.
+- On a phone, an open colour key takes at most half of the stage and scrolls, and a result chosen
+  from a search opens at half height, below the brain.
 - Region definitions give the position, main role or effect of damage where one was missing, name the
   species when the evidence comes from animals, and cite stronger sources.
 - The search in **Circuits** also finds circuits by the heading they are listed under, such as "pain" or

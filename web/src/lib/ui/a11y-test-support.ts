@@ -18,6 +18,8 @@ export async function expectAxeCleanOnce(theme: Theme, width: 1280 | 390): Promi
   try {
     root.dataset.theme = theme;
     await page.viewport(width, width === 1280 ? 800 : 844);
+    // Resize observers answer the new size a frame later (a clipped list becomes a Tab stop).
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     // So would a reveal still fading in: what ends is read as it ends.
     for (const animation of document.getAnimations()) {
       if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish();

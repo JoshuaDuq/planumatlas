@@ -1204,6 +1204,28 @@ describe('the phone sheet', () => {
     },
   );
 
+  test('a region chosen from the search settles at half, where the model shows', async () => {
+    await boot();
+    await userEvent.click(document.querySelector('.sheet-search')!);
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    await field.fill(nameOf(REGION));
+    await userEvent.click(page.getByRole('option').first());
+    await vi.waitFor(() => expect(sheet().dataset.view).toBe('detail'));
+    expect(sheet().dataset.detent).toBe('half');
+  });
+
+  test('a detail opened in a sheet the reader raised to full leaves it there', async () => {
+    await boot();
+    await userEvent.click(document.querySelector('.sheet-search')!);
+    // Down to peek and up again by hand: the search no longer holds the sheet.
+    for (const rest of ['peek', 'half', 'full']) {
+      await userEvent.click(document.querySelector('.sheet-handle')!);
+      expect(sheet().dataset.detent).toBe(rest);
+    }
+    app.ports.showDetail();
+    expect(sheet().dataset.detent).toBe('full');
+  });
+
   test('tapping the search field at half gives results the full sheet', async () => {
     await page.viewport(320, 568);
     await boot();

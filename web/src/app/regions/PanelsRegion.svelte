@@ -274,7 +274,7 @@
     return app.registerPorts({
       showDetail() {
         shell.showDetail();
-        raised.raise();
+        raised.showDetail();
       },
       showDetailInPlace: () => shell.showDetail(),
       showList() {
