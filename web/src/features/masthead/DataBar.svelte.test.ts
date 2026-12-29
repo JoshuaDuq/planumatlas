@@ -797,7 +797,7 @@ describe('DataBar lists', () => {
     const said = () => document.getElementById(control().getAttribute('aria-describedby')!)!;
     expect(control().textContent.trim()).toBe('Keep in this browser');
     expect(said().textContent.trim()).toBe(
-      'Saves the built anatomy, not the scan file. The scan then opens after a reload.',
+      'Saves the built anatomy and the MRI at 1 mm. Anyone using this browser can then open them.',
     );
     control().click();
     expect(calls).toEqual(['keep']);
@@ -813,7 +813,7 @@ describe('DataBar lists', () => {
     scan.kept = { anatomy: yours, name: 'T1w.nii.gz', bytes: 239_075_328, id: 'a' };
     await expect.poll(() => control().textContent.trim()).toBe('Remove from this browser');
     expect(said().textContent.trim()).toMatch(
-      /^The built anatomy, 228\s?MB\. The scan file is not kept\.$/,
+      /^The built anatomy and the MRI at 1 mm, 228\s?MB\.$/,
     );
     expect(note('Subject')).toBe('T1w.nii.gz · Kept in this browser. Links do not carry it.');
     control().click();

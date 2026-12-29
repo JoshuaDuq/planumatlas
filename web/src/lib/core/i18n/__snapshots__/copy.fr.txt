@@ -3636,7 +3636,7 @@
   "note": "Disparaît au rechargement de la page. Les liens ne la portent pas.",
   "keptNote": "Conservée dans ce navigateur. Les liens ne la portent pas.",
   "keep": "Conserver dans ce navigateur",
-  "keepNote": "Enregistre l’anatomie construite, pas le fichier de l’IRM. L’IRM s’ouvre ensuite après un rechargement.",
+  "keepNote": "Enregistre l’anatomie construite et l’IRM à 1<NNBSP>mm. Toute personne utilisant ce navigateur peut ensuite les ouvrir.",
   "keepReplaces": [
    "[\"Alpha\"] → \"Remplace l’IRM conservée actuellement, Alpha.\"",
    "[\"\"] → \"Remplace l’IRM conservée actuellement, .\""
@@ -3644,8 +3644,8 @@
   "keeping": "Enregistrement…",
   "remove": "Retirer de ce navigateur",
   "keptSize": [
-   "[\"Alpha\"] → \"L’anatomie construite, NaN<NNBSP>Mo. Le fichier de l’IRM n’est pas conservé.\"",
-   "[\"\"] → \"L’anatomie construite, 0<NNBSP>Mo. Le fichier de l’IRM n’est pas conservé.\""
+   "[\"Alpha\"] → \"L’anatomie construite et l’IRM à 1<NNBSP>mm, NaN<NNBSP>Mo.\"",
+   "[\"\"] → \"L’anatomie construite et l’IRM à 1<NNBSP>mm, 0<NNBSP>Mo.\""
   ],
   "keptElsewhere": [
    "[\"Alpha\",\"\"] → \"L’IRM Alpha est conservée dans ce navigateur, 0<NNBSP>Mo.\"",

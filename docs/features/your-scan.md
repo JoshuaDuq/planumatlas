@@ -51,7 +51,7 @@ TopoFit and the registration tools are FreeSurfer software, so each user needs a
 
 ### Privacy and storage
 
-All processing takes place in the browser. Planum downloads models and tools to the browser but uploads no scan, folder or licence, and shared links do not contain the scan. Reloading the page discards the scan unless **Keep in this browser** is chosen. That option stores the processed anatomy, including the MRI resampled to 1 mm, on the device. One scan can be kept at a time, and the browser may delete it. The FreeSurfer licence is also stored in the browser until it is removed.
+All processing takes place in the browser. Planum downloads models and tools to the browser but uploads no scan, folder or licence, and shared links do not contain the scan. Reloading the page discards the scan unless **Keep in this browser** is chosen. That option stores the processed anatomy on the device, including the MRI resampled to 1 mm and the name of the scan. Anyone using the same browser can open it. One scan can be kept at a time, and the browser may delete it. The FreeSurfer licence is also stored in the browser until it is removed.
 
 **Download labels and surfaces (ZIP)** saves the processed scan. The archive contains the MRI, the name of the input file, and the names of the browser and graphics adapter. For a subject folder we remove the command lines, user names, host names and file paths that FreeSurfer writes into its files. Two items remain: the subject's name, in the text and label files and in each CSV row, and the path of the colour table that FreeSurfer read, in each annotation. Files should be checked for identifying information before they are shared.
 

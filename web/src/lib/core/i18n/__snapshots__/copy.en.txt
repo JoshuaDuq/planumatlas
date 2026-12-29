@@ -3636,7 +3636,7 @@
   "note": "Gone when the page reloads. Links do not carry it.",
   "keptNote": "Kept in this browser. Links do not carry it.",
   "keep": "Keep in this browser",
-  "keepNote": "Saves the built anatomy, not the scan file. The scan then opens after a reload.",
+  "keepNote": "Saves the built anatomy and the MRI at 1 mm. Anyone using this browser can then open them.",
   "keepReplaces": [
    "[\"Alpha\"] → \"Replaces the scan kept now, Alpha.\"",
    "[\"\"] → \"Replaces the scan kept now, .\""
@@ -3644,8 +3644,8 @@
   "keeping": "Saving…",
   "remove": "Remove from this browser",
   "keptSize": [
-   "[\"Alpha\"] → \"The built anatomy, NaN<NNBSP>MB. The scan file is not kept.\"",
-   "[\"\"] → \"The built anatomy, 0<NNBSP>MB. The scan file is not kept.\""
+   "[\"Alpha\"] → \"The built anatomy and the MRI at 1 mm, NaN<NNBSP>MB.\"",
+   "[\"\"] → \"The built anatomy and the MRI at 1 mm, 0<NNBSP>MB.\""
   ],
   "keptElsewhere": [
    "[\"Alpha\",\"\"] → \"Alpha is kept in this browser, 0<NNBSP>MB.\"",

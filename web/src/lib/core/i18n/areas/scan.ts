@@ -81,12 +81,13 @@ export const en = {
   keptNote: 'Kept in this browser. Links do not carry it.',
   // Under Statistics while the scan is the subject: keeps its built anatomy across reloads.
   keep: 'Keep in this browser',
-  keepNote: 'Saves the built anatomy, not the scan file. The scan then opens after a reload.',
+  keepNote:
+    'Saves the built anatomy and the MRI at 1 mm. Anyone using this browser can then open them.',
   keepReplaces: (name: string) => `Replaces the scan kept now, ${name}.`,
   keeping: 'Saving…',
   remove: 'Remove from this browser',
   keptSize: (bytes: number) =>
-    `The built anatomy, ${megabytes(bytes, 'MB', 'en')}. The scan file is not kept.`,
+    `The built anatomy and the MRI at 1 mm, ${megabytes(bytes, 'MB', 'en')}.`,
   // Beside **Remove from this browser** while another subject is open.
   keptElsewhere: (name: string, bytes: number) =>
     `${name} is kept in this browser, ${megabytes(bytes, 'MB', 'en')}.`,
@@ -493,12 +494,12 @@ export const fr: typeof en = {
   keptNote: 'Conservée dans ce navigateur. Les liens ne la portent pas.',
   keep: 'Conserver dans ce navigateur',
   keepNote:
-    'Enregistre l’anatomie construite, pas le fichier de l’IRM. L’IRM s’ouvre ensuite après un rechargement.',
+    'Enregistre l’anatomie construite et l’IRM à 1\u202fmm. Toute personne utilisant ce navigateur peut ensuite les ouvrir.',
   keepReplaces: (name: string) => `Remplace l’IRM conservée actuellement, ${name}.`,
   keeping: 'Enregistrement…',
   remove: 'Retirer de ce navigateur',
   keptSize: (bytes: number) =>
-    `L’anatomie construite, ${megabytes(bytes, 'Mo', 'fr')}. Le fichier de l’IRM n’est pas conservé.`,
+    `L’anatomie construite et l’IRM à 1\u202fmm, ${megabytes(bytes, 'Mo', 'fr')}.`,
   keptElsewhere: (name: string, bytes: number) =>
     `L’IRM ${name} est conservée dans ce navigateur, ${megabytes(bytes, 'Mo', 'fr')}.`,
   cortex: {
