@@ -362,6 +362,18 @@ describe('the sentences after the list', () => {
   });
 
   test.for([
+    ['en', 'left hypoglossal nucleus', 'Hypoglossal nucleus Open medulla'],
+    ['fr', 'noyau hypoglosse gauche', 'Noyau hypoglosse Bulbe rachidien ouvert'],
+  ] as const)(
+    'a side typed with the name of an outlined structure still finds its section (%s)',
+    async ([lang, query, name]) => {
+      mount({ brainstem: true, lang });
+      await search(query);
+      await expect.element(page.getByRole('option', { name })).toBeInTheDocument();
+    },
+  );
+
+  test.for([
     ['en', 'facial nucleus', 'Facial nucleus Caudal pons, abducens and facial nuclei'],
     ['fr', 'noyau facial', 'Noyau facial Pont caudal, noyaux abducens et facial'],
   ] as const)(

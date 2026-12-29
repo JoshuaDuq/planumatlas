@@ -176,7 +176,7 @@
     trimmed && !openable
       ? sectionSearch.component?.(
           groups.flatMap((group) => group.rows),
-          trimmed,
+          term,
           lang,
         )
       : undefined,
@@ -443,7 +443,7 @@
       {:else if match}
         <GroupResult {lang} group={match.group} label={match.label} query={match.words} />
       {:else if section}
-        <span class="place-coordinate"><QueryMatch text={section.label} query={trimmed} /></span>
+        <span class="place-coordinate"><QueryMatch text={section.label} query={term} /></span>
         <span class="place-note">{section.place}</span>
       {:else}
         {@const { set, sides } = here.get(value)!}
