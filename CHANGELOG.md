@@ -12,6 +12,13 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   face recognition, to their maps in the Functions tab. A function is linked where its map reaches
   the region, on the side shown.
 - A connector draws Planum's structures and tracts inside a conversation with Claude.
+- The **Anatomy** search finds structures by more textbook names, such as mammillary body, pineal gland
+  and splenium, and arterial territories by the name of the artery.
+- The **Anatomy** search finds brainstem nuclei labelled on the donor sections and opens the section with
+  the nucleus marked.
+- The search in **Circuits** finds circuits by other names, such as Papez circuit, spinothalamic tract
+  and indirect pathway.
+- **Overlay** opens AFNI files with several sub-bricks as a series.
 
 ### Changed
 
@@ -40,6 +47,17 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - After a change of **Subject**, a notice names the circuit, map or colour that the new subject lacks and
   the region that was deselected. The camera turns to the regions of an open deficit.
 - CSV tables of published data end with the version and commit of Planum that exported them.
+- The **Anatomy** search lists similar names under "Did you mean" when nothing matches, and Enter no longer
+  opens the first one. A search without results states which structures are not drawn.
+- **Overlay** refuses maps of *P* values opened from a file, identified by the intent code or by `stat-p`
+  in the name.
+- **Overlay** reads `space-MNI152NLin2009cAsym` from a BIDS file name, and reports any other space the name
+  gives.
+- The title given to an overlay replaces the file name in saved images and tables, and both tables have a
+  `title` column.
+- **Overlay** identifies CIFTI, GIFTI and FreeSurfer files and says what to open instead.
+- The option to keep a scan in the browser states that the MRI is stored.
+- The WebGL 2 message mentions graphics acceleration.
 
 ### Fixed
 
@@ -57,6 +75,13 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Cortical groups such as the insula keep their names when NextBrain is selected.
 - Screen readers announce a cleared selection together with "Anatomy loaded.", and keyboard focus returns
   to the masthead after a change of **Subject**.
+- **Overlay** reads the empty background of integer maps saved with an intercept as zero. Their region means
+  and cortical coverage counted it as data.
+- **Linked MRI**, serial sections, landmark sections, donor sections and the network matrix are redrawn
+  after the graphics process restarts, and **Save PNG** always includes the MRI.
+- When the 3D view does not come back after a graphics reset, a message says to reload the page.
+- Cuts work again after a failed download of their worker script.
+- Planum opens when the browser's cache storage fails.
 
 ## [0.2.0] - 2026-12-26
 
