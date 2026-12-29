@@ -3240,6 +3240,50 @@
    "cuneate": "Cuneate nucleus",
    "external_cuneate": "External cuneate nucleus"
   },
+  "otherNames": {
+   "periaqueductal_gray": [
+    "Periaqueductal gray",
+    "PAG"
+   ],
+   "crus_cerebri": [
+    "Cerebral crus"
+   ],
+   "mlf": [
+    "MLF"
+   ],
+   "principal_trigeminal": [
+    "Main sensory trigeminal nucleus",
+    "Chief sensory trigeminal nucleus"
+   ],
+   "facial": [
+    "Facial motor nucleus"
+   ],
+   "superior_olive": [
+    "Superior olivary complex",
+    "Superior olive"
+   ],
+   "ventral_cochlear": [
+    "Anterior cochlear nucleus"
+   ],
+   "inferior_olive": [
+    "Inferior olivary complex",
+    "Inferior olive"
+   ],
+   "solitary": [
+    "Nucleus of the solitary tract",
+    "NTS"
+   ],
+   "gracile": [
+    "Dorsal column nuclei"
+   ],
+   "cuneate": [
+    "Dorsal column nuclei"
+   ],
+   "external_cuneate": [
+    "Accessory cuneate nucleus"
+   ]
+  },
+  "inSearch": "On a section of donor tissue, not this brain",
   "level": "Brainstem level",
   "progress": [
    "[0,1] → \"0 of 1\"",

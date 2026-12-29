@@ -19,6 +19,7 @@
     crowd = 0,
     area44 = false,
     planum = false,
+    brainstem = false,
     shownAtlas = crowd > 0 ? 'hcp-mmp' : 'destrieux',
     elsewhere = [],
   }: {
@@ -42,6 +43,8 @@
      * speech, and a nucleus whose name is a letter from “speech”.
      */
     planum?: boolean;
+    /** The brainstem under its published id, whose Donor tissue shows the sections. */
+    brainstem?: boolean;
     shownAtlas?: 'destrieux' | 'hcp-mmp';
     /** What the other tabs find, whatever the words. */
     elsewhere?: Elsewhere[];
@@ -67,6 +70,9 @@
         system_names: { en: 'Basal ganglia', fr: 'Noyaux gris centraux' },
       }),
     ),
+    ...(untrack(() => brainstem)
+      ? [region('aseg:midline:16', 'midline', 'structure', 'aseg', 'Brain-Stem')]
+      : []),
     region('a:left:cerebellum', 'left', 'structure', 'aseg', 'Left-Cerebellum-Cortex'),
     // Drawn once its layer downloads, which can fail.
     asRegion({

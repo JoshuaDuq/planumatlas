@@ -5,6 +5,7 @@ import type { Region } from '../../lib/types/index.ts';
 import type { BrainstemLevel } from '../../lib/core/catalog/brainstem-sections.ts';
 import '../../app/layout.css';
 import DonorSection from './DonorSection.svelte';
+import { sectionRequest } from '../../lib/state/section-request.svelte.ts';
 
 const reads = vi.hoisted(() => ({
   levels: [] as string[],
@@ -111,6 +112,25 @@ test('pressing a structure marks its outline, and pressing it again clears it', 
   expect(marked(screen.container)).toEqual([LEVELS['open-medulla']!.structures[1]!.outline]);
   await row.click();
   await expect.element(row).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a structure the search found opens its level with its outline marked, until the region is left', async () => {
+  const request = { region: PONS.id, level: 'open-medulla', structure: 'ambiguus' };
+  sectionRequest.ask(request);
+  const screen = await render(DonorSection, { region: PONS, lang: 'en' });
+  const row = screen.getByRole('button', { name: '2 Nucleus ambiguus' });
+  await expect.element(row).toHaveAttribute('aria-pressed', 'true');
+  expect(marked(screen.container)).toEqual([LEVELS['open-medulla']!.structures[1]!.outline]);
+  await screen.getByRole('button', { name: 'More rostral section' }).click();
+  await expect.element(screen.getByText('2 of 3')).toBeVisible();
+  // Asked again, it comes back to the section.
+  sectionRequest.ask({ ...request, structure: 'hypoglossal' });
+  await expect
+    .element(screen.getByRole('button', { name: '1 Hypoglossal nucleus' }))
+    .toHaveAttribute('aria-pressed', 'true');
+  await screen.rerender({ region: MEDULLA });
+  await expect.poll(() => sectionRequest.for(PONS.id)).toBeNull();
+  expect(marked(screen.container)).toEqual([]);
 });
 
 test('the arrows step along the brainstem and stop at its ends', async () => {

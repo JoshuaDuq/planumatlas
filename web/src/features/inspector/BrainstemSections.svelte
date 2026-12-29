@@ -1,8 +1,8 @@
 <!--
   The brainstem in one NextBrain donor: Luxol fast blue sections from midbrain to medulla, with the
   donor's own labels outlined and numbered as in the list under the picture. It opens on the level
-  that suits the region (`start`); pointing at a row, or pressing it, marks that structure's outline.
-  The last picture stays until the next one is read.
+  that suits the region (`start`), or on the one a search found (`asked`); pointing at a row, or
+  pressing it, marks that structure's outline. The last picture stays until the next one is read.
 -->
 <script lang="ts">
   import type { Language } from '../../lib/types/index.ts';
@@ -15,22 +15,31 @@
   import IconButton from '../../lib/ui/IconButton.svelte';
   import ReportFailure from '../lesion/ReportFailure.svelte';
   import PlateFrame from './PlateFrame.svelte';
+  import type { SectionRequest } from '../../lib/state/section-request.svelte.ts';
 
   let {
     lang,
     open,
     start,
+    asked = null,
     levels,
-  }: { lang: Language; open: boolean; start: string; levels: readonly string[] } = $props();
+  }: {
+    lang: Language;
+    open: boolean;
+    start: string;
+    /** The structure a search found: its level is shown, with it marked. */
+    asked?: SectionRequest | null;
+    levels: readonly string[];
+  } = $props();
 
   const copy = $derived(lang === 'fr' ? sectionCopy.fr : sectionCopy.en);
   const donor = $derived(lang === 'fr' ? donorCopy.fr : donorCopy.en);
 
   // The reader's level, until a region that opens on another one is selected.
-  let wanted = $derived(start);
+  let wanted = $derived(asked?.level ?? start);
   let shown = $state.raw<{ id: string; level: BrainstemLevel; picture: ImageBitmap } | null>(null);
   let failed = $state.raw<{ id: string; error: unknown } | null>(null);
-  let pressed = $state<string | null>(null);
+  let pressed = $derived(asked && shown?.id === asked.level ? asked.structure : null);
   let pointed = $state<string | null>(null);
   let live = true;
 
@@ -47,7 +56,6 @@
         if (!live || id !== wanted) return result.picture.close();
         shown?.picture.close();
         shown = { id, ...result };
-        pressed = null;
         pointed = null;
       },
       (error: unknown) => {
@@ -60,6 +68,11 @@
   $effect(() => () => {
     live = false;
     shown?.picture.close();
+  });
+
+  let figure = $state<HTMLElement>();
+  $effect(() => {
+    if (asked && shown?.id === asked.level) figure?.scrollIntoView({ block: 'nearest' });
   });
 
   // Closing the section forgets a failed read, so opening it again retries.
@@ -98,7 +111,7 @@
 {#if failed?.id === wanted}
   <ReportFailure error={failed.error} message={donor.failed} {lang} retry={() => (failed = null)} />
 {:else if shown && level}
-  <figure aria-busy={shown.id !== wanted}>
+  <figure bind:this={figure} aria-busy={shown.id !== wanted}>
     {#key shown}
       <PlateFrame
         {lang}

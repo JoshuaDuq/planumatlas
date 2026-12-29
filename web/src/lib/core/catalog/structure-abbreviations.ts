@@ -167,6 +167,7 @@ const ABBREVIATIONS: [sources: string[], en: string[], fr: string[]][] = [
     ['Vermis du cervelet'],
   ],
   [['LC'], ['Locus ceruleus'], []],
+  [['pontine_nucleus'], ['Pontine nuclei'], ['Noyaux du pont']],
   [['dorsal_raphe_nucleus', 'DR', 'MnR'], ['Raphe nuclei'], ['Noyaux du raphé']],
   [
     [

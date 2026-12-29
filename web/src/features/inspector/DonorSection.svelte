@@ -31,6 +31,7 @@
   import ReportFailure from '../lesion/ReportFailure.svelte';
   import BrainstemSections from './BrainstemSections.svelte';
   import PlateFrame from './PlateFrame.svelte';
+  import { sectionRequest } from '../../lib/state/section-request.svelte.ts';
   let {
     region,
     lang,
@@ -64,6 +65,15 @@
 
   const ownPlate = $derived(code != null && codes?.has(code) === true);
   const level = $derived(brainstem && brainstemLevelOf(region, brainstem));
+
+  /** A structure the search found on a section: the section opens on it. */
+  const asked = $derived(sectionRequest.for(region?.id));
+  $effect(() => {
+    const request = asked;
+    if (!request) return;
+    open = true;
+    return () => sectionRequest.done(request);
+  });
 
   const unlisted = $derived(failedIndex && failedIndex.region === region?.id ? failedIndex : null);
 
@@ -134,7 +144,7 @@
           retry={() => void retryIndexes()}
         />
       {:else if level && brainstem}
-        <BrainstemSections {lang} {open} start={level} levels={brainstem.levels} />
+        <BrainstemSections {lang} {open} start={level} {asked} levels={brainstem.levels} />
       {:else if plate && picture}
         {#if regions}
           <button type="button" class="compare" aria-haspopup="dialog" onclick={compare}>

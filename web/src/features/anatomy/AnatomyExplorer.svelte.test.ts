@@ -4,8 +4,11 @@ import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { tick } from 'svelte';
 import type { Elsewhere } from '../../lib/core/elsewhere.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
+import { sectionRequest } from '../../lib/state/section-request.svelte.ts';
+import { loadDefinitionSearch } from './definition-search.svelte.ts';
 import Fixture from './anatomy-explorer-test-support.svelte';
 
 type Props = Parameters<typeof render<typeof Fixture>>[1];
@@ -318,6 +321,11 @@ describe('the sentences after the list', () => {
     const guess = page.getByRole('group', { name: 'Did you mean' }).getByRole('option');
     await expect.element(guess).toHaveAccessibleName('Cuneus, left and right, Occipital');
     expect(document.querySelector('.none-here')!.textContent).toBe('No match for “cunues”');
+    await loadDefinitionSearch();
+    await tick();
+    expect(
+      [...document.querySelectorAll('.search-group-heading')].map((heading) => heading.textContent),
+    ).toEqual(['Did you mean']);
     expect(document.querySelector('.empty')).toBeNull();
     await expect.poll(() => announced()).toBe('No match for “cunues”. Did you mean Cuneus.');
     expect(armed()).toBeNull();
@@ -328,6 +336,29 @@ describe('the sentences after the list', () => {
     expect(armed()).toBe(guess.element());
     await userEvent.keyboard('{Enter}');
     expect(calls).toEqual(['select d:left:cuneus']);
+  });
+
+  test('a brainstem nucleus outlined on a donor section is found there, said not to be this brain, and opens it', async () => {
+    const calls = mount({ brainstem: true });
+    await search('hypoglossal nucleus');
+    const option = page.getByRole('option', { name: 'Hypoglossal nucleus Open medulla' });
+    await expect.element(option).toBeInTheDocument();
+    expect(document.querySelector('.search-group-heading')!.textContent).toBe(
+      'On a section of donor tissue, not this brain',
+    );
+    expect(document.querySelector('.none-here')!.textContent).toBe(
+      'No region matches “hypoglossal nucleus” in Destrieux',
+    );
+    await expect
+      .poll(announced)
+      .toContain('On a section of donor tissue, not this brain. Hypoglossal nucleus.');
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual(['select aseg:midline:16']);
+    expect(sectionRequest.for('aseg:midline:16')).toEqual({
+      region: 'aseg:midline:16',
+      level: 'open-medulla',
+      structure: 'hypoglossal',
+    });
   });
 
   test('a region whose definition has the word is armed, above the names it comes close to', async () => {

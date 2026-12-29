@@ -3240,6 +3240,25 @@
    "cuneate": "Noyau cunéiforme",
    "external_cuneate": "Noyau cunéiforme externe"
   },
+  "otherNames": {
+   "crus_cerebri": [
+    "Crus cérébral"
+   ],
+   "ventral_cochlear": [
+    "Noyau cochléaire antérieur"
+   ],
+   "inferior_olive": [
+    "Olive bulbaire"
+   ],
+   "solitary": [
+    "Noyau de la voie solitaire",
+    "Noyau du faisceau solitaire"
+   ],
+   "external_cuneate": [
+    "Noyau cunéiforme accessoire"
+   ]
+  },
+  "inSearch": "Sur une coupe de tissu d’un donneur, et non sur ce cerveau",
   "level": "Niveau du tronc cérébral",
   "progress": [
    "[0,1] → \"0 sur 1\"",

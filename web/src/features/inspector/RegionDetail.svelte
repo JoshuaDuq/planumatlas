@@ -53,6 +53,7 @@
   import { MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
   import { vocabularyOf } from '../../lib/core/panels/navigator.ts';
   import { FOCUS_TARGETS, registerFocusTarget, requestFocus } from '../../lib/ui/focus.ts';
+  import { sectionRequest } from '../../lib/state/section-request.svelte.ts';
   import { mayHaveDonorTissue } from '../../lib/core/catalog/donor-region.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import IconButton from '../../lib/ui/IconButton.svelte';
@@ -391,6 +392,9 @@
   // The research data is one closed row; a section inside that opens itself (a linked stroke case, the
   // reader's map) opens it.
   let researchOpen = $state(false);
+  $effect(() => {
+    if (sectionRequest.for(region?.id)) researchOpen = true;
+  });
   let limitsOpen = $state(false);
   function onResearchToggle(event: Event) {
     const details = event.target as HTMLDetailsElement;

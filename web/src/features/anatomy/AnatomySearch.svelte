@@ -5,7 +5,8 @@
   structure set holds follow under its name (2026-11-20 review). Matches that another atlas draws are
   counted after the list, with a button that switches to it. Where this atlas has none, the list is
   the first few of each other atlas, under its name: choosing one shows that atlas and the region.
-  Before them come the regions whose definition names the words, each with the sentence that does. The
+  Before them come the brainstem structures outlined on a donor's sections, which open there, and the
+  regions whose definition names the words, each with the sentence that does. The
   other tabs that find the same words are on the line under the field. Names a misspelling away come
   last, under “Did you mean”, and are not armed for Enter. A region the colour or the internal anatomy
   keeps off the cut is listed, and revealed by changing that. Selection clears the originating query
@@ -36,7 +37,13 @@
   import EmptyState from '../../lib/ui/EmptyState.svelte';
   import OtherTabs from '../../lib/ui/OtherTabs.svelte';
   import SearchCombobox, { type SearchGroup } from '../../lib/ui/SearchCombobox.svelte';
-  import { definitionSearch, loadDefinitionSearch } from './definition-search.svelte.ts';
+  import QueryMatch from '../../lib/ui/QueryMatch.svelte';
+  import { sectionRequest } from '../../lib/state/section-request.svelte.ts';
+  import {
+    definitionSearch,
+    loadDefinitionSearch,
+    sectionSearch,
+  } from './definition-search.svelte.ts';
   import GroupResult from './GroupResult.svelte';
   import SearchResults from './SearchResults.svelte';
 
@@ -156,7 +163,20 @@
       };
     }),
   );
-  /** Where no name here has the words, the structures of the tree whose definition does. */
+  /** Where no name here has the words, the structures so named on the donor sections. */
+  const onSections = $derived(
+    trimmed && !answered
+      ? sectionSearch.component?.(
+          groups.flatMap((group) => group.rows),
+          trimmed,
+          lang,
+        )
+      : undefined,
+  );
+  const sectionResults = $derived(
+    new Map(onSections?.results.map((result) => [`section:${result.structure}`, result])),
+  );
+  /** And the structures of the tree whose definition has them. */
   const named = $derived(
     trimmed && !answered
       ? (definitionSearch
@@ -222,14 +242,19 @@
   /** Only another atlas or tab has the words: said above what they found, or after the empty list. */
   const noneHere = $derived.by(() => {
     if (!trimmed || answered) return null;
-    if (named.length || others.length || (inOtherAtlases.length && !found.guess)) {
+    if (
+      sectionResults.size ||
+      named.length ||
+      others.length ||
+      (inOtherAtlases.length && !found.guess)
+    ) {
       return copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang));
     }
     return found.guess ? copy.noMatch(trimmed) : null;
   });
 
   const listedElsewhere = $derived(
-    noneHere && (named.length || inOtherAtlases.length || found.guess),
+    noneHere && (sectionResults.size || named.length || inOtherAtlases.length || found.guess),
   );
 
   const sentences = $derived.by((): Note[] => {
@@ -249,7 +274,7 @@
         },
       });
     }
-    if (!answered && !named.length && !found.total && !coordinate) {
+    if (!answered && !sectionResults.size && !named.length && !found.total && !coordinate) {
       if (isSurfaceRas(trimmed)) {
         result.push({ title: t(lang, 'coordinate').surfaceRas, text: '' });
       } else if (noneHere) result.push({ title: noneHere, text: '' });
@@ -266,6 +291,9 @@
       total > 0 && total === listed && !found.guess ? `${matches}.` : '',
       coordinate ? `${copy.placeCoordinate(trimmed)}.` : '',
       listedElsewhere ? `${noneHere}.` : '',
+      sectionResults.size
+        ? `${onSections!.heading}. ${onSections!.results.map(({ label }) => label).join(', ')}.`
+        : '',
       named.length
         ? `${copy.namedInDefinition} ${named.map(({ sides }) => sides[0]!.label.name).join(', ')}.`
         : '',
@@ -304,6 +332,14 @@
   const groupsOfOptions = $derived<SearchGroup[]>([
     { options: coordinate ? [{ value: COORDINATE }] : [] },
     { options: [...groupsHere.keys()].map((value) => ({ value })) },
+    ...(sectionResults.size
+      ? [
+          {
+            heading: onSections!.heading,
+            options: [...sectionResults.keys()].map((value) => ({ value })),
+          },
+        ]
+      : []),
     ...[
       ...(found.guess ? [] : sections).map((section) => ({
         ...section,
@@ -351,12 +387,22 @@
       onGroup(chosen.group.key);
       return;
     }
+    const section = sectionResults.get(value);
+    if (section) {
+      const { level, structure, row } = section;
+      sectionRequest.ask({ region: row.region.id, level, structure });
+      take(row);
+      return;
+    }
     const { sides } = here.get(value)!;
     const key = from?.closest<HTMLElement>('.side-key');
     const row = key
       ? sides.find((side) => side.region.id === key.dataset.pick)
       : sideToChoose(sides);
-    if (!row) return;
+    if (row) take(row);
+  }
+
+  function take(row: CatalogRow) {
     if (row.visible && !row.region.supplemental) query = '';
     if (row.visible) onSelect(row.region.id);
     else onReveal(row.reason, row.region.id);
@@ -382,11 +428,15 @@
   >
     {#snippet option({ value })}
       {@const match = groupsHere.get(value)}
+      {@const section = sectionResults.get(value)}
       {#if value === COORDINATE}
         <span class="place-coordinate">{copy.placeCoordinate(trimmed)}</span>
         <span class="place-note">{copy.placeCoordinateNote}</span>
       {:else if match}
         <GroupResult {lang} group={match.group} label={match.label} query={match.words} />
+      {:else if section}
+        <span class="place-coordinate"><QueryMatch text={section.label} query={trimmed} /></span>
+        <span class="place-note">{section.place}</span>
       {:else}
         {@const { set, sides } = here.get(value)!}
         <SearchResults

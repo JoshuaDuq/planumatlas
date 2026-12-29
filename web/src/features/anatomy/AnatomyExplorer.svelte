@@ -36,7 +36,10 @@
     nextbrain?: boolean;
     /** The field's text; it is the session's and is not in the link. */
     query: string;
-    search: (query: string, limit?: number) => { rows: CatalogRow[]; total: number };
+    search: (
+      query: string,
+      limit?: number,
+    ) => { rows: CatalogRow[]; total: number; guess: boolean };
     /** The catalog's groups for the current display (`catalog.groups`). */
     groups: readonly CatalogGroup[];
     hiddenRegions: ReadonlySet<string>;

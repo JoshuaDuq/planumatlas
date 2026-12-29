@@ -35,13 +35,15 @@ export interface BrainstemLevel {
   structures: BrainstemStructure[];
 }
 
-/** The level a region opens on, or null for a region that shows no brainstem section. */
-export function brainstemLevelOf(region: Region | null, index: BrainstemIndex): string | null {
-  if (!region) return null;
+/** A region as the index names it, without its side. */
+export function brainstemKey(region: Region): string {
   const code = donorCode(region);
-  const key = code == null ? region.id.replace(/:(left|right):/, ':') : `nextbrain:${code}`;
-  return index.regions[key] ?? null;
+  return code == null ? region.id.replace(/:(left|right):/, ':') : `nextbrain:${code}`;
 }
+
+/** The level a region opens on, or null for a region that shows no brainstem section. */
+export const brainstemLevelOf = (region: Region | null, index: BrainstemIndex): string | null =>
+  (region && index.regions[brainstemKey(region)]) ?? null;
 
 export function parseBrainstemIndex(value: unknown): BrainstemIndex {
   const index = value as BrainstemIndex | null;

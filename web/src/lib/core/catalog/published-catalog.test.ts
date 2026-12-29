@@ -332,6 +332,8 @@ describe('the published cdmd anatomy', () => {
       ['en', 'interposed nucleus', INTERPOSED],
       ['en', 'raphe nuclei', ['DR', 'MnR', 'dorsal_raphe_nucleus']],
       ['en', 'locus ceruleus', ['LC']],
+      ['en', 'pontine nuclei', ['pontine_nucleus']],
+      ['fr', 'noyaux du pont', ['pontine_nucleus']],
       ['en', 'posterior funiculus', POSTERIOR_FUNICULUS],
       ['fr', 'cordon postérieur', POSTERIOR_FUNICULUS],
       ['fr', 'locus niger', ['Substantia nigra', 'substantia_nigra']],
