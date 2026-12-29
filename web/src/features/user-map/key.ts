@@ -53,8 +53,8 @@ export function mapKeys(maps: UserMapStore, lang: Language): KeySources['maps'] 
 
 /**
  * What the exported image's caption says of each drawn map, the one on top first: its title (a file's
- * name only until the reader gives one), a NeuroVault image's number, the template it was carried from, the scale, an opacity
- * below full, and what it is drawn over.
+ * name only until the reader gives one), a NeuroVault image's number, the template it was carried
+ * from, the scale, an opacity below full, and what it is drawn over.
  */
 export function mapCaptions(
   maps: UserMapStore,
