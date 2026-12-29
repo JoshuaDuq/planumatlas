@@ -8,6 +8,10 @@
    "[\"Alpha\"] → \"Sélection effacée. Alpha n’est plus visible.\"",
    "[\"\"] → \"Sélection effacée.  n’est plus visible.\""
   ],
+  "selectionDivided": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Sélection effacée. Alpha<NNBSP>: Alpha parties dans .\"",
+   "[\"\",\"Alpha\",\"\"] → \"Sélection effacée. <NNBSP>:  parties dans Alpha.\""
+  ],
   "pickReplaced": [
    "[\"Alpha\"] → \"Un clic sur le cerveau a remplacé Alpha.\"",
    "[\"\"] → \"Un clic sur le cerveau a remplacé .\""

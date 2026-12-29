@@ -8,6 +8,10 @@
    "[\"Alpha\"] → \"Selection cleared. Alpha is no longer shown.\"",
    "[\"\"] → \"Selection cleared.  is no longer shown.\""
   ],
+  "selectionDivided": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Selection cleared.  divides Alpha into Alpha parts.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Selection cleared. Alpha divides  into  parts.\""
+  ],
   "pickReplaced": [
    "[\"Alpha\"] → \"A click on the brain replaced Alpha.\"",
    "[\"\"] → \"A click on the brain replaced .\""

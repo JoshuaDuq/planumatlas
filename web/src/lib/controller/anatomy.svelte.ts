@@ -1,4 +1,5 @@
 import { tick } from 'svelte';
+import { counterpartOn, partsOn } from '../core/catalog/counterpart.ts';
 import { colourShowing, cutAtlasesOf } from '../core/catalog/cut-labels.ts';
 import { beneathCortex } from '../core/catalog/labels.ts';
 import { visibilityOf } from '../core/catalog/visibility.ts';
@@ -18,7 +19,14 @@ import type { ReaderState } from '../core/state/reader-state.ts';
 import { publishesSpinalCord, requiredAtlas } from '../core/state/scene-commands.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import type { CameraSnapshot, MoveOptions } from '../engine/api.ts';
-import type { Explorer, Hemisphere, RegionSight, SurfaceColor, ViewName } from '../types/index.ts';
+import type {
+  Explorer,
+  Hemisphere,
+  Region,
+  RegionSight,
+  SurfaceColor,
+  ViewName,
+} from '../types/index.ts';
 import { FOCUS_TARGETS, requestFocus, rescueFocus } from '../ui/focus.ts';
 import type { AppContext } from './context.ts';
 import type { PreparedDisplay } from '../state/display-state.ts';
@@ -296,7 +304,7 @@ export function createAnatomyCommands(
     // Any other choice ends a stage click's offer for good.
     if (replaced && id !== replaced.by) replaced = null;
     if (following?.to === id) followed = [...followed, following];
-    else if (id !== followed.at(-1)?.to) followed = [];
+    else if (!engineState.model.selectedRegion || id !== followed.at(-1)?.to) followed = [];
     following = null;
     const scene = frame && !same ? reader.capture() : null;
     model.select(id);
@@ -364,11 +372,17 @@ export function createAnatomyCommands(
     return rescueFocus(FOCUS_TARGETS.activeTab);
   }
 
-  function notifyClearedSelection(had: { id: string } | null) {
-    if (had && !engineState.model.selectedRegion) {
-      const name = catalog.label(had.id).name;
-      session.notify({ kind: 'info', text: t(session.state.lang, 'app').selectionCleared(name) });
-    }
+  function notifyClearedSelection(had: Region | null) {
+    if (!had || engineState.model.selectedRegion) return;
+    const { lang } = session.state;
+    const { detail } = model.settings;
+    const { name } = catalog.label(had.id);
+    const parts = partsOn(had, detail, model.regions);
+    const text =
+      parts > 1
+        ? t(lang, 'app').selectionDivided(name, atlasSwitchLabel(detail, lang), parts)
+        : t(lang, 'app').selectionCleared(name);
+    session.notify({ kind: 'info', text });
   }
 
   /** Apply a display change, and say so if it silently dropped the selection. */
@@ -387,7 +401,31 @@ export function createAnatomyCommands(
   async function chooseLayer(choose: () => Promise<boolean>) {
     const had = engineState.model.selectedRegion;
     const intent = selectionIntent;
-    if ((await choose()) && intent === selectionIntent) notifyClearedSelection(had);
+    const stop = keepAcrossLevels();
+    try {
+      if ((await choose()) && intent === selectionIntent) notifyClearedSelection(had);
+    } finally {
+      stop();
+    }
+  }
+
+  /**
+   * Until stopped, an internal anatomy level that drops the selection and draws the same structure under
+   * another id has it selected there, focused as it was. This runs inside the engine's change, before
+   * the panels and the announcer could follow a selection that ends.
+   */
+  function keepAcrossLevels(): () => void {
+    let last = model.state;
+    return engine.on('change', ({ model: next }) => {
+      const { selectedRegion, detail, focused, focusKeepsCortex } = last;
+      last = next;
+      if (!selectedRegion || next.selectedRegion || next.detail === detail) return;
+      const same = counterpartOn(selectedRegion, next.detail, model.regions);
+      if (!same || !model.canSelect(same)) return;
+      model.select(same.id);
+      if (focused) model.setFocused(true, { keepsCortex: focusKeepsCortex });
+      revealInTree(same.id);
+    });
   }
 
   let explodeRequest = 0;
@@ -592,6 +630,14 @@ export function createAnatomyCommands(
     const { reason } = visibilityOf(model.regions.get(id)!, model.settings);
     if (reason) await revealRegion(reason, id);
     else selectRegion(id, { frame: true });
+  }
+
+  /** Another scene takes the place of the reader's: neither Back nor Restore leads to what it replaced. */
+  function forgetFollowed() {
+    followed = [];
+    following = null;
+    beforeReveal = null;
+    if (session.state.notice?.action === 'restore') session.notify(null);
   }
 
   const linkedFrom = () => {
@@ -813,6 +859,7 @@ export function createAnatomyCommands(
     cortexSurface.setSurface('pial');
     afterReset();
     resetView();
+    forgetFollowed();
     beforeReveal = { scene, region: null, surface };
     session.notify({
       kind: 'info',
@@ -893,6 +940,7 @@ export function createAnatomyCommands(
       return linkedFrom()?.from ?? null;
     },
     returnFromLink,
+    forgetFollowed,
     showRegion,
     toggleInternalAnatomy,
     chooseInternalSystem,
