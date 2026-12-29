@@ -126,16 +126,18 @@ export function createLessons({
   }
 
   /**
-   * Draw, select and frame a lesson's landmark; false once a later command took over. A deep landmark
-   * lies inside the internal anatomy drawn around it, so it opens focused, as a hidden pick does. So
-   * does one other anatomy covers from its view, such as the parietal operculum.
+   * Draw, select and frame a lesson's landmark; false once a later command took over. A cortical one
+   * opens focused on the opaque cortex, as a region chosen by name does. A deep one, or one other
+   * anatomy covers from its view, such as the parietal operculum, is seen through what surrounds it.
    */
   async function openLandmark(step: Landmark, current: () => boolean): Promise<boolean> {
     if (!(await commands.openRegion(step.region, current))) return false;
     // The route's marks stand at each landmark's anchor, where the anatomy lies.
     model.setExploded(false);
     showCircuitLandmark(model, step);
-    model.setFocused(beneathCortex(model.regions.get(step.region)!));
+    const region = model.regions.get(step.region)!;
+    const cortical = region.kind === 'cortex';
+    model.setFocused(cortical || beneathCortex(region), { keepsCortex: cortical });
     if (!frameLandmark(step)) throw new Error(`Landmark geometry unavailable: ${step.region}`);
     if (camera.outOfSight([step.region]).length) model.setFocused(true);
     prepare(preparedOf(model.settings));

@@ -937,6 +937,68 @@ describe('a cortical region chosen by name', () => {
   });
 });
 
+describe('a link in a definition', () => {
+  const THALAMUS = 'learning:left:thalamus';
+
+  test('opens a deep structure through the cortex, as a search does', async () => {
+    const { anatomy, session } = build();
+    anatomy.selectRegion(SULCUS, { frame: true });
+    await anatomy.followLink(THALAMUS);
+    expect(engine.model.state.selectedRegion?.id).toBe(THALAMUS);
+    expect(engine.model.settings).toMatchObject({
+      cortexVisible: true,
+      focused: true,
+      focusKeepsCortex: false,
+    });
+    expect(session.state.notice).toBeNull();
+  });
+
+  test('to a region the display hides reveals it, and says what that changed', async () => {
+    const { anatomy, session } = build();
+    anatomy.selectRegion(SULCUS);
+    engine.model.setHemisphere('left');
+    await anatomy.followLink('destrieux:right:30');
+    expect(engine.model.state.selectedRegion?.id).toBe('destrieux:right:30');
+    expect(session.state.notice?.text).toBe('Both hemispheres shown.');
+    expect(anatomy.linkedFrom).toBe(SULCUS);
+  });
+
+  test('leads back, one region at a time, to each scene it left and the place read there', async () => {
+    const { anatomy, reader, ui } = build();
+    const scenes = [{ label: 'sulcus' }, { label: 'thalamus' }] as never[];
+    // The scene brings its region back, as the reader's own does.
+    reader.apply.mockImplementation(async (scene) => {
+      engine.model.select((scene as never) === scenes[0] ? SULCUS : THALAMUS);
+      return [];
+    });
+    anatomy.selectRegion(SULCUS);
+    reader.capture.mockReturnValueOnce(scenes[0]!);
+    vi.mocked(ui.readingPlace).mockReturnValueOnce({ scrollTop: 120 });
+    await anatomy.followLink(THALAMUS);
+    reader.capture.mockReturnValueOnce(scenes[1]!);
+    await anatomy.followLink(OTHER);
+    expect(anatomy.linkedFrom).toBe(THALAMUS);
+    await anatomy.returnFromLink();
+    expect(reader.apply.mock.lastCall![0]).toBe(scenes[1]);
+    expect(anatomy.linkedFrom).toBe(SULCUS);
+    await anatomy.returnFromLink();
+    expect(reader.apply.mock.lastCall![0]).toBe(scenes[0]);
+    expect(ui.restoreReadingPlace).toHaveBeenLastCalledWith({ scrollTop: 120 });
+    expect(anatomy.linkedFrom).toBeNull();
+  });
+
+  test('is forgotten once another region is chosen', async () => {
+    const { anatomy } = build();
+    anatomy.selectRegion(SULCUS);
+    await anatomy.followLink(THALAMUS);
+    expect(anatomy.linkedFrom).toBe(SULCUS);
+    anatomy.selectRegion(OTHER);
+    expect(anatomy.linkedFrom).toBeNull();
+    anatomy.selectRegion(THALAMUS);
+    expect(anatomy.linkedFrom).toBeNull();
+  });
+});
+
 describe('focusing a structure beneath the cortex', () => {
   const THALAMUS = 'learning:left:thalamus';
   const framing = () =>
@@ -978,6 +1040,17 @@ describe('focusing a structure beneath the cortex', () => {
     expect(framing()).toEqual([[THALAMUS, { immediate: false, context: false }]]);
     expect(engine.model.settings.focused).toBe(false);
     expect(session.state.notice).toBeNull();
+  });
+
+  test('through a hidden cortex, one its neighbours still cover once framed is focused', () => {
+    const { anatomy } = build();
+    engine.model.setCortexVisible(false);
+    vi.spyOn(engine.camera, 'outOfSight').mockImplementation((ids) => ids);
+    anatomy.pickRegion(THALAMUS);
+    expect(engine.model.settings.focused).toBe(false);
+    anatomy.selectRegion(null);
+    anatomy.selectRegion(THALAMUS, { frame: true });
+    expect(engine.model.settings.focused).toBe(true);
   });
 
   test('a cortical region no view shows is framed alone and focused through the cortex; nothing is said', () => {
@@ -1092,6 +1165,14 @@ describe('revealing a region', () => {
     await anatomy.openConstituent(lobule);
     expect(session.state.view).toBe('right');
     expect(cameraMethods()).toEqual(['frameRegion', 'applyView', 'frameRegion']);
+  });
+
+  test('a constituent that hides the cortex says so, and Restore is offered', async () => {
+    const { anatomy, session } = build();
+    await anatomy.openConstituent('learning:left:thalamus');
+    expect(engine.model.settings.cortexVisible).toBe(false);
+    expect(session.state.notice?.text).toBe('Cortex hidden.');
+    expect(anatomy.revealedRegion).toBe('learning:left:thalamus');
   });
 
   test.each(['openConstituent', 'showRegion'] as const)(

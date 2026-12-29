@@ -288,7 +288,7 @@ describe('selected region', () => {
         (link.element() as HTMLElement).focus();
         await userEvent.keyboard('{Enter}');
         await userEvent.keyboard(' ');
-        expect(calls).toEqual(Array(3).fill(`region:${partner}`));
+        expect(calls).toEqual(Array(3).fill(`partner:${partner}`));
       },
     );
 

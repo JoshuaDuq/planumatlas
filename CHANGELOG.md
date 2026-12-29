@@ -20,6 +20,18 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   that help distinguish similar symptoms.
 - The README and the methods pages are rewritten and shortened, the methods pages by about half. Each
   methods page opens with a summary of its data, main result and limits.
+- A cortical landmark of a circuit is shown in its colour on a grey cortex, as deep landmarks were.
+- Pure alexia, colour anomia and other deficits of the underside of the cortex open with the internal
+  anatomy hidden where the cerebellum and brainstem cover their regions.
+- **Back** returns to the previous region after a link in a definition.
+
+### Fixed
+
+- Links from a definition to a deep structure, such as the thalamus, keep the cortex and show the
+  structure through it.
+- Small nuclei chosen by name in **By system**, such as the globus pallidus, are shown through the
+  structures around them.
+- Parts and tables that hide the cortex to show a region say so and offer to restore the view.
 
 ## [0.2.0] - 2026-12-26
 

@@ -152,6 +152,7 @@
   onhighlight={() => calls.push('highlight')}
   onclear={() => calls.push('clear')}
   onregion={(id) => calls.push(`region:${id}`)}
+  onpartner={(id) => calls.push(`partner:${id}`)}
   {parts}
   onparts={(shown) => calls.push({ parts: shown })}
   onselect={(id) => calls.push(`select:${id}`)}

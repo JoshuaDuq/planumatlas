@@ -265,6 +265,8 @@
    },
    "cortexHidden": "cortex masqué",
    "cortexShown": "cortex affiché",
+   "internalHidden": "anatomie interne masquée",
+   "internalShown": "anatomie interne affichée",
    "atlas": [
     "[\"Alpha\"] → \"atlas réglé sur Alpha\"",
     "[\"\"] → \"atlas réglé sur \""

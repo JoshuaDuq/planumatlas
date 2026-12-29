@@ -22,6 +22,8 @@
     onBack: () => void;
     onGroup: () => void;
     backLabel?: string;
+    /** What Back leads to when that is not the mode's list: the region a link was followed from. */
+    backPlace?: string;
     backBusy?: boolean;
     back?: HTMLButtonElement | null;
     stepper?: Snippet;
@@ -36,6 +38,7 @@
     onBack,
     onGroup,
     backLabel,
+    backPlace,
     backBusy,
     back = $bindable(null),
     stepper,
@@ -46,24 +49,29 @@
   const copy = $derived(t(lang, 'workspace'));
   const list = $derived(crumbs[0]);
   const group = $derived(crumbs[1]);
+  const target = $derived(backPlace ?? list.label);
 </script>
 
 <!-- Keep hints above this row so keyboard focus on Back leaves the new title readable. -->
-<div class="detail-location" data-tooltip-side="top" class:named-back={backLabel && !group}>
+<div
+  class="detail-location"
+  data-tooltip-side="top"
+  class:named-back={(backLabel || backPlace) && !group}
+>
   <nav class="detail-path" class:mode-back={group && !backLabel} aria-label={copy.path}>
     <ol>
       <li>
         <button
           type="button"
           class="detail-back"
-          aria-label={backLabel ?? copy.back(list.label)}
-          data-tooltip={group && !backLabel ? copy.back(list.label) : undefined}
+          aria-label={backLabel ?? copy.back(target)}
+          data-tooltip={(group || backPlace) && !backLabel ? copy.back(target) : undefined}
           aria-disabled={backBusy || undefined}
           bind:this={back}
           onclick={onBack}
         >
           <span class="chevron back-chevron" aria-hidden="true"></span>
-          <span class="detail-back-label">{backLabel ?? list.label}</span>
+          <span class="detail-back-label">{backLabel ?? target}</span>
         </button>
       </li>
       {#if group}

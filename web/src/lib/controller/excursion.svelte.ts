@@ -258,6 +258,8 @@ export function createExcursions(
     clearCases();
     lesson.close();
     if (model.settings.focused) model.setFocused(false);
+    // The last deficit may have hidden it (`frameCited`).
+    if (beforeExcursion!.scene.internalVisible) model.setInternalVisible(true);
   }
 
   /**
@@ -439,7 +441,7 @@ export function createExcursions(
     if (!(await commands.revealRegions(regions, current))) return false;
     // Drawn first, so the framing measures the key this paint brings.
     render();
-    const unseen = camera.frameRegions(regions);
+    const unseen = frameCited(regions);
     sayRevealed(before, unseen);
     render();
     return true;
@@ -617,14 +619,17 @@ export function createExcursions(
     clearCases();
     const before = beforeFinding;
     beforeFinding = null;
-    if (before) model.setCortexVisible(before.cortex);
+    if (before) {
+      model.setCortexVisible(before.cortex);
+      model.setInternalVisible(before.internal);
+    }
     session.setFinding(id);
     render();
     void turnToFinding(session.state.selectedDeficit!, id, before);
   }
 
   /** The cortex and the internal anatomy a finding shown alone turned the stage from, and the level it turned to. */
-  type BeforeFinding = { cortex: boolean; detail: string; turnedTo: string };
+  type BeforeFinding = { cortex: boolean; internal: boolean; detail: string; turnedTo: string };
   let beforeFinding: BeforeFinding | null = null;
 
   /** Show `level` for `finding`. False when it failed, or the reader has moved on meanwhile. */
@@ -660,7 +665,7 @@ export function createExcursions(
       (region) => visibilityOf(model.regions.get(region)!, model.settings).visible,
     );
     if (!painted.length || camera.outOfSight(drawn).length < drawn.length) return;
-    const { cortexVisible: cortex, detail } = model.settings;
+    const { cortexVisible: cortex, internalVisible: internal, detail } = model.settings;
     const cited = clinical.forDeficit(deficit).find((finding) => finding.id === id)!.mappings;
     const turnedTo = drawn.length
       ? detail
@@ -669,23 +674,35 @@ export function createExcursions(
           cited.map(({ region }) => region),
           clinical.standIns,
         );
-    beforeFinding = { cortex, detail, turnedTo };
+    beforeFinding = { cortex, internal, detail, turnedTo };
     const settings = revealSettings();
     if (turnedTo !== detail && !(await levelFor(turnedTo, deficit, id))) return;
     showClinicalRegions(model, painted);
     frameFindings(painted, turnedTo === detail ? undefined : settings);
   }
 
-  /** Frame what is shown, saying what of it is out of sight, and what changed since `before` when given. */
-  function frameFindings(ids: readonly string[], before?: RevealSettings) {
+  /** Frame what is shown, saying what of it is out of sight, and what changed since `before`. */
+  function frameFindings(ids: readonly string[], before = revealSettings()) {
     // Drawn first, so the framing measures what is shown.
     render();
-    const unseen = camera.frameRegions(
-      ids.flatMap((id) => clinical.drawnAs(id, model.settings.detail)),
-    );
-    if (before) sayRevealed(before, unseen);
-    else sayUnseen(unseen);
+    const unseen = frameCited(ids.flatMap((id) => clinical.drawnAs(id, model.settings.detail)));
+    sayRevealed(before, unseen);
     render();
+  }
+
+  /**
+   * Frame a deficit's regions, returning those out of sight. The cerebellum and brainstem cover the
+   * underside of the cortex, so where only cortex is cited they are hidden if that shows more of it.
+   */
+  function frameCited(ids: readonly string[]): readonly string[] {
+    const unseen = camera.frameRegions(ids);
+    const cortical = ids.every((id) => model.regions.get(id)!.kind === 'cortex');
+    if (!unseen.length || !cortical || !model.settings.internalVisible) return unseen;
+    model.setInternalVisible(false);
+    const covered = camera.frameRegions(ids);
+    if (covered.length < unseen.length) return covered;
+    model.setInternalVisible(true);
+    return camera.frameRegions(ids);
   }
 
   /** A search carried to the other evidence tab opens that tab's list on the same words. */

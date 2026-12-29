@@ -265,6 +265,8 @@
    },
    "cortexHidden": "cortex hidden",
    "cortexShown": "cortex shown",
+   "internalHidden": "internal anatomy hidden",
+   "internalShown": "internal anatomy shown",
    "atlas": [
     "[\"Alpha\"] → \"atlas set to Alpha\"",
     "[\"\"] → \"atlas set to \""

@@ -54,7 +54,7 @@
     /** The restore action (S3), in the location bar. */
     trailing?: Snippet;
     /** A detail opened from another detail has its own parent. */
-    detailBack?: { label: string; busy: boolean; onclick: () => void };
+    detailBack?: { label?: string; place?: string; busy?: boolean; onclick: () => void };
     /** The location bar's search icon: shows the list with its search field in focus. */
     onSearch?: () => void;
     onMode: (mode: Explorer) => void;
@@ -404,6 +404,7 @@
       {crumbs}
       backLabel={detailBack?.label ??
         (backToResults ? t(lang, 'clinical').backToResults : undefined)}
+      backPlace={detailBack?.place}
       backBusy={detailBack?.busy}
       onBack={back}
       onGroup={returnToList}
