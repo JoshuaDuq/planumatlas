@@ -1,5 +1,6 @@
 """The brainstem sections: the order check, the donor it picks, and where a plate puts its outlines."""
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -120,6 +121,15 @@ def test_the_published_sections_are_the_levels_that_passed():
         checked = {name for first, _, second, _ in level["order"]
                    for name in (first, *(second if isinstance(second, list) else [second]))}
         assert drawn <= checked
+
+
+def test_every_published_section_is_the_one_its_build_recorded():
+    plates = json.loads(brainstem.FACTS.read_text(encoding="utf-8"))["plates"]
+    found = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+             for path in brainstem.OUTPUT.iterdir()
+             if path.suffix in (".webp", ".json") and path.name != "index.json"}
+    assert found == {f"{level}.{suffix}": digest for level, evidence in plates.items()
+                     for suffix, digest in evidence["sha256"].items()}
 
 
 @pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])

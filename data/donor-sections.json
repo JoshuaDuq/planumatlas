@@ -138,7 +138,11 @@
         "area_mm2": 1061.27,
         "outline_iou": 0.977,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "91b860602d6fb93356cd44b7c7f31cb147c87294eb0626f4143501775523db0b",
+          "json": "7b214ba9d2d40ec0d5a1b8545a184076500e54895f06f587bd7f61c18ab1e4c6"
+        }
       },
       "skipped": [
         "P58-16 block 1 section 9: the label does not fit its plate",
@@ -164,7 +168,11 @@
         "area_mm2": 237.16,
         "outline_iou": 0.988,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "f65469d2bbbfd4d7b5e9d061de2750b2e98ad3813cb32ae6b109c1e6bc77d8e0",
+          "json": "1f2cb982ebad5f9f14c19f363e7f834f2e0d8d42febf7f280d8f198db0f7f0d2"
+        }
       },
       "skipped": [
         "P85-18 block 35 section 21: image and labels differ in size",
@@ -214,7 +222,11 @@
         "area_mm2": 227.71,
         "outline_iou": 0.992,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "6cf4ee38f849568010a7d15e8930bab2c9fe3578c88e37973f4f8fd90de92b2a",
+          "json": "16a36a5ac98144cbc36d470bca872f2bdeff855858d6938d655ae18c97797ecf"
+        }
       },
       "skipped": [
         "P85-18 block 35 section 2: image and labels differ in size",
@@ -242,7 +254,11 @@
         "area_mm2": 17.12,
         "outline_iou": 0.979,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "27003a09f508639c5a8ea1687865930ddea2036f893d7b7eceb2af43a15818ff",
+          "json": "e9b348700784f5115cc4ddc1090be680da3f5a3544a5940ce01c02ef5a8c14f9"
+        }
       },
       "skipped": []
     },
@@ -271,7 +287,11 @@
         "area_mm2": 71.13,
         "outline_iou": 0.991,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "dc80813fbd1d9362b915f91f60157d6a64160385ed6c781cf406c8a9f4281c70",
+          "json": "9365d169189018df705645d048b35a4da8fdbaa2d05f30f9dcf45e990354c4bd"
+        }
       },
       "skipped": [
         "P85-18 block 35 section 3: image and labels differ in size",
@@ -295,7 +315,11 @@
         "area_mm2": 49.04,
         "outline_iou": 0.951,
         "neighbour_agreement": 0.86,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "9dd4c3cf81a59f5606ccfb4c2f2cc781359ec9b8fe5b30e57b701962d812167a",
+          "json": "901f77c1038989e55f937724559501585bc2e370aabe00dcf6fe30806fea04fa"
+        }
       },
       "skipped": [
         "P85-18 block 35 section 3: image and labels differ in size",
@@ -318,7 +342,11 @@
         "area_mm2": 37.49,
         "outline_iou": 0.964,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "6f284684267f3bca4a4ab6e342d6dad2f997aebc77430c7dbac9a887cb02b94d",
+          "json": "a2f04f3065ecbe4db5f1ac67b5bc4a610ada222401ebd88acf3508ac87959f22"
+        }
       },
       "skipped": []
     },
@@ -337,7 +365,11 @@
         "area_mm2": 8.6,
         "outline_iou": 0.981,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "d57915edbe628d0ef1fabc359fde223a45a7ef75878c4d49f589511fceb3a225",
+          "json": "508a672fe15cfc430bd4cc60192871a67a5f2a7ffd569a9ca9f848f0360f01a6"
+        }
       },
       "skipped": []
     },
@@ -356,7 +388,11 @@
         "area_mm2": 13.53,
         "outline_iou": 0.98,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "201921cfae07fbf2a35448036e251307030e6cd7b92804b4c5f23b25194e4b10",
+          "json": "fd58816f3e737193df34d7ea1ff1e4d9ccbe4f3ae59ee693d19e91c20436b0a1"
+        }
       },
       "skipped": []
     },
@@ -395,7 +431,11 @@
         "area_mm2": 37.66,
         "outline_iou": 0.973,
         "neighbour_agreement": 0.91,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "82c4cc84f86b77cd2554d9ea649fbe8115df4d9921928bcb7f845f2c9337e35b",
+          "json": "0bc79b21b509a8d983d72595e6a90c70a5533409a8d66d26d18f125fa7b1841c"
+        }
       },
       "skipped": []
     },
@@ -414,7 +454,11 @@
         "area_mm2": 75.58,
         "outline_iou": 0.983,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "028459f66ac7eb34efd3c3766140cb2976d7dfa21f2798aba17effedaa7cd1c9",
+          "json": "76d2460669f2c97760de1badb03fa6f22cafa5c00d0a00d9bb51abf75f137582"
+        }
       },
       "skipped": []
     },
@@ -433,7 +477,11 @@
         "area_mm2": 76.31,
         "outline_iou": 0.991,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "666f13781f84f68217fa6aecf4830cbc20a9c19cd42f297da5c1ebc874bd0eba",
+          "json": "0a5a31454c613b113ebca8621e85af7e0c9c7dc351344e190229ef29f7a7c2ba"
+        }
       },
       "skipped": [
         "P58-16 block 40 section 32: neighbour agreement 0.01",
@@ -455,7 +503,11 @@
         "area_mm2": 28.49,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "fbed4ae84dc23f372a61cb78f266da0b73e2d6d2f86d8b4a3563aae47826ac5d",
+          "json": "20ce67e4130947fec90862e982d7b66bca745e93fe51cab089cc3d4bb9d1f5ec"
+        }
       },
       "skipped": []
     },
@@ -474,7 +526,11 @@
         "area_mm2": 32.22,
         "outline_iou": 0.987,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "d7aa12415da5ff66949b489691b4f23b76e5e015b040b3e16f5a933913e99772",
+          "json": "b8d13e667145607d1b5b43795469f00aa2f7f071fade84168008874057341bbc"
+        }
       },
       "skipped": []
     },
@@ -493,7 +549,11 @@
         "area_mm2": 64.56,
         "outline_iou": 0.973,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "db6adb8aef265b90b4b5fea68005760036d5a8d6dccd30385fbb3fa7bdcfb261",
+          "json": "949001a46acc75ded3e861c6098d9a660b3a52603559106fad368cc7fe96dfbd"
+        }
       },
       "skipped": []
     },
@@ -512,7 +572,11 @@
         "area_mm2": 40.5,
         "outline_iou": 0.979,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "49006b8e4edf6886c3c1016100d187a701668b81978e01981d18d8a03ce64ea3",
+          "json": "018499b3b45cc0e1aeeba96a894ab04bc6cf82baf6e4a408333f670c73c60990"
+        }
       },
       "skipped": []
     },
@@ -531,7 +595,11 @@
         "area_mm2": 14.38,
         "outline_iou": 0.978,
         "neighbour_agreement": 0.89,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "2dba41383f0454093fe71289d8835ba72d79001cb6b879aaf2290b72a489d77b",
+          "json": "5a894c549eddd50efc88084a8ff0c57d4ba48bb690750f750c90ce9b68001661"
+        }
       },
       "skipped": []
     },
@@ -550,7 +618,11 @@
         "area_mm2": 16.36,
         "outline_iou": 0.972,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "a5838bd901af8135b458f3896148334ea60aadbc2b938bf66c706fc2e0813ca7",
+          "json": "d6d762d4371f755ec0b76704e2b128aae6655196a966c2e86de520298b84966b"
+        }
       },
       "skipped": []
     },
@@ -579,7 +651,11 @@
         "area_mm2": 11.62,
         "outline_iou": 0.98,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "365fc2d9a3aa9f78ffad35aef9d6d6efb655c674784fa6d1765603c8970dff94",
+          "json": "986dac24c31bd72a4b082f89e1641736f3bdfaa31f52ed8d62bd2b58c1c975fe"
+        }
       },
       "skipped": []
     },
@@ -618,7 +694,11 @@
         "area_mm2": 78.2,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.91,
-        "label_offset_mm": 0.21
+        "label_offset_mm": 0.21,
+        "sha256": {
+          "webp": "d37f552dce8dfb7502dbf7b44504b112acb5f48232f6db3d52c0dfbee81c0498",
+          "json": "dedee888a6d8c42a341d457b8cb599242eb9a22732bad34faabad923c53623ad"
+        }
       },
       "skipped": []
     },
@@ -637,7 +717,11 @@
         "area_mm2": 25.01,
         "outline_iou": 0.976,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "511cb9080c012665aa5d294224e1c37050f1d6cbd32c47349bf73e402f93ce47",
+          "json": "e67bca2bce42492aedcba87747ea7f696c3d40a53bc696323418790354f039ef"
+        }
       },
       "skipped": []
     },
@@ -656,7 +740,11 @@
         "area_mm2": 20.55,
         "outline_iou": 0.962,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "330017be405ad257f2431ad9614d158fc5167d92415775139595fa8e7ae929a9",
+          "json": "977d8e8f95fb89f3e8c3e27f97f23f7e298929d4b395c8ed8698aa48deb61e14"
+        }
       },
       "skipped": []
     },
@@ -675,7 +763,11 @@
         "area_mm2": 24.54,
         "outline_iou": 0.966,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "82b9f4664939a5cb1da067291dd856d5598558cd39b13ce42ee3dd8d417a6512",
+          "json": "e8ac11c64dbcb7344a048f6b967c3388203277a78586acf9dd8bc823b8621d2a"
+        }
       },
       "skipped": [
         "P85-18 block 32 section 13: neighbour agreement 0.39"
@@ -696,7 +788,11 @@
         "area_mm2": 29.52,
         "outline_iou": 0.969,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "9b7e8d9478abc2ff7cde570592079019d466a6cce033290a737d753742ea6bbb",
+          "json": "81e1aa0301c4064693fe8d2af8c671563eb6e830e120d4fd0b829086ce8348ab"
+        }
       },
       "skipped": []
     },
@@ -715,7 +811,11 @@
         "area_mm2": 7.67,
         "outline_iou": 0.982,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "9cd1182bb7f5b3bbd1716d5498e71502620544cb0cccf42f1ed55d096ea36a78",
+          "json": "7d529ed5329a4383606bd2699887db3eff549f8a13e6fee9fd40d2736b3a4d86"
+        }
       },
       "skipped": []
     },
@@ -734,7 +834,11 @@
         "area_mm2": 5.02,
         "outline_iou": 0.972,
         "neighbour_agreement": 0.89,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "0e3faca5284618c26795f604a0f324899e3cf01f05441e3d22b46969d026a0b0",
+          "json": "e25faf3b385b27c5e947c3278b3c2bffe1eeb780e95b846cdfbcbaa4122e9eb3"
+        }
       },
       "skipped": []
     },
@@ -753,7 +857,11 @@
         "area_mm2": 3.8,
         "outline_iou": 0.916,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "6b51bed556be2f331f60d19d894edb1b8d8cc74ac4d97db76536ab193d2682e9",
+          "json": "fbf9a24463e8a6f067c88a46da981e246904f7bd6b3195b0112ce9c146eba58a"
+        }
       },
       "skipped": []
     },
@@ -772,7 +880,11 @@
         "area_mm2": 4.24,
         "outline_iou": 0.95,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.29
+        "label_offset_mm": 0.29,
+        "sha256": {
+          "webp": "0df4b8d64ee43374754d9fbef094c674db4a9694ed3ba2f2f5984296cd239b23",
+          "json": "b84e8fb43faf13272138f858b5497976fccb7083ea25cc1eadf3d4a684012dad"
+        }
       },
       "skipped": []
     },
@@ -791,7 +903,11 @@
         "area_mm2": 31.32,
         "outline_iou": 0.953,
         "neighbour_agreement": 0.98,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "7d23921a0098fdd8cc207787a5ea25363003cd851866a8d62b1bb7e169e113dc",
+          "json": "fdaf4d7b466ae50bf21b24486beea88749d4e7b9a60f4cfbef0e27c574fce9fc"
+        }
       },
       "skipped": []
     },
@@ -810,7 +926,11 @@
         "area_mm2": 9.9,
         "outline_iou": 0.968,
         "neighbour_agreement": 0.57,
-        "label_offset_mm": 0.21
+        "label_offset_mm": 0.21,
+        "sha256": {
+          "webp": "ea4eae8719985f9bd8f8bd13ec2e09e3117912ea642446b011f54db76b2daff3",
+          "json": "052c0f99f5cbb699a22639dbb8a16702c4687ea3be9a8d8732f774f599db0c2a"
+        }
       },
       "skipped": []
     },
@@ -829,7 +949,11 @@
         "area_mm2": 55.25,
         "outline_iou": 0.992,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "7c147dfd30e845c8433f36c7175ac7bfa316715603b92c936b5ee698fcc723e8",
+          "json": "a79cb50d8b0b56d150c49785aa3227b91580785be3c0cd0d62d3261b8ba92fac"
+        }
       },
       "skipped": []
     },
@@ -848,7 +972,11 @@
         "area_mm2": 2.85,
         "outline_iou": 0.957,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "6cb37947ce0df3d46751684fb3f39bcf436d180139bbd5933fd84cb2ec5a7d69",
+          "json": "99145a991cc2bcbfb2deb5fd194b1ebf0dce33a3c5b51b0daf8c2a54c43efdf0"
+        }
       },
       "skipped": []
     },
@@ -867,7 +995,11 @@
         "area_mm2": 15.45,
         "outline_iou": 0.982,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "9aed04f1ffc3e6d4e3ea636e443754616297580c4c9c7519a0a7119eaad5c668",
+          "json": "dbea56a78d5a5cc53ccf72839c7ec0d89d886e814800272d923982bf7fd2e504"
+        }
       },
       "skipped": []
     },
@@ -896,7 +1028,11 @@
         "area_mm2": 31.1,
         "outline_iou": 0.973,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "1472aad0dcdec2ec956bed633da278710ce5af33bbec4779c48d5f156b8acbe2",
+          "json": "54585988da3a95620f7e8d34d63305877c281ca6d34f4f02bf63dba3800b5197"
+        }
       },
       "skipped": []
     },
@@ -915,7 +1051,11 @@
         "area_mm2": 64.12,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "e799ebdd8dbbfec89182e72c9a4d710cb1cd831e008d480724e820f9dda7e607",
+          "json": "0c3aabf52cee304c7fdf2fc465485afc1074100f716c167931b9229820364705"
+        }
       },
       "skipped": []
     },
@@ -934,7 +1074,11 @@
         "area_mm2": 72.33,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "657b078a11db3f360fbc1443bab7287a00d867c03aba00639065813c04f94953",
+          "json": "a787ae8c050ceb5ba18c1bfa2a269c7db34a0c811c37b06d1334d8c0d9554281"
+        }
       },
       "skipped": []
     },
@@ -953,7 +1097,11 @@
         "area_mm2": 34.24,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "18ffa72b6a8ab7a6e4e2ca382f7c23bac7322fa7854456ef478e5bc2eb45e5aa",
+          "json": "e131c585e0279c0c30b1277b4472e1e74b76387b58e642816ae2eb5c9f97b82e"
+        }
       },
       "skipped": []
     },
@@ -972,7 +1120,11 @@
         "area_mm2": 57.55,
         "outline_iou": 0.945,
         "neighbour_agreement": 0.8,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "c8a68959ac01c28fbdfbd9cf5e0b432f8f860c1773fd1ac7b3d22bcbd7310b3e",
+          "json": "41c8ca0ffd0663d3179cb912a43f0fed2eda5eb22666fe112b54185aa34b1375"
+        }
       },
       "skipped": [
         "P58-16 block 40 section 24: neighbour agreement 0.49"
@@ -993,7 +1145,11 @@
         "area_mm2": 1.65,
         "outline_iou": 0.959,
         "neighbour_agreement": 0.87,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "60d7e16f3e2a49c858844910d7256529dbd34d9088f1a86ece8bca9563d335a4",
+          "json": "dec0e3b7849b877172efe8d8d1379fe0b2e9b21a57cc93bb6a5cb8bef695ffc3"
+        }
       },
       "skipped": []
     },
@@ -1012,7 +1168,11 @@
         "area_mm2": 23.7,
         "outline_iou": 0.99,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "c0ead92c8f017b7393af4b41cb92f903040f738665f026509129586ed0a52b31",
+          "json": "66c9b0503572e2aa8494d785c2e15931636131be03fb2b4f548cba05a50d90cf"
+        }
       },
       "skipped": []
     },
@@ -1031,7 +1191,11 @@
         "area_mm2": 2.0,
         "outline_iou": 0.964,
         "neighbour_agreement": 0.66,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "f61f62d3b01f17e4021088ce95d3e75f09f5c96ddcc4d150646917d3db88f5e6",
+          "json": "3a39e148a30a5773fb2627daaea26bee31a6a358d47eb04bb37bede3b7be05de"
+        }
       },
       "skipped": [
         "P41-16 block 19 section 33: neighbour agreement 0.00"
@@ -1052,7 +1216,11 @@
         "area_mm2": 105.17,
         "outline_iou": 0.99,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "4b2bcab48ef687213ea6b13504bb2030a3ecc5722eec83961a886199fa8a333b",
+          "json": "39cac4feffeb78c4cb075ab5cdffd6546af0fb582a87e4c1b0f69cf6f5b412d6"
+        }
       },
       "skipped": []
     },
@@ -1071,7 +1239,11 @@
         "area_mm2": 11.88,
         "outline_iou": 0.979,
         "neighbour_agreement": 0.84,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "4ed562f0734c832a452f763e784cb6ab8847faf30ec324f491acb4937622c551",
+          "json": "f169bc970648e3b16315e986f79ccfe6787cdacc722ff1ee3093312ff7dfef17"
+        }
       },
       "skipped": [
         "P57-16 block 45 section 16: neighbour agreement 0.32"
@@ -1092,7 +1264,11 @@
         "area_mm2": 3.15,
         "outline_iou": 0.977,
         "neighbour_agreement": 0.86,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "886e515ac5da4ce34923af60aa22987b3af70b684a40107eb93646cc74cc4e1a",
+          "json": "99e26cd03102ea21d0dfef2a879017d0e1eb4350c1b78c12f14ae89d5db4c395"
+        }
       },
       "skipped": []
     },
@@ -1111,7 +1287,11 @@
         "area_mm2": 11.47,
         "outline_iou": 0.96,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "52dae65ac386ffc55d0a3f7c1877d462632271d81738c2127fbf5acbbd384760",
+          "json": "32ea26f2dea601cd7b2e1772dca8f99424babd11ea2cdd30e0510b10b51772f3"
+        }
       },
       "skipped": []
     },
@@ -1130,7 +1310,11 @@
         "area_mm2": 12.58,
         "outline_iou": 0.972,
         "neighbour_agreement": 0.7,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "600d954ba873e3998a73e145045217f499d6c1d070e944f6aaed2ea6a091706b",
+          "json": "323da4d93cf0371613b6b424682bc46efcbc8a4de6bf1baeea76cecbc9b3ec64"
+        }
       },
       "skipped": []
     },
@@ -1149,7 +1333,11 @@
         "area_mm2": 4.62,
         "outline_iou": 0.953,
         "neighbour_agreement": 0.82,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "9097d2e86aa49a8cba0d58e5f8a19fa0f31e0ceb6099f02b6673f4a528af177f",
+          "json": "7d81f1def201a2967238c666d7b7da5e8daef74b8cc7b4405dc07d332c87a328"
+        }
       },
       "skipped": []
     },
@@ -1168,7 +1356,11 @@
         "area_mm2": 12.58,
         "outline_iou": 0.968,
         "neighbour_agreement": 0.9,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "d6ef9019e32cf80cd9ae021fc6ae1b267b44def04d5c6e02ab5397132248b5ff",
+          "json": "2e51482b56a3ae52bf02db29d1c0ce0ff9fd4357da694f5742d36f825264e14d"
+        }
       },
       "skipped": []
     },
@@ -1187,7 +1379,11 @@
         "area_mm2": 4.01,
         "outline_iou": 0.978,
         "neighbour_agreement": 0.9,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "40867c4fec2477c1f1b883963f582b491e3261839d61f54864c2c75d6b43adcd",
+          "json": "cec3f33eb196508e568291a5273bfc9caac8c5a22ffde5dea10f9e43b5fa169c"
+        }
       },
       "skipped": []
     },
@@ -1206,7 +1402,11 @@
         "area_mm2": 14.67,
         "outline_iou": 0.967,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "3c34acd974b5439968c8670619d5594a31a8a7d0446932e535436f64dbc378c3",
+          "json": "cb461e88be203fcaf7f22d10c5798c3b3009dbf567e8cf25fa90852f0ab3a1c2"
+        }
       },
       "skipped": []
     },
@@ -1225,7 +1425,11 @@
         "area_mm2": 20.25,
         "outline_iou": 0.979,
         "neighbour_agreement": 0.9,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "04fe31a6a43b97862b474cdd1fb44099271f1b63ac2d5bb5cd5492c84e97c982",
+          "json": "6eca56faba8241c638ffb0d8745b2d14c7802fbd037babc386a013745355fd2a"
+        }
       },
       "skipped": []
     },
@@ -1244,7 +1448,11 @@
         "area_mm2": 3.74,
         "outline_iou": 0.962,
         "neighbour_agreement": 0.76,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "16ad1f6aef426c7eb431d51fe775cd41a230e9a3d95a4add9b2ebaba333a6398",
+          "json": "485aa78c1407e8e0832a566f3cea1011ce787eb3536e66838f18b2b21cee8c60"
+        }
       },
       "skipped": []
     },
@@ -1263,7 +1471,11 @@
         "area_mm2": 9.09,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "722b5cae5538147aff2eca97b5fbb433d39c1fca7a7e1b93987f6c9d38754b85",
+          "json": "8617539038d096a7844877820aa58abe4cd1a6a92a276b311f43eebf5cadc10e"
+        }
       },
       "skipped": []
     },
@@ -1282,7 +1494,11 @@
         "area_mm2": 7.51,
         "outline_iou": 0.977,
         "neighbour_agreement": 0.62,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "1c8f76726238d42ec5100ee1537c0513618f027fa5d2b25f0b69abde78df4420",
+          "json": "8466a031209f1afb89a9ab908fef1e6090a6a295536402cc3a2f6c0a0cf695d4"
+        }
       },
       "skipped": []
     },
@@ -1301,7 +1517,11 @@
         "area_mm2": 43.47,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.88,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "a44bf7947c8ce85614232f79a89c8b7ba0a029761a3cfb939f694e990cfe389c",
+          "json": "cbec1472c8c86b96d9448652d231db4eb677da02fdb306d649cba718594c3a4e"
+        }
       },
       "skipped": []
     },
@@ -1320,7 +1540,11 @@
         "area_mm2": 6.13,
         "outline_iou": 0.97,
         "neighbour_agreement": 0.57,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "3fbdef58baabf3b8580881ca0eb5439a6c1d6a85eb8a43704f84e35edca35f1c",
+          "json": "452ce8eedefad87ae8b3a74db34dd86e7455f7b74178e4c6155d250c346f7b92"
+        }
       },
       "skipped": []
     },
@@ -1339,7 +1563,11 @@
         "area_mm2": 4.91,
         "outline_iou": 0.982,
         "neighbour_agreement": 0.88,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "7e8bbaf5cd00741e328ce9c50f4e0ccf8e86f03e83f743aaea93f2fb83dbd67e",
+          "json": "7853a900b7fd8d13b966f8cb7d61b916591554d91cb5a65dd335751165f4e581"
+        }
       },
       "skipped": []
     },
@@ -1368,7 +1596,11 @@
         "area_mm2": 14.56,
         "outline_iou": 0.986,
         "neighbour_agreement": 0.73,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "5cbe0a5668bc6e2e571ff3d0fefc9e17ada9a17fdea75c7b00ff5dbe63c4ece1",
+          "json": "64590ee2b8d1d52db1dd4e7e272aee128eeb02189c1eb6032b73c5f3d81729ad"
+        }
       },
       "skipped": []
     },
@@ -1387,7 +1619,11 @@
         "area_mm2": 10.12,
         "outline_iou": 0.979,
         "neighbour_agreement": 0.88,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "24b62751950be168ecf34646e5d64503e5b0b8dbdf83cea64812c86a344948d4",
+          "json": "7716cd36107d445c2dd23b11293ecf69149b70355dad21d21ecf8fe8322d8508"
+        }
       },
       "skipped": []
     },
@@ -1406,7 +1642,11 @@
         "area_mm2": 5.88,
         "outline_iou": 0.983,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "9376cecb813d04360dc5239523214134b74c38e2808d50b0272c4afd2e84e116",
+          "json": "65e07a967bd581a9a8d9e5ff8601b844164f014910fe7d0352bbdcf3f316a048"
+        }
       },
       "skipped": []
     },
@@ -1425,7 +1665,11 @@
         "area_mm2": 27.94,
         "outline_iou": 0.969,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "5269f88b638bd281f3f34c371bc4777ef2e02dca8c21ca7ff7b7811334ad7ac0",
+          "json": "3f24ef10db2de0a911e991fac9673449acf5f17d0597710a7183a048f7fef4b8"
+        }
       },
       "skipped": []
     },
@@ -1444,7 +1688,11 @@
         "area_mm2": 4.35,
         "outline_iou": 0.979,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "90251d232e2792fb00f6873d40c2820514f922cb407647b5a63617737d44266b",
+          "json": "98eb0bfe0f3f08d7e028c8b7f12ddf4b85c70ce4ef0ea4403f5c706f2f79946a"
+        }
       },
       "skipped": []
     },
@@ -1463,7 +1711,11 @@
         "area_mm2": 8.98,
         "outline_iou": 0.972,
         "neighbour_agreement": 0.98,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "b7cba8ddff9aa342dbaec48bd0862404fddc7d61579d06c92a8ddbe48a7cef84",
+          "json": "f99062c805fb94b32bc4262a25e4d240da6da6d60d6584a6d77f0ab4acf1b640"
+        }
       },
       "skipped": []
     },
@@ -1482,7 +1734,11 @@
         "area_mm2": 6.37,
         "outline_iou": 0.98,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.3
+        "label_offset_mm": 0.3,
+        "sha256": {
+          "webp": "20596cea76081760b911aa4ef3197b20edfec26ee40c1430b2147004225ff88f",
+          "json": "f12d7765b0a3a823ee67f868767de212750deb20df91c000b33f4e57cc79e8f8"
+        }
       },
       "skipped": []
     },
@@ -1501,7 +1757,11 @@
         "area_mm2": 18.11,
         "outline_iou": 0.977,
         "neighbour_agreement": 0.83,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "57df2823cdcfb180df6c38d0a7dd31eda3baee2056a9db270e71401bcb12fc47",
+          "json": "115c67e73f8018965651dc5fef9c3eb2c15ed5cddc791db703acaef7f0e7df3d"
+        }
       },
       "skipped": [
         "P58-16 block 40 section 15: neighbour agreement 0.47"
@@ -1522,7 +1782,11 @@
         "area_mm2": 32.29,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "ffb2fcb2f6020a9ed92527d68ee46d66361d257126f58d38ca2548bcb7eeea63",
+          "json": "fefebdc11f3216528f9a94492bc89239a6cc8bb98a9c9b338bad475e2390bba6"
+        }
       },
       "skipped": []
     },
@@ -1541,7 +1805,11 @@
         "area_mm2": 17.56,
         "outline_iou": 0.918,
         "neighbour_agreement": 0.86,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "798e1ec1ecd05938edab58fe4fb3f5450572d1a96aa22085204421aad01f0177",
+          "json": "c81acf84149ed1a96e39cf40cfa3eb08bcde1eec00d2355ec5816467c9fe8bfa"
+        }
       },
       "skipped": []
     },
@@ -1560,7 +1828,11 @@
         "area_mm2": 11.07,
         "outline_iou": 0.984,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "61eb0799d5089a1c35682cad72a6b2c3b2bbfdb2457c11c7f02aee4b872cd2b2",
+          "json": "ce980c92ca23c845f7aa1e750cf22af95e7b1244caf34ff45d9f94bc3817c6c1"
+        }
       },
       "skipped": []
     },
@@ -1579,7 +1851,11 @@
         "area_mm2": 5.06,
         "outline_iou": 0.972,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "19d9815868ada549df42fe971dae2a855b66fbd68a964dde7fad24878f682a7a",
+          "json": "bd2abdc6f106e2292d091b6f93b6e21c4b342f4c13ff21603c160f5ae0c92dbe"
+        }
       },
       "skipped": [
         "EX9-19 block 41 section 26: label 278: 3.6 mm from its place on the 0.1 mm label map"
@@ -1600,7 +1876,11 @@
         "area_mm2": 6.16,
         "outline_iou": 0.986,
         "neighbour_agreement": 0.9,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "6b49e320a2670d9326f163a1eb5eb38e27ccb31d6506e50bef2710a736423325",
+          "json": "e2912042622b9d0812357fdbd2247711e7c4e0a267e2c68e86bdf0c44bf6630e"
+        }
       },
       "skipped": []
     },
@@ -1619,7 +1899,11 @@
         "area_mm2": 59.67,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.54,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "a187cf845b2fff6ed080069bcd98a73854cd14f959ed621064235d6499566355",
+          "json": "0a6a7e4283ce91ae5cf238c24eb6fcc140909bd9d2719bef18c4a41f6abe6227"
+        }
       },
       "skipped": []
     },
@@ -1638,7 +1922,11 @@
         "area_mm2": 70.31,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "6fe4bbb06086a5eb444c27dc66930c3c7b9033b44309b783b173e601737cef0d",
+          "json": "56920d85f028c5dfc42befbeca5d3371f2800b5f85a40111e2af47cbe1cbab8e"
+        }
       },
       "skipped": []
     },
@@ -1657,7 +1945,11 @@
         "area_mm2": 4.64,
         "outline_iou": 0.977,
         "neighbour_agreement": 0.88,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "07c55e73c238100dca7e285cfd03636447dc0661328c8d168db2978012c04429",
+          "json": "400f805092c8119b28893513c572a9d699cd34e58cd577f5384961d6752cc483"
+        }
       },
       "skipped": []
     },
@@ -1676,7 +1968,11 @@
         "area_mm2": 20.79,
         "outline_iou": 0.955,
         "neighbour_agreement": 0.91,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "989f28d950a2358d0e2bb91e213cd2ddd59654da448fa129562c7babf7185d7d",
+          "json": "0a7903aaba847efdf3a170209c879bd4f212be109b6faefb9b5fb3e956913d1a"
+        }
       },
       "skipped": []
     },
@@ -1695,7 +1991,11 @@
         "area_mm2": 1.7,
         "outline_iou": 0.961,
         "neighbour_agreement": 0.61,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "a3a4cf9b50bd1bb311e064e6576addfad3c87229bfd57ea1172e760010d55237",
+          "json": "5f57027574cd165e95966432f1a14221b768fb87bffba06d44e696d4b2fc572a"
+        }
       },
       "skipped": [
         "P41-16 block 41 section 0: neighbour agreement 0.00"
@@ -1716,7 +2016,11 @@
         "area_mm2": 20.25,
         "outline_iou": 0.98,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "08f2be4f49f08414034ae5a92bd69a0866eef8a3415e6f4b5e3c3570c65ad448",
+          "json": "2df9133b9af57020eca3deb159345d4d96a2b07d62b4c7937718259f4e4cca91"
+        }
       },
       "skipped": [
         "EX9-19 block 41 section 28: label 295: 3.9 mm from its place on the 0.1 mm label map"
@@ -1737,7 +2041,11 @@
         "area_mm2": 14.66,
         "outline_iou": 0.972,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "6094b75a816abe0a1d14431b084d95f02229925c7c9cf596a47610455beb28f3",
+          "json": "88c7ce2afbf799c32b9e0ee69b97729de9b3ac88465c41af6a3860921442492b"
+        }
       },
       "skipped": []
     },
@@ -1766,7 +2074,11 @@
         "area_mm2": 15.09,
         "outline_iou": 0.983,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "509a7937dd7d9fe24f6926d7db83a152c1f06f134d011d6f03c9b64c3e6f71d1",
+          "json": "170a02d8a49de9e53c689155b4a1dc35ff702ab2dca09665cb980d7926b4a629"
+        }
       },
       "skipped": []
     },
@@ -1785,7 +2097,11 @@
         "area_mm2": 1.58,
         "outline_iou": 0.956,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "3b466b11a91e709aa1e043b0b205603c1a09f412750a0c566da7e4f477a84224",
+          "json": "fca7a13db5b46e8d83790d9f891a494d1ff66e3ced1dc8762e13924d2012768b"
+        }
       },
       "skipped": [
         "P57-16 block 33 section 12: neighbour agreement 0.32",
@@ -1818,7 +2134,11 @@
         "area_mm2": 4.66,
         "outline_iou": 0.975,
         "neighbour_agreement": 0.56,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "a16208bc0b6b0f003ab60194a1981277593251d6ef474f127fd5185a5275f243",
+          "json": "e8b348606a4ef17898addba0ae61c58776861d7bce93eb5ddaffa40394bc30dc"
+        }
       },
       "skipped": []
     },
@@ -1837,7 +2157,11 @@
         "area_mm2": 7.4,
         "outline_iou": 0.946,
         "neighbour_agreement": 0.65,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "fad28f3386db15f7ac7c7a7f03c7eebc078609a44699ade78c7b49115c494b2b",
+          "json": "de179efec1379af33408b2d6f9b085984bb882dbb6761d9bc95936de10dfbbf8"
+        }
       },
       "skipped": []
     },
@@ -1876,7 +2200,11 @@
         "area_mm2": 16.15,
         "outline_iou": 0.979,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "5553b6fe0dc5e5ee925c6385e8a6a11b18b731f0790c67420e8181081a053bb8",
+          "json": "b72ac5cce7533a1865e2f43cdb01d976a3f41d83bced80ca48cdf8114da3df29"
+        }
       },
       "skipped": []
     },
@@ -1895,7 +2223,11 @@
         "area_mm2": 10.98,
         "outline_iou": 0.981,
         "neighbour_agreement": 0.63,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "ba6ed405fa2588280138d52e12e93764e2dbe60b49755490a57fc7f9397bdfb6",
+          "json": "ddb5c3f1061e004f406eb87eb97e09ada85aa1c8e4a0133df63a420485a44c60"
+        }
       },
       "skipped": [
         "P58-16 block 40 section 0: neighbour agreement 0.00"
@@ -1916,7 +2248,11 @@
         "area_mm2": 67.58,
         "outline_iou": 0.991,
         "neighbour_agreement": 0.54,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "12af7012219f4ef182fe75da12e45f2af44c7a18066b4958dedc4c29d4f726fc",
+          "json": "767c82ea21935560b0acfa6274d886497b4eb525358625e46e9a2b4cb8857150"
+        }
       },
       "skipped": []
     },
@@ -1935,7 +2271,11 @@
         "area_mm2": 37.82,
         "outline_iou": 0.982,
         "neighbour_agreement": 0.75,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "d6c0567c533c757395c9737fb91ae0b827b32bf111a8bdec562b54ff92607ccd",
+          "json": "c1ee0a8d1b9001f7c57230dec4c32296ba33c0c627930ba79b2a04683c6be4c1"
+        }
       },
       "skipped": []
     },
@@ -1964,7 +2304,11 @@
         "area_mm2": 8.64,
         "outline_iou": 0.984,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "201e0f8732e292cd653be8fa2f47eb557667304b85eff6ef27174bdd56294d58",
+          "json": "062e2d217f1a974920dc6c544e87b1bc028d8b82e8913829d56e9eab53f1e0b9"
+        }
       },
       "skipped": [
         "P58-16 block 40 section 8: neighbour agreement 0.45",
@@ -1988,7 +2332,11 @@
         "area_mm2": 18.22,
         "outline_iou": 0.985,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "0665f29c37b5538e0bd9fa7ba2c3f2f84b6eee3aefcb99799fc4720d30f6fae1",
+          "json": "f246f112ffcdddaecd15dcc96f5898bb0e8cbfd3ccd1701bd99438ac1c96c835"
+        }
       },
       "skipped": []
     },
@@ -2007,7 +2355,11 @@
         "area_mm2": 24.4,
         "outline_iou": 0.99,
         "neighbour_agreement": 0.86,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "229d6e2a36aa70c2b79ef011f0f173071b978affee2d57c47ef0b98cb534032f",
+          "json": "be42ce85ff81a2e72b4a91febae5287055ed41f03c94e18d2fa83107ff2e949e"
+        }
       },
       "skipped": []
     },
@@ -2026,7 +2378,11 @@
         "area_mm2": 9.09,
         "outline_iou": 0.979,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "689d6b6719efdd46075e56b97f589d03e6488f83bee607350234ddf9fd8d73ca",
+          "json": "e98e51a33183149476a20dca28422d852c98ad821a6b75613777842eeef8f5aa"
+        }
       },
       "skipped": [
         "P58-16 block 40 section 4: neighbour agreement 0.00"
@@ -2047,7 +2403,11 @@
         "area_mm2": 38.04,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "81fffa7959bd4b2c7b6dadc456698278dfd3b0e5ccbfdcc6c0b4ba7052b6fc28",
+          "json": "2f6e410a798404425c537d739dbff5a43a61f0cd75bc36dc374f0f8c0ea527b3"
+        }
       },
       "skipped": []
     },
@@ -2066,7 +2426,11 @@
         "area_mm2": 27.49,
         "outline_iou": 0.953,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "c242877b04a2cd09d21221f2d9f9c37f3f84633631c298832a365918782cacd5",
+          "json": "b9d2635ad122e0ded2ba46a3709bf85c47f8b2105005c8b3fa36807282e2c80a"
+        }
       },
       "skipped": []
     },
@@ -2085,7 +2449,11 @@
         "area_mm2": 7.84,
         "outline_iou": 0.86,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "dc024c1b2f334718a09bd1b76f2f09d1ad1a30a7b9f4a26bd71d56f7fc5b246a",
+          "json": "aeaf17238bb924ef8514c07bf7afefffcbcaa96e8cb159dacb5a55f5e2aed2e3"
+        }
       },
       "skipped": [
         "P41-16 block 37 section 19: label 340: outline IoU 0.83, on tissue 0.98"
@@ -2106,7 +2474,11 @@
         "area_mm2": 34.69,
         "outline_iou": 0.96,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "94386f7ddbf0a669757f59264b8c8afdba81014cbb5637496e21b48126d2cbf7",
+          "json": "98c85d991645dcb8d581cb1e059934485dca44f9ab554b906a2668021439cd08"
+        }
       },
       "skipped": []
     },
@@ -2125,7 +2497,11 @@
         "area_mm2": 7.29,
         "outline_iou": 0.916,
         "neighbour_agreement": 0.78,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "1c670a72da3fa0f84d21c5d2de785dd82ab30e04385877b14562cf91057f9a8a",
+          "json": "1d2c519793adaced935a1f998892e9fa7878b31e08f0ab8336ff056a68d9934f"
+        }
       },
       "skipped": []
     },
@@ -2144,7 +2520,11 @@
         "area_mm2": 16.87,
         "outline_iou": 0.977,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "d4551241c3ac594165717a801e9257e2b3d3b441aaad50b7e552bc5c68d7d81c",
+          "json": "73ca59d494390476a8092c281b508cf134b1e9c6220339a45c639e774fbaf8bc"
+        }
       },
       "skipped": [
         "EX9-19 block 41 section 13: label 343: 3.5 mm from its place on the 0.1 mm label map"
@@ -2165,7 +2545,11 @@
         "area_mm2": 6.73,
         "outline_iou": 0.95,
         "neighbour_agreement": 0.81,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "06a173aea3052893f846f1c3226e1ce3216ebf2e8422519a50ecf9beb7e5b15f",
+          "json": "1f92d1a18bc01f241d25c1b98cba603a05e91947b73793c4237ef90d606814aa"
+        }
       },
       "skipped": [
         "EX9-19 block 41 section 15: neighbour agreement 0.49",
@@ -2187,7 +2571,11 @@
         "area_mm2": 22.2,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "1e1783117f9529b53a1b47638bc6336724fe869743bfe9956533540002f2d21f",
+          "json": "6c030871ad947044346248810f585fa3b0ff56f4f0add2a3b5f72f9df7eea7d5"
+        }
       },
       "skipped": []
     },
@@ -2206,7 +2594,11 @@
         "area_mm2": 7.67,
         "outline_iou": 0.917,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "249331673f94496e32fe3b4a2aedcd459082be800fe1c91b54f5a79b3e8261ee",
+          "json": "f2364005b8f77be915d112344b6f2e0a5bb5c90e0a446282986257b26eaa6922"
+        }
       },
       "skipped": []
     },
@@ -2225,7 +2617,11 @@
         "area_mm2": 56.22,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.9,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "35e66f8fdcf015211dba94f48cac039da5c3b927634b11ffc6b60bb307d3c63a",
+          "json": "f810366136ce2aa1f2fe8be2d27d3a6eb76f86cd95b4287492d5715015a17847"
+        }
       },
       "skipped": []
     },
@@ -2244,7 +2640,11 @@
         "area_mm2": 24.82,
         "outline_iou": 0.981,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.24
+        "label_offset_mm": 0.24,
+        "sha256": {
+          "webp": "ea59c69ad154cdc6c90b6bcc7380e3d42a8768aada1f6f97da0cda0bd2ecadf3",
+          "json": "434600aec8df93b8855aed93b93d04f9606bb66023cbf1ac2e69e04ef509beeb"
+        }
       },
       "skipped": [
         "EX9-19 block 41 section 17: label 349: outline IoU 0.98, on tissue 0.80",
@@ -2266,7 +2666,11 @@
         "area_mm2": 36.81,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "983a29b87d998b8a94bae5f749e84e1f71d03a0093f7fe124fd244823098ee75",
+          "json": "5fe0ebbffea2a774489c6057fd0ff18fdcf8fe6b73796d14159ad24a797354db"
+        }
       },
       "skipped": []
     },
@@ -2285,7 +2689,11 @@
         "area_mm2": 50.23,
         "outline_iou": 0.969,
         "neighbour_agreement": 0.52,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "4989e00696c2e15bcbdf4eeac7bcfcab4cfe43593daf4ae74092e850588de1c7",
+          "json": "82c0d3e0fdcf7c426ec5d914101fed162a6360cbce2ee69d6da9854ce8d45095"
+        }
       },
       "skipped": []
     },
@@ -2304,7 +2712,11 @@
         "area_mm2": 9.93,
         "outline_iou": 0.924,
         "neighbour_agreement": 0.63,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "0bf8a519d9106726b5a249646436ee1cce0c2a6ab3fb3f6f6970a620b236f48e",
+          "json": "6265e639d8aed68f4038c8c47f72948de2c392e0a643a58048b37ca2276ec6d2"
+        }
       },
       "skipped": []
     },
@@ -2333,7 +2745,11 @@
         "area_mm2": 9.33,
         "outline_iou": 0.977,
         "neighbour_agreement": 0.87,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "3e81af1d35a2ec7d1161678d71d03b401ba5d8a44a8cf05105c8d1a58e8cd103",
+          "json": "43fbbceb0f1ec8294061aecd1a201c6b093dac2be0178e6a85540cdf1a710548"
+        }
       },
       "skipped": []
     },
@@ -2352,7 +2768,11 @@
         "area_mm2": 21.82,
         "outline_iou": 0.952,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "38f295c1462400394e5b8263592a3c43c6ad5f8b0150962a80e8f3d1a610d00f",
+          "json": "c6d2a70c4a7dfb0f305a1c9aa34fbd7c01dd0f46d9644f8285f4b3c2f575ea34"
+        }
       },
       "skipped": [
         "P85-18 block 16 section 1: neighbour agreement 0.33"
@@ -2373,7 +2793,11 @@
         "area_mm2": 6.67,
         "outline_iou": 0.94,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "722ecaa55fdc7c554ea4eb6bc80993512b2f95cbccb2e0840aa13076c27cc7e5",
+          "json": "dd2da5a0f3dcec7fd0a1fa6f1e93983e747164180f47e34a8681d808e94239c0"
+        }
       },
       "skipped": [
         "P85-18 block 16 section 10: neighbour agreement 0.27"
@@ -2394,7 +2818,11 @@
         "area_mm2": 20.77,
         "outline_iou": 0.961,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "aa906ad54b55bc1d82bd82afa58709517da4cf97abcf13a0d0749b3f04a18db7",
+          "json": "642d7ff9c37a7380a522bf1e86f2c57fb894c07037531aea84d0dcd60fca721d"
+        }
       },
       "skipped": []
     },
@@ -2413,7 +2841,11 @@
         "area_mm2": 8.41,
         "outline_iou": 0.976,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "fdd065ec19bb3648ff3bdc8dd3511aa0799e6dcac4d9ab64e3f416a99c52f9f8",
+          "json": "57c4aa54204474c56b8fc7224bce0c1fb3234f5455cab5a3a06fb80192db2f94"
+        }
       },
       "skipped": []
     },
@@ -2432,7 +2864,11 @@
         "area_mm2": 8.08,
         "outline_iou": 0.972,
         "neighbour_agreement": 0.71,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "aa2b74a7631cf1355d0feb8edec79e7d08e7c6009d0ea3a3f59c36c34270409e",
+          "json": "be42152a7154b469080728dc173b1b339058f03e647672baefe63f7a0d19d331"
+        }
       },
       "skipped": []
     },
@@ -2451,7 +2887,11 @@
         "area_mm2": 6.27,
         "outline_iou": 0.935,
         "neighbour_agreement": 0.81,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "d4ef9c51fe26f58914c73daa847aecd66f43e7664a7dd2c7a974263a0cf53483",
+          "json": "2d65c7735df97a5c4554ccc6be93309a51fc13aab1cc5716fc5554b3df5ecda3"
+        }
       },
       "skipped": []
     },
@@ -2470,7 +2910,11 @@
         "area_mm2": 20.59,
         "outline_iou": 0.959,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "e39577aeb53fe2d564ef63b6dfd5951ce1040e58841de7b8a7761b71699f3057",
+          "json": "c47b147a2170dbb5bd1e89df65e3124a950a7f3c6fdb078cd670bd262b59a2d9"
+        }
       },
       "skipped": []
     },
@@ -2489,7 +2933,11 @@
         "area_mm2": 10.57,
         "outline_iou": 0.965,
         "neighbour_agreement": 0.74,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "2a42df6b6ca2267a2be830b16095c011ca2a3142008514f79c3da65a38a9404a",
+          "json": "dae785b1482710c1db5541891bb9e3de3c5cce48eb3b0cb0c71efd183ed90bb6"
+        }
       },
       "skipped": []
     },
@@ -2508,7 +2956,11 @@
         "area_mm2": 110.36,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.98,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "fb397b883439442e9b3c773787b4565e6806f8e67e456fc2cd8b85e220321fc5",
+          "json": "04b007c1879924fdb2bba6c07b3017edb6a4a187450b7c34e1bd7682ce7f6389"
+        }
       },
       "skipped": []
     },
@@ -2527,7 +2979,11 @@
         "area_mm2": 22.4,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "097acdb111dcad638240047172abe39412eee43ee8263b946d648dcaf46d1cd0",
+          "json": "af3832eb2d4f0164f62c79a3f3776e640544444913c3be590ea5b12aadc029dc"
+        }
       },
       "skipped": []
     },
@@ -2546,7 +3002,11 @@
         "area_mm2": 27.29,
         "outline_iou": 0.986,
         "neighbour_agreement": 0.98,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "20014103dcddf142e451773f203161c55005ac30474e67f5f616ce0b04ff0e0e",
+          "json": "b1827409250a7de87aae36572e302c63b64dd60e6a018939539311b7d4684fb9"
+        }
       },
       "skipped": []
     },
@@ -2565,7 +3025,11 @@
         "area_mm2": 35.32,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.73,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "5d622c0e2dc272194a232f6b0ff25305174e5d8c14fe8794894bbce0ef3ca5cf",
+          "json": "d5301cfaae840a8737b664f66804a27b1ac06d0ff541e3eeb807f7acad45991f"
+        }
       },
       "skipped": []
     },
@@ -2584,7 +3048,11 @@
         "area_mm2": 49.23,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "7607e8235e465bbcda6b91c867a57465070df4a55af040e48a95beaf11d0a519",
+          "json": "838a20595fa48fd8b82f35b0cd6c1ce3a4ebce37ff2ca593ff6d4c28a6ee5224"
+        }
       },
       "skipped": []
     },
@@ -2603,7 +3071,11 @@
         "area_mm2": 48.0,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.63,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "e9e32f525c0eec17fb17a377e1ac5d9d147cacf5cf3c4877904066af9d48a28d",
+          "json": "75e4642e5241817aebd85c9164aa83f5d231d3ac7c17be085b4f9f2e76f6b86a"
+        }
       },
       "skipped": []
     },
@@ -2632,7 +3104,11 @@
         "area_mm2": 44.26,
         "outline_iou": 0.991,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "046af92a9a099b300fa6175a9b93598972c751c6f3305845bf4712b62009ce93",
+          "json": "5795ffbf4a11ac769a25e42ecf5cdefc45520f6d5d30ca8171acf6178a8f8404"
+        }
       },
       "skipped": []
     },
@@ -2651,7 +3127,11 @@
         "area_mm2": 15.36,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.98,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "d06e03b8eec6d93b7a5f68ad41892452e2ce8a416188c45c662838aa9400c72c",
+          "json": "488503d1824824c67473d1ded97386b3f5faef1ff40515ab7d23b3220fa2342b"
+        }
       },
       "skipped": []
     },
@@ -2670,7 +3150,11 @@
         "area_mm2": 64.86,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.71,
-        "label_offset_mm": 0.17
+        "label_offset_mm": 0.17,
+        "sha256": {
+          "webp": "d7f5e68c6038122a0eda12cb0e2feb95cf9af26f41053ff82752c6d9f7274621",
+          "json": "5524b13bfce4e029baa48e490046141faf0745d4d28b04b0ca0e22bb39647bf4"
+        }
       },
       "skipped": []
     },
@@ -2689,7 +3173,11 @@
         "area_mm2": 9.88,
         "outline_iou": 0.987,
         "neighbour_agreement": 0.77,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "8e4b7e204d7374274b3efb05a6eafa29c21a202f86eb5556022a516cc9de859a",
+          "json": "abc08accd6225fd453b0c5da4f7d2f11075f7008c57bc37cd9ff77ffb2e4579d"
+        }
       },
       "skipped": [
         "P41-16 block 19 section 27: neighbour agreement 0.44"
@@ -2710,7 +3198,11 @@
         "area_mm2": 14.33,
         "outline_iou": 0.982,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "bacaa1b8e4541da90973100b8898e65129a81069de639fb2d640f23d86398be3",
+          "json": "8944f3ce3e8e1b07420fc9070cf695ea4f2837b950b131beeba51049f51f322e"
+        }
       },
       "skipped": []
     },
@@ -2729,7 +3221,11 @@
         "area_mm2": 26.52,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.98,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "ff56c0325c4f75efa4844bc4ad8079b3703ac3dc6d23ce063c138deff05bd8fb",
+          "json": "e9a0bd8db0355f3f0880a608f5a79fae147f844230456fda92d7cb58a8dee95c"
+        }
       },
       "skipped": [
         "P58-16 block 32 section 17: neighbour agreement 0.00"
@@ -2750,7 +3246,11 @@
         "area_mm2": 16.53,
         "outline_iou": 0.986,
         "neighbour_agreement": 0.56,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "0ab7dd8b8225f1ca493866630311b6b478eb1f21303c9010baaaced0e73b000b",
+          "json": "25909f47f74e6cf56c33a6aa6e907f9dc7f534b6033b76113abfd6bba5d0c66d"
+        }
       },
       "skipped": []
     },
@@ -2769,7 +3269,11 @@
         "area_mm2": 8.01,
         "outline_iou": 0.963,
         "neighbour_agreement": 0.88,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "f7a40492a87b250bb414b02d150ad2b3873a074ef5c996ee1cf020bc1795ee3e",
+          "json": "7f547619690f82972e69b20f91ff3ce17279c08060be47d8b21a1624bf2423ce"
+        }
       },
       "skipped": [
         "P58-16 block 32 section 21: neighbour agreement 0.00"
@@ -2800,7 +3304,11 @@
         "area_mm2": 14.02,
         "outline_iou": 0.954,
         "neighbour_agreement": 0.66,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "5cbc55bbe3fba01778236e76fb77ac4b175092a61f1bcb1aee8bc4417ba4639a",
+          "json": "a4fe09cd34af06daf355ce1ddaa4df2790335fed52902b002b61952b45fe2af5"
+        }
       },
       "skipped": []
     },
@@ -2829,7 +3337,11 @@
         "area_mm2": 20.04,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.85,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "697a8422f88183d490ecc291aef161a09007099086d4db0c830b61f026ee3055",
+          "json": "8e938526a2730f1f4968b22fded9e587d493262518c07753da0b113e6eb23da4"
+        }
       },
       "skipped": []
     },
@@ -2848,7 +3360,11 @@
         "area_mm2": 4.08,
         "outline_iou": 0.981,
         "neighbour_agreement": 0.82,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "3732cd1e9e2246c595f084610d00186240bcf21b25342c03eb66a9675d862463",
+          "json": "5fb52fcabced3429bfd526a9659f9b5b026ae5e89ba9bcf67e6769d82d7bf204"
+        }
       },
       "skipped": []
     },
@@ -2867,7 +3383,11 @@
         "area_mm2": 1.18,
         "outline_iou": 0.952,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "893be3bfb36c5ba0b5d6e4652f1140208c5224a87d5a7d412588c900da2f802c",
+          "json": "6b8e106a69b3a05d5b4d417b338c7b65903f223118a6bfba2119fe14637a4964"
+        }
       },
       "skipped": []
     },
@@ -2886,7 +3406,11 @@
         "area_mm2": 3.73,
         "outline_iou": 0.976,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "6ed0a7439fe306f5d6824eaa61c9008069b6fe60b34084df12783eff8bda52d9",
+          "json": "2cdd87fceac6aa497abfe789283ace74090a5c0a9224a96a421d4f61bc59ae07"
+        }
       },
       "skipped": []
     },
@@ -2935,7 +3459,11 @@
         "area_mm2": 11.19,
         "outline_iou": 0.957,
         "neighbour_agreement": 0.6,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "44534c92deaf99e15c105bb742dbe9903ade8d5e0456431664de4941e9e6b178",
+          "json": "3262cfe3d454ce6aeeb9d52009240ba74a9cc8eac850fe7b648a14818e770142"
+        }
       },
       "skipped": []
     },
@@ -2954,7 +3482,11 @@
         "area_mm2": 3.75,
         "outline_iou": 0.927,
         "neighbour_agreement": 0.5,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "7eeae9f15892d27d325e87d25a45a1526daf8d7b2747c18991b825448c6b790d",
+          "json": "4b781147b5a22d1f9b0473829f7d546bb8bdc387e08bb5d53219afb8d2f371bb"
+        }
       },
       "skipped": [
         "P58-16 block 14 section 11: neighbour agreement 0.14"
@@ -2975,7 +3507,11 @@
         "area_mm2": 10.53,
         "outline_iou": 0.967,
         "neighbour_agreement": 0.82,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "e2b31af0bb9d56798039998c9b0f00ad51be8531b5674d8a8510036b64110c8a",
+          "json": "5bd2523d325eec436eeda5bd0f262c5e97f1baa582a1ec187501f6eeb78f8127"
+        }
       },
       "skipped": [
         "P58-16 block 14 section 11: neighbour agreement 0.46"
@@ -2996,7 +3532,11 @@
         "area_mm2": 7.2,
         "outline_iou": 0.972,
         "neighbour_agreement": 0.81,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "e15c34cd2e198e908b4ce3161db4ddc7472826ee38facf0341077358fb6f3f22",
+          "json": "34722768c780dfb37a846935b4aa80c2c7c71737e73a14645505e19b67aa8489"
+        }
       },
       "skipped": []
     },
@@ -3015,7 +3555,11 @@
         "area_mm2": 4.81,
         "outline_iou": 0.978,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "894545982c179ab6b096114890b133499d31970606a114af036a283d37d41460",
+          "json": "e5952d76ed7a638bc221b2daa7d03acacd76fe5a5fe864201f8c44805dd29e3a"
+        }
       },
       "skipped": [
         "P85-18 block 16 section 0: neighbour agreement 0.01"
@@ -3036,7 +3580,11 @@
         "area_mm2": 29.73,
         "outline_iou": 0.98,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "381ff9bae61e79f581b64d903fd85875055c30c560b147323cdce0d8f43083aa",
+          "json": "92282ba98d7b8cae4e1dd5e622cefcd0648c57c597934665a60c9ae6b7e02099"
+        }
       },
       "skipped": []
     },
@@ -3055,7 +3603,11 @@
         "area_mm2": 21.24,
         "outline_iou": 0.987,
         "neighbour_agreement": 0.83,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "b05cf32ab06f6f610509834dc826f48b6d590c52f469b3c735dddc51032e2b99",
+          "json": "ce34be49b6f5318a03b2f3dd000822b098d7ac0cb81ce72ac6a1cef57a3ebeae"
+        }
       },
       "skipped": []
     },
@@ -3074,7 +3626,11 @@
         "area_mm2": 9.96,
         "outline_iou": 0.953,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.21
+        "label_offset_mm": 0.21,
+        "sha256": {
+          "webp": "1cb177620c4a68162d8c1c5d9c11693a75507e68d8b30313f797cb07ac5a1511",
+          "json": "941ba30a44bce67b7e7837d97931521d7300fe6a47bb4dd3831a6bcbff1cc131"
+        }
       },
       "skipped": []
     },
@@ -3103,7 +3659,11 @@
         "area_mm2": 11.65,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "daf79be7b2087ad71ed16d33b5e97e1b4b54b3b7b196e001b7e5094047017860",
+          "json": "b690db3f4de79885c25a9b91abfcb7a51475955c6a26804b9dea1c530327af36"
+        }
       },
       "skipped": []
     },
@@ -3122,7 +3682,11 @@
         "area_mm2": 7.66,
         "outline_iou": 0.982,
         "neighbour_agreement": 0.91,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "1ed53c9969a708f84f6371a6077e21c2fe394699cc7d56de80a609250b6c765b",
+          "json": "42f2299f96681f33ede67e828a3b592b8d06cec9ad90e0bc138202059e03da02"
+        }
       },
       "skipped": [
         "P85-18 block 16 section 1: neighbour agreement 0.08"
@@ -3163,7 +3727,11 @@
         "area_mm2": 86.71,
         "outline_iou": 0.987,
         "neighbour_agreement": 0.61,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "556f8a0f3fd2149f53d827f5a4c069e50130721b66338f1542817123e70bbfb6",
+          "json": "c113c615fa96e916a290452c0445e3ab6e755bfa12c025200ebb6f7325681940"
+        }
       },
       "skipped": []
     },
@@ -3222,7 +3790,11 @@
         "area_mm2": 64.02,
         "outline_iou": 0.99,
         "neighbour_agreement": 0.78,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "65f1f7e2f1f391f8380bfee2de799575d121aafd05bcd9eae8adece0fc743e7e",
+          "json": "592c963945b7fc43a8e517ec8d111f48c978d0dda6b1fc607291757f97b2829d"
+        }
       },
       "skipped": []
     },
@@ -3241,7 +3813,11 @@
         "area_mm2": 56.69,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.78,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "3579dda201cd091d2808991f68cbc4e3510176d7de3354d8b6dccadaff8ff433",
+          "json": "95387f61be058cc07f6a56a329fb74cf1a2fc9fcedc18f1f03dcf07ab0778125"
+        }
       },
       "skipped": []
     },
@@ -3260,7 +3836,11 @@
         "area_mm2": 15.69,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.89,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "88f02dddda336d209273821a4886f94baa8901cb396fc2c00d8d607b145a3f20",
+          "json": "0b052a08df0c746ad59ea2b2c631d06677a7bc371523660b9098d5507346d3b5"
+        }
       },
       "skipped": []
     },
@@ -3289,7 +3869,11 @@
         "area_mm2": 25.57,
         "outline_iou": 0.987,
         "neighbour_agreement": 0.83,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "7170d5464f698b919218dd815c696ea216be5b46335bc5b23dd50cf1ec11c65f",
+          "json": "4bd1db00736c3328ecc17af49d7b87fb17ef47fd39c62b553a0a023d68d5c1f3"
+        }
       },
       "skipped": [
         "P57-16 block 41 section 20: neighbour agreement 0.34",
@@ -3312,7 +3896,11 @@
         "area_mm2": 13.24,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.89,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "8a7ca1efd5f925051c3221b7c20ef720ea179c9eac55267701f0ce7a9796587c",
+          "json": "5a4a0b607332b21e7e4555bcc13c7cbd5f23aa53a8f74c480e6ba8e5d9909ee6"
+        }
       },
       "skipped": [
         "P58-16 block 32 section 16: neighbour agreement 0.00",
@@ -3336,7 +3924,11 @@
         "area_mm2": 45.47,
         "outline_iou": 0.991,
         "neighbour_agreement": 0.85,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "373289732424673aef707e4ddf81fc82359051ff11b0170817c0e66edb189ce7",
+          "json": "2ccc35e01d81c312825c6a16a786217af740ecd07fdf5205d1d044b4ff5b6a01"
+        }
       },
       "skipped": []
     },
@@ -3355,7 +3947,11 @@
         "area_mm2": 13.72,
         "outline_iou": 0.979,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "3d8c03412b7abeb766d66780618f81bdbc519f58ab0371963877dd11767f799c",
+          "json": "f97b065b4cdbec62161a920fbd671566e2832842fc04f3e2dd4169a96ea3ac0c"
+        }
       },
       "skipped": []
     },
@@ -3384,7 +3980,11 @@
         "area_mm2": 17.92,
         "outline_iou": 0.946,
         "neighbour_agreement": 0.52,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "c8c331082893ada8e62162815891d267d930148e30111ffd1194475bd061669c",
+          "json": "73fd275d1cc23513fecfb9259d37efd2d817ff7ce6469d0730267a76d3863e38"
+        }
       },
       "skipped": []
     },
@@ -3413,7 +4013,11 @@
         "area_mm2": 24.01,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.67,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "003499b16571350595d550a91947b46a38fe4a74af786244af7a5fe4af276502",
+          "json": "9cee33eb40cdc0f5d46503ec673dbf1da73807ab55f91e6d48f4b6d2a8405b97"
+        }
       },
       "skipped": []
     },
@@ -3442,7 +4046,11 @@
         "area_mm2": 157.43,
         "outline_iou": 0.991,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "4f0c8f74d1aaae5eebeeb6f95f3a1138b4b1d478dbcceb3e0f851643e04ac48f",
+          "json": "e67d7308a7878afaf28f92857966309ec989e7e3d0a52109c0ce4b995e096568"
+        }
       },
       "skipped": []
     },
@@ -3481,7 +4089,11 @@
         "area_mm2": 54.48,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.84,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "dc61c649f78869dc29c370e9d566873ac20b145cbb89157a3836cad3bdb51c3e",
+          "json": "4f912cccc5b29c3647c4aa1921bb69f8540c544cf52a48abca7f22f497277217"
+        }
       },
       "skipped": [
         "P57-16 block 41 section 16: neighbour agreement 0.46"
@@ -3502,7 +4114,11 @@
         "area_mm2": 26.44,
         "outline_iou": 0.986,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "81fe4f9868cabc71a69c2f2210c275eeec231cedf927ebbd6926548b0a6ff745",
+          "json": "78b7c9495d11b313f2998642a0555187095177d0b0be62b1cf58f86b03f59282"
+        }
       },
       "skipped": []
     },
@@ -3531,7 +4147,11 @@
         "area_mm2": 33.83,
         "outline_iou": 0.986,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "5ebd48cb518c34653c2956271a76afca7e5ae5d5916b2ad3b2496a633a69fe39",
+          "json": "ca69eac70c375d2fcdafb30cf61aacb204c5eb18af8f96b64c86f600f1c08abe"
+        }
       },
       "skipped": []
     },
@@ -3560,7 +4180,11 @@
         "area_mm2": 28.86,
         "outline_iou": 0.943,
         "neighbour_agreement": 0.86,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "4d47b8a340e22810d88211117dccecdf1aace23723be23fbec50a49e8343258c",
+          "json": "3ab94ecf683b6f794449b91ccdb5488651abfb01a8aa400c0a79b908fc3fb574"
+        }
       },
       "skipped": []
     },
@@ -3589,7 +4213,11 @@
         "area_mm2": 10.9,
         "outline_iou": 0.907,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "4114e5706f3eb8c0a705fcf23728ea22ac02f52aa8bf96aa1561d27a37e24ea7",
+          "json": "640ac2be6730b62c96efd2028db038907a889a35825ef02022f0bebae8a45dd2"
+        }
       },
       "skipped": []
     },
@@ -3608,7 +4236,11 @@
         "area_mm2": 15.32,
         "outline_iou": 0.955,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "518c693812a10409421f2c8fcde3a966c397d76ca594f24bf42c5fef4a28fa50",
+          "json": "02617ba2b091615477508e8d782b22812dcbf76a135018c89b24ef8496274503"
+        }
       },
       "skipped": []
     },
@@ -3627,7 +4259,11 @@
         "area_mm2": 18.42,
         "outline_iou": 0.909,
         "neighbour_agreement": 0.68,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "56aea6eaee495156ff65aabf1abd8ec1d5ff9fb12e88ba9e975f05d5f9ed7802",
+          "json": "4f84444f14dc15fcb0e88b22a344cbb90811bdfc8c9908752982917f694d91d1"
+        }
       },
       "skipped": []
     },
@@ -3646,7 +4282,11 @@
         "area_mm2": 66.81,
         "outline_iou": 0.969,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "636c6e5ac33225f8a0e04c9f7e1fa523e6dfa95e3ba0797a491d8a667309d280",
+          "json": "0782a9112d50fd8235a4ebb2f45ab185b785078fa796d18aa36295a316f06fb2"
+        }
       },
       "skipped": []
     },
@@ -3665,7 +4305,11 @@
         "area_mm2": 19.03,
         "outline_iou": 0.916,
         "neighbour_agreement": 0.53,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "b24d3178a1a1c5838550b64b81005dcc8bc3d870f4a3d9e850882791d4e429c6",
+          "json": "149f6de1ba06f1ce039bb94fb5b183944c2810470f52ca77385394c0f2ed4dc1"
+        }
       },
       "skipped": []
     },
@@ -3684,7 +4328,11 @@
         "area_mm2": 4.77,
         "outline_iou": 0.946,
         "neighbour_agreement": 0.86,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "c04ce7c90238efd89b3d5ed2e0042540dfaed8a0c439963458e73a0de9a43fa5",
+          "json": "98a5411cf746cd781c4e6413913993739528722f0af2aceaa5f8f57a99c7d8ed"
+        }
       },
       "skipped": []
     },
@@ -3703,7 +4351,11 @@
         "area_mm2": 3.98,
         "outline_iou": 0.917,
         "neighbour_agreement": 0.7,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "4bd683b0dce76fe8758159b4906b7ab20ca10d524a3ac2d70afc28210379270b",
+          "json": "7b47d4a7895ab307f3fdf8e6ae1ce00bf6c2ca3e5a368201de9fc9691d0861f6"
+        }
       },
       "skipped": []
     },
@@ -3722,7 +4374,11 @@
         "area_mm2": 7.51,
         "outline_iou": 0.943,
         "neighbour_agreement": 0.58,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "ad41f5f0cfb603cc315456e44f084b5a426d722be4c07068c8958037459df0b9",
+          "json": "453dc0005da9897caa6ae2d814c2cb72761e924ad44b2ba4dabb5c4486f5dc7b"
+        }
       },
       "skipped": []
     },
@@ -3751,7 +4407,11 @@
         "area_mm2": 5.42,
         "outline_iou": 0.961,
         "neighbour_agreement": 0.78,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "2a639cc7bc400d59ee591a191fef85e9a8c9ee0a648634a2fb94bb10a15133a5",
+          "json": "0dae2b26eb4acaf28c24cc7a201a47ee15745bc6a84b80d006276beda0f10023"
+        }
       },
       "skipped": []
     },
@@ -3770,7 +4430,11 @@
         "area_mm2": 2.09,
         "outline_iou": 0.898,
         "neighbour_agreement": 0.56,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "7cfa30fa126e8f711d5469a3ad4d327715a86646cadf0f3b3b8f44df5274424c",
+          "json": "29c00369c5da7ad47b42aaefeac9c5ea8c3946c52d9ec869220df02af0d11ab8"
+        }
       },
       "skipped": [
         "P85-18 block 22 section 18: neighbour agreement 0.42"
@@ -3791,7 +4455,11 @@
         "area_mm2": 8.13,
         "outline_iou": 0.958,
         "neighbour_agreement": 0.75,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "b374d14b6502165635cccdfe25a197bd6edfd4f7b1038c91608a0b07cd2d4478",
+          "json": "4021daebf961e60dc05daf82c56d7bad58bffb1cd02772e4258488ab4fe42a93"
+        }
       },
       "skipped": []
     },
@@ -3810,7 +4478,11 @@
         "area_mm2": 4.28,
         "outline_iou": 0.948,
         "neighbour_agreement": 0.51,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "f25afdef4a1a8db3270f85e2b92dc3bb6d993a22dae74d98ef3efdc4ad9e9b84",
+          "json": "5429a8496b3e2e3bc2e25c164b99e2b579ec6e3ccf56715225d4441ad2048156"
+        }
       },
       "skipped": []
     },
@@ -3829,7 +4501,11 @@
         "area_mm2": 21.19,
         "outline_iou": 0.963,
         "neighbour_agreement": 0.54,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "3383d038084f08685ff7ccedc44f5043c3e5d1ae4f2d82d313d666b9b6b22f1c",
+          "json": "b54d2b6ccb25c9133eeed88c38d44a16bfe8add7b7f4b23ab16fc8cc3f7b8902"
+        }
       },
       "skipped": []
     },
@@ -3848,7 +4524,11 @@
         "area_mm2": 54.58,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.84,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "cfec0bf0da9bdc34d1d49a6025762e7a6d885ff3a2b62dbfb55044b0f0a6f0b3",
+          "json": "b645a1462a1954e25a7e9ce27276e0426c2f8e6cc3c446dc1aa4fb8db77ae889"
+        }
       },
       "skipped": []
     },
@@ -3887,7 +4567,11 @@
         "area_mm2": 836.38,
         "outline_iou": 0.934,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "079c8f75a407a4e2ac76e2d91ab46d29d393607c557a8fc4cf68baff1931478a",
+          "json": "4ab5246968f28101df2b7af7515a0bdcff7adb752f5b2ddfc583b84229d36295"
+        }
       },
       "skipped": [
         "P85-18 block 5 section 18: the label does not fit its plate",
@@ -3917,7 +4601,11 @@
         "area_mm2": 668.6,
         "outline_iou": 0.921,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "0d2d3216920f8bfb50cf129ee9bd753cda674fad7a3121bfe4855662b74e7158",
+          "json": "f2c7ee7e1295b11fe166b324e854d6cee14effaf44b15ba60706d9fa1b236077"
+        }
       },
       "skipped": [
         "P58-16 block 25 section 8: the label does not fit its plate",
@@ -3989,7 +4677,11 @@
         "area_mm2": 20.42,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.98,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "10f2da8eb5cea3e1767bce7b4586e3cbb5f3f803ccefc9873a7b0a4fa1401511",
+          "json": "84bc63733ebc12fd4a86ca0c9e3da47cf8d8855363335889d117b1ee32015ada"
+        }
       },
       "skipped": []
     },
@@ -4008,7 +4700,11 @@
         "area_mm2": 10.62,
         "outline_iou": 0.992,
         "neighbour_agreement": 0.88,
-        "label_offset_mm": 0.1
+        "label_offset_mm": 0.1,
+        "sha256": {
+          "webp": "57c06899833c16a70c8b694ceb49ee0ce74cb6e44e6f75dd4dd00802e2a63946",
+          "json": "0e9df56e7e81dead442dde549571c8210a80aa40a161a48cff453a949a8cb145"
+        }
       },
       "skipped": []
     },
@@ -4027,7 +4723,11 @@
         "area_mm2": 70.24,
         "outline_iou": 0.947,
         "neighbour_agreement": 0.64,
-        "label_offset_mm": 0.1
+        "label_offset_mm": 0.1,
+        "sha256": {
+          "webp": "219df69efc3f2eb701546c40f1cf286936e5f876b2b0ff4fb45ef9b96155a1af",
+          "json": "ac94be42ce8bb242c256d407e37cbd8a4c47cb3462073f7536803ed1a23bd2e1"
+        }
       },
       "skipped": []
     },
@@ -4046,7 +4746,11 @@
         "area_mm2": 13.88,
         "outline_iou": 0.993,
         "neighbour_agreement": 0.93,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "9612fd7306b996a17c3c0ddf87825db7636efd7201fdbd210ddb327886203d5b",
+          "json": "754ac0a93dc3fddfcbcea819190a5ffec1d1263880d6c5a09c886e9a5aad75d6"
+        }
       },
       "skipped": []
     },
@@ -4065,7 +4769,11 @@
         "area_mm2": 15.39,
         "outline_iou": 0.971,
         "neighbour_agreement": 0.74,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "6f320907fa6a0d88253b736412411f7834e1c6fea461313701d3b2542f8e08b2",
+          "json": "4499564e726a8732478a3cc0046b30b0e957c03d341cd44c17136da5bd22331e"
+        }
       },
       "skipped": []
     },
@@ -4134,7 +4842,11 @@
         "area_mm2": 202.69,
         "outline_iou": 0.992,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "a0151e35e894bd75d214d08148c4bffc043888b0898e8d498f1c0f308f308c17",
+          "json": "048262bbaa6a9633692ae1a546a969e79e3fcabf21ec04e6b32dcac548436085"
+        }
       },
       "skipped": []
     },
@@ -4153,7 +4865,11 @@
         "area_mm2": 112.03,
         "outline_iou": 0.981,
         "neighbour_agreement": 0.51,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "54bff39d140703922d5d014ad9ea18ebf8535fec26c979b0bafecc152c1ce1b2",
+          "json": "64e51ef9aa18b7e244a63754b5067b223c92c769aac1860147a924eb428650b5"
+        }
       },
       "skipped": []
     },
@@ -4172,7 +4888,11 @@
         "area_mm2": 389.52,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "f8a0af5a67e069e422817b11a29e43c4a92c75c0435d4aef57afdebec417c6f2",
+          "json": "ee7a05ff144e3bedc65f41ed3466b8093016782048a1f521d202e5efab5b1889"
+        }
       },
       "skipped": [
         "P41-16 block 11 section 14: label 2003: outline IoU 0.99, on tissue 0.69"
@@ -4193,7 +4913,11 @@
         "area_mm2": 251.23,
         "outline_iou": 0.98,
         "neighbour_agreement": 0.7,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "5dc6deebb3be2796b25e6a453e0035e00f9c45b03c752b375e8780e2e00b6f3d",
+          "json": "658f0f0a714c78b113db77c20b888a34ee4439ded400822c4aadd3b95d86a637"
+        }
       },
       "skipped": []
     },
@@ -4212,7 +4936,11 @@
         "area_mm2": 203.88,
         "outline_iou": 0.986,
         "neighbour_agreement": 0.91,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "8c2788d14024b96694d37806d7146373c1bf2a01c0389b16277c7c7051b3aca0",
+          "json": "bf7e262829078b9ca93326bf3d37c1629c26bcb8d692a6ed22323888337217d1"
+        }
       },
       "skipped": []
     },
@@ -4231,7 +4959,11 @@
         "area_mm2": 227.19,
         "outline_iou": 0.982,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "12961940f82cc37495830e39c6d4c13f8ad43ddeab4bca8a5757cca984478033",
+          "json": "9cd4895ce03ef905d9255fae4c1d533e0cc052de15c33616d9ec58cec02a2900"
+        }
       },
       "skipped": []
     },
@@ -4250,7 +4982,11 @@
         "area_mm2": 454.0,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.87,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "78659049b63d5b0eaa8dd59c93c6a99625b74058a18a8ba26ab2cbd8a8cddb9d",
+          "json": "146cbcddb95d775e9d3b3f42a036fde34ce1f0d29fe1365c98109dabf89c4922"
+        }
       },
       "skipped": []
     },
@@ -4269,7 +5005,11 @@
         "area_mm2": 361.24,
         "outline_iou": 0.976,
         "neighbour_agreement": 0.98,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "375aee004fc34f7b49fe72222a56ae67a3524c9367fa444ba87b6b2a1f29a02c",
+          "json": "b43bd43115326f1443f7b08162e54363d3417bf8219165b0e1d971abb7fad854"
+        }
       },
       "skipped": []
     },
@@ -4288,7 +5028,11 @@
         "area_mm2": 188.11,
         "outline_iou": 0.983,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "b1b2a0c9bbdd9ed04b2330406ecabc586218edade4c4704fe54bc6ea2b6a1ba0",
+          "json": "bd212a90997998146d3690eda83a7f6c0afdabff1b9fa4c7d7a8cb1c1e3a25b0"
+        }
       },
       "skipped": []
     },
@@ -4307,7 +5051,11 @@
         "area_mm2": 647.6,
         "outline_iou": 0.982,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.14
+        "label_offset_mm": 0.14,
+        "sha256": {
+          "webp": "5de4435bd1fd4bf0fae847992e4abddcc4d30e08e8787bc3773f3d7dc50a4757",
+          "json": "f8114bfc8c01820c9f8628bacddcfdf8de3576d3fe357de7538cdd02ed8e3bd0"
+        }
       },
       "skipped": [
         "EX9-19 block 30 section 3: the label does not fit its plate",
@@ -4333,7 +5081,11 @@
         "area_mm2": 341.85,
         "outline_iou": 0.983,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "72ae93a3a8e563089dff94c907faea0e8070bd92e05d4236627fed4bd2869d1c",
+          "json": "fd486014b6d956d7732b31045d77e9b1d58a4db253ce57f39c313804dde9a9e1"
+        }
       },
       "skipped": []
     },
@@ -4352,7 +5104,11 @@
         "area_mm2": 251.4,
         "outline_iou": 0.98,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "b356b0e1a2a74e6b749170641eba79704553ec279cfc7949bd026fa54f21f7cf",
+          "json": "541e1e5896d238b21562b3bf52f46d376d194a1402ed42fd5641ca31b6560b1e"
+        }
       },
       "skipped": []
     },
@@ -4371,7 +5127,11 @@
         "area_mm2": 200.57,
         "outline_iou": 0.98,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "6d1db43a689024a3838c7fcdb40fa7d908be1dae00adc83c057b97ed50b2ef62",
+          "json": "6ae93275b365ad5d96d2c0511400f5ff603848b164ad9997cb16c12ed744a8a5"
+        }
       },
       "skipped": []
     },
@@ -4390,7 +5150,11 @@
         "area_mm2": 303.81,
         "outline_iou": 0.987,
         "neighbour_agreement": 1.0,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "a43e4f4643c06e3fcdcf035e546b2448fbe381b08074fafaa5d200307235f1cd",
+          "json": "686be7150acc2c6a27aaf1a9ebd0aa8b758364481c188df54c678dbb325e22e3"
+        }
       },
       "skipped": []
     },
@@ -4409,7 +5173,11 @@
         "area_mm2": 137.64,
         "outline_iou": 0.981,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "eb7105f88614b5d83bdec9bfa839695b4bc885cf49b63dbbbc8440527390601e",
+          "json": "112a02169f9950366a7508da7063d129348c8bce4a4a7484ad56c30cc79bda2d"
+        }
       },
       "skipped": []
     },
@@ -4428,7 +5196,11 @@
         "area_mm2": 241.17,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "05a5565ac70b4e601fc838d0859817afdf88aafe7e555176706238d114ca91d9",
+          "json": "2f8f8098522173b1a61a5f32ec5f41dc60a67f50fb9b1de583f577184a7795aa"
+        }
       },
       "skipped": []
     },
@@ -4447,7 +5219,11 @@
         "area_mm2": 410.59,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "828ec7e9102b63c7eda1f6dbd56adb15a3408ce6eb155b68bce615696409cd88",
+          "json": "39f316a4b9ace805e7f670945d8bf948d00bab3a8307aa8c023c863acc13a82f"
+        }
       },
       "skipped": []
     },
@@ -4466,7 +5242,11 @@
         "area_mm2": 167.84,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "7a5c1268cbdb356f89c9d774715362ce31e16491150d491ce8c7fe9ff8a818e4",
+          "json": "60fc2aa7443e76c578bf28949bdb3c9b566b57f26139615312936c13ba29460f"
+        }
       },
       "skipped": []
     },
@@ -4485,7 +5265,11 @@
         "area_mm2": 264.36,
         "outline_iou": 0.983,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "0ccb0098dbdc1152e7d04284312b2a37e76205b5a9e74c144132f92537fadabc",
+          "json": "4e4abd7d5126602d76404e15cfa9a0bd24c6efa5927a66577bfabc69cbc5c25b"
+        }
       },
       "skipped": []
     },
@@ -4504,7 +5288,11 @@
         "area_mm2": 217.29,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.87,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "5f66724c0cc76bb22d0b73759f1692c08112895dc661ac7fb462e646d25fe943",
+          "json": "a17d191ba8de7541049af934393957b34841538a6a632f5a6075299db7acaadb"
+        }
       },
       "skipped": []
     },
@@ -4523,7 +5311,11 @@
         "area_mm2": 572.9,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.92,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "263b96484a55630b66bbf54487cb00f1b941d3b58f9d3a6efd4b49e7dac9aa18",
+          "json": "103b4dfce7c2d4c855473ec1681922bdad69c80b6820ecbca8f3f8d74bc8da2d"
+        }
       },
       "skipped": []
     },
@@ -4542,7 +5334,11 @@
         "area_mm2": 143.77,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "605fe93251a82083e8c53b91cf1759cbf8d78e823931e95fd1bdd9108ccd4277",
+          "json": "f4b6b018fc2ff81505fcabe24c95c6762d10fb29b7cf18710913a57232ea413e"
+        }
       },
       "skipped": []
     },
@@ -4561,7 +5357,11 @@
         "area_mm2": 564.18,
         "outline_iou": 0.986,
         "neighbour_agreement": 0.98,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "e24933972669a8aace74b7e9ab55ae283ae4aaee4a8c883a66e32db6ea6e5733",
+          "json": "360fda4fc4903023b6e1871305b076d985e52b01c0837280e7bf9ce22cd4c855"
+        }
       },
       "skipped": []
     },
@@ -4580,7 +5380,11 @@
         "area_mm2": 336.68,
         "outline_iou": 0.979,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "fc1f6e6699c1a2f466c1a578d7860746e48a3f59ac6c2692da12b1fffac2d1e5",
+          "json": "d9fd364fa49ef7e2dff6acd9f6b9c9488982da3db4dfa548dacf69165e5bdf9f"
+        }
       },
       "skipped": [
         "P41-16 block 22 section 14: label 2025: 18.8 mm from its place on the 0.1 mm label map",
@@ -4604,7 +5408,11 @@
         "area_mm2": 177.44,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "d8e845c6b9d6ddd6da3204cd8a5feac6dac2bf7c81a99570e39ffea6b773aac7",
+          "json": "03e365938e4644341f423fa967dc3ccb1434883fdbf0c12c07d7da6e0932ccc0"
+        }
       },
       "skipped": [
         "P41-16 block 10 section 3: label 2026: 24.5 mm from its place on the 0.1 mm label map",
@@ -4626,7 +5434,11 @@
         "area_mm2": 556.01,
         "outline_iou": 0.981,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "813246cf8fe6d89f14d1fb73f08bc1c5b3a8b2d546c4e7adf2ab78a7422331fb",
+          "json": "ce8dc71c9e12e142221302a2d788f82bae2333fc744599292cb3ea0f3d292bb6"
+        }
       },
       "skipped": []
     },
@@ -4645,7 +5457,11 @@
         "area_mm2": 517.27,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "c21bed46c3d8f5309ee2ad138804461d7ab51919db548f7730883850d5c27258",
+          "json": "6c2bedec9f02e791f8736eb2c46ccf16418cab62e6ed4d45f6cd7b82d8394073"
+        }
       },
       "skipped": []
     },
@@ -4664,7 +5480,11 @@
         "area_mm2": 556.61,
         "outline_iou": 0.981,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.28
+        "label_offset_mm": 0.28,
+        "sha256": {
+          "webp": "d6086eaebf549a5e70d1354efe9001ad846056aa70d526f0e1e416a30ddef631",
+          "json": "966942c208e2a9eef69e8f52bbef55e92902e4efd0e1ae0ffe209fca7d8ec261"
+        }
       },
       "skipped": []
     },
@@ -4683,7 +5503,11 @@
         "area_mm2": 318.36,
         "outline_iou": 0.986,
         "neighbour_agreement": 0.96,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "2426646c5841076d8c022a1c201460c6629bd183a705971aa33a1d3dc0412d8f",
+          "json": "e199d29d09da9afcb8c28f5a00f1971f2c57a30ab561221d62d1f7d09da8b5f0"
+        }
       },
       "skipped": [
         "P58-16 block 37 section 0: the label does not fit its plate"
@@ -4704,7 +5528,11 @@
         "area_mm2": 552.32,
         "outline_iou": 0.989,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "68766101fb3e15512b64ad84365ff90d9cba13703e7e12a6ecbf76595edeb089",
+          "json": "b5e0df5e76c72e1e0ad84b10e47245c31037a020f0f658fef431d3057c715540"
+        }
       },
       "skipped": []
     },
@@ -4723,7 +5551,11 @@
         "area_mm2": 142.88,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.94,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "86e9b9e159db569c9e5ca07d17d52149c8c3f5cfb193abf05307bbd48f3bef41",
+          "json": "efdc2a6940b87173a60f4afde6a89834bd3423f02f4357607fbdc2a92c2a1bc7"
+        }
       },
       "skipped": [
         "P41-16 block 39 section 18: label 2032: outline IoU 0.99, on tissue 0.47",
@@ -4745,7 +5577,11 @@
         "area_mm2": 219.97,
         "outline_iou": 0.985,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "4320d519ab3ccc39128cef80285dd588d297dd6ef10dd561775325e08f23a10d",
+          "json": "e3e5553d79fa572fea3a3f42725df2a67b400c86be00c6e759695f52e774f5dd"
+        }
       },
       "skipped": []
     },
@@ -4764,7 +5600,11 @@
         "area_mm2": 120.45,
         "outline_iou": 0.984,
         "neighbour_agreement": 0.97,
-        "label_offset_mm": 0.2
+        "label_offset_mm": 0.2,
+        "sha256": {
+          "webp": "f5158f83460672a89556e397bb5be33b531371c03c949c8a26bdc98a6370f9d1",
+          "json": "5519a8d31ed9d108640991ca6541a6045c29bf40068a98df01f885a1164d6b53"
+        }
       },
       "skipped": []
     },
@@ -4783,7 +5623,11 @@
         "area_mm2": 299.03,
         "outline_iou": 0.993,
         "neighbour_agreement": 0.95,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "89ea334170b8d7ffba96a69e4f27d5098705b68495cea1c0c10b1a70b3aa01b9",
+          "json": "b764cbbf822f604374d04776bc0ff31c67eff35d273a42b60d1869266f5f6499"
+        }
       },
       "skipped": []
     },
@@ -4803,7 +5647,11 @@
         "area_mm2": 33.58,
         "outline_iou": 0.988,
         "neighbour_agreement": 0.99,
-        "label_offset_mm": 0.22
+        "label_offset_mm": 0.22,
+        "sha256": {
+          "webp": "237d5d31a993bc7dc088646c9999e8bd5f36acbd9bb145ede60498bbd17da7ff",
+          "json": "61c00d26367a4841a1761d8f8f9a2f6d4b077479873f78cfe2f450fde58da196"
+        }
       },
       "skipped": [
         "P57-16 block 16 section 6: label 9001: outline IoU 0.99, on tissue 0.83",

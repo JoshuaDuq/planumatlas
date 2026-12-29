@@ -1,4 +1,5 @@
 import gzip
+import hashlib
 import io
 import json
 import sys
@@ -282,20 +283,45 @@ def test_a_section_whose_label_map_is_displaced_gives_way_to_the_next(tmp_path, 
     record, found = render_label(5, (5,), candidates, donors, {"P1": base}, SELECTION, PLATE)
     assert record["section"] == found["plate"]["section"] == 2
     assert found["plate"]["label_offset_mm"] == 0
+    assert found["plate"]["sha256"] == {
+        suffix: hashlib.sha256((tmp_path / f"plates/5.{suffix}").read_bytes()).hexdigest() for suffix in ("webp", "json")}
     assert len(found["skipped"]) == 1 and found["skipped"][0].startswith("P1 block 3 section 1: label 5: 1.0 mm")
     shown = np.abs(np.asarray(Image.open(tmp_path / "plates/5.webp").convert("RGB")).astype(int) - LABEL_BLUE).sum(2) < 60
     filled = path_fill(record["outline"], PLATE["pixels"])
     assert (shown & filled).sum() / (shown | filled).sum() > 0.8
 
 
-def test_every_published_outline_lies_where_the_0_1_mm_map_puts_its_label():
-    facts = json.loads((ROOT / "data/donor-sections.json").read_text(encoding="utf-8"))
-    plates = {code: label["plate"] for code, label in facts["labels"].items() if label["plate"]}
+def published_plates():
+    """Each published plate's evidence and record, by label."""
+    labels = json.loads(build_donor_sections.FACTS.read_text(encoding="utf-8"))["labels"]
+    return {code: (label["plate"], json.loads((build_donor_sections.OUTPUT / f"{code}.json").read_text(encoding="utf-8")))
+            for code, label in labels.items() if label["plate"]}
+
+
+def test_every_published_plate_is_from_a_section_whose_two_label_maps_agree():
+    plates = published_plates()
     limit = read_definition()["selection"]["max_label_offset_mm"]
-    assert plates and {code: p["label_offset_mm"] for code, p in plates.items() if p["label_offset_mm"] > limit} == {}
-    for code, plate_facts in plates.items():
-        shown = json.loads((ROOT / f"public/histology/nextbrain-donors/{code}.json").read_text(encoding="utf-8"))
-        assert [shown[k] for k in ("case", "block", "section")] == [plate_facts[k] for k in ("case", "block", "section")]
+    assert plates and {code: p["label_offset_mm"] for code, (p, _) in plates.items() if p["label_offset_mm"] > limit} == {}
+    for facts, shown in plates.values():
+        assert [shown[k] for k in ("case", "block", "section")] == [facts[k] for k in ("case", "block", "section")]
+
+
+def test_every_published_outline_encloses_its_label_s_area_on_the_0_1_mm_map():
+    # `plate` refuses an outline whose overlap with the label is under 0.85, so the two areas differ by
+    # that factor at most. The recorded area leaves out the share of the label off the tissue.
+    lowest = 0.85
+    highest = 1 / (0.85 * read_definition()["selection"]["min_on_tissue"])
+    plates = published_plates()
+    shares = {code: path_fill(shown["outline"], shown["pixels"]).sum() * (shown["field_mm"] / shown["pixels"]) ** 2
+              / facts["area_mm2"] for code, (facts, shown) in plates.items()}
+    assert shares and {code: share for code, share in shares.items() if not lowest <= share <= highest} == {}
+
+
+def test_every_published_plate_is_the_one_its_build_recorded():
+    found = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in build_donor_sections.OUTPUT.iterdir()
+             if path.suffix in (".webp", ".json") and path.name != "index.json"}
+    assert found == {f"{code}.{suffix}": digest for code, (facts, _) in published_plates().items()
+                     for suffix, digest in facts["sha256"].items()}
 
 
 def test_a_label_and_a_merge_take_their_dice_from_one_cross_tabulation():

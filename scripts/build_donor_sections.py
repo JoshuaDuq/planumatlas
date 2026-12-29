@@ -500,6 +500,11 @@ def plate(image, labels, code, mm, D, plate_config):
     return picture, path, field, float(overlap)
 
 
+def checksums(folder, name):
+    """The sha256 of a plate's image and record, so files of different builds cannot pass as one plate."""
+    return {suffix: sha256(folder / f"{name}.{suffix}") for suffix in ("webp", "json")}
+
+
 def render_label(code, parts, candidates, donors, bases, selection, plate_config):
     """The plate of the first candidate section that its neighbours, and its own files, agree with.
 
@@ -550,7 +555,7 @@ def render_label(code, parts, candidates, donors, bases, selection, plate_config
         found["plate"] = {"case": case, "block": row["block"], "block_name": row["block_name"],
                           "section": row["section"], "area_mm2": round(row["on"] * LOW_RES_MM ** 2, 2),
                           "outline_iou": round(overlap, 3), "neighbour_agreement": round(agreement, 2),
-                          "label_offset_mm": round(offset, 2)}
+                          "label_offset_mm": round(offset, 2), "sha256": checksums(OUTPUT, code)}
         return record, found
     return None, found
 

@@ -263,7 +263,7 @@ def build_level(level, found, case, donor, definition):
     write_json(OUTPUT / f"{level['id']}.json", {
         "donor": donor["number"], "case": case, "side": donor["side"], "block": block, "section": section,
         "pixels": config["pixels"], "field_mm": round(field, 3), "structures": drawn})
-    return evidence
+    return {**evidence, "sha256": donor_sections.checksums(OUTPUT, level["id"])}
 
 
 def main():

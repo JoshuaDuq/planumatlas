@@ -45,7 +45,11 @@
           "on_tissue": 1.0
         }
       },
-      "not_drawn": {}
+      "not_drawn": {},
+      "sha256": {
+        "webp": "c3d61a8ef46727ee34740e428e62e9034b69b67c13ae809ab0019c7fca268943",
+        "json": "2f02e684f85c887d9ece89b4ddacd416d7807ff892a4ab87305a455d080e7a4b"
+      }
     },
     "rostral-pons": {
       "tissue_dice": 0.98,
@@ -86,7 +90,11 @@
           "on_tissue": 0.997
         }
       },
-      "not_drawn": {}
+      "not_drawn": {},
+      "sha256": {
+        "webp": "e835e7b8487d9a9562937d675c47a40611ce7e8b3893ebedb4ae46290d4fe232",
+        "json": "1c9dc5f4a28774b3c450887887d00acd34b0464cf24e98fa606e5b777def1722"
+      }
     },
     "trigeminal": {
       "tissue_dice": 0.981,
@@ -117,7 +125,11 @@
           "on_tissue": 0.997
         }
       },
-      "not_drawn": {}
+      "not_drawn": {},
+      "sha256": {
+        "webp": "232aecd64ff410f59eb708f5d00b867fe027ddf6bf81c51ce6ac75dcc47f3c81",
+        "json": "89faa8f61582c51cd3eff68370d4fd5ed929f0377ccb068047089fec141a08de"
+      }
     },
     "abducens-facial": {
       "tissue_dice": 0.983,
@@ -153,7 +165,11 @@
           "on_tissue": 1.002
         }
       },
-      "not_drawn": {}
+      "not_drawn": {},
+      "sha256": {
+        "webp": "f8a94274daef44e1cadc4f85a23a3f7cc10511bc63969eb746555dc8b76ff4c0",
+        "json": "7e8df38dc25a495c734b1b43a29bda412ca76ffc06c26f371ef51e324a6503ec"
+      }
     },
     "pontomedullary": {
       "tissue_dice": 0.982,
@@ -194,7 +210,11 @@
           "on_tissue": 1.0
         }
       },
-      "not_drawn": {}
+      "not_drawn": {},
+      "sha256": {
+        "webp": "be591ab214204a5afc7b4072e76455673ead8fc6330162e85c47a1333188a126",
+        "json": "f2e67220f89b2266c5a6ac7a34daff5e9b140986e0e914cbbd2f4c7e1c3bd62c"
+      }
     },
     "open-medulla": {
       "tissue_dice": 0.982,
@@ -245,7 +265,11 @@
           "on_tissue": 1.0
         }
       },
-      "not_drawn": {}
+      "not_drawn": {},
+      "sha256": {
+        "webp": "2d7748ce953460aa6de2f2b46482f39860cad4330f6439a886ed5c73ee391261",
+        "json": "61e0678a47ffcc85af9c72a59c6c1fa98421e50923f20bed4970da2d1c42f4c0"
+      }
     },
     "dorsal-column-nuclei": {
       "tissue_dice": 0.963,
@@ -273,6 +297,10 @@
       },
       "not_drawn": {
         "hypoglossal": "outline IoU 0.89, on tissue 0.82"
+      },
+      "sha256": {
+        "webp": "68dca9d3ad36fdb2806eb490bcb8bdfbf3d22bb1fb42111623a9fea47b1824ee",
+        "json": "af1f915fe5bc8b2a3e8e44bfc01b249b21d867c38aa9b31294bc373b37cfb1e8"
       }
     }
   },

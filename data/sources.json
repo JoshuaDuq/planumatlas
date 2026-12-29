@@ -2956,7 +2956,7 @@
     },
     {
       "path": "data/donor-sections.json",
-      "sha256": "ef4898e1180da951b69065b1bb07985dda7699872613a26f61d9afcd988db8a7",
+      "sha256": "5a3a38dad29b5672da66b883ba755098055b3de0170d67ee09e5367918be6940",
       "derived_from": [
         {
           "url": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2"
@@ -2985,7 +2985,7 @@
     },
     {
       "path": "data/brainstem-sections.json",
-      "sha256": "b6ccb54881ffac12ab0f4b2c9e183a011cec7b87b6332d48ceb48ec879237c18",
+      "sha256": "a8fb6adbea8de5147540d4666c5e8aed8af2def1a6cc51527ebf5a7c31cef0fa",
       "derived_from": [
         {
           "url": "https://github.com/UCL/BrainAtlas-P41-16/tree/9c29e15e2eef6db902296f53de636d57fc5aa6a1"
