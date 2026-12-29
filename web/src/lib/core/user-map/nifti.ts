@@ -58,12 +58,12 @@ const TIME_UNITS: Readonly<Record<number, number>> = { 8: 1, 16: 1e-3, 24: 1e-6 
 
 type Read = (view: DataView, offset: number, little: boolean) => number;
 
-const DATA_TYPES: Record<number, { bytes: number; read: Read }> = {
+const DATA_TYPES: Record<number, { bytes: number; read: Read; float?: true }> = {
   2: { bytes: 1, read: (view, offset) => view.getUint8(offset) },
   4: { bytes: 2, read: (view, offset, little) => view.getInt16(offset, little) },
   8: { bytes: 4, read: (view, offset, little) => view.getInt32(offset, little) },
-  16: { bytes: 4, read: (view, offset, little) => view.getFloat32(offset, little) },
-  64: { bytes: 8, read: (view, offset, little) => view.getFloat64(offset, little) },
+  16: { bytes: 4, read: (view, offset, little) => view.getFloat32(offset, little), float: true },
+  64: { bytes: 8, read: (view, offset, little) => view.getFloat64(offset, little), float: true },
   256: { bytes: 1, read: (view, offset) => view.getInt8(offset) },
   512: { bytes: 2, read: (view, offset, little) => view.getUint16(offset, little) },
   768: { bytes: 4, read: (view, offset, little) => view.getUint32(offset, little) },
@@ -112,11 +112,30 @@ const QUATERNION_THRESHOLD = 3 * 2 ** -23;
  * `units` 'millimetres' refuses a grid in another spatial unit instead of converting it, and a volume
  * of more than `most` voxels is refused.
  */
-export async function readNifti(
+export function readNifti(
   buffer: ArrayBuffer,
   units: 'convert' | 'millimetres' = 'convert',
   most: number = MAX_VOXELS,
 ): Promise<NiftiImage> {
+  return read(buffer, { units, most, map: false });
+}
+
+/**
+ * Read a map for Overlay, where a zero voxel has no value. An intercept leaves integers no exact zero
+ * (nibabel saves a float map so under an int16 header), so a value within half a stored step of zero
+ * reads as zero: the file cannot tell the two apart.
+ */
+export function readMap(buffer: ArrayBuffer): Promise<NiftiImage> {
+  return read(buffer, { units: 'convert', most: MAX_VOXELS, map: true });
+}
+
+interface Reading {
+  units: 'convert' | 'millimetres';
+  most: number;
+  map: boolean;
+}
+
+async function read(buffer: ArrayBuffer, { units, most, map }: Reading): Promise<NiftiImage> {
   const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
   const view =
     head[0] === 0x1f && head[1] === 0x8b ? await inflate(buffer, most) : new DataView(buffer);
@@ -137,10 +156,11 @@ export async function readNifti(
 
   const { affine: voxelToWorld, xform } = bestAffine(view, little);
 
+  const nought = map && !type.float && inter !== 0 ? Math.abs(slope) / 2 : 0;
   const data = new Float32Array(voxels * count);
   for (let i = 0; i < data.length; i++) {
     const value = type.read(view, offset + i * type.bytes, little) * slope + inter;
-    data[i] = value;
+    data[i] = Math.abs(value) < nought ? 0 : value;
     if (!Number.isFinite(data[i])) {
       if (Number.isFinite(value)) {
         throw new MapFileError('overflow', [value]);

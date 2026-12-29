@@ -8,7 +8,7 @@ import type { MapSummary } from '../../core/user-map/display.ts';
 import { invertField, nativeInverse } from '../../core/user-map/inverse-field.ts';
 import { MapFileError } from '../../core/user-map/map-file-error.ts';
 import type { InverseField } from '../../core/user-map/inverse-field.ts';
-import { readNifti, volumeOf } from '../../core/user-map/nifti.ts';
+import { readMap, volumeOf } from '../../core/user-map/nifti.ts';
 import type { NiftiImage } from '../../core/user-map/nifti.ts';
 import { regionTable } from '../../core/user-map/region-table.ts';
 import type { RegionTable } from '../../core/user-map/region-table.ts';
@@ -165,7 +165,7 @@ scope.onmessage = async ({ data: job }) => {
     if (job.native) inverses.set(job.space, nativeInverse(job.native));
     const inverse = inverses.get(job.space);
     if (!inverse || !cortex) throw new Error(`No inverted field or cortex for ${job.space}.`);
-    const image = await readNifti(job.file);
+    const image = await readMap(job.file);
     if (job.token !== latest.get(job.slot)) {
       scope.postMessage({ token: job.token, error: 'The map was replaced.', superseded: true }, []);
       return;

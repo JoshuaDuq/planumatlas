@@ -18,7 +18,7 @@ afterAll(() => {
 const reads = vi.hoisted(() => new Map<string, (result: unknown) => void>());
 
 vi.mock('../../core/user-map/nifti.ts', () => ({
-  readNifti: (file: ArrayBuffer) =>
+  readMap: (file: ArrayBuffer) =>
     new Promise((resolve, reject) => {
       const name = new TextDecoder().decode(file);
       reads.set(name, (result) => (result instanceof Error ? reject(result) : resolve(result)));

@@ -155,6 +155,18 @@ def qform_fixups():
     return hdr, rng.normal(0, 1, shape)
 
 
+# A float map on an empty background, as nibabel saves it with the int16 header of a BOLD run: the
+# scaling gets an intercept, and no stored integer reads back as 0.
+INTERCEPT_SOURCE = np.array([0, 7.5, 0, -3.25, 0, 0.5, 2, 0, -5, 0, 0, 0.01], np.float32)
+
+
+def int16_intercept():
+    mni = affine(np.eye(3), (2, 2, 2), (-90, -126, -72))
+    values = INTERCEPT_SOURCE.reshape((3, 2, 2), order="F")
+    img = nib.Nifti1Image(values, mni, header(np.int16, values.shape))
+    return nib.Nifti1Image.from_bytes(img.to_bytes())
+
+
 FIXTURES = {
     "float32-sform.nii": float32_sform,
     "int16-be-qform.nii": int16_be_qform,
@@ -165,6 +177,7 @@ FIXTURES = {
     "int32-slope-zero.nii": int32_slope_zero,
     "uint32-be-slope-nan.nii": uint32_be_slope_nan,
     "qform-fixups.nii": qform_fixups,
+    "int16-intercept.nii": int16_intercept,
 }
 
 
@@ -179,7 +192,8 @@ def value(v):
 def main():
     expected = {"nibabel": nib.__version__}
     for name, build in FIXTURES.items():
-        content = encode(*build())
+        built = build()
+        content = built.to_bytes() if isinstance(built, nib.Nifti1Image) else encode(*built)
         if name.endswith(".gz"):
             content = gzip.compress(content, mtime=0)
         path = HERE / name
@@ -192,6 +206,7 @@ def main():
             "description": img.header["descrip"].tobytes().split(b"\0")[0].decode("latin1"),
             "data": [value(v) for v in img.get_fdata().ravel(order="F")],
         }
+    expected["int16-intercept.nii"]["source"] = INTERCEPT_SOURCE.tolist()
     (HERE / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")
 
 

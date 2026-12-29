@@ -129,6 +129,14 @@ describe('readScan', () => {
     }
   });
 
+  it('keeps a value within half a stored step of zero, which a map reads as zero', async () => {
+    const scan = file(1, 1, [-2, -3, -4]);
+    const view = new DataView(scan);
+    view.setFloat32(112, 0.5, true);
+    view.setFloat32(116, 0.125, true);
+    expect(new Set((await readScan(scan)).volumes[0])).toEqual(new Set([0.125]));
+  });
+
   it('refuses a grid in metres or micrometres, which brainchop would read as millimetres', async () => {
     for (const spatial of [1, 3]) {
       const scan = file(1, 1, [-2, -3, -4]);

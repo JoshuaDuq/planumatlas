@@ -6,7 +6,14 @@ import { afterEach, test, vi } from 'vitest';
 import { readRepoJson, repoRoot } from '../../../../test/repo.ts';
 import { carryImage } from './carry.ts';
 import { volumeParts } from './display.ts';
-import { MAX_FILE_BYTES, MAX_VALUES, MAX_VOXELS, readMapFile, readNifti } from './nifti.ts';
+import {
+  MAX_FILE_BYTES,
+  MAX_VALUES,
+  MAX_VOXELS,
+  readMap,
+  readMapFile,
+  readNifti,
+} from './nifti.ts';
 
 const FIXTURES = 'web/src/lib/core/user-map/fixtures/';
 
@@ -20,6 +27,8 @@ const expected = readRepoJson<
       intent: number;
       description: string;
       data: (number | null | 'Infinity' | '-Infinity')[];
+      /** The float32 map nibabel stored as integers. */
+      source?: number[];
     }
   >
 >(`${FIXTURES}expected.json`);
@@ -68,6 +77,46 @@ async function assertReadsAsNibabel(name: string, buffer = fixture(name)) {
 
 test('the sform places a map when its code is set, over a different qform', async () => {
   await assertReadsAsNibabel('float32-sform.nii');
+});
+
+test('an integer map’s background is zero under an intercept, as in the map it was saved from; a scan keeps every value', async () => {
+  const name = 'int16-intercept.nii';
+  await assertReadsAsNibabel(name);
+  const scan = (await readNifti(fixture(name))).volumes[0]!;
+  assert.ok(scan.every((value) => value !== 0));
+  const map = (await readMap(fixture(name))).volumes[0]!;
+  assert.deepEqual(
+    [...map],
+    expected[name]!.source!.map((value, i) => (value === 0 ? 0 : scan[i])),
+  );
+});
+
+test('only an integer within half a stored step of zero, under an intercept, reads as zero', async () => {
+  const stored = [2000, 2001, 1999];
+  const at = async (slope: number, intercept: number) =>
+    (
+      await readMap(
+        fixture('uint16-slope.nii', (view) => {
+          view.setFloat32(112, slope, true);
+          view.setFloat32(116, intercept, true);
+          stored.forEach((value, i) => view.setUint16(352 + 2 * i, value, true));
+        }),
+      )
+    ).volumes[0]!.slice(0, 3);
+  // −0.5 × 2000 + 1000.1875 is 0.1875, under half of the 0.5 step.
+  assert.deepEqual([...(await at(-0.5, 1000.1875))], [0, -0.3125, 0.6875]);
+  // Halfway between two stored values, zero is neither.
+  assert.deepEqual([...(await at(-0.5, 1000.25))], [0.25, -0.25, 0.75]);
+
+  // Every other type and scaling: the same bits as a scan's.
+  for (const other of FIXTURE_NAMES.filter((each) => each !== 'int16-intercept.nii')) {
+    assert.deepEqual(await readMap(fixture(other)), await readNifti(fixture(other)));
+  }
+  const scaled = fixture('float32-sform.nii', (view) => {
+    view.setFloat32(112, 100, true);
+    view.setFloat32(116, 2, true);
+  });
+  assert.deepEqual(await readMap(scaled), await readNifti(scaled));
 });
 
 test('a grid in metres or microns is refused where millimetres are required', async () => {
