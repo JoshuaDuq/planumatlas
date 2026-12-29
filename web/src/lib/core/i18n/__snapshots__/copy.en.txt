@@ -890,8 +890,8 @@
   "reload": "Reload",
   "dismiss": "Dismiss",
   "linkRetry": "Retry opens Planum without this link.",
-  "webgl2": "This viewer needs WebGL 2, which this browser or device does not provide. A current desktop Firefox, Chrome, Edge or Safari will run it.",
-  "floatTargets": "This viewer needs WebGL 2 with floating-point render targets (EXT_color_buffer_float), which this browser or device does not provide. A current desktop Firefox, Chrome, Edge or Safari will run it.",
+  "webgl2": "This viewer needs WebGL 2, which this browser or device does not provide. Use a current Firefox, Chrome, Edge or Safari with graphics acceleration turned on, or open Planum on another device.",
+  "floatTargets": "This viewer needs WebGL 2 with floating-point render targets (EXT_color_buffer_float), which this browser or device does not provide. Use a current Firefox, Chrome, Edge or Safari with graphics acceleration turned on, or open Planum on another device.",
   "contextLost": "The 3D view was interrupted by the graphics driver. Restoring…",
   "operations": {
    "start": "Could not load the anatomy.",

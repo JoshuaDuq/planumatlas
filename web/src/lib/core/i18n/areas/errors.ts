@@ -6,9 +6,9 @@ export const en = {
   dismiss: 'Dismiss',
   linkRetry: 'Retry opens Planum without this link.',
   webgl2:
-    'This viewer needs WebGL 2, which this browser or device does not provide. A current desktop Firefox, Chrome, Edge or Safari will run it.',
+    'This viewer needs WebGL 2, which this browser or device does not provide. Use a current Firefox, Chrome, Edge or Safari with graphics acceleration turned on, or open Planum on another device.',
   floatTargets:
-    'This viewer needs WebGL 2 with floating-point render targets (EXT_color_buffer_float), which this browser or device does not provide. A current desktop Firefox, Chrome, Edge or Safari will run it.',
+    'This viewer needs WebGL 2 with floating-point render targets (EXT_color_buffer_float), which this browser or device does not provide. Use a current Firefox, Chrome, Edge or Safari with graphics acceleration turned on, or open Planum on another device.',
   contextLost: 'The 3D view was interrupted by the graphics driver. Restoring…',
   operations: {
     start: 'Could not load the anatomy.',
@@ -52,9 +52,9 @@ export const fr: typeof en = {
   dismiss: 'Fermer',
   linkRetry: 'Réessayer ouvre Planum sans ce lien.',
   webgl2:
-    'Cette visionneuse nécessite WebGL 2, que ce navigateur ou cet appareil ne fournit pas. Une version récente de Firefox, Chrome, Edge ou Safari pour ordinateur la fera fonctionner.',
+    'Cette visionneuse nécessite WebGL 2, que ce navigateur ou cet appareil ne fournit pas. Utilisez une version récente de Firefox, Chrome, Edge ou Safari avec l’accélération graphique activée, ou ouvrez Planum sur un autre appareil.',
   floatTargets:
-    'Cette visionneuse nécessite WebGL 2 avec des cibles de rendu à virgule flottante (EXT_color_buffer_float), que ce navigateur ou cet appareil ne fournit pas. Une version récente de Firefox, Chrome, Edge ou Safari pour ordinateur la fera fonctionner.',
+    'Cette visionneuse nécessite WebGL 2 avec des cibles de rendu à virgule flottante (EXT_color_buffer_float), que ce navigateur ou cet appareil ne fournit pas. Utilisez une version récente de Firefox, Chrome, Edge ou Safari avec l’accélération graphique activée, ou ouvrez Planum sur un autre appareil.',
   contextLost: 'La vue 3D a été interrompue par le pilote graphique. Restauration…',
   operations: {
     start: 'Impossible de charger l’anatomie.',
