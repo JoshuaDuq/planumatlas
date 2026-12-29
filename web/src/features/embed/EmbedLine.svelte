@@ -1,7 +1,7 @@
 <!--
   The one line under the stage of a frame in a course page (embed=1): what is on it (its circuit,
   tracts, coordinate or lesion, a region the reader picked, then the subject) or the standing notice in
-  its place, that it is not clinical anatomy, which never gives way, Full screen where the frame allows
+  its place, each NeuroVault map's record, that it is not clinical anatomy, which never gives way, Full screen where the frame allows
   it, and Open in Planum: the same view, not embedded, in a tab of its own. The link is rewritten
   whenever it may be followed, so it carries the view as it stands then.
 -->
@@ -9,6 +9,7 @@
   import { withEmbed } from '../../lib/core/embed.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language, Notice } from '../../lib/types/index.ts';
+  import ExternalLink from '../info/ExternalLink.svelte';
   import IconButton, { iconGraphic } from '../../lib/ui/IconButton.svelte';
 
   interface Props {
@@ -20,6 +21,8 @@
      * until the anatomy index has named the subject. Under a notice, the region alone.
      */
     names: string[];
+    /** The NeuroVault images on the stage, and whether each one's template is a guess. */
+    sources: { image: number; unstated: boolean }[];
     /**
      * The address of the view on screen, not embedded, written now unless a link is still being
      * applied. Asked only as the reader may follow the link, never to render it.
@@ -29,7 +32,7 @@
     fullscreen: { active: boolean; ready: boolean; toggle: () => void } | null;
   }
 
-  let { lang, notice, names, viewHref, fullscreen }: Props = $props();
+  let { lang, notice, names, sources, viewHref, fullscreen }: Props = $props();
 
   const copy = $derived(t(lang, 'viewport'));
   const fullscreenLabel = $derived(fullscreen?.active ? copy.exitFullscreen : copy.fullscreen);
@@ -45,6 +48,17 @@
 </script>
 
 <footer class="embed-line">
+  {#if sources.length}
+    <p class="embed-sources">
+      {#each sources as { image, unstated } (image)}
+        <span>
+          <ExternalLink href="https://neurovault.org/images/{image}/" {lang}>
+            NeuroVault {image}
+          </ExternalLink>{unstated ? ` (${copy.templateNotStated})` : ''}
+        </span>
+      {/each}
+    </p>
+  {/if}
   <p class="embed-text">
     {#if notice}
       <span class="embed-notice" data-kind={notice.kind}>{notice.text}</span>{' '}
@@ -102,7 +116,32 @@
       min-width: 0;
       margin: 0;
     }
-    /* What is shown gives way; the statement never does. */
+    .embed-sources {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--space-3);
+      min-height: 28px;
+      margin: 0;
+    }
+    .embed-sources + .embed-text {
+      padding-left: var(--space-3);
+      border-left: 1px solid var(--border-subtle);
+    }
+    /* Two maps leave the subject no room beside them. */
+    .embed-line:has(.embed-sources > :nth-child(2)) {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    .embed-sources:has(> :nth-child(2)) {
+      flex-basis: 100%;
+    }
+    .embed-sources:has(> :nth-child(2)) + .embed-text {
+      padding-left: 0;
+      border-left: 0;
+    }
+    /* What is shown gives way; the statement and a map's source never do. */
     .embed-subject {
       flex: 0 1 auto;
       min-width: 0;
@@ -141,7 +180,7 @@
     }
     /* Where it would be a narrow column, it has the frame's width above the statement and controls. */
     @media (max-width: 720px) {
-      .embed-line:has(.embed-notice) {
+      .embed-line:has(.embed-notice, .embed-sources) {
         flex-wrap: wrap;
         row-gap: 0;
       }
@@ -151,6 +190,13 @@
       .embed-notice {
         flex: 1 0 100%;
         padding-bottom: 0;
+      }
+      .embed-sources {
+        flex: 1 0 100%;
+      }
+      .embed-sources + .embed-text {
+        padding-left: 0;
+        border-left: 0;
       }
       .embed-notice ~ .embed-statement {
         margin-right: auto;

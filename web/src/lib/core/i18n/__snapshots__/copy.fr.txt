@@ -2143,6 +2143,7 @@
    "[\"\"] → \"Charger le cerveau en 3D (environ <NNBSP>Mo)\""
   ],
   "openInPlanum": "Ouvrir dans Planum",
+  "templateNotStated": "gabarit non précisé",
   "snapshotSaved": [
    "[\"Alpha\"] → \"Image enregistrée<NNBSP>: Alpha.\"",
    "[\"\"] → \"Image enregistrée<NNBSP>: .\""

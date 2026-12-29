@@ -65,6 +65,7 @@ export const en = {
     'Still picture of this brain, its regions in colour, with its tracts drawn through them',
   loadBrain: (megabytes: number) => `Load the 3D brain (about ${withUnit(megabytes, 'MB')})`,
   openInPlanum: 'Open in Planum',
+  templateNotStated: 'template not stated',
   loadingAnatomy: 'Loading anatomy…',
   loadingWithTotal: (l: number, t: number) =>
     `Loading anatomy · ${megabytes(l, 'MB', 'en')} / ${megabytes(t, 'MB', 'en')}`,
@@ -123,6 +124,7 @@ export const fr: typeof en = {
   loadBrain: (megabytes: number) =>
     `Charger le cerveau en 3D (environ ${withUnit(megabytes, 'Mo', 'fr')})`,
   openInPlanum: 'Ouvrir dans Planum',
+  templateNotStated: 'gabarit non précisé',
   snapshotSaved: (file: string) => `Image enregistrée : ${file}.`,
   snapshotSelected: (name: string) => `Sélection : ${name}`,
   onStage: {

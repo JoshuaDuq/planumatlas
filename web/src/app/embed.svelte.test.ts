@@ -10,6 +10,7 @@ import domainsFile from '../../../public/models/cdmd/neuropsych-domains.json' wi
 import { AssetError } from '../lib/core/assets/published-assets.ts';
 import { validateNeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
+import type { MapSummary } from '../lib/core/user-map/display.ts';
 import type { CreateEngine, Engine } from '../lib/engine/api.ts';
 import { createFakeEngine } from '../lib/engine/fake.ts';
 import type { Manifest } from '../lib/types/index.ts';
@@ -135,7 +136,7 @@ describe('an embedded link', () => {
     expect(page.getByRole('contentinfo').element()).toBe(line);
     store.embed!.subject = { id: 'cdmd', display_name: 'MGH CDMD “sub_013”' };
     flushSync();
-    expect(line.textContent!.replace(/\s+/g, ' ')).toMatch(
+    expect(line.textContent!.trim().replace(/\s+/g, ' ')).toMatch(
       /^MGH CDMD sub_013 ?Not clinical anatomy ?Open in Planum/,
     );
     for (const [width, height] of [
@@ -262,6 +263,17 @@ describe('an embedded link', () => {
   });
 
   describe('a NeuroVault map', () => {
+    const summary: MapSummary = {
+      shape: [2, 2, 2],
+      voxelMm: [2, 2, 2],
+      range: [0, 8],
+      binary: false,
+      intent: 5,
+      description: '',
+      volumes: 1,
+      secondsPerVolume: null,
+      cortexCovered: 1,
+    };
     /** The frame opened on image 3155, whose record names `template`, drawn once the engine is settled. */
     async function drawn(view: string, template = 'GenericMNI') {
       const site = globalThis.fetch;
@@ -287,18 +299,49 @@ describe('an embedded link', () => {
       await expect.poll(() => slot!.loading).toBe(true);
       const region = 'destrieux:left:30';
       slot!.reach = new Map([[region, 1.2]]);
-      slot!.settle({
-        shape: [2, 2, 2],
-        voxelMm: [2, 2, 2],
-        range: [0, 8],
-        binary: false,
-        intent: 5,
-        description: '',
-        volumes: 1,
-        secondsPerVolume: null,
-        cortexCovered: 1,
-      });
+      slot!.settle(summary);
+      await expect.poll(() => store.world!.userMap.drawn).toBe(true);
+      flushSync();
     }
+    const source = () => target.querySelector('.embed-sources');
+
+    test('NVLT-30 the line links the image’s record, and says when its template is a guess', async () => {
+      await drawn('atlas=destrieux&lang=en');
+      const link = page.getByRole('link', { name: /^NeuroVault 3155 \(opens in a new tab\)$/ });
+      expect((link.element() as HTMLAnchorElement).href).toBe(
+        'https://neurovault.org/images/3155/',
+      );
+      expect(source()!.textContent).toMatch(/\(template not stated\)\s*$/);
+      // A notice replaces the subject, and never the source.
+      store.session.notify({ kind: 'info', text: 'Something to say.' });
+      flushSync();
+      expect(target.querySelector('.embed-notice')!.textContent).toBe('Something to say.');
+      expect(source()).not.toBeNull();
+      await expectAxeClean();
+      store.world!.userMap.maps[0]!.setShown(false);
+      flushSync();
+      expect(source()).toBeNull();
+    });
+
+    test('NVLT-30 a stated template goes without saying, and the French line fits a phone', async () => {
+      await drawn('atlas=destrieux&lang=fr', 'MNI152NLin2009cAsym');
+      expect(source()!.textContent).not.toMatch(/gabarit/);
+      store.world!.userMap.maps[0]!.setSpace('unstated');
+      const [slot] = (store.world!.engine as ReturnType<typeof createFakeEngine>).userMap.maps;
+      await expect.poll(() => slot!.loading).toBe(true);
+      slot!.settle(summary);
+      await expect.poll(() => source()?.textContent).toMatch(/\(gabarit non précisé\)\s*$/);
+      for (const width of [320, 390, 600]) {
+        await page.viewport(width, 480);
+        const line = target.querySelector('footer')!;
+        expect(line.scrollWidth, `${width}`).toBeLessThanOrEqual(width);
+        expect(source()!.checkVisibility(), `${width}`).toBe(true);
+        // On a row of its own, over the statement.
+        expect(source()!.getBoundingClientRect().bottom, `${width}`).toBeLessThanOrEqual(
+          target.querySelector('.embed-statement')!.getBoundingClientRect().top + 0.5,
+        );
+      }
+    });
 
     test('NVLT-29 its title, range and what the cortex shows of it are announced', async () => {
       await drawn('atlas=destrieux&lang=en');
@@ -336,7 +379,7 @@ describe('an embedded link', () => {
 
     test('a region this anatomy no longer has; a region the reader then picks is still named', async () => {
       const engine = await start('region=learning:gone&lang=en');
-      expect(target.querySelector('footer')!.textContent!.replace(/\s+/g, ' ')).toMatch(
+      expect(target.querySelector('footer')!.textContent!.trim().replace(/\s+/g, ' ')).toMatch(
         /^Part of this link could not be used: selected region\. ?Not clinical anatomy ?Open in Planum/,
       );
       engine.model.select('destrieux:left:29');

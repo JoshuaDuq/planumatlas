@@ -2163,6 +2163,7 @@
    "[\"\"] → \"Load the 3D brain (about <NNBSP>MB)\""
   ],
   "openInPlanum": "Open in Planum",
+  "templateNotStated": "template not stated",
   "loadingAnatomy": "Loading anatomy…",
   "loadingWithTotal": [
    "[0,1] → \"Loading anatomy · 0.0<NNBSP>MB / 0.0<NNBSP>MB\"",

@@ -3,6 +3,7 @@
   import { setContext } from 'svelte';
   import { getApp } from './application.svelte.ts';
   import { LINK_TRACTS, notLoadedNotice } from '../lib/controller/links.ts';
+  import { UNSTATED } from '../lib/core/coordinates/spaces.ts';
   import { withEmbed } from '../lib/core/embed.ts';
   import { t } from '../lib/core/i18n/index.ts';
   import { subjectName } from '../lib/core/panels/header.ts';
@@ -129,6 +130,13 @@
     return { notice, names: [...stageNames, ...picked, subject] };
   });
 
+  /** Where the maps on the stage come from, which no notice replaces. */
+  const sources = $derived(
+    (app.world?.userMap.drawnMaps ?? []).flatMap(({ image, space }) =>
+      image === null ? [] : [{ image, unstated: space === UNSTATED }],
+    ),
+  );
+
   // Asked once, as the masthead does.
   const fullscreenAvailable = document.fullscreenEnabled;
 </script>
@@ -160,6 +168,7 @@
     {lang}
     notice={embedded.notice}
     names={embedded.names}
+    {sources}
     {viewHref}
     fullscreen={fullscreenAvailable
       ? {
