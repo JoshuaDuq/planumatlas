@@ -105,6 +105,26 @@ test('distinct limits remain distinct on both colour ramps and in the exported s
   assert.ok(mapCaption(layer).details.includes('|z| > 0.9999, colours to 1.0001'));
 });
 
+test('the key rounds long limits, and the caption keeps the scale as it is drawn', () => {
+  const labels = (threshold: number, max: number) => {
+    const settings = { threshold, max, opacity: 1, colours: 'red-yellow' } as const;
+    const layer = store({ range: [0, 1e6], statistic: null, settings });
+    return [mapKey(layer, 'en')!.rows[0]!.label, mapCaption(layer).details.at(-1)];
+  };
+  // NeuroVault's display range of image 647350.
+  assert.deepEqual(labels(0.0777945, 0.233383), [
+    '0.07779 to 0.2334',
+    '|value| > 0.0777945, colours to 0.233383',
+  ]);
+  // z at P = 0.05, 0.01 and 0.001, two-sided.
+  assert.equal(labels(1.96, 8)[0], '1.96 to 8');
+  assert.equal(labels(2.576, 8)[0], '2.576 to 8');
+  assert.equal(labels(3.290527, 8)[0], '3.291 to 8');
+  // Whole numbers stay whole, and limits closer than four digits stay apart.
+  assert.equal(labels(95740, 287200)[0], '95740 to 287200');
+  assert.equal(labels(100.001, 100.00256)[0], '100.001 to 100.00256');
+});
+
 test('the reported range and peak both clear the threshold that drew the cluster', () => {
   const value = 3.0009765625;
   const settings = { ...narrow, threshold: 3.0005, max: 3.01 };

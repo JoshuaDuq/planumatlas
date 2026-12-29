@@ -50,6 +50,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   the region that was deselected. The camera turns to the regions of an open deficit.
 - A NeuroVault image recorded as generic MNI is read in MNI152NLin2009cAsym when its file name gives that
   space. When the name gives another one, a notice reports it.
+- The colour key of an overlay gives its limits to four significant digits.
 - A link that names a NeuroVault map opens in tissue colours, also when the map cannot be drawn.
 - An embedded view no longer downloads the rest of the viewer for offline use.
 - CSV tables of published data end with the version and commit of Planum that exported them.

@@ -1,7 +1,12 @@
 import { UNSTATED, readIn } from '../../lib/core/coordinates/spaces.ts';
 import { percent } from '../../lib/core/format.ts';
 import { scanCopy, t } from '../../lib/core/i18n/index.ts';
-import { COLOUR_SCALES, scaleNumber, volumeParts } from '../../lib/core/user-map/display.ts';
+import {
+  COLOUR_SCALES,
+  keyLimits,
+  scaleNumber,
+  volumeParts,
+} from '../../lib/core/user-map/display.ts';
 import type { MapLayer, UserMapStore } from '../../lib/state/user-map.svelte.ts';
 import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
 import type { CaptionFacts } from '../snapshot/snapshot.ts';
@@ -20,8 +25,8 @@ export function mapKey(
 ): NonNullable<KeySources['maps']>[number] | null {
   const { state, settings, statistic } = map;
   if (!map.drawn || state.status !== 'ready') return null;
-  const { threshold, max } = settings;
-  const cutoff = Math.fround(threshold);
+  const cutoff = Math.fround(settings.threshold);
+  const [threshold, max] = keyLimits(settings);
   const { positive, negative } = COLOUR_SCALES[settings.colours];
   const [low, high] = state.summary.range;
   const copy = t(lang, 'overlay');

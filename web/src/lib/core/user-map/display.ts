@@ -119,15 +119,23 @@ export function validDisplay({ threshold, max, opacity, colours }: MapDisplay): 
 /** Significant digits a map's numbers are shown and its default scale is rounded to. */
 const DIGITS = 3;
 
-/** A scale limit must round-trip through the editable field and match the cutoff in the key. */
+/** A scale limit as the editable field and the caption give it, which must round-trip. */
 export function scaleNumber(value: number, lang: Language): string {
   return String(value)
     .replace(/^-/, '−')
     .replace('.', lang === 'fr' ? ',' : '.');
 }
 
-function mapDigits(value: number): number {
-  return value === 0 ? 0 : Math.max(0, DIGITS - 1 - Math.floor(Math.log10(Math.abs(value))));
+function mapDigits(value: number, significant = DIGITS): number {
+  return value === 0 ? 0 : Math.max(0, significant - 1 - Math.floor(Math.log10(Math.abs(value))));
+}
+
+/** The scale's limits as the key gives them: to four significant digits, or as many as keep them apart. */
+export function keyLimits({ threshold, max }: Pick<MapDisplay, 'threshold' | 'max'>) {
+  const apart = mapDigits(max - threshold);
+  return [threshold, max].map((limit) =>
+    Number(limit.toFixed(Math.max(mapDigits(limit, 4), apart))),
+  ) as [number, number];
 }
 
 /** Keep a measured value compact unless rounding changes its relation to a colour limit. */
