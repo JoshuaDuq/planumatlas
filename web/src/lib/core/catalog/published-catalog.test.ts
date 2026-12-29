@@ -244,6 +244,7 @@ describe('the published cdmd anatomy', () => {
     assert.equal(first('NST', 'fr'), 'learning:left:subthalamic');
     assert.equal(first('LGN'), 'learning:left:lateral-geniculate');
     assert.equal(first('CGL', 'fr'), 'learning:left:lateral-geniculate');
+    assert.equal(first('corps genouillé latéral', 'fr'), 'learning:left:lateral-geniculate');
     assert.equal(first('MGN'), 'learning:left:medial-geniculate');
     assert.equal(first('GPe'), 'learning:left:pallidum-external');
     assert.equal(first('SNc'), 'learning:left:substantia-nigra');

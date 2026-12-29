@@ -17,7 +17,7 @@ const ABBREVIATIONS: [sources: string[], en: string[], fr: string[]][] = [
   [
     ['Lateral geniculate nucleus', 'dorsal_lateral_geniculate_nucleus'],
     ['LGN', 'Lateral geniculate body'],
-    ['CGL', 'LGN'],
+    ['CGL', 'LGN', 'Corps genouillé latéral'],
   ],
   [
     ['Dorsal medial geniculate nucleus', 'dorsal_medial_geniculate_nucleus'],
