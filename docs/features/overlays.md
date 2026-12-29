@@ -28,6 +28,8 @@ The affine is the sform when its code is set and the qform otherwise, as in niba
 
 Zero marks a voxel without a value ([Sampling](#sampling)), but a map stored as integers with an intercept may hold no exact zero. nibabel writes such a file when a floating-point map is saved with the header of an integer image, and the empty background then reads as one small constant. For integer types with a non-zero intercept, a value of magnitude below half a stored step, $\lvert v\rvert < \lvert\text{slope}\rvert / 2$, is therefore read as zero, because the file cannot distinguish the two. nibabel and nilearn keep the small value. Other files are read exactly as nibabel reads them.
 
+Other formats are refused, with the format named for CIFTI, GIFTI, FreeSurfer (MGH, MGZ) and NIfTI-2 files. Maps stored on a surface cannot be opened, because **Overlay** reads volumes.
+
 (from-neurovault)=
 ### NeuroVault maps
 

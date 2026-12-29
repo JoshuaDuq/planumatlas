@@ -287,7 +287,7 @@ export function slices(buffer: ArrayBuffer): ReadableStream<Uint8Array<ArrayBuff
  * .nii.gz is refused for it before it is inflated.
  */
 function layout(view: DataView, most: number, map: boolean) {
-  const little = byteOrder(view);
+  const little = byteOrder(view, map);
   if (view.byteLength < HEADER_BYTES) throw new MapFileError('header');
 
   const magic = String.fromCharCode(...new Uint8Array(view.buffer, view.byteOffset + 344, 4));
@@ -322,14 +322,33 @@ function layout(view: DataView, most: number, map: boolean) {
 }
 
 /** True for little-endian, from `sizeof_hdr`. */
-function byteOrder(view: DataView): boolean {
+function byteOrder(view: DataView, map: boolean): boolean {
   if (view.byteLength >= 4) {
     for (const little of [true, false]) if (view.getInt32(0, little) === 348) return little;
+    const other = map && view.byteLength >= HEADER_BYTES && otherFormat(view);
+    if (other) throw new MapFileError(other);
     if ([true, false].some((little) => view.getInt32(0, little) === 540)) {
       throw new MapFileError('nifti2');
     }
   }
   throw new MapFileError('notNifti');
+}
+
+/** What a map that is not NIfTI-1 holds: values on a surface, or a FreeSurfer volume. */
+function otherFormat(view: DataView): 'surface' | 'mgz' | null {
+  // GIFTI is XML with this document type.
+  const text = new TextDecoder('latin1').decode(new Uint8Array(view.buffer, 0, HEADER_BYTES));
+  if (/^<\?xml[^]*GIFTI/.test(text)) return 'surface';
+  // CIFTI-2 is NIfTI-2 with its first four dimensions, space and time, set to 1.
+  for (const little of [true, false]) {
+    if (view.getInt32(0, little) !== 540) continue;
+    if ([24, 32, 40, 48].every((at) => view.getBigInt64(at, little) === 1n)) return 'surface';
+  }
+  // MGH is big-endian, version 1, then its size; FreeSurfer saves a surface's values as n × 1 × 1.
+  if (view.getInt32(0) !== 1) return null;
+  const size = [4, 8, 12].map((at) => view.getInt32(at));
+  if (size.some((n) => n < 1)) return null;
+  return size[1] === 1 && size[2] === 1 ? 'surface' : 'mgz';
 }
 
 function imageShape(view: DataView, little: boolean, most: number, map: boolean) {
@@ -422,7 +441,7 @@ export async function qformOverSform(buffer: ArrayBuffer): Promise<number[][] | 
     await reader.cancel();
     view = new DataView(header.buffer);
   }
-  const little = byteOrder(view);
+  const little = byteOrder(view, false);
   const [qformCode, sformCode] = [252, 254].map((offset) => view.getInt16(offset, little));
   if (!(sformCode! >= 1 && sformCode! <= 5 && qformCode! > sformCode!)) return null;
   return [...qform((offset) => view.getFloat32(offset, little)), [0, 0, 0, 1]];

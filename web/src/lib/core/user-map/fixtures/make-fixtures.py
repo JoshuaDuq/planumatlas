@@ -181,6 +181,20 @@ FIXTURES = {
 }
 
 
+def surface_and_mgh():
+    """The files a map is often saved in besides NIfTI-1, as nibabel writes them."""
+    values = np.arange(1, 13, dtype=np.float32)
+    cortex = nib.cifti2.BrainModelAxis.from_mask(np.ones(12, bool), name="CortexLeft")
+    scalar = nib.cifti2.ScalarAxis(["z"])
+    array = nib.gifti.GiftiDataArray(values, intent="NIFTI_INTENT_ZSCORE")
+    return {
+        "cifti.dscalar.nii": nib.Cifti2Image(values[None], (scalar, cortex)),
+        "gifti.func.gii": nib.GiftiImage(darrays=[array]),
+        "surface.mgh": nib.MGHImage(values.reshape((12, 1, 1)), np.eye(4)),
+        "volume.mgh": nib.MGHImage(values.reshape((3, 2, 2)), np.eye(4)),
+    }
+
+
 def value(v):
     if np.isnan(v):
         return None
@@ -207,6 +221,8 @@ def main():
             "data": [value(v) for v in img.get_fdata().ravel(order="F")],
         }
     expected["int16-intercept.nii"]["source"] = INTERCEPT_SOURCE.tolist()
+    for name, img in surface_and_mgh().items():
+        (HERE / name).write_bytes(img.to_bytes())
     (HERE / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")
 
 

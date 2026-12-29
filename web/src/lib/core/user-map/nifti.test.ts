@@ -300,6 +300,27 @@ test('a fifth dimension that holds a vector, a statistic’s parameters or a sec
   await assert.rejects(readNifti(bricks(3)), { code: 'dimensions' });
 });
 
+test('a map saved on a surface or as a FreeSurfer volume is refused for what it is, whole or gzipped', async () => {
+  for (const [name, code] of [
+    ['cifti.dscalar.nii', 'surface'],
+    ['gifti.func.gii', 'surface'],
+    ['surface.mgh', 'surface'],
+    ['volume.mgh', 'mgz'],
+  ] as const) {
+    for (const file of [fixture(name), gzip(fixture(name))]) {
+      await assert.rejects(readMap(file), { name: 'MapFileError', code }, name);
+      // Your scan and the other readers word these themselves.
+      const other = name === 'cifti.dscalar.nii' ? 'nifti2' : 'notNifti';
+      await assert.rejects(readNifti(file), { code: other }, name);
+    }
+  }
+  // A NIfTI-2 volume can be saved again, and another XML file is no surface.
+  const volume = fixture('cifti.dscalar.nii', (view) => view.setBigInt64(24, 2n, true));
+  await assert.rejects(readMap(volume), { code: 'nifti2' });
+  const xml = new TextEncoder().encode('<?xml version="1.0"?>'.padEnd(400)).buffer;
+  await assert.rejects(readMap(xml), { code: 'notNifti' });
+});
+
 test('series times include the NIfTI time origin in the same units as the spacing', async () => {
   const times = async (units: number, spacing: number, offset: number) => {
     const file = series(3, 2 | units, spacing);

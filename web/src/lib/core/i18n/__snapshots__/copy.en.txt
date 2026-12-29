@@ -1731,6 +1731,8 @@
    "magic": "This file is not NIfTI-1: its header has no NIfTI magic.",
    "nifti2": "This is a NIfTI-2 file; save it as NIfTI-1 to open it here.",
    "notNifti": "This file is not a NIfTI image.",
+   "surface": "This file holds values on the cortical surface (CIFTI, GIFTI or FreeSurfer), and Overlay reads volumes. If the analysis also saved this map as a volume, open that NIfTI file.",
+   "mgz": "This is a FreeSurfer volume (MGH or MGZ). Convert it to NIfTI with mri_convert to open it here.",
    "gzip": "This .gz file could not be decompressed; it may be truncated or damaged.",
    "fileSize": [
     "[0,1] → \"This file is 0 bytes, over the limit of 1.\"",

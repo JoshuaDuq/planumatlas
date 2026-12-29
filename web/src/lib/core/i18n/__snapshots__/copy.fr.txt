@@ -1731,6 +1731,8 @@
    "magic": "Ce fichier n’est pas au format NIfTI-1<NNBSP>: son en-tête ne porte pas la signature NIfTI.",
    "nifti2": "Ceci est un fichier NIfTI-2<NNBSP>; enregistrez-le au format NIfTI-1 pour l’ouvrir ici.",
    "notNifti": "Ce fichier n’est pas une image NIfTI.",
+   "surface": "Ce fichier contient des valeurs sur la surface du cortex (CIFTI, GIFTI ou FreeSurfer), et Superposition lit des volumes. Si l’analyse a aussi enregistré cette carte sous forme de volume, ouvrez ce fichier NIfTI.",
+   "mgz": "Ceci est un volume FreeSurfer (MGH ou MGZ). Convertissez-le en NIfTI avec mri_convert pour l’ouvrir ici.",
    "gzip": "Ce fichier .gz n’a pas pu être décompressé<NNBSP>; il est peut-être tronqué ou endommagé.",
    "fileSize": [
     "[0,1] → \"Ce fichier fait 0 octets, au-delà de la limite de 1.\"",

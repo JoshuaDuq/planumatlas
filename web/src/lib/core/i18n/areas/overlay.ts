@@ -53,6 +53,9 @@ export const en = {
     magic: 'This file is not NIfTI-1: its header has no NIfTI magic.',
     nifti2: 'This is a NIfTI-2 file; save it as NIfTI-1 to open it here.',
     notNifti: 'This file is not a NIfTI image.',
+    surface:
+      'This file holds values on the cortical surface (CIFTI, GIFTI or FreeSurfer), and Overlay reads volumes. If the analysis also saved this map as a volume, open that NIfTI file.',
+    mgz: 'This is a FreeSurfer volume (MGH or MGZ). Convert it to NIfTI with mri_convert to open it here.',
     gzip: 'This .gz file could not be decompressed; it may be truncated or damaged.',
     fileSize: (size: number, limit: number) =>
       `This file is ${grouped(size)} bytes, over the limit of ${grouped(limit)}.`,
@@ -160,6 +163,9 @@ export const fr: typeof en = {
     magic: 'Ce fichier n’est pas au format NIfTI-1 : son en-tête ne porte pas la signature NIfTI.',
     nifti2: 'Ceci est un fichier NIfTI-2 ; enregistrez-le au format NIfTI-1 pour l’ouvrir ici.',
     notNifti: 'Ce fichier n’est pas une image NIfTI.',
+    surface:
+      'Ce fichier contient des valeurs sur la surface du cortex (CIFTI, GIFTI ou FreeSurfer), et Superposition lit des volumes. Si l’analyse a aussi enregistré cette carte sous forme de volume, ouvrez ce fichier NIfTI.',
+    mgz: 'Ceci est un volume FreeSurfer (MGH ou MGZ). Convertissez-le en NIfTI avec mri_convert pour l’ouvrir ici.',
     gzip: 'Ce fichier .gz n’a pas pu être décompressé ; il est peut-être tronqué ou endommagé.',
     fileSize: (size: number, limit: number) =>
       `Ce fichier fait ${grouped(size)} octets, au-delà de la limite de ${grouped(limit)}.`,
