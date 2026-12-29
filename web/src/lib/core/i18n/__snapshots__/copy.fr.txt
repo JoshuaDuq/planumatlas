@@ -1433,6 +1433,7 @@
  "link": {
   "newTab": "(s’ouvre dans un nouvel onglet)",
   "methods": "Méthodes (en anglais)",
+  "privacy": "Confidentialité (en anglais)",
   "methodsPage": "Méthode et limites (en anglais)",
   "aboutData": "À propos de ces données",
   "source": "Code source sur GitHub",

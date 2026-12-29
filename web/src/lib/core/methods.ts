@@ -28,6 +28,9 @@ export function methodsHref(page?: MethodsPage): string {
   return page ? `${ASSET_BASE}docs/features/${METHODS_PAGES[page]}.html` : `${ASSET_BASE}docs/`;
 }
 
+/** docs/reference/privacy.md: what the viewer keeps in the browser and which servers it contacts. */
+export const privacyHref = (): string => `${ASSET_BASE}docs/reference/privacy.html`;
+
 /** The source repository, linked from the masthead and, on phones, the ⋯ panel. */
 export const SOURCE_HREF = 'https://github.com/JoshuaDuq/planumatlas';
 

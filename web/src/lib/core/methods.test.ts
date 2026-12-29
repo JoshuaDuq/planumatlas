@@ -1,6 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { METHODS_PAGES, methodsHref, ONE_BRAIN_ANCHOR, oneBrainHref } from './methods.ts';
+import {
+  METHODS_PAGES,
+  methodsHref,
+  ONE_BRAIN_ANCHOR,
+  oneBrainHref,
+  privacyHref,
+} from './methods.ts';
 
 const docs = new URL('../../../../docs/', import.meta.url);
 
@@ -10,6 +16,8 @@ test('every page a tool links to is a methods page in docs/features', () => {
   );
   expect(missing).toEqual([]);
   expect(existsSync(new URL('index.md', docs))).toBe(true);
+  expect(privacyHref()).toBe('/docs/reference/privacy.html');
+  expect(existsSync(new URL('reference/privacy.md', docs))).toBe(true);
 });
 
 test('the links are same-site paths to the built pages', () => {

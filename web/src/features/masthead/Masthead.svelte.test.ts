@@ -490,7 +490,7 @@ describe('Masthead', () => {
     expect(panelOpen()).toBe(false);
   });
 
-  test('Methods opens the English methods site in a new tab, after Keyboard shortcuts', async () => {
+  test('Methods and Privacy open the English methods site in a new tab, after Keyboard shortcuts', async () => {
     await render(Fixture);
     await open();
     const methods = page
@@ -509,6 +509,13 @@ describe('Masthead', () => {
     await userEvent.keyboard('{ArrowDown}');
     document.removeEventListener('keydown', watch);
     expect(reached).toBe(false);
+    const privacy = page
+      .getByRole('link', { name: 'Privacy (opens in a new tab)' })
+      .element() as HTMLAnchorElement;
+    expect(privacy.getAttribute('href')).toBe('/docs/reference/privacy.html');
+    expect(privacy.hreflang).toBe('en');
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement).toBe(privacy);
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement).toBe(el(button('Start over')));
     // The new tab is not opened here; the panel closes as for a command.
@@ -621,16 +628,20 @@ describe('Masthead', () => {
     await expectAxeClean();
   });
 
-  test('in French, Methods says the site is in English', async () => {
+  test('in French, Methods and Privacy say the site is in English', async () => {
     await render(Fixture);
     await open();
     el(radio('English')).focus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect
-      .element(
-        page.getByRole('link', { name: 'Méthodes (en anglais) (s’ouvre dans un nouvel onglet)' }),
-      )
-      .toHaveAttribute('hreflang', 'en');
+    for (const name of ['Méthodes', 'Confidentialité']) {
+      await expect
+        .element(
+          page.getByRole('link', {
+            name: `${name} (en anglais) (s’ouvre dans un nouvel onglet)`,
+          }),
+        )
+        .toHaveAttribute('hreflang', 'en');
+    }
   });
 
   test('Start over closes the panel and acts', async () => {
@@ -684,6 +695,7 @@ describe('Masthead', () => {
         'How to use Planum',
         'Keyboard shortcuts and gestures ?',
         'Methods (opens in a new tab)',
+        'Privacy (opens in a new tab)',
         'Provenance',
         'Feedback',
         'Contact',

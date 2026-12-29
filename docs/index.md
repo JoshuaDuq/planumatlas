@@ -201,6 +201,7 @@ features/disorder-effects
 :caption: References
 
 reference/references
+reference/privacy
 reference/connector-privacy
 ```
 

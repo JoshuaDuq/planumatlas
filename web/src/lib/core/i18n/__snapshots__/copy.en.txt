@@ -1433,6 +1433,7 @@
  "link": {
   "newTab": "(opens in a new tab)",
   "methods": "Methods",
+  "privacy": "Privacy",
   "methodsPage": "Method and limits",
   "aboutData": "About this data",
   "source": "Source code on GitHub",

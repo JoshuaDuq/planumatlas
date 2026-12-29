@@ -106,6 +106,17 @@ describe('the page policy the build writes', () => {
     expect([...policy.values()].flat().filter((source) => source.includes('*'))).toEqual([]);
   });
 
+  it('BUILD-16 the privacy page lists each outside server the policy allows, and no other', () => {
+    const allowed = [...directives(transform(page(''))).values()]
+      .flat()
+      .filter((source) => source.startsWith('https://'))
+      .map((source) => new URL(source).host);
+    const text = readFileSync(new URL('../../docs/reference/privacy.md', import.meta.url), 'utf8');
+    const table = text.slice(text.indexOf('| Server |')).split('\n\n')[0]!;
+    const listed = [...table.matchAll(/^\| `([^`]+)` \|/gm)].map(([, host]) => host);
+    expect(listed.sort()).toEqual(allowed.sort());
+  });
+
   it('BUILD-16 refuses a page without the charset it goes after', () => {
     expect(() => transform('<html><head><script>a()</script></head></html>')).toThrow(
       /no <meta charset="UTF-8" \/>/,

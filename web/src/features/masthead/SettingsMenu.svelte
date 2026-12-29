@@ -16,6 +16,7 @@
     COPYRIGHT,
     LICENCE_HREF,
     methodsHref,
+    privacyHref,
     SOURCE_HREF,
   } from '../../lib/core/methods.ts';
   import type { ThemeChoice } from '../../lib/state/theme.svelte.ts';
@@ -271,7 +272,7 @@
         <span>{copy.shortcuts}</span>
         {#if singleKeys}<kbd aria-hidden="true">?</kbd>{/if}
       </button>
-      <!-- The English methods site and, on phones, the source, in a new tab so the view stays here. -->
+      <!-- The English methods site, its privacy page and, on phones, the source, in a new tab so the view stays here. -->
       {#snippet newTab(
         href: string,
         label: string,
@@ -293,6 +294,7 @@
         </a>
       {/snippet}
       {@render newTab(methodsHref(), t(lang, 'link').methods, { hreflang: 'en' })}
+      {@render newTab(privacyHref(), t(lang, 'link').privacy, { hreflang: 'en' })}
       {#if provenanceReady}
         {@render item(t(lang, 'footer').provenance, onProvenance, { phone: true, dialog: true })}
       {/if}

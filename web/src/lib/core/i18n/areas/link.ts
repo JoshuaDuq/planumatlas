@@ -3,6 +3,7 @@ export const en = {
   newTab: '(opens in a new tab)',
   // The methods site (docs/) is in English only; the French names say so.
   methods: 'Methods',
+  privacy: 'Privacy',
   methodsPage: 'Method and limits',
   // The disclosure that says what a tab or tool shows, where its data come from and its caution.
   aboutData: 'About this data',
@@ -69,6 +70,7 @@ export const en = {
 export const fr: typeof en = {
   newTab: '(s’ouvre dans un nouvel onglet)',
   methods: 'Méthodes (en anglais)',
+  privacy: 'Confidentialité (en anglais)',
   methodsPage: 'Méthode et limites (en anglais)',
   aboutData: 'À propos de ces données',
   source: 'Code source sur GitHub',
