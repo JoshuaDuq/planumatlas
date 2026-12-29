@@ -4,7 +4,9 @@ import manifestUrl from '../../../../public/models/cdmd/manifest.json?url';
 import { fetchAsset } from '../core/assets/asset-cache.ts';
 import { createEngine } from './index.ts';
 
-vi.setConfig({ testTimeout: 180_000 });
+// Disposing the engine loses its context, which waits for the frames already sent: one of a cut can
+// take SwiftShader half a minute on a CI runner.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
 afterEach(() => vi.restoreAllMocks());
 
 /** The real engine on the CDMD manifest. */
