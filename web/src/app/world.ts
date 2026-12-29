@@ -358,7 +358,7 @@ export async function composeWorld(
     });
     const anatomy = createAnatomyCommands(context, {
       commands,
-      reader,
+      reader: excursions.inPlace,
       ui: {
         showDetail: ports.showDetail,
         showDetailInPlace: ports.showDetailInPlace,
@@ -393,7 +393,13 @@ export async function composeWorld(
         chooseExplorer: excursions.chooseExplorer,
         tractsExcursionOpen: () => excursions.tractsHeld,
         keepTracts: excursions.keepTracts,
-        forgetScenes: excursions.forget,
+        forgetScenes() {
+          excursions.forget();
+          anatomy.forgetFollowed();
+        },
+        hidInternal: () => excursions.hidInternal,
+        keepInternalHidden: excursions.keepInternalHidden,
+        frameDeficit: excursions.frameDeficit,
         rememberLessonScene(scene) {
           handedScene = scene;
           try {

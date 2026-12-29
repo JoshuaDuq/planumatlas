@@ -2,6 +2,7 @@
   import './layout.css';
   import { setContext } from 'svelte';
   import { getApp } from './application.svelte.ts';
+  import { LINK_TRACTS, notLoadedNotice } from '../lib/controller/links.ts';
   import { withEmbed } from '../lib/core/embed.ts';
   import { t } from '../lib/core/i18n/index.ts';
   import { subjectName } from '../lib/core/panels/header.ts';
@@ -79,7 +80,9 @@
         try {
           await commands.download(() => drawBundles(engine.tracts, ids));
         } catch (error) {
-          commands.fail('streamlines', error);
+          console.error(error);
+          const notice = notLoadedNotice(error, ['tracts'], app.session.state.lang);
+          app.session.notify({ ...notice, key: LINK_TRACTS });
         }
         tractsDrawn += 1;
       },
@@ -95,31 +98,42 @@
     return location.href;
   }
 
-  /** What an embedded stage's line names: what is on it, a region the reader picked, the subject. */
+  /** The link the frame was last given, in the address bar until it is applied. */
+  let given = location.href;
+  /** Open in Planum: the view on screen, or the link as given while a part of it did not load. */
+  const viewHref = () =>
+    withEmbed(app.session.state.notice?.kind === 'error' ? given : currentLink(), false);
+
+  /**
+   * What an embedded stage's line names: what is on it, a region the reader picked, the subject. A
+   * notice stands in place of all but the region: the frame has no panel to show it.
+   */
   const embedded = $derived.by(() => {
     const { world } = app;
-    if (!world) return { subject: subjectName(embed?.subject, app.language.current), shown: [] };
+    const { notice } = app.session.state;
+    if (!world)
+      return { notice, names: [subjectName(embed?.subject, app.language.current)].filter(Boolean) };
     const current = world.view.current;
     const region = current.selectedRegion;
+    const picked = region
+      ? [
+          `${world.catalog.label(region.id).name}, ${t(current.lang, 'sides').words[region.hemisphere]}`,
+        ]
+      : [];
+    if (notice) return { notice, names: picked };
     void tractsDrawn;
     const stageNames = onStage(current.lang, stageFacts(world)).map(({ title, details }) =>
       details.length ? `${title}: ${details.join('; ')}` : title,
     );
-    return {
-      subject: subjectName(world.engine.model.manifest.anatomy, current.lang),
-      shown: region
-        ? [
-            ...stageNames,
-            `${world.catalog.label(region.id).name}, ${t(current.lang, 'sides').words[region.hemisphere]}`,
-          ]
-        : stageNames,
-    };
+    const subject = subjectName(world.engine.model.manifest.anatomy, current.lang);
+    return { notice, names: [...stageNames, ...picked, subject] };
   });
 
   // Asked once, as the masthead does.
   const fullscreenAvailable = document.fullscreenEnabled;
 </script>
 
+<svelte:window onhashchange={() => (given = location.href)} />
 <!-- One tooltip for every `data-tooltip` on the page. -->
 <Tooltip />
 {#if embed}
@@ -144,9 +158,9 @@
   </StageRegion>
   <EmbedLine
     {lang}
-    subject={embedded.subject}
-    shown={embedded.shown}
-    viewHref={() => withEmbed(currentLink(), false)}
+    notice={embedded.notice}
+    names={embedded.names}
+    {viewHref}
     fullscreen={fullscreenAvailable
       ? {
           active: stage?.isFullscreen() ?? false,

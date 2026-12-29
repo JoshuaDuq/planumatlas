@@ -82,6 +82,60 @@ const dialogArrived = (name: string) =>
     return dialog;
   });
 
+describe('LINK-06 another subject chosen in the lists', () => {
+  const lists = () => document.querySelector<HTMLButtonElement>('.data-toggle')!;
+
+  test.each([
+    ['the keyboard', true],
+    ['a pointer', false],
+  ])('remembers a choice made from %s', async (_, keyboard) => {
+    published.anatomies = [
+      { id: 'cdmd', display_name: 'MGH CDMD “sub_013”', label: '', individual: true },
+      { id: 'mni152', display_name: 'MNI template', label: '', individual: false },
+    ];
+    const reopen = vi.fn();
+    await shell.open({ hash: '#anatomy=cdmd&lang=en', reopen });
+    const choose = async (element: Element) => {
+      if (!keyboard) return userEvent.click(element);
+      (element as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+    };
+    await choose(lists());
+    const subject = page.getByRole('toolbar', { name: 'Subject', exact: true });
+    await expect.element(subject).toBeVisible();
+    await choose(subject.getByRole('button', { name: /MNI template/ }).element());
+    expect(reopen).toHaveBeenCalledTimes(1);
+    expect(history.state).toMatchObject({ subject: 'MGH CDMD sub_013', keyboard });
+  });
+
+  const hash = '#anatomy=cdmd&tab=circuits&circuit=elsewhere&step=2&hemi=left&lang=en';
+  const state = {
+    subject: 'MNI template',
+    items: { circuit: 'A tour' },
+    region: null,
+    display: ['hemisphere'],
+    keyboard: true,
+  };
+
+  test('opens with focus on the lists again, saying once what this subject lacks', async () => {
+    await shell.open({ hash, state });
+    await expect.poll(() => document.activeElement).toBe(lists());
+    await expect
+      .element(page.getByText('Only on MNI template: A tour.', { exact: true }).first())
+      .toBeVisible();
+    expect(shell.engine.model.settings.hemisphere).toBe('both');
+    // The page's own link follows, so a reload of it is an ordinary one.
+    await expect.poll(() => history.state).toBeNull();
+    expect(location.hash).not.toContain('circuit=');
+  });
+
+  test('leaves focus on the page after a pointer choice', async () => {
+    await shell.open({ hash, state: { ...state, keyboard: false } });
+    await expect.poll(() => history.state).toBeNull();
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
 describe('what the masthead region holds', () => {
   test('the one banner is #masthead; the data bar sits between the brand and the buttons', async () => {
     await shell.open();

@@ -22,10 +22,22 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   methods page opens with a summary of its data, main result and limits.
 - A cortical landmark of a circuit is shown in its colour on a grey cortex, as deep landmarks were.
 - Pure alexia, colour anomia and other deficits of the underside of the cortex open with the internal
-  anatomy hidden where the cerebellum and brainstem cover their regions.
+  anatomy hidden where the cerebellum and brainstem cover their regions. It is shown again after the
+  deficit is closed or another atlas is chosen.
+- A deficit opens from another side where this shows all its regions and more than twice as much of the
+  least visible one.
 - **Back** returns to the previous region after a link in a definition.
 - Region definitions give the position, main role or effect of damage where one was missing, name the
   species when the evidence comes from animals, and cite stronger sources.
+- The search in **Circuits** also finds circuits by the heading they are listed under, such as "pain" or
+  "touch".
+- The searches in **Circuits** and **Deficits** treat hyphens as spaces in names. **Deficits** also finds
+  global, anomic, receptive and expressive aphasia.
+- Changing **Internal anatomy** keeps the selected structure when the new level has the same
+  segmentation of it. When the level divides the structure, a notice gives the number of parts.
+- After a change of **Subject**, a notice names the circuit, map or colour that the new subject lacks and
+  the region that was deselected. The camera turns to the regions of an open deficit.
+- CSV tables of published data end with the version and commit of Planum that exported them.
 
 ### Fixed
 
@@ -36,6 +48,13 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Parts and tables that hide the cortex to show a region say so and offer to restore the view.
 - The definitions of the upper posterior cingulate gyrus, the posterior insula and the occipital pole
   no longer state roles or effects that their sources do not support.
+- Embedded views show errors in the line under the model.
+- A link whose file cannot be downloaded names the part that did not load and offers **Retry**. A link
+  with unknown regions or tracts lists the identifiers that were not found.
+- Donor tissue and brainstem sections that fail to load show a message with **Retry**.
+- Cortical groups such as the insula keep their names when NextBrain is selected.
+- Screen readers announce a cleared selection together with "Anatomy loaded.", and keyboard focus returns
+  to the masthead after a change of **Subject**.
 
 ## [0.2.0] - 2026-12-26
 

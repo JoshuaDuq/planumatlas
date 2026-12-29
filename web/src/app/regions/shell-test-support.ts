@@ -32,11 +32,14 @@ export interface Shell {
    * Mounts the shell; with `start`, runs the app's start on the link, as main.ts does. The reader
    * has seen the guided tour unless `firstVisit`, and dismissed the NextBrain tip unless
    * `detailTip`, so each shows only where a case asks for it. `manifest` is the brain's, CDMD's
-   * unless given.
+   * unless given. `state` is the history entry's, as the page of another subject left it, and
+   * `reopen` stands in for the reload.
    */
   open(options?: {
     manifest?: Manifest;
     hash?: string;
+    state?: unknown;
+    reopen?: () => void;
     start?: boolean;
     tractAnatomy?: string;
     tractBundles?: FakeEngineOptions['tractBundles'];
@@ -57,6 +60,8 @@ export function createShell(): Shell {
     async open({
       manifest: shown = manifest,
       hash = '',
+      state = null,
+      reopen,
       start = true,
       tractAnatomy,
       tractBundles,
@@ -68,7 +73,7 @@ export function createShell(): Shell {
       localStorage.clear();
       if (!firstVisit) localStorage.setItem('planum.guide', 'seen');
       if (!detailTip) localStorage.setItem('planum.detail-tip', 'dismissed');
-      history.replaceState(null, '', `${location.pathname}${hash}`);
+      history.replaceState(state, '', `${location.pathname}${hash}`);
       shell.target = document.body.appendChild(document.createElement('div'));
       shell.target.id = 'app';
       shell.announcer = document.body.appendChild(document.createElement('p'));
@@ -84,7 +89,7 @@ export function createShell(): Shell {
         ...(tractBundles && { tractBundles }),
         ...(boundaryCertainty && { boundaryCertainty }),
       });
-      shell.app = createApp();
+      shell.app = createApp(reopen);
       mounted = mount(AppShell, { target: shell.target, ...shellOptions(shell.app) });
       flushSync();
       if (!start) return;

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_DISPLAY } from '../state/display-state.ts';
 import { createLinkWriter } from '../core/state/link-writer.ts';
 import { createSceneCommands } from '../core/state/scene-commands.ts';
 import { decodeState, encodeState } from '../core/state/url-state.ts';
 import { SCAN_ANATOMY } from '../core/assets/local-anatomy.ts';
+import { judgeLostFile } from '../core/assets/lost-file.svelte.ts';
+import { AssetError } from '../core/assets/published-assets.ts';
 import { t } from '../core/i18n/index.ts';
 import { createFakeEngine } from '../engine/fake.ts';
 import { createLessonStore, createSessionStore } from '../state/session.svelte.ts';
@@ -46,7 +48,11 @@ function setup(
   const calls: [string, ...unknown[]][] = [];
   const page = {
     history: {
-      replaceState: (_state: unknown, _title: string, url: string) => calls.push(['replace', url]),
+      state: null as unknown,
+      replaceState(state: unknown, _title: string, url: string) {
+        page.history.state = state;
+        calls.push(['replace', url]);
+      },
     },
     location: {
       hash: '',
@@ -147,6 +153,9 @@ function setup(
       tractsExcursionOpen: () => false,
       keepTracts() {},
       forgetScenes() {},
+      hidInternal: () => false,
+      keepInternalHidden() {},
+      frameDeficit() {},
       rememberLessonScene() {},
       openLandmark: async () => true,
       holdRoute() {},
@@ -276,6 +285,174 @@ describe('another subject', () => {
     expect(calls.map(([kind]) => kind)).toEqual(['cancel', 'replace', 'reload']);
     const { state } = decodeState(calls[1]![1] as string);
     expect(state).toEqual({ anatomy: 'your-scan', view: 'left', lang: 'en' });
+  });
+
+  const TRACT = {
+    id: 'corticospinal',
+    name: { en: 'Corticospinal tract', fr: 'Faisceau corticospinal' },
+    steps: [
+      { region: 'aseg:left:17', view: 'anterior' },
+      { region: 'destrieux:right:29', view: 'right' },
+      { region: 'pam50:left:gracile-fasciculus', view: 'posterior' },
+    ],
+  };
+  const withTract = { all: [TRACT], get: () => TRACT };
+  /** The template: no circuit, no visual field map and no thickness of its own. */
+  const template = {
+    ...published,
+    retinotopy: undefined,
+    cortical_thickness: undefined,
+  };
+
+  /** The page the subject `to` opens on, its link applied, after `from` chose it. */
+  async function choose(
+    from: ReturnType<typeof setup>,
+    to = 'mni152',
+    { hooks, ...extras }: Pick<Parameters<typeof setup>[2] & object, 'circuits' | 'hooks'> = {},
+  ) {
+    from.links.switchAnatomy(to);
+    const next: ReturnType<typeof setup> = setup({}, to, {
+      engineOptions: { manifest: template },
+      hooks: {
+        async openLandmark({ region }) {
+          next.engine.model.select(region);
+          return true;
+        },
+        ...hooks,
+      },
+      ...extras,
+    });
+    next.page.history.state = from.page.history.state;
+    const decoded = decodeState(from.calls[1]![1] as string);
+    next.session.setLang(decoded.state.lang!);
+    const notApplied = await next.links.restore(decoded, {});
+    next.links.report(notApplied);
+    return next;
+  }
+  const onStep = (step: number, state: object = {}) =>
+    setup(
+      { explorer: 'circuits', lesson: { circuit: TRACT.id, step, route: false }, ...state },
+      'cdmd',
+      {
+        circuits: withTract,
+      },
+    );
+
+  it('LINK-06 names a circuit the other subject lacks, and leaves the display it had set', async () => {
+    const from = onStep(0, { view: 'anterior', spinalCordVisible: true });
+    from.engine.model.setHemisphere('left');
+    from.engine.model.setCortexVisible(false);
+    from.engine.model.setCortexOpacity(0.5);
+    const { session, engine } = await choose(from);
+    expect(session.state.notice?.text).toBe('Only on MGH CDMD sub_013: Corticospinal tract.');
+    expect(engine.model.settings).toMatchObject({
+      hemisphere: 'both',
+      cortexVisible: true,
+      spinalCordVisible: false,
+      cortexOpacity: 0.5,
+    });
+    expect(session.state).toMatchObject({ view: 'oblique', explorer: 'circuits' });
+  });
+
+  it('LINK-06 keeps the hemisphere, cortex and view the reader chose over the circuit’s', async () => {
+    // The landmark is cortical, on the right and seen from the right.
+    const from = onStep(1, { view: 'superior' });
+    from.engine.model.setHemisphere('left');
+    from.engine.model.setCortexVisible(false);
+    const { session, engine } = await choose(from);
+    expect(engine.model.settings).toMatchObject({ hemisphere: 'left', cortexVisible: false });
+    expect(session.state.view).toBe('superior');
+  });
+
+  it('LINK-06 names a circuit map and a colour in the reader’s language, and leaves the map’s view', async () => {
+    const from = setup({
+      explorer: 'circuits',
+      lesson: { circuit: null, step: 0, map: 'visual-field', dot: { eccentricity: 5, angle: 90 } },
+      view: 'right',
+      internalVisible: false,
+      surfaceColor: 'thickness',
+    });
+    from.session.setLang('fr');
+    const { session, engine } = await choose(from);
+    expect(session.state.notice?.text).toBe(
+      'Uniquement sur MGH CDMD sub_013\u202f: Épaisseur corticale et Carte du champ visuel.',
+    );
+    expect(session.state.view).toBe('oblique');
+    expect(engine.model.settings).toMatchObject({ internalVisible: true, surfaceColor: 'atlas' });
+  });
+
+  it('LINK-06 says which selected region was dropped, unless the circuit selects its landmark again', async () => {
+    const plain = setup();
+    plain.engine.model.select('destrieux:left:29');
+    const { session, engine } = await choose(plain);
+    expect(engine.model.state.selectedRegion).toBeNull();
+    expect(session.state.notice).toMatchObject({
+      kind: 'info',
+      text: 'Selection cleared: Precentral gyrus, left.',
+    });
+
+    const from = onStep(1);
+    from.engine.model.select('destrieux:right:29');
+    const opened = await choose(from, 'mni152', { circuits: withTract });
+    expect(opened.engine.model.state.selectedRegion?.id).toBe('destrieux:right:29');
+    expect(opened.session.state.notice).toBeNull();
+  });
+
+  it.each([
+    { deficit: 'aphasia', on: 'has', internal: false, log: ['forget', 'keep hidden'] },
+    { deficit: 'elsewhere', on: 'lacks', internal: true, log: ['forget', 'keep hidden'] },
+  ])(
+    'LINK-06 the next subject, which $on the deficit, can give back the internal anatomy it hid',
+    async ({ deficit, internal, log }) => {
+      const from = setup({ explorer: 'deficits', selectedDeficit: deficit }, 'cdmd', {
+        hooks: { hidInternal: () => true },
+      });
+      from.engine.model.setInternalVisible(false);
+      const done: string[] = [];
+      const { engine } = await choose(from, 'mni152', {
+        hooks: {
+          forgetScenes: () => void done.push('forget'),
+          keepInternalHidden: () => void done.push('keep hidden'),
+        },
+      });
+      expect(engine.model.settings.internalVisible).toBe(internal);
+      expect(done).toEqual(log);
+    },
+  );
+
+  it.each([
+    { from: 'its own view', turned: true, cut: false, times: 1 },
+    { from: 'a named view', turned: false, cut: false, times: 0 },
+    { from: 'its own view on a cut', turned: true, cut: true, times: 0 },
+  ])(
+    'LINK-06 a deficit left on $from is framed on the next subject $times times',
+    async ({ turned, cut, times }) => {
+      const from = setup({ explorer: 'deficits', selectedDeficit: 'aphasia' });
+      vi.spyOn(from.engine.camera, 'orbitLink').mockReturnValue(
+        turned ? { position: [0, -300, 0], target: [0, 0, 0] } : null,
+      );
+      if (cut) await from.engine.sections.setMode('coronal');
+      const frameDeficit = vi.fn();
+      await choose(from, 'mni152', { hooks: { frameDeficit } });
+      expect(frameDeficit).toHaveBeenCalledTimes(times);
+    },
+  );
+
+  it('LINK-06 keeps internal anatomy the reader hid hidden on a subject without the deficit', async () => {
+    const from = setup({ explorer: 'deficits', selectedDeficit: 'elsewhere' });
+    from.engine.model.setInternalVisible(false);
+    const { engine } = await choose(from);
+    expect(engine.model.settings.internalVisible).toBe(false);
+  });
+
+  it('LINK-06 claims nothing of the other subjects when one of the two is the reader’s scan', async () => {
+    const onto = await choose(onStep(0), SCAN_ANATOMY);
+    expect(onto.session.state.notice?.text).toBe(
+      'Not available on this subject: Corticospinal tract.',
+    );
+    const from = setup({ surfaceColor: 'thickness' }, SCAN_ANATOMY);
+    const { session } = await choose(from, 'mni152');
+    expect(session.state.notice?.text).toBe('Not available on this subject: Cortical thickness.');
   });
 
   it('opens the scan again on its staged atlases, writing the view as it is now', () => {
@@ -877,6 +1054,138 @@ describe('what failed', () => {
   });
 });
 
+describe('a file a link needs that does not download', () => {
+  const lost = () => new AssetError('asset-fetch', 'offline');
+  const RETRY = 'A file could not be downloaded. Check the connection and try again.';
+  beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => {}));
+
+  it('LINK-27 says so with a retry that opens the link again, not that the link is wrong', async () => {
+    const { links, engine, session } = restorer();
+    const cut = vi.spyOn(engine.sections, 'setMode').mockRejectedValue(lost());
+    const notApplied = await links.restore(decodeState('cut=coronal&pos=-20&hemi=left'), {});
+    expect(notApplied).toEqual([]);
+    links.report(notApplied);
+    expect(session.state.notice).toMatchObject({
+      kind: 'error',
+      text: `Not loaded: section. ${RETRY}`,
+      action: 'retry',
+    });
+    cut.mockRestore();
+    session.retryNotice();
+    await vi.waitFor(() => expect(engine.sections.state.mode).toBe('coronal'));
+    expect(engine.sections.offset).toBeCloseTo(-20);
+    expect(session.state.notice).toBeNull();
+  });
+
+  it('LINK-27 says both what did not download and what the link names wrongly, and retries the first', async () => {
+    const { links, engine, session, highlights } = setup();
+    const atlas = vi.spyOn(engine.model, 'setAtlas').mockRejectedValue(lost());
+    // Without its atlas, the region of a link that names both cannot be selected.
+    const select = vi.spyOn(engine.model, 'select').mockImplementation(() => {
+      throw new Error('not drawn');
+    });
+    const link = 'atlas=hcp-mmp&region=hcp-mmp:left:1&mark=learning:corpus-callosum:blue';
+    links.report(await links.restore(decodeState(link), {}));
+    expect(session.state.notice!.text).toBe(
+      `Not loaded: atlas and selected region. ${RETRY} ` +
+        'Part of this link could not be used: your highlights. ' +
+        'Not available on this subject: learning:corpus-callosum.',
+    );
+    atlas.mockRestore();
+    select.mockRestore();
+    highlights.replace.mockClear();
+    session.retryNotice();
+    await vi.waitFor(() => expect(highlights.replace).toHaveBeenCalled());
+    expect(engine.model.settings.atlas).toBe('hcp-mmp');
+    expect(engine.model.state.selectedRegion?.id).toBe('hcp-mmp:left:1');
+    expect(session.state.notice).toBeNull();
+  });
+
+  it.each([
+    { link: 'tab=circuits&circuit=language&step=2', named: 'circuit step' },
+    { link: 'tab=anatomy&region=destrieux:left:29&cases=M2295', named: 'stroke cases' },
+  ])('LINK-27 names the $named that did not download', async ({ link, named }) => {
+    const { links, session, strokeCases } = restorer(
+      {},
+      { hooks: { openLandmark: () => Promise.reject(lost()) } },
+    );
+    strokeCases.known.mockRejectedValue(lost());
+    links.report(await links.restore(decodeState(link), {}));
+    expect(session.state.notice?.text).toBe(`Not loaded: ${named}. ${RETRY}`);
+  });
+
+  it('LINK-27 offers a reload once the site was updated, and says nothing once overtaken', async () => {
+    const { links, engine, session, commands } = restorer();
+    const cut = vi.spyOn(engine.sections, 'setMode');
+    cut.mockRejectedValue(new AssetError('asset-updated', 'gone'));
+    links.report(await links.restore(decodeState('cut=coronal'), {}));
+    expect(session.state.notice).toMatchObject({
+      action: 'reload',
+      text: t('en', 'errors').updated,
+    });
+    session.dismissNotice();
+    cut.mockImplementation(async () => {
+      commands.begin();
+      throw lost();
+    });
+    links.report(await links.restore(decodeState('cut=coronal'), {}));
+    expect(session.state.notice).toBeNull();
+  });
+
+  it.each<[string, string, (scene: ReturnType<typeof restorer>) => unknown]>([
+    ['atlas', 'atlas=hcp-mmp', ({ commands }) => commands.chooseAtlas('hcp-mmp')],
+    ['section', 'cut=coronal', ({ commands }) => commands.cut('axial', commands.begin())],
+  ])('LINK-27 the %s chosen again by hand retires the error', async (named, link, choose) => {
+    const scene = restorer();
+    const { links, engine, session } = scene;
+    vi.spyOn(engine.model, 'setAtlas').mockRejectedValueOnce(lost());
+    vi.spyOn(engine.sections, 'setMode').mockRejectedValueOnce(lost());
+    links.report(await links.restore(decodeState(link), {}));
+    expect(session.state.notice?.text).toBe(`Not loaded: ${named}. ${RETRY}`);
+    await choose(scene);
+    expect(session.state.notice).toBeNull();
+  });
+
+  it('LINK-27 says what did not download though the link’s deficit opens after it', async () => {
+    const { links, engine, session, commands } = restorer(
+      {},
+      { hooks: { openDeficit: () => void commands.begin() } },
+    );
+    vi.spyOn(engine.sections, 'setMode').mockRejectedValueOnce(lost());
+    links.report(await links.restore(decodeState('tab=deficits&deficit=aphasia&cut=axial'), {}));
+    expect(session.state.notice?.text).toBe(`Not loaded: section. ${RETRY}`);
+  });
+
+  it('LINK-27 an error still being judged when the next link opens is not said over it', async () => {
+    let answer!: () => void;
+    vi.stubGlobal('location', { pathname: '/' });
+    vi.stubGlobal(
+      'fetch',
+      () => new Promise((resolve) => (answer = () => resolve(new Response()))),
+    );
+    const { links, engine, session } = restorer();
+    const error = new TypeError('Failed to fetch dynamically imported module');
+    const judged = judgeLostFile(error);
+    vi.spyOn(engine.sections, 'setMode').mockRejectedValueOnce(error);
+    links.report(await links.restore(decodeState('cut=coronal'), {}));
+    links.report(await links.restore(decodeState('hemi=left'), {}));
+    answer();
+    await judged;
+    await Promise.resolve();
+    vi.unstubAllGlobals();
+    expect(session.state.notice).toBeNull();
+  });
+
+  it('LINK-27 the next link opened retires what the last one could not download', async () => {
+    const { links, engine, session } = restorer();
+    vi.spyOn(engine.sections, 'setMode').mockRejectedValueOnce(lost());
+    links.report(await links.restore(decodeState('cut=coronal'), {}));
+    expect(session.state.notice).not.toBeNull();
+    links.report(await links.restore(decodeState('hemi=left'), {}));
+    expect(session.state.notice).toBeNull();
+  });
+});
+
 describe('what a link leaves unnamed', () => {
   it('LINK-11 puts everything it does not name back to the defaults', async () => {
     const { restore, engine, session, lesson } = restorer();
@@ -1178,6 +1487,9 @@ describe('a link written on a whole route', () => {
         tractsExcursionOpen: () => excursions.tractsHeld,
         keepTracts: excursions.keepTracts,
         forgetScenes: excursions.forget,
+        hidInternal: () => excursions.hidInternal,
+        keepInternalHidden: excursions.keepInternalHidden,
+        frameDeficit: excursions.frameDeficit,
         rememberLessonScene: () => excursions.holdBeforeLesson(),
         openLandmark: excursions.openLandmark,
         holdRoute: excursions.holdRoute,
@@ -1271,6 +1583,23 @@ describe('highlights in the link', () => {
       await links.restore(decodeState('mark=aseg:left:17:blue,destrieux:left:9999:pink'), {}),
     ).toEqual(['mark']);
     expect(highlights.list).toEqual([]);
+  });
+
+  it('LINK-25 names the regions, parts and tracts this subject lacks, and counts those past five', async () => {
+    const { links, session } = setup();
+    const said = async (hash: string) => {
+      links.report(await links.restore(decodeState(hash), {}));
+      return session.state.notice?.text;
+    };
+    expect(await said('mark=aseg:left:17:blue,destrieux:left:9999:pink')).toBe(
+      'Part of this link could not be used: your highlights. ' +
+        'Not available on this subject: destrieux:left:9999.',
+    );
+    session.dismissNotice();
+    expect(await said('tab=diffusion&tracts=af-left,withdrawn&hidden=a,b,c,d,e,f')).toBe(
+      'Part of this link could not be used: hidden parts and tracts. ' +
+        'Not available on this subject: a, b, c, d, e, and 2 more.',
+    );
   });
 
   it('LINK-25 leaves out highlights a masthead colour lifted, so the link opens on that colour; set aside, they travel', () => {

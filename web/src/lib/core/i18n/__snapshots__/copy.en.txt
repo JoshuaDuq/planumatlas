@@ -1444,6 +1444,18 @@
    "[\"Alpha\"] → \"Part of this link could not be used: Alpha.\"",
    "[\"\"] → \"Part of this link could not be used: .\""
   ],
+  "notOnSubject": [
+   "[\"Alpha\"] → \"Not available on this subject: Alpha.\"",
+   "[\"\"] → \"Not available on this subject: .\""
+  ],
+  "onlyOn": [
+   "[\"Alpha\",\"\"] → \"Only on : Alpha.\"",
+   "[\"\",\"Alpha\"] → \"Only on Alpha: .\""
+  ],
+  "deselected": [
+   "[\"Alpha\"] → \"Selection cleared: Alpha.\"",
+   "[\"\"] → \"Selection cleared: .\""
+  ],
   "fields": {
    "anatomy": "subject",
    "atlas": "atlas",

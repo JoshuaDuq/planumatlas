@@ -1,19 +1,22 @@
 import type { CircuitMap } from '../core/learning/session.ts';
 import { START_DOT } from '../state/visual-field-map.svelte.ts';
+import { labelOf } from '../core/catalog/labels.ts';
 import { ALL_DOMAINS, validComparison } from '../core/catalog/neuropsych-domains.ts';
 import type { ClinicalCatalog } from '../core/clinical/catalog.ts';
 import { UNSTATED } from '../core/coordinates/spaces.ts';
 import { NEXTBRAIN_LEVEL, SCAN_ANATOMY, SUBREGION_LEVEL } from '../core/assets/local-anatomy.ts';
+import { onceJudged } from '../core/assets/lost-file.svelte.ts';
 import { tractCatalog } from '../core/diffusion/catalogs.ts';
 import type { Coordinates } from '../core/coordinates/spaces.ts';
-import { codeOf, linkNotice } from '../core/i18n/errors.ts';
-import { t } from '../core/i18n/index.ts';
+import { ASSET_CODES, codeOf, failureNotice, linkNotice } from '../core/i18n/errors.ts';
+import { circuitMapName, t } from '../core/i18n/index.ts';
 import type { Circuit, CircuitCatalog, Landmark } from '../core/learning/catalog.ts';
+import { subjectName } from '../core/panels/header.ts';
 import { checkLink } from '../core/state/link-check.ts';
 import type { KnownLinkIds } from '../core/state/link-check.ts';
 import { sameSubject } from '../core/state/link-writer.ts';
 import { applyReaderState as applyScene, readerState } from '../core/state/reader-state.ts';
-import type { ReaderState } from '../core/state/reader-state.ts';
+import type { ReaderFailure, ReaderState } from '../core/state/reader-state.ts';
 import { publishesSpinalCord } from '../core/state/scene-commands.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import { PARAMS, decodeState, encodeState } from '../core/state/url-state.ts';
@@ -28,6 +31,7 @@ import type { LinkStore } from '../state/link.svelte.ts';
 import type { LessonStore, SessionStore } from '../state/session.svelte.ts';
 import type { MapLayer, UserMapStore } from '../state/user-map.svelte.ts';
 import type { ViewStore } from '../state/view.svelte.ts';
+import { MAP_VIEWS } from './lesson.ts';
 import { MODES } from '../types/constants.ts';
 import type {
   Explorer,
@@ -35,6 +39,7 @@ import type {
   LinkInput,
   LinkState,
   LinkedMap,
+  Notice,
   ViewName,
 } from '../types/index.ts';
 
@@ -42,6 +47,60 @@ import type {
 const RETRIED: ReadonlySet<unknown> = new Set(['asset-fetch', 'noImage']);
 
 const CUT_LINKS: ReadonlySet<string> = new Set(['sagittal', 'coronal', 'axial', 'oblique']);
+
+/** The unknown ids a notice lists before it counts the rest. */
+const LISTED = 5;
+/** The key of an embedded frame's failed tracts, which stand beside the link's other failures. */
+export const LINK_TRACTS = 'link-tracts';
+const LINK = 'link';
+/** The key under which a scene command's next success retires a link's failed download, by parameter. */
+const RETIRED_BY = {
+  atlas: 'atlas',
+  detail: 'detail',
+  colors: 'colour',
+  cord: 'cord',
+  cut: 'cut',
+} as Record<string, string>;
+
+const listed = (items: readonly string[], lang: Language) =>
+  new Intl.ListFormat(lang, { type: 'conjunction' }).format(items);
+
+/** The parts of a link that did not load, by their parameters; a failed download is said and offers `retry`. */
+export function notLoadedNotice(
+  error: unknown,
+  params: readonly string[],
+  lang: Language,
+  retry?: () => void,
+): Notice {
+  const notice = failureNotice(error, lang, 'link', undefined, retry);
+  if (notice.action === 'reload') return notice;
+  const fields: Record<string, string | undefined> = t(lang, 'link').fields;
+  const names = [...new Set(params)].map((param) => fields[param] ?? param);
+  const text = t(lang, 'diffusion').notLoaded(listed(names, lang));
+  const lost = codeOf(error) === 'asset-fetch';
+  return { ...notice, text: lost ? `${text} ${t(lang, 'errors').download}` : text };
+}
+
+/**
+ * What the next subject's page says and undoes of the one left. The history entry carries it over
+ * the reload, until the first link written after it.
+ */
+export interface Departure {
+  /** The subject left; null for the reader's scan, whose items the published subjects also have. */
+  subject: string | null;
+  /** The open circuit or map and the colour by name, under their link parameters. */
+  items: Record<string, string>;
+  /** The region that was selected, with its side. */
+  region: string | null;
+  /** The display the open circuit or map set. */
+  display: (keyof LinkState)[];
+  /** The open deficit hid the internal anatomy. */
+  hidInternal: boolean;
+  /** The camera stood elsewhere than on a named view. */
+  turned: boolean;
+  /** Chosen from the keyboard, so focus returns to the masthead. */
+  keyboard: boolean;
+}
 
 /**
  * What restoring a link asks of the other controllers: the explorer, lesson and excursion
@@ -56,6 +115,12 @@ export interface LinkHooks {
   keepTracts(keep: boolean): void;
   /** Forget the scenes kept to return to after an excursion and after a lesson. */
   forgetScenes(): void;
+  /** The open deficit hid the internal anatomy that covers its regions. */
+  hidInternal(): boolean;
+  /** The deficit opened with it hidden on the subject just left, so leaving it gives it back. */
+  keepInternalHidden(): void;
+  /** Frame the open deficit's regions, as opening it does. */
+  frameDeficit(): void;
   /** Keep the scene as it now stands (`captureReaderState()`), to return to when the lesson a link opened is left. */
   rememberLessonScene(scene: ReaderState): void;
   /** Draw, select and frame a lesson's landmark; false once a later command took over. */
@@ -358,15 +423,62 @@ export function createLinks({
     );
   }
 
+  /** The display fields the open circuit or map set and the reader has not changed since. */
+  function setByLesson(state: Partial<LinkInput>): (keyof LinkState)[] {
+    const { circuit, circuitMap, circuitRoute, circuitStep } = state;
+    const set: Partial<LinkState> = {};
+    if (circuitMap) {
+      set.view = MAP_VIEWS[circuitMap as CircuitMap];
+      set.internalVisible = false;
+    } else if (circuit) {
+      const { steps } = circuits.get(circuit);
+      const landmark = circuitRoute ? null : steps[circuitStep!]!;
+      if (landmark) {
+        const { hemisphere, kind } = model.regions.get(landmark.region)!;
+        set.view = landmark.view;
+        set.hemisphere = hemisphere === 'midline' ? 'both' : hemisphere;
+        set.cortexVisible = kind === 'cortex';
+      }
+      if (steps.some(({ region }) => model.regions.get(region)?.atlas === 'pam50')) {
+        set.spinalCordVisible = true;
+      }
+    }
+    return (Object.keys(set) as (keyof LinkState & keyof LinkInput)[]).filter(
+      (key) => state[key] === set[key],
+    );
+  }
+
+  function departure(state: Partial<LinkInput>, keyboard: boolean): Departure {
+    const { lang } = session.state;
+    const { circuit, circuitMap, surfaceColor } = state;
+    const region = model.state.selectedRegion;
+    return {
+      subject:
+        view.current.anatomy === SCAN_ANATOMY ? null : subjectName(model.manifest.anatomy, lang),
+      items: {
+        colors: t(lang, 'display').surfaceColors[surfaceColor!],
+        ...(circuit && { circuit: circuits.get(circuit).name[lang] }),
+        ...(circuitMap && { map: circuitMapName(circuitMap as CircuitMap, lang) }),
+      },
+      region:
+        region &&
+        `${labelOf(region, lang)?.name ?? region.label}, ${t(lang, 'sides').words[region.hemisphere]}`,
+      display: setByLesson(state),
+      hidInternal: hooks.hidInternal(),
+      turned: state.orbit != null,
+      keyboard,
+    };
+  }
+
   /**
    * Another brain is another set of assets, so this re-enters through the URL rather than
    * mutating the model in place. The reader keeps their atlas, cut, view, panel and language;
    * selection, dissection, the exact camera and the MRI window belong to the current subject's
-   * parcels and intensities.
+   * parcels and intensities. The page that opens says what did not come along (`Departure`).
    */
-  function switchAnatomy(id: string) {
+  function switchAnatomy(id: string, keyboard = false) {
     if (id === view.current.anatomy) return;
-    openAnatomy(id);
+    openAnatomy(id, keyboard);
   }
 
   /** Opens the scan the reader's file was just built into: another brain, also over an earlier scan. */
@@ -386,14 +498,15 @@ export function createLinks({
         : staged === 'lobules' && state.detail !== NEXTBRAIN_LEVEL
           ? SUBREGION_LEVEL
           : state.detail;
-    page.history.replaceState(null, '', `#${encodeState({ ...state, detail })}`);
+    page.history.replaceState(departure(state, false), '', `#${encodeState({ ...state, detail })}`);
     reopen();
   }
 
-  function openAnatomy(id: string) {
+  function openAnatomy(id: string, keyboard = false) {
     link.cancel();
+    const state = linkState();
     const hash = encodeState({
-      ...linkState(),
+      ...state,
       anatomy: id,
       selectedRegion: null,
       focused: false,
@@ -412,7 +525,7 @@ export function createLinks({
       }),
     });
     // Replaced, not pushed: Back must not return to a link for the brain just left.
-    page.history.replaceState(null, '', `#${hash}`);
+    page.history.replaceState(departure(state, keyboard), '', `#${hash}`);
     reopen();
   }
 
@@ -474,21 +587,92 @@ export function createLinks({
     });
   }
 
+  // Links applied so far. An error still being judged when the next one opens is not said over it.
+  let opened = 0;
+
+  /** What failed to load, by the first field of each step, with the first download's error. */
+  function sayNotLoaded(
+    failures: readonly ReaderFailure[],
+    fields: readonly string[],
+    latest: () => boolean,
+    retry: () => void,
+  ) {
+    const coded = (code: string) => failures.find(({ error }) => codeOf(error) === code);
+    const { error } = coded('asset-updated') ?? coded('asset-fetch') ?? failures[0]!;
+    const lost = failures.filter((failure) => ASSET_CODES.has(codeOf(failure.error)));
+    const key = (lost.length === 1 && RETIRED_BY[lost[0]!.fields[0]!]) || LINK;
+    onceJudged(error, () => {
+      if (!latest()) return;
+      session.notify({ ...notLoadedNotice(error, fields, session.state.lang, retry), key });
+    });
+  }
+
+  /** What the subject left had and this one lacks, by name, and the selection that went with it. */
+  function sayLeft({ subject, items, region }: Departure, notApplied: readonly string[]) {
+    const { lang } = session.state;
+    const copy = t(lang, 'link');
+    const fields: Record<string, string | undefined> = copy.fields;
+    const dropped = new Set(notApplied);
+    // A step, route or dot means nothing without its circuit or map.
+    if (dropped.has('circuit') || dropped.has('map')) {
+      for (const part of ['step', 'route', 'dot']) dropped.delete(part);
+    }
+    // A scan lacks what both published subjects have, so nothing is one subject's only.
+    const only = view.current.anatomy === SCAN_ANATOMY ? null : subject;
+    const named = only === null ? [] : [...dropped].filter((field) => field in items);
+    const others = [...dropped].filter((field) => !named.includes(field));
+    const text = [
+      ...(named.length
+        ? [
+            copy.onlyOn(
+              listed(
+                named.map((field) => items[field]!),
+                lang,
+              ),
+              only!,
+            ),
+          ]
+        : []),
+      ...(others.length
+        ? [
+            copy.notOnSubject(
+              listed(
+                others.map((field) => items[field] ?? fields[field] ?? field),
+                lang,
+              ),
+            ),
+          ]
+        : []),
+      ...(region && !model.state.selectedRegion ? [copy.deselected(region)] : []),
+    ].join(' ');
+    if (text) session.notify({ kind: 'info', text });
+  }
+
   /**
    * Apply a decoded link to the anatomy on screen, field by field. Returns the link parameters
-   * that were not applied, or null when a later command took over. The address bar keeps the
-   * link until it has settled; the caller ends the notice hold with `report`.
+   * that were not applied, or null when a later command took over. What did not download is said
+   * here, with a retry, and so is what did not come from the subject just left. The address bar
+   * keeps the link until it has settled; the caller ends the notice hold with `report`.
    */
   async function restore(
     { state: linked, rejected }: { state: Partial<LinkState>; rejected: string[] },
     movement: MoveOptions,
   ): Promise<string[] | null> {
+    const mine = ++opened;
     const current = commands.begin();
     link.hold(current);
     // Released by the caller once the scene has settled, with the link's own notice.
     session.holdNotices();
+    // A link is a whole scene: an earlier failed download is no longer asked for.
+    for (const key of [LINK, LINK_TRACTS, ...Object.values(RETIRED_BY)]) session.resolveNotice(key);
     try {
-      const { state: valid, rejected: unknown } = checkLink(linked, known);
+      const { state: valid, rejected: unknown, missing } = checkLink(linked, known);
+      const left = page.history.state as Departure | null;
+      // A circuit this subject lacks takes the display it set with it.
+      if (left && (unknown.includes('circuit') || unknown.includes('map'))) {
+        for (const key of left.display) delete valid[key];
+      }
+      if (left?.hidInternal && !valid.selectedDeficit) delete valid.internalVisible;
       // End the Tracts excursion before the link applies its own display settings.
       if (hooks.tractsExcursionOpen() && valid.explorer !== 'diffusion') {
         hooks.keepTracts(false);
@@ -515,12 +699,7 @@ export function createLinks({
       userMap.removeLinked();
       const failures = await applyReaderState(target, current, movement);
       if (!current()) return null;
-      const present = new Set(Object.keys(linked).map((key) => PARAMS[key]));
-      for (const { fields, error } of failures) {
-        console.error(error);
-        const named = fields.filter((field) => present.has(field));
-        notApplied.push(...(named.length ? named : fields.slice(0, 1)));
-      }
+      for (const { error } of failures) console.error(error);
       hooks.forgetScenes();
       // Kept first, so the tab the link opens holds them over the link's own display.
       hooks.keepTracts(valid.keepTracts ?? false);
@@ -531,6 +710,7 @@ export function createLinks({
       session.setFunction(valid.selectedFunction ?? null);
       session.setPaintFrom(valid.selectedFunction ? (valid.paintFrom ?? null) : null);
       session.setDeficit(valid.selectedDeficit ?? null);
+      if (left?.hidInternal) hooks.keepInternalHidden();
       if (valid.circuit) {
         lesson.start(valid.circuit);
         lesson.go(valid.circuitStep ?? 0);
@@ -552,31 +732,31 @@ export function createLinks({
       if (valid.lesion) lesion.restore(valid.lesion, valid.lesionMode ?? 'lesion', tract);
       else if (valid.coordinate) {
         const placed = { entered: valid.coordinate, space: valid.coordinateSpace! };
-        let landing: Awaited<ReturnType<Coordinates['map']>> = null;
+        const fields = [PARAMS.coordinate!, PARAMS.coordinateSpace!];
+        let landing: Awaited<ReturnType<Coordinates['map']>> | undefined;
         try {
           landing = await coordinates!.map(placed.entered, placed.space);
+          if (!landing) notApplied.push(...fields);
         } catch (error) {
           console.error(error);
+          failures.push({ fields, error });
         }
         if (!current()) return null;
         if (landing) lesion.placeCoordinate(placed, landing, coordinates!.metadata.radius_mm);
-        else {
-          notApplied.push(PARAMS.coordinate!, PARAMS.coordinateSpace!);
-          if (lesion.sphere) lesion.remove();
-        }
+        else if (lesion.sphere) lesion.remove();
       } else if (lesion.sphere) lesion.remove();
       if (valid.strokeCases) {
-        let known = false;
-        if (strokeCases.available) {
-          try {
-            known = await strokeCases.known(valid.strokeCases);
-          } catch (error) {
-            console.error(error);
-          }
-          if (!current()) return null;
+        const fields = [PARAMS.strokeCases!];
+        let known: boolean | undefined;
+        try {
+          known = strokeCases.available && (await strokeCases.known(valid.strokeCases));
+        } catch (error) {
+          console.error(error);
+          failures.push({ fields, error });
         }
+        if (!current()) return null;
         if (known) strokeCases.show(valid.strokeCases);
-        else notApplied.push(PARAMS.strokeCases!);
+        else if (known === false) notApplied.push(...fields);
       }
       // A link is a whole scene: one without highlights clears the reader's.
       highlights.replace(valid.highlights ?? []);
@@ -603,7 +783,8 @@ export function createLinks({
           }
         } catch (error) {
           console.error(error);
-          notApplied.push(valid.circuitRoute ? PARAMS.circuitRoute! : 'step');
+          if (!current()) return null;
+          failures.push({ fields: [valid.circuitRoute ? PARAMS.circuitRoute! : 'step'], error });
         }
       }
       // The panel opens on what the link names, without raising a phone's sheet over its camera.
@@ -626,6 +807,33 @@ export function createLinks({
       if (!valid.atlas && explorer === 'deficits' && selectedDeficit) {
         hooks.openDeficit(selectedDeficit);
       }
+      const present = new Set(Object.keys(linked).map((key) => PARAMS[key]));
+      const failed = failures.map(({ fields }) => {
+        const named = fields.filter((field) => present.has(field));
+        return named.length ? named : fields.slice(0, 1);
+      });
+      // The link's values were checked, so beside a failed download the other steps failed for want of it.
+      const lost = failures.some(({ error }) => ASSET_CODES.has(codeOf(error)));
+      if (failures.length && (left || lost)) {
+        const retry = () => void apply({ state: valid, rejected: [] });
+        const parts = failed.map(([field]) => field!);
+        sayNotLoaded(failures, parts, () => mine === opened, retry);
+      } else notApplied.push(...failed.flat());
+      if (left) {
+        sayLeft(left, notApplied);
+        // The camera stays with the subject it was placed on, and a named view can hide the regions.
+        if (explorer === 'deficits' && selectedDeficit && left.turned && !valid.orbit) {
+          if (!sections.active) hooks.frameDeficit();
+        }
+        return [];
+      }
+      if (missing.length) {
+        const rest = missing.length - LISTED;
+        const { lang } = session.state;
+        const ids = missing.slice(0, LISTED);
+        if (rest > 0) ids.push(t(lang, 'diffusion').drawnMore(rest));
+        session.notify({ kind: 'info', text: t(lang, 'link').notOnSubject(ids.join(', ')) });
+      }
       return notApplied;
     } finally {
       link.release(current);
@@ -646,7 +854,11 @@ export function createLinks({
       return;
     }
     if (decoded.state.lang) session.setLang(followLanguage(decoded.state.lang));
-    // A restore that throws still ends its hold, or every later notice would wait unseen.
+    await apply(decoded);
+  }
+
+  /** `restore`, reported. One that throws still ends its hold, or every later notice would wait unseen. */
+  async function apply(decoded: Parameters<typeof restore>[0]) {
     let notApplied: string[] | null = null;
     try {
       notApplied = await restore(decoded, {});

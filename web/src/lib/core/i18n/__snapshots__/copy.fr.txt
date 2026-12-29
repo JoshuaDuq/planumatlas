@@ -1444,6 +1444,18 @@
    "[\"Alpha\"] → \"Une partie du lien n’a pas pu être utilisée<NNBSP>: Alpha.\"",
    "[\"\"] → \"Une partie du lien n’a pas pu être utilisée<NNBSP>: .\""
   ],
+  "notOnSubject": [
+   "[\"Alpha\"] → \"Non disponible sur ce sujet<NNBSP>: Alpha.\"",
+   "[\"\"] → \"Non disponible sur ce sujet<NNBSP>: .\""
+  ],
+  "onlyOn": [
+   "[\"Alpha\",\"\"] → \"Uniquement sur <NNBSP>: Alpha.\"",
+   "[\"\",\"Alpha\"] → \"Uniquement sur Alpha<NNBSP>: .\""
+  ],
+  "deselected": [
+   "[\"Alpha\"] → \"Sélection effacée<NNBSP>: Alpha.\"",
+   "[\"\"] → \"Sélection effacée<NNBSP>: .\""
+  ],
   "fields": {
    "anatomy": "sujet",
    "atlas": "atlas",

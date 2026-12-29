@@ -34,14 +34,16 @@ export interface KnownLinkIds {
 /**
  * What a decoded link names, judged against what this anatomy publishes.
  * `known` lists the ids on offer; a field naming anything else is dropped and
- * its link parameter returned in `rejected`, so the reader can be told.
+ * its link parameter returned in `rejected`, so the reader can be told. `missing` lists the unknown
+ * ids of the sets dropped whole for them.
  */
 export function checkLink(
   link: Partial<LinkState>,
   known: KnownLinkIds,
-): { state: Partial<LinkState>; rejected: string[] } {
+): { state: Partial<LinkState>; rejected: string[]; missing: string[] } {
   const state = { ...link };
   const rejected: string[] = [];
+  const missing = new Set<string>();
   const reject = (key: keyof LinkState) => {
     delete state[key];
     rejected.push(PARAMS[key]!);
@@ -49,6 +51,11 @@ export function checkLink(
   const region = (id: string) => {
     const record = known.regions.get(id);
     return Boolean(record) && record!.kind !== 'non-region';
+  };
+  const all = (ids: readonly string[], valid: (id: string) => boolean) => {
+    const unknown = ids.filter((id) => !valid(id));
+    for (const id of unknown) missing.add(id);
+    return !unknown.length;
   };
   const checks: [keyof LinkState, (value: never) => boolean][] = [
     ['atlas', (id: string) => known.atlases.has(id)],
@@ -58,14 +65,21 @@ export function checkLink(
     ['explorer', (id: string) => known.explorers.has(id)],
     ['selectedRegion', region],
     ['isolatedRegion', region],
-    ['hiddenRegions', (ids: string[]) => ids.every((id) => known.regions.has(id))],
+    ['hiddenRegions', (ids: string[]) => all(ids, (id) => known.regions.has(id))],
     ['selectedFunction', (id: string) => known.functions.has(id)],
     ['selectedDeficit', (id: string) => known.deficits.has(id)],
     ['circuit', (id: string) => known.circuits.has(id)],
     ['circuitMap', (id: string) => known.maps.has(id)],
-    ['tracts', (ids: string[]) => ids.every((id) => known.tracts.has(id))],
+    ['tracts', (ids: string[]) => all(ids, (id) => known.tracts.has(id))],
     // The reader highlights regions they can select; one unknown region and the set is not applied.
-    ['highlights', (marks: HighlightedRegion[]) => marks.every(({ region: id }) => region(id))],
+    [
+      'highlights',
+      (marks: HighlightedRegion[]) =>
+        all(
+          marks.map(({ region: id }) => id),
+          region,
+        ),
+    ],
     [
       'neurovault',
       (maps: LinkedMap[]) =>
@@ -126,5 +140,5 @@ export function checkLink(
   ) {
     reject('lesionTract');
   }
-  return { state, rejected };
+  return { state, rejected, missing: [...missing] };
 }
