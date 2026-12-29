@@ -12,6 +12,7 @@
   import { decimal, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as donorCopy from '../../lib/core/i18n/areas/donor.ts';
+  import { canvasRestores } from '../../lib/ui/canvas-restores.svelte.ts';
   import IconButton from '../../lib/ui/IconButton.svelte';
 
   let {
@@ -77,6 +78,7 @@
 
   $effect(() => {
     if (!canvas) return;
+    void canvasRestores(canvas);
     const context = canvas.getContext('2d')!;
     context.imageSmoothingQuality = 'high';
     context.drawImage(

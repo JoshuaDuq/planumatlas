@@ -10,6 +10,7 @@ import type {
   SectionsState,
   Vec3,
 } from '../../lib/engine/api.ts';
+import { canvasRestores } from '../../lib/ui/canvas-restores.svelte.ts';
 import { blendFa, drawSlice, drawTracts, faLevels } from './mpr-draw.ts';
 import type { Crop } from './mpr-draw.ts';
 
@@ -60,7 +61,7 @@ export interface PlaneSources {
  * Level and FA opacity draw it again from what it kept of its last drawing, each part by what it was
  * made from: the slice's samples, FA's levels and the tracts on it. The paint is named by its id and
  * the cut labels that draw it, so other cut labels sample the slice again. A plane nobody can see is
- * drawn when it is shown, and a canvas that replaced another is drawn afresh.
+ * drawn when it is shown, and a canvas that replaced another, or that the browser blanked, is drawn afresh.
  * Only the planes shown keep anything, and only while the MRI is open.
  */
 export function createPlaneCache<Id extends string = MprPlane>({ engine, fa }: PlaneSources) {
@@ -125,6 +126,7 @@ export function createPlaneCache<Id extends string = MprPlane>({ engine, fa }: P
           display.windowWidth,
           onPlane,
           faOpacity !== null && faOpacity,
+          canvasRestores(canvas),
         ]);
         const last = drawn.get(plane);
         if (last?.canvas === canvas && last.key === key) continue;

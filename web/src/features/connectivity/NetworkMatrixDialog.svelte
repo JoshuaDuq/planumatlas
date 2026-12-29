@@ -20,6 +20,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import * as words from '../../lib/core/i18n/areas/networkMatrix.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import { canvasRestores } from '../../lib/ui/canvas-restores.svelte.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { cellAt, matrixPixels, matrixSheet } from './network-matrix-draw.ts';
@@ -73,6 +74,7 @@
   });
   $effect(() => {
     if (!canvas || !matrix) return;
+    void canvasRestores(canvas);
     canvas.width = canvas.height = matrix.parcels.length;
     canvas.getContext('2d')!.putImageData(matrixPixels(matrix), 0, 0);
   });

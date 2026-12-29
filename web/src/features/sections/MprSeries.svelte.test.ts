@@ -11,6 +11,7 @@ import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { CoordinateSpaces, Language, Manifest } from '../../lib/types/index.ts';
 import { expectAxeClean, expectInkKept } from '../../lib/ui/a11y-test-support.ts';
+import { drawnPixels, resetGraphics } from '../../lib/ui/canvas-test-support.ts';
 import { createMprDialog } from './mpr-dialog.svelte.ts';
 import type { MprDialogController } from './mpr-dialog.svelte.ts';
 import Fixture from './mpr-test-support.svelte';
@@ -202,6 +203,14 @@ describe('SECT-40 serial sections', () => {
     expect(slices().length).toBe(before);
   });
 
+  test('are drawn again after the graphics process restarts, sampling nothing', async () => {
+    await series();
+    const before = slices().length;
+    for (const canvas of pictures()) resetGraphics(canvas);
+    await expect.poll(() => pictures().every((canvas) => drawnPixels(canvas) > 0)).toBe(true);
+    expect(slices().length).toBe(before);
+  });
+
   test('in French, the pictures are named in French', async () => {
     live.lang = 'fr';
     await render(Fixture, {
@@ -307,6 +316,27 @@ describe('SECT-43 Save PNG', () => {
     // Twelve pictures of 64 × 84 px, four to a row, and a 30 px footer.
     expect([sheet.naturalWidth, sheet.naturalHeight]).toEqual([256, 282]);
     await expect.poll(() => statusRegion().textContent).toBe('Saved the axial series as a PNG.');
+  });
+
+  test('saves the sections even while the canvases on screen are blank', async () => {
+    const sheets: HTMLCanvasElement[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      sheets.push(this);
+      return '';
+    });
+    await series();
+    const save = page.getByRole('button', { name: 'Save PNG, axial series' });
+    await userEvent.click(save);
+    for (const canvas of pictures())
+      canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height);
+    await userEvent.click(save);
+    const [shown, blank] = sheets.map(
+      (sheet) => sheet.getContext('2d')!.getImageData(0, 0, sheet.width, sheet.height).data,
+    );
+    expect(shown!.some((value, at) => value !== blank![at])).toBe(false);
   });
 });
 

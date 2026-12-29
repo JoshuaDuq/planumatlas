@@ -19,6 +19,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import * as labels from '../../lib/core/i18n/areas/donor-pair.ts';
   import * as text from '../../lib/core/i18n/areas/donor.ts';
+  import { canvasRestores } from '../../lib/ui/canvas-restores.svelte.ts';
   import ExternalLink from '../info/ExternalLink.svelte';
 
   let {
@@ -62,7 +63,9 @@
   // Only one copy of the existing bitmap. Pan and zoom move this canvas under
   // the same viewport as the outline and ruler in native plate coordinates.
   $effect(() => {
-    if (canvas) canvas.getContext('2d')!.drawImage(picture, 0, 0);
+    if (!canvas) return;
+    void canvasRestores(canvas);
+    canvas.getContext('2d')!.drawImage(picture, 0, 0);
   });
   export function recenter() {
     centre = null;

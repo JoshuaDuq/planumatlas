@@ -4,6 +4,7 @@ import manifest from '../../../../public/models/cdmd/manifest.json';
 import type { Region } from '../../lib/types/index.ts';
 import type { DonorPlate } from '../../lib/core/catalog/donor-sections.ts';
 import { expectInkKept } from '../../lib/ui/a11y-test-support.ts';
+import { drawnPixels, resetGraphics } from '../../lib/ui/canvas-test-support.ts';
 import DonorPair from './DonorPair.svelte';
 import DonorWindow from './DonorWindow.svelte';
 
@@ -67,4 +68,23 @@ test('forced colours keep the ink of the plate’s letters on their dark halo', 
   const marks = screen.container.querySelectorAll('.frame span');
   expect(marks).toHaveLength(4);
   await expectInkKept(marks);
+});
+
+test('the section is drawn again after the graphics process restarts', async () => {
+  const pixels = new ImageData(720, 720);
+  pixels.data.fill(255);
+  const screen = await render(DonorWindow, {
+    lang: 'en',
+    plate: PLATE,
+    code: 385,
+    name: 'Red nucleus',
+    picture: await createImageBitmap(pixels),
+    field: PLATE.field_mm,
+    outlines: true,
+    ruler: false,
+  });
+  const canvas = screen.container.querySelector('canvas')!;
+  await expect.poll(() => drawnPixels(canvas)).toBe(720 * 720);
+  resetGraphics(canvas);
+  await expect.poll(() => drawnPixels(canvas)).toBe(720 * 720);
 });

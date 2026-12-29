@@ -14,6 +14,7 @@ import type { TractFolder } from '../../lib/core/user-scan/tracts/folder.ts';
 import { VIEW_SIZE, type Planes } from '../../lib/core/user-scan/view.ts';
 import type { LicenceState, ScanWork, UserScanState } from '../../lib/state/user-scan.svelte.ts';
 import { expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
+import { resetGraphics } from '../../lib/ui/canvas-test-support.ts';
 import '../../app/layout.css';
 import Fixture from './scan-test-support.svelte';
 
@@ -340,10 +341,12 @@ describe('Scan dialog', () => {
     expect(dialog().querySelector('[role="status"]')!.textContent).toBe('Segmenting…');
 
     // The scan as read is drawn at once, with each plane's edge letters.
-    const pixel = (layer: number, plane = 0) => {
-      const canvas = dialog()
+    const layerCanvas = (layer: number, plane = 0) =>
+      dialog()
         .querySelectorAll<HTMLCanvasElement>('.scan-plane')
         [plane]!.querySelectorAll('canvas')[layer]!;
+    const pixel = (layer: number, plane = 0) => {
+      const canvas = layerCanvas(layer, plane);
       const at = Math.floor(canvas.width / 2);
       return [...canvas.getContext('2d')!.getImageData(at, at, 1, 1).data];
     };
@@ -376,6 +379,11 @@ describe('Scan dialog', () => {
     await expect.poll(() => pixel(2)[3]).toBeGreaterThan(0);
     // The right hemisphere is not fitted yet.
     expect(pixel(3)[3]).toBe(0);
+    // The scan, the labels and the surfaces come back after the graphics process restarts.
+    for (const layer of [0, 1, 2]) resetGraphics(layerCanvas(layer));
+    await expect.poll(() => pixel(0)).toEqual([90, 90, 90, 255]);
+    await expect.poll(() => pixel(1)).toEqual([0, 118, 14, 255]);
+    await expect.poll(() => pixel(2)[3]).toBeGreaterThan(0);
     expect(text('.scan-key')!.replace(/\s+/g, ' ')).toBe(
       'MindSnap’s labels White surface Pial surface',
     );

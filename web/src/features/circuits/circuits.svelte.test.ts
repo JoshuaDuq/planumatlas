@@ -12,6 +12,7 @@ import type { CircuitData } from '../../lib/core/learning/catalog.ts';
 import { loadTemplateCopy, t } from '../../lib/core/i18n/index.ts';
 import { currentItem } from '../../lib/core/workspace.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
+import { drawnPixels, resetGraphics } from '../../lib/ui/canvas-test-support.ts';
 import '../../app/layout.css';
 import { createWorld, deferred, manifest, type World } from './circuits-test-world.ts';
 import Fixture from './circuits-test-support.svelte';
@@ -211,6 +212,13 @@ describe('the whole route', () => {
     render(Fixture, { world, study: study as unknown as StudyTools });
     await openRoute('vision');
     await page.getByRole('button', { name: t('en', 'circuits').landmarkSections }).click();
+    await expect.element(page.getByRole('button', { name: 'Place the markers' })).toBeVisible();
+    const section = document.querySelector<HTMLCanvasElement>('dialog canvas')!;
+    const whole = section.width * section.height;
+    expect(drawnPixels(section)).toBe(whole);
+    // A restart of the graphics process blanks the section; it is drawn again.
+    resetGraphics(section);
+    await expect.poll(() => drawnPixels(section)).toBe(whole);
     await page.getByRole('button', { name: 'Place the markers' }).click();
     const frame = document.querySelector<HTMLElement>('dialog button.frame')!;
     const mark = () => frame.querySelector<HTMLElement>('.guess')?.style.left;

@@ -43,6 +43,7 @@
   import type { Language, ManifestAnatomy } from '../../lib/types/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import { REPEAT_GAP_MS } from '../../lib/ui/announcer.svelte.ts';
+  import { canvasRestores } from '../../lib/ui/canvas-restores.svelte.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { captureInvoker } from '../../lib/ui/focus.ts';
@@ -293,7 +294,7 @@
 
   // Each plane redrawn only when its picture changes, from what it kept (mpr-plane-cache.ts).
   const planes = createPlaneCache({ engine: () => engine, fa: () => fa });
-  function drawPlanes(preview: MprPlane | null) {
+  function drawPlanes(preview: MprPlane | null, into = canvases) {
     if (!reading) {
       planes.clear();
       return;
@@ -302,7 +303,7 @@
       display: reading.display,
       shown: visible,
       preview,
-      canvases,
+      canvases: into,
       frames,
       crops: crops!,
       sections: engineState.sections,
@@ -355,7 +356,9 @@
       if (!canvas || !width || !crop) continue;
       const frame = frames[plane];
       const shown = Boolean(outline && outlinesShown && visible.includes(plane));
-      const key = shown ? JSON.stringify([frame.center, frame.u, frame.v, crop, width]) : '';
+      const key = shown
+        ? JSON.stringify([frame.center, frame.u, frame.v, crop, width, canvasRestores(canvas)])
+        : '';
       const last = outlined.get(plane);
       if (last?.canvas === canvas && last.key === key) continue;
       outlined.set(plane, { canvas, key });
@@ -564,12 +567,14 @@
   function save(plane: MprPlane) {
     const { fieldOfView, size } = reading!.display;
     const crop = crops![plane];
-    if (canvases[plane]!.width !== crop.width) drawPlanes(null);
+    // Not the canvas on screen: that may be a half-size preview, or blank while the graphics restart.
+    const canvas = document.createElement('canvas');
+    drawPlanes(null, { ...canvases, [plane]: canvas });
     const link = document.createElement('a');
     const offset = position[AXES[plane]];
     const exact = plane === exactPlane;
     link.download = pngFileName(anatomy.subject, plane, offset, exact);
-    link.href = annotatedCopy(canvases[plane]!, {
+    link.href = annotatedCopy(canvas, {
       plane,
       position: millimetres(offset, lang, exact),
       space: copy.space,

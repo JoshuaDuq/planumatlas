@@ -162,11 +162,11 @@
   });
   // The localizer marks where the sections lie: the scan, its labels and paint, without tracts or FA.
   const localizerCache = createPlaneCache<'localizer'>({ engine: () => engine, fa: () => null });
-  $effect(() => {
+  function drawLocalizer(into: typeof canvases) {
     localizerCache.draw({
       display,
       shown: ['localizer'],
-      canvases,
+      canvases: into,
       frames: { localizer },
       crops: { localizer: localizerCrop },
       sections,
@@ -174,13 +174,13 @@
       tractsKey: null,
       faOpacity: null,
     });
-  });
-  $effect(() => {
+  }
+  function drawSections(into: typeof canvases) {
     batch = null;
     sectionCache.draw({
       display,
       shown: tiles.map((tile) => tile.id),
-      canvases,
+      canvases: into,
       frames: Object.fromEntries(tiles.map((tile) => [tile.id, tile.frame])),
       crops: Object.fromEntries(tiles.map((tile) => [tile.id, crop])),
       sections,
@@ -189,7 +189,9 @@
       faOpacity,
     });
     batch = null;
-  });
+  }
+  $effect(() => drawLocalizer(canvases));
+  $effect(() => drawSections(canvases));
   $effect(() => () => {
     sectionCache.clear();
     localizerCache.clear();
@@ -217,11 +219,20 @@
   function save() {
     const letters = (edges: readonly string[]) => edges.map((edge) => edgeLetter(edge, lang));
     const selectedLine = selectedPoint && lines[current];
+    // Not the canvases on screen: those are blank while the graphics restart.
+    const pictures = Object.fromEntries(
+      ['localizer', ...tiles.map((tile) => tile.id)].map((id) => [
+        id,
+        document.createElement('canvas'),
+      ]),
+    );
+    drawLocalizer(pictures);
+    drawSections(pictures);
     const link = document.createElement('a');
     link.download = `${subject}-${plane}-series.png`;
     link.href = seriesSheet({
       localizer: {
-        canvas: canvases.localizer!,
+        canvas: pictures.localizer!,
         label: `${planeName(across, lang)} ${at(localizerAt)}`,
         letters: letters(localizer.edges),
         ...(selectedLine && {
@@ -230,7 +241,7 @@
       },
       lines,
       sections: tiles.map((tile, index) => ({
-        canvas: canvases[tile.id]!,
+        canvas: pictures[tile.id]!,
         label: at(tile.position),
         ...(index === current &&
           selectedPoint && { crosshair: { x: selectedPoint[0], y: selectedPoint[1] } }),

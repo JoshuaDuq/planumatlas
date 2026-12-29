@@ -6,6 +6,7 @@ import manifest from '../../../../public/models/cdmd/manifest.json';
 import type { Region } from '../../lib/types/index.ts';
 import type { DonorPlate } from '../../lib/core/catalog/donor-sections.ts';
 import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+import { drawnPixels, resetGraphics } from '../../lib/ui/canvas-test-support.ts';
 import { FOCUS_TARGETS, registerFocusTarget } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
 import DonorSection from './DonorSection.svelte';
@@ -71,7 +72,9 @@ vi.mock('../../lib/core/catalog/donor-sections.ts', async (importOriginal) => ({
     reads.count += 1;
     await reads.gate;
     if (reads.fail) throw reads.lost(reads.fail);
-    const picture = await createImageBitmap(new ImageData(720, 720));
+    const pixels = new ImageData(720, 720);
+    pixels.data.fill(255);
+    const picture = await createImageBitmap(pixels);
     reads.pictures.push(picture);
     return {
       plate: { ...PLATE, joins: reads.joins, outline: reads.outline ?? PLATE.outline },
@@ -178,6 +181,16 @@ function drag(container: HTMLElement, ...shares: number[]) {
   for (const share of shares) at('pointermove', share);
   return () => at('pointerup', shares.at(-1)!);
 }
+
+test('the plate is drawn again after the graphics process restarts', async () => {
+  const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });
+  await screen.getByText('Donor tissue').click();
+  await expect.element(screen.getByRole('img')).toBeVisible();
+  const canvas = screen.container.querySelector('canvas')!;
+  await expect.poll(() => drawnPixels(canvas)).toBeGreaterThan(0);
+  resetGraphics(canvas);
+  await expect.poll(() => drawnPixels(canvas)).toBe(canvas.width * canvas.height);
+});
 
 test('a drag moves the zoomed view and stops at the plate’s edge; a new plate opens whole', async () => {
   const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });

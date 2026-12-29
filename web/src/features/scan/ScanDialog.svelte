@@ -26,6 +26,7 @@
   import type { Placed, UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import { canvasRestores } from '../../lib/ui/canvas-restores.svelte.ts';
   import { droppedFiles } from '../../lib/ui/dropped-files.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -474,8 +475,10 @@
     planes: Record<ViewPlane, Uint8Array | Uint8ClampedArray>,
   ) {
     for (const plane of VIEW_PLANES) {
-      const context = canvases[plane][layer]?.getContext('2d');
-      if (!context) continue;
+      const canvas = canvases[plane][layer];
+      const context = canvas?.getContext('2d');
+      if (!canvas || !context) continue;
+      void canvasRestores(canvas);
       const image = context.createImageData(VIEW_SIZE, VIEW_SIZE);
       const source = planes[plane];
       if (layer === 'labels') image.data.set(source);
@@ -498,6 +501,7 @@
       const canvas = canvases[plane][layer];
       const context = canvas?.getContext('2d');
       if (!canvas || !context) continue;
+      void canvasRestores(canvas);
       const style = getComputedStyle(canvas);
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.lineWidth = LINE_SCALE * 0.5;

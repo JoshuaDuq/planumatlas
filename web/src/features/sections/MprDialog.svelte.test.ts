@@ -13,6 +13,7 @@ import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { CoordinateSpaces, Language, Manifest } from '../../lib/types/index.ts';
 import { expectAxeClean, expectInkKept, withMedia } from '../../lib/ui/a11y-test-support.ts';
+import { drawnPixels, resetGraphics } from '../../lib/ui/canvas-test-support.ts';
 import { createMprDialog } from './mpr-dialog.svelte.ts';
 import { VIRIDIS, drawOutlines, pointOnPlane } from './mpr-draw.ts';
 import type { MprDialogController } from './mpr-dialog.svelte.ts';
@@ -1306,6 +1307,19 @@ describe('surface outlines', () => {
     expect(shown!.some((value, n) => value !== hidden![n])).toBe(true);
   });
 
+  test('a restart of the graphics process draws a plane and its outlines again, from what was kept, and no other plane', async () => {
+    scan('fitted');
+    await opened();
+    await expect.poll(() => inked('axial')).toBeGreaterThan(0);
+    const [slices, pixels] = [calls('slice').length, calls('pixels').length];
+    resetGraphics(canvas('axial'));
+    await expect.poll(() => drawnPixels(canvas('axial'))).toBeGreaterThan(0);
+    expect(calls('slice').length).toBe(slices);
+    expect(calls('pixels').length).toBe(pixels + 1);
+    resetGraphics(overlay('axial'));
+    await expect.poll(() => inked('axial')).toBeGreaterThan(0);
+  });
+
   test('a cortex meshed from the scan’s labels has no white surface, so no outlines', async () => {
     scan('no-webgpu');
     await opened();
@@ -1322,6 +1336,34 @@ describe('surface outlines', () => {
     await expect.element(page.getByText('The surfaces could not be loaded.')).toBeVisible();
     await expect.element(outlines()).not.toBeChecked();
     expect(logged).toHaveBeenCalledWith(new Error('offline'));
+  });
+});
+
+describe('a restart of the graphics process', () => {
+  test('draws every plane again when only the 3D view reports its return', async () => {
+    await opened();
+    await expect.poll(() => canvas('axial').width).toBe(SIZE);
+    const planes = ['axial', 'coronal', 'sagittal'].map(canvas);
+    for (const plane of planes) plane.getContext('2d')!.clearRect(0, 0, plane.width, plane.height);
+    document.body.dispatchEvent(new Event('webglcontextrestored'));
+    await expect.poll(() => planes.every((plane) => drawnPixels(plane) > 0)).toBe(true);
+  });
+
+  test('Save writes the MRI while the plane on screen is blank', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const saved: HTMLCanvasElement[] = [];
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      saved.push(this);
+      return '';
+    });
+    await opened();
+    await expect.poll(() => canvas('axial').width).toBe(SIZE);
+    const scanned = pixel(canvas('axial'), 40, 40);
+    canvas('axial').getContext('2d')!.clearRect(0, 0, SIZE, SIZE);
+    await page.getByRole('button', { name: 'Save PNG, axial', exact: true }).click();
+    expect(pixel(saved[0]!, 40, 40)).toEqual(scanned);
   });
 });
 

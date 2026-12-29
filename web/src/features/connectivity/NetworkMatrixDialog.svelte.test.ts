@@ -8,6 +8,7 @@ import { cellColour, pairR, readNetworkMatrix } from '../../lib/core/catalog/net
 import { networkName } from '../../lib/core/catalog/networks.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
 import { expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
+import { drawnPixels, resetGraphics } from '../../lib/ui/canvas-test-support.ts';
 import type { Rgb } from '../../lib/types/index.ts';
 import '../../styles/index.css';
 import { DIAGONAL } from './network-matrix-draw.ts';
@@ -77,6 +78,14 @@ describe('NETM-04 the network matrix dialog', () => {
       expect(pixel(i, j), `${i}, ${j}`).toEqual(cellColour(matrix, pairR(matrix, i, j)!));
     }
     expect(pixel(77, 77)).toEqual(DIAGONAL);
+  });
+
+  test('is drawn again after the graphics process restarts', async () => {
+    await render(NetworkMatrixDialog, props(true));
+    await loaded();
+    const canvas = dialog()!.querySelector('canvas')!;
+    resetGraphics(canvas);
+    await expect.poll(() => drawnPixels(canvas)).toBe(canvas.width * canvas.height);
   });
 
   test('names the pair under the pointer and its r', async () => {

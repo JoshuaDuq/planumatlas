@@ -28,6 +28,7 @@
     type Series,
     type View,
   } from './landmark-sections.ts';
+  import { canvasRestores } from '../../lib/ui/canvas-restores.svelte.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Select from '../../lib/ui/Select.svelte';
@@ -111,21 +112,21 @@
   });
 
   // Repaint only on a plane or scale change. The markers are separate from the T1 pixels.
-  function draw(canvas: HTMLCanvasElement, p: Plate) {
-    function paint(panel: Plate) {
-      try {
-        const pixels = tools.sections.t1Preview(panel.frame, panel.width, size);
-        const ctx = canvas.getContext('2d')!;
-        const buffer = ctx.createImageData(size, size);
-        buffer.data.set(pixels);
-        ctx.putImageData(buffer, 0, 0);
-      } catch (error) {
-        failure = error;
-      }
+  function paint(canvas: HTMLCanvasElement, panel: Plate) {
+    try {
+      const pixels = tools.sections.t1Preview(panel.frame, panel.width, size);
+      const ctx = canvas.getContext('2d')!;
+      const buffer = ctx.createImageData(size, size);
+      buffer.data.set(pixels);
+      ctx.putImageData(buffer, 0, 0);
+    } catch (error) {
+      failure = error;
     }
-    paint(p);
-    return { update: paint };
   }
+  const draw = (panel: Plate) => (canvas: HTMLCanvasElement) => {
+    void canvasRestores(canvas);
+    untrack(() => paint(canvas, panel));
+  };
   function point(event: MouseEvent, id: string) {
     if (!placing) return;
     if (event.detail === 0) {
@@ -188,7 +189,7 @@
 {/snippet}
 
 {#snippet picture(p: Plate, guess: Mark | undefined)}
-  <canvas width={size} height={size} use:draw={p} aria-hidden="true"></canvas>
+  <canvas width={size} height={size} {@attach draw(p)} aria-hidden="true"></canvas>
   {#each p.frame.edges as edge, i (edge)}
     <span class={'edge at' + i} aria-hidden="true">{edgeLetter(edge, lang)}</span>
   {/each}
