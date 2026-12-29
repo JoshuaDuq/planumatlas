@@ -1,6 +1,6 @@
 <!--
   Browse the anatomy as an APG treegrid.
-  U7's Treegrid is the grid: this component supplies its rows (a heading per section, a group
+  Treegrid is the grid: this component supplies its rows (a heading per section, a group
   row, a structure row) and its cells (the name, then one cell per side: a group's visibility eye,
   a structure's key). A structure is listed once, with a key for each side it has. Selection
   follows Enter, Space or a click, never focus, so arrowing through 180 areas says one row per key.
@@ -240,7 +240,7 @@
     return null;
   });
   // The primitive moves its Tab stop to the chosen row only when the choice changes. A region under
-  // a group that opens later gets the stop when it appears, as legacy `markSelection` did.
+  // a group that opens later gets the stop when it appears.
   const stopId = $derived(
     selected !== null && rows.some((row) => row.node.id === selected.rowId) ? selected.rowId : null,
   );

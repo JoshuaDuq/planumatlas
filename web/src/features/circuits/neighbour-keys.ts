@@ -2,7 +2,7 @@
  * Arrow-key walking through a group of buttons: ArrowDown and ArrowUp move
  * focus to the next or previous button and stop at the ends. Not a composite widget: every button
  * stays a Tab stop and no other key is handled. Keys with Alt, Ctrl, Meta or Shift held are left
- * alone (deviations/u6-list-nav-modifier-keys.md).
+ * alone.
  */
 export function neighbourKeys(root: HTMLElement): () => void {
   const onkeydown = (event: KeyboardEvent) => {

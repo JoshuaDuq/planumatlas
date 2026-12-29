@@ -636,7 +636,7 @@ describe('the link', () => {
     vi.advanceTimersByTime(1);
     expect(parts.written).toBe(2);
 
-    // E7 has already waited 250 ms for the camera to rest, so the link is written then, not 250 ms on.
+    // The engine has already waited 250 ms for the camera to rest, so the link is written then, not 250 ms on.
     engine.emit('cameraSettled', undefined);
     flushSync();
     vi.advanceTimersByTime(1);

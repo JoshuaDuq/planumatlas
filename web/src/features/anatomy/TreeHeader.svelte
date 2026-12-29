@@ -1,5 +1,5 @@
 <!--
-  The header over the tree: the browse scope beside it (A3's picker, as
+  The header over the tree: the browse scope beside it (the system picker, as
   `children`), and the one command that opens or closes every group.
 -->
 <script lang="ts">

@@ -1,4 +1,4 @@
-// The Tracts panel against the fake engine (F2): keyboard paths, focus hand-offs, live regions,
+// The Tracts panel against the fake engine: keyboard paths, focus hand-offs, live regions,
 // event order.
 import { flushSync, tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';

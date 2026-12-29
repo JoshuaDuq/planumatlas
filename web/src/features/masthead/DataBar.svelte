@@ -7,7 +7,7 @@
   Escape, a press elsewhere or focus leaving closes it.
   - where the atlas would be cut short, the internal anatomy yields, then the colour, then the subject;
   - `data-reference` on the root: the tract reference shows its name alone, with no popover;
-  - a download started from a list is announced (WCAG 4.1.3, deviation h3-load-announcements).
+  - a download started from a list is announced (WCAG 4.1.3).
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
@@ -64,16 +64,14 @@
     settingsOpen?: boolean;
     /** A list holds a choice still downloading: the status bar leaves that download to the bar. */
     choosing?: boolean;
-    /** S3's `chooseAtlas`. */
     onAtlas: (id: string) => unknown;
     /** The reader points at or focuses the Atlas list, or the summary that holds it. */
     onAtlasIntent: () => void;
-    /** S3's `chooseAtlasBorders`. */
     onBorders?: (atlas: string | null) => unknown;
     /** The composition lifts the paint first, then runs the colour command. */
     onSurfaceColor: (colour: SurfaceColor) => unknown;
     onDetail: (id: string) => unknown;
-    /** Another subject is another page: the link is rewritten and the page reloads (S4). */
+    /** Another subject is another page: the link is rewritten and the page reloads. */
     onAnatomy: (id: string) => void;
     /** The reader's own scan, opened under Subject. */
     scan: SubjectScan;
@@ -360,7 +358,7 @@
     };
   });
 
-  // A reference hides every control, so focus moves on before they go (deviation h3-focus-never-lost).
+  // A reference hides every control, so focus moves on before they go.
   const isReference = $derived(reference !== null);
   $effect.pre(() => {
     if (isReference && root?.contains(document.activeElement)) untrack(nextControl)?.focus();
@@ -383,7 +381,7 @@
       open = false;
     };
     // Marked handled: the page's own Escape would otherwise go on to clear the selection. On the
-    // document, as legacy, so it works when a click on a note left focus on the page.
+    // document, so it works when a click on a note left focus on the page.
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
@@ -537,7 +535,7 @@
     {#if reference}
       <div class="data-reference">
         <span class="data-label">{copy.subject}</span>
-        <!-- A tooltip trigger is reachable by keyboard (WCAG 1.4.13, 2.1.1: deviation h3-name-description-reachable). -->
+        <!-- A tooltip trigger is reachable by keyboard (WCAG 1.4.13, 2.1.1). -->
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <p
           class="study-name"

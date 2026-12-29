@@ -36,7 +36,7 @@
     /** The stage's size in CSS pixels. */
     width?: number;
     height?: number;
-    /** Receives `keys.model`, which the snapshot reads (G6). */
+    /** Receives `keys.model`, which the snapshot reads. */
     handle?: { model?: StageKeys['model'] };
     gizmo?: FakeEngine;
   }

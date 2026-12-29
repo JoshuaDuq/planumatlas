@@ -277,7 +277,7 @@ export function createStageLayout({
     sheetRoom = { width, height };
   }
 
-  /** Runs G3's fitting without signalling a refit; true when it changed the key band. */
+  /** Runs the colour keys' fitting without signalling a refit; true when it changed the key band. */
   function fitKeys(): boolean {
     if (!keyFitter) return false;
     const before = keyInset;
@@ -333,25 +333,25 @@ export function createStageLayout({
     get gutter() {
       return gutter;
     },
-    /** A raised phone sheet (H6): the dock is under it, so framing leaves no room for either. */
+    /** A raised phone sheet: the dock is under it, so framing leaves no room for either. */
     get sheetFull() {
       return sheetFull;
     },
     set sheetFull(full: boolean) {
       sheetFull = full;
     },
-    /** The section row's natural width with every control beside the slider (G4); 0 while there is no section bar. */
+    /** The section row's natural width with every control beside the slider; 0 while there is no section bar. */
     get sectionNeed() {
       return sectionNeed;
     },
     set sectionNeed(width: number) {
       sectionNeed = width;
     },
-    /** The section row folds its details behind the disclosure (G4 reads it for `data-compact`). */
+    /** The section row folds its details behind the disclosure (SectionBar's `data-compact`). */
     get sectionCompact() {
       return sectionCompact;
     },
-    /** Counts the webfont arrivals: widths measured before one are wrong after it (G4's section measure reads it). */
+    /** Counts the webfont arrivals: widths measured before one are wrong after it (SectionBar's measure reads it). */
     get fontEpoch() {
       return fontEpoch;
     },
@@ -422,7 +422,7 @@ export function createStageLayout({
       };
     },
 
-    /** The band the colour keys take off the framing rectangle (G3), and the size of the keys' host. */
+    /** The band the colour keys take off the framing rectangle, and the size of the keys' host. */
     setKeys(inset: { top: number; right: number }, size: Size) {
       const changed = inset.top !== keyInset.top || inset.right !== keyInset.right;
       keyInset = inset;
@@ -460,8 +460,8 @@ export function createStageLayout({
     },
 
     /**
-     * G3's fitting of the keys. It runs on every framing, after the dock is measured,
-     * and on every viewport change, which is every frame of a sheet drag: it must not force layout, so G3 builds it
+     * StageKeys' fitting of the keys. It runs on every framing, after the dock is measured,
+     * and on every viewport change, which is every frame of a sheet drag: it must not force layout, so StageKeys builds it
      * from sizes it has cached (its own ResizeObserver) and calls `setKeys` only with what changed.
      */
     setKeyFitter(fit: () => void): () => void {

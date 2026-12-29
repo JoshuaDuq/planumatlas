@@ -2,15 +2,14 @@
   Overlap with another cortical atlas: for a selected cortex
   region, the regions of the chosen atlas it overlaps, by area and share of its whole pial surface.
   Each declared pair is its own file, loaded the first time it is shown and kept.
-  R1's `comparison` slot mounts it and keeps it mounted, so the panel's and the list's open state
+  `RegionDetail` mounts it in its `comparison` slot and keeps it mounted, so the panel's and the list's open state
   survive from one selection to the next; it is `hidden`, not removed, when the
   manifest declares no comparison or the region is not cortex.
   - the data loads once, the first time the panel is shown, even while it is closed; Retry loads again;
   - a row is a toggle button that draws the overlap outline through `engine.comparison`; the latest
     request wins, and closing the panel, changing region or losing the outline drops it;
-  - a row stays a Tab stop when no outline can be drawn: `aria-disabled`, described by the view note
-    (deviations/r2-aria-disabled-rows.md); the status line is always mounted
-    (deviations/r2-status-live.md); Retry hands focus to the summary (deviations/r2-retry-focus.md).
+  - a row stays a Tab stop when no outline can be drawn: `aria-disabled`, described by the view note;
+    the status line is always mounted; Retry hands focus to the summary.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -618,7 +617,7 @@
       background: var(--border-subtle);
     }
 
-    /* Legacy zeroes whatever follows a section summary; the note's own 8px would show. */
+    /* Overrides the note's own 8px, which would show under the section summary. */
     .comparison :global(.comparison-status) {
       margin-top: 0;
     }

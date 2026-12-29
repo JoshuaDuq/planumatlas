@@ -9,7 +9,7 @@ describe('prefs', () => {
     delete (globalThis as Record<string, unknown>).localStorage;
   });
 
-  test('the keys are the ones the legacy viewer wrote, the guided tour’s, the NextBrain tip’s, the star count’s, the licence’s and the kept scan’s', () => {
+  test('the storage keys are the preferences’, the guided tour’s, the NextBrain tip’s, the star count’s, the licence’s and the kept scan’s', () => {
     expect(PREF_KEYS).toEqual({
       theme: 'planum.theme',
       language: 'planum-lang',

@@ -1,5 +1,4 @@
-// Ported key-action tests for the treegrid logic and the
-// pure helpers it adds. Departures from the legacy table are in deviations/u7-treegrid-keys.md.
+// Key-action tests for the treegrid logic and its pure helpers.
 import { describe, expect, test } from 'vitest';
 import {
   cellKeyAction,

@@ -1,4 +1,4 @@
-<!-- Fixture for the stage region tests: the region with a snippet standing in for I3b's stage status. Not shipped. -->
+<!-- Fixture for the stage region tests: the region with a snippet standing in for the stage status. Not shipped. -->
 <script lang="ts">
   import StageRegion from './StageRegion.svelte';
 

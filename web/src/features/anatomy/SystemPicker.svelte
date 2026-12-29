@@ -1,9 +1,8 @@
 <!--
-  The picker of one internal system:
-  a native select beside its visible label. A2 shows it under the scope while the list is of the
-  internal anatomy and no search is open, so it does not decide that itself. The select always shows
-  the system the display holds: a choice that fails or is overtaken is put back
-  (deviations/a3-system-value-sync.md).
+  The picker of one internal system: a native select beside its visible label. AnatomyExplorer shows
+  it under the scope while the list is of the internal anatomy and no search is open, so it does not
+  decide that itself. The select always shows the system the display holds: a choice that fails or is
+  overtaken is put back.
 -->
 <script lang="ts">
   import { t } from '../../lib/core/i18n/index.ts';

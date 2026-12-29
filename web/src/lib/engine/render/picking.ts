@@ -59,10 +59,10 @@ interface Press {
  * Dependencies are injected rather than imported, so this never reaches for
  * the scene module and the dependency graph stays acyclic.
  *
- * Hover names what the pointer is over; a click chooses it. What made hover
- * worth removing once was the raycast it cost on every frame of an orbit, so
- * hover never answers while a button is down, and answers the first move of a
- * frame at once and the rest of that frame's moves once, at its end.
+ * Hover names what the pointer is over; a click chooses it. A raycast
+ * on every frame of an orbit is costly, so hover never answers while a button
+ * is down, and answers the first move of a frame at once and the rest of that
+ * frame's moves once, at its end.
  */
 export function createPicker<Region extends { id: string }>({
   domElement,

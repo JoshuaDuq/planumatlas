@@ -2,9 +2,9 @@
   The whole route ahead of a lesson's landmarks: the circuit's name, the route it takes and what the
   stage's numbers mark. Then the open landmark: the
   circuit's name for the outline, the step's title (the focus target when a landmark opens), its side
-  and group, its role and explanation, and, once the reader has wandered to another region, a way back. The landmark's own
-  commands are the region's, which I1 renders below this in `RegionDetail`; `landmarkSelected` on the
-  model tells it which of its parts to leave out. Not a landmark region (deviations/x3-no-landmarks.md).
+  and group, its role and explanation, and, once the reader has wandered to another region, a way
+  back. The landmark's own commands are the region's, which `RegionDetail` renders below this;
+  `landmarkSelected` on the model tells it which of its parts to leave out. Not a landmark region.
 -->
 <script lang="ts">
   import { t } from '../../lib/core/i18n/index.ts';

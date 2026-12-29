@@ -1,4 +1,4 @@
-<!-- Fixture for the inspector tests: the frozen CDMD manifest (web/test/fixtures) and the published partitions behind the panel, as I1 composes them. Not shipped. -->
+<!-- Fixture for the inspector tests: the frozen CDMD manifest (web/test/fixtures) and the published partitions behind the panel, as the app composes them. Not shipped. -->
 <script lang="ts">
   import manifest from '../../../test/fixtures/cdmd-manifest.json';
   import cabNpFile from '../../../../public/models/cdmd/cab-np.json';

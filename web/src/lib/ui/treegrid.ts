@@ -1,5 +1,4 @@
-// Pure logic of the APG treegrid (https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/);
-// the departures are in docs/decisions/deviations/u7-treegrid-keys.md.
+// Pure logic of the APG treegrid (https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/).
 
 export interface TreegridNode<T> {
   id: string;

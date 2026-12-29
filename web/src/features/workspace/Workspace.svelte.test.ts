@@ -769,7 +769,7 @@ describe('large text and spacing', () => {
   });
 
   for (const width of [1280, 320]) {
-    test(`200 % text at ${width} px, in French, with an X3 stepper: contained, no overlap in the bar`, async () => {
+    test(`200 % text at ${width} px, in French, with a circuit stepper: contained, no overlap in the bar`, async () => {
       document.documentElement.style.fontSize = '200%';
       await page.viewport(width, 800);
       await mount(

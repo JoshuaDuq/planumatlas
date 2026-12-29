@@ -271,7 +271,7 @@ describe('DataBar lists', () => {
     await wide(barProps({ anatomies: [subjects[0]], detailLevels: ['learning'] }));
     expect(page.getByRole('toolbar', { name: 'Subject' }).elements()).toHaveLength(0);
     expect(page.getByRole('toolbar', { name: 'Internal anatomy' }).elements()).toHaveLength(0);
-    // One published subject is not a choice: the colophon names it (legacy hides the whole field).
+    // One published subject is not a choice: the colophon names it.
     expect(bar().querySelector('.study-name')).toBeNull();
     const captions = [...bar().querySelectorAll('.masthead-data .data-label')];
     expect(captions.map((caption) => caption.textContent)).toEqual(['Atlas', 'Colour']);

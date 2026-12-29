@@ -1,4 +1,4 @@
-// The Functions tab in Chromium, against the real S3 controller over the fake engine: the search,
+// The Functions tab in Chromium, against the real excursion controller over the fake engine: the search,
 // the list and its keys, the profile, every focus hand-off, the latest-wins run, the failure and
 // busy states, and the accessibility checks. The view-model's wording is
 // functions-view.test.ts.
@@ -464,7 +464,7 @@ describe('announcing results', () => {
     await expect.poll(() => announcer().textContent, { timeout: 2000 }).toBe(said);
   });
 
-  test('the other tabs that match follow the count (U1)', async () => {
+  test('the other tabs that match follow the count', async () => {
     mount();
     await search('aphasia');
     await expect
@@ -893,7 +893,7 @@ describe('areas', () => {
     await userEvent.keyboard('{Enter}');
     await expect.poll(() => document.activeElement?.id).toBe('selected-name');
     expect(meta().getAttribute('data-error')).toBe('false');
-    // The name is at the top of the scrolling panel, as legacy brought it.
+    // The name is at the top of the scrolling panel.
     const scroller = document.querySelector<HTMLElement>('.detail')!;
     expect(
       document.getElementById('selected-name')!.getBoundingClientRect().top -

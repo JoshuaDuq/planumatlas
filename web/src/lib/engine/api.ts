@@ -5,9 +5,6 @@
  * Nothing here names a Three.js or DOM-canvas type except the canvas
  * element itself. Points are RAS millimetres (`Vec3`), the units the links and
  * the manifest use; the engine converts to its own world metres inside.
- *
- * Ownership: F2 writes it, E7 implements it, and changes after merge go through
- * the serial engine-contract queue on the tracking issue.
  */
 import type { VisualFieldTerritories } from '../core/learning/visual-field.ts';
 import type { LanguageGrids } from '../core/learning/language-parcels.ts';
@@ -120,7 +117,7 @@ export interface EngineEvents {
   pick: { id: string; point: Vec3 | null };
   /**
    * The tract reference became active or inactive: the Tracts tab is open on an anatomy the tracts do not
-   * belong to. The engine has already reframed the last named view, as legacy did, and cleared the hover.
+   * belong to. The engine has already reframed the last named view and cleared the hover.
    */
   tractsActive: { active: boolean };
   /** The first tract reference finished loading; while it is shown, the engine has reframed it. */
@@ -148,52 +145,21 @@ export interface Emitter<Events> {
 }
 
 // ---------------------------------------------------------------------------
-// Published data the model carries
-// ---------------------------------------------------------------------------
-
-/** CAB-NP's partition (`manifest.cab_np` file). The atlas it colours is `atlas`. */
-export type CabNpData = CabNpPartition;
-
-/** The published functional divisions (`manifest.functional_regions` file). */
-export type FunctionalRegionsData = FunctionalRegions;
-
-/** The neuropsychological domains (`manifest.neuropsych_domains` file). */
-export type DomainsData = NeuropsychDomains;
-
-/** NextBrain's near ties per pair of touching labels (`manifest.boundary_certainty` file). */
-export type BoundaryCertaintyData = BoundaryCertainty;
-
-/** Receptor densities carried to regions by name (`manifest.receptor_fingerprints` file). */
-export type ReceptorFingerprintsData = ReceptorFingerprints;
-
-/** Stimulation responses carried to regions by the authors' labels (`manifest.stimulation_responses` file). */
-export type StimulationResponsesData = StimulationResponses;
-
-/** Resting functional connectivity between an atlas's areas (`manifest.functional_connectivity` file). */
-export type FunctionalConnectivityData = FunctionalConnectivity;
-
-/** ENIGMA's case–control differences per region (`manifest.disorder_effects` file). */
-export type DisorderEffectsData = DisorderEffects;
-
-/** NextBrain against aseg on aseg's grid (`manifest.segmentation_agreement` file). */
-export type SegmentationAgreementData = SegmentationAgreement;
-
-// ---------------------------------------------------------------------------
 // Model (BrainAtlas)
 // ---------------------------------------------------------------------------
 
 export interface EngineModel {
   readonly manifest: Manifest;
   readonly regions: ReadonlyMap<string, Region>;
-  readonly cabNp: CabNpData | null;
-  readonly functionalRegions: FunctionalRegionsData | null;
-  readonly domains: DomainsData | null;
-  readonly boundaryCertainty: BoundaryCertaintyData | null;
-  readonly receptors: ReceptorFingerprintsData | null;
-  readonly stimulation: StimulationResponsesData | null;
-  readonly connectivity: FunctionalConnectivityData | null;
-  readonly disorders: DisorderEffectsData | null;
-  readonly segmentationAgreement: SegmentationAgreementData | null;
+  readonly cabNp: CabNpPartition | null;
+  readonly functionalRegions: FunctionalRegions | null;
+  readonly domains: NeuropsychDomains | null;
+  readonly boundaryCertainty: BoundaryCertainty | null;
+  readonly receptors: ReceptorFingerprints | null;
+  readonly stimulation: StimulationResponses | null;
+  readonly connectivity: FunctionalConnectivity | null;
+  readonly disorders: DisorderEffects | null;
+  readonly segmentationAgreement: SegmentationAgreement | null;
   /** The grouped learning overview when published, else the first level. */
   readonly defaultDetail: string;
   /** Display settings: cheap, never walks the meshes. */
@@ -288,12 +254,10 @@ export interface EngineModel {
   setDetail(id: string, onProgress?: OnProgress): Promise<void>;
   /** Download the tissue envelopes; resolves at once once loaded. */
   ensureEnvelopes(onProgress?: OnProgress): Promise<void>;
-  /** Download the spinal cord's layer. */
-  ensureSpinalCord(onProgress?: OnProgress): Promise<void>;
   /**
    * Download one supplemental layer, whose regions draw nothing and cannot be selected until then;
-   * resolves at once once loaded. The cord's is `ensureSpinalCord`, and showing it stays the cord
-   * control's. Throws an `unknown-layer` error for a layer this anatomy does not publish.
+   * resolves at once once loaded. Showing the cord stays the cord control's. Throws an
+   * `unknown-layer` error for a layer this anatomy does not publish.
    */
   ensureSupplementalLayer(id: string, onProgress?: OnProgress): Promise<void>;
   /**
@@ -514,7 +478,7 @@ export interface EngineCamera {
   /** Where points in RAS millimetres fall on the canvas as the camera stands; null for one behind it. */
   project(points: readonly Vec3[]): (ScreenPoint | null)[];
 
-  /** One arrow key's turn, applied at once; releases the held view (decision 22). */
+  /** One arrow key's turn, applied at once; releases the held view. */
   orbitBy(turn: OrbitTurn): void;
   /** One Shift+arrow pan, applied at once and kept within what is drawn; releases the held view. */
   panBy(pan: OrbitPan): void;
@@ -556,7 +520,7 @@ export interface EngineComparison {
 // Tracts
 // ---------------------------------------------------------------------------
 
-/** NiiVue's `meshThicknessOn2D` in the tract MRI this replaced: what lies this close to a slice is drawn on it. */
+/** What lies this close to a slice is drawn on it, as NiiVue's `meshThicknessOn2D` does. */
 export const TRACT_SLAB_MM = 2;
 
 export interface EngineTracts {
@@ -815,7 +779,7 @@ export interface Engine extends Emitter<EngineEvents> {
   dispose(): void;
 }
 
-/** Options for the engine factory E7 implements. */
+/** Options for the engine factory. */
 export interface EngineOptions {
   /** The stage element the canvas is added to. */
   host: HTMLElement;

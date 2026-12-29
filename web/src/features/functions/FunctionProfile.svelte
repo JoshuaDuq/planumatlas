@@ -1,12 +1,10 @@
 <!--
-  The profile of one function: its name, the meta
-  line, the kind of evidence, the caveat, then the overview, or the areas and lesion checks, the
-  method and the citation. Not a landmark; the heading is the focus target
-  when a function opens, and the meta line is the one live text.
-  - one meta line stays in the page across profiles, so its text is announced when it changes
-    (deviations/x1-meta-status.md);
-  - an area's name comes from its content (deviations/x1-area-name.md) and the button stays
-    focusable while a run is in flight (deviations/x1-focusable-while-opening.md).
+  The profile of one function: its name, the meta line, the kind of evidence, the caveat, then the
+  overview, or the areas and lesion checks, the method and the citation. Not a landmark; the heading
+  is the focus target when a function opens, and the meta line is the one live text.
+  - one meta line stays in the page across profiles, so its text is announced when it changes;
+  - an area's name comes from its content and the button stays focusable while a run is in
+    flight.
 -->
 <script lang="ts">
   import { comparedIds } from '../../lib/core/catalog/neuropsych-domains.ts';

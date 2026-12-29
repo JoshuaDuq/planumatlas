@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { Region } from '../../types/index.ts';
-import { inspectorEmptyChrome, namesValue, sourceLabel } from './inspector.ts';
+import { namesValue, sourceLabel } from './inspector.ts';
 
 test('a source label names its atlas and keeps the ids apart, in the code voice', () => {
   assert.deepEqual(sourceLabel({ atlas: 'destrieux', source_label_id: 16 }, 'en'), {
@@ -38,48 +37,6 @@ test('past eight ids the row counts them and keeps the complete list', () => {
   assert.equal(label.atlas, 'NextBrain · 52 étiquettes');
   assert.equal(label.ids, null);
   assert.equal(label.all, ids.join(', '));
-});
-
-test('empty inspector is a hint; the title and facts stay reserved for a region', () => {
-  assert.deepEqual(inspectorEmptyChrome({ selectedRegion: null, explorer: 'anatomy' }), {
-    hideTitle: true,
-    hideHint: false,
-    hideFacts: true,
-    hideActions: true,
-  });
-});
-
-test('a deficit with no region hides the anatomy hint as well', () => {
-  const empty = inspectorEmptyChrome({ selectedRegion: null, explorer: 'deficits' });
-  assert.equal(empty.hideHint, true);
-  assert.equal(empty.hideTitle, true);
-  assert.equal(empty.hideActions, true);
-});
-
-test('the circuit introduction replaces the empty anatomical hint', () => {
-  assert.equal(inspectorEmptyChrome({ selectedRegion: null, explorer: 'circuits' }).hideHint, true);
-});
-
-test('a selected region keeps the hint and reveals its title, facts and actions', () => {
-  const selectedRegion = { id: 'destrieux:left:1' } as Region;
-  for (const explorer of ['anatomy', 'deficits'] as const) {
-    assert.deepEqual(inspectorEmptyChrome({ selectedRegion, explorer }), {
-      hideTitle: false,
-      hideHint: false,
-      hideFacts: false,
-      hideActions: false,
-    });
-  }
-});
-
-test('PANEL-17 with no region only Anatomy keeps the hint; every other tab hides it', () => {
-  for (const explorer of ['functions', 'deficits', 'circuits', 'diffusion'] as const) {
-    assert.deepEqual(
-      inspectorEmptyChrome({ selectedRegion: null, explorer }),
-      { hideTitle: true, hideHint: true, hideFacts: true, hideActions: true },
-      explorer,
-    );
-  }
 });
 
 test('PANEL-18 eight ids are listed, nine are counted and the full list is kept', () => {

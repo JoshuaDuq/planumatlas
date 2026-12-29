@@ -1,8 +1,8 @@
 <!--
-  Restore previous view: the one trailing action of the location bar, for
-  H5's `trailing` snippet. Shown while a deficit is open and the scene from before its excursion is
-  held. While any run is in flight it stays, draws as unavailable and says so with aria-disabled, so the focus the click put
-  here is not dropped (deviation x2-aria-disabled-while-opening).
+  Restore previous view: the one trailing action of the location bar, for its `trailing` snippet.
+  Shown while a deficit is open and the scene from before its excursion is held. While any run is in
+  flight it stays, draws as unavailable and says so with aria-disabled, so the focus the click put
+  here is not dropped.
 -->
 <script lang="ts">
   import { t } from '../../lib/core/i18n/index.ts';

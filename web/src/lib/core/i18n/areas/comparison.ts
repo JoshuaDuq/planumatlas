@@ -13,7 +13,7 @@ export const en = {
   loading: 'Loading atlas comparison…',
   highlightLoading: 'Loading overlap outline…',
   retry: 'Retry comparison',
-  // Spoken when the panel loads and after the CSV export (r2-status-live).
+  // Spoken when the panel loads and after the CSV export.
   ready: 'Atlas comparison loaded.',
   exported: 'Atlas comparison CSV downloaded.',
   viewNote:

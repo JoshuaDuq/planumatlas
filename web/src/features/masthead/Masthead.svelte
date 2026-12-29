@@ -1,9 +1,9 @@
 <!--
-  The masthead: the skip link, the brand, the data group H3 supplies as `data`, then
-  Full screen, Save image, Share, the GitHub link with its star count, Contact and the ⋯ settings panel. Full screen and Save image only
-  emit; G6 owns what they do. Save image and Share are menus (APG Disclosure, as ⋯ is): Save image
+  The masthead: the skip link, the brand, the data group supplied as `data`, then Full screen, Save
+  image, Share, the GitHub link with its star count, Contact and the ⋯ settings panel. Full screen and
+  Save image only emit. Save image and Share are menus (APG Disclosure, as ⋯ is): Save image
   offers 2× and 3× and Copy image, Share copies the address, whose hash holds the whole view, or
-  the frame a course page pastes. The page mounts one Tooltip (U5) for the `data-tooltip` triggers.
+  the frame a course page pastes. The page mounts one Tooltip for the `data-tooltip` triggers.
 -->
 <script lang="ts">
   import { onDestroy, tick, type Snippet } from 'svelte';
@@ -35,11 +35,11 @@
     /** The stage is fullscreen, from `fullscreenchange`: the labels become "Exit full screen". */
     fullscreen: boolean;
     provenanceReady: boolean;
-    /** The settings panel; H3's data popover closes it by setting this false. */
+    /** The settings panel; the data popover closes it by setting this false. */
     settingsOpen?: boolean;
-    /** The start failed: ⋯ is disabled, as legacy leaves it. */
+    /** The start failed: ⋯ is disabled. */
     settingsDisabled?: boolean;
-    /** The data group (H3), composed in by I3b. */
+    /** The data group (DataBar). */
     data?: Snippet;
     onSkipToModel: () => void;
     onLanguage: (lang: Language) => void;
@@ -95,7 +95,6 @@
   }
   $effect(() => registerFocusTarget(FOCUS_TARGETS.settings, settingsButton));
 
-  // Asked once, as legacy does.
   const fullscreenAvailable = document.fullscreenEnabled;
   // Firefox before 127 has no ClipboardItem, so no way to copy an image.
   const imageCopyable = typeof ClipboardItem === 'function';

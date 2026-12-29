@@ -1,7 +1,7 @@
 <!--
   The open deficit's profile, for the workspace's detail slot. The heading and
   the meta line stay mounted while no deficit is open, so the status region exists before its text
-  changes and the change is announced (deviation x2-status-live-region). What follows them is
+  changes and the change is announced. What follows them is
   mounted once per deficit (ProfileBody).
 -->
 <script lang="ts">

@@ -43,7 +43,7 @@ export function sampleName(raw: string, lang: Language): string {
 }
 
 /**
- * What is under the crosshair, then where that is (deviations/g5-unlabelled-sample.md): a sample with
+ * What is under the crosshair, then where that is: a sample with
  * no name is "Unlabelled". The region the stage's cut labels name there, `cutName`, worded by the
  * caller, is the name; the segmentation's structure and its aseg label number follow the position, as
  * the overlay inks that. Where agreement is shown, the voxel's category follows, so the picture's
@@ -113,21 +113,21 @@ export function seenFrom(plane: MprPlane, edges: readonly string[]): Side {
   return side;
 }
 
-/** The slider's visible label, and so its name (deviations/g5-slider-label-in-name.md). */
+/** The slider's visible label, and so its name. */
 export const positionLabel = (plane: MprPlane, lang: Language): string =>
   mprCopy(lang).positionLabel(planeName(plane, lang));
 
-/** What the Save PNG button says aloud after its visible words (deviations/g5-save-names.md). */
+/** What the Save PNG button says aloud after its visible words. */
 export const saveSuffix = (plane: MprPlane, lang: Language): string =>
   `, ${planeName(plane, lang).toLowerCase()}`;
 
-/** Said once the PNG is handed to the browser (deviations/g5-save-announce.md). */
+/** Said once the PNG is handed to the browser. */
 export const savedAnnouncement = (plane: MprPlane, lang: Language): string =>
   mprCopy(lang).saved(mprCopy(lang).adjective[plane]);
 
 /**
  * A picture's text alternative: how to use it, and which way each edge faces, since the letters are
- * drawn into the bitmap (deviations/g5-canvas-not-interactive.md).
+ * drawn into the bitmap.
  */
 export function canvasName(plane: MprPlane, edges: readonly string[], lang: Language): string {
   const words = mprCopy(lang);

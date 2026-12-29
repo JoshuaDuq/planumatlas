@@ -9,7 +9,7 @@
     name: string;
     /** The reason printed on the row, when it is the row's own. */
     reason: string | null;
-    /** On a hidden row: its name, which says why and what a press does (U5 tooltip). */
+    /** On a hidden row: its name, which says why and what a press does, as its tooltip. */
     tooltip: string | undefined;
     hidden: boolean;
     /** Nothing can undo what hides it: the row explains itself and does nothing. */

@@ -137,8 +137,7 @@ export interface FitScale {
  * caller is unaffected.
  *
  * `points` is a flat x, y, z list of the anatomy's own vertices. An empty list
- * would fit nothing and return a zero distance, so it is refused (see
- * docs/decisions/deviations/e1-render-primitives.md).
+ * would fit nothing and return a zero distance, so it is refused.
  */
 export function fitDistance(
   camera: PerspectiveCamera,

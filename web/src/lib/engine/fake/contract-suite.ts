@@ -261,7 +261,7 @@ export function defineEngineContract(
 
       it('refuses to prefetch what is not an atlas or a detail level', async () => {
         const { engine } = world();
-        // A supplemental layer loads with its own command (the E4b review).
+        // A supplemental layer loads with its own command.
         await assert.rejects(engine.model.prefetchLayer('pam50'), rejectsWith('unknown-layer'));
         await assert.rejects(
           engine.model.prefetchLayer('no-such-layer'),

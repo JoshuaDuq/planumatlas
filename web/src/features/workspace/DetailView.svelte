@@ -1,8 +1,8 @@
 <!--
-  The workspace's detail view: one reading surface, in legacy's order: the lesson's
+  The workspace's detail view: one reading surface, in this order: the lesson's
   profile and its action status, the function and deficit profiles, the region, the deficits related to
   it, the lesson's notes and the lessons through it. Each part draws itself only where it applies. The
-  legacy sibling rules on the region are its `landmarkSelected` and `underProfile` props.
+  region's `landmarkSelected` and `underProfile` props tell it which profile stands above it.
 
   The search of the tab in front is an icon in the location bar above it (`LocationBar`), so the
   subject's title comes right after the navigation (2026-11-20 review).
@@ -539,7 +539,7 @@
           />
         {/snippet}
         {#snippet relatedCircuits()}
-          <!-- The lesson's notes come before the lessons through the region, as in legacy; never both at once. -->
+          <!-- The lesson's notes come before the lessons through the region; never both at once. -->
           <CircuitNotes model={circuits} {deficitName} />
           <RelatedCircuits model={circuits} overlaps={world.regionOverlaps.data} />
         {/snippet}
@@ -582,7 +582,7 @@
     .report-failed {
       color: var(--danger);
     }
-    /* The phone sheet: H6's #inspector carries the home-indicator padding, so there is one rule. */
+    /* The phone sheet: Sheet's #inspector rule carries the home-indicator padding, so there is one rule. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .detail-body {
         -webkit-overflow-scrolling: touch;

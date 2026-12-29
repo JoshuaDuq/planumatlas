@@ -1,4 +1,4 @@
-// A fake roving group for the node unit and parity tests, shared by both.
+// A fake roving group for the node unit tests.
 
 export interface FakeItem {
   index: number;

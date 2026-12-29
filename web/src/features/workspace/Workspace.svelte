@@ -10,7 +10,7 @@
   APG Tabs with manual activation (decision 0004): arrows, Home and End move focus, Enter, Space or a
   click choose, because choosing Tracts can swap the whole scene. It is hand-written because a library
   tablist puts a stub tabpanel per mode in the page and reports no activation of the mode already
-  chosen, which here means Back (deviations/h5-tabpanel-semantics.md).
+  chosen, which here means Back.
 -->
 <script lang="ts">
   import { tick, untrack, type Snippet } from 'svelte';
@@ -45,13 +45,13 @@
     /** Where in its mode the detail sits: a lesson's circuit. */
     place: string | null;
     notice: NoticeState | null;
-    /** `rails` owns the selection strip; the sheet has its own in its grip (H6). */
+    /** `rails` owns the selection strip; the sheet has its own in its grip. */
     shell?: 'rails' | 'sheet';
     list?: Snippet;
     detail?: Snippet;
-    /** The circuit stepper (X3), in the location bar. */
+    /** The circuit stepper, in the location bar. */
     stepper?: Snippet;
-    /** The restore action (S3), in the location bar. */
+    /** The restore action, in the location bar. */
     trailing?: Snippet;
     /** A detail opened from another detail has its own parent. */
     detailBack?: { label?: string; place?: string; busy?: boolean; onclick: () => void };
@@ -427,7 +427,7 @@
     }
     /*
      * One task panel beside the anatomy; its parts are the panel's own flex items.
-     * :where keeps this at zero specificity, so H1a's phone rule (#workspace-panel { display: contents })
+     * :where keeps this at zero specificity, so the phone rule (#workspace-panel { display: contents })
      * wins and the sheet keeps the panel's children as its grid items.
      */
     :global(:where(#workspace-panel)) {

@@ -1,5 +1,5 @@
 // How the Linked MRI dialog moves the shared crosshair and opens, over the fake engine's sections
-// (real clamping and validation, a synthetic scan). Fixed expected values; no legacy import.
+// (real clamping and validation, a synthetic scan). Fixed expected values.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import manifest from '../../../../public/models/cdmd/manifest.json' with { type: 'json' };
 import template from '../../../../public/models/mni152/manifest.json' with { type: 'json' };

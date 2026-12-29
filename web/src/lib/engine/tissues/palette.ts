@@ -126,19 +126,15 @@ export function labelVisible(label: Label, state: PaletteState, lookup?: Palette
   return true;
 }
 
-/** Whether a cut face shows the parcellation's own published colours. */
 export const usesAtlasColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
   state.surfaceColor === 'atlas';
 
-/** Whether a cut face carries the network colours the surface is carrying. */
 export const usesNetworkColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
   state.surfaceColor === 'network';
 
-/** Whether a cut face carries the colours of Yeo's 17 networks the surface is carrying. */
 export const usesNetwork17Colors = (state: Pick<PaletteState, 'surfaceColor'>) =>
   state.surfaceColor === 'network-17';
 
-/** Whether a cut face carries the arterial territory colours the surface is carrying. */
 export const usesTerritoryColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
   state.surfaceColor === 'territory';
 
@@ -154,15 +150,12 @@ export const usesCerebellarColors = (state: Pick<PaletteState, 'surfaceColor'>) 
 export const usesCabNpColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
   state.surfaceColor === 'cab-np';
 
-/** Whether a cut face carries the lobe colours the surface is carrying. */
 export const usesLobeColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
   state.surfaceColor === 'lobe';
 
-/** Whether a cut face carries the lobe-family region colours the surface is carrying. */
 export const usesFamilyColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
   state.surfaceColor === 'lobe-regions';
 
-/** Whether a panel's paint is drawn over the surface colour, on a cut face as on the surface. */
 export const usesPaint = (state: Pick<PaletteState, 'paint'>) => Boolean(state.paint);
 
 /** A published sRGB colour, converted the way the surfaces' glTF factors are. */

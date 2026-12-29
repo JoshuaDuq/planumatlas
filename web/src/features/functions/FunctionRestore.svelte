@@ -1,8 +1,7 @@
 <!--
-  Restore previous view: the scene from before
-  this excursion's first function or deficit. Rendered by I1 into the location bar's `trailing`
-  slot. While a run is in flight it stays in the page and only says it is unavailable, so the
-  control the reader just pressed keeps focus (deviations/x1-restore-focus.md).
+  Restore previous view: the scene from before this excursion's first function or deficit. Rendered
+  into the location bar's `trailing` slot. While a run is in flight it stays in the page and only says
+  it is unavailable, so the control the reader just pressed keeps focus.
 -->
 <script lang="ts">
   import { t } from '../../lib/core/i18n/index.ts';

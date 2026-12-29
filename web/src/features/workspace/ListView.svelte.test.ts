@@ -1,6 +1,6 @@
 // The workspace's lists composed as the app mounts them, over the fake engine and the published
 // catalogues: a search in one tab offers the other tabs that find the same words and carries the
-// words there (U1).
+// words there.
 import '../../styles/index.css'; // The page's styles: a hidden panel takes no focus, as in the app.
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';

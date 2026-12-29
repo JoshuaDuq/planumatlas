@@ -1,5 +1,5 @@
 <!--
-  Fixture for the sheet tests: the page grid the composing chunk (I1/I2) builds, with the real Workspace
+  Fixture for the sheet tests: the page grid the app builds, with the real Workspace
   in the sheet, a stage host, and the callbacks recorded. Not shipped.
 -->
 <script lang="ts">

@@ -25,9 +25,9 @@ export interface KnownLinkIds {
   coordinateSpaces: Pick<ReadonlySet<string>, 'has'>;
   /** NeuroVault's maps can be drawn: a published brain its templates are registered to, not a reader's scan. */
   neurovault: boolean;
-  /** The anatomy's own tract bundles a lesion reaches; none on an anatomy without tracts of its own. */
   /** The bundles the Tracts tab lists. */
   tracts: ReadonlySet<string>;
+  /** The anatomy's own tract bundles a lesion reaches; none on an anatomy without tracts of its own. */
   lesionBundles(lesion: NonNullable<LinkState['lesion']>): readonly string[];
 }
 

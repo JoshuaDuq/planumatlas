@@ -1,5 +1,5 @@
 // The guided circuits a cortical region reaches through another atlas, over the real catalogues and the
-// S3 controller. The direct links are circuits.svelte.test.ts's; the pure rules circuits-view.test.ts's.
+// excursion controller. The direct links are circuits.svelte.test.ts's; the pure rules circuits-view.test.ts's.
 import { flushSync } from 'svelte';
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';

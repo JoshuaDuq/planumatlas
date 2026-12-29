@@ -7,11 +7,11 @@ import { NVImage, NVMeshLoaders } from '@niivue/niivue';
 import { Vector3 } from 'three';
 import { test } from 'vitest';
 import type { TractCatalog } from '../../core/diffusion/catalogs.ts';
-import { validateVolume } from '../../core/diffusion/validation.ts';
-import type { DiffusionVolume } from '../../core/diffusion/validation.ts';
 import { readRepoJson, readRepoYaml, repoRoot } from '../../../../test/repo.ts';
 import { RAS_MM_TO_WORLD } from './native-geometry.ts';
 import { streamlineLengths, summarizeLengths } from './streamlines.ts';
+import { validateVolume } from './volume-test-support.ts';
+import type { DiffusionVolume } from './volume-test-support.ts';
 
 interface FileRecord {
   file: string;

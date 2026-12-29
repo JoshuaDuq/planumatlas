@@ -47,7 +47,7 @@ describe('createMedia', () => {
     expect(media.reducedMotion).toBe(false);
   });
 
-  test('the queries are the legacy ones', () => {
+  test('the queries match phones, sideways phones, coarse pointers and reduced motion', () => {
     expect(PHONE_QUERY).toBe(
       '(max-width: 800px), (max-height: 480px) and (orientation: landscape)',
     );

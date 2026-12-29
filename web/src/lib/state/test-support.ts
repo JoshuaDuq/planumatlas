@@ -1,5 +1,4 @@
-// Fakes for the node unit and parity tests: storage, the OS colour scheme, animation frames and the document.
-// Legacy and new modules read the same globals, so one set of fakes drives both.
+// Fakes for the node unit tests: storage, the OS colour scheme, animation frames and the document.
 
 export function fakeStorage(initial: Record<string, string> = {}) {
   const store = { ...initial };

@@ -2,8 +2,8 @@
   The Anatomy explorer: the search field above, and
   below it either the search's results or the tree with its scope. A search replaces the tree (and
   its header) in place and a chosen result brings it back; the tree stays mounted while hidden, so
-  its open groups and its place survive. A group found by name opens there and takes focus. A3's
-  system picker comes in as a snippet: features do not mount each other, I1 composes them.
+  its open groups and its place survive. A group found by name opens there and takes focus. The
+  system picker comes in as a snippet: features do not mount each other, the app composes them.
 -->
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
@@ -62,7 +62,7 @@
     onElsewhere: (mode: Explorer) => void | Promise<void>;
     /** Three numbers were typed: open Add › Coordinate with them. Absent where none can be placed. */
     onCoordinate?: ((entry: string) => void) | undefined;
-    /** A3's picker of one internal system, shown while inside the anatomy. */
+    /** The picker of one internal system, shown while inside the anatomy. */
     systemPicker?: Snippet;
     /** The shown atlas and level, for the region table in About this data; none of a T1's estimates. */
     table: (() => RegionTableScope) | null;
@@ -151,7 +151,7 @@
 
   /**
    * Up and Down from outside the list: the next row of the tree, or while searching the field, where
-   * the armed result is announced (deviations/a2-arrows-focus-field.md).
+   * the armed result is announced.
    */
   export function moveFocus(step: 1 | -1) {
     if (searching) finder.focusSearch({ select: false });

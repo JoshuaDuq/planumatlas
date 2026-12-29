@@ -1,4 +1,4 @@
-<!-- Fixture for the Provenance tests: the colophon's opener, the dialog and the ⋯ fallback as I3b composes them. Not shipped. -->
+<!-- Fixture for the Provenance tests: the colophon's opener, the dialog and the ⋯ fallback as MastheadRegion composes them. Not shipped. -->
 <script lang="ts">
   import type { ComponentProps } from 'svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';

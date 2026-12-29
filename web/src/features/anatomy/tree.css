@@ -3,7 +3,7 @@
  * An index, not a menu: rows run edge to edge, names on the panel inset. A group ends in Mid, L and
  * R eye slots anchored to the panel's far edge; a structure ends in a key for each side it has, L
  * and R in two columns on that edge. Only a section with midline parts reserves Mid on a fine pointer.
- * The rows, cells and Tab stop are U7's Treegrid; this sheet dresses them.
+ * The rows, cells and Tab stop are Treegrid's; this sheet dresses them.
  */
 @layer features {
   .anatomy-tree {
@@ -284,7 +284,7 @@
     transition: background-color var(--ui-transition) var(--ease-ui);
   }
   /*
-   * A pointer press tints at once and lets go over the colour feedback (U7's rows do the same). Group
+   * A pointer press tints at once and lets go over the colour feedback (Treegrid's rows do the same). Group
    * rows and section captions set their own ground here, so they answer here; a caption is no control.
    */
   .anatomy-tree .row[aria-expanded]:active:not(:focus-visible, :has(button:active)) {

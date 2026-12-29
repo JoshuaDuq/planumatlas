@@ -1,14 +1,13 @@
 <!--
-  The Functions tab's list:
-  the search field with the other tabs that find the same words (U1), the functions under their
-  groups, the Neurosynth terms a search finds and the list's scope. A list of buttons, not a listbox:
-  each row opens a profile, and every available row is a Tab stop. In compare mode each row is a
-  checkbox instead, and a bar under the list opens the comparison of the two picked. The field's
-  Down and Enter and the rows' Up and Down are `listNav`, which leaves every other key alone.
-  - the field has a visible label (WCAG 3.3.2, deviations/x1-search-label.md);
-  - the result count is said 500 ms after typing pauses, not again on a language switch
-    (deviations/x1-result-announcement.md);
-  - groups are lists (deviations/x1-list-semantics.md).
+  The Functions tab's list: the search field with the other tabs that find the same words, the
+  functions under their groups, the Neurosynth terms a search finds and the list's scope. A list of
+  buttons, not a listbox: each row opens a profile, and every available row is a Tab stop. In compare
+  mode each row is a checkbox instead, and a bar under the list opens the comparison of the two
+  picked. The field's Down and Enter and the rows' Up and Down are `listNav`, which leaves every other
+  key alone.
+  - the field has a visible label (WCAG 3.3.2);
+  - the result count is said 500 ms after typing pauses, not again on a language switch;
+  - groups are lists.
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';

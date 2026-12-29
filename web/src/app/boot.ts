@@ -126,10 +126,9 @@ async function openEngine(
 }
 
 /**
- * Loads the anatomy and opens the app on it. The page
- * is mounted already, so its stage says the load's progress and a failure; the reader is told
- * of those by the stage itself, not here. Resolves once the start is over, on a failure screen
- * or a ready stage.
+ * Loads the anatomy and opens the app on it. The page is mounted already, so its stage says the
+ * load's progress and a failure; the reader is told of those by the stage itself, not here.
+ * Resolves once the start is over, on a failure screen or a ready stage.
  *
  * An app disposed meanwhile, by a reopen, ends its start at the next step: the app that replaced
  * it follows the scan, and is told what the scan staged meanwhile.

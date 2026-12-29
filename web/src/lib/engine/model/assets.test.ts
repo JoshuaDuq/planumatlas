@@ -220,7 +220,7 @@ describe('the published CDMD model', () => {
     }
   });
 
-  /** Fibonacci-sphere rays at 0.25 m aimed at the centre, as scripts/benchmark-picking.mjs lays them. */
+  /** Fibonacci-sphere rays at 0.25 m aimed at the centre. */
   const rays = Array.from({ length: 100 }, (_, i) => {
     const y = 1 - (2 * (i + 0.5)) / 100;
     const r = Math.sqrt(1 - y * y);

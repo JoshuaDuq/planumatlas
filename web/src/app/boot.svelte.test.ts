@@ -1,5 +1,5 @@
 // The start, over the fake engine: boot order, the link, the keymap and the engine's events as the
-// composition root wires them, and the failures it shows. The engine itself is E7's.
+// composition root wires them, and the failures it shows.
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';

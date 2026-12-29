@@ -110,7 +110,6 @@ export class ModelLayers {
   whiteMatterSurfaces: WhiteMatterSurfaces | null = null;
   readonly ribbonWedges = new Map<string, Mesh[]>();
   spinalCordLoadState: 'unloaded' | 'loading' | 'ready' | 'error' = 'unloaded';
-  spinalCordLoadError: unknown = null;
   private readonly pending = new Map<string, Promise<unknown>>();
   /** Each loading layer once it can be drawn, before a cortex's border blend is in (`loadLayer`). */
   private readonly parsed = new Map<string, Promise<{ layer: Layer }>>();
@@ -229,12 +228,10 @@ export class ModelLayers {
       .then(
         () => {
           this.spinalCordLoadState = 'ready';
-          this.spinalCordLoadError = null;
           if (!this.host.disposed) this.host.update();
         },
         (error: unknown) => {
           this.spinalCordLoadState = 'error';
-          this.spinalCordLoadError = error;
           throw error;
         },
       )

@@ -388,7 +388,6 @@ test('every camera the orbit limits allow is written as a link that reads back w
   assert.equal(orbitWithin({ position: [0, 0, 101], target: [0, 0, 0] }, 100), false);
 });
 
-// Owed by C1.
 test('url-state encodes and decodes lang', () => {
   const stateEn: Partial<LinkInput> = {
     atlas: 'destrieux',

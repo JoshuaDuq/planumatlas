@@ -880,7 +880,7 @@ export function createFraming({
     limitPan();
   });
   // One handler, in the order the work has to run: the zoom the gesture ended on, then the refit it
-  // deferred. Legacy registered two and was right only by their order.
+  // deferred.
   controls.addEventListener('end', () => {
     orbiting = false;
     rememberZoom();

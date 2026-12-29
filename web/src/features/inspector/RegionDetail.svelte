@@ -4,18 +4,18 @@
   first, each summary carrying its answer: About this region (functions, linked deficits, network,
   guided circuits, constituents, functional division, cerebellar functions, arterial supply, layers,
   segmentation limits), the measurements, and the research data. The deficits and circuits are slots
-  of their own (X2, X3).
+  of their own.
   Without a selection it is one hint line.
   - the name is the `region-title` focus target; the commands that hide the selection with it
-    (Clear ×, Hide) hand focus on through S2's commands, not here;
+    (Clear ×, Hide) hand focus on through the anatomy commands, not here;
   - Focus and Linked MRI stand in the row; Isolate, Hide and Highlight (a toggle) wait behind More, on a line of their own
     (2026-11-11), and the research data's sections inside one closed row;
   - Isolate has no `aria-pressed`: its label says Isolate or Restore (APG toggle button); Linked MRI is
     pressed while the MRI is open beside the stage, and a press closes it, as `M` does;
-  - Focus, Isolate and Hide carry a one-line tooltip, also their description (U6);
-  - the actions are not rendered without a region, instead of hidden and disabled
-    (deviations/r1-hidden-actions.md); summaries are plain text (deviations/r1-summary-headings.md).
-  I1 mounts it inside the panel landmark, which carries `data-own-keys` (decision 7).
+  - Focus, Isolate and Hide carry a one-line tooltip, also their description;
+  - the actions are not rendered without a region, instead of hidden and disabled;
+    summaries are plain text.
+  It is mounted inside the panel landmark, which carries `data-own-keys`.
 -->
 <script lang="ts">
   import { atlasEstimate } from '../../lib/core/assets/local-anatomy.ts';
@@ -51,7 +51,6 @@
   import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import { MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
-  import { inspectorEmptyChrome } from '../../lib/core/panels/inspector.ts';
   import { vocabularyOf } from '../../lib/core/panels/navigator.ts';
   import { FOCUS_TARGETS, registerFocusTarget, requestFocus } from '../../lib/ui/focus.ts';
   import { mayHaveDonorTissue } from '../../lib/core/catalog/donor-region.ts';
@@ -157,27 +156,27 @@
     onfocus: (options: { immediate: boolean }) => void;
     /** Keyboard isolation frames the selected region immediately. */
     onisolate: (options: { immediate: boolean }) => void;
-    /** S2's `hideSelection`: it hands focus on. */
+    /** The controller's `hideSelection`: it hands focus on. */
     onhide: () => void;
     /** The reader's highlight of the region and whether the set is full; none where it cannot be highlighted. */
     highlight?: { pressed: boolean; full: boolean } | null;
     /** Highlights the region, or takes its highlight away. */
     onhighlight?: () => void;
-    /** S2's `clearSelection`, or null when the location bar leads back to the parent profile. */
+    /** The controller's `clearSelection`, or null when the location bar leads back to the parent profile. */
     onclear: (() => void) | null;
-    /** A constituent structure: opens it, as S2's `openConstituent`. */
+    /** A constituent structure: opens it, as the controller's `openConstituent`. */
     onregion: (id: string) => void;
-    /** A region the definition links to: S2's `followLink`. */
+    /** A region the definition links to: the controller's `followLink`. */
     onpartner: (id: string) => void;
     /** Where the region's parts can be shown on their own (`partsSystem`); none where they cannot. */
     parts?: { detail: string; system: string } | null;
-    /** Shows those parts: S2's `showParts`, which ends the selection and hands focus on. */
+    /** Shows those parts: the controller's `showParts`, which ends the selection and hands focus on. */
     onparts?: (parts: { detail: string; system: string }) => void;
     /** A boundary's neighbour: selects it without moving the view. */
     onselect: (id: string) => void;
     /** A listed function or term: opens its map. */
     onfunction: (id: string, restoreRow: () => Promise<boolean>) => void;
-    /** S3's `openLinkedMri`; `instant` is true for a keyboard activation. */
+    /** Opens the Linked MRI at the region; `instant` is true for a keyboard activation. */
     openLinkedMri: (options: { atRegion: true; instant: boolean }) => unknown;
     /** The Linked MRI is open beside the stage: its button is latched, and a press closes it, as `M` does. */
     mriOpen: boolean;
@@ -408,7 +407,6 @@
       highlight: highlightBlocked ? copy.highlightFull(MAX_HIGHLIGHTS) : copy.highlightHint,
     }),
   });
-  const chrome = $derived(inspectorEmptyChrome({ selectedRegion: region, explorer }));
   const label = $derived(region ? catalog.label(region.id) : null);
   // An HCP-MMP code says nothing to a newcomer, so its line names the division the area belongs to, as
   // the function profile's rows do. Its network has a row of its own.
@@ -592,7 +590,7 @@
       {/each}
     </div>
   {:else}
-    {#if !chrome.hideHint}
+    {#if explorer === 'anatomy'}
       <h2 class="selection-empty">{copy.noRegionSelected}</h2>
       <p class="selected-hint">{cortexVisible ? copy.hintCortex : copy.hintStructures}</p>
     {/if}

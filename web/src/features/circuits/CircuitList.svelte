@@ -2,10 +2,9 @@
   The Circuits tab's list: the
   search, maps, guided circuits by group, and the list's scope. Each row is a Tab stop, and the arrow keys
   move between the field and the rows.
-  - the open circuit is `aria-current="true"`: a row opens a lesson, it does not toggle
-    (deviations/x3-current-circuit.md);
-  - the labelled list is a real group of `ul` (deviations/x3-list-structure.md);
-  - while a run is in flight a row stays focusable and refuses (deviations/x3-busy-keeps-focus.md).
+  - the open circuit is `aria-current="true"`: a row opens a lesson, it does not toggle;
+  - the labelled list is a real group of `ul`;
+  - while a run is in flight a row stays focusable and refuses.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -27,12 +26,10 @@
 
   let {
     model,
-    showShortcut,
     elsewhere,
     onElsewhere,
   }: {
     model: CircuitExplorer;
-    showShortcut: boolean;
     elsewhere: (query: string) => Elsewhere[];
     onElsewhere: (mode: Explorer, query: string) => void | Promise<void>;
   } = $props();
@@ -125,7 +122,7 @@
     label={copy.search}
     inside
     clearLabel={navigator.clearSearch}
-    {showShortcut}
+    showShortcut
     controls="{uid}-list"
     onquery={search}
   />

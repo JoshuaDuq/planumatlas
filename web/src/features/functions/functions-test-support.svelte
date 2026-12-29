@@ -1,4 +1,4 @@
-<!-- Fixture for the Functions tests: the list, the profile and Restore as I1 composes them, with the live region and the region inspector's title that the panel hands focus to. Not shipped. -->
+<!-- Fixture for the Functions tests: the list, the profile and Restore as the app composes them, with the live region and the region inspector's title that the panel hands focus to. Not shipped. -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';

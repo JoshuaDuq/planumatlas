@@ -1,4 +1,4 @@
-<!-- Fixture for the shortcuts tests: an opener, the dialog and the ⋯ fallback as I3b composes them. Not shipped. -->
+<!-- Fixture for the shortcuts tests: an opener, the dialog and the ⋯ fallback as MastheadRegion composes them. Not shipped. -->
 <script lang="ts">
   import type { Language } from '../../lib/types/index.ts';
   import { SHORTCUT_KEYS } from '../../lib/controller/keymap.ts';

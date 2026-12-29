@@ -219,7 +219,7 @@ export interface ChromeMotion {
 
 /**
  * What `render()` pushes to the stage each time the app state changes. The paint goes
- * through `model.setPaint`; the engine words the canvas's label and role from `lang` (decision 28).
+ * through `model.setPaint`; the engine words the canvas's label and role from `lang`.
  */
 export interface Presentation {
   lang: Language;

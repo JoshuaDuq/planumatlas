@@ -134,7 +134,7 @@ export const TRANSLATIONS = {
 
 export type Area = keyof typeof TRANSLATIONS.en;
 
-/** The strings of one area; a language without a table reads English (legacy `t`). */
+/** The strings of one area; a language without a table reads English. */
 export function t<A extends Area>(lang: string, area: A): (typeof TRANSLATIONS.en)[A] {
   return (Object.hasOwn(TRANSLATIONS, lang) ? TRANSLATIONS[lang as Language] : TRANSLATIONS.en)[
     area

@@ -29,7 +29,7 @@ const row = (id: string, label: string, extra = {}) => ({
   pressed: false,
   ...extra,
 });
-/** A deficit's findings, the first picked: its rows are toggles (G3's toolbar). */
+/** A deficit's findings, the first picked: its rows are toggles (the stage keys' toolbar). */
 const DEFICIT: Legend = {
   map: 'deficit',
   title: 'Aphasia',
@@ -124,7 +124,7 @@ afterEach(() => {
 });
 
 describe('the keys in the image', () => {
-  test('a pickable paint key names every row beside its own swatch, the picked one in bold (g6-paint-row-labels)', async () => {
+  test('a pickable paint key names every row beside its own swatch, the picked one in bold', async () => {
     await mount({ legend: DEFICIT });
     const [mark] = markings().keys;
     const labels = [...plate('paint').querySelectorAll('.stage-key-label')];
@@ -152,7 +152,7 @@ describe('the keys in the image', () => {
       'rgba(0, 0, 0, 0)',
       'rgb(160, 120, 200)',
     ]);
-    // The note is not drawn, as in legacy; the plate keeps its band.
+    // The note is not drawn; the plate keeps its band.
     expect(mark!.texts.some((text) => text.text === DEFICIT.note)).toBe(false);
     const box = plate('paint').getBoundingClientRect();
     expect(mark!.box).toMatchObject({ width: box.width, height: box.height });

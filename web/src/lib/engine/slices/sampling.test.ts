@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { expect, test } from 'vitest';
 import { readRepoJson } from '../../../../test/repo.ts';
 import type { SegmentationAgreement } from '../../core/catalog/segmentation-agreement.ts';
-import { createFrame, pointOnFrame, stagedFrame } from './coordinates.ts';
+import { createFrame, stagedFrame } from './coordinates.ts';
 import type { Frame } from './coordinates.ts';
 import { sampleSlice, windowSlice } from './sampling.ts';
 import type { SliceDisplay, SliceVolumes, SliceWindow } from './sampling.ts';
@@ -35,9 +35,9 @@ const display = { fieldOfView: 4, size: 4, windowCenter: 127.5, windowWidth: 255
 test('pixel centers, canvas top, and patient left/right agree in axial slices', () => {
   const frame = createFrame('axial', [1.5, 1.5, 1]);
   const pixels = renderSlice(volumes, frame, display);
+  // The first pixel is voxel (0, 3, 1), the last (3, 0, 1).
   assert.deepEqual(Array.from(pixels.slice(0, 4)), [70, 70, 70, 255]);
   assert.deepEqual(Array.from(pixels.slice(-4)), [43, 43, 43, 255]);
-  assert.deepEqual(pointOnFrame(frame, 0.125, 0.125, 4), [0, 3, 1]);
 });
 
 test('overlay preserves discrete source labels; background is transparent', () => {

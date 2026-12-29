@@ -3,7 +3,7 @@
   alias that explains a match the name does not, a key for each side as the tree draws them, and a
   second line naming the group (or, for a structure that is not on screen, why). One result stands
   for a structure's sides, as one tree row does (2026-11-20 review): a press on a side's key chooses
-  that side. The option is U6's; this is its content.
+  that side. The option is SearchCombobox's; this is its content.
 
   The drawn parts are `aria-hidden` and one visually hidden sentence is the option's name, because
   "L" is not what is said and an option has to say its sides, its group and what a press will do.

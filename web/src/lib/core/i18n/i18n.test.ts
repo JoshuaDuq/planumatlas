@@ -443,7 +443,7 @@ test('I18N-08 · the linked MRI names its tissue labels and edge letters in the 
   assert.deepEqual(TRANSLATIONS.fr.orientation, { R: 'D', L: 'G', S: 'S', I: 'I', P: 'P', A: 'A' });
 });
 
-test('I18N-09 · the shortcut sheet’s Escape and M rows carry the S5b wording', () => {
+test('I18N-09 · the shortcut sheet’s Escape and M rows say what each key does', () => {
   const row = (lang: string, key: string) =>
     t(lang, 'shortcuts')
       .groups.flatMap(([, items]) => items)

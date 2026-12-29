@@ -1,6 +1,5 @@
-// The linked MRI's slices in the tests: the published CDMD volumes read from disk, and the sampling a
-// slice was drawn with before it kept its samples, as the reference those samples must still draw byte
-// for byte through every window. Not shipped.
+// The linked MRI's slices in the tests: the published CDMD volumes read from disk, and a sampling pixel
+// by pixel, the reference a slice's kept samples must draw byte for byte through every window. Not shipped.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -51,9 +50,8 @@ const toSrgb = (value: number) =>
   value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055;
 
 /**
- * `renderSlice` as the linked MRI drew each plane with on every window change before P13, but for its
- * name, its display's type, and the maps, which it mixed in sRGB bytes: here in linear light, as the
- * cut faces mix them, from the scan's or the paint's bytes, and rounded once.
+ * A plane sampled afresh for one window. The maps are mixed in linear light, as the cut faces mix
+ * them, from the scan's or the paint's bytes, and rounded once.
  */
 export function referenceSlice(
   volumes: SliceVolumes,

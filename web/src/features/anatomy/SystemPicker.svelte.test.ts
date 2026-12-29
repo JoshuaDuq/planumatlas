@@ -1,5 +1,5 @@
 // The system picker, as behaviour in Chromium: the options, the choice, and a select that always shows the
-// display's own system (deviations/a3-system-value-sync.md).
+// display's own system.
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';

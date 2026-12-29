@@ -127,7 +127,6 @@ export const en = {
     'fit-failed': 'Meshed from the labels; the surface fit did not run on this device',
     subject: 'White and pial surfaces from the subject folder',
   },
-  time: 'Time',
   stages: {
     segmentation: 'Reading and segmentation',
     surfaces: 'Cortical surfaces',
@@ -279,7 +278,6 @@ export const fr: typeof en = {
       'Maillé à partir des étiquettes ; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil',
     subject: 'Surfaces blanche et piale du dossier du sujet',
   },
-  time: 'Durée',
   stages: {
     segmentation: 'Lecture et segmentation',
     surfaces: 'Surfaces corticales',

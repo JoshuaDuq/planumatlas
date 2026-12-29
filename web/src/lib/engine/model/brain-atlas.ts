@@ -367,10 +367,6 @@ export class BrainAtlas extends EventTarget {
     return this.layerStore.spinalCordLoadState;
   }
 
-  get spinalCordLoadError(): unknown {
-    return this.layerStore.spinalCordLoadError;
-  }
-
   /**
    * Load what the first frame draws: one cortical atlas and one detail level. The cortex is shown
    * as soon as it is in (`onCortex`); this resolves once the internal anatomy and the cortex's

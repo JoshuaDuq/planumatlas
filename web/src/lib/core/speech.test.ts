@@ -30,7 +30,7 @@ test('the first view says nothing; a selection says its name and side, once', ()
   assert.deepEqual(next(selected), []);
 });
 
-test('clearing the selection says an empty sentence, as the legacy announcer did', () => {
+test('clearing the selection says an empty sentence', () => {
   const { next } = speech();
   next({ ...base, selectedRegion: region('right') });
   assert.deepEqual(next(base), ['']);

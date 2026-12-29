@@ -1,4 +1,4 @@
-<!-- Fixture for the atlas comparison tests: the real CDMD manifest inside the inspector's own scope, as R1's slot mounts it. Not shipped. -->
+<!-- Fixture for the atlas comparison tests: the real CDMD manifest inside the inspector's own scope, as RegionDetail's slot mounts it. Not shipped. -->
 <script lang="ts">
   import manifest from '../../../../public/models/cdmd/manifest.json';
   import functionalFile from '../../../../public/models/cdmd/functional-regions.json';
