@@ -100,7 +100,7 @@
   }
 
   /** The link the frame was last given, in the address bar until it is applied. */
-  let given = location.href;
+  let given = $state.raw(location.href);
   /** Open in Planum: the view on screen, or the link as given while a part of it did not load. */
   const viewHref = () =>
     withEmbed(app.session.state.notice?.kind === 'error' ? given : currentLink(), false);
@@ -156,6 +156,7 @@
     {:else}
       <EmbedPoster
         {lang}
+        link={decodeState(new URL(given).hash).state}
         onLoad={() => {
           embed.invite();
           // The control goes with the poster; the stage keeps focus for the keys.

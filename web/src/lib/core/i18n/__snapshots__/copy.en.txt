@@ -2158,6 +2158,7 @@
   "imageCopied": "Image copied",
   "imageFailed": "Could not copy the image",
   "posterAlt": "Still picture of this brain, its regions in colour, with its tracts drawn through them",
+  "posterMapAlt": "Still picture of this brain in grey, from the left, without the map",
   "loadBrain": [
    "[\"Alpha\"] → \"Load the 3D brain (about Alpha<NNBSP>MB)\"",
    "[\"\"] → \"Load the 3D brain (about <NNBSP>MB)\""

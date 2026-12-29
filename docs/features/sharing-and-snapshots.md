@@ -79,7 +79,14 @@ The frame shows the 3D model and one line of text with the subject, the displaye
 
 When part of the link cannot be used or downloaded, the line shows the notice in place of the subject and the displayed item. The link to a NeuroVault record stays. After a failed download, **Open in Planum** opens the link as it was given to the frame, which requests the file again.
 
-The anatomy is downloaded only after the visitor chooses **Load the 3D brain (about 13 MB)**. Until then the frame shows a still picture of Planum, whatever the view. The stated size is that of the default view, which we measured as 13,787,671 bytes (1 MB = $2^{20}$ bytes). Other views load about 8 MB (Desikan-Killiany with FreeSurfer's aseg) to 19 MB (Schaefer with NextBrain), and up to 20 MB on the MNI template. The frame does not install the offline copy of the viewer that the full page keeps. The [privacy page](../reference/privacy.md) lists what a frame sends before and after this choice.
+The anatomy is downloaded only after the visitor chooses **Load the 3D brain**. Until then the frame shows a still picture: the anatomy in grey, seen from the left, when the link names a NeuroVault map, and Planum's preview picture for any other view. The control states an approximate download size. We measured it with the Destrieux atlas and the teaching set, as compressed files (1 MB = $2^{20}$ bytes):
+
+| Anatomy | Without a map | With a NeuroVault map |
+| --- | --- | --- |
+| MGH CDMD | 13.1 MB | 16.2 MB |
+| MNI template | 14.3 MB | 16.7 MB |
+
+The map's own file comes from NeuroVault and is not counted. Other views load about 8 MB (Desikan-Killiany with FreeSurfer's aseg) to 19 MB (Schaefer with NextBrain), and up to 20 MB on the MNI template. The frame does not install the offline copy of the viewer that the full page keeps. The [privacy page](../reference/privacy.md) lists what a frame sends before and after this choice.
 
 ### Saved images
 

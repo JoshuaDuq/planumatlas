@@ -63,6 +63,7 @@ export const en = {
   // An embedded page (embed=1): a still until the reader asks for the brain, and a way out to Planum.
   posterAlt:
     'Still picture of this brain, its regions in colour, with its tracts drawn through them',
+  posterMapAlt: 'Still picture of this brain in grey, from the left, without the map',
   loadBrain: (megabytes: number) => `Load the 3D brain (about ${withUnit(megabytes, 'MB')})`,
   openInPlanum: 'Open in Planum',
   templateNotStated: 'template not stated',
@@ -121,6 +122,7 @@ export const fr: typeof en = {
   imageCopied: 'Image copiée',
   imageFailed: 'Impossible de copier l’image',
   posterAlt: 'Image fixe de ce cerveau, ses régions en couleur, traversées par ses faisceaux',
+  posterMapAlt: 'Image fixe de ce cerveau en gris, vu de la gauche, sans la carte',
   loadBrain: (megabytes: number) =>
     `Charger le cerveau en 3D (environ ${withUnit(megabytes, 'Mo', 'fr')})`,
   openInPlanum: 'Ouvrir dans Planum',

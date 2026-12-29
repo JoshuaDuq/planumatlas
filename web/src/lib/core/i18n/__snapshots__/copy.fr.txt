@@ -2138,6 +2138,7 @@
   "imageCopied": "Image copiée",
   "imageFailed": "Impossible de copier l’image",
   "posterAlt": "Image fixe de ce cerveau, ses régions en couleur, traversées par ses faisceaux",
+  "posterMapAlt": "Image fixe de ce cerveau en gris, vu de la gauche, sans la carte",
   "loadBrain": [
    "[\"Alpha\"] → \"Charger le cerveau en 3D (environ Alpha<NNBSP>Mo)\"",
    "[\"\"] → \"Charger le cerveau en 3D (environ <NNBSP>Mo)\""

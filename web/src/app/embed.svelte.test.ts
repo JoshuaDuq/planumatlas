@@ -191,6 +191,26 @@ describe('an embedded link', () => {
     expect(target.querySelector('.embed-poster')).toBeNull();
   });
 
+  test.each([
+    ['anatomy=mni152&', 'preview.png', 14],
+    ['anatomy=mni152&neurovault=3142&', 'preview-map-mni152.webp', 17],
+    ['neurovault=3142&', 'preview-map-cdmd.webp', 16],
+  ])(
+    'NVLT-31 %s opens on the still and the download of its own view',
+    async (view, still, size) => {
+      open(`${view}lang=en&embed=1`);
+      const poster = target.querySelector<HTMLImageElement>('.embed-poster img')!;
+      expect(new URL(poster.src).pathname).toBe(`${ASSET_BASE}${still}`);
+      await poster.decode();
+      expect([poster.naturalWidth, poster.naturalHeight]).toEqual([1200, 630]);
+      // Said to be without the map only where the link names one.
+      expect(poster.alt.includes('without the map')).toBe(view.includes('neurovault'));
+      await expect
+        .element(page.getByRole('button', { name: new RegExp(`\\(about ${size}\\sMB\\)$`) }))
+        .toBeVisible();
+    },
+  );
+
   test('SHELL-19 in French', async () => {
     open('atlas=hcp-mmp&lang=fr&embed=1');
     await expect

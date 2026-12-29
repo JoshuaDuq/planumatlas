@@ -54,6 +54,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The colour key of an overlay gives its limits to four significant digits.
 - When no value of an overlay on the visible cortex exceeds the threshold, the colour key says so and gives
   the largest value there.
+- An embedded view that names a NeuroVault map opens on a still of its anatomy in grey. The stated download
+  size is now that of the anatomy and the map's view.
 - In an embedded view, the line under the model links to the NeuroVault record of the displayed map and says
   when its template is not stated.
 - Screen readers announce the title and the range of a NeuroVault map that a link opens.

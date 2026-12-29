@@ -3,12 +3,24 @@ import type { CutMode, Language, ViewName } from '../types/index.ts';
 import { atlasSwitchLabel, t } from './i18n/index.ts';
 
 /**
- * What the opening view downloads, in the page's megabytes (2^20 bytes, as the load progress counts):
- * the manifest, the data it names, the Destrieux cortex and the teaching set, 13,787,671 bytes of
- * the site built on 2026-12-22, gzip-compressed. A link naming another atlas or internal anatomy
- * loads about 8 to 20 MB (docs/features/sharing-and-snapshots.md).
+ * What a frame shows before its anatomy: a still, and what the view downloads in the page's megabytes
+ * (2^20 bytes, as the load progress counts), gzip-compressed, with the Destrieux cortex and the teaching
+ * set, measured on the site built on 2026-12-29. With a map: 16.15 MB on CDMD and 16.66 on the template,
+ * and NeuroVault's own file is not counted. A link naming another atlas or internal anatomy differs
+ * (docs/features/sharing-and-snapshots.md).
+ *
+ * The stills of a map's link are the viewer's left view of each anatomy, with a map that has nothing in range.
  */
-export const OPENING_DOWNLOAD_MB = 13;
+export function framePoster(link: {
+  anatomy?: string | null;
+  neurovault?: readonly unknown[] | null;
+}) {
+  const template = link.anatomy === 'mni152';
+  if (!link.neurovault?.length) return { still: 'preview.png', megabytes: template ? 14 : 13 };
+  return template
+    ? { still: 'preview-map-mni152.webp', megabytes: 17 }
+    : { still: 'preview-map-cdmd.webp', megabytes: 16 };
+}
 
 /** The address with `embed=1` last in its hash, or with no `embed` at all; the rest as written. */
 export function withEmbed(href: string, embedded: boolean): string {
