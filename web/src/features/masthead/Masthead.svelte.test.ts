@@ -404,8 +404,12 @@ describe('Masthead', () => {
     await render(Fixture);
     await open();
     el(radio('System')).focus();
-    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    await userEvent.keyboard('{ArrowRight}');
+    expect(announced()).toBe('Theme: Light');
+    await new Promise((resolve) => setTimeout(resolve));
+    await userEvent.keyboard('{ArrowRight}');
     expect(announced()).toBe('Theme: Grey');
+    await new Promise((resolve) => setTimeout(resolve));
     el(radio('English')).focus();
     await userEvent.keyboard('{ArrowRight}');
     expect(announced()).toBe('Langue : Français');

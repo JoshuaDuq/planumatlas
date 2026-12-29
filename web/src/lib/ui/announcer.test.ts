@@ -18,6 +18,8 @@ function fakeRegion() {
   return { element: element as unknown as HTMLElement, writes };
 }
 
+const nextTask = () => vi.advanceTimersByTime(1);
+
 let region: ReturnType<typeof fakeRegion>;
 let release: () => void;
 beforeEach(() => {
@@ -38,6 +40,7 @@ describe('announce (immediate)', () => {
 
   test('a repeated sentence is cleared, then set after a gap, so it is spoken again', () => {
     announce('Hemisphere: left');
+    nextTask();
     announce('Hemisphere: left');
     expect(region.writes).toEqual(['Hemisphere: left', '']);
     vi.advanceTimersByTime(99);
@@ -48,11 +51,46 @@ describe('announce (immediate)', () => {
 
   test('a new sentence during the gap replaces the pending repeat', () => {
     announce('a');
+    nextTask();
     announce('a');
+    nextTask();
     announce('b');
     vi.advanceTimersByTime(1000);
     expect(region.writes).toEqual(['a', '', 'b']);
     expect(region.element.textContent).toBe('b');
+  });
+
+  test('sentences of one task are read together, in order, each once', () => {
+    announce('Selection cleared. Putamen is no longer shown.');
+    announce('Hemisphere: left');
+    announce('Selection cleared. Putamen is no longer shown.');
+    announce('Anatomy loaded.');
+    expect(region.element.textContent).toBe(
+      'Selection cleared. Putamen is no longer shown. Hemisphere: left. Anatomy loaded.',
+    );
+    nextTask();
+    announce('Image saved.');
+    expect(region.element.textContent).toBe('Image saved.');
+  });
+
+  test('an empty sentence clears what an earlier task said, not what this one says', () => {
+    announce('Selected: Putamen, left');
+    nextTask();
+    announce('');
+    expect(region.element.textContent).toBe('');
+    announce('Anatomy loaded.');
+    announce('');
+    expect(region.element.textContent).toBe('Anatomy loaded.');
+  });
+
+  test('a repeat joined by another sentence is said at once, with it', () => {
+    announce('Copied');
+    nextTask();
+    announce('Copied');
+    announce('Anatomy loaded.');
+    expect(region.element.textContent).toBe('Copied. Anatomy loaded.');
+    vi.advanceTimersByTime(1000);
+    expect(region.writes).toEqual(['Copied', '', 'Copied. Anatomy loaded.']);
   });
 
   test('fails fast when no live region is attached', () => {

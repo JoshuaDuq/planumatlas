@@ -25,6 +25,9 @@ async function tabTo(target: Element) {
   expect(document.activeElement).toBe(target);
 }
 
+/** Sentences of one task are read together; a later step of the start is a task of its own. */
+const nextTask = () => new Promise((resolve) => setTimeout(resolve));
+
 describe('the stage status', () => {
   test('is in the stage landmark from the first moment: the download, then nothing once ready', async () => {
     await shell.open({ start: false });
@@ -34,6 +37,7 @@ describe('the stage status', () => {
     expect(main.querySelector('progress')!.value).toBe(34);
     expect(shell.announcer.textContent).toBe('Loading anatomy…');
 
+    await nextTask();
     shell.app.session.setLoaded();
     flushSync();
     expect(main.querySelector('progress')).toBeNull();
@@ -42,6 +46,7 @@ describe('the stage status', () => {
 
   test('says a failed start, from the app’s failure, in the stage', async () => {
     await shell.open({ start: false });
+    await nextTask();
     shell.app.fail(new Error('refused'), { text: 'This anatomy could not be opened.' });
     flushSync();
     const main = document.querySelector('main#viewport')!;

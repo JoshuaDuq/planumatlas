@@ -242,9 +242,10 @@ describe('announcer region', () => {
       childList: true,
     });
     announce('Again');
+    await new Promise((resolve) => setTimeout(resolve));
     announce('Again');
     await vi.waitFor(() => expect(region.textContent).toBe('Again'));
-    await vi.waitFor(() => expect(seen).toEqual(['', 'Again']));
+    await vi.waitFor(() => expect(seen).toEqual(['Again', '', 'Again']));
     release();
   });
 });

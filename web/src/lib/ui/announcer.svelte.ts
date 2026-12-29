@@ -3,7 +3,7 @@
  * `attachAnnouncer` takes it over.
  *
  * Two timings stay distinct:
- * - `announce` writes at once;
+ * - `announce` writes at once, and sentences sent in one task are read together;
  * - `createDebouncedAnnouncer` waits for typing to pause, 500 ms, and says only what is new, so a screen
  *   reader does not hear a count per keystroke.
  */
@@ -17,29 +17,49 @@ export const REPEAT_GAP_MS = 100;
 
 let region: HTMLElement | null = null;
 let repeatTimer: ReturnType<typeof setTimeout> | undefined;
+let taskTimer: ReturnType<typeof setTimeout> | undefined;
+/** What the current task has said, and what the region held before it. */
+let task: { said: string[]; before: string | null } | null = null;
+
+function endTask() {
+  clearTimeout(taskTimer);
+  task = null;
+}
 
 /** Uses `element` as the live region. Returns the function that releases it. */
 export function attachAnnouncer(element: HTMLElement): () => void {
   region = element;
   return () => {
     clearTimeout(repeatTimer);
+    endTask();
     if (region === element) region = null;
   };
 }
 
-/** Says `text` now. The same sentence again is cleared, then set, so it is spoken again. */
+/**
+ * Says `text` now, after what this task has already said: a screen reader reads the region once the
+ * task ends, so a sentence written over another would silence it. The same words again in a later
+ * task are cleared, then set, so they are spoken again.
+ */
 export function announce(text: string): void {
   if (!region) throw new Error('announce() called before attachAnnouncer()');
   clearTimeout(repeatTimer);
-  if (region.textContent === text && text !== '') {
+  if (!task) {
+    task = { said: [], before: region.textContent };
+    taskTimer = setTimeout(endTask);
+  }
+  const { said, before } = task;
+  if (text && !said.includes(text)) said.push(text);
+  const sentence = said
+    .map((part, index) => (index < said.length - 1 ? part.replace(/[^.!?…]$/, '$&.') : part))
+    .join(' ');
+  if (sentence && sentence === before) {
     const target = region;
     target.textContent = '';
     repeatTimer = setTimeout(() => {
-      target.textContent = text;
+      target.textContent = sentence;
     }, REPEAT_GAP_MS);
-    return;
-  }
-  region.textContent = text;
+  } else region.textContent = sentence;
 }
 
 /**

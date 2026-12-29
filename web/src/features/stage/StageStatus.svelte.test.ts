@@ -104,6 +104,7 @@ describe('loading', () => {
       await view.rerender({ progress: { loaded, total: 10 } });
     }
     expect(seen).toEqual([]);
+    await new Promise((resolve) => setTimeout(resolve));
     await view.rerender({ status: 'ready' });
     expect(announced()).toBe('Anatomy loaded.');
     expect(message()).toBeNull();
@@ -294,6 +295,7 @@ describe('once the cortex is drawn', () => {
     );
     await view.rerender({ progress: { loaded: 1, total: 4, internal: true } });
     expect(seen).toEqual([]);
+    await new Promise((resolve) => setTimeout(resolve));
     await view.rerender({ status: 'ready' });
     expect(announced()).toBe('Anatomy loaded.');
   });
