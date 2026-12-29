@@ -39,7 +39,7 @@ test('a change to any file the Worker is built from asks for a redeploy', async 
 });
 
 test('a change to any file the type check compiles is checked', () => {
-  const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
+  const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url));
   const compiled = execFileSync(process.execPath, [tsc, '-p', 'mcp-app', '--listFilesOnly'], {
     cwd: root,
     encoding: 'utf8',
