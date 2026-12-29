@@ -30,6 +30,8 @@ Zero marks a voxel without a value ([Sampling](#sampling)), but a map stored as 
 
 Other formats are refused, with the format named for CIFTI, GIFTI, FreeSurfer (MGH, MGZ) and NIfTI-2 files. Maps stored on a surface cannot be opened, because **Overlay** reads volumes.
 
+A map of *P* values is refused, because a threshold would display its weakest values. It is recognized by the NIfTI-1 intent code for *P* values (22) or by `stat-p` in a BIDS file name. Maps of 1 − *P* or −log *P* are read, because their largest values are the strongest. fslmaths keeps the intent code of its input, so a map with code 22 is read when its name marks it as 1 − *P* (`corrp` or `1minusP`).
+
 (from-neurovault)=
 ### NeuroVault maps
 

@@ -82,6 +82,30 @@ test('the title and statistic are the reader’s to change; an empty title gives
   expect(store.title).toBe('spmT_0001');
 });
 
+test('a file of p values is refused and leaves the stage, by its header or its BIDS name; a 1 − p map is read', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { engine, store } = setup();
+  const read = async (name: string, intent: number) => {
+    const opened = store.open(file(name));
+    await loading(engine);
+    engine.settle({ ...summary, intent, range: [0, 1] });
+    await opened;
+  };
+  for (const [name, intent] of [
+    ['map.nii.gz', 22],
+    ['sub-01_stat-p_statmap.nii.gz', 0],
+  ] as const) {
+    await read(name, intent);
+    expect(store.state).toMatchObject({ status: 'error', name });
+    expect((store.state as { error: MapFileError }).error.code).toBe('pValues');
+    expect(engine.loaded).toBeNull();
+    // Reading it again would refuse it again.
+    expect(store.state).not.toHaveProperty('retry');
+  }
+  await read('tfce_corrp_tstat1.nii.gz', 0);
+  expect(store.state.status).toBe('ready');
+});
+
 test('a threshold the stage cannot draw hides the map until it can', async () => {
   const { engine, store } = setup();
   const opened = store.open(file('zstat1.nii.gz'));
@@ -639,6 +663,16 @@ describe('NeuroVault images', () => {
     engine.settle(summary);
     await opened;
     expect(store.drawn).toBe(true);
+  });
+
+  test('an image is judged by its record: a z map with the header of the p map it came from opens', async () => {
+    neurovault();
+    const { engine, store } = setup();
+    const opened = store.open(image(3155));
+    await loading(engine);
+    engine.settle({ ...summary, intent: 22 });
+    await opened;
+    expect(store.state.status).toBe('ready');
   });
 
   test('NVLT-11 · a download given up neither draws nor reports a failure', async () => {

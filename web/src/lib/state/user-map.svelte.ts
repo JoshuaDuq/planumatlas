@@ -366,7 +366,10 @@ function createMapLayer({
     try {
       const next = source instanceof File ? source : await download(source, signal);
       // The reader comes with the first file: nothing of it is needed before.
-      const { readMapFile } = await import('../core/user-map/nifti.ts');
+      const [{ readMapFile }, { holdsPValues }] = await Promise.all([
+        import('../core/user-map/nifti.ts'),
+        import('../core/user-map/file-name.ts'),
+      ]);
       const bytes = await readMapFile(next);
       if (signal.aborted) return;
       const summary = await engine.load(bytes, space, at);
@@ -374,6 +377,11 @@ function createMapLayer({
       if (summary.volumes > 1 && seriesElsewhere()) {
         engine.clear();
         throw new MapFileError('secondSeries');
+      }
+      // NeuroVault's record has already said what an image holds.
+      if (!image && holdsPValues(summary.intent, next.name)) {
+        engine.clear();
+        throw new MapFileError('pValues');
       }
       file = next;
       volume = at;

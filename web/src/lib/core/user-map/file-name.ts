@@ -1,0 +1,21 @@
+/** NIFTI_INTENT_PVAL; under the codes for −log p, 23 and 24, the largest values are the strongest. */
+const P_VALUES = 22;
+
+/** The label of a BIDS entity in a file's name (`sub-01_space-T1w_stat-z_statmap.nii.gz`), or null. */
+export function entity(name: string, key: string): string | null {
+  const pair = name
+    .split('.')[0]!
+    .split('_')
+    .find((part) => part.startsWith(`${key}-`));
+  const label = pair?.slice(key.length + 1);
+  return label && /^[0-9a-z+]+$/i.test(label) ? label : null;
+}
+
+/**
+ * Whether a file holds p values, by its intent code or its name. FSL's 1 − p maps are not among them:
+ * they carry no code from randomise, but fslmaths keeps that of the p map they were made from.
+ */
+export function holdsPValues(intent: number, name: string): boolean {
+  if (/corrp|1[-_]?minus[-_]?p/i.test(name)) return false;
+  return intent === P_VALUES || entity(name, 'stat') === 'p';
+}
