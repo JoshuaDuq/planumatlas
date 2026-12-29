@@ -114,6 +114,18 @@ test('pressing a structure marks its outline, and pressing it again clears it', 
   await expect.element(row).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('a pressed structure is unmarked on the next level, and none there is faint', async () => {
+  const screen = await openOn(MEDULLA);
+  await screen.getByRole('button', { name: '2 Nucleus ambiguus' }).click();
+  expect(screen.container.querySelectorAll('.faint').length).toBeGreaterThan(0);
+  await screen.getByRole('button', { name: 'More rostral section' }).click();
+  await expect
+    .element(screen.getByRole('button', { name: '1 Motor trigeminal nucleus' }))
+    .toHaveAttribute('aria-pressed', 'false');
+  expect(marked(screen.container)).toEqual([]);
+  expect(screen.container.querySelectorAll('.faint')).toHaveLength(0);
+});
+
 test('a structure the search found opens its level with its outline marked, until the region is left', async () => {
   const request = { region: PONS.id, level: 'open-medulla', structure: 'ambiguus' };
   sectionRequest.ask(request);
@@ -122,7 +134,11 @@ test('a structure the search found opens its level with its outline marked, unti
   await expect.element(row).toHaveAttribute('aria-pressed', 'true');
   expect(marked(screen.container)).toEqual([LEVELS['open-medulla']!.structures[1]!.outline]);
   await screen.getByRole('button', { name: 'More rostral section' }).click();
-  await expect.element(screen.getByText('2 of 3')).toBeVisible();
+  await expect
+    .element(screen.getByRole('button', { name: '1 Motor trigeminal nucleus' }))
+    .toHaveAttribute('aria-pressed', 'false');
+  expect(marked(screen.container)).toEqual([]);
+  expect(screen.container.querySelectorAll('.faint')).toHaveLength(0);
   // Asked again, it comes back to the section.
   sectionRequest.ask({ ...request, structure: 'hypoglossal' });
   await expect

@@ -39,7 +39,7 @@
   let wanted = $derived(asked?.level ?? start);
   let shown = $state.raw<{ id: string; level: BrainstemLevel; picture: ImageBitmap } | null>(null);
   let failed = $state.raw<{ id: string; error: unknown } | null>(null);
-  let pressed = $derived(asked && shown?.id === asked.level ? asked.structure : null);
+  let pressed = $derived(shown && asked?.level === shown.id ? asked.structure : null);
   let pointed = $state<string | null>(null);
   let live = true;
 
