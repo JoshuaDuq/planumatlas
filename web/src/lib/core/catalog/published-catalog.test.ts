@@ -372,10 +372,16 @@ describe('the published cdmd anatomy', () => {
     });
   });
 
-  test('CAT-23: “lateral sulcus” finds Destrieux’s lateral fissure before the sulci with both words', () => {
-    const [first] = catalogs.en.search('lateral sulcus', settings()).rows;
-    assert.equal(first?.region.source_name, 'Lat_Fis-post');
-  });
+  test.each([
+    ['en', 'lateral sulcus'],
+    ['fr', 'sillon latéral'],
+  ] as const)(
+    'CAT-23: %s · “%s” finds Destrieux’s lateral fissure before the sulci with both words',
+    (lang, query) => {
+      const [first] = catalogs[lang].search(query, settings({ lang })).rows;
+      assert.equal(first?.region.source_name, 'Lat_Fis-post');
+    },
+  );
 
   test('CAT-23: an artery’s name is a search name of its territory, not its title', () => {
     for (const lang of ['en', 'fr'] as const) {

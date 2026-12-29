@@ -87,7 +87,7 @@ export const DESTRIEUX_LABELS_FR: Record<string, DestrieuxLabel> = {
   'Lat_Fis-post': {
     name: 'Rameau postérieur du sillon latéral',
     lobe: 'Scissure latérale',
-    aliases: ['Sylvius', 'scissure de Sylvius', 'Sylvian'],
+    aliases: ['Sillon latéral', 'Sylvius', 'scissure de Sylvius', 'Sylvian'],
   },
   Pole_occipital: { name: 'Pôle occipital', lobe: 'Occipital' },
   Pole_temporal: { name: 'Pôle temporal', lobe: 'Temporal' },
