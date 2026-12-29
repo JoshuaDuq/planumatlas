@@ -51,7 +51,7 @@ We label Schaefer's parcels with their names in the 17-network order, which give
 
 The sheet of each Destrieux and Desikan-Killiany region opens with a definition and its references, in English and French (`data/region-definitions.yaml`). The Destrieux limits are those of Destrieux et al. (2010). The Desikan-Killiany limits are those of the revised protocol of Klein and Tourville (2012; [doi:10.3389/fnins.2012.00171](https://doi.org/10.3389/fnins.2012.00171)). We compared them with the regions drawn on both brains through their overlap with the Destrieux labels. Where a region covers less or more than its name says, as the posterior cingulate, the frontal pole and the orbital part of the inferior frontal gyrus do, the definition says so. The definitions of 38 of the 74 Destrieux regions and 33 of the 34 Desikan-Killiany regions end with a [connection](internal-anatomy.md#display) to another region. The regions of the other three atlases have no definition.
 
-The search field finds regions of all five atlases by name, code or common abbreviation, and also by the words of a definition. Definitions mention neighbours and connections, so a match in one does not mean that the region is the one searched for.
+The search field finds regions of all five atlases by name, code or common abbreviation, and also by the words of a definition. Definitions mention neighbours and connections, so a match in one does not mean that the region is the one searched for. When no name matches, similar names are listed under **Did you mean**.
 
 [Atlas comparison](atlas-comparison.md) gives the overlap between regions of two atlases.
 

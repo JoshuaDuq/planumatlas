@@ -37,7 +37,10 @@
     crowd?: number;
     /** HCP-MMP's area 44 too, which “broca” finds beside Destrieux's opercular part. */
     area44?: boolean;
-    /** Destrieux's planum temporale under its published id, whose definition names Wernicke's area. */
+    /**
+     * Destrieux's planum temporale under its published id, whose definition names Wernicke's area and
+     * speech, and a nucleus whose name is a letter from “speech”.
+     */
     planum?: boolean;
     shownAtlas?: 'destrieux' | 'hcp-mmp';
     /** What the other tabs find, whatever the words. */
@@ -86,7 +89,13 @@
       ? [region('h:left:44', 'left', 'cortex', 'hcp-mmp', 'L_44_ROI')]
       : []),
     ...(untrack(() => planum)
-      ? [region('destrieux:left:36', 'left', 'cortex', 'destrieux', 'G_temp_sup-Plan_tempo')]
+      ? [
+          region('destrieux:left:36', 'left', 'cortex', 'destrieux', 'G_temp_sup-Plan_tempo'),
+          asRegion({
+            ...region('t:left:speach', 'left', 'tissue-region', 'nextbrain', 'Speach_nucleus'),
+            source_label_id: 118,
+          }),
+        ]
       : []),
     ...Array.from({ length: untrack(() => crowd) }, (_, index) =>
       region(`h:left:${index}`, 'left', 'cortex', 'hcp-mmp', `L_V1${index}_ROI`),

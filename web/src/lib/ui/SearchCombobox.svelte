@@ -3,6 +3,8 @@
     value: string;
     /** A disabled option explains itself and does nothing; arrows skip it. */
     disabled?: boolean;
+    /** A guess at what was typed: the arrows reach it, but it is never armed for Enter by itself. */
+    guess?: boolean;
     /** The option stands for what is current elsewhere (the selected region): `aria-current`. */
     current?: boolean;
   }
@@ -95,13 +97,15 @@
     }
   }
 
-  // New results arm the first enabled option, so Enter works from the first keystroke.
+  // New results arm the first enabled option that is no guess, so Enter works from the first keystroke.
   // Keyed by value: a list rebuilt with the same options (a new `current`) keeps the armed one.
-  const armKey = $derived(flat.map((o) => `${o.value}${o.disabled ? '!' : ''}`).join('\n'));
+  const armKey = $derived(
+    flat.map((o) => `${o.value}${o.disabled || o.guess ? '!' : ''}`).join('\n'),
+  );
   $effect(() => {
     void armKey;
     void arm(
-      untrack(() => flat.find((o) => !o.disabled)?.value ?? null),
+      untrack(() => flat.find((o) => !o.disabled && !o.guess)?.value ?? null),
       'start',
     );
   });

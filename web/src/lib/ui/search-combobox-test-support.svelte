@@ -7,7 +7,15 @@
     showShortcut = true,
     tall = false,
     current = 'thalamus',
-  }: { picks: string[]; showShortcut?: boolean; tall?: boolean; current?: string } = $props();
+    guesses = [],
+  }: {
+    picks: string[];
+    showShortcut?: boolean;
+    tall?: boolean;
+    current?: string;
+    /** The values that are only guesses at what was typed. */
+    guesses?: string[];
+  } = $props();
 
   const all = [
     { group: 'Limbic', value: 'amygdala', label: 'Amygdala' },
@@ -32,7 +40,11 @@
         heading,
         options: found
           .filter((row) => row.group === heading)
-          .map((row) => ({ ...row, current: row.value === current })),
+          .map((row) => ({
+            ...row,
+            current: row.value === current,
+            guess: guesses.includes(row.value),
+          })),
       }))
       .filter((group) => group.options.length > 0),
   );

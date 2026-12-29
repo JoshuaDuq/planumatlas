@@ -308,6 +308,37 @@ describe('the sentences after the list', () => {
       .toMatch(/^No match for “zzzz”\. Try another spelling, an abbreviation or a synonym/);
   });
 
+  test('a misspelt name is a guess: under “Did you mean”, said to be no match, and opened only from the arrows', async () => {
+    const calls = mount();
+    await search('cunues');
+    const guess = page.getByRole('group', { name: 'Did you mean' }).getByRole('option');
+    await expect.element(guess).toHaveAccessibleName('Cuneus, left and right, Occipital');
+    expect(document.querySelector('.none-here')!.textContent).toBe('No match for “cunues”');
+    expect(document.querySelector('.empty')).toBeNull();
+    await expect.poll(() => announced()).toBe('No match for “cunues”. Did you mean Cuneus.');
+    expect(armed()).toBeNull();
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual([]);
+    expect(input().value).toBe('cunues');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(armed()).toBe(guess.element());
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual(['select d:left:cuneus']);
+  });
+
+  test('a region whose definition has the word is armed, above the names it comes close to', async () => {
+    mount({ planum: true });
+    // In the definition of the planum temporale, and one letter from the fixture's Speach nucleus.
+    await search('speech');
+    await expect
+      .poll(() => options().map((option) => option.querySelector('.title')!.textContent!.trim()))
+      .toEqual(['Planum temporale', 'Speach nucleus']);
+    expect(armed()).toBe(options()[0]);
+    expect(document.querySelector('.none-here')!.textContent).toBe(
+      'No region matches “speech” in Destrieux',
+    );
+  });
+
   test('the count is said after typing pauses, and only for a list that is complete', async () => {
     mount();
     await search('cuneus');

@@ -6,9 +6,10 @@
   counted after the list, with a button that switches to it. Where this atlas has none, the list is
   the first few of each other atlas, under its name: choosing one shows that atlas and the region.
   Before them come the regions whose definition names the words, each with the sentence that does. The
-  other tabs that find the same words are on the line under the field. A region the colour or the
-  internal anatomy keeps off the cut is listed, and revealed by changing that. Selection clears the
-  originating query once the region is available.
+  other tabs that find the same words are on the line under the field. Names a misspelling away come
+  last, under “Did you mean”, and are not armed for Enter. A region the colour or the internal anatomy
+  keeps off the cut is listed, and revealed by changing that. Selection clears the originating query
+  once the region is available.
 -->
 <script lang="ts">
   import {
@@ -48,7 +49,10 @@
     lang: Language;
     query: string;
     /** The catalog's ranked matches for a query under the current display, up to `limit`, with the real total. */
-    search: (query: string, limit?: number) => { rows: CatalogRow[]; total: number };
+    search: (
+      query: string,
+      limit?: number,
+    ) => { rows: CatalogRow[]; total: number; guess: boolean };
     /** The tree's groups, which a search finds by name; one two vocabularies share says which it is. */
     groups: readonly CatalogGroup[];
     selectedId: string | null;
@@ -105,7 +109,9 @@
   const trimmed = $derived(query.trim());
   const term = $derived(withoutNetwork(regionQuery(trimmed).name));
   // Every match: the list is capped by structure, after the sides are put together.
-  const found = $derived(trimmed ? search(trimmed, Infinity) : { rows: [], total: 0 });
+  const found = $derived(
+    trimmed ? search(trimmed, Infinity) : { rows: [], total: 0, guess: false },
+  );
   // A row hidden by an atlas mismatch is elsewhere, not absent: it is no match of this atlas's.
   const everySection = $derived(
     searchSections(found.rows.filter((row) => row.reason !== 'other-atlas')),
@@ -122,6 +128,8 @@
     ),
   );
   const total = $derived(groupsHere.size + structureCount);
+  /** Whether anything here has the words as typed: a guess does not. */
+  const answered = $derived(found.guess ? groupsHere.size > 0 : total > 0);
   /** The sections as listed: the first RESULT_CAP structures, in their order. */
   const sections = $derived.by(() => {
     let room = RESULT_CAP;
@@ -150,7 +158,7 @@
   );
   /** Where no name here has the words, the structures of the tree whose definition does. */
   const named = $derived(
-    trimmed && total === 0
+    trimmed && !answered
       ? (definitionSearch
           .component?.(searchStructures(groups.flatMap((group) => group.rows)), trimmed, lang)
           .slice(0, NAMED_CAP) ?? [])
@@ -160,15 +168,23 @@
     new Map(named.map(({ sides, sentence }) => [sides[0]!.region.id, sentence])),
   );
   $effect(() => {
-    if (trimmed && total === 0) void loadDefinitionSearch();
+    if (trimmed && !answered) void loadDefinitionSearch();
   });
+  /** The names a misspelt search comes close to, in one list, each row saying where it is. */
+  const guesses = $derived(
+    found.guess
+      ? [...sections, ...inOtherAtlases]
+          .flatMap(({ structures }) => structures)
+          .filter((sides) => !sentenceOf.has(sides[0]!.region.id))
+      : [],
+  );
   /** Each listed structure by its option's value, its first side's region. */
   const here = $derived(
     new Map(
       [
         ...sections,
-        { set: null, structures: named.map(({ sides }) => sides) },
         ...inOtherAtlases,
+        { set: null, structures: [...guesses, ...named.map(({ sides }) => sides)] },
       ].flatMap(({ set, structures }) =>
         structures.map((sides) => [sides[0]!.region.id, { set, sides }] as const),
       ),
@@ -181,7 +197,7 @@
   /** The value of the option that places what was typed as a coordinate. */
   const COORDINATE = 'coordinate';
   const coordinate = $derived(
-    Boolean(onCoordinate) && total === 0 && parseCoordinate(trimmed) !== null,
+    Boolean(onCoordinate) && !answered && parseCoordinate(trimmed) !== null,
   );
   const others = $derived(trimmed ? elsewhere(trimmed) : []);
   const shared = $derived(sharedGroupNames(groups));
@@ -204,13 +220,17 @@
       (t(lang, 'atlases') as Record<string, string | undefined>)[id] ?? label,
     );
   /** Only another atlas or tab has the words: said above what they found, or after the empty list. */
-  const noneHere = $derived(
-    trimmed && total === 0 && (named.length || inOtherAtlases.length || others.length)
-      ? copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang))
-      : null,
-  );
+  const noneHere = $derived.by(() => {
+    if (!trimmed || answered) return null;
+    if (named.length || others.length || (inOtherAtlases.length && !found.guess)) {
+      return copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang));
+    }
+    return found.guess ? copy.noMatch(trimmed) : null;
+  });
 
-  const listedElsewhere = $derived(noneHere && (named.length || inOtherAtlases.length));
+  const listedElsewhere = $derived(
+    noneHere && (named.length || inOtherAtlases.length || found.guess),
+  );
 
   const sentences = $derived.by((): Note[] => {
     // Nothing is being searched for: the notes are not shown.
@@ -219,7 +239,7 @@
     if (total > listed) {
       result.push({ text: copy.showingCapped(listed, matches) });
     }
-    for (const other of inOtherAtlases) {
+    for (const other of found.guess ? [] : inOtherAtlases) {
       if (other.total === other.structures.length) continue;
       result.push({
         text: atlasCount(other),
@@ -229,7 +249,7 @@
         },
       });
     }
-    if (total === 0 && !named.length && !inOtherAtlases.length && !coordinate) {
+    if (!answered && !named.length && !found.total && !coordinate) {
       if (isSurfaceRas(trimmed)) {
         result.push({ title: t(lang, 'coordinate').surfaceRas, text: '' });
       } else if (noneHere) result.push({ title: noneHere, text: '' });
@@ -243,16 +263,22 @@
   // Said once typing pauses: the count, or what was not found and where to look instead.
   const status = $derived(
     [
-      total > 0 && total === listed ? `${matches}.` : '',
+      total > 0 && total === listed && !found.guess ? `${matches}.` : '',
       coordinate ? `${copy.placeCoordinate(trimmed)}.` : '',
       listedElsewhere ? `${noneHere}.` : '',
       named.length
         ? `${copy.namedInDefinition} ${named.map(({ sides }) => sides[0]!.label.name).join(', ')}.`
         : '',
+      guesses.length
+        ? `${copy.didYouMean} ${guesses
+            .slice(0, NAMED_CAP)
+            .map((sides) => sides[0]!.label.name)
+            .join(', ')}.`
+        : '',
       ...sentences
         .filter((note) => !note.action)
         .flatMap((note) => [note.title ? sentence(note.title) : '', note.text.trim()]),
-      ...inOtherAtlases.map((other) => atlasCount(other).trim()),
+      ...(found.guess ? [] : inOtherAtlases).map((other) => atlasCount(other).trim()),
       ...others.map(({ mode, count: found }) =>
         copy.matchesInTab(count(found, 'match', lang), t(lang, 'workspace').modes[mode]).trim(),
       ),
@@ -261,25 +287,36 @@
       .join(' '),
   );
 
+  interface Listed {
+    heading: string | undefined;
+    structures: readonly (readonly CatalogRow[])[];
+    guess?: boolean;
+  }
+  const optionsOf = ({ heading, structures, guess = false }: Listed): SearchGroup => ({
+    heading,
+    options: structures.map((sides) => ({
+      value: sides[0]!.region.id,
+      disabled: sides.every((row) => UNREVEALABLE.has(row.reason)),
+      guess,
+      current: sides.some((row) => row.region.id === selectedId),
+    })),
+  });
   const groupsOfOptions = $derived<SearchGroup[]>([
     { options: coordinate ? [{ value: COORDINATE }] : [] },
     { options: [...groupsHere.keys()].map((value) => ({ value })) },
     ...[
-      ...sections.map((section) => ({ ...section, heading: heading(section.set) })),
+      ...(found.guess ? [] : sections).map((section) => ({
+        ...section,
+        heading: heading(section.set),
+      })),
       ...(named.length
         ? [{ heading: copy.namedInDefinition, structures: named.map(({ sides }) => sides) }]
         : []),
-      ...inOtherAtlases
+      ...(found.guess ? [] : inOtherAtlases)
         .filter((other) => other.structures.length)
         .map((other) => ({ ...other, heading: copy.inAtlas(atlasSwitchLabel(other.set, lang)) })),
-    ].map(({ heading, structures }) => ({
-      heading,
-      options: structures.map((sides) => ({
-        value: sides[0]!.region.id,
-        disabled: sides.every((row) => UNREVEALABLE.has(row.reason)),
-        current: sides.some((row) => row.region.id === selectedId),
-      })),
-    })),
+      ...(guesses.length ? [{ heading: copy.didYouMean, structures: guesses, guess: true }] : []),
+    ].map(optionsOf),
   ]);
 
   let root: HTMLElement;

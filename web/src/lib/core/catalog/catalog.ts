@@ -96,6 +96,13 @@ const wordsTier = (query: readonly string[]) => (words: readonly string[]) =>
     ? WORDS
     : NO_MATCH;
 
+/** The same where a word may be typed in the plural: “cerebellar peduncles”. */
+const pluralTier = (query: readonly string[]) => (words: readonly string[]) =>
+  query.length &&
+  query.every((typed) => words.some((word) => word.startsWith(typed) || typed === `${word}s`))
+    ? WORDS
+    : NO_MATCH;
+
 /**
  * Scores a misspelt query against a name: each query word must start one of the name's words or be
  * within its allowance of one, and the name ranks by the most edits a word needed; NO_MATCH otherwise.
@@ -261,13 +268,13 @@ export function createCatalog(
      * silent absence this index exists to avoid. What is on screen comes
      * first, so the first result never changes the anatomy unasked; a match
      * that is not brings the on-screen region it is drawn within, at its rank.
-     * A query that matches nothing as typed finds the names it misspells.
+     * A query that matches nothing as typed finds its singular, or the names it misspells: a `guess`.
      */
     search(rawQuery: string, settings: CatalogSettings, limit = 50) {
       if (settings?.lang) ensureLang(settings.lang);
       const { name, side } = regionQuery(rawQuery);
       const query = normalise(withoutNetwork(name));
-      if (!query) return { rows: [], total: 0 };
+      if (!query) return { rows: [], total: 0, guess: false };
       const candidates = side
         ? selectable.filter((entry) => entry.region.hemisphere === side)
         : selectable;
@@ -287,13 +294,16 @@ export function createCatalog(
         );
         if (tier !== NO_MATCH) matched.set(entry, { row: row(entry, settings), tier });
       }
-      if (!matched.size) {
-        const tierOf = typoTier(askedWords(stripDiacritics(query)));
+      const asked = askedWords(stripDiacritics(query));
+      const matchWords = (tierOf: (words: readonly string[]) => number) => {
         for (const entry of candidates) {
           const tier = Math.min(...entry.words.map(tierOf));
           if (tier !== NO_MATCH) matched.set(entry, { row: row(entry, settings), tier });
         }
-      }
+      };
+      if (!matched.size) matchWords(pluralTier(asked));
+      const guess = !matched.size;
+      if (guess) matchWords(typoTier(asked));
       // A holder added on the way is on screen, so the loop passes over it.
       for (const [entry, { row: found, tier }] of matched) {
         if (found.visible) continue;
@@ -313,6 +323,7 @@ export function createCatalog(
       return {
         rows: ranked.slice(0, limit).map(([, { row: found }]) => found),
         total: ranked.length,
+        guess: guess && ranked.length > 0,
       };
     },
 

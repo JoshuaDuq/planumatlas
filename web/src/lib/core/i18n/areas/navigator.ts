@@ -45,6 +45,8 @@ export const en = {
   inAtlas: (atlas: string) => `In ${atlas}`,
   // The heading over regions whose definition, not name, holds the words searched for.
   namedInDefinition: 'Named in the definition of',
+  /** The heading of the names a misspelt search comes close to, and what is said before them. */
+  didYouMean: 'Did you mean',
   // Three numbers typed in the search open Add › Coordinate with them.
   placeCoordinate: (entry: string) => `Place ${entry}`,
   placeCoordinateNote: 'As an MNI coordinate, in the template you choose',
@@ -95,6 +97,7 @@ export const fr: typeof en = {
   alsoIn: (set: string) => `Aussi dans ${set}`,
   inAtlas: (atlas: string) => `Dans ${atlas}`,
   namedInDefinition: 'Cité dans la définition de',
+  didYouMean: 'Vouliez-vous dire',
   placeCoordinate: (entry: string) => `Placer ${entry}`,
   placeCoordinateNote: 'Comme coordonnée MNI, dans le gabarit de votre choix',
   rowHiddenAria: (name: string, side: string, reason: string) =>

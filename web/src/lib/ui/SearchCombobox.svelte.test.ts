@@ -78,6 +78,30 @@ describe('SearchCombobox', () => {
     expect(input().hasAttribute('aria-activedescendant')).toBe(false);
   });
 
+  test('a guess is not armed for Enter: an arrow reaches it, and Enter then chooses it', async () => {
+    const picks: string[] = [];
+    render(Fixture, { picks, guesses: ['amygdala'] });
+    await type('amyg');
+    await expect.element(page.getByRole('option', { name: 'Amygdala' })).toBeInTheDocument();
+    expect(input().hasAttribute('aria-activedescendant')).toBe(false);
+    await userEvent.keyboard('{ArrowUp}{Enter}');
+    expect(picks).toEqual([]);
+    await userEvent.keyboard('{ArrowDown}');
+    expect(armed()?.textContent).toBe('Amygdala');
+    await userEvent.keyboard('{Enter}');
+    expect(picks).toEqual(['amygdala']);
+  });
+
+  test('a match is armed over a guess listed before it', async () => {
+    const picks: string[] = [];
+    render(Fixture, { picks, guesses: ['hypothalamus'] });
+    // "h" matches Hippocampus (disabled), Hypothalamus (a guess) and Thalamus.
+    await type('h');
+    await expect.poll(() => armed()?.textContent).toBe('Thalamus');
+    await userEvent.keyboard('{Enter}');
+    expect(picks).toEqual(['thalamus']);
+  });
+
   test('an option marked current says so, whether or not it is the armed one', async () => {
     render(Fixture, { picks: [] });
     // "h" matches Hippocampus (disabled), Hypothalamus (armed) and Thalamus (current).

@@ -51,8 +51,8 @@ const catalog = createCatalog(manifest);
 const names = (found: ReturnType<typeof catalog.search>) => found.rows.map((row) => row.label.name);
 
 test('an empty query returns nothing rather than everything', () => {
-  assert.deepEqual(catalog.search('', settings()), { rows: [], total: 0 });
-  assert.deepEqual(catalog.search('   ', settings()), { rows: [], total: 0 });
+  assert.deepEqual(catalog.search('', settings()), { rows: [], total: 0, guess: false });
+  assert.deepEqual(catalog.search('   ', settings()), { rows: [], total: 0, guess: false });
 });
 
 test('“network” is let go beside one of Yeo’s seven names only, in both languages', () => {
@@ -543,6 +543,26 @@ test('a misspelt name finds what the name finds, one edit allowed from five lett
   assert.equal(full.search('gyrs', learning).total, 0);
   // Two edits in a seven-letter word are too many.
   assert.equal(catalog.search('pttamn', settings()).total, 0);
+});
+
+test('names found by a misspelling are a guess; a name, a word order and a plural are not', () => {
+  const full = createCatalog(readModel<Manifest>(`${published}/manifest.json`));
+  const learning = settings({ detail: 'learning' });
+  for (const query of ['hipocampus', 'pinael gland', 'solitary tract']) {
+    const found = full.search(query, learning);
+    assert.ok(found.total > 0, query);
+    assert.equal(found.guess, true, query);
+  }
+  for (const query of ['hippocampus', 'temporal superior', 'ventricles', 'cerebellar peduncles']) {
+    const found = full.search(query, learning);
+    assert.ok(found.total > 0, query);
+    assert.equal(found.guess, false, query);
+  }
+  assert.equal(full.search('zzzz', learning).guess, false);
+  assert.deepEqual(
+    new Set(names(full.search('ventricles', learning))),
+    new Set(names(full.search('ventricle', learning))),
+  );
 });
 
 test('a typo one edit away ranks above one two edits away, whatever the alphabet says', () => {
