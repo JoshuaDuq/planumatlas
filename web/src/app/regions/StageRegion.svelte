@@ -52,14 +52,14 @@
   import type { View } from '../../lib/state/view.svelte.ts';
   import { stageFacts } from '../stage-facts.ts';
 
-  /** `children` is where I3b mounts the stage status, before and after the engine. */
+  /** `children` is the stage status, drawn before and after the engine. */
   let { children }: { children?: Snippet } = $props();
 
   /** A Circuits map is open in front: it draws its own colours over tissue. */
   const circuitMapOpen = (view: Pick<View, 'explorer' | 'lesson'>) =>
     visualFieldMapOpen(view) || bodyMapOpen(view) || languageNetworkOpen(view);
 
-  // main.ts always mounts the shell with the app; the shell's own tests mount it bare (H1a).
+  // main.ts always mounts the shell with the app; the shell's own tests mount it bare.
   const app = hasContext(APP) ? getApp() : null;
   const world = $derived(app?.world ?? null);
 
@@ -312,7 +312,7 @@
       throw error;
     });
 
-  /** The masthead's Save image: the visible stage as a captioned PNG (G6), `scale` image pixels per CSS pixel. */
+  /** The masthead's Save image: the visible stage as a captioned PNG, `scale` image pixels per CSS pixel. */
   export async function saveImage(scale = DEFAULT_SCALE) {
     const { commands } = world!;
     // A failed fetch of the drawing code is the save's failure.
@@ -509,7 +509,7 @@
         mpr.show(options);
       },
       openPreparedPlane: (plane, canOpen) => mpr.openPreparedPlane(plane, canOpen),
-      // `M` shares the opener's busy guard (legacy `M` clicked the opener); beside the stage the
+      // `M` shares the opener's busy guard; beside the stage the
       // MRI is docked, so the page's keys reach `M` while it is open, and it closes it.
       openMpr: () => toggleMri({ instant: true }),
       closeMpr: () => mpr.close({ instant: true }),
@@ -811,7 +811,7 @@
         ? null
         : legendFor(
             // The paint the session asks for, which the model may not show yet (syncPaint runs in
-            // the world's own effect root), as legacy keyed the paint it had just set.
+            // the world's own effect root).
             {
               ...current,
               paint: paintFor(current, {
@@ -871,7 +871,7 @@
     />
   {/if}
   {#if fullscreen}
-    <!-- Kept mounted: the attachment shows it in full screen and hands focus over (g6-fullscreen-focus). -->
+    <!-- Kept mounted: the attachment shows it in full screen and hands focus over. -->
     <button
       type="button"
       class="exit-fullscreen"

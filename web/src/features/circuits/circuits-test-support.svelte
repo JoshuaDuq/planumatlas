@@ -1,4 +1,4 @@
-<!-- Fixture for the Circuits tests: the pieces as I1 composes them in the panel's `<aside>` (own keys, decision 7), with the live region the panel announces through. Not shipped. -->
+<!-- Fixture for the Circuits tests: the pieces as the app composes them in the panel's `<aside>` (own keys), with the live region the panel announces through. Not shipped. -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { RegionOverlaps } from '../../lib/core/catalog/region-overlaps.ts';
@@ -33,7 +33,7 @@
 ></div>
 <aside aria-label="Panels" data-own-keys>
   <div class="bar"><CircuitStepper {model} /></div>
-  <CircuitList {model} showShortcut={true} elsewhere={() => []} onElsewhere={() => {}} />
+  <CircuitList {model} elsewhere={() => []} onElsewhere={() => {}} />
   <div class="detail">
     <CircuitProfile {model} {study} />
     <VisualFieldMap model={model.map} />

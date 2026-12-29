@@ -5,7 +5,6 @@ import {
   centeredFrame,
   clippingPlane,
   createFrame,
-  pointOnFrame,
   rasToWorld,
   stagedFrame,
   worldToRas,
@@ -108,12 +107,6 @@ test('RENDER-42 "off" and a two-value point do not make a frame', () => {
     () => createFrame('axial', [0, 0] as unknown as [number, number, number]),
     new Error('Slice coordinates must be three finite RAS values.'),
   );
-});
-
-test('RENDER-43 a canvas fraction maps to the centre plus the frame axes over the field of view', () => {
-  const axial = createFrame('axial', [10, 20, 30]);
-  assert.deepEqual(pointOnFrame(axial, 0, 0, 256), [-118, 148, 30]);
-  assert.deepEqual(pointOnFrame(axial, 0.5, 0.5, 256), [10, 20, 30]);
 });
 
 test('RENDER-43 a centred frame moves the centre onto the normal line at the same offset', () => {

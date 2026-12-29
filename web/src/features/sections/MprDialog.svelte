@@ -1,21 +1,18 @@
 <!--
   The Linked MRI: the three
   source-grid planes through the shared crosshair, a window and level, and the segmentation overlay.
-  Opened by G4's Linked MRI button, `M` and the region inspector through S3's `openLinkedMri` (which
-  loads the scan), or by a lesson; StageRegion mounts it.
+  Opened by the section bar's Linked MRI button, `M` and the region inspector through `openLinkedMri`
+  (lesson.ts, which loads the scan), or by a lesson; StageRegion mounts it.
   - on a desktop it is a region docked beside the live stage, with no focus trap;
   - on a phone, over the full-screen stage, or where docking would leave the stage under 360 px, it
-    is the modal Dialog (U5). A phone or a narrow dock shows one plane at a time, chosen by a radio group
-    (deviations/g5-plane-radio.md, g5-plane-layout.md); each plane is a named section whose heading
-    stays for assistive technology (g5-panel-names.md);
+    is the modal Dialog. A phone or a narrow dock shows one plane at a time, chosen by a radio
+    group; each plane is a named section whose heading stays for assistive technology;
   - the pictures are `canvas role=img`, not focusable and without key handlers; the plane's slider is
-    the keyboard route (deviations/g5-canvas-not-interactive.md). The crosshair, letters and an axial
+    the keyboard route. The crosshair, letters and an axial
     or coronal panel's convention are marked over the slice, and drawn into the bitmap only when it is
     saved;
-  - the readout is said through the region's one live region after the crosshair has rested
-    (g5-outputs-not-live.md, g5-unlabelled-sample.md); Save PNG is named by its plane and confirmed
-    (g5-save-names.md, g5-save-announce.md); the wheel leaves Ctrl and Meta to the browser's zoom
-    (g5-wheel-modifiers.md).
+  - the readout is said through the region's one live region after the crosshair has rested;
+    Save PNG is named by its plane and confirmed; the wheel leaves Ctrl and Meta to the browser's zoom.
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
@@ -94,7 +91,7 @@
       >;
       tracts: Pick<EngineTracts, 'onPlane' | 'onPlanes' | 'loadFa' | 'hasFa'>;
     };
-    /** The sections' display snapshot, replaced on every engine `change` (S1's engine sync). */
+    /** The sections' display snapshot, replaced on every engine `change` (engine-sync). */
     engineState: { readonly sections: SectionsState };
     lang: Language;
     anatomy: Pick<ManifestAnatomy, 'subject' | 'individual'>;
@@ -528,7 +525,7 @@
   }
 
   /** Pointer shortcuts on a picture: a click places the crosshair, the wheel scrolls the slice. The
-   * keyboard route is the plane's slider (deviations/g5-canvas-not-interactive.md). */
+   * keyboard route is the plane's slider. */
   function pointer(plane: MprPlane) {
     return (canvas: HTMLCanvasElement) => {
       const stops = [
@@ -552,7 +549,7 @@
           canvas,
           'wheel',
           (event) => {
-            // Ctrl and Meta with the wheel are the browser's zoom (deviations/g5-wheel-modifiers.md).
+            // Ctrl and Meta with the wheel are the browser's zoom.
             if (event.ctrlKey || event.metaKey) return;
             if (mpr.wheel(plane, event.deltaY)) event.preventDefault();
           },

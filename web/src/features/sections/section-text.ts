@@ -27,7 +27,7 @@ export function axisEnds(plane: CutMode, lang: Language): readonly [string, stri
   return [letters[low], letters[high]];
 }
 
-/** Said under the exact field when its value is outside the plane's range (deviation u4-number-field-range-error). */
+/** Said under the exact field when its value is outside the plane's range. */
 export function rangeMessage([min, max]: readonly [number, number], lang: Language): string {
   const format = (value: number) => decimal(value, 1, lang, { trim: true });
   // An oblique limit can lie just inside the nearest tenth. Both suggested endpoints must work.

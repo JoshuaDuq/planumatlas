@@ -85,7 +85,7 @@
   }
 
   // One statement per transition of the text the reader sees (WCAG 4.1.3). The lost context and
-  // its restore are S1's (speech.ts:49-53), so they are not said twice.
+  // its restore are announced by speech.ts, so they are not said twice.
   $effect.pre(() => {
     const now = status;
     const text = message;
@@ -119,7 +119,7 @@
       {message}
     </p>
     {#if status === 'loading' && percent !== undefined}
-      <Progress label={viewport.progressAria} value={percent} max={100} />
+      <Progress label={viewport.progressAria} value={percent} />
     {/if}
     {#if status === 'error' && shown.button}
       <button type="button" bind:this={retryButton} onclick={retry}>{shown.button}</button>

@@ -1,5 +1,5 @@
 // The Section popover and the section row against the APG Toolbar, Slider, Spinbutton and Disclosure
-// patterns and WCAG 2.2 (1.4.4, 2.1.1, 2.4.3, 2.5.3, 2.5.8, 3.3.1, 4.1.3), inside G2's dock over the fake
+// patterns and WCAG 2.2 (1.4.4, 2.1.1, 2.4.3, 2.5.3, 2.5.8, 3.3.1, 4.1.3), inside the stage dock over the fake
 // engine in a real browser. The controller's queue, overtaking and busy rules are proved in
 // section-controls.test.ts; here what the reader sees, hears and presses.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -184,7 +184,7 @@ describe('the Section popover', () => {
       'false',
     ]);
     expect(active()).toBe(buttons[0]);
-    // The names are the words; nothing repeats them as a tooltip (g4-label-in-name).
+    // The names are the words; nothing repeats them as a tooltip.
     expect(buttons.some((button) => button.hasAttribute('title'))).toBe(false);
   });
 

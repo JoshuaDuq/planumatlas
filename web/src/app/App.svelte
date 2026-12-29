@@ -45,7 +45,7 @@
   let masthead = $state<MastheadRegion>();
   let choosing = $state(false);
 
-  // `#app` is the mount point and the grid, so the legacy `#app[data-status]` selectors keep working.
+  // `#app` is the mount point and the grid, so the status goes on it.
   $effect(() => {
     const root = document.getElementById('app')!;
     root.dataset.status = status;

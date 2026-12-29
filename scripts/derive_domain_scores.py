@@ -220,15 +220,8 @@ def fit(term, without=None):
     return len(ids), result
 
 
-def consistency(term):
-    """The term's study count and its consistency map's mean per area and per structure."""
-    count, result = fit(term)
-    consistency_map = result.get_map(MAP)
-    return count, area_means(vertex_values(consistency_map)), structure_means(consistency_map)
-
-
 def consistency_on_atlases(term):
-    """`consistency`, with the same vertex values averaged per parcel of each other cortical atlas."""
+    """The term's study count and its consistency map's mean per area, structure and parcel of each other atlas."""
     count, result = fit(term)
     consistency_map = result.get_map(MAP)
     textures = vertex_values(consistency_map)

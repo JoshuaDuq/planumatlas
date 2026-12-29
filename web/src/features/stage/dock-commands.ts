@@ -1,7 +1,7 @@
 import type { AnatomyCommands } from '../../lib/controller/anatomy.svelte.ts';
 import type { ViewName } from '../../lib/types/index.ts';
 
-/** What the dock's and the orientation gizmo's controls do; the stage's owner (I2) wires them to the controller and the session. */
+/** What the dock's and the orientation gizmo's controls do; StageRegion wires them to the controller and the session. */
 export type DockCommands = Pick<
   AnatomyCommands,
   | 'resetView'

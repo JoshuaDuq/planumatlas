@@ -1,5 +1,5 @@
 // The stage in full screen, with a visible way out and labels that follow
-// `fullscreenchange` (deviations g6-fullscreen-*). One instance per stage; the
+// `fullscreenchange`. One instance per stage; the
 // masthead reads `active` and calls `toggle`, and the stage's "Exit full screen" button takes `exitControl`.
 import { on } from 'svelte/events';
 import { createSubscriber } from 'svelte/reactivity';

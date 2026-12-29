@@ -1,4 +1,4 @@
-<!-- Fixture for the section tests: G2's dock on the stage host, with the Section popover and the section row as its snippets, and a tab stop each side. Not shipped. -->
+<!-- Fixture for the section tests: the stage dock on the stage host, with the Section popover and the section row as its snippets, and a tab stop each side. Not shipped. -->
 <script lang="ts">
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { Language, Paint, SurfaceColor } from '../../lib/types/index.ts';

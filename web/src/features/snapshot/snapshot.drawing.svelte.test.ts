@@ -16,7 +16,7 @@ import { annotateSnapshot, snapshotFonts, snapshotPlan } from './snapshot.ts';
 import type { CaptionLine, SnapshotStage } from './snapshot.ts';
 import Fixture from './snapshot-test-support.svelte';
 
-/** A deficit's findings, the first picked: its rows are toggles (G3's toolbar). */
+/** A deficit's findings, the first picked: its rows are toggles (the stage keys' toolbar). */
 const DEFICIT: Legend = {
   map: 'deficit',
   title: 'Aphasia',

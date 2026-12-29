@@ -14,7 +14,6 @@ import type { ReaderFailure, ReaderState } from '../core/state/reader-state.ts';
 import { createSceneCommands } from '../core/state/scene-commands.ts';
 import { createFakeEngine } from '../engine/fake.ts';
 import type { Call } from '../engine/fake.ts';
-import type { DomainsData } from '../engine/api.ts';
 import { createEngineSync } from '../state/engine-sync.svelte.ts';
 import { createLessonStore, createSessionStore } from '../state/session.svelte.ts';
 import { createView } from '../state/view.svelte.ts';
@@ -39,7 +38,7 @@ export function createScene() {
     domainsFile as unknown as NeuropsychDomains,
     regions,
   );
-  const engine = createFakeEngine({ manifest, domains: domains as unknown as DomainsData });
+  const engine = createFakeEngine({ manifest, domains });
   const engineState = createEngineSync(engine);
   const session = createSessionStore({ views: VIEW_NAMES });
   const circuits = circuitCatalog(

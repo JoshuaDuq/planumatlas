@@ -2,10 +2,10 @@
   The section row above the dock's tools while a plane is cut. A `role=group` named by the plane.
   - Position: a native slider (one cut build at a time, `aria-valuetext` in signed millimetres) and the exact
     field beside it. The field applies on change; empty puts the position back; a value outside the plane's
-    range is not applied and is explained under the row (deviation u4-number-field-range-error). Neither
+    range is not applied and is explained under the row. Neither
     takes the cut's value back while the reader is on it.
   - Reverse side, Linked MRI (`M`), and Close, which hands focus to the Section tool before the row goes.
-    While compact (G1's `sectionCompact`: always on a phone, elsewhere when the first line would not fit),
+    While compact (`stage.sectionCompact`: always on a phone, elsewhere when the first line would not fit),
     Linked MRI stays visible and Reverse side folds behind a disclosure.
   - An oblique cut adds tilt and azimuth sliders.
   - Every slider steps in whole units of its own (mm, degrees): arrows one, Page Up and Page Down ten, Home
@@ -14,9 +14,9 @@
   - The position slider has a line of its own, under the plane's name, exact field and controls.
   - While the chosen plane's anatomy is prepared the row names the plane and says so, with nothing to move.
   - The status sentence is spoken from a live region that stays when the row goes, so closing the section
-    is heard (deviation g4-status-outlives-bar). It waits while a slider is dragged or the position slider
+    is heard. It waits while a slider is dragged or the position slider
     has focus, and is said once the reader lets go; the shown line leaves out the position.
-  - The first line's width is measured into G1's `sectionNeed` whenever its words change.
+  - The first line's width is measured into `stage.sectionNeed` whenever its words change.
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
@@ -157,7 +157,7 @@
     if (!dragging && !rangeFocused && !wheeling) said = next;
   });
 
-  /** A slider's drag lasts from its first input until it is released, cancelled or left (U2 `trackDrag`). */
+  /** A slider's drag lasts from its first input until it is released, cancelled or left (`trackDrag`). */
   const tracked: Attachment<HTMLInputElement> = (slider) => {
     const drag = trackDrag([slider], () => (dragging = false));
     return () => drag.dispose();
@@ -181,7 +181,7 @@
   /**
    * A slider's own keys and wheel, in whole units (APG Slider). The native slider steps by its `step` and
    * pages by a tenth of its range, 25.6 mm or 36°. A wheel notch that cannot move it, or one with Ctrl or
-   * Meta (the browser's zoom), is left to the page (g5-wheel-modifiers, as the linked MRI's wheel).
+   * Meta (the browser's zoom), is left to the page, as the linked MRI's wheel is.
    */
   function stepping(
     kind: 'position' | 'angles',
@@ -266,7 +266,7 @@
    */
   function focusTool() {
     const dock = bar.parentElement!;
-    // G2's Section tool carries its label as `section-tool-…` (Dock.svelte).
+    // The Section tool carries its label as `section-tool-…` (Dock.svelte).
     const next = tractReference
       ? dock.parentElement!.querySelector<HTMLElement>(':scope > canvas')
       : [...dock.querySelectorAll<HTMLElement>('.stage-tool')].find((tool) =>
@@ -275,7 +275,7 @@
     next!.focus({ preventScroll: true });
   }
 
-  // Before the row goes: focus inside it would otherwise fall to the page (g4-focus-when-bar-hidden).
+  // Before the row goes: focus inside it would otherwise fall to the page.
   $effect.pre(() => {
     if (shown) return;
     wheeling = null;
@@ -309,7 +309,7 @@
       return;
     }
     const style = getComputedStyle(bar.parentElement!);
-    // Measured uncompacted, as legacy did; the attribute is put back before anything is drawn.
+    // Measured uncompacted; the attribute is put back before anything is drawn.
     const compactAttribute = bar.dataset.compact!;
     delete bar.dataset.compact;
     bar.dataset.measure = '';
@@ -809,7 +809,7 @@
     }
 
     /*
-     * Compact (G1's `sectionCompact`, where the first line would not fit): it keeps the plane and the exact
+     * Compact (`stage.sectionCompact`, where the first line would not fit): it keeps the plane and the exact
      * position and Linked MRI. Reverse side opens from the disclosure beside the slider.
      */
     .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
@@ -843,7 +843,7 @@
       padding: 0 var(--space-2) var(--space-1) 0;
     }
 
-    /* Measured whole on one line, out of the dock's flow and unseen, for G1's `sectionNeed`. */
+    /* Measured whole on one line, out of the dock's flow and unseen, for `stage.sectionNeed`. */
     .section-bar:global([data-measure]) {
       position: absolute;
       top: 0;

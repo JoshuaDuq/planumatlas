@@ -1,10 +1,9 @@
 <!--
-  The dissection bar: while parts are hidden,
-  the count with Undo and Restore all, ruled off at the foot of the anatomy list. After Restore all,
-  Undo stays until the history is spent. A group, not a
-  landmark. The count is not a live region: S1 speaks it once with the
-  announcer's sentence. Focus is never left on a button that disabled itself or on a bar that left
-  (deviations/a3-focus-fallback.md); Undo is also the target the inspector's Hide asks for.
+  The dissection bar: while parts are hidden, the count with Undo and Restore all, ruled off at the
+  foot of the anatomy list. After Restore all, Undo stays until the history is spent. A group, not a
+  landmark. The count is not a live region: the announcer speaks it once, in its own sentence. Focus
+  is never left on a button that disabled itself or on a bar that left; Undo is also the target the
+  inspector's Hide asks for.
 -->
 <script lang="ts">
   import { onMount, tick } from 'svelte';

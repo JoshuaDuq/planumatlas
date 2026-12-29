@@ -32,5 +32,3 @@ export function createEmbed() {
     },
   };
 }
-
-export type Embed = ReturnType<typeof createEmbed>;

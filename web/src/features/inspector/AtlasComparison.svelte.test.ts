@@ -1,7 +1,6 @@
 // The atlas comparison in Chromium, against the real CDMD manifest and the real published comparison
 // file (served through a stubbed `fetch`, so the SHA-256 check runs on the true bytes). The catalog is
-// C5's (core/comparison/catalog.test.ts) and the figures are comparison-format.test.ts; the legacy
-// source-text and DOM-stub tests are behavioural here.
+// tested in core/comparison/catalog.test.ts and the figures in comparison-format.test.ts.
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
@@ -442,7 +441,7 @@ describe('the list', () => {
     expect(root().querySelectorAll('details')[2]!.open).toBe(true);
   });
 
-  test('the inline disclosures keep legacy weight and height, and the status adds no space under the summary', async () => {
+  test('the inline disclosures keep a regular weight and a 32 px height, and the status adds no space under the summary', async () => {
     serve();
     await mount({ regionId: SFG });
     await open();

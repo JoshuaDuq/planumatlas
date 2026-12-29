@@ -302,7 +302,7 @@ describe('the engine facade', () => {
     assert.equal(drawn().selected!.length, 1, 'the selection is outlined');
     assert.equal(await engine.comparison.highlight('overlap', GEOMETRY), true);
     assert.deepEqual(drawn().selected, [stage.overlap], 'the overlap replaces the selection');
-    // S1 hides the overlay when a cut opens; the outline must follow without another model change.
+    // Opening a cut hides the overlay; the outline must follow without another model change.
     stage.outlined = [];
     engine.comparison.setVisible(false);
     assert.deepEqual(stage.overlayVisible, [false]);
@@ -579,7 +579,6 @@ describe('the engine facade', () => {
     assert.equal(stage.model!.disposed, true);
   });
 
-  // Deviation e7-warm-outlines-fail-fast: legacy logged the failure and started anyway.
   it('leaves the exploded view alone when a lesion tract lands after it was cleared', async () => {
     const engine = await boot();
     const [bundle] = tractCatalog('cdmd').bundles;

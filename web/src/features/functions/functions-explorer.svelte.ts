@@ -27,7 +27,7 @@ import { areaCount, atlasName, sharedCount } from './functions-view.ts';
 
 export interface FunctionExplorerDeps {
   session: Pick<SessionStore, 'state' | 'setFunctionQuery' | 'setPaintFrom'>;
-  /** The S3 controller's members the tab calls (`createExcursions`). */
+  /** The excursion controller's members the tab calls (`createExcursions`). */
   excursions: Pick<
     Excursions,
     | 'openFunction'
@@ -56,7 +56,7 @@ export interface FunctionExplorerDeps {
   mapOverlap: () => MapOverlapFacts | null;
 }
 
-/** The legacy run options: which busy and failure sentence, and which operation a bare failure names. */
+/** What a run says: which busy and failure sentence, and which operation a bare failure names. */
 type Run = {
   busy: 'loading' | 'restoring';
   failure: 'failed' | 'restoreFailed' | null;
@@ -262,9 +262,9 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
     },
 
     /**
-     * Opens a function or a comparison: the S3 controller draws it and downloads what it needs, the
-     * profile starts at its top and its name takes focus at once. The entry point
-     * S3 takes as `panels.openFunction`; `chooseMode` and a paint pick call it too.
+     * Opens a function or a comparison: the excursion controller draws it and downloads what it
+     * needs, the profile starts at its top and its name takes focus at once. The entry point the
+     * controller takes as `panels.openFunction`; `chooseMode` and a paint pick call it too.
      */
     openFunction,
 

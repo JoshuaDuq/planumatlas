@@ -503,7 +503,7 @@ describe('visibility eyes', () => {
     expect(eye.dataset.state).toBe('hidden');
     expect(eye.querySelector('path[d="m3 3 18 18"]')).not.toBeNull();
     expect(eye.querySelector('.visibility-side')!.textContent).toBe('L');
-    // What a press says is S1's sentence (decision 32); the tree writes none of its own.
+    // What a press says is the owner's sentence; the tree writes none of its own.
     expect(announced()).toBe('');
     await press(' ');
     expect(calls).toEqual(['hide d:left:3', 'show d:left:3']);
@@ -545,7 +545,7 @@ describe('visibility eyes', () => {
     ['en', ['Hidden: Precentral gyrus, left.', 'Shown: Precentral gyrus, left.']],
     ['fr', ['Masqué\u202f: Precentral gyrus, gauche.', 'Affiché\u202f: Precentral gyrus, gauche.']],
   ] as const)(
-    '%s: V on a key hands S1 the part sentence to join with the count',
+    '%s: V on a key hands over the part sentence to join with the count',
     async (lang, expected) => {
       const said: string[] = [];
       render(Fixture, { open: ALL, lang, said });
@@ -737,7 +737,7 @@ describe('press', () => {
 });
 
 describe('shortcut keys on a row', () => {
-  // Decision 7: a row leaves the page's own single characters to the keymap instead of type-ahead.
+  // A row leaves the page's own single characters to the keymap instead of type-ahead.
   const pressed = async (keys: string[]) => {
     const reached: string[] = [];
     const listener = (event: KeyboardEvent) => {

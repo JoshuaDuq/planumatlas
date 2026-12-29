@@ -467,7 +467,7 @@ describe('the Linked MRI', () => {
         'mri.openPreparedPlane',
       ],
     );
-    // faceCut ends with a render, as legacy's does, before the plane opens.
+    // faceCut ends with a render before the plane opens.
     assert.equal(timeline[timeline.indexOf('camera.faceCut') + 1], 'app.render');
     assert.deepEqual(
       scene.engine.sections.state.crosshair,

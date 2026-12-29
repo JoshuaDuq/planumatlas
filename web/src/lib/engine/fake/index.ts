@@ -1,15 +1,14 @@
+import type { BoundaryCertainty } from '../../core/catalog/boundary-certainty.ts';
+import type { SegmentationAgreement } from '../../core/catalog/segmentation-agreement.ts';
 import type { StrokeCases } from '../../core/catalog/stroke-cases.ts';
 import type { VisualAreaAnchor, VisualFieldTerritories } from '../../core/learning/visual-field.ts';
 import type { Manifest } from '../../types/index.ts';
 import type {
-  BoundaryCertaintyData,
   Engine,
   EngineComparison,
   EngineEvents,
-  LesionMeasurement,
   Presentation,
   Rect,
-  SegmentationAgreementData,
   Size,
   SnapshotOptions,
 } from '../api.ts';
@@ -17,15 +16,11 @@ import { createFakeCamera } from './camera.ts';
 import { createFakeLesion } from './lesion.ts';
 import { createFakeStrokeCases } from './stroke-cases.ts';
 import { createFakeBodyMap } from './body-map.ts';
-import type { FakeBodyMap } from './body-map.ts';
 import { createFakeLanguageNetwork } from './language-network.ts';
-import type { FakeLanguageNetwork } from './language-network.ts';
 import { createFakeUserMap } from './user-map.ts';
 import type { FakeUserMap } from './user-map.ts';
-import type { FakeStrokeCases } from './stroke-cases.ts';
 import { createFakeVisualField } from './visual-field.ts';
 import type { FakeVisualField } from './visual-field.ts';
-import type { FakeLesion } from './lesion.ts';
 import { createFakeModel } from './model.ts';
 import type { FakeModel } from './model.ts';
 import { createFakeSections } from './sections.ts';
@@ -37,9 +32,7 @@ import type { FakeBundle, FakeTracts } from './tracts.ts';
 
 export type { Call } from './support.ts';
 export type { FakeBundle, FakeTracts } from './tracts.ts';
-export type { FakeLesion } from './lesion.ts';
 export type { FakeVisualField } from './visual-field.ts';
-export type { FakeStrokeCases } from './stroke-cases.ts';
 
 type FakeFile = { atlas: string; [field: string]: unknown };
 
@@ -54,9 +47,9 @@ export interface FakeEngineOptions {
   functionalRegions?: FakeFile;
   domains?: FakeFile;
   /** The published boundary certainty, which a NextBrain region's sheet lists. */
-  boundaryCertainty?: BoundaryCertaintyData;
+  boundaryCertainty?: BoundaryCertainty;
   /** The published segmentation agreement, which the linked MRI can show. */
-  segmentationAgreement?: SegmentationAgreementData;
+  segmentationAgreement?: SegmentationAgreement;
   /** The stage canvas; without one, `canvas` and `captureSnapshot` need a DOM to create it. */
   canvas?: HTMLCanvasElement;
   hostSize?: Size;
@@ -66,8 +59,6 @@ export interface FakeEngineOptions {
   /** The anatomy the tracts belong to, when it is not the manifest's own. */
   tractAnatomy?: string;
   tractBundles?: FakeBundle[];
-  /** What a lesion measures to. */
-  lesionMeasurement?: LesionMeasurement;
   /** What the visual-field map measures territories on. */
   visualFieldTerritories?: VisualFieldTerritories;
   /** Where the visual-field map names its areas. */
@@ -79,11 +70,7 @@ export interface FakeEngineOptions {
 export interface FakeEngine extends Engine {
   readonly model: FakeModel;
   readonly tracts: FakeTracts;
-  readonly lesion: FakeLesion;
   readonly visualField: FakeVisualField;
-  readonly bodyMap: FakeBodyMap;
-  readonly languageNetwork: FakeLanguageNetwork;
-  readonly strokeCases: FakeStrokeCases;
   readonly userMap: FakeUserMap;
   /** Every call into the engine's domains, in order. Events and getters are not recorded. */
   readonly calls: readonly Call[];
@@ -160,7 +147,6 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
       (options.tractAnatomy ?? options.manifest.anatomy.id) === options.manifest.anatomy.id
         ? (options.tractBundles ?? DEFAULT_BUNDLES)
         : null,
-    ...(options.lesionMeasurement && { measurement: options.lesionMeasurement }),
   });
 
   const camera = createFakeCamera({

@@ -44,7 +44,7 @@
     grid-column: 1 / -1;
     grid-row: 3;
   }
-  /* The status bar holds the Provenance button, 44px on a coarse pointer (H4, deviations/h4-coarse-target.md). */
+  /* The status bar holds the Provenance button, 44px on a coarse pointer. */
   @media (pointer: coarse) {
     #app {
       --footer-height: 44px; /* the bar's rule is an inset shadow over its top row */

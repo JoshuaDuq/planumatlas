@@ -4,12 +4,11 @@ import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
  * Orbiting, panning and zooming from the keyboard.
  *
  * The canvas is focusable and tells a screen reader it can be rotated and
- * zoomed, which until now was only true with a pointer. These are the same
- * gestures expressed as key presses, in the same directions: a right arrow
- * turns the model the way dragging right turns it, and with Shift moves it
- * right as a right-drag does, so the two agree. All go through the controls'
- * own orbit, so they share its frame, its poles and the surface the camera
- * stays outside.
+ * zoomed. These are the pointer's gestures expressed as key presses, in the
+ * same directions: a right arrow turns the model the way dragging right turns
+ * it, and with Shift moves it right as a right-drag does, so the two agree. All
+ * go through the controls' own orbit, so they share its frame, its poles and
+ * the surface the camera stays outside.
  */
 
 /** Five degrees: fine enough to aim, coarse enough to cross a hemisphere. */

@@ -3,7 +3,7 @@
   regions. Each is a button that opens it, but one too small for any cut, which is text. A part another
   part gathers (CA1's layers, in the hippocampus) is listed under that part alone. When the parts span
   both hemispheres each row names its side, because a midline union holds a left and a right part
-  of one name (deviations/r1-constituent-side.md). A part the catalog lacks throws. It stays mounted
+  of one name. A part the catalog lacks throws. It stays mounted
   so its open state survives from one selection to the next.
 -->
 <script lang="ts">

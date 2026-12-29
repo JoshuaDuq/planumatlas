@@ -109,7 +109,7 @@
   }
 
   /* Under a lesson the landmark is already the headline above; any other selection is a smaller second subject. */
-  /* X3's profile already prints the landmark's hemisphere and group. */
+  /* The lesson's profile already prints the landmark's hemisphere and group. */
   .region-detail[data-landmark-selected='true'] .selection-head,
   .region-detail[data-landmark-selected='true'] .selection-context {
     display: none;

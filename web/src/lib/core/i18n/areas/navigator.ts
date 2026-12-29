@@ -32,7 +32,7 @@ export const en = {
   matchesInOther: (countText: string, atlas: string) => `${countText} in ${atlas}. `,
   noMatchHere: (q: string, atlas: string) => `No region matches “${q}” in ${atlas}`,
   switchToAtlas: (atlas: string) => `Switch to ${atlas}`,
-  // The other tabs that find the words (U1): the empty list's title beside them, the sentence said,
+  // The other tabs that find the words: the empty list's title beside them, the sentence said,
   // and the line under the field, whose buttons show the tab and the number alone.
   noMatchInTab: (q: string, tab: string) => `No match for “${q}” in ${tab}`,
   matchesInTab: (countText: string, tab: string) => `${countText} in ${tab}. `,

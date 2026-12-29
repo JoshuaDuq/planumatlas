@@ -1,4 +1,4 @@
-<!-- Fixture for the anatomy explorer tests: a real catalog over a few regions, and the state I1 holds around it. Not shipped. -->
+<!-- Fixture for the anatomy explorer tests: a real catalog over a few regions, and the state the app holds around it. Not shipped. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { createCatalog, type CatalogSettings } from '../../lib/core/catalog/catalog.ts';

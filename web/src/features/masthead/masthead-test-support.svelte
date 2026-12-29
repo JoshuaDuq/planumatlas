@@ -1,4 +1,4 @@
-<!-- Fixture for the masthead tests: the stores and the page pieces I3b composes around it. Not shipped. -->
+<!-- Fixture for the masthead tests: the stores and the page pieces the app composes around it. Not shipped. -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { ThemeChoice } from '../../lib/state/theme.svelte.ts';

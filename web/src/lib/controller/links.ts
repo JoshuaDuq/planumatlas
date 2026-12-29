@@ -45,7 +45,7 @@ const CUT_LINKS: ReadonlySet<string> = new Set(['sagittal', 'coronal', 'axial', 
 
 /**
  * What restoring a link asks of the other controllers: the explorer, lesson and excursion
- * state they own. Each is the legacy call made at that point in `restoreLink`.
+ * state they own.
  */
 export interface LinkHooks {
   /** Switch the workspace to an explorer, ending or beginning the Tracts excursion. */

@@ -1,5 +1,4 @@
-// `decodeState` is S4's, so the link's
-// language arrives already decoded, and an unreadable `lang` arrives as undefined.
+// The link's language arrives already decoded (`decodeState`), and an unreadable `lang` arrives as undefined.
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { createLanguage, startLanguage } from './language.svelte.ts';
 import { blockedStorage, fakeStorage } from './test-support.ts';

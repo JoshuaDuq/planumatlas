@@ -38,14 +38,6 @@ describe('Switch', () => {
     expect(el().getAttribute('aria-checked')).toBe('true');
   });
 
-  test('a disabled switch ignores the keyboard and is not focusable', async () => {
-    render(Switch, props({ disabled: true }));
-    expect(el().hasAttribute('disabled')).toBe(true);
-    el().focus();
-    await userEvent.keyboard(' ');
-    expect(el().getAttribute('aria-checked')).toBe('false');
-  });
-
   test('the target is at least 24 px tall and wide', async () => {
     render(Switch, props());
     const box = el().getBoundingClientRect();

@@ -1,4 +1,4 @@
-// U4: the native and content primitives against their keyboard tables and axe.
+// The native and content primitives against their keyboard tables and axe.
 import axe from 'axe-core';
 import { createRawSnippet, tick } from 'svelte';
 import { describe, expect, test, vi } from 'vitest';
@@ -86,11 +86,8 @@ describe('RangeField', () => {
     await vi.waitFor(() => expect((range.element() as HTMLInputElement).valueAsNumber).toBe(80));
   });
 
-  test('is axe clean, disabled and enabled', async () => {
+  test('is axe clean', async () => {
     render(RangeField, props());
-    await expectAxeClean();
-    document.body.innerHTML = '';
-    render(RangeField, props({ disabled: true, format: (v: number) => percent(v / 100, 'en') }));
     await expectAxeClean();
   });
 });
@@ -144,9 +141,9 @@ describe('Disclosure', () => {
 
 describe('Progress', () => {
   test('is a native progressbar with a name, determinate and indeterminate', async () => {
-    render(Progress, { label: 'Anatomy download', value: 0.4 });
+    render(Progress, { label: 'Anatomy download', value: 40 });
     const bar = page.getByRole('progressbar', { name: 'Anatomy download' });
-    expect((bar.element() as HTMLProgressElement).value).toBe(0.4);
+    expect((bar.element() as HTMLProgressElement).value).toBe(40);
     await expectAxeClean();
     document.body.innerHTML = '';
     render(Progress, { label: 'Anatomy download' });
@@ -272,7 +269,7 @@ describe('forced colours', () => {
       features: [{ name: 'forced-colors', value: 'active' }],
     });
     try {
-      render(Progress, { label: 'Download', value: 0.5 });
+      render(Progress, { label: 'Download', value: 50 });
       render(RangeField, {
         label: 'Opacity',
         value: 0.5,

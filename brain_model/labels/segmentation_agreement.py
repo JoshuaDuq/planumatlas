@@ -102,7 +102,7 @@ def structures(config, groups, present, compared, aseg, regions):
     return records
 
 
-def metadata(config):
+def metadata():
     return {
         "id": ID,
         "file": FILENAME,
@@ -135,7 +135,7 @@ def export(config, regions):
             config, groups, set(np.unique(grid.labels).tolist()), compared, aseg, regions
         ),
     })
-    return {**metadata(config), "volume": record}
+    return {**metadata(), "volume": record}
 
 
 def limitations():
@@ -181,7 +181,7 @@ def revoxelise(units, grid, image):
 
 def validate(config, manifest, nextbrain_source):
     published = manifest["segmentation_agreement"]
-    if {key: value for key, value in published.items() if key != "volume"} != metadata(config):
+    if {key: value for key, value in published.items() if key != "volume"} != metadata():
         raise ValueError("Manifest segmentation-agreement metadata mismatch")
     grid, table = nextbrain_source
     groups = compared_groups(config, table)

@@ -10,7 +10,7 @@ import yaml
 from scipy import ndimage
 
 from ..labels.placement import placements, source_labels
-from ..labels.volumes import label_box, validate_same_grid
+from ..labels.volumes import encode_cropped_volume, label_box, validate_same_grid
 from ..sources import ROOT, declares
 from . import landing, networks
 from .registration import cut_atlas_record, dice, grid_counts
@@ -325,8 +325,6 @@ def compose(config, definition, regions, grids, unit_grids):
 
 def export_cut_atlas(config, definition, image, codes, labels, regions):
     """aparc+aseg's labels, with every striatal voxel taking its network."""
-    from ..labels.volumes import encode_cropped_volume
-
     atlas_image, values = load(config)
     validate_same_grid(atlas_image, image)
     published = {region["id"]: region for region in regions if region["atlas"] == ATLAS_ID}

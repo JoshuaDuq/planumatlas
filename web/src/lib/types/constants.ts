@@ -1,4 +1,4 @@
-/** Camera presets, in the order the legacy `VIEW_DIRECTIONS` declares them. */
+/** Camera presets. */
 export const VIEW_NAMES = [
   'oblique',
   'left',
@@ -12,10 +12,7 @@ export const VIEW_NAMES = [
 /** Section modes. */
 export const CUTS = ['off', 'sagittal', 'coronal', 'axial', 'oblique'] as const;
 
-/**
- * What the cortical surface is coloured by.
- * The legacy code declares this list twice; there is one here.
- */
+/** What the cortical surface is coloured by. */
 export const SURFACE_COLORS = [
   'tissue',
   'mri',

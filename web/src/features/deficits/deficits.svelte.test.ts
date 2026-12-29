@@ -1,6 +1,5 @@
 // The Deficits panels in Chromium: the list and its search, the profile, the region hand-offs, Restore
-// and the related list, over the real catalogs. Every difference from legacy
-// cites docs/decisions/deviations/x2-*.md.
+// and the related list, over the real catalogs.
 import { flushSync } from 'svelte';
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import authored from '../../../../data/neuropsychology.yaml';
@@ -134,7 +133,7 @@ describe('the list', () => {
     await expect.poll(announced, { timeout: 2000 }).toBe('1 deficit');
   });
 
-  test('Escape clears a filled field and keeps focus; the cleared list says its count (x2-results-announcement)', async () => {
+  test('Escape clears a filled field and keeps focus; the cleared list says its count', async () => {
     const { calls } = await mount();
     field().focus();
     await userEvent.keyboard('dysphag');
@@ -167,12 +166,7 @@ describe('the list', () => {
     expect([field().selectionStart, field().selectionEnd]).toEqual([0, 5]);
   });
 
-  test('the / hint is hidden when single keys are off', async () => {
-    await mount({ showShortcut: false });
-    expect(document.querySelector('kbd.shortcut')).toBeNull();
-  });
-
-  test('the / hint is shown when single keys are on', async () => {
+  test('the / hint is shown', async () => {
     await mount();
     expect(document.querySelector('kbd.shortcut')!.textContent).toBe('/');
   });
@@ -227,7 +221,7 @@ describe('the list', () => {
     );
   });
 
-  test('each group is a list of its deficits (x2-list-semantics)', async () => {
+  test('each group is a list of its deficits', async () => {
     await mount();
     const groups = [...document.querySelectorAll('[role="group"][aria-labelledby]')];
     expect(groups.length).toBeGreaterThan(3);
@@ -239,7 +233,7 @@ describe('the list', () => {
     expect(document.querySelectorAll('ul > li > button.row')).toHaveLength(222);
   });
 
-  test('one clear control: the custom button, with the native cancel hidden (D9)', async () => {
+  test('one clear control: the custom button, with the native cancel hidden', async () => {
     await mount();
     expect(document.querySelector('.search-clear, .clear')).toBeNull();
     await userEvent.fill(field(), 'aphas');
@@ -398,7 +392,7 @@ describe('opening a deficit', () => {
     await expect.poll(() => getComputedStyle(swatch()).backgroundImage).toBe('none');
   });
 
-  test('the heading takes focus once the profile for that deficit is in the page (x2-focus-after-render)', async () => {
+  test('the heading takes focus once the profile for that deficit is in the page', async () => {
     const { calls } = await mount();
     await row('aphasia').click();
     expect(calls).toContain('deficit:aphasia');
@@ -620,7 +614,7 @@ describe('opening a deficit', () => {
     expect(document.querySelector('[data-deficit-circuits]')).toBeNull();
   });
 
-  test('no inner landmarks: sections carry no accessible name of their own (x2-section-landmarks)', async () => {
+  test('no inner landmarks: sections carry no accessible name of their own', async () => {
     await mount();
     await row('aphasia').click();
     expect(document.querySelectorAll('.clinical-profile section[aria-labelledby]')).toHaveLength(0);
@@ -931,7 +925,7 @@ describe('opening a region from the profile', () => {
     expect(document.querySelector('[data-stroke-cases]')).toBeNull();
   });
 
-  test('while a deficit opens, region buttons keep focus and say they are unavailable (x2-aria-disabled-while-opening)', async () => {
+  test('while a deficit opens, region buttons keep focus and say they are unavailable', async () => {
     let release!: (value: boolean) => void;
     const { calls } = await mount({
       hold: [{ id: 'amnesia', release: new Promise((resolve) => (release = resolve)) }],
@@ -1004,7 +998,7 @@ describe('the meta line', () => {
     await expect.poll(() => meta().className).not.toContain('error');
   });
 
-  test('is one region updated in place across deficits and languages (x2-status-live-region)', async () => {
+  test('is one region updated in place across deficits and languages', async () => {
     const { view } = await mount();
     await row('aphasia').click();
     const node = meta();
@@ -1267,7 +1261,7 @@ describe('quality', () => {
       );
       expect(targets.length).toBeGreaterThan(10);
       for (const target of targets) {
-        // The location bar is H5's: it sizes its own trailing button. A closed dialog draws nothing.
+        // The location bar sizes its own trailing button. A closed dialog draws nothing.
         if (target.closest('[hidden], .trailing, dialog:not([open])')) continue;
         expect(
           target.getBoundingClientRect().height,

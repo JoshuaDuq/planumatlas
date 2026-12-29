@@ -77,3 +77,19 @@ export function bindRoving(group: HTMLElement, { selector = 'button' } = {}) {
     },
   };
 }
+
+/** Attachment: roving tabindex over the group's buttons, re-synced when they or their state change. */
+export function roving(group: HTMLElement) {
+  const binding = bindRoving(group);
+  const observer = new MutationObserver(() => binding.sync());
+  observer.observe(group, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['disabled', 'hidden', 'aria-pressed'],
+  });
+  return () => {
+    observer.disconnect();
+    binding.dispose();
+  };
+}

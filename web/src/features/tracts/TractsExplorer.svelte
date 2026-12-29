@@ -1,11 +1,11 @@
 <!--
   The Tracts panel (DOM half): a search that filters the tract list and offers the
-  other tabs that find the same words (U1), one key per side or segment, the display settings, the notes on the data and the MRI command. The engine
-  half is `engine.tracts` (F2 contract); everything below the search is disabled while the
+  other tabs that find the same words, one key per side or segment, the display settings, the notes on the data and the MRI command. The engine
+  half is `engine.tracts`; everything below the search is disabled while the
   reference dataset or a bundle downloads.
 
   Status and failure are two elements: a polite status that is never rewritten with the same
-  words, and an alert that is mounted when a load fails (deviations/t1-status-and-alert.md).
+  words, and an alert that is mounted when a load fails.
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';

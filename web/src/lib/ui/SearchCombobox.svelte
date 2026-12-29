@@ -64,7 +64,7 @@
   const flat = $derived(groups.flatMap((group) => group.options));
   // A list with nothing to arm is collapsed: the field is then not a combobox with a popup in view.
   const expanded = $derived(flat.length > 0);
-  /** The armed option: Enter chooses it. It survives Enter, Tab and blur, as in the legacy panel. */
+  /** The armed option: Enter chooses it. It survives Enter, Tab and blur. */
   let armed = $state<string | null>(null);
   const optionId = (value: string) => `${uid}-option-${flat.findIndex((o) => o.value === value)}`;
 
@@ -142,10 +142,10 @@
 </script>
 
 <!--
-  APG combobox, list autocomplete with manual selection, built by hand on U2's primitives
- : Bits' escape layer handles every Escape on the page while its list is open,
-  and the inline list has to stay up beside dialogs. Focus stays in the field; the armed option is
-  pointed at with `aria-activedescendant`. Escape is handled only in the field.
+  APG combobox, list autocomplete with manual selection, built by hand: Bits'
+  escape layer handles every Escape on the page while its list is open, and the inline list has to
+  stay up beside dialogs. Focus stays in the field; the armed option is pointed at with
+  `aria-activedescendant`. Escape is handled only in the field.
 -->
 <div class="search">
   <div class="search-box">

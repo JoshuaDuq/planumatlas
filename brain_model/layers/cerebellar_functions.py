@@ -9,7 +9,7 @@ import yaml
 
 from ..labels import cerebellum
 from ..labels.placement import placements
-from ..labels.volumes import validate_same_grid
+from ..labels.volumes import encode_cropped_volume, validate_same_grid
 from ..sources import ROOT, declares
 from .registration import cut_atlas_record, dice, grid_counts
 
@@ -231,8 +231,6 @@ def compose(config, definition, regions, grids):
 
 def export_cut_atlas(config, definition, image, codes, labels, regions):
     """aparc+aseg's labels, with every cerebellar cortex voxel the atlas reaches taking its region."""
-    from ..labels.volumes import encode_cropped_volume
-
     atlas_image, values = load(config)
     validate_same_grid(atlas_image, image)
     published = {region["id"] for region in regions}

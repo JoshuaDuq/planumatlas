@@ -2,7 +2,7 @@
   The workspace's list view: each mode's list, one always-mounted instance each,
   the one not in front hidden (decision 0007). Anatomy is the tree with the system picker and the
   dissection bar at its foot; the other lists scroll under their own search. Each search also offers,
-  under its field, the other tabs that find the same words, and carries them to the one chosen (U1).
+  under its field, the other tabs that find the same words, and carries them to the one chosen.
 -->
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
@@ -89,7 +89,7 @@
   let tracts = $state<TractsExplorer>();
   let circuitList = $state<CircuitList>();
 
-  /** An eye press: the part it hid or showed is said with the count it changes (decision 36, K3). */
+  /** An eye press: the part it hid or showed is said with the count it changes. */
   function eye(change: (ids: readonly string[]) => void) {
     return (ids: readonly string[], said?: string) => {
       if (said === undefined) throw new Error('An eye press says which part it changed.');
@@ -254,7 +254,6 @@
   <DeficitList
     explorer={deficits}
     view={current}
-    showShortcut
     elsewhere={othersOf('deficits')}
     onElsewhere={(mode, query) => carry(mode, query)}
   />
@@ -264,7 +263,6 @@
   <CircuitList
     bind:this={circuitList}
     model={circuits}
-    showShortcut
     elsewhere={othersOf('circuits')}
     onElsewhere={(mode, query) => carry(mode, query)}
   />
@@ -421,7 +419,7 @@
       }
     }
 
-    /* The phone sheet: H6's #navigator carries the home-indicator padding, so there is one rule. */
+    /* The phone sheet: Sheet's #navigator rule carries the home-indicator padding, so there is one rule. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .functions :global(.browser),
       .deficits :global(.deficit-body),

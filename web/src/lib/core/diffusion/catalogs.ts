@@ -2,14 +2,11 @@ import cdmdRecords from '../../../../../data/diffusion-cdmd.yaml';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import type { Translated } from '../clinical/types.ts';
 
-/** A scalar map shown beside the tracts (T1, FA). */
+/** A scalar map published with the tracts (T1, FA). */
 export interface TractMap {
   id: string;
   file: string;
   name: Translated;
-  colormap: string;
-  range: readonly [number, number];
-  opacity: number;
 }
 
 /** The anatomical fibre classes, in the order the Tracts list shows them. */

@@ -775,7 +775,7 @@ function curatedAreas(partition: NeuropsychDomains, atlas: string): Map<string, 
 
 /** The z-scale band a mean z falls in: the last whose start it reaches. */
 export function zBand(partition: NeuropsychDomains, z: number): ZBand | undefined {
-  // Array.prototype.findLast is ES2023; web/tsconfig.app.json lib is ES2022.
+  // Array.prototype.findLast is ES2023; the build targets ES2022.
   return partition.z_scale.reduceRight<ZBand | undefined>(
     (found, band) => found ?? (z >= band.from ? band : undefined),
     undefined,

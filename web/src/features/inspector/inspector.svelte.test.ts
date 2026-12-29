@@ -1,7 +1,7 @@
 // The region inspector in Chromium: the empty hint, the selected panel, the commands and their
 // hand-offs, the disclosure sections and the constituents, against the frozen CDMD manifest
-// (web/test/fixtures) and the published partitions. The view-models are C5's (core/panels/inspector.test.ts); the legacy
-// source-text tests are role and name assertions here.
+// (web/test/fixtures) and the published partitions. The view-models are tested in
+// core/panels/inspector.test.ts.
 import { flushSync, mount } from 'svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
@@ -1448,7 +1448,7 @@ describe('constituents', () => {
     await expect.element(page.getByRole('button', { name: /, left$/ })).toBeVisible();
   });
 
-  test('names follow a language switch, as legacy rebuilt the list per language', async () => {
+  test('names follow a language switch', async () => {
     const screen = await render(Fixture, { regionId: CHIASM });
     const names = () =>
       [...document.querySelectorAll('.constituents-list button')].map((node) => text(node));

@@ -2,7 +2,7 @@
 // (SwiftShader through ANGLE, vitest.config.ts). The app requires WebGL 2 and
 // EXT_color_buffer_float, and draws into multisampled RGBA16F targets.
 //
-// Documented fallback for F5, if this fails on GitHub runners: install `mesa-vulkan-drivers`
+// If this fails on GitHub runners: install `mesa-vulkan-drivers`
 // (lavapipe), launch Chromium with `--use-angle=vulkan` instead of SwiftShader, set
 // `headless: false` and run the command under `xvfb-run -a`.
 import { expect, test } from 'vitest';

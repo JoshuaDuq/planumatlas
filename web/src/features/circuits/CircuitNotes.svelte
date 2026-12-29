@@ -5,10 +5,8 @@
   visited ones, and a ring, a disc and the accent tell ahead, seen and current apart by shape as well as
   ink; ArrowDown and ArrowUp walk it. A circuit that has a diagram shows it between the sequence and the
   notes.
-  - the notes stay as the reader left them while the lesson moves on
-    (deviations/x3-disclosure-state.md);
-  - the sequence is `role="list"`, which Safari drops from a list without markers
-    (deviations/x3-list-structure.md).
+  - the notes stay as the reader left them while the lesson moves on;
+  - the sequence is `role="list"`, which Safari drops from a list without markers.
 -->
 <script lang="ts">
   import { findingsNote, t } from '../../lib/core/i18n/index.ts';

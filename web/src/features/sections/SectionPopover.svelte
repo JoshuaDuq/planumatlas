@@ -1,8 +1,8 @@
 <!--
   The Section popover's body:
-  the cutting plane. G2's StagePopover is the frame. A cut has no labels of its own to choose: it
+  the cutting plane. StagePopover is the frame. A cut has no labels of its own to choose: it
   shows the Atlas, Colour and Internal anatomy the masthead shows, and the section bar says which.
-  - The planes are U3's toolbar of `aria-pressed` toggles (decision 6): a cut is an expensive choice, so
+  - The planes are a toolbar of `aria-pressed` toggles (decision 0003): a cut is an expensive choice, so
     the arrows only move. Pressing one chooses it, closes the popover and returns focus to the Section
     tool; it reads as pressed at once, while its anatomy is still being prepared.
   - On a phone the five choices share one row with the plane names below their icons.

@@ -121,20 +121,3 @@ export function centeredFrame(mode: CutMode, crosshair: Ras, angles?: ObliqueAng
   frame.center.copy(frame.normal.clone().multiplyScalar(frame.center.dot(frame.normal)));
   return frame;
 }
-
-/**
- * Top-left canvas origin, unlike the bottom-left texture origin. `fieldOfView` is the side of the
- * square the frame spans, in millimetres.
- */
-export function pointOnFrame(
-  frame: Frame,
-  xFraction: number,
-  yFraction: number,
-  fieldOfView: number,
-): [number, number, number] {
-  return frame.center
-    .clone()
-    .addScaledVector(frame.u, (xFraction - 0.5) * fieldOfView)
-    .addScaledVector(frame.v, (0.5 - yFraction) * fieldOfView)
-    .toArray();
-}

@@ -10,6 +10,8 @@ from functools import cache
 import nibabel as nib
 import numpy as np
 from nibabel.affines import apply_affine
+from nibabel.freesurfer.io import read_annot, read_geometry
+from scipy.spatial import cKDTree
 
 from ..sources import ROOT, declares, sha256
 from .placement import placements
@@ -420,9 +422,6 @@ def cortical_voxel_vertices(config, grid, table):
 
     Yields (prefix, cortical label ids, each voxel's label, each voxel's vertex, vertex count).
     """
-    from nibabel.freesurfer.io import read_geometry
-    from scipy.spatial import cKDTree
-
     labels = grid.labels
     source = config["source_directory"]
     for prefix, hemisphere in (("lh", "left"), ("rh", "right")):
@@ -443,8 +442,6 @@ def cortical_voxel_vertices(config, grid, table):
 
 
 def cortical_network_compositions(config, grid, table):
-    from nibabel.freesurfer.io import read_annot
-
     from ..layers import networks as yeo
 
     if not yeo.is_declared(config):

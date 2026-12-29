@@ -1,4 +1,4 @@
-// The Circuits tab in Chromium, against the real S3 controller over the fake engine: the list and its
+// The Circuits tab in Chromium, against the real excursion controller over the fake engine: the list and its
 // keys, opening a lesson, the stepper and its focus hand-offs, the landmark and the way back, the
 // notes, the related circuits, the busy and failure states, the linked MRI entry, and the
 // accessibility checks. The pure rules are circuits-view.test.ts.
@@ -831,7 +831,7 @@ describe('the landmark sequence', () => {
     expect(notes.filter((note) => note.textContent!.startsWith(caution))).toHaveLength(1);
   });
 
-  test('Open deficit evidence goes to the circuit’s deficit through X2’s entry point', async () => {
+  test('Open deficit evidence goes to the circuit’s deficit through the Deficits tab’s entry point', async () => {
     mount();
     await open('vision');
     await userEvent.click(summary('Clinical context'));
@@ -1134,7 +1134,7 @@ describe('a run in flight', () => {
     const gate = deferred();
     world.hold.open = () => gate.promise;
     const opening = world.explorer.openCircuit('vision');
-    // A newer command begins: S3's openCircuit gives up without starting the lesson.
+    // A newer command begins: the controller's openCircuit gives up without starting the lesson.
     world.commands.begin();
     gate.resolve();
     expect(await opening).toBe(true);

@@ -217,7 +217,8 @@ const ENTERING = 'data-entering';
 const DONE = 'data-done';
 
 /**
- * Where each stop points, and the view it opens, as link parameters over the tour's own home view: each stop shows its feature on the brain rather than describing it.
+ * Where each stop points, and the view it opens, as link parameters over the tour's own home view:
+ * each stop shows its feature on the brain rather than describing it.
  */
 const STOPS: Record<
   GuideStop['id'],

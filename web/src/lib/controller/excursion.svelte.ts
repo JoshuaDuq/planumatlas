@@ -79,8 +79,7 @@ export interface ExcursionDeps {
   mri: MriDialog;
   /**
    * The panels' entry points, which run a command under their latest-wins or busy runner, scroll and
-   * focus the profile, and word a failure. Each
-   * calls back into this controller. Fired and not awaited, as legacy did.
+   * focus the profile, and word a failure. Each calls back into this controller. Fired and not awaited.
    */
   panels: {
     openFunction: (id: string) => unknown;
@@ -88,7 +87,7 @@ export interface ExcursionDeps {
     /** The lesson's Linked MRI: runs `openMri`. */
     openMri: () => unknown;
   };
-  /** Apply pending state to the page: the legacy `render()`. Framing reads the page it has drawn. */
+  /** Apply pending state to the page. Framing reads the page it has drawn. */
   render: () => void;
   lesion: Pick<LesionStore, 'sphere' | 'selectedTract' | 'clearTract' | 'heldOpacity'>;
   strokeCases: Pick<StrokeCasesStore, 'chosen' | 'show' | 'clear' | 'heldOpacity' | 'heldColor'>;

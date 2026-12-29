@@ -170,11 +170,9 @@ class _Builder:
         return len(self.accessors) - 1
 
 
-def reencode(data, *, ranges=None, normals=True, fields=True):
+def reencode(data, *, ranges=None):
     gltf, buffer = _read_glb(data)
-    if not fields:
-        ranges = {}
-    elif ranges is None:
+    if ranges is None:
         ranges = field_ranges(gltf, buffer)
     else:
         present = field_ranges(gltf, buffer)
@@ -205,7 +203,7 @@ def reencode(data, *, ranges=None, normals=True, fields=True):
                     out.accessors[new]["min"] = source["min"]
                     out.accessors[new]["max"] = source["max"]
                     attributes[name] = new
-                elif name == "NORMAL" and normals:
+                elif name == "NORMAL":
                     unit = values.reshape(-1, 3).astype(np.float64)
                     packed = np.clip(
                         np.rint(unit * _NORMAL_SCALE), -_NORMAL_SCALE, _NORMAL_SCALE

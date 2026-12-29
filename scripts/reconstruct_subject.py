@@ -1,4 +1,4 @@
-"""Reconstruct an anatomy that declares `reconstruction` with FreeSurfer 8.2, as SNAIL was.
+"""Reconstruct an anatomy that declares `reconstruction` with FreeSurfer 8.2.
 
 recon-all imports the T1 and motion-corrects it, SynthStrip runs under the
 sliced-convolution runtime (scripts/freesurfer/run_patched.py) so it fits in

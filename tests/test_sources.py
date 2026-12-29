@@ -231,7 +231,7 @@ def test_a_brain_can_be_prepared_without_being_the_selected_one():
     from brain_model.sources import read_config
 
     selected = read_config()
-    other = "fsaverage" if selected["anatomy"]["id"] != "fsaverage" else "snail"
+    other = "fsaverage" if selected["anatomy"]["id"] != "fsaverage" else "mni152"
     assert read_config(other)["anatomy"]["id"] == other
     assert read_config()["anatomy"]["id"] == selected["anatomy"]["id"]
 

@@ -578,7 +578,6 @@
    "[\"Alpha\",\"\"] → \"Seuls les Alpha faisceaux reconstruits dans  sont listés.\"",
    "[\"\",\"Alpha\"] → \"Seuls les  faisceaux reconstruits dans Alpha sont listés.\""
   ],
-  "retry": "Recharger les données de référence",
   "tryAgain": "Réessayer",
   "matches": [
    "[0] → \"0 faisceaux\"",
@@ -620,7 +619,6 @@
   "mean": "moyenne",
   "range": "étendue",
   "noShown": "Aucune trajectoire ne satisfait ce filtre de longueur.",
-  "about": "À propos de ces données",
   "perSegment": "Par segment",
   "endsUnfiltered": "Les pourcentages par région incluent toutes les trajectoires de ce suivi, même celles masquées par le filtre de longueur.",
   "profileRun": [
@@ -1320,7 +1318,6 @@
   ]
  },
  "inspector": {
-  "title": "Détails anatomiques",
   "clearSelection": "Effacer la sélection",
   "noRegionSelected": "Aucune région sélectionnée",
   "aboutIndex": "À propos de cette région",
@@ -3506,7 +3503,6 @@
    "fit-failed": "Maillé à partir des étiquettes<NNBSP>; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil",
    "subject": "Surfaces blanche et piale du dossier du sujet"
   },
-  "time": "Durée",
   "stages": {
    "segmentation": "Lecture et segmentation",
    "surfaces": "Surfaces corticales",
@@ -5116,7 +5112,6 @@
    "[\"Alpha\",\"\"] → \"Flèche Alpha sur \"",
    "[\"\",\"Alpha\"] → \"Flèche  sur Alpha\""
   ],
-  "first": "Changement initial",
   "hidden": "À découvrir",
   "direct": "Voie directe",
   "indirect": "Voie indirecte",
@@ -5222,7 +5217,6 @@
    "[\"\",\"Alpha\"] → \" atteinte · Alpha<NNBSP>cm³ (MNI)\""
   ],
   "clear": "Effacer les cas",
-  "loading": "Chargement de la cohorte…",
   "failed": "La cohorte n’a pas pu être chargée.",
   "drawFailed": "Les lésions n’ont pas pu être dessinées.",
   "note": [

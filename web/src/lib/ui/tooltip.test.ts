@@ -1,5 +1,4 @@
-// Leaving a trigger is covered by the grace area, not a departure delay
-// (deviations/u5-tooltip-grace-area.md).
+// Leaving a trigger is covered by the grace area, not a departure delay.
 import { describe, expect, test } from 'vitest';
 import {
   SHOW_DELAY,

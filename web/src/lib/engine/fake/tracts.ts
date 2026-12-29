@@ -21,8 +21,6 @@ export interface FakeTractsOptions {
 export interface FakeTracts extends EngineTracts {
   /** The tract reference of another anatomy is shown (the `tractsActive` state). */
   readonly referenceActive: boolean;
-  /** The lesson landmark's bundle drawn alone. */
-  readonly landmarkTract: string | null;
 }
 
 export const DEFAULT_BUNDLES: FakeBundle[] = [
@@ -53,6 +51,7 @@ export function createFakeTracts({
   let referenceActive = false;
   let minimum = 1;
   let overlay = false;
+  /** The lesson landmark's bundle drawn alone. */
   let landmarkTract: string | null = null;
   // The bundle hidden last, kept when another is hidden (native-viewer.ts `stopped`).
   let lastHidden: string | null = null;
@@ -116,9 +115,6 @@ export function createFakeTracts({
     },
     get streamlinesVisible() {
       return streamlinesVisible();
-    },
-    get landmarkTract() {
-      return landmarkTract;
     },
     defaultOpacity,
     hasFa: anatomy === tractAnatomy,

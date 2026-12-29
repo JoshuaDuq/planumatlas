@@ -1,8 +1,8 @@
 <!--
   A mutually exclusive choice that is cheap to apply: language, theme, single keys, hemisphere,
-  MPR planes, tree scope. APG Radio Group (decision 0003, deviation
-  u3-segmented-controls): one Tab stop on the checked item, arrows move AND select (wrapping),
-  Space selects. Bits RadioGroup behind the Planum seam; drawn as the legacy `.segmented` track.
+  MPR planes, tree scope. APG Radio Group (decision 0003): one Tab stop on the checked item,
+  arrows move AND select (wrapping), Space selects. Bits RadioGroup behind the Planum seam; drawn as
+  the `.segmented` track.
   A visible label text can be shorter than its accessible name ("EN" / "English"), which
   satisfies WCAG 2.5.3 as long as the name contains the text.
 -->
@@ -26,7 +26,7 @@
     class?: string;
     /**
      * The group cannot be changed now, but its radios stay focusable: a native `disabled` would drop
-     * focus to the page when a choice starts the load that disables it (deviations/a2-tree-scope-radio-group.md).
+     * focus to the page when a choice starts the load that disables it.
      */
     ariaDisabled?: boolean;
   };

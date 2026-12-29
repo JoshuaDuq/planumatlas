@@ -17,7 +17,7 @@ export interface ListNavOptions {
  * - Up and Down move between rows, and stop at the last one;
  * - Up from the first row returns to the field.
  * Keys with Alt, Ctrl, Meta or Shift held, and keys pressed during IME composition, are left
- * alone (deviations/u6-list-nav-modifier-keys.md).
+ * alone.
  */
 export function listNav(list: HTMLElement, options: ListNavOptions) {
   let { field, rows } = options;

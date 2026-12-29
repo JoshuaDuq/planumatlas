@@ -45,7 +45,7 @@
   import type { PublishedAnatomy } from '../../lib/core/assets/published-anatomy.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import Select from '../../lib/ui/Select.svelte';
-  import { roving } from '../../lib/ui/Toolbar.svelte';
+  import { roving } from '../../lib/ui/roving.ts';
   import type { SubjectScan } from './data-lists.svelte.ts';
 
   type Field = 'atlas' | 'colour' | 'detail';
