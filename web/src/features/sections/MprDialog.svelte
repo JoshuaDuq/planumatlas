@@ -25,6 +25,7 @@
   import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { decimal, formatRas, millimetres, percent } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import * as agreementWords from '../../lib/core/i18n/areas/agreement.ts';
   import * as serialCopy from '../../lib/core/i18n/areas/serial.ts';
   import { mapNumber } from '../../lib/core/user-map/display.ts';
   import type { MapLayer } from '../../lib/state/user-map.svelte.ts';
@@ -144,7 +145,7 @@
   const shown = $derived(readoutOf(engine.model.manifest.coordinate_spaces));
   const copy = $derived(mprCopy(lang, shown.mni));
   const serial = $derived(lang === 'fr' ? serialCopy.fr : serialCopy.en);
-  const agreementCopy = $derived(t(lang, 'agreement'));
+  const agreementCopy = $derived(lang === 'fr' ? agreementWords.fr : agreementWords.en);
   const phone = new MediaQuery(PHONE_QUERY);
   const fullscreenChange = createSubscriber((update) => on(document, 'fullscreenchange', update));
   const resized = createSubscriber((update) => on(window, 'resize', update));

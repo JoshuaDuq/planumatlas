@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import * as brainstemSections from './areas/brainstem-sections.ts';
 import * as bodyMapPanel from './areas/bodyMapPanel.ts';
+import * as agreement from './areas/agreement.ts';
 import * as donor from './areas/donor.ts';
 import * as boundary from './areas/boundary.ts';
 import * as ftract from './areas/ftract.ts';
@@ -11,6 +12,7 @@ import * as info from './areas/info.ts';
 import * as julichProbabilities from './areas/julichProbabilities.ts';
 import * as languageNetworkPanel from './areas/languageNetworkPanel.ts';
 import * as networkMatrix from './areas/networkMatrix.ts';
+import * as networks from './areas/networks.ts';
 import * as mpr from './areas/mpr.ts';
 import * as neurovault from './areas/neurovault.ts';
 import * as comparison from './areas/comparison.ts';
@@ -48,7 +50,7 @@ import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
-// network and visual field panels', a coordinate's Julich-Brain probabilities', the donor, stimulation, boundary and layer sections', the Statistics
+// network and visual field panels', a coordinate's Julich-Brain probabilities', the donor, stimulation, boundary, layer, network and agreement sections', the Statistics
 // sheet's, the Overlay popover's and region table's, the lesion report's, the atlas overlap's, the provenance sheet's, the receptors', the scan's tissue names, the reader's scan's and its batch's wording load on demand, but are approved as
 // the rest is. So is each comparison or finder dialog's.
 const TABLES = {
@@ -60,6 +62,8 @@ const TABLES = {
     serial: serial.en,
     info: info.en,
     networkMatrix: networkMatrix.en,
+    networks: networks.en,
+    agreement: agreement.en,
     bodyMapPanel: bodyMapPanel.en,
     languageNetworkPanel: languageNetworkPanel.en,
     visualFieldPanel: visualFieldPanel.en,
@@ -109,6 +113,8 @@ const TABLES = {
     serial: serial.fr,
     info: info.fr,
     networkMatrix: networkMatrix.fr,
+    networks: networks.fr,
+    agreement: agreement.fr,
     bodyMapPanel: bodyMapPanel.fr,
     languageNetworkPanel: languageNetworkPanel.fr,
     visualFieldPanel: visualFieldPanel.fr,

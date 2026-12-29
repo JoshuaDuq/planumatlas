@@ -1,30 +1,4 @@
 {
- "agreement": {
-  "heading": "Segmentation agreement",
-  "compared": [
-   "[\"Alpha\"] → \"Compared as part of NextBrain’s Alpha.\"",
-   "[\"\"] → \"Compared as part of NextBrain’s .\""
-  ],
-  "category": {
-   "both": "Both segmentations",
-   "aseg-only": "aseg only",
-   "nextbrain-only": "NextBrain only"
-  },
-  "dice": [
-   "[\"Alpha\"] → \"Dice Alpha\"",
-   "[\"\"] → \"Dice \""
-  ],
-  "show": "Show on linked MRI",
-  "hide": "Hide agreement",
-  "legend": [
-   "[\"Alpha\"] → \"Agreement: Alpha\"",
-   "[\"\"] → \"Agreement: \""
-  ],
-  "note": [
-   "[\"Alpha\"] → \"On aseg’s 1<NNBSP>mm grid, with NextBrain’s Alpha voxelised there: a voxel counts when over half of the 0.4<NNBSP>mm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4<NNBSP>mm grid.\"",
-   "[\"\"] → \"On aseg’s 1<NNBSP>mm grid, with NextBrain’s  voxelised there: a voxel counts when over half of the 0.4<NNBSP>mm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4<NNBSP>mm grid.\""
-  ]
- },
  "app": {
   "spoken": [
    "[\"Alpha\",\"\"] → \"Selected: Alpha, \"",
@@ -1619,49 +1593,6 @@
    "[\"\",\"Alpha\",\"\"] → \", Alpha, not shown: .\""
   ]
  },
- "networks": {
-  "yeo": "Yeo 7 networks",
-  "yeo17": "Yeo 17 networks",
-  "yeo17Note": "A second clustering of the same data, not a subdivision of the seven: a region can lie in a network named after another of the seven. Counted and thresholded as above.",
-  "yeo17Loading": "Loading the 17 networks…",
-  "yeo17Failed": "The 17 networks could not be loaded.",
-  "cabNp": "CAB-NP networks",
-  "cabNpNote": "The whole HCP-MMP area is assigned to one network by CAB-NP (Ji et al. 2019).",
-  "notes": {
-   "vertices": "Shares of assigned source vertices; unassigned vertices excluded. Shares below 5% hidden without rescaling.",
-   "voxels": "Shares of assigned cortical voxels; unassigned voxels excluded. Shares below 5% hidden without rescaling."
-  },
-  "territory": "Striatal voxels assigned to this cortical network in the registered map (Choi et al. 2012).",
-  "striatal": "Striatal networks (Choi et al. 2012)",
-  "striatalNote": "Share of this structure’s voxels in each network’s striatal territory. Shares below 5% hidden without rescaling.",
-  "striatalUnassigned": [
-   "[\"Alpha\"] → \"Alpha lies outside the striatum the atlas labels.\"",
-   "[\"\"] → \" lies outside the striatum the atlas labels.\""
-  ],
-  "striatalWithin": [
-   "[\"Alpha\"] → \"Every striatal voxel within Alpha of this structure lies in this network’s striatal territory.\"",
-   "[\"\"] → \"Every striatal voxel within  of this structure lies in this network’s striatal territory.\""
-  ],
-  "striatalBorder": [
-   "[\"Alpha\"] → \"A border between networks passes within Alpha of this structure; the network holding most of that neighbourhood comes first.\"",
-   "[\"\"] → \"A border between networks passes within  of this structure; the network holding most of that neighbourhood comes first.\""
-  ],
-  "striatalSmall": [
-   "[\"Alpha\",\"\"] → \"A structure under Alpha is given no shares: registration lands one structure in ten more than  off.\"",
-   "[\"\",\"Alpha\"] → \"A structure under  is given no shares: registration lands one structure in ten more than Alpha off.\""
-  ],
-  "striatalCaveat": "A group atlas registered onto this brain from FSL’s MNI152 template: borders sit a few millimetres off. The atlas assigns networks by resting-state connectivity. Each unlabelled voxel takes the network of the nearest labelled voxel in the same structure.",
-  "confidence": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Choi’s confidence: Alpha of its labelled voxels confident,  low, Alpha filled.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Choi’s confidence:  of its labelled voxels confident, Alpha low,  filled.\""
-  ],
-  "confidenceNote": [
-   "[\"Alpha\"] → \"Confident: a share of at least Alpha of the voxel’s 25 most correlated cortical vertices lies in its network; low: less; filled: the atlas did not reach it. The cut draws low and filled voxels paler.\"",
-   "[\"\"] → \"Confident: a share of at least  of the voxel’s 25 most correlated cortical vertices lies in its network; low: less; filled: the atlas did not reach it. The cut draws low and filled voxels paler.\""
-  ],
-  "putamenCaveat": "Choi et al. are least confident around the dorsal putamen, where signal from the adjacent insula is only partly removed: part of its salience share may come from the insula.",
-  "caveat": "Group resting-state networks, not measured function in this brain."
- },
  "orientation": {
   "R": "R",
   "L": "L",
@@ -2915,6 +2846,75 @@
   "saved": "Saved the matrix as a PNG.",
   "sheetTitle": "Resting-state correlation, Schaefer 200 parcels by Yeo network",
   "close": "Close"
+ },
+ "networks": {
+  "yeo": "Yeo 7 networks",
+  "yeo17": "Yeo 17 networks",
+  "yeo17Note": "A second clustering of the same data, not a subdivision of the seven: a region can lie in a network named after another of the seven. Counted and thresholded as above.",
+  "yeo17Loading": "Loading the 17 networks…",
+  "yeo17Failed": "The 17 networks could not be loaded.",
+  "cabNp": "CAB-NP networks",
+  "cabNpNote": "The whole HCP-MMP area is assigned to one network by CAB-NP (Ji et al. 2019).",
+  "notes": {
+   "vertices": "Shares of assigned source vertices; unassigned vertices excluded. Shares below 5% hidden without rescaling.",
+   "voxels": "Shares of assigned cortical voxels; unassigned voxels excluded. Shares below 5% hidden without rescaling."
+  },
+  "territory": "Striatal voxels assigned to this cortical network in the registered map (Choi et al. 2012).",
+  "striatal": "Striatal networks (Choi et al. 2012)",
+  "striatalNote": "Share of this structure’s voxels in each network’s striatal territory. Shares below 5% hidden without rescaling.",
+  "striatalUnassigned": [
+   "[\"Alpha\"] → \"Alpha lies outside the striatum the atlas labels.\"",
+   "[\"\"] → \" lies outside the striatum the atlas labels.\""
+  ],
+  "striatalWithin": [
+   "[\"Alpha\"] → \"Every striatal voxel within Alpha of this structure lies in this network’s striatal territory.\"",
+   "[\"\"] → \"Every striatal voxel within  of this structure lies in this network’s striatal territory.\""
+  ],
+  "striatalBorder": [
+   "[\"Alpha\"] → \"A border between networks passes within Alpha of this structure; the network holding most of that neighbourhood comes first.\"",
+   "[\"\"] → \"A border between networks passes within  of this structure; the network holding most of that neighbourhood comes first.\""
+  ],
+  "striatalSmall": [
+   "[\"Alpha\",\"\"] → \"A structure under Alpha is given no shares: registration lands one structure in ten more than  off.\"",
+   "[\"\",\"Alpha\"] → \"A structure under  is given no shares: registration lands one structure in ten more than Alpha off.\""
+  ],
+  "striatalCaveat": "A group atlas registered onto this brain from FSL’s MNI152 template: borders sit a few millimetres off. The atlas assigns networks by resting-state connectivity. Each unlabelled voxel takes the network of the nearest labelled voxel in the same structure.",
+  "confidence": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Choi’s confidence: Alpha of its labelled voxels confident,  low, Alpha filled.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Choi’s confidence:  of its labelled voxels confident, Alpha low,  filled.\""
+  ],
+  "confidenceNote": [
+   "[\"Alpha\"] → \"Confident: a share of at least Alpha of the voxel’s 25 most correlated cortical vertices lies in its network; low: less; filled: the atlas did not reach it. The cut draws low and filled voxels paler.\"",
+   "[\"\"] → \"Confident: a share of at least  of the voxel’s 25 most correlated cortical vertices lies in its network; low: less; filled: the atlas did not reach it. The cut draws low and filled voxels paler.\""
+  ],
+  "putamenCaveat": "Choi et al. are least confident around the dorsal putamen, where signal from the adjacent insula is only partly removed: part of its salience share may come from the insula.",
+  "caveat": "Group resting-state networks, not measured function in this brain."
+ },
+ "agreement": {
+  "heading": "Segmentation agreement",
+  "compared": [
+   "[\"Alpha\"] → \"Compared as part of NextBrain’s Alpha.\"",
+   "[\"\"] → \"Compared as part of NextBrain’s .\""
+  ],
+  "category": {
+   "both": "Both segmentations",
+   "aseg-only": "aseg only",
+   "nextbrain-only": "NextBrain only"
+  },
+  "dice": [
+   "[\"Alpha\"] → \"Dice Alpha\"",
+   "[\"\"] → \"Dice \""
+  ],
+  "show": "Show on linked MRI",
+  "hide": "Hide agreement",
+  "legend": [
+   "[\"Alpha\"] → \"Agreement: Alpha\"",
+   "[\"\"] → \"Agreement: \""
+  ],
+  "note": [
+   "[\"Alpha\"] → \"On aseg’s 1<NNBSP>mm grid, with NextBrain’s Alpha voxelised there: a voxel counts when over half of the 0.4<NNBSP>mm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4<NNBSP>mm grid.\"",
+   "[\"\"] → \"On aseg’s 1<NNBSP>mm grid, with NextBrain’s  voxelised there: a voxel counts when over half of the 0.4<NNBSP>mm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4<NNBSP>mm grid.\""
+  ]
  },
  "bodyMapPanel": {
   "intro": "Where moving the foot, the hand or the tongue raises activity most along the central strip, in 486 adults of the Human Connectome Project. Each hemisphere maps the opposite foot and hand, and both map the tongue.",

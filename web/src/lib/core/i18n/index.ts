@@ -4,7 +4,6 @@ import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import type * as scanArea from './areas/scan.ts';
 import type { CircuitMap } from '../learning/session.ts';
 import type * as templateArea from './areas/template.ts';
-import * as agreement from './areas/agreement.ts';
 import * as app from './areas/app.ts';
 import * as atlases from './areas/atlases.ts';
 import * as circuits from './areas/circuits.ts';
@@ -26,7 +25,6 @@ import * as lesionTool from './areas/lesionTool.ts';
 import * as link from './areas/link.ts';
 import * as menu from './areas/menu.ts';
 import * as navigator from './areas/navigator.ts';
-import * as networks from './areas/networks.ts';
 import * as orientation from './areas/orientation.ts';
 import * as overlay from './areas/overlay.ts';
 import * as reasons from './areas/reasons.ts';
@@ -47,7 +45,6 @@ import * as workspace from './areas/workspace.ts';
 
 export const TRANSLATIONS = {
   en: {
-    agreement: agreement.en,
     app: app.en,
     atlases: atlases.en,
     circuits: circuits.en,
@@ -69,7 +66,6 @@ export const TRANSLATIONS = {
     link: link.en,
     menu: menu.en,
     navigator: navigator.en,
-    networks: networks.en,
     orientation: orientation.en,
     overlay: overlay.en,
     reasons: reasons.en,
@@ -89,7 +85,6 @@ export const TRANSLATIONS = {
     workspace: workspace.en,
   },
   fr: {
-    agreement: agreement.fr,
     app: app.fr,
     atlases: atlases.fr,
     circuits: circuits.fr,
@@ -111,7 +106,6 @@ export const TRANSLATIONS = {
     link: link.fr,
     menu: menu.fr,
     navigator: navigator.fr,
-    networks: networks.fr,
     orientation: orientation.fr,
     overlay: overlay.fr,
     reasons: reasons.fr,

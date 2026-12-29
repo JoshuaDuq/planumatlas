@@ -8,6 +8,7 @@ import { DESTRIEUX_LABELS_FR } from '../../lib/core/catalog/destrieux-labels.fr.
 import { STRUCTURE_LABELS } from '../../lib/core/catalog/structure-groups.ts';
 import { STRUCTURE_LABELS_FR } from '../../lib/core/catalog/structure-groups.fr.ts';
 import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+import * as agreement from '../../lib/core/i18n/areas/agreement.ts';
 import * as mpr from '../../lib/core/i18n/areas/mpr.ts';
 import * as mri from '../../lib/core/i18n/areas/mri.ts';
 import type { AgreementCategory } from '../../lib/core/catalog/segmentation-agreement.ts';
@@ -79,7 +80,10 @@ export function readoutText(
     const label = `aseg ${sample.labelId}`;
     details.push(cutName && cutName !== structure ? `${structure} (${label})` : label);
   }
-  if (sample.agreement) details.push(t(lang, 'agreement').category[sample.agreement]);
+  if (sample.agreement) {
+    const { category } = lang === 'fr' ? agreement.fr : agreement.en;
+    details.push(category[sample.agreement]);
+  }
   return { name: cutName ?? (structure || mriCopy(lang).tissueNames.Unknown), details };
 }
 

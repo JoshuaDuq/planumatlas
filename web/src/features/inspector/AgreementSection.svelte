@@ -18,7 +18,7 @@
     SegmentationAgreement,
   } from '../../lib/core/catalog/segmentation-agreement.ts';
   import { decimal, quantity } from '../../lib/core/format.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import * as agreementCopy from '../../lib/core/i18n/areas/agreement.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import Swatch from '../../lib/ui/Swatch.svelte';
@@ -40,7 +40,7 @@
 
   let open = $state(false);
 
-  const copy = $derived(t(lang, 'agreement'));
+  const copy = $derived(lang === 'fr' ? agreementCopy.fr : agreementCopy.en);
   const structure = $derived(region && comparedStructureOf(agreement, region.id));
   const union = $derived(structure && label(structure.regions.learning).name);
   const VOXELS: Record<AgreementCategory, 'both' | 'aseg_only' | 'nextbrain_only'> = {
