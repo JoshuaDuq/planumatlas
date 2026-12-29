@@ -394,6 +394,19 @@ describe('the published cdmd anatomy', () => {
     }
   });
 
+  test('ANAT-36: the empty search is right that no nerve, meninx, cistern or vessel is drawn', () => {
+    for (const { id, atlas } of manifest.regions) {
+      // An arterial region is tissue: the territory of the artery it is named for.
+      if (atlas === 'arterial') continue;
+      const { name } = catalogs.en.label(id);
+      assert.doesNotMatch(
+        name,
+        /\b(nerve|dura|arachnoid|pia|falx|tentorium|cistern|artery|vein|sinus)\b/i,
+        id,
+      );
+    }
+  });
+
   test('CAT-22: three letters match no word’s inside, but a numbered code’s', () => {
     const found = (query: string) =>
       catalogs.en.search(query, settings({ detail: 'learning' }), Infinity).rows;

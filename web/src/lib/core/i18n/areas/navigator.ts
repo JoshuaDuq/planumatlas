@@ -26,7 +26,7 @@ export const en = {
   // Under a list that shows its first rows; the count is every row.
   showAll: (count: number) => `Show all ${count}`,
   noMatchHint:
-    'Try another spelling, an abbreviation or a synonym. Symptoms and syndromes are under Deficits.',
+    'Cranial nerves, meninges, cisterns and blood vessels are not drawn. Try another spelling or a synonym, or look under Deficits for symptoms and syndromes.',
   showingCapped: (shown: number, total: string) =>
     `Showing ${shown} of ${total}. Refine the search to narrow it.`,
   matchesInOther: (countText: string, atlas: string) => `${countText} in ${atlas}. `,
@@ -82,7 +82,7 @@ export const fr: typeof en = {
   noMatch: (q: string) => `Aucun résultat pour « ${q} »`,
   showAll: (count: number) => `Afficher les ${count}`,
   noMatchHint:
-    'Essayez une autre orthographe, une abréviation ou un synonyme. Les symptômes et syndromes sont sous Déficits.',
+    'Les nerfs crâniens, les méninges, les citernes et les vaisseaux sanguins ne sont pas représentés. Essayez une autre orthographe ou un synonyme, ou cherchez les symptômes et syndromes sous Déficits.',
   showingCapped: (shown: number, total: string) =>
     `Affichage de ${shown} sur ${total}. Affinez la recherche pour restreindre.`,
   matchesInOther: (countText: string, atlas: string) => `${countText} dans ${atlas}. `,

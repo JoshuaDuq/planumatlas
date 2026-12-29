@@ -1551,7 +1551,7 @@
    "[\"Alpha\"] → \"Show all Alpha\"",
    "[\"\"] → \"Show all \""
   ],
-  "noMatchHint": "Try another spelling, an abbreviation or a synonym. Symptoms and syndromes are under Deficits.",
+  "noMatchHint": "Cranial nerves, meninges, cisterns and blood vessels are not drawn. Try another spelling or a synonym, or look under Deficits for symptoms and syndromes.",
   "showingCapped": [
    "[0,\"\"] → \"Showing 0 of . Refine the search to narrow it.\"",
    "[1,\"Alpha\"] → \"Showing 1 of Alpha. Refine the search to narrow it.\"",

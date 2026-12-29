@@ -1551,7 +1551,7 @@
    "[\"Alpha\"] → \"Afficher les Alpha\"",
    "[\"\"] → \"Afficher les \""
   ],
-  "noMatchHint": "Essayez une autre orthographe, une abréviation ou un synonyme. Les symptômes et syndromes sont sous Déficits.",
+  "noMatchHint": "Les nerfs crâniens, les méninges, les citernes et les vaisseaux sanguins ne sont pas représentés. Essayez une autre orthographe ou un synonyme, ou cherchez les symptômes et syndromes sous Déficits.",
   "showingCapped": [
    "[0,\"\"] → \"Affichage de 0 sur . Affinez la recherche pour restreindre.\"",
    "[1,\"Alpha\"] → \"Affichage de 1 sur Alpha. Affinez la recherche pour restreindre.\"",

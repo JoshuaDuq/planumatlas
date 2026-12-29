@@ -181,7 +181,7 @@ describe('from Anatomy', () => {
     await expect.element(page.getByText('No region matches “aphasia” in Destrieux')).toBeVisible();
     const deficits = page.getByRole('button', { name: `Show in Deficits, ${count} matches` });
     await expect.element(deficits).toBeVisible();
-    expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
+    expect(page.getByText(/Try another spelling/).elements()).toEqual([]);
     await expect
       .poll(() => shell.announcer.textContent)
       .toBe(`No region matches “aphasia” in Destrieux. ${count} matches in Deficits.`);

@@ -299,13 +299,17 @@ describe('the sentences after the list', () => {
     await search('zzzz');
     await expect.element(page.getByText('No match for “zzzz”')).toBeInTheDocument();
     await expect
-      .element(page.getByText(/^Try another spelling, an abbreviation or a synonym/))
+      .element(
+        page.getByText(/^Cranial nerves, meninges, cisterns and blood vessels are not drawn\./),
+      )
       .toBeInTheDocument();
     expect(input().getAttribute('aria-expanded')).toBe('false');
     expect(options()).toEqual([]);
     await expect
       .poll(() => announced())
-      .toMatch(/^No match for “zzzz”\. Try another spelling, an abbreviation or a synonym/);
+      .toMatch(
+        /^No match for “zzzz”\. Cranial nerves, meninges, cisterns and blood vessels are not drawn\./,
+      );
   });
 
   test('a misspelt name is a guess: under “Did you mean”, said to be no match, and opened only from the arrows', async () => {
@@ -350,7 +354,7 @@ describe('the sentences after the list', () => {
     await search('v1');
     // The only match is HCP-MMP's, and the atlas shown is Destrieux.
     await expect.element(page.getByText('No region matches “v1” in Destrieux')).toBeInTheDocument();
-    expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
+    expect(page.getByText(/Try another spelling/).elements()).toEqual([]);
     await expect.element(page.getByRole('group', { name: 'In HCP-MMP' })).toBeInTheDocument();
     await expect
       .poll(() => announced())
@@ -579,7 +583,7 @@ describe('the line of other tabs', () => {
     await expect
       .element(page.getByText('No region matches “zzzz” in Destrieux'))
       .toBeInTheDocument();
-    expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
+    expect(page.getByText(/Try another spelling/).elements()).toEqual([]);
     const deficits = page.getByRole('button', { name: 'Show in Deficits, 2 matches' });
     await expect.element(deficits).toBeVisible();
     expect(deficits.element().textContent!.trim()).toMatch(/^Deficits\s2$/);
