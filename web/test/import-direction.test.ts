@@ -74,6 +74,11 @@ const ALLOWANCES: readonly Allowance[] = [
     why: "A circuit's landmark tour samples and draws its T1 plates as the Linked MRI does.",
   },
   {
+    from: ['features/inspector/'],
+    to: ['features/lesion/ReportFailure.svelte'],
+    why: 'The donor sections show a failed read as the reports do.',
+  },
+  {
     from: ['features/lesion/'],
     to: ['features/inspector/inspector.css'],
     why: "The lesion and coordinate reports are laid out on the region inspector's stylesheet.",

@@ -1,10 +1,12 @@
 import { flushSync } from 'svelte';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import manifest from '../../../../public/models/cdmd/manifest.json';
 import type { Region } from '../../lib/types/index.ts';
 import type { DonorPlate } from '../../lib/core/catalog/donor-sections.ts';
+import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+import { FOCUS_TARGETS, registerFocusTarget } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
 import DonorSection from './DonorSection.svelte';
 
@@ -26,8 +28,13 @@ const reads = vi.hoisted(() => ({
   count: 0,
   joins: undefined as number[] | undefined,
   outline: undefined as string | undefined,
-  fail: false,
+  /** The code of the error a plate's read ends with. */
+  fail: null as string | null,
   indexFailures: 0,
+  /** While set, the list of plates waits for it. */
+  indexGate: null as Promise<void> | null,
+  brainstem: 0,
+  lost: (code: string) => Object.assign(new Error('The file did not arrive.'), { code }),
   /** While set, plate reads wait for it. */
   gate: null as Promise<void> | null,
   pictures: [] as ImageBitmap[],
@@ -41,17 +48,29 @@ vi.mock('./DonorPair.svelte', async (importOriginal) => {
   await pair.gate;
   return importOriginal();
 });
+vi.mock('../../lib/core/assets/published-assets.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/core/assets/published-assets.ts')>()),
+  reloadWithoutStoredModels: vi.fn(),
+}));
+vi.mock('../../lib/core/catalog/brainstem-sections.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/core/catalog/brainstem-sections.ts')>()),
+  brainstemIndex: async () => {
+    reads.brainstem += 1;
+    return { levels: [], regions: {} };
+  },
+}));
 vi.mock('../../lib/core/catalog/donor-sections.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/catalog/donor-sections.ts')>()),
-  donorSectionCodes: () =>
-    reads.indexFailures-- > 0
-      ? Promise.reject(new Error('offline'))
-      : Promise.resolve(new Set([385, 9001])),
+  donorSectionCodes: async () => {
+    await reads.indexGate;
+    if (reads.indexFailures-- > 0) throw reads.lost('asset-fetch');
+    return new Set([385, 9001]);
+  },
   donorDirectory: () => new Promise(() => {}),
   readDonorPlate: async () => {
     reads.count += 1;
     await reads.gate;
-    if (reads.fail) throw new Error('offline');
+    if (reads.fail) throw reads.lost(reads.fail);
     const picture = await createImageBitmap(new ImageData(720, 720));
     reads.pictures.push(picture);
     return {
@@ -60,6 +79,8 @@ vi.mock('../../lib/core/catalog/donor-sections.ts', async (importOriginal) => ({
     };
   },
 }));
+
+afterEach(() => void Object.assign(reads, { fail: null, indexFailures: 0, indexGate: null }));
 
 const RED_NUCLEUS = manifest.regions.find(
   (entry) => entry.id === 'nextbrain:right:10385',
@@ -222,29 +243,87 @@ test('from a zoom button the arrow keys move the zoomed view, at the zoom limit 
   expect(outlineBox(screen.container)).toBe('405 315 180 180');
 });
 
-test('an index that failed to load is read again for the next region', async () => {
+test('an index that failed to load keeps the section, says so, and Retry reads it again', async () => {
   const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
-  reads.indexFailures = 1;
+  reads.indexFailures = 2;
   const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });
-  await expect.poll(() => logged.mock.calls.length).toBe(1);
-  expect(screen.container.textContent).not.toContain('Donor tissue');
-  await screen.rerender({ region: coded(9001) });
+  await screen.getByText('Donor tissue').click();
+  const alert = screen.getByRole('alert');
+  await expect.element(alert).toHaveTextContent('The list of donor sections could not be loaded.');
+  const retry = screen.getByRole('button', { name: 'Retry' });
+  let release!: () => void;
+  reads.indexGate = new Promise((resolve) => (release = resolve));
+  await retry.click();
+  // The section waits for the second read, so a second failure is said again.
+  await expect.element(alert).not.toBeInTheDocument();
   await expect.element(screen.getByText('Donor tissue')).toBeVisible();
+  release();
+  reads.indexGate = null;
+  await expect.element(alert).toBeVisible();
+  await retry.click();
+  await expect.element(screen.getByRole('img')).toBeVisible();
+  await expect.element(alert).not.toBeInTheDocument();
+  expect(document.activeElement?.tagName).toBe('SUMMARY');
   logged.mockRestore();
 });
 
-test('a plate that fails to load says so, and opening the section again retries', async () => {
+test('Retry that finds the region has no section removes it and hands its focus to the region’s name', async () => {
   const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
-  reads.fail = true;
+  const title = document.body.appendChild(document.createElement('h2'));
+  title.tabIndex = -1;
+  const unregister = registerFocusTarget(FOCUS_TARGETS.regionTitle, () => title);
+  reads.indexFailures = 1;
+  const screen = await render(DonorSection, { region: coded(352), lang: 'en' });
+  await screen.getByText('Donor tissue').click();
+  await screen.getByRole('button', { name: 'Retry' }).click();
+  await expect.element(screen.getByText('Donor tissue')).not.toBeInTheDocument();
+  await expect.poll(() => document.activeElement).toBe(title);
+  unregister();
+  title.remove();
+  logged.mockRestore();
+});
+
+test('an index that failed to load is read again for the next region, and a cortical one shows none of it', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  reads.indexFailures = 1;
   const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });
-  await screen.getByText('Donor tissue').click();
-  await expect
-    .element(screen.getByRole('alert'))
-    .toHaveTextContent('The donor section could not be loaded.');
-  reads.fail = false;
-  await screen.getByText('Donor tissue').click();
+  await expect.element(screen.getByText('Donor tissue')).toBeVisible();
+  const cortical = manifest.regions.find((entry) => entry.kind === 'cortex') as unknown as Region;
+  reads.brainstem = 0;
+  await screen.rerender({ region: cortical });
+  await expect.element(screen.getByText('Donor tissue')).not.toBeInTheDocument();
+  expect(reads.brainstem).toBe(0);
+  await screen.rerender({ region: { ...coded(9001), id: 'nextbrain:left:9001' } });
   await screen.getByText('Donor tissue').click();
   await expect.element(screen.getByRole('img')).toBeVisible();
+  logged.mockRestore();
+});
+
+test('a plate that fails to load says so, and Retry or opening the section again reads it again', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  reads.fail = 'asset-fetch';
+  const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });
+  const heading = screen.getByText('Donor tissue');
+  await heading.click();
+  const alert = screen.getByRole('alert');
+  await expect.element(alert).toHaveTextContent('The donor section could not be loaded.');
+  await heading.click();
+  await heading.click();
+  await expect.poll(() => logged.mock.calls.length).toBe(2);
+  reads.fail = null;
+  await screen.getByRole('button', { name: 'Retry' }).click();
+  await expect.element(screen.getByRole('img')).toBeVisible();
+  await expect.element(alert).not.toBeInTheDocument();
+  logged.mockRestore();
+});
+
+test('a plate replaced on the server since the page loaded offers Reload', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  reads.fail = 'asset-updated';
+  const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });
+  await screen.getByText('Donor tissue').click();
+  await screen.getByRole('button', { name: 'Reload', exact: true }).click();
+  expect(reloadWithoutStoredModels).toHaveBeenCalledOnce();
   logged.mockRestore();
 });
 

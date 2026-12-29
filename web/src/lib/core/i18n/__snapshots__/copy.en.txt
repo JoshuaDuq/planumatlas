@@ -3170,6 +3170,7 @@
    "[12345,\"\"] → \"Luxol fast blue  section from donor 12345, with the donor’s label outlined.\""
   ],
   "failed": "The donor section could not be loaded.",
+  "indexFailed": "The list of donor sections could not be loaded.",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "panHint": "When zoomed in, drag or press the arrow keys to move the view."

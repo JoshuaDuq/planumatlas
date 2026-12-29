@@ -13,6 +13,7 @@
   import * as sectionCopy from '../../lib/core/i18n/areas/brainstem-sections.ts';
   import * as donorCopy from '../../lib/core/i18n/areas/donor.ts';
   import IconButton from '../../lib/ui/IconButton.svelte';
+  import ReportFailure from '../lesion/ReportFailure.svelte';
   import PlateFrame from './PlateFrame.svelte';
 
   let {
@@ -28,7 +29,7 @@
   // The reader's level, until a region that opens on another one is selected.
   let wanted = $derived(start);
   let shown = $state.raw<{ id: string; level: BrainstemLevel; picture: ImageBitmap } | null>(null);
-  let failed = $state<string | null>(null);
+  let failed = $state.raw<{ id: string; error: unknown } | null>(null);
   let pressed = $state<string | null>(null);
   let pointed = $state<string | null>(null);
   let live = true;
@@ -39,7 +40,7 @@
 
   $effect(() => {
     const id = wanted;
-    if (!open || shown?.id === id || failed === id) return;
+    if (!open || shown?.id === id || failed?.id === id) return;
     readBrainstemLevel(id).then(
       (result) => {
         // The reader may have stepped on, or the section unmounted, meanwhile.
@@ -50,7 +51,7 @@
         pointed = null;
       },
       (error: unknown) => {
-        failed = id;
+        failed = { id, error };
         console.error(error);
       },
     );
@@ -94,8 +95,8 @@
     onclick={() => step(1)}
   />
 </div>
-{#if failed === wanted}
-  <p class="detail-note" role="alert">{donor.failed}</p>
+{#if failed?.id === wanted}
+  <ReportFailure error={failed.error} message={donor.failed} {lang} retry={() => (failed = null)} />
 {:else if shown && level}
   <figure aria-busy={shown.id !== wanted}>
     {#key shown}

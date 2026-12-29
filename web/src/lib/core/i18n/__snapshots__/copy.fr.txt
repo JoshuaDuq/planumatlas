@@ -3170,6 +3170,7 @@
    "[12345,\"\"] → \"Coupe undefined colorée au Luxol fast blue, donneur 12345, avec l’étiquette du donneur en contour.\""
   ],
   "failed": "La coupe du donneur n’a pas pu être chargée.",
+  "indexFailed": "La liste des coupes de donneurs n’a pas pu être chargée.",
   "zoomIn": "Zoom avant",
   "zoomOut": "Zoom arrière",
   "panHint": "Une fois la vue agrandie, faites glisser ou appuyez sur les flèches pour la déplacer."

@@ -9,6 +9,8 @@ import DonorSection from './DonorSection.svelte';
 const reads = vi.hoisted(() => ({
   levels: [] as string[],
   fail: false,
+  indexFailures: 0,
+  lost: () => Object.assign(new Error('The file did not arrive.'), { code: 'asset-fetch' }),
   gates: new Map<string, Promise<void>>(),
   pictures: new Map<string, ImageBitmap>(),
 }));
@@ -35,14 +37,17 @@ const LEVELS: Record<string, BrainstemLevel> = {
 
 vi.mock('../../lib/core/catalog/brainstem-sections.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/catalog/brainstem-sections.ts')>()),
-  brainstemIndex: async () => ({
-    levels: ['superior-colliculus', 'trigeminal', 'open-medulla'],
-    regions: { 'learning:medulla': 'open-medulla', 'nextbrain:580': 'trigeminal' },
-  }),
+  brainstemIndex: async () => {
+    if (reads.indexFailures-- > 0) throw reads.lost();
+    return {
+      levels: ['superior-colliculus', 'trigeminal', 'open-medulla'],
+      regions: { 'learning:medulla': 'open-medulla', 'nextbrain:580': 'trigeminal' },
+    };
+  },
   readBrainstemLevel: async (id: string) => {
     reads.levels.push(id);
     await reads.gates.get(id);
-    if (reads.fail) throw new Error('offline');
+    if (reads.fail) throw reads.lost();
     const picture = await createImageBitmap(new ImageData(720, 720));
     reads.pictures.set(id, picture);
     return { level: LEVELS[id], picture };
@@ -151,17 +156,31 @@ test('another region opens on its own level', async () => {
   await expect.element(screen.getByText('2 of 3')).toBeVisible();
 });
 
-test('a level that fails to load says so, and opening the section again retries', async () => {
+test('a level that fails to load says so, and Retry or opening the section again reads it again', async () => {
   const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
   reads.fail = true;
   const screen = await openOn(MEDULLA);
+  const alert = screen.getByRole('alert');
+  await expect.element(alert).toHaveTextContent('The donor section could not be loaded.');
+  await screen.getByText('Donor tissue').click();
+  await screen.getByText('Donor tissue').click();
+  await expect.poll(() => reads.levels.length).toBe(2);
+  reads.fail = false;
+  await screen.getByRole('button', { name: 'Retry' }).click();
+  await expect.element(screen.getByRole('img')).toBeVisible();
+  await expect.element(alert).not.toBeInTheDocument();
+  logged.mockRestore();
+});
+
+test('a brainstem index that failed to load keeps the section, and Retry opens it on the region’s level', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  reads.indexFailures = 1;
+  const screen = await openOn(PONS);
   await expect
     .element(screen.getByRole('alert'))
-    .toHaveTextContent('The donor section could not be loaded.');
-  reads.fail = false;
-  await screen.getByText('Donor tissue').click();
-  await screen.getByText('Donor tissue').click();
-  await expect.element(screen.getByRole('img')).toBeVisible();
+    .toHaveTextContent('The list of donor sections could not be loaded.');
+  await screen.getByRole('button', { name: 'Retry' }).click();
+  await expect.element(screen.getByText('2 of 3')).toBeVisible();
   logged.mockRestore();
 });
 
