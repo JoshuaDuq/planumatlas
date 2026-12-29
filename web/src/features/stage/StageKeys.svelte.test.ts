@@ -607,6 +607,68 @@ describe('framing', () => {
     await eventually(() => expect(find('#stage-keys').hasAttribute('data-unfitted')).toBe(false));
   });
 
+  // 620 px of stage less three 12 px gutters and the 38 px dock leaves 546 px above the dock.
+  const HALF_ROOM = 273;
+  const PHONE_STAGE = { width: 390, height: 620 };
+  const onPhone = { surfaceColor: 'cab-np', media: { phone: true, coarsePointer: true } } as const;
+  const openKey = async (name: string) => {
+    if (toggle(name).element().getAttribute('aria-expanded') !== 'true') await toggle(name).click();
+    await expect.element(toggle(name)).toHaveAttribute('aria-expanded', 'true');
+  };
+
+  test.each([
+    ['under the masthead', true, true],
+    ['in the right column', false, true],
+    ['before the first fit', false, false],
+  ])(
+    'an open key on an upright phone takes half the room above the dock, %s',
+    async (_, top, sized) => {
+      await page.viewport(390, 844);
+      mount(onPhone, { ...PHONE_STAGE, sized });
+      find('#viewport').toggleAttribute('data-key-top', top);
+      await openKey('CAB-NP networks');
+      expect(host().getBoundingClientRect().height).toBeCloseTo(HALF_ROOM, 0);
+    },
+  );
+
+  test('on a desktop the same key keeps all its rows', async () => {
+    mount({ surfaceColor: 'cab-np' }, PHONE_STAGE);
+    await openKey('CAB-NP networks');
+    expect(host().getBoundingClientRect().height).toBeGreaterThan(HALF_ROOM + 20);
+  });
+
+  test('rows and commands of a key cut at half the room scroll together, and the last one is reached', async () => {
+    await page.viewport(390, 844);
+    mount(
+      { ...onPhone, surfaceColor: 'network', networks: CAB_NP },
+      { width: 390, height: 400, networkMatrix: true, onPlateAction: vi.fn() },
+    );
+    await openKey('Yeo 7 networks');
+    const body = find('#network-key-body');
+    expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    const list = find('#network-key ul');
+    expect(list.scrollHeight).toBe(list.clientHeight);
+    const command = find('#network-key .stage-key-action');
+    command.scrollIntoView({ block: 'nearest' });
+    const inside = body.getBoundingClientRect();
+    const box = command.getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(inside.top);
+    expect(box.bottom).toBeLessThanOrEqual(inside.bottom);
+  });
+
+  test('a folded key keeps its title whole beside an open one', async () => {
+    await page.viewport(390, 844);
+    mount({ ...onPhone, directionShown: true }, PHONE_STAGE);
+    const direction = find('#direction-key .stage-key-toggle');
+    if (direction.getAttribute('aria-expanded') === 'true') direction.click();
+    await openKey('CAB-NP networks');
+    const title = direction.getBoundingClientRect();
+    const box = plate('direction').getBoundingClientRect();
+    expect(title.height).toBeGreaterThanOrEqual(44);
+    expect(box.top).toBeLessThanOrEqual(title.top);
+    expect(box.bottom).toBeGreaterThanOrEqual(title.bottom);
+  });
+
   test('the keys take a band off the framing rectangle, the one that leaves the larger square', async () => {
     mount({ legend: DEFICIT });
     await eventually(() => expect(stage.keyInset.top + stage.keyInset.right).toBeGreaterThan(0));

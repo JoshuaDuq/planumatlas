@@ -44,7 +44,7 @@
           var(--control-height),
           calc(
             100% - var(--vis-top) - var(--vis-bottom) - 3 * var(--stage-gutter) -
-              var(--dock-height) - var(--key-drop)
+              var(--dock-height) - max(var(--key-drop), var(--key-anatomy-room, 0px))
           )
         );
       }
@@ -69,9 +69,19 @@
         right: auto;
         align-items: flex-start;
       }
-      /* Reserve reading room for an open list; a folded title only needs to clear the scale. */
+      /* An open key leaves the anatomy half the room above the dock; a folded title only clears the scale. */
       .stage-keys:has(.stage-key-toggle[aria-expanded='true']) {
-        --key-reading-room: calc(3 * var(--lh-caption) + var(--space-5) + var(--control-height));
+        --key-anatomy-room: calc(
+          (
+              100% - var(--vis-top) - var(--vis-bottom) - 3 * var(--stage-gutter) -
+                var(--dock-height)
+            ) /
+            2
+        );
+        --key-reading-room: max(
+          3 * var(--lh-caption) + var(--space-5) + var(--control-height),
+          var(--key-anatomy-room)
+        );
       }
       #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true'])
         .stage-keys:has(> .stage-key:only-child) {

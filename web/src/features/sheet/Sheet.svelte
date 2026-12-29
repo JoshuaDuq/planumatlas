@@ -137,6 +137,8 @@
   let spring = 0;
   let press: Press | null = null;
   let safe = { right: 0, bottom: 0, left: 0 };
+  // A search took the sheet to full, and the reader has not moved it since.
+  let searched = false;
 
   const copy = $derived(t(lang, 'sheet'));
   const label = $derived(selection.label ?? '');
@@ -313,6 +315,12 @@
     if (media.phone && panelHiddenAt(detent)) setDetent('half', { quick: instant });
   }
 
+  /** A detail opened: as `raise`, and a sheet that a search took to full settles at half, clear of the model. */
+  export function showDetail() {
+    if (searched && !media.sideways) uncover();
+    raise();
+  }
+
   /** The stage wants its room back (the guided tour, past a region's detail): the sheet rests at peek. */
   export function lower({ instant = false } = {}) {
     if (media.phone && detent !== 'peek') setDetent('peek', { quick: instant });
@@ -394,6 +402,7 @@
     const sheet = root;
     sheet.addEventListener('click', swallow, { capture: true, once: true });
     setTimeout(() => sheet.removeEventListener('click', swallow, { capture: true }), 0);
+    searched = false;
     setDetent(settleDetent(span, heights(), velocity), { say: true, velocity });
   }
 
@@ -412,6 +421,7 @@
 
   // Three rests are not expanded or not, so the handle is named for what a press does.
   function onHandle(event: MouseEvent) {
+    searched = false;
     setDetent(detent === 'full' ? 'peek' : stepDetent(detent, 1), {
       quick: isKeyboardActivation(event),
       say: true,
@@ -420,8 +430,9 @@
 
   /** Leave room for the results and the keyboard, whether starting at peek or half. */
   export function expandForSearch({ instant = true, say = false } = {}) {
-    if (media.phone && (!media.sideways || narrowRail()) && detent !== 'full')
-      setDetent('full', { quick: instant, say });
+    if (!media.phone || (media.sideways && !narrowRail()) || detent === 'full') return;
+    searched = true;
+    setDetent('full', { quick: instant, say });
   }
 
   function openSearch(event: MouseEvent) {

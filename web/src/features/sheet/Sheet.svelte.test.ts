@@ -794,6 +794,39 @@ describe('the search at rest', () => {
     expect(getComputedStyle(searchAtRest()).display).toBe('none');
   });
 
+  test('a detail opened from it brings the sheet to half; a tab or a list leaves the sheet full', async () => {
+    const holder: { sheet?: Sheet } = {};
+    await mount(PHONE, {}, 3, holder, SEARCH);
+    await userEvent.click(searchAtRest());
+    await userEvent.click(tab('Functions'));
+    holder.sheet!.raise();
+    expect(span()).toBe(fullSpan());
+    holder.sheet!.showDetail();
+    expect(span()).toBe(halfSpan());
+    expect(announced()).toBe('Panel fully open');
+  });
+
+  test('a sheet dragged to full after a search stays full when a detail opens', async () => {
+    const holder: { sheet?: Sheet } = {};
+    await mount(PHONE, {}, 3, holder, SEARCH);
+    await userEvent.click(searchAtRest());
+    const finger = grip();
+    finger.move(-20, 200);
+    finger.release(-20, 1000);
+    expect(span()).toBe(fullSpan());
+    holder.sheet!.showDetail();
+    expect(span()).toBe(fullSpan());
+  });
+
+  test('at high zoom sideways a detail keeps the reading width the search opened', async () => {
+    const holder: { sheet?: Sheet } = {};
+    await mount([320, 256], {}, 3, holder, SEARCH);
+    await rested();
+    holder.sheet!.expandForSearch();
+    holder.sheet!.showDetail();
+    expect(sheet().dataset.detent).toBe('full');
+  });
+
   test('a sideways sheet, which shows its panels at rest, does not offer it; nor does a tab without a search', async () => {
     await mount(SIDEWAYS, {}, 3, {}, SEARCH);
     expect(getComputedStyle(searchAtRest()).display).toBe('none');

@@ -24,6 +24,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Pure alexia, colour anomia and other deficits of the underside of the cortex open with the internal
   anatomy hidden where the cerebellum and brainstem cover their regions.
 - **Back** returns to the previous region after a link in a definition.
+- On a phone, an open colour key takes at most half of the stage and scrolls, and a result chosen
+  from a search opens at half height, below the brain.
 
 ### Fixed
 
