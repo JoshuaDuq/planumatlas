@@ -15,6 +15,9 @@ const normalize = (value: string) =>
     .replace(/'s?(?=\s|$)/g, '')
     .replace(/–/g, '-');
 
+/** A name or keyword, its hyphens as spaces: "locked in" finds "Locked-in syndrome". */
+const normalizeName = (value: string) => normalize(value).replace(/-/g, ' ').trim();
+
 function required<T>(index: ReadonlyMap<string, T>, id: string, kind: string): T {
   const record = index.get(id);
   if (!record) throw new Error(`Unknown ${kind}: ${id}`);
@@ -110,12 +113,18 @@ export type ClinicalCatalog = ReturnType<typeof createClinicalCatalog>;
 
 /** Whether a search key holds the words, or a structure's other French names in them. */
 function matcher(query: string) {
-  const terms = spellings(query).map(normalize);
+  const terms = spellings(query).flatMap((words) => {
+    const typed = normalize(words);
+    // A hyphen alone names nothing, and an empty term would match everything.
+    return [typed, normalizeName(words) || typed];
+  });
   return (key: string) => terms.some((term) => key.includes(term));
 }
 
+// A finding keeps its hyphens: "word finding" names aphasia, not a study of "word-finding ability".
 function searchTerm(text: string, source?: 'keyword' | 'finding' | 'network') {
-  return { key: normalize(text), context: source ? { source, text } : null };
+  const key = source === 'finding' || source === 'network' ? normalize(text) : normalizeName(text);
+  return { key, context: source ? { source, text } : null };
 }
 
 /** `complete`: the anatomy every record must resolve on; elsewhere one that names what it lacks is left out. */
@@ -170,7 +179,7 @@ export function createClinicalCatalog(
 
   function search(query: string, lang: Language): ClinicalDeficit[] {
     const index = required(searchIndexes, lang, 'language');
-    const term = normalize(query);
+    const term = normalizeName(query);
     const finds = matcher(query);
     return index.rows
       .filter((entry) => entry.terms.some(({ key }) => finds(key)))
@@ -224,7 +233,7 @@ export function createClinicalCatalog(
       // Search ranks an exact name first. Keep it first after grouping, with its own heading
       // and neighbours. Browsing and partial matches retain the authored group order.
       const first = matches[0];
-      if (first && normalize(first.name[lang]) === normalize(query)) {
+      if (first && normalizeName(first.name[lang]) === normalizeName(query)) {
         const index = sections.findIndex(({ group }) => group.id === first.group);
         if (index > 0) sections.unshift(...sections.splice(index, 1));
       }

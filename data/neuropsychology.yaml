@@ -31,6 +31,10 @@ deficits:
         - word comprehension
         - sentence comprehension
         - Broca’s aphasia
+        - global aphasia
+        - anomic aphasia
+        - receptive aphasia
+        - expressive aphasia
         - word finding
         - word finding difficulty
         - word-finding difficulty
@@ -42,6 +46,10 @@ deficits:
         - compréhension des mots
         - compréhension des phrases
         - aphasie de Broca
+        - aphasie globale
+        - aphasie anomique
+        - aphasie réceptive
+        - aphasie expressive
         - manque du mot
         - difficulté à trouver ses mots
         - difficulté à trouver les mots
@@ -67,7 +75,7 @@ deficits:
       fr: Après une lésion cérébrale, la personne prête moins attention à un côté de l’espace. Elle peut négliger une moitié de la scène ou le même côté de chacun des objets qui la composent.
     aliases:
       en: [neglect, inattention, unilateral neglect, visuospatial, visual exploration]
-      fr: [héminégligence, négligence unilatérale, inattention, visuospatial, exploration visuelle]
+      fr: [héminégligence, négligence unilatérale, négligence spatiale unilatérale, inattention, visuospatial, exploration visuelle]
 
   - id: apraxia
     name: {en: Limb apraxia, fr: Apraxie gestuelle}
@@ -122,7 +130,7 @@ deficits:
       fr: L’hémianopsie homonyme touche tout ou partie de la même moitié du champ visuel des deux yeux. La lésion se situe derrière le chiasma optique. Les tests de laboratoire révèlent parfois une sensibilité résiduelle dans la zone atteinte.
     aliases:
       en: [homonymous hemianopsia, homonymous visual field loss]
-      fr: [hémianopie homonyme, déficit homonyme du champ visuel]
+      fr: [hémianopie homonyme, hémianopsie latérale homonyme, déficit homonyme du champ visuel]
 
   - id: ataxia
     name: {en: Cerebellar ataxia, fr: Ataxie cérébelleuse}

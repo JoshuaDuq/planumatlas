@@ -45,7 +45,7 @@
   const mapsOffered = $derived(mapRows.length);
   const circuits = $derived(
     words
-      ? circuitsMatching(model.circuits, words, lang)
+      ? circuitsMatching(model.circuits, model.groups, words, lang)
       : model.circuits.map((circuit) => ({ circuit, match: null })),
   );
   const groups = $derived(
@@ -164,7 +164,7 @@
     {#each groups as { group, rows }, index (group.id)}
       <div class="group" role="group" aria-labelledby="{uid}-{group.id}">
         <h3 id="{uid}-{group.id}" class="group-heading group-heading-counts">
-          <span>{group.name[lang]}</span>
+          <span><QueryMatch text={group.name[lang]} query={words} /></span>
           {#if index === 0}
             <span class="column-head" aria-hidden="true">{copy.landmarks}</span>
           {/if}

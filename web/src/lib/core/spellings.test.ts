@@ -61,11 +61,12 @@ test('Deficits finds the same deficits by either name, and says which words matc
 
 test('Circuits finds a circuit by either name', () => {
   const motor = {
+    group: 'basal-ganglia',
     name: { en: 'Basal ganglia motor loops', fr: 'Boucles motrices des ganglions de la base' },
     route: { en: '', fr: '' },
     steps: [],
   };
-  expect(circuitsMatching([motor], 'noyaux gris centraux', 'fr')).toHaveLength(1);
+  expect(circuitsMatching([motor], [], 'noyaux gris centraux', 'fr')).toHaveLength(1);
 });
 
 test('the form that matched is the one highlighted', () => {

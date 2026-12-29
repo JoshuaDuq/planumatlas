@@ -5,7 +5,7 @@
 import { MODES } from '../types/constants.ts';
 import type { Explorer, Language } from '../types/index.ts';
 import { t } from './i18n/index.ts';
-import type { Circuit, Landmark } from './learning/catalog.ts';
+import type { Circuit, CircuitData, Landmark } from './learning/catalog.ts';
 import { spellings } from './spellings.ts';
 import { foldForSearch } from './tracts.ts';
 
@@ -32,27 +32,33 @@ export function elsewhere(
     .filter(({ count }) => count > 0);
 }
 
-type SearchableCircuit = Pick<Circuit, 'name' | 'route'> & {
+type SearchableCircuit = Pick<Circuit, 'name' | 'route' | 'group'> & {
   steps: readonly Pick<Landmark, 'name'>[];
 };
 
-/** Keep the first reason to show a circuit, including the step index for an unlisted landmark. */
+/**
+ * Keep the first reason to show a circuit: its name, its route, the step index of an unlisted
+ * landmark, or the group it is listed under. Hyphens and dashes count as spaces.
+ */
 export function circuitsMatching<C extends SearchableCircuit>(
   circuits: readonly C[],
+  groups: CircuitData['groups'],
   query: string,
   lang: Language,
 ) {
-  const needles = spellings(query.trim()).map((words) => foldForSearch(words, lang));
-  const results: { circuit: C; match: 'name' | 'route' | number }[] = [];
+  const fold = (text: string) => foldForSearch(text, lang).replace(/[-–]/g, ' ').trim();
+  const needles = spellings(query).map(fold);
+  const results: { circuit: C; match: 'name' | 'route' | 'group' | number }[] = [];
   if (!needles[0]) return results;
-  const matches = (text: string) =>
-    needles.some((needle) => foldForSearch(text, lang).includes(needle));
+  const matches = (text: string) => needles.some((needle) => fold(text).includes(needle));
+  const listed = new Set(groups.filter(({ name }) => matches(name[lang])).map(({ id }) => id));
   for (const circuit of circuits) {
     if (matches(circuit.name[lang])) results.push({ circuit, match: 'name' });
     else if (matches(circuit.route[lang])) results.push({ circuit, match: 'route' });
     else {
       const index = circuit.steps.findIndex((step) => matches(step.name[lang]));
       if (index !== -1) results.push({ circuit, match: index });
+      else if (listed.has(circuit.group)) results.push({ circuit, match: 'group' });
     }
   }
   return results;

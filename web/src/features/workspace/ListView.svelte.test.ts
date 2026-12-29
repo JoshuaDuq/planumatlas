@@ -5,9 +5,11 @@ import '../../styles/index.css'; // The page's styles: a hidden panel takes no f
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import circuitRecords from '../../../../data/circuits.yaml';
 import { createShell, manifest } from '../../app/regions/shell-test-support.ts';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
+import type { CircuitData } from '../../lib/core/learning/catalog.ts';
 import { sharedGroupNames } from '../../lib/core/panels/navigator.ts';
 import { systemOptions } from '../anatomy/system-options.ts';
 import type { Manifest } from '../../lib/types/index.ts';
@@ -332,9 +334,17 @@ describe('from the other lists', () => {
   });
 
   test('Circuits receives the bridged search and offers the named circuit', async () => {
+    // Each circuit under a heading with the words, or with them in its name, route or a landmark.
+    const { groups, circuits } = circuitRecords as unknown as CircuitData;
+    const named = (text: { en: string }) => /basal ganglia/i.test(text.en);
+    const headed = groups.filter(({ name }) => named(name)).map(({ id }) => id);
+    const count = circuits.filter(
+      ({ group, name, route, steps }) =>
+        headed.includes(group) || [name, route, ...steps.map((step) => step.name)].some(named),
+    ).length;
     await shell.open({ hash: '#tab=deficits' });
     await type(page.getByRole('searchbox', { name: 'Search deficits' }), 'basal ganglia');
-    await page.getByRole('button', { name: 'Show in Circuits, 1 match' }).click();
+    await page.getByRole('button', { name: `Show in Circuits, ${count} matches` }).click();
     await expect.poll(() => state().explorer).toBe('circuits');
     const search = page.getByRole('searchbox', { name: 'Search circuits and maps' });
     expect(focused()).toBe(search.element());

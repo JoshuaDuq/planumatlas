@@ -116,7 +116,8 @@
         circuits: () => {
           // The map controls change with the view; a count must not run every search again.
           const maps = untrack(() => circuitMaps(circuits, words).length);
-          return { count: circuitsMatching(world.circuits.all, words, lang).length + maps, maps };
+          const { all, groups } = world.circuits;
+          return { count: circuitsMatching(all, groups, words, lang).length + maps, maps };
         },
         diffusion: () =>
           tractsMatching(bundles, words, lang).reduce((sum, row) => sum + row.members.length, 0),

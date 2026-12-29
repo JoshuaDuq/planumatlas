@@ -23,6 +23,7 @@ test('the other tabs that find something come in tab order; the searched tab is 
 
 const circuit = (id: string, name: string, route: string, nameFr = name, routeFr = route) => ({
   id,
+  group: id,
   name: { en: name, fr: nameFr },
   route: { en: route, fr: routeFr },
   steps: [],
@@ -37,18 +38,22 @@ const circuits = [
   ),
   circuit('memory', 'Hippocampal–diencephalic pathway', 'fornix → mammillary bodies'),
 ];
+const groups = [
+  { id: 'motor', name: { en: 'Movement', fr: 'Mouvement' } },
+  { id: 'memory', name: { en: 'Memory and navigation', fr: 'Mémoire et orientation' } },
+];
 
 test('a circuit is found by its name or its route, in the reader’s language, accents and case folded', () => {
   const ids = (query: string, lang: 'en' | 'fr' = 'en') =>
-    circuitsMatching(circuits, query, lang).map(({ circuit }) => circuit.id);
+    circuitsMatching(circuits, groups, query, lang).map(({ circuit }) => circuit.id);
   assert.deepEqual(ids('basal ganglia'), ['motor']);
   assert.deepEqual(ids('FORNIX'), ['memory']);
   assert.deepEqual(ids('ganglions de la base', 'fr'), ['motor']);
   assert.deepEqual(ids('ganglions de la base'), []);
   assert.deepEqual(ids('hippocampal–diencephalic'), ['memory']);
   assert.deepEqual(ids('  '), []);
-  assert.equal(circuitsMatching(circuits, 'FORNIX', 'en')[0]?.match, 'route');
-  assert.equal(circuitsMatching(circuits, 'motor', 'en')[0]?.match, 'name');
+  assert.equal(circuitsMatching(circuits, groups, 'FORNIX', 'en')[0]?.match, 'route');
+  assert.equal(circuitsMatching(circuits, groups, 'motor', 'en')[0]?.match, 'name');
 });
 
 test('localized landmark names are searchable even when the route omits them', () => {
@@ -57,9 +62,42 @@ test('localized landmark names are searchable even when the route omits them', (
     steps: [{ name: { en: 'Left mammillary body', fr: 'Corps mamillaire gauche' } }],
   };
   const found = [{ circuit: memory, match: 0 }];
-  assert.deepEqual(circuitsMatching([memory], 'left mammillary body', 'en'), found);
-  assert.deepEqual(circuitsMatching([memory], 'corps mamillaire gauche', 'fr'), found);
-  assert.deepEqual(circuitsMatching([memory], 'left mammillary body', 'fr'), []);
+  assert.deepEqual(circuitsMatching([memory], groups, 'left mammillary body', 'en'), found);
+  assert.deepEqual(circuitsMatching([memory], groups, 'corps mamillaire gauche', 'fr'), found);
+  assert.deepEqual(circuitsMatching([memory], groups, 'left mammillary body', 'fr'), []);
+});
+
+test('a circuit is found by the heading it is listed under, unless its own words match', () => {
+  const found = (query: string, lang: 'en' | 'fr' = 'en') =>
+    circuitsMatching(circuits, groups, query, lang).map(({ circuit, match }) => [
+      circuit.id,
+      match,
+    ]);
+  assert.deepEqual(found('navigation'), [['memory', 'group']]);
+  assert.deepEqual(found('memoire', 'fr'), [['memory', 'group']]);
+  assert.deepEqual(found('mémoire'), []);
+  // “Motor” is in one name, “memory” in the other’s heading.
+  assert.deepEqual(found('mo'), [
+    ['motor', 'name'],
+    ['memory', 'group'],
+  ]);
+});
+
+test('a circuit is found whether two words are typed with a dash, a hyphen or a space', () => {
+  for (const words of [
+    'hippocampal–diencephalic',
+    'hippocampal-diencephalic',
+    'hippocampal dien',
+  ]) {
+    assert.deepEqual(
+      circuitsMatching(circuits, groups, words, 'en').map(({ circuit }) => circuit.id),
+      ['memory'],
+      words,
+    );
+  }
+  const hyphenated = [circuit('motor', 'Cortico-ponto-cerebellar pathway', 'cortex → pons')];
+  assert.equal(circuitsMatching(hyphenated, groups, 'cortico ponto', 'en').length, 1);
+  assert.deepEqual(circuitsMatching(hyphenated, groups, '-', 'en'), []);
 });
 
 test('a tract is found by its name in either language, accents folded', () => {
