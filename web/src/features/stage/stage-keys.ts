@@ -29,6 +29,17 @@ const KEY_FOLD_WIDTH_PX = 900;
 const PHONE_ANATOMY_ROOM_PX = 240;
 const KEY_ROW_PX = 24;
 const TOUCH_ROW_PX = 44;
+/** A colour scale over its range, and the width two of them take side by side. */
+const KEY_SCALE_PX = 38;
+const TWO_SCALES_PX = 160;
+/** What the orientation marks, the gutters and the plate's padding take off a line of a phone's key. */
+const PHONE_KEY_ASIDE_PX = 200;
+/** A line of a note, the mean width of its characters and the space under it. */
+const NOTE_LINE_PX = 18;
+const NOTE_CHAR_PX = 6.3;
+const NOTE_FOOT_PX = 8;
+/** A line of a desktop's key: 280 px less its padding and edges. */
+const KEY_MAX_TEXT_PX = 254;
 /** Narrower than this, a paint key keeps its rows and drops its note. */
 export const KEY_NOTE_MIN_WIDTH_PX = 600;
 /** The title row, foot and edges of a plate. */
@@ -443,8 +454,10 @@ export interface StageRoom {
   dockHeight: number;
 }
 
-type SizedPlate = Pick<KeyPlate, 'name' | 'map' | 'pickable'> & { count: number };
+type SizedPlate = Pick<KeyPlate, 'name' | 'map' | 'pickable'> &
+  Partial<Pick<KeyPlate, 'note'>> & { count: number };
 type KeyDevice = { phone: boolean; coarse: boolean };
+const isMap = ({ name }: Pick<KeyPlate, 'name'>) => name === 'map' || name === 'map-2';
 
 /**
  * Keys whose rows run one to a line on a phone: a finding is a sentence, a highlighted region a full name
@@ -464,9 +477,20 @@ const SINGLE_COLUMN = new Set([
 export const singleColumn = ({ name, map }: Pick<KeyPlate, 'name' | 'map'>): boolean =>
   name === 'direction' || SINGLE_COLUMN.has(map);
 
-/** The height a plate takes, open or folded to its title. */
-export function keyHeight(plate: SizedPlate, { phone, coarse }: KeyDevice, open: boolean): number {
+/** The height a plate takes, open or folded to its title, on a stage `width` pixels wide. */
+export function keyHeight(
+  plate: SizedPlate,
+  { phone, coarse }: KeyDevice,
+  open: boolean,
+  width = Infinity,
+): number {
   if (!open) return KEY_HEAD_PX;
+  if (isMap(plate)) {
+    const line = phone ? width - PHONE_KEY_ASIDE_PX : KEY_MAX_TEXT_PX;
+    const scales = phone && line >= TWO_SCALES_PX ? Math.ceil(plate.count / 2) : plate.count;
+    const lines = Math.ceil(((plate.note?.length ?? 0) * NOTE_CHAR_PX) / line);
+    return KEY_HEAD_PX + scales * KEY_SCALE_PX + (lines && lines * NOTE_LINE_PX + NOTE_FOOT_PX);
+  }
   const columns = phone && !singleColumn(plate) ? 2 : 1;
   const rowPx = plate.pickable && (phone || coarse) ? TOUCH_ROW_PX : KEY_ROW_PX;
   return KEY_HEAD_PX + Math.ceil(plate.count / columns) * rowPx;
@@ -485,7 +509,7 @@ export function defaultOpen(
   stage: StageRoom | null,
   above = 0,
 ): boolean {
-  const need = above + keyHeight(plate, device, true);
+  const need = above + keyHeight(plate, device, true, stage?.width);
   const room = stage ? stage.height - 3 * stage.gutter - stage.dockHeight : -Infinity;
   const crowded = Boolean(stage?.width) && (stage!.width < KEY_FOLD_WIDTH_PX || need > room);
   const phoneBudget = Math.min(room / 2, room - PHONE_ANATOMY_ROOM_PX);

@@ -12,7 +12,7 @@
   import OrientationGizmo from './OrientationGizmo.svelte';
   import StageKeys from './StageKeys.svelte';
   import './stage-vars.css';
-  import type { ColoredNetworks } from './stage-keys.ts';
+  import type { ColoredNetworks, KeySources } from './stage-keys.ts';
 
   interface Props {
     stage: StageLayout;
@@ -27,6 +27,7 @@
       cabNp: ColoredNetworks | null;
       legend: Legend | null;
       directionShown: boolean;
+      maps?: KeySources['maps'];
       media: Pick<Media, 'phone' | 'coarsePointer'>;
       touring?: boolean;
     };
@@ -99,6 +100,7 @@
     cabNp={live.cabNp}
     legend={live.legend}
     directionShown={live.directionShown}
+    maps={live.maps}
     {onPaintPick}
     {networkMatrix}
     {onPlateAction}

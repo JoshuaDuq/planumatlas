@@ -90,6 +90,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Embedded views show errors in the line under the model.
 - Closing a section in an embedded view shows the whole brain again.
 - On a phone, **Section** names the uncut brain **Whole**, as screen readers do.
+- On a phone, the colour key of an overlay shows its two scales side by side, and starts collapsed where it
+  would leave the brain too little room.
 - A link whose file cannot be downloaded names the part that did not load and offers **Retry**. A link
   with unknown regions or tracts lists the identifiers that were not found.
 - When NeuroVault does not provide the file of an image, the message says so instead of naming the

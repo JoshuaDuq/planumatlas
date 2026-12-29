@@ -14,7 +14,7 @@ import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { Manifest } from '../../lib/types/index.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import Fixture from './stage-keys-test-support.svelte';
-import type { ColoredNetworks, KeyPlate } from './stage-keys.ts';
+import type { ColoredNetworks, KeyPlate, KeySources } from './stage-keys.ts';
 
 /** Waits for what a `ResizeObserver` delivers: it reports before the next paint, which a loaded machine can delay. */
 const eventually = <T>(check: () => T | Promise<T>) => vi.waitFor(check, { timeout: 5000 });
@@ -58,6 +58,12 @@ const DEFICIT: Legend = {
     finding('f3', 'Arcuate'),
   ],
 };
+const FACES = (...labels: string[]): NonNullable<KeySources['maps']>[number] => ({
+  slot: 0,
+  title: 'tfMRI EMOTION FACES minus SHAPES zstat1',
+  rows: labels.map((label) => ({ id: label, ramp: ['red', 'yellow'], label })),
+  note: 'NeuroVault’s display range, not a significance threshold.',
+});
 const picked = (legend: Legend, id: string): Legend => ({
   ...legend,
   rows: legend.rows.map((row) => ({ ...row, pressed: row.id === id })),
@@ -73,6 +79,7 @@ type Live = {
   cabNp: ColoredNetworks | null;
   legend: Legend | null;
   directionShown: boolean;
+  maps?: KeySources['maps'];
   media: { phone: boolean; coarsePointer: boolean };
   touring?: boolean;
 };
@@ -283,6 +290,27 @@ describe('folding', () => {
     await expect
       .element(toggle('Local streamline orientation'))
       .toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('NVLT-32 on a phone a map’s key folds before it takes the room of the brain, counting its scales and note', async () => {
+    const maps = [FACES('z 7 to 20', 'z −7 to −20')];
+    const phone = {
+      surfaceColor: 'atlas',
+      maps,
+      media: { phone: true, coarsePointer: true },
+    } as const;
+    // The key takes 124 px: the brain keeps 240 px of a 440 px stage above the dock (38) and gutters (36).
+    mount(phone, { width: 390, height: 440 });
+    await expect.element(toggle(maps[0]!.title)).toHaveAttribute('aria-expanded', 'true');
+    cleanup();
+    mount(phone, { width: 390, height: 400 });
+    await expect.element(toggle(maps[0]!.title)).toHaveAttribute('aria-expanded', 'false');
+    cleanup();
+    // A frame has no sheet to report a rest: its stage gives up a row to the line under it.
+    mount(phone, { width: 390, height: 440 });
+    await expect.element(toggle(maps[0]!.title)).toHaveAttribute('aria-expanded', 'true');
+    stage.setViewport({ x: 0, y: 0, width: 390, height: 396 }, { width: 390, height: 396 });
+    await expect.element(toggle(maps[0]!.title)).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('on a phone the guided tour folds the keys while it runs; on a desktop it leaves them', async () => {
@@ -791,6 +819,32 @@ describe('targets, reflow and the stage’s colours', () => {
       live.legend = null;
       await expect.element(toggle('Yeo 7 networks')).toBeVisible();
       expect(columns('#network-key .stage-key-list')).toBe(1);
+    } finally {
+      await page.viewport(1280, 800);
+    }
+  });
+
+  test('NVLT-32 a phone sets the two scales of a map side by side, whole, and one alone across the key', async () => {
+    await page.viewport(390, 844);
+    try {
+      mount(
+        {
+          surfaceColor: 'atlas',
+          maps: [FACES('z 7 to 20', 'z −7 to −20')],
+          media: { phone: true, coarsePointer: true },
+        },
+        { width: 390, height: 700 },
+      );
+      const scales = () =>
+        [...document.querySelectorAll('#map-key li')].map((row) => row.getBoundingClientRect());
+      const list = () => find('#map-key ul');
+      const [warm, cool] = scales();
+      expect(cool!.top).toBe(warm!.top);
+      expect(cool!.left).toBeGreaterThanOrEqual(warm!.right);
+      expect(list().scrollHeight).toBe(list().clientHeight);
+      live.maps = [FACES('z 7 to 20')];
+      await expect.poll(() => scales().length).toBe(1);
+      expect(scales()[0]!.width).toBeCloseTo(list().getBoundingClientRect().width, 0);
     } finally {
       await page.viewport(1280, 800);
     }

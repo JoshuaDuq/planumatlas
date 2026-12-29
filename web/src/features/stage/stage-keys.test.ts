@@ -441,6 +441,37 @@ describe('keyHeight', () => {
   });
 });
 
+describe('NVLT-32 the height of a map’s key', () => {
+  const map = (scales: number, note = '') => ({
+    name: 'map' as const,
+    map: 'user-map',
+    pickable: false,
+    count: scales,
+    note,
+  });
+  const phone = { phone: true, coarse: true };
+  const desktop = { phone: false, coarse: false };
+
+  const upright = (plate: ReturnType<typeof map>, width = 390) =>
+    keyHeight(plate, phone, true, width);
+
+  test('a scale is 38 px, and a phone sets two on a line where both fit', () => {
+    expect(keyHeight(map(2), desktop, true)).toBe(42 + 2 * 38);
+    expect(upright(map(2))).toBe(42 + 38);
+    expect(upright(map(1))).toBe(42 + 38);
+    expect(upright(map(2), 360)).toBe(42 + 38);
+    expect(upright(map(2), 320)).toBe(42 + 2 * 38);
+    expect(keyHeight(map(2, 'A note.'), phone, false, 390)).toBe(42);
+  });
+
+  test('the note takes the lines its width gives it, 18 px each over 8 px', () => {
+    // 57 characters: 359 px of text, on lines of 190 px beside the orientation marks, or of 120 px.
+    const note = 'NeuroVault’s display range, not a significance threshold.';
+    expect(upright(map(2, note))).toBe(42 + 38 + 2 * 18 + 8);
+    expect(upright(map(2, note), 320)).toBe(42 + 2 * 38 + 3 * 18 + 8);
+  });
+});
+
 describe('keyBand', () => {
   const visible = { width: 1000, height: 600 };
 
