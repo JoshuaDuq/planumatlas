@@ -53,6 +53,9 @@ const typosAllowed = (length: number) => (length >= 8 ? 2 : length >= 5 ? 1 : 0)
 
 const wordsOf = (text: string) => text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
+/** A query's words without “the”, which names leave out: “splenium of the corpus callosum”. */
+const askedWords = (text: string) => wordsOf(text).filter((word) => word !== 'the');
+
 /** A side can precede or follow a name. Leave single letters alone: they occur in atlas codes. */
 export function regionQuery(raw: string): { name: string; side: 'left' | 'right' | null } {
   const text = raw.trim();
@@ -272,7 +275,7 @@ export function createCatalog(
       const typedOrLong = spellings(query).filter((text, index) => !index || text.length > 3);
       const written = typedOrLong.map((text) => {
         const stripped = stripDiacritics(text);
-        return { text, stripped, inAnyOrder: wordsTier(wordsOf(stripped)) };
+        return { text, stripped, inAnyOrder: wordsTier(askedWords(stripped)) };
       });
       const matched = new Map<Entry, { row: CatalogRow; tier: number }>();
       for (const entry of candidates) {
@@ -285,7 +288,7 @@ export function createCatalog(
         if (tier !== NO_MATCH) matched.set(entry, { row: row(entry, settings), tier });
       }
       if (!matched.size) {
-        const tierOf = typoTier(wordsOf(stripDiacritics(query)));
+        const tierOf = typoTier(askedWords(stripDiacritics(query)));
         for (const entry of candidates) {
           const tier = Math.min(...entry.words.map(tierOf));
           if (tier !== NO_MATCH) matched.set(entry, { row: row(entry, settings), tier });

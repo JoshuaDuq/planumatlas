@@ -390,7 +390,8 @@ export function matchedAlias(
   label: Pick<RegionLabel, 'name' | 'code' | 'aliases'>,
   query: string,
 ): string | null {
-  const written = spellings(query).map(fold);
+  // The search leaves “the” out of the words it looks for.
+  const written = [query, query.replace(/\bthe /gi, '')].flatMap(spellings).map(fold);
   const holds = (text: string) => written.some((words) => fold(text).includes(words));
   if (holds(label.name)) return null;
   if (label.code && holds(label.code)) return label.code;

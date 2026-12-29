@@ -373,6 +373,12 @@ test('a row explains a match its name does not hold with its code, then its firs
   assert.equal(matchedAlias(label, 'striate'), 'striate cortex');
   assert.equal(matchedAlias(label, 'area'), 'area 17');
   assert.equal(matchedAlias(label, 'visual'), null, 'the name holds it');
+  const callosum = {
+    name: 'Corpus callosum, posterior',
+    code: null,
+    aliases: ['Splenium of corpus callosum'],
+  };
+  assert.equal(matchedAlias(callosum, 'splenium of the corpus callosum'), callosum.aliases[0]);
   assert.equal(matchedAlias(label, 'zz'), null);
   assert.equal(
     matchedAlias({ name: 'Insula', code: null, aliases: ['Île de Reil'] }, 'ile'),

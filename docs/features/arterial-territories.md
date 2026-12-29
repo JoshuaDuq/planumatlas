@@ -54,6 +54,8 @@ Structures under 100 mm³ receive no shares. On CDMD, we list the territories fo
 
 **Colour** › **Arterial territories** colours the cortex by vertex and a cut by voxel (Fig. 1). A deep structure of at least 100 mm³ drawn whole has the colour of the territory that contains at least half of it, and otherwise keeps its tissue colour. A smaller one is coloured only where a single territory lies near it. The region sheet lists the shares under **Arterial territory**, and the [lesion report](lesion-report.md#tissue-and-regions) lists the territories inside a simulated lesion.
 
+The search field finds a territory by the name of its artery, in English or French. The vessels themselves are not drawn.
+
 **Find regions by territory** lists the regions with a share in one territory or group, or in two at once, and exports them as CSV. Shares in two territories do not establish that a region is a watershed zone or has a dual blood supply. The CSV has one row for each territory of a region, and the region's totals and unassigned share are repeated on each of its rows.
 
 ## Validation

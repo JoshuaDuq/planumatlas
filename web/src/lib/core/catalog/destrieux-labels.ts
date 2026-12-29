@@ -77,7 +77,7 @@ export const DESTRIEUX_LABELS: Record<string, DestrieuxLabel> = {
   'G_temp_sup-G_T_transv': {
     name: 'Transverse temporal gyrus (Heschl)',
     lobe: 'Temporal',
-    aliases: ['Heschl'],
+    aliases: ['Heschl', 'Transverse temporal gyri'],
   },
   'G_temp_sup-Lateral': {
     name: 'Lateral aspect of the superior temporal gyrus',
@@ -99,7 +99,7 @@ export const DESTRIEUX_LABELS: Record<string, DestrieuxLabel> = {
   'Lat_Fis-post': {
     name: 'Posterior ramus of the lateral fissure',
     lobe: 'Lateral fissure',
-    aliases: ['Sylvian fissure'],
+    aliases: ['Lateral sulcus', 'Sylvian fissure'],
   },
   Pole_occipital: { name: 'Occipital pole', lobe: 'Occipital' },
   Pole_temporal: { name: 'Temporal pole', lobe: 'Temporal' },

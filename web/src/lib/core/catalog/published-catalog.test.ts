@@ -177,16 +177,16 @@ describe('the published cdmd anatomy', () => {
   test('CAT-22: the published search totals are fixed', () => {
     const total = (query: string, lang: Language) =>
       catalogs[lang].search(query, settings({ lang })).total;
-    assert.equal(total('s', 'en'), 949);
+    assert.equal(total('s', 'en'), 951);
     assert.equal(total('noyau', 'fr'), 277);
     assert.equal(total('zzz', 'en'), 0);
     assert.equal(total('', 'en'), 0);
   });
 
-  test('CAT-24: a search for "s" is capped at 50 rows of 949', () => {
+  test('CAT-24: a search for "s" is capped at 50 rows of 951', () => {
     const found = catalogs.en.search('s', settings());
     assert.equal(found.rows.length, 50);
-    assert.equal(found.total, 949);
+    assert.equal(found.total, 951);
     assert.equal(catalogs.en.search('s', settings(), 5).rows.length, 5);
   });
 
@@ -255,6 +255,143 @@ describe('the published cdmd anatomy', () => {
     }
     assert.equal(first('aire de Broca', 'fr'), 'destrieux:left:12');
     for (const query of ['VPL', 'VMH', 'brain stem']) assert.ok(first(query), query);
+  });
+
+  // English names from FIPAT's Terminologia Neuroanatomica, French from FIPAT's TA98 list and the
+  // Académie nationale de médecine's dictionary.
+  describe('CAT-23: a textbook name finds the structure it names, or the parts that make it up', () => {
+    const CALLOSUM = ['Corpus callosum, anterior', 'CC_Anterior'];
+    const BODY = ['mid-anterior', 'central', 'mid-posterior'].map(
+      (part) => `Corpus callosum, ${part}`,
+    );
+    const BODY_ASEG = ['CC_Mid_Anterior', 'CC_Central', 'CC_Mid_Posterior'];
+    const SPLENIUM = ['Corpus callosum, posterior', 'CC_Posterior'];
+    const INTERPOSED = [
+      'Interposed nuclei',
+      'lateral_interpositus_(emboliform)_nucleus',
+      'medial_interpositus_(globose)_nucleus',
+    ];
+    const DEEP_CEREBELLAR = [
+      'Cerebellar dentate nucleus',
+      'dentate_(lateral)_nucleus',
+      'Fastigial nucleus',
+      'fastigial_(medial)_nucleus',
+      ...INTERPOSED,
+    ];
+    const VERMIS = [
+      'Vermis VI (declive)',
+      'Vermis VII (folium and tuber)',
+      'Vermis VIII (pyramis)',
+      'Vermis IX (uvula)',
+      'Vermis X (nodulus)',
+    ];
+    const AMYGDALA = ['Amygdala and transition areas', 'Amygdala', 'amygdaloid_complex'];
+    const POSTERIOR_FUNICULUS = ['fasciculus gracilis', 'fasciculus cuneatus'];
+    test.each<[Language, string, string[]]>([
+      ['en', 'mammillary body', ['Mammillary nuclei']],
+      ['en', 'mammillary bodies', ['Mammillary nuclei']],
+      [
+        'en',
+        'lateral geniculate body',
+        ['Lateral geniculate nucleus', 'dorsal_lateral_geniculate_nucleus'],
+      ],
+      [
+        'en',
+        'medial geniculate body',
+        ['Dorsal medial geniculate nucleus', 'dorsal_medial_geniculate_nucleus'],
+      ],
+      ['en', 'pineal gland', ['pineal_body']],
+      ['fr', 'glande pinéale', ['pineal_body']],
+      ['en', 'subthalamic nuclei', ['Subthalamic nucleus']],
+      ['en', 'head of the caudate nucleus', ['head_of_caudate']],
+      ['en', 'body of caudate nucleus', ['body_of_caudate']],
+      ['en', 'tail of caudate nucleus', ['tail_of_caudate']],
+      ['en', 'amygdaloid body', AMYGDALA],
+      ['en', 'amygdaloid nuclei', AMYGDALA],
+      ['fr', 'corps amygdaloïde', AMYGDALA],
+      ['en', 'genu of corpus callosum', CALLOSUM],
+      ['en', 'rostrum of corpus callosum', CALLOSUM],
+      ['en', 'body of corpus callosum', [...BODY, ...BODY_ASEG]],
+      ['en', 'splenium of the corpus callosum', SPLENIUM],
+      ['fr', 'genou du corps calleux', CALLOSUM],
+      ['fr', 'tronc du corps calleux', [...BODY, ...BODY_ASEG]],
+      ['fr', 'splénium du corps calleux', SPLENIUM],
+      ['en', 'vermis of cerebellum', VERMIS],
+      ['fr', 'vermis du cervelet', VERMIS],
+      ['en', 'anterior lobe of the cerebellum', ['Lobules I–IV', 'Lobule V']],
+      ['fr', 'lobe antérieur du cervelet', ['Lobules I–IV', 'Lobule V']],
+      ['en', 'tonsil of cerebellum', ['Lobule IX (tonsil)']],
+      ['en', 'cerebellar tonsil', ['Lobule IX (tonsil)']],
+      ['fr', 'amygdale cérébelleuse', ['Lobule IX (tonsil)']],
+      ['en', 'flocculonodular lobe', ['Lobule X (flocculus)', 'Vermis X (nodulus)']],
+      ['fr', 'lobe floculonodulaire', ['Lobule X (flocculus)', 'Vermis X (nodulus)']],
+      ['fr', 'lobe flocculonodulaire', ['Lobule X (flocculus)', 'Vermis X (nodulus)']],
+      ['en', 'nodule of vermis', ['Vermis X (nodulus)']],
+      ['en', 'deep cerebellar nuclei', DEEP_CEREBELLAR],
+      ['fr', 'noyaux du cervelet', DEEP_CEREBELLAR],
+      ['en', 'interposed nucleus', INTERPOSED],
+      ['en', 'raphe nuclei', ['DR', 'MnR', 'dorsal_raphe_nucleus']],
+      ['en', 'locus ceruleus', ['LC']],
+      ['en', 'posterior funiculus', POSTERIOR_FUNICULUS],
+      ['fr', 'cordon postérieur', POSTERIOR_FUNICULUS],
+      ['fr', 'locus niger', ['Substantia nigra', 'substantia_nigra']],
+      ['fr', 'protubérance', ['Pontine territory', 'pons']],
+      ['en', 'basilar artery', ['basilar']],
+      ['fr', 'tronc basilaire', ['basilar']],
+      ['en', 'superior cerebellar artery', ['superior-cerebellar']],
+      ['fr', 'artère cérébelleuse supérieure', ['superior-cerebellar']],
+      ['en', 'posterior inferior cerebellar artery', ['inferior-cerebellar']],
+      ['en', 'anterior inferior cerebellar artery', ['inferior-cerebellar']],
+      ['en', 'PICA', ['inferior-cerebellar']],
+      ['en', 'AICA', ['inferior-cerebellar']],
+      ['en', 'lenticulostriate artery', ['lateral-lenticulostriate']],
+      ['en', 'anterior choroidal artery', ['anterior-choroidal-thalamoperforating']],
+      ['en', 'transverse temporal gyri', ['G_temp_sup-G_T_transv']],
+      ['en', 'insular lobe', ['insula']],
+      [
+        'en',
+        'ventral posterolateral nucleus',
+        [
+          'rostral_division_of_ventral_posterior_lateral_nucleus',
+          'caudal_division_of_ventral_posterior_lateral_nucleus',
+        ],
+      ],
+      [
+        'en',
+        'ventral posteromedial nucleus',
+        ['ventral_posterior_medial_nucleus', 'parvocellular_division_of_vpm'],
+      ],
+    ])('%s · %s', (lang, query, expected) => {
+      const found = catalogs[lang]
+        .search(query, settings({ lang, detail: 'learning' }), Infinity)
+        .rows.filter((row) => !row.via)
+        .map((row) => row.region.source_name!.replace(/^(?:left|right)[- ]/i, ''));
+      assert.deepEqual([...new Set(found)].sort(), [...expected].sort());
+    });
+  });
+
+  test('CAT-23: “lateral sulcus” finds Destrieux’s lateral fissure before the sulci with both words', () => {
+    const [first] = catalogs.en.search('lateral sulcus', settings()).rows;
+    assert.equal(first?.region.source_name, 'Lat_Fis-post');
+  });
+
+  test('CAT-23: an artery’s name is a search name of its territory, not its title', () => {
+    for (const lang of ['en', 'fr'] as const) {
+      const territories = catalogs[lang].search(
+        lang === 'en' ? 'artery territory' : 'territoire de l’artère',
+        settings({ lang }),
+      ).rows;
+      assert.ok(territories.length > 0, lang);
+      for (const { label } of territories) {
+        assert.doesNotMatch(label.name, /^(artery|artère|tronc)\b/i);
+        assert.ok(
+          label.aliases
+            .filter((name) => /art[eè]re?|tronc/i.test(name))
+            .every((name) => /territ/i.test(name)),
+          label.name,
+        );
+      }
+    }
   });
 
   test('CAT-22: three letters match no word’s inside, but a numbered code’s', () => {

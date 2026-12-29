@@ -17,7 +17,7 @@ export const DESIKAN_REGIONS: Record<
   fusiform: { structure: 'fusiform gyrus' },
   inferiorparietal: { structure: 'inferior parietal cortex' },
   inferiortemporal: { structure: 'inferior temporal gyrus' },
-  insula: { structure: 'insula' },
+  insula: { structure: 'insula', cortical: ['Insular lobe', 'Insular cortex'] },
   isthmuscingulate: { structure: 'isthmus of the cingulate gyrus' },
   lateraloccipital: { structure: 'lateral occipital cortex' },
   lateralorbitofrontal: { structure: 'lateral orbitofrontal cortex' },
