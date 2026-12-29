@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
-import { readRepoYaml } from '../../../test/repo.ts';
+import { onTestFinished, test, vi } from 'vitest';
+import { readRepoJson, readRepoYaml } from '../../../test/repo.ts';
 import type { TractBundle as LoadedBundle } from '../types/index.ts';
 import { TRACT_CATALOGS } from './diffusion/catalogs.ts';
 import type { TractCatalog, TractClass } from './diffusion/catalogs.ts';
@@ -236,7 +236,16 @@ const loaded = (over: Partial<LoadedBundle>): LoadedBundle => ({
   ...over,
 });
 
+/** Stubs the commit of the build, and gives the two cells it ends each row with. */
+function stubBuild() {
+  const commit = '0123456789abcdef0123456789abcdef01234567';
+  vi.stubEnv('PLANUM_COMMIT', commit);
+  onTestFinished(() => void vi.unstubAllEnvs());
+  return `${readRepoJson<{ version: string }>('web/package.json').version},${commit}`;
+}
+
 test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', () => {
+  const build = stubBuild();
   const csv = buildLengthsCsv(
     [
       loaded({}),
@@ -250,11 +259,11 @@ test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', 
   assert.equal(
     csv,
     [
-      'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale',
-      'Arcuate · left,1234,1000,40,142.25,75,239.5,1',
-      "'=SUM(A1),1234,1000,40,142.25,75,239.5,1",
-      "'+x,1234,1000,40,142.25,75,239.5,1",
-      '"He said ""hi"", left",1234,0,40,,,,1',
+      'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale,planum_version,planum_commit',
+      `Arcuate · left,1234,1000,40,142.25,75,239.5,1,${build}`,
+      `'=SUM(A1),1234,1000,40,142.25,75,239.5,1,${build}`,
+      `'+x,1234,1000,40,142.25,75,239.5,1,${build}`,
+      `"He said ""hi"", left",1234,0,40,,,,1,${build}`,
       '',
     ].join('\n'),
   );
@@ -263,14 +272,14 @@ test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', 
 });
 
 test('a bundle with no length left after the filter exports blank metrics', () => {
+  const build = stubBuild();
   const csv = buildLengthsCsv([loaded({ shown: 0, mean: null, min: null, max: null })], 250, 1);
-  assert.equal(csv.split('\n')[1], 'Arcuate · left,1234,0,250,,,,1');
+  assert.equal(csv.split('\n')[1], `Arcuate · left,1234,0,250,,,,1,${build}`);
 });
 
 test('on the template the lengths CSV states the drawn scale its lengths are measured at', () => {
   const [header, row] = buildLengthsCsv([loaded({})], 40, 0.9).split('\n');
-  assert.equal(header!.split(',').at(-1), 'drawn_scale');
-  assert.equal(row, 'Arcuate · left,1234,1000,40,142.25,75,239.5,0.9');
+  assert.equal(row!.split(',')[header!.split(',').indexOf('drawn_scale')], '0.9');
 });
 
 test('TRACT-02: the 35 catalog bundles read as 16 rows whose names include the known tracts', () => {

@@ -1,5 +1,5 @@
 import type { Language, TractBundle as LoadedBundle } from '../types/index.ts';
-import { csvCell } from './csv.ts';
+import { csvCell, planumBuild } from './csv.ts';
 import { TRACT_CLASSES } from './diffusion/catalogs.ts';
 import type { TractBundle, TractClass } from './diffusion/catalogs.ts';
 import { decimal, percent, withUnit } from './format.ts';
@@ -192,8 +192,9 @@ export function buildLengthsCsv(
   minimum: number,
   drawnScale: number,
 ): string {
+  const build = planumBuild();
   const rows = [
-    'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale',
+    `bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale,${Object.keys(build).join(',')}`,
   ];
   for (const bundle of bundles) {
     const shown = bundle.visible ? bundle.shown : 0;
@@ -205,6 +206,7 @@ export function buildLengthsCsv(
         minimum,
         ...[bundle.mean, bundle.min, bundle.max].map((value) => (shown ? value : '')),
         drawnScale,
+        ...Object.values(build),
       ].join(','),
     );
   }

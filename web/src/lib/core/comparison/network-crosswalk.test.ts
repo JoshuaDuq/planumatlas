@@ -4,6 +4,7 @@ import type { Manifest } from '../../types/index.ts';
 import { readModel } from '../catalog/test-support.ts';
 import { readNetworks17Shares } from '../catalog/networks-17.ts';
 import type { CabNpPartition } from '../catalog/networks.ts';
+import { withoutBuild } from '../csv-test-support.ts';
 import {
   crosswalk,
   networkCsv,
@@ -155,7 +156,7 @@ test('unassigned labels keep asymmetric uncovered areas without a network Dice s
 
 test('the matrix CSV includes all zero cells, blank scores for margins, provenance and terms', () => {
   const matrix = crosswalk(mni.index, 'cab', 'yeo7', 'right');
-  const csv = networkCsv(mni.m, matrix, 'HCP credit');
+  const csv = withoutBuild(networkCsv(mni.m, matrix, 'HCP credit'));
   const lines = csv.trimEnd().split('\r\n');
   assert.equal(lines.length, 1 + 13 * 8);
   assert.match(lines[0]!, /fraction_a,fraction_b,dice/);

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { withoutBuild } from '../csv-test-support.ts';
 import { coordinateCsv, flattened, networkShares, sphereShares } from './report.ts';
 
 const region = (inside: number) => ({ inside, whole: 10_000 });
@@ -64,7 +65,7 @@ test('the table leads with how the coordinate was placed, then every share, then
     ],
   );
   assert.equal(
-    csv,
+    withoutBuild(csv),
     'item,atlas,region_id,region,value\r\n' +
       'entered_mni_mm,,,,"-42,22,6"\r\n' +
       'radius_mm,,,,5\r\n' +

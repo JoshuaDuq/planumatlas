@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Region } from '../../types/index.ts';
+import { withoutBuild } from '../csv-test-support.ts';
 import manifest from '../../../../../public/models/cdmd/manifest.json' with { type: 'json' };
 import { SMALL_MM3, regionCsv } from './region-csv.ts';
 
@@ -60,7 +61,7 @@ test('a map gives each region’s mean, SD and median with its coverage, named a
     },
     named,
   );
-  expect(csv.split('\r\n')).toEqual([
+  expect(withoutBuild(csv).split('\r\n')).toEqual([
     'atlas,hemisphere,region,source_name,source_code,points,points_nonzero,coverage_nonzero,mean_nonzero,sd_nonzero,median_nonzero,withheld,anatomy,statistic,space,read_as,file',
     'aseg,left,Left Thalamus,Left-Thalamus,10,400,400,1,2.5,0.75,2.25,,cdmd,t,unstated,mni152nlin2009casym,zstat1.nii.gz',
     'hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,8,3,0.375,-0.125,0.3333333333333333,0,,cdmd,t,unstated,mni152nlin2009casym,zstat1.nii.gz',
@@ -79,16 +80,18 @@ test('a series gives the region × volume matrix, with the repetition time and t
     spread: null,
   };
   const csv = (secondsPerVolume: number | null) =>
-    regionCsv(
-      { anatomy: 'your-scan', atlas: 'hcp-mmp', regions, table },
-      {
-        ...named,
-        space: 'scanner',
-        readAs: 'scanner',
-        statistic: null,
-        secondsPerVolume,
-        registered: false,
-      },
+    withoutBuild(
+      regionCsv(
+        { anatomy: 'your-scan', atlas: 'hcp-mmp', regions, table },
+        {
+          ...named,
+          space: 'scanner',
+          readAs: 'scanner',
+          statistic: null,
+          secondsPerVolume,
+          registered: false,
+        },
+      ),
     ).split('\r\n');
   expect(csv(2)).toEqual([
     'atlas,hemisphere,region,source_name,source_code,points,points_nonzero,coverage_nonzero,withheld,anatomy,statistic,space,read_as,file,repetition_time_s,mean_nonzero_volume_1,mean_nonzero_volume_2,mean_nonzero_volume_3',
@@ -142,7 +145,9 @@ test('a structure under 100 mm³ has no value of a registered map, and its row s
     },
     named,
   );
-  expect(matrix.split('\r\n')[1]).toMatch(/,10,90,,,"under 100 mm3, registered map",.*,,,$/);
+  expect(withoutBuild(matrix).split('\r\n')[1]).toMatch(
+    /,10,90,,,"under 100 mm3, registered map",.*,,,$/,
+  );
 });
 
 test('the reader’s map follows the volume the published layers follow', () => {

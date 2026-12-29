@@ -1001,6 +1001,8 @@ test('CAT-59 · the CSV has the provenance columns, then the region columns, in 
       'area_mm2',
       'fraction',
       'mesh_id',
+      'planum_version',
+      'planum_commit',
     ].join(','),
   );
   assert.equal(catalog.exportCsv(ids.d1), catalog.exportCsv(ids.d1, 'en'));
