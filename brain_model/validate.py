@@ -251,7 +251,7 @@ def read_network_field(config, prefix, faces, labels):
     return partition_vertex_labels(faces, labels, indices), indices
 
 
-def read_territory_field(config, territory_grid, vertices, white, faces, labels):
+def read_territory_field(territory_grid, vertices, white, faces, labels):
     if territory_grid is None:
         return None, None
     indices = arterial_territories.vertex_indices(*territory_grid, vertices, white)
@@ -324,7 +324,7 @@ def validate_atlas(config, atlas, records, source_openness):
         ))
         network_field, network_ids = read_network_field(config, prefix, faces, labels)
         territory_field, territory_ids = read_territory_field(
-            config, territory_grid, vertices, white, faces, labels
+            territory_grid, vertices, white, faces, labels
         )
         visual_fields = (
             retinotopy_fields(faces, labels, retinotopic[prefix]) if retinotopic else None

@@ -91,8 +91,7 @@ def encode_cropped_array(data, affine, spacing, path, dtype, margin=0):
     return record
 
 
-def axis_lookup(source_to_surface, source_shape, target_to_surface, target_shape,
-                skew_voxels=0.01):
+def axis_lookup(source_to_surface, source_shape, target_to_surface, target_shape):
     """Per-axis nearest-neighbour indices between grids whose axes are parallel.
 
     Also returns the largest distance, in mm, from a target voxel centre to the
@@ -108,7 +107,7 @@ def axis_lookup(source_to_surface, source_shape, target_to_surface, target_shape
         sum(abs(linear[b, a]) * extent[a] for a in range(3) if a != order[b])
         for b in range(3)
     )
-    if skew > skew_voxels:
+    if skew > 0.01:
         raise ValueError(f"Grid axes are skewed by {skew:.3f} voxels.")
     indices, valid, shift = [], [], []
     for b in range(3):
@@ -180,13 +179,12 @@ def scan_zero(mri, labels, scan):
     return round(-scale * data.min(), 2)
 
 
-def display_window(mri, labels, scan, ceiling=99.9):
+def display_window(mri, labels, scan):
     """The default contrast window, measured from the tissue the viewer draws.
 
     orig.mgz is conformed but not intensity normalised, so white matter sits
-    wherever the scanner left it — a median of 221 in SNAIL, 144 in CDMD. One
-    constant ceiling clipped half of a brighter subject's white matter to flat
-    white, which is measured signal thrown away.
+    wherever the scanner left it: a median of 144 in CDMD. A constant ceiling
+    would clip a brighter subject's white matter to flat white.
 
     The floor is the scan's zero signal, so displayed grey is proportional to
     it: a raised floor would buy contrast by adding an offset, and surfaces and
@@ -199,7 +197,7 @@ def display_window(mri, labels, scan, ceiling=99.9):
         raise ValueError("Segmentation covers no voxels; cannot measure a window.")
     low = 0 if scan is None else scan_zero(mri, labels, scan)
     # P99.9 rounded up to an even integer, as first published.
-    high = 2 * math.ceil(float(np.percentile(signal, ceiling)) / 2)
+    high = 2 * math.ceil(float(np.percentile(signal, 99.9)) / 2)
     if high <= low:
         raise ValueError("Source MRI has no dynamic range inside the segmentation.")
     return {"window_center": (low + high) / 2, "window_width": high - low}
