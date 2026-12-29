@@ -57,7 +57,7 @@ Table 1 lists the parameters for writing a link by hand. Region identifiers have
 | `lesionmode`, `lesiontract` | Colouring of the lesion; one tract that it reaches | `lesion` (default), `functions`, `deficits`; identifier |
 | `coord`, `space` | [Published coordinate](published-coordinates.md) and its template | `x,y,z` in the template's mm; `mni152nlin2009casym`, `spm12`, `unstated`. Both are needed |
 | `cases` | [Stroke cases](stroke-cases.md) | One or two case numbers separated by a comma, such as `M2295,M2294`; needs `region` |
-| `neurovault` | [NeuroVault maps](overlays.md#from-neurovault) | One or two of `image:threshold:max:space:colours:opacity:voxels`; trailing parts can be omitted, such as `3155:10` |
+| `neurovault` | [NeuroVault maps](overlays.md#from-neurovault) | One or two of `image:threshold:max:space:colours:opacity:voxels`; trailing parts can be omitted, such as `3155:10`. Without a threshold and a maximum, the map takes [NeuroVault's display range](overlays.md#neurovault-range) |
 | `lang` | Language | `en`, `fr`; ignored if the visitor has already chosen one |
 | `embed` | Embedded view | Switch |
 

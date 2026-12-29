@@ -12,7 +12,7 @@
   import StageKeys from '../stage/StageKeys.svelte';
   import StageOverlay from '../stage/StageOverlay.svelte';
   import type { HoverSources } from '../stage/hover-text.ts';
-  import type { ColoredNetworks } from '../stage/stage-keys.ts';
+  import type { ColoredNetworks, KeySources } from '../stage/stage-keys.ts';
   import type { StageKeysModel } from './markings.ts';
 
   interface Props {
@@ -31,6 +31,8 @@
       names?: boolean;
       /** The atlas whose borders are drawn, or none. */
       borders?: string | null;
+      /** The reader's own maps, or none. */
+      maps?: KeySources['maps'];
     };
     /** Receives the keys, as the Stage region binds them for the snapshot. */
     handle: { keys?: StageKeysModel };
@@ -90,6 +92,7 @@
     cabNp={null}
     legend={live.legend}
     borders={live.borders ?? null}
+    maps={live.maps}
     directionShown={false}
     onPaintPick={() => {}}
   />

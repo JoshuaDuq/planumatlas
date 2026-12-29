@@ -387,8 +387,8 @@ function drawKey(ctx: Context, { box, fill, edge, swatches, texts, list }: KeyMa
     ctx.fillStyle = text.color;
     ctx.fillText(text.text, text.x, text.y);
   };
-  const titleLines = list?.titleLines ?? 0;
-  texts.slice(0, titleLines).forEach(drawWords);
+  const unclipped = list?.unclipped ?? 0;
+  texts.slice(0, unclipped).forEach(drawWords);
   if (list) {
     ctx.beginPath();
     ctx.rect(list.box.x, list.box.y, list.box.width, list.box.height);
@@ -428,7 +428,7 @@ function drawKey(ctx: Context, { box, fill, edge, swatches, texts, list }: KeyMa
       ctx.stroke();
     }
   }
-  texts.slice(titleLines).forEach(drawWords);
+  texts.slice(unclipped).forEach(drawWords);
   ctx.restore();
 }
 

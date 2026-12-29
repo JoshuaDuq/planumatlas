@@ -68,7 +68,7 @@ export interface KeyPlate {
   map: string;
   title: string;
   rows: KeyRow[];
-  /** The sentence under its rows: the paint key's, or where a volumetric map is drawn; empty for the others. */
+  /** The sentence under its rows: the paint key's, where a volumetric map is drawn, or what an overlay's scale is; empty for the others. */
   note: string;
   /** Each row is a toggle that shows that row alone. */
   pickable: boolean;
@@ -120,11 +120,12 @@ export interface KeySources {
   cases?: { title: string; rows: { id: string; color: Rgb | string; label: string }[] } | null;
   /** The streamlines are drawn, coloured by direction. */
   directionShown: boolean;
-  /** The reader's own maps on the stage, the one on top first: each one's slot, name, and each sign's colour scale and range. */
+  /** The reader's own maps on the stage, the one on top first: each one's slot, name, each sign's colour scale and range, and a sentence under them. */
   maps?: {
     slot: number;
     title: string;
     rows: { id: string; ramp: readonly string[]; label: string }[];
+    note?: string;
   }[];
 }
 
@@ -198,7 +199,7 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
         ...row(entry.id, entry.ramp[0]!, entry.label),
         ramp: entry.ramp,
       })),
-      note: '',
+      note: map.note ?? '',
       pickable: false,
     });
   }

@@ -53,6 +53,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   space. When the name gives another one, a notice reports it.
 - The colour key of an overlay gives its limits to four significant digits.
 - A link that names a NeuroVault map opens in tissue colours, also when the map cannot be drawn.
+- A link that names a NeuroVault map without a threshold draws it over the range of NeuroVault's own
+  viewer. The colour key says that this range is not a significance threshold.
 - An embedded view no longer downloads the rest of the viewer for offline use.
 - CSV tables of published data end with the version and commit of Planum that exported them.
 - The **Anatomy** search lists similar names under "Did you mean" when nothing matches, and Enter no longer

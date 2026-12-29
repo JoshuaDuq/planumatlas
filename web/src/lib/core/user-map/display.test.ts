@@ -9,6 +9,7 @@ import {
   mapTitle,
   validDisplay,
   volumeParts,
+  viewerRange,
 } from './display.ts';
 import type { MapSummary } from './display.ts';
 
@@ -120,6 +121,22 @@ test('a statistical map waits for its threshold, its scale rounded up to three d
     opacity: 1,
     colours: 'green-magenta',
   });
+});
+
+test('NVLT-27 · the range is the one NeuroVault’s viewer shows on the image’s page', () => {
+  // Largest value of the file, and Papaya's screenMin and screenMax on neurovault.org.
+  const pages: [image: number, largest: number, range: [number, number]][] = [
+    [3142, 26.013715744018555, [7, 20]],
+    [494326, 4.135221481323242, [1, 3]],
+    [358720, 854.0654585521681, [214, 641]],
+    [588387, 785.585693359375, [196, 589]],
+    [647350, 0.31117781937320776, [0.07779445484330194, 0.23338336452990582]],
+  ];
+  for (const [image, largest, [threshold, max]] of pages) {
+    assert.deepEqual(viewerRange(largest), { threshold, max }, String(image));
+  }
+  assert.equal(viewerRange(0), null);
+  assert.equal(viewerRange(-2), null);
 });
 
 test('the statistic is the intent code’s, else SPM’s description’s, else FSL’s or SPM’s output name’s', () => {

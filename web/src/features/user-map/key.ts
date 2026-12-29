@@ -46,9 +46,10 @@ export function mapKey(
     });
   }
   const { slot } = map;
-  if (state.summary.volumes < 2) return { slot, title: map.title, rows };
+  const note = map.byViewer ? copy.byViewer : '';
+  if (state.summary.volumes < 2) return { slot, title: map.title, rows, note };
   const [place, count, time] = volumeParts(state.summary, map.volume, lang);
-  return { slot, title: copy.keyVolume(map.title, time ?? `${place}/${count}`), rows };
+  return { slot, title: copy.keyVolume(map.title, time ?? `${place}/${count}`), rows, note };
 }
 
 /** The drawn maps' keys, the one on top first. */
@@ -97,6 +98,7 @@ function mapCaption(
         ? [copy.captionVolume(...volumeParts(state.summary, map.volume, lang))]
         : []),
       copy.captionScale(statistic, scaleNumber(threshold, lang), scaleNumber(max, lang)),
+      ...(map.byViewer ? [copy.captionByViewer] : []),
       ...(map.minVoxels > 1 ? [copy.captionMinVoxels(String(map.minVoxels))] : []),
       ...(opacity < 1 ? [copy.captionOpacity(percent(opacity, lang))] : []),
       ...(maps.surface === 'pial' ? [] : [copy.captionSurface(copy.surfaces[maps.surface])]),

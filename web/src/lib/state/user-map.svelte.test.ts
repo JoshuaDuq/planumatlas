@@ -656,6 +656,51 @@ describe('NeuroVault images', () => {
     expect(maps.linked).toEqual([]);
   });
 
+  test('NVLT-27 · a link without a threshold is drawn on NeuroVault’s scale, and carries none until one is chosen', async () => {
+    neurovault();
+    const { engine, store, maps } = setup();
+    async function follow(asked: LinkedMap, change: Partial<typeof summary> = {}) {
+      maps.removeLinked();
+      const [[map, placed]] = maps.place([asked])! as [[typeof store, LinkedMap]];
+      const opened = map.open(placed);
+      await loading(engine);
+      engine.settle({ ...summary, ...change });
+      await opened;
+      return [store.settings.threshold, store.settings.max, store.byViewer];
+    }
+    // Image 494326 (−5.774 to 4.135), on which NeuroVault's viewer opens at 1 to 3.
+    const range: [number, number] = [-5.77386999130249, 4.135221481323242];
+    expect(await follow(image(494326, { opacity: 0.6 }), { range })).toEqual([1, 3, true]);
+    expect(store.drawn).toBe(true);
+    const bare = image(494326, { opacity: 0.6 });
+    expect(maps.linked).toEqual([bare]);
+    // How it looks is not its threshold.
+    store.setSettings({ ...store.settings, opacity: 1 });
+    expect(store.byViewer).toBe(true);
+    const again = store.setSpace('unstated');
+    await loading(engine);
+    engine.settle({ ...summary, range });
+    await again;
+    expect(store.byViewer).toBe(true);
+    store.setSettings({ ...store.settings, threshold: 2 });
+    // NeuroVault's own numbers, chosen, are a threshold like any other.
+    store.setSettings({ ...store.settings, threshold: 1 });
+    expect(store.byViewer).toBe(false);
+    expect(maps.linked).toMatchObject([{ threshold: 1, max: 3 }]);
+
+    // A threshold in the link, a mask, and a map without positive values keep their own rule.
+    expect(await follow(image(1, { threshold: 1 }), { range })).toEqual([1, 5.78, false]);
+    expect(await follow(image(1), { range: [0, 1], binary: true })).toEqual([0.5, 1, false]);
+    expect(await follow(image(1), { range: [-4, 0] })).toEqual([Number.NaN, 4, false]);
+    // Opened by its number in Overlay, the image waits for a threshold.
+    maps.removeLinked();
+    const own = store.open(image(1));
+    await loading(engine);
+    engine.settle({ ...summary, range });
+    await own;
+    expect([store.drawn, store.byViewer]).toEqual([false, false]);
+  });
+
   test('NVLT-9 · a file read over an image, or beside it, is never in the link', async () => {
     neurovault();
     const { engines, maps } = setup();

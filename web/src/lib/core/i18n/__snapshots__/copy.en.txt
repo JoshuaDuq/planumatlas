@@ -1694,6 +1694,8 @@
    "[\"Alpha\"] → \"clusters of Alpha voxels or more\"",
    "[\"\"] → \"clusters of  voxels or more\""
   ],
+  "byViewer": "NeuroVault’s display range, not a significance threshold.",
+  "captionByViewer": "NeuroVault’s display range, not a significance threshold",
   "surface": "Cortex surface",
   "surfaces": {
    "pial": "Pial",

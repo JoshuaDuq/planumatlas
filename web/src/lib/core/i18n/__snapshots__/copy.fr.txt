@@ -1694,6 +1694,8 @@
    "[\"Alpha\"] → \"amas de Alpha voxels ou plus\"",
    "[\"\"] → \"amas de  voxels ou plus\""
   ],
+  "byViewer": "Plage d’affichage de NeuroVault, et non un seuil de significativité.",
+  "captionByViewer": "plage d’affichage de NeuroVault, et non un seuil de significativité",
   "surface": "Surface du cortex",
   "surfaces": {
    "pial": "Piale",

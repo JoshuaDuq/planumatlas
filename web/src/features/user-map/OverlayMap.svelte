@@ -344,7 +344,7 @@
     />
   </div>
 </div>
-<p id={hintId} class="hint">{copy.thresholdHint}</p>
+<p id={hintId} class="hint">{layer.byViewer ? copy.byViewer : copy.thresholdHint}</p>
 {#if invalid}<p id={invalidId} class="error" role="alert">{copy.invalid}</p>{/if}
 <!-- What the threshold leaves, straight under it: its blobs may lie where the surface does not show. -->
 {#if layer.clusters.status === 'ready'}

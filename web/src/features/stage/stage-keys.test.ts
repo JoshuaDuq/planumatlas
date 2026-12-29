@@ -48,6 +48,11 @@ const sources = (extra: Partial<KeySources> = {}): KeySources => ({
 const names = (plates: ReturnType<typeof keyPlates>) => plates.map((plate) => plate.name);
 
 describe('keyPlates', () => {
+  test('NVLT-27 an overlay’s plate carries what its key says under the scale', () => {
+    const map = { slot: 0, title: 'Faces', rows: [], note: 'NeuroVault’s display range.' };
+    expect(keyPlates(sources({ maps: [map] }))[0]!.note).toBe('NeuroVault’s display range.');
+  });
+
   test('a network colour keys its networks under the masthead name of the map', () => {
     const [plate] = keyPlates(sources({ surfaceColor: 'network' }));
     expect(plate).toMatchObject({ name: 'network', map: 'network', title: 'Yeo 7 networks' });

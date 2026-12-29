@@ -28,6 +28,7 @@ function store({
   secondsPerVolume = null as number | null,
   volume = 0,
   image = null as number | null,
+  byViewer = false,
 } = {}) {
   return {
     slot,
@@ -53,6 +54,7 @@ function store({
     title,
     statistic,
     minVoxels,
+    byViewer,
   } as unknown as MapLayer;
 }
 
@@ -123,6 +125,15 @@ test('the key rounds long limits, and the caption keeps the scale as it is drawn
   // Whole numbers stay whole, and limits closer than four digits stay apart.
   assert.equal(labels(95740, 287200)[0], '95740 to 287200');
   assert.equal(labels(100.001, 100.00256)[0], '100.001 to 100.00256');
+});
+
+test('NVLT-27 · a scale nobody chose is said to be NeuroVault’s, in the key and in the caption', () => {
+  const layer = store({ byViewer: true });
+  assert.match(mapKey(layer, 'en')!.note!, /NeuroVault.*not a significance threshold/);
+  assert.match(mapKey(layer, 'fr')!.note!, /NeuroVault.*non un seuil de significativité/);
+  assert.match(mapCaption(layer).details.at(-1)!, /NeuroVault.*not a significance threshold/);
+  assert.equal(mapKey(store(), 'en')!.note, '');
+  assert.ok(!mapCaption(store()).details.some((detail) => detail.includes('NeuroVault')));
 });
 
 test('the reported range and peak both clear the threshold that drew the cluster', () => {

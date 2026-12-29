@@ -59,9 +59,14 @@ Cut faces, deep structures and [Linked MRI](linked-mri.md) show the map resample
 
 ### Colour scale
 
-A value $v$ is displayed when $\lvert v\rvert > \tau$, where the threshold $\tau$ is chosen by the user. A statistical map has no default threshold and is not displayed until one is given. A map that contains only 0 and 1 is treated as a mask and displayed at $\tau = 0.5$.
+A value $v$ is displayed when $\lvert v\rvert > \tau$, where the threshold $\tau$ is chosen by the user. A statistical map has no default threshold and is not displayed until one is given, except when a link opens a NeuroVault image without one ([below](#neurovault-range)). A map that contains only 0 and 1 is treated as a mask and displayed at $\tau = 0.5$.
 
 Colour runs linearly from $\tau$ to a maximum $m$, above which it is constant: red to yellow for positive values and blue to cyan for negative ones. The default $m$ is the largest $\lvert v\rvert$, rounded up to three significant digits. Below full opacity, colours are mixed with the tissue in linear light, which gives lighter colours than the mixing of sRGB values in matplotlib.
+
+(neurovault-range)=
+A link that names a NeuroVault image without a threshold or a maximum displays it over the range on which NeuroVault's viewer opens it, from 25% to 75% of the largest positive value $v_{\max}$ of the map. Both limits are rounded to whole numbers unless both are below 1, and they apply to negative values with the opposite sign. The key, the caption of a saved image and **Overlay** state that this is NeuroVault's display range and not a significance threshold. The statement is removed when the user changes either limit, and until then a copied link contains no limits. A map with no positive value stays hidden until a threshold is given.
+
+This range follows from a single voxel, takes no account of the statistic or its degrees of freedom, and gives no information on significance. Among the T and Z maps we sampled, one from each of 58 collections, the lower limit was below 1.96 in 27. When $v_{\max}$ lies between 1.33 and 2 the lower limit rounds to 0, and every non-zero value is displayed.
 
 The statistic (*z*, *t*, *F* or *r*) is taken from the header's intent code or, if that is unset, from SPM's description or the output file names of FSL and SPM.
 

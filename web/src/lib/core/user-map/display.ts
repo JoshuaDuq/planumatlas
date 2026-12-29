@@ -194,6 +194,17 @@ export function defaultDisplay({ range, binary }: MapSummary, colours: ColourSca
 }
 
 /**
+ * The scale NeuroVault's viewer opens a map on (Papaya, with `symmetric` set): 25% to 75% of the largest
+ * positive value for both signs, in whole numbers unless both ends are below 1. Null for a map without
+ * positive values.
+ */
+export function viewerRange(largest: number): Pick<MapDisplay, 'threshold' | 'max'> | null {
+  if (!(largest > 0)) return null;
+  const [threshold, max] = [largest - 0.75 * largest, largest - 0.25 * largest];
+  return max < 1 ? { threshold, max } : { threshold: Math.round(threshold), max: Math.round(max) };
+}
+
+/**
  * The map drawn against a painted function: its positive values beyond the threshold in `map`, or in
  * `both` where the paint is. Negative values are not activation, so they are not drawn.
  */

@@ -1703,12 +1703,25 @@ describe('NeuroVault images in the link', () => {
 
   it('NVLT-14 says a linked map that is not drawn needs a threshold', async () => {
     const page = site();
-    await page.links.restore(decodeState('neurovault=3155'), {});
+    // Only an upper limit is given: Planum guesses no threshold beside it.
+    await page.links.restore(decodeState('neurovault=3155::6'), {});
     page.links.report([]);
     await settle(page, 0);
     await expect
       .poll(() => page.session.state.notice)
       .toMatchObject({ kind: 'info', text: t('en', 'overlay').waiting('NeuroVault 3155') });
+  });
+
+  it('NVLT-27 a link without a threshold draws the map, and keeps no numbers', async () => {
+    const page = site();
+    await page.links.restore(decodeState('neurovault=3155'), {});
+    page.links.report([]);
+    await settle(page, 0);
+    await expect.poll(() => page.userMap.drawn).toBe(true);
+    // 25% and 75% of the summary's largest value, 8.
+    expect(page.userMap.maps[0]!.settings).toMatchObject({ threshold: 2, max: 6 });
+    expect(encodeState({ neurovault: page.links.linkState().neurovault! })).toBe('neurovault=3155');
+    expect(page.session.state.notice).toBeNull();
   });
 
   it('NVLT-24 a linked map that is not drawn still takes the atlas’s colours off the brain', async () => {
@@ -1727,7 +1740,7 @@ describe('NeuroVault images in the link', () => {
     expect(colours(missing)).toEqual(['network', 'network']);
 
     const waiting = site();
-    await waiting.links.restore(decodeState('neurovault=3155'), {});
+    await waiting.links.restore(decodeState('neurovault=3155::6'), {});
     await settle(waiting, 0);
     await expect.poll(() => waiting.userMap.maps[0]!.state.status).toBe('ready');
     expect(waiting.userMap.drawn).toBe(false);
