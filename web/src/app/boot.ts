@@ -258,7 +258,9 @@ export async function startApp(
     globalThis.addEventListener('hashchange', world.links.onHashChange);
     app.defer(() => globalThis.removeEventListener('hashchange', world.links.onHashChange));
     app.defer(bindAppLifecycle(app));
-    keepAnatomyCached();
+    // The worker's install downloads the whole app, which a course page's visitor did not ask for.
+    if (app.embed) releaseUnseen();
+    else keepAnatomyCached();
     if (followed !== null) {
       history.replaceState(history.state, '', followed || location.pathname + location.search);
       void world.links.onHashChange();

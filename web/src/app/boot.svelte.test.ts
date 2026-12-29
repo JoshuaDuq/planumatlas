@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import manifestFile from '../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import domainsFile from '../../../public/models/cdmd/neuropsych-domains.json' with { type: 'json' };
+import { keepAnatomyCached } from '../boot/keep-cached.ts';
 import { releaseUnseen } from '../lib/core/assets/asset-cache.ts';
 import { validateNeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
@@ -39,6 +40,7 @@ vi.mock('../lib/core/assets/asset-cache.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/core/assets/asset-cache.ts')>()),
   releaseUnseen: vi.fn(),
 }));
+vi.mock('../boot/keep-cached.ts', () => ({ keepAnatomyCached: vi.fn() }));
 vi.mock('../lib/engine/render/quality.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/engine/render/quality.ts')>()),
   qualityProfile: () => {
@@ -404,6 +406,20 @@ describe('the start', () => {
       vi.unstubAllGlobals();
     },
   );
+
+  test('SW-01 keeps the anatomy for offline from a page of its own, and installs nothing from a frame', async () => {
+    vi.mocked(keepAnatomyCached).mockClear();
+    vi.mocked(releaseUnseen).mockClear();
+    const framed = boot('#embed=1');
+    apps.at(-1)!.embed!.invite();
+    await framed;
+    expect(keepAnatomyCached).not.toHaveBeenCalled();
+    // The copies held for the worker are let go.
+    expect(releaseUnseen).toHaveBeenCalledOnce();
+    await boot('');
+    expect(keepAnatomyCached).toHaveBeenCalledOnce();
+    expect(releaseUnseen).toHaveBeenCalledOnce();
+  });
 
   test('prepares the first cut ahead, once the first atlas is shown and drawn', async () => {
     vi.stubGlobal('requestIdleCallback', (run: () => void) => run());
