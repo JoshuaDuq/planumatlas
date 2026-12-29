@@ -1,6 +1,7 @@
 /**
  * A page that hosts the view as a chat client does: http://127.0.0.1:3918/host?region=thalamus.
- * The query takes the tool's arguments, and `theme`.
+ * The query takes the tool's arguments, `theme`, `refuse` (no link opens) and `alone` (the view may
+ * call no tool).
  */
 import { build } from 'esbuild';
 import { createHttpApp } from '../src/http.ts';

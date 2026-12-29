@@ -11,6 +11,7 @@ to reproduce it and what an attacker could do with it.
 
 - The viewer as published at [planumatlas.com](https://planumatlas.com/), including its service worker.
 - The feedback Worker at `feedback.planumatlas.com` (`workers/feedback/`).
+- The Claude connector at `mcp.planumatlas.com` (`mcp-app/`): its server and the card it displays.
 - The build and deploy workflows in `.github/workflows/`.
 
 Only the current `main` branch and the live site are supported. Numbered releases are archived for

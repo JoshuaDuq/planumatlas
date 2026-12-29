@@ -1,9 +1,10 @@
 import { App, applyDocumentTheme, applyHostStyleVariables } from '@modelcontextprotocol/ext-apps';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { drawSection, lettersAt, pointAt, sectionEdges, sliderEnds } from './picture.ts';
 import { regionOf } from './lookup.ts';
 import type { Catalogue } from './regions.ts';
 import { colorOf, readTracts } from './tracts.ts';
-import { PLANES, type Section, sideAt, STEP_MM, surrounds } from './section.ts';
+import { FORMAT, PLANES, type Section, sideAt, STEP_MM, surrounds } from './section.ts';
 import type { Shown } from './server.ts';
 import { COLORS, createStage, DIRECTIONS, type Edges, TAPPED } from './stage.ts';
 import catalogue from '../dist/regions.json' with { type: 'json' };
@@ -19,6 +20,7 @@ const COPY = {
     loading: 'Loading the brain…',
     cancelled: 'The request was cancelled.',
     failed: 'The 3D view could not be drawn.',
+    outdated: 'This picture is from an earlier version of Planum. Ask again to see it.',
     retry: 'Try again',
     notes: 'About these structures',
     note: 'About this structure',
@@ -64,6 +66,8 @@ const COPY = {
     loading: 'Chargement du cerveau…',
     cancelled: 'La demande a été annulée.',
     failed: 'La vue 3D n’a pas pu être affichée.',
+    outdated:
+      'Cette image vient d’une version antérieure de Planum. Refaites la demande pour l’afficher.',
     retry: 'Réessayer',
     notes: 'À propos de ces structures',
     note: 'À propos de cette structure',
@@ -112,6 +116,7 @@ const canvas = element<HTMLCanvasElement>('canvas');
 const status = element('#status');
 /** Of the last question. */
 let asking: 'en' | 'fr' = navigator.language.startsWith('fr') ? 'fr' : 'en';
+let input: Record<string, unknown> | undefined;
 let copy = COPY[asking];
 
 function say(message: string | null) {
@@ -172,6 +177,9 @@ let unmark = () => {};
 let visit = async (_ras: [number, number, number]) => {};
 new ResizeObserver(() => redraw()).observe(element('#section canvas'));
 
+/** A section that this page cannot read, however often it asks. */
+class Outdated extends Error {}
+
 async function readSection(shown: Shown, at: number) {
   const { plane } = shown.section;
   const result = await app.callServerTool(
@@ -185,8 +193,12 @@ async function readSection(shown: Shown, at: number) {
     },
     { timeout: 10_000 },
   );
-  const section = result.structuredContent?.section as Section | undefined;
+  const { format, section } = (result.structuredContent ?? {}) as {
+    format?: number;
+    section?: Section;
+  };
   if (result.isError || !section) throw new Error(`No ${plane} section at ${at} mm.`);
+  if (format !== FORMAT) throw new Outdated(`A section of format ${format}, not ${FORMAT}.`);
   return section;
 }
 
@@ -346,6 +358,10 @@ async function showSection(shown: Shown, sent: Section | null, current: () => bo
         if (done !== asked || !current()) continue;
         // The slider stays with the picture.
         if (drawn !== null) place(drawn);
+        if (error instanceof Outdated) {
+          caption(copy.outdated);
+          continue;
+        }
         caption(drawn === null ? copy.noSection : copy.noMove, () => {
           place(at);
           void travel(to);
@@ -433,13 +449,7 @@ const seen = (target: Element) =>
     watch.observe(target);
   });
 
-/** Counts the results, so that a slow one does not draw over the next. */
-let results = 0;
-
-async function show(shown: Shown, section: Section | null) {
-  const result = ++results;
-  const current = () => result === results;
-  copy = COPY[shown.language];
+function write(shown: Shown) {
   document.documentElement.lang = shown.language;
   // Over whatever an earlier result left, a refusal included.
   say(copy.loading);
@@ -524,7 +534,17 @@ async function show(shown: Shown, section: Section | null) {
     const { x, y, width, height } = canvas.getBoundingClientRect();
     if (key === 'Enter') void tap(x + width / 2, y + height / 2);
   };
+}
+
+/** Counts the results, so that a slow one does not draw over the next. */
+let results = 0;
+
+async function show(shown: Shown, section: Section | null) {
+  const result = ++results;
+  const current = () => result === results;
+  copy = COPY[shown.language];
   try {
+    write(shown);
     await seen(canvas);
     stage ??= createStage(
       canvas,
@@ -548,6 +568,52 @@ async function show(shown: Shown, section: Section | null) {
     if (!current()) return;
     fail(copy.failed, () => void show(shown, section));
     console.error(error);
+  }
+}
+
+const meshes = new Set(
+  (catalogue as unknown as Catalogue).regions.flatMap(({ members }) =>
+    Object.values(members).flat(),
+  ),
+);
+/** Whether this page can read an answer, which the conversation may have kept from another version. */
+const fits = ({ format, regions }: Shown) =>
+  format === FORMAT && regions.every(({ members }) => members.every((id) => meshes.has(id)));
+
+/** Asks the tool again, for an answer of this version. */
+async function renew() {
+  const result = ++results;
+  const current = () => result === results;
+  if (!input || !app.getHostCapabilities()?.serverTools) return refuse(COPY[asking].outdated);
+  copy = COPY[asking];
+  document.documentElement.lang = asking;
+  element('#about').hidden = true;
+  say(copy.loading);
+  try {
+    await seen(canvas);
+    const answer = await app.callServerTool({ name: 'show_brain_regions', arguments: input });
+    if (current()) receive(answer, true);
+  } catch (error) {
+    if (!current()) return;
+    fail(copy.failed, () => void renew());
+    console.error(error);
+  }
+}
+
+/** `renewed`: the answer to `renew`, which is not asked for twice. */
+function receive({ isError, structuredContent, content, _meta }: CallToolResult, renewed = false) {
+  const shown = structuredContent as unknown as Shown | undefined;
+  if (isError || !shown) {
+    const [first] = content;
+    // A refusal is written for the reader, a protocol error for the model.
+    if (first?.type === 'text' && !first.text.startsWith('MCP error')) refuse(first.text);
+    else refuse(COPY[asking].failed, renewed ? () => void renew() : undefined);
+  } else if (fits(shown)) {
+    void show(shown, (_meta?.section as Section | undefined) ?? null);
+  } else if (renewed) {
+    refuse(COPY[asking].outdated);
+  } else {
+    void renew();
   }
 }
 
@@ -582,29 +648,18 @@ element('#size').addEventListener('click', () => {
 });
 app.onhostcontextchanged = () => dress(app.getHostContext());
 /** The answer has no picture: nothing of an earlier one may stand for it. */
-function refuse(message: string) {
+function refuse(message: string, again?: () => void) {
   results++;
   copy = COPY[asking];
   document.documentElement.lang = asking;
   element('#about').hidden = true;
-  fail(message);
+  fail(message, again);
 }
-app.ontoolinput = ({ arguments: input }) => {
+app.ontoolinput = (asked) => {
+  input = asked.arguments;
   asking = String(input?.language ?? 'en').startsWith('fr') ? 'fr' : 'en';
 };
 app.ontoolcancelled = () => refuse(COPY[asking].cancelled);
-app.ontoolresult = ({ isError, structuredContent, content, _meta }) => {
-  if (isError || !structuredContent) {
-    const [first] = content;
-    // A protocol error is written for the model.
-    const said = first?.type === 'text' && !first.text.startsWith('MCP error');
-    refuse(said ? first.text : COPY[asking].failed);
-  } else {
-    void show(
-      structuredContent as unknown as Shown,
-      (_meta?.section as Section | undefined) ?? null,
-    );
-  }
-};
+app.ontoolresult = (answer) => receive(answer);
 await app.connect();
 dress(app.getHostContext());

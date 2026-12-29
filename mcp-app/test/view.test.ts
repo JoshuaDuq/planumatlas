@@ -5,7 +5,10 @@ import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Catalogue } from '../src/regions.ts';
+import { createServer } from '../src/server.ts';
 import { cortexAt, definitions, models, volume, whole } from './published.ts';
 
 const { chromium } = createRequire(new URL('../../web/package.json', import.meta.url))(
@@ -31,17 +34,18 @@ before(async () => {
   // It exits where another one still holds the port.
   const [line] = await Promise.race([once(host.stdout, 'data'), once(host, 'exit')]);
   assert.match(String(line), /^http/, 'The host did not start.');
-  browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--use-angle=metal'],
-  });
+  browser = await chromium.launch(
+    process.env.CI
+      ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }
+      : { channel: 'chrome', args: ['--use-angle=metal'] },
+  );
 });
 after(async () => {
   await browser?.close();
   host.kill();
 });
 
-async function open(query: string, prepare = async (_page: any) => {}, ready = '#status[hidden]') {
+async function open(query: string, prepare: (page: any) => Promise<unknown> = async () => {}, ready = '#status[hidden]') {
   const page = await browser.newPage({ viewport: { width: 760, height: 900 } });
   // Keeps where the view last drew its ring, in pixels of the section.
   await page.addInitScript(() => {
@@ -122,29 +126,168 @@ test('a tap on the MRI names what is published there', async () => {
         y + (height - size[1] * scale) / 2 + row * scale,
       );
       const said = `${nameOf(id)} · ${id.split(':')[1]} hemisphere`;
-      await view.locator('#tapped span').filter({ hasText: said }).waitFor({ timeout: 2000 });
+      await view.locator('#tapped span').filter({ hasText: said }).waitFor();
     }
   }
   assert.ok(named.size > 10);
 });
 
+/** Changes the answers of one tool on their way to the view. Gives the arguments of each call. */
+async function answering(page: any, tool: string, change: (result: any, call: number) => void) {
+  const calls: object[] = [];
+  await page.route('**/mcp', async (route: any) => {
+    const { method, params } = route.request().postDataJSON() ?? {};
+    if (method !== 'tools/call' || params.name !== tool) return route.fallback();
+    const call = calls.push(params.arguments);
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/\{"(?:result|jsonrpc)".*\}/, (json: string) => {
+      const message = JSON.parse(json);
+      change(message.result, call);
+      return JSON.stringify(message);
+    });
+    await route.fulfill({ response, body });
+  });
+  return calls;
+}
+
 test('the MRI arrives where the client keeps _meta from the view', async () => {
-  let dropped = 0;
-  const { text } = await open('region=amygdala', (page) =>
-    page.route('**/mcp', async (route: any) => {
-      const response = await route.fetch();
-      const body: string = await response.text();
-      const without = body.replace(/\{"(?:result|jsonrpc)".*\}/, (json) => {
-        const message = JSON.parse(json);
-        if (message.result?._meta) dropped++;
-        delete message.result?._meta;
-        return JSON.stringify(message);
-      });
-      await route.fulfill({ response, body: without });
-    }),
-  );
-  assert.equal(dropped, 1);
+  let calls: object[] = [];
+  const { text } = await open('region=amygdala', async (page) => {
+    calls = await answering(page, 'show_brain_regions', (result) => {
+      assert.ok(result._meta);
+      delete result._meta;
+    });
+  });
+  assert.equal(calls.length, 1);
   assert.equal(await text('#section p'), 'Coronal MRI section');
+});
+
+/** Answers of other versions, which a conversation keeps: before the format had a number, since, and
+ * with a mesh this page no longer has. */
+const OTHERS: Record<string, (shown: any) => void> = {
+  unnumbered(shown) {
+    for (const key of ['format', 'noseUp', 'inBrainstem', 'commonLimits']) delete shown[key];
+    for (const region of shown.regions) delete region.limits;
+  },
+  later: (shown) => shown.format++,
+  'without its mesh': (shown) => (shown.regions[0].members = ['learning:left:withdrawn']),
+};
+
+test('an answer of another version is asked for again, and the new one is drawn', async () => {
+  for (const [version, change] of Object.entries(OTHERS)) {
+    let calls: object[] = [];
+    const { page, text } = await open('region=amygdala&language=fr', async (page) => {
+      calls = await answering(page, 'show_brain_regions', ({ structuredContent }, call) => {
+        if (call === 1) change(structuredContent);
+      });
+    });
+    assert.deepEqual(calls, Array(2).fill({ regions: ['amygdala'], language: 'fr' }), version);
+    assert.equal(await text('#section p'), 'Coupe IRM coronale', version);
+    assert.match(await text('#key'), /Amygdale/, version);
+    await page.close();
+  }
+});
+
+test('an answer of another version that cannot be replaced says so, and offers no retry', async () => {
+  const words = {
+    en: 'This picture is from an earlier version of Planum. Ask again to see it.',
+    fr: 'Cette image vient d’une version antérieure de Planum. Refaites la demande pour l’afficher.',
+  };
+  for (const [language, said] of Object.entries(words)) {
+    for (const [query, most] of [
+      // The client lets the view call no tool.
+      ['&alone', 1],
+      // The page itself is the older one: the second answer is not for it either.
+      ['', 2],
+    ] as const) {
+      let calls: object[] = [];
+      const { page, view, text } = await open(
+        `region=thalamus&language=${language}${query}`,
+        async (page) => {
+          calls = await answering(page, 'show_brain_regions', ({ structuredContent }) =>
+            OTHERS.unnumbered!(structuredContent),
+          );
+        },
+        '.message #status',
+      );
+      assert.equal(await text('#status'), said);
+      assert.equal(await view.locator('#retry').isHidden(), true);
+      assert.equal(await view.locator('#about').isHidden(), true);
+      assert.equal(calls.length, most);
+      await page.close();
+    }
+  }
+});
+
+/** Makes the server's next answers of another version, then those of `later`. */
+const renewing = async (page: any, later: (route: any) => Promise<void>) => {
+  const calls = await answering(page, 'show_brain_regions', ({ structuredContent }, call) => {
+    if (call === 1) OTHERS.unnumbered!(structuredContent);
+  });
+  await page.route('**/mcp', async (route: any) => {
+    const { method } = route.request().postDataJSON() ?? {};
+    await (method === 'tools/call' && calls.length ? later(route) : route.fallback());
+  });
+};
+/** The server's own answer to a request, where it can read no file. */
+async function unread(regions: string[]) {
+  const client = new Client({ name: 'test', version: '0.0.0' });
+  const [ours, theirs] = InMemoryTransport.createLinkedPair();
+  const server = createServer(() => Promise.reject(new Error('planes/axial/0.json: 404')));
+  await Promise.all([server.connect(theirs), client.connect(ours)]);
+  return client.callTool({ name: 'show_brain_regions', arguments: { regions } });
+}
+const answer = (route: any, result: object) =>
+  route.fulfill({ json: { jsonrpc: '2.0', id: route.request().postDataJSON().id, result } });
+
+test('a second request that fails can be made again', async () => {
+  const result = await unread(['thalamus']);
+  const failures: Record<string, (route: any) => Promise<void>> = {
+    'no connection': (route) => route.abort(),
+    'a file the server cannot read': (route) => answer(route, result),
+  };
+  for (const [failure, fail] of Object.entries(failures)) {
+    let failing = true;
+    const { page, view, text } = await open(
+      'region=thalamus',
+      (page) => renewing(page, (route) => (failing ? fail(route) : route.fallback())),
+      '.message #status',
+    );
+    assert.equal(await text('#status'), 'The 3D view could not be drawn.', failure);
+    failing = false;
+    await view.locator('#retry').click();
+    await view.locator('#section canvas[aria-label*=Thalamus]').waitFor();
+    assert.equal(await view.locator('#status').isHidden(), true);
+    await page.close();
+  }
+});
+
+test('a second request that is refused gives the reason, and offers no retry', async () => {
+  const result = await unread(['pineal recess']);
+  const { view, text } = await open(
+    'region=thalamus',
+    (page) => renewing(page, (route) => answer(route, result)),
+    '.message #status',
+  );
+  assert.equal(await text('#status'), 'This view has no region named “pineal recess”.');
+  assert.equal(await view.locator('#retry').isHidden(), true);
+});
+
+test('a section of another version leaves the picture in place, and offers no retry', async () => {
+  const { view, text } = await open('region=thalamus', (page) =>
+    answering(page, 'read_mri_section', ({ structuredContent }) => structuredContent.format++),
+  );
+  const slider = view.locator('#section input');
+  const start = await slider.inputValue();
+  await slide(view, 11);
+  await view.locator('#section p').filter({ hasText: 'from an earlier version' }).waitFor();
+  assert.equal(await view.locator('#section button').isHidden(), true);
+  assert.notEqual(start, '11');
+  assert.equal(await slider.inputValue(), start);
+  assert.equal(await view.locator('#status').isHidden(), true);
+  assert.equal(await view.locator('#stage canvas').isVisible(), true);
+  assert.match(await text('#key'), /Thalamus/);
+  assert.equal(await view.locator('#about').isVisible(), true);
 });
 
 test('the view speaks French, letters included', async () => {
@@ -203,7 +346,7 @@ test('the brainstem and the cerebellum are named on the MRI too, and the right s
     [53, /^Hippocampal formation · right/],
   ] as const) {
     await tap(...within(label));
-    await view.locator('#tapped span').filter({ hasText: said }).waitFor({ timeout: 2000 });
+    await view.locator('#tapped span').filter({ hasText: said }).waitFor();
   }
 });
 
@@ -297,7 +440,7 @@ test('the arrow keys turn the brain from below as from anywhere, and Enter names
   await press('ArrowUp', 12);
   assert.deepEqual([await edge('top'), await edge('left')], ['S', 'L']);
   await press('Enter', 1);
-  await view.locator('#tapped span').filter({ hasText: ' · ' }).waitFor({ timeout: 2000 });
+  await view.locator('#tapped span').filter({ hasText: ' · ' }).waitFor();
 });
 
 test('a 3D view that cannot start says so, legibly, and can be tried again', async () => {
@@ -358,7 +501,7 @@ test('a refusal in full screen is legible and leaves the way out', async () => {
   assert.equal(await view.locator('#section').isHidden(), true);
   assert.deepEqual(behind, ['rgba(0, 0, 0, 0)', 'rgb(35, 42, 48)']);
   await view.locator('#size').click();
-  await view.locator('body:not(.full)').waitFor({ timeout: 5000 });
+  await view.locator('body:not(.full)').waitFor();
 });
 
 test('what two structures share, their notes and a link that does not open are written out', async () => {
@@ -570,7 +713,7 @@ test('streamlines are named by a tap, on the brain and on the MRI', async () => 
   const { page, view, boxOf, text } = await open('region=arcuate%20fasciculus');
   const brain = await boxOf('#stage canvas');
   await page.mouse.click(brain.x + brain.width * 0.5, brain.y + brain.height * 0.33);
-  await view.locator('#tapped span').filter({ hasText: name }).waitFor({ timeout: 5000 });
+  await view.locator('#tapped span').filter({ hasText: name }).waitFor();
   assert.match(await text('#key p'), /red left–right, green front–back, blue up–down/);
 
   // The section has moved to the tap and drawn its ring there, on a streamline.
@@ -603,9 +746,9 @@ test('streamlines are named by a tap, on the brain and on the MRI', async () => 
   assert.ok(spot.most > 4, 'no streamline is drawn on the section');
   // Off the brain first, so that the name read next is the second tap's.
   await page.mouse.click(brain.x + 4, brain.y + 4);
-  await view.locator('#tapped span').filter({ hasNotText: name }).waitFor({ timeout: 5000 });
+  await view.locator('#tapped span').filter({ hasNotText: name }).waitFor();
   await page.mouse.click(box.x + spot.x * box.width, box.y + spot.y * box.height);
-  await view.locator('#tapped span').filter({ hasText: name }).waitFor({ timeout: 5000 });
+  await view.locator('#tapped span').filter({ hasText: name }).waitFor();
 });
 
 test('a gyrus is hidden by the folds in front of it', async () => {
@@ -649,7 +792,7 @@ test('a picture appears after a name that was refused', async () => {
   await page.evaluate(() => (window as any).ask({ regions: ['prefrontal cortex'] }));
   await view.locator('.message').waitFor();
   await page.evaluate(() => (window as any).ask({ regions: ['putamen'] }));
-  await view.locator('#section canvas[aria-label*=Putamen]').waitFor({ timeout: 5000 });
+  await view.locator('#section canvas[aria-label*=Putamen]').waitFor();
   assert.equal(await view.locator('#status').isHidden(), true);
 });
 

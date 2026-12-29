@@ -22,6 +22,13 @@ export const sideAt = (at: number) => (Math.abs(at) <= 6 ? null : at < 0 ? 'left
 /** Of the cortical solids and their cuts: 16-bit steps reach ±327 mm. */
 export const STEP_MM = 0.01;
 
+/**
+ * Of what the tools answer. A conversation keeps its answers, and a page of another version may be
+ * given them: raise the number with any change to `Shown`, `Section`, `STEP_MM`, the values of
+ * `View` or the order of `Catalogue.parcels`.
+ */
+export const FORMAT = 1;
+
 /** A section of the scan, as the view receives it. Millimetres are the scan's own R, A, S. */
 export interface Section {
   plane: Plane;
