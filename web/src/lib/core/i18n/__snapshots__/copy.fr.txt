@@ -1205,6 +1205,7 @@
   "subject": "Sujet",
   "scanName": "Votre IRM",
   "scanFailed": "Échec",
+  "scanCheck": "Contour à vérifier",
   "subjectKind": {
    "individual": "Individuel",
    "template": "Gabarit"
@@ -1320,6 +1321,7 @@
    "[\"Alpha\"] → \"Alpha représentés\"",
    "[\"\"] → \" représentés\""
   ],
+  "withoutLesion": "La lésion délimitée en est exclue.",
   "smallBrain": "Le cerveau de cette personne est petit<NNBSP>: 888<NNBSP>cm³, contre 1<NNBSP>133<NNBSP>cm³ en moyenne chez les 26 adultes de ce jeu de données.",
   "centroid": "Centroïde",
   "sourceLabel": "Étiquette source",
@@ -1935,51 +1937,6 @@
   ]
  },
  "disorders": {
-  "heading": "Différences cas–témoins",
-  "compare": "Explorer les deux hémisphères · toutes les estimations",
-  "measure": {
-   "thickness": "Épaisseur corticale, patients moins témoins (d<NBSP>de<NBSP>Cohen)",
-   "volume": "Volume ajusté à la taille de la tête, patients moins témoins (d<NBSP>de<NBSP>Cohen)"
-  },
-  "direction": {
-   "thickness": {
-    "smaller": "plus mince",
-    "larger": "plus épais"
-   },
-   "volume": {
-    "smaller": "plus petit",
-    "larger": "plus grand"
-   }
-  },
-  "pooled": "les deux côtés réunis",
-  "beyondPaper": "non significatif dans l’article",
-  "none": "Aucune différence d’un trouble ne survit ici au taux de fausses découvertes de son tableau.",
-  "paint": [
-   "[\"Alpha\",\"\"] → \"Peindre Alpha, , sur le cerveau\"",
-   "[\"\",\"Alpha\"] → \"Peindre , Alpha, sur le cerveau\""
-  ],
-  "shown": [
-   "[\"Alpha\"] → \"Sur le cerveau<NNBSP>: Alpha.\"",
-   "[\"\"] → \"Sur le cerveau<NNBSP>: .\""
-  ],
-  "cohort": [
-   "[\"Alpha\",\"\"] → \"Les effectifs médians par région étaient de Alpha patients et  témoins\"",
-   "[\"\",\"Alpha\"] → \"Les effectifs médians par région étaient de  patients et Alpha témoins\""
-  ],
-  "note": [
-   "[\"Alpha\"] → \"Les groupes de travail du consortium ENIGMA ont comparé patients et témoins dans plusieurs centres. Les ajustements varient selon l’étude et la mesure. Seules les différences qui survivent au taux de fausses découvertes de Alpha de chaque tableau sont listées. Elles comparent des moyennes de groupes. Les groupes se recouvrent, à environ 92<NNBSP>% pour d<NBSP>=<NBSP>0,2 et à 34<NNBSP>% pour d<NBSP>=<NBSP>1,9, si bien qu’aucune différence ne décrit une personne.\"",
-   "[\"\"] → \"Les groupes de travail du consortium ENIGMA ont comparé patients et témoins dans plusieurs centres. Les ajustements varient selon l’étude et la mesure. Seules les différences qui survivent au taux de fausses découvertes de  de chaque tableau sont listées. Elles comparent des moyennes de groupes. Les groupes se recouvrent, à environ 92<NNBSP>% pour d<NBSP>=<NBSP>0,2 et à 34<NNBSP>% pour d<NBSP>=<NBSP>1,9, si bien qu’aucune différence ne décrit une personne.\""
-  ],
-  "basis": {
-   "thickness": "Rapportée par région de Desikan-Killiany, l’atlas sur lequel un trouble peint est montré<NNBSP>; non mesurée dans ce cerveau.",
-   "volume": "Rapporté par structure FreeSurfer<NNBSP>; non mesuré dans ce cerveau."
-  },
-  "unit": [
-   "[\"Alpha\"] → \"Cette unité de l’ensemble pédagogique reçoit les différences rapportées pour toute la structure FreeSurfer «<NBSP>Alpha<NBSP>», qui en contient la plus grande partie.\"",
-   "[\"\"] → \"Cette unité de l’ensemble pédagogique reçoit les différences rapportées pour toute la structure FreeSurfer «<NBSP><NBSP>», qui en contient la plus grande partie.\""
-  ],
-  "paper": "Article",
-  "toolbox": "Données (ENIGMA Toolbox)",
   "keyTitle": [
    "[\"Alpha\"] → \"Alpha<NNBSP>: patients moins témoins\"",
    "[\"\"] → \"<NNBSP>: patients moins témoins\""
@@ -2826,6 +2783,7 @@
   ],
   "sides": "L’hémisphère gauche représente le pied et la main droits, l’hémisphère droit les gauches.",
   "limits": "Ce que la carte laisse de côté",
+  "lesion": "Le cortex occupé par la lésion<NNBSP>: les chiffres portent sur le reste de chaque hémisphère.",
   "group": [
    "[\"Alpha\"] → \"Une moyenne de groupe de Alpha autres adultes, portée sur ce cerveau par ses plissements<NNBSP>: ce n’est pas ce que fait ce cerveau.\"",
    "[\"\"] → \"Une moyenne de groupe de  autres adultes, portée sur ce cerveau par ses plissements<NNBSP>: ce n’est pas ce que fait ce cerveau.\""
@@ -2904,6 +2862,7 @@
    "[12345,0] → \"La part la plus élevée est de 1234500<NNBSP>% à gauche et de 0<NNBSP>% à droite.\""
   ],
   "limits": "Ce que la carte laisse de côté",
+  "lesion": "Le cortex occupé par la lésion<NNBSP>: les chiffres portent sur le reste de chaque hémisphère.",
   "group": [
    "[0] → \"Un chevauchement de groupe de 0 autres personnes, porté sur ce cerveau par ses plissements<NNBSP>: ce ne sont pas les aires du langage de ce cerveau.\"",
    "[1] → \"Un chevauchement de groupe de 1 autres personnes, porté sur ce cerveau par ses plissements<NNBSP>: ce ne sont pas les aires du langage de ce cerveau.\"",
@@ -3286,9 +3245,9 @@
   "title": "Statistiques",
   "lead": [
    "[true] → \"Mesures calculées dans ce navigateur à partir du dossier du sujet. Pas pour le diagnostic.\"",
-   "[false] → \"Estimations tirées de votre IRM T1 dans ce navigateur, à ne pas utiliser pour le diagnostic. La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86<NBSP>ans, à 3<NNBSP>T. Une lésion est étiquetée comme du tissu normal ou non étiquetée.\""
+   "[false] → \"Estimations tirées de votre IRM T1 dans ce navigateur, à ne pas utiliser pour le diagnostic. Les lésions non délimitées sont étiquetées comme tissu normal ou omises.\""
   ],
-  "tested": "La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86<NBSP>ans, à 3<NNBSP>T. Une lésion est étiquetée comme du tissu normal ou non étiquetée.",
+  "unoutlined": "Les lésions non délimitées sont étiquetées comme tissu normal ou omises.",
   "asymmetry": "L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas.",
   "measurements": "Mesures",
   "volumes": "Volumes cérébraux",
@@ -3320,7 +3279,7 @@
    "[true] → \"Corrigés de l’effet de volume partiel sur norm.mgz, comme mri_segstats de FreeSurfer 8.2 donne le Volume_mm3 d’aseg.stats.\"",
    "[false] → \"Nombres de voxels de 1<NNBSP>mm³, sans la correction de volume partiel du Volume_mm3 d’aseg.stats.\""
   ],
-  "structuresAgreement": "Sur les IRM du test, le noyau accumbens était en médiane plus petit que celui de FreeSurfer 8.2 de 26<NNBSP>% à gauche et de 29<NNBSP>% à droite, et l’hippocampe de 11<NNBSP>% et de 10<NNBSP>%. Chez quatre des neuf adultes de 70<NBSP>ans ou plus, le noyau caudé gauche était plus petit de 29 à 51<NNBSP>% et, chez deux d’entre eux, le droit de 26 à 37<NNBSP>%. Par rapport au côté droit, le thalamus, le putamen et le noyau caudé gauches étaient chacun plus petits que ceux de FreeSurfer sur 20 des 21<NBSP>IRM. L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas.",
+  "structuresAgreement": "Le noyau accumbens et l’hippocampe sont en général plus petits que ceux de FreeSurfer 8.2. À partir de 70<NBSP>ans, le noyau caudé peut être beaucoup plus petit. L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas.",
   "fastsurferStructuresNote": "Corrigés de l’effet de volume partiel sur norm.mgz, comme les donne mri_segstats --pv de FreeSurfer 8.2. L’aseg.stats de ce dossier est celui de segstats.py de FastSurfer, qui en diffère.",
   "side": "Côté",
   "surfaces": "Surfaces corticales",
@@ -3351,6 +3310,10 @@
   ],
   "labelsAtEdge": "Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.",
   "backgroundHidden": "Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu<NNBSP>: les intensités affichées et les surfaces peuvent en être faussées.",
+  "lesionCaution": [
+   "[\"Alpha\"] → \"La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10<NNBSP>mm d’elle. Les étiquettes et les surfaces qui l’entourent sont des estimations, faites sur l’IRM dont la lésion a été remplie avec le tissu symétrique de l’autre hémisphère.\"",
+   "[\"\"] → \"La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10<NNBSP>mm d’elle. Elle n’a pas été remplie, car son image en miroir se trouve en partie dans la lésion, si bien que les étiquettes et les surfaces qui l’entourent sont moins sûres.\""
+  ],
   "regions": [
    "[\"Alpha\",1] → \"Régions Alpha (1)\"",
    "[\"\",2] → \"Régions  (2)\"",
@@ -3412,8 +3375,20 @@
    "fit-failed": "Maillé à partir des étiquettes<NNBSP>; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil",
    "subject": "Surfaces blanche et piale du dossier du sujet"
   },
+  "lesion": "Contour de la lésion",
+  "lesionValue": {
+   "suggestion": [
+    "[\"Alpha\"] → \"Proposé par SynthStroke et accepté\"",
+    "[\"\"] → \"Proposé par SynthStroke et accepté\""
+   ],
+   "file": [
+    "[\"Alpha\"] → \"Fichier de masque Alpha\"",
+    "[\"\"] → \"Fichier de masque \""
+   ]
+  },
   "stages": {
    "segmentation": "Lecture et segmentation",
+   "lesion": "Contour de la lésion",
    "surfaces": "Surfaces corticales",
    "registration": "Recalage",
    "building": "Construction de la vue 3D",
@@ -3551,12 +3526,14 @@
   "stages": {
    "reading": "Lecture de l’IRM…",
    "segmenting": "Segmentation…",
+   "outlining": "Contour de la lésion…",
    "fitting": "Ajustement des surfaces corticales…",
    "registering": "Recalage du cortex…",
    "building": "Construction de la vue 3D…",
    "lobules": "Étiquetage des lobules cérébelleux…",
    "measuring": "Mesure du dossier…"
   },
+  "outlineWaits": "Vérifiez le contour de la lésion pour continuer.",
   "reasons": {
    "device": "Ce navigateur n’a pas pu exécuter la segmentation. Un Chrome, Edge ou Safari récent sur un ordinateur convient le mieux.",
    "download": "Un modèle n’a pas pu être téléchargé. Vérifiez la connexion, puis rouvrez l’IRM.",
@@ -3748,7 +3725,7 @@
    "t1Body": "Estimations uniquement, sans export CSV. Vérifiez la pondération en T1 et la couverture de toute la tête.",
    "subject": "Dossier de sujet",
    "subjectBody": "Mesures calculées à partir des fichiers de reconstruction. Export CSV pour un ou plusieurs sujets. Aucune licence ni WebGPU requis.",
-   "limitsBody": "Pour la recherche uniquement. Pas pour le diagnostic. La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86<NBSP>ans, à 3<NNBSP>T. Une lésion est étiquetée comme du tissu normal ou non étiquetée.",
+   "limitsBody": "Pour la recherche uniquement. Pas pour le diagnostic. Les lésions non délimitées sont étiquetées comme tissu normal ou omises.",
    "file": [
     "[\"Alpha\",\"\"] → \"Alpha · \"",
     "[\"\",\"Alpha\"] → \" · Alpha\""
@@ -3770,6 +3747,7 @@
    "steps": {
     "reading": "Lire le fichier",
     "segmenting": "Segmenter les structures",
+    "outlining": "Délimiter la lésion",
     "fitting": "Ajuster les surfaces corticales",
     "registering": "Recaler le cortex sur fsaverage",
     "building": "Construire la vue 3D",
@@ -3784,6 +3762,67 @@
    "fitFailedNote": "L’ajustement des surfaces s’est arrêté sur la carte graphique de cet appareil. Le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
    "noWebGpu": "Ce navigateur n’a pas WebGPU<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
    "noLicence": "Aucune licence FreeSurfer n’est chargée<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
+   "lesion": {
+    "ask": "Délimiter un ancien AVC",
+    "askBody": "Pour une IRM T1 avec un AVC chronique, pas un dossier de sujet ni une archive Planum. SynthStroke propose un contour que vous vérifiez, ou vous donnez un fichier de masque. La lésion devient une structure à part.",
+    "askWithoutGpu": "Pour une IRM T1 avec un AVC chronique, pas un dossier de sujet ni une archive Planum. Ce navigateur n’a pas WebGPU, si bien qu’aucun contour n’est proposé<NNBSP>: vous donnez un fichier de masque. La lésion devient une structure à part.",
+    "continues": "Vous pouvez fermer cette fenêtre. Elle s’ouvre de nouveau quand le contour est prêt à être vérifié.",
+    "title": "Vérifier le contour de la lésion",
+    "search": {
+     "found": "SynthStroke propose ce contour. Comparez-le à l’IRM sur chaque plan avant de l’utiliser.",
+     "none": "SynthStroke ne propose aucun contour. Cela ne montre pas que le cerveau est sans lésion.",
+     "extent": "Le contour de SynthStroke couvre une trop grande part du cerveau pour être utilisé.",
+     "no-webgpu": "Aucune lésion n’a été recherchée sur l’IRM<NNBSP>: ce navigateur n’a pas WebGPU.",
+     "download": "Aucune lésion n’a été recherchée sur l’IRM<NNBSP>: le modèle n’a pas pu être téléchargé.",
+     "checksum": "Aucune lésion n’a été recherchée sur l’IRM<NNBSP>: le téléchargement du modèle est endommagé.",
+     "failed": "Aucune lésion n’a été recherchée sur l’IRM<NNBSP>: SynthStroke s’est arrêté sur le processeur graphique de cet appareil.",
+     "stopped": "Aucune lésion n’a été recherchée sur l’IRM<NNBSP>: SynthStroke ne répondait plus."
+    },
+    "fromFile": [
+     "[\"Alpha\"] → \"Le contour du fichier Alpha. Vérifiez qu’il se trouve sur la lésion.\"",
+     "[\"\"] → \"Le contour du fichier . Vérifiez qu’il se trouve sur la lésion.\""
+    ],
+    "reading": [
+     "[\"Alpha\"] → \"Lecture de Alpha…\"",
+     "[\"\"] → \"Lecture de …\""
+    ],
+    "refused": [
+     "[\"Alpha\"] → \"Alpha ne peut pas être utilisé.\"",
+     "[\"\"] → \" ne peut pas être utilisé.\""
+    ],
+    "problems": {
+     "unread": "Il ne peut pas être lu comme un seul volume 3D NIfTI ou FreeSurfer en millimètres, avec une seule orientation dans son en-tête.",
+     "empty": "Aucun de ses voxels de valeur supérieure à 0,5 ne se trouve sur cette IRM.",
+     "off-brain": "Moins de la moitié se trouve dans le cerveau. Choisissez un masque tracé sur le fichier de cette IRM.",
+     "extent": "Il couvre une trop grande part du cerveau pour que le reste soit étiqueté."
+    },
+    "plane": "Plan",
+    "slider": {
+     "sagittal": "Coupe sagittale, de gauche à droite",
+     "coronal": "Coupe coronale, d’arrière en avant",
+     "axial": "Coupe axiale, de bas en haut"
+    },
+    "slice": [
+     "[\"Alpha\",\"\"] → \"Alpha sur \"",
+     "[\"\",\"Alpha\"] → \" sur Alpha\""
+    ],
+    "outline": [
+     "[\"Alpha\"] → \"Contour de la lésion, Alpha\"",
+     "[\"\"] → \"Contour de la lésion, \""
+    ],
+    "none": "Aucun contour",
+    "limits": "Limites de SynthStroke",
+    "limitsBody": "Les contours ne sont proposés que pour les AVC chroniques. SynthStroke peut manquer un AVC récent, une tumeur ou une dysplasie corticale, ou délimiter la mauvaise zone. Pas pour le diagnostic.",
+    "again": "Relancer la recherche",
+    "use": "Utiliser ce contour",
+    "file": "Utiliser un fichier de masque…",
+    "ignore": "Continuer sans contour",
+    "save": "Enregistrer le contour",
+    "saving": "Enregistrement…",
+    "saveFailed": "Le contour n’a pas pu être enregistré.",
+    "correct": "Corriger le contour",
+    "correctBody": "Enregistrez le contour, modifiez-le avec votre IRM dans un logiciel comme ITK-SNAP, puis ouvrez-le comme fichier de masque."
+   },
    "progress": "Traitement de votre IRM",
    "elapsed": [
     "[\"Alpha\"] → \"Temps écoulé<NNBSP>: Alpha\"",
@@ -3810,7 +3849,7 @@
    "scan": {
     "shows": "Votre IRM T1, étiquetée par MindSnap de Brainchop<NNBSP>: 68 régions corticales de Desikan-Killiany et 32 structures sous-corticales sur la grille conforme de 1<NNBSP>mm de FreeSurfer. Si le navigateur a WebGPU et que votre licence FreeSurfer est chargée, TopoFit ajuste les surfaces blanche et piale. Leur recalage sur fsaverage reporte Destrieux, HCP-MMP, Julich-Brain et Schaefer sur l’IRM.",
     "source": "Le fichier que vous avez ouvert. Chaque étape s’exécute dans ce navigateur<NNBSP>: le fichier n’est ni téléversé ni porté par un lien.",
-    "caution": "Estimations de modèle, non la reconstruction de FreeSurfer. Sans validation clinique. Pas pour le diagnostic. La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86<NBSP>ans, à 3<NNBSP>T. Une lésion est étiquetée comme du tissu normal ou non étiquetée. L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas."
+    "caution": "Estimations de modèle, non la reconstruction de FreeSurfer. Sans validation clinique. Pas pour le diagnostic. Les lésions non délimitées sont étiquetées comme tissu normal ou omises. L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas."
    },
    "subject": {
     "shows": "Votre dossier de sujet FreeSurfer, dessiné avec les surfaces, les étiquettes et l’épaisseur qu’il contient. Les atlas dont il n’a pas d’annotation sont lus sur fsaverage par son sphere.reg.",
@@ -4217,6 +4256,9 @@
    "[\"\",\"Alpha\"] → \" constats sur Alpha ne peuvent pas apparaître ici<NNBSP>: ils ne sont rattachés à aucune région, ou seulement à des lobules du cervelet, que ce rapport ne mesure pas.\""
   ]
  },
+ "lesionRegion": {
+  "definition": "Tissu délimité comme lésion sur cette IRM, à partir d’une suggestion de SynthStroke acceptée ou d’un fichier de masque. Il n’appartient à aucune région anatomique. Ce contour n’est pas un diagnostic."
+ },
  "mri": {
   "tissueNames": {
    "Unknown": "Non étiqueté",
@@ -4522,6 +4564,53 @@
    "[\"\"] → \" rapportent des différences importantes entre les hémisphères dans cette aire, que ces valeurs regroupées ne montrent pas.\""
   ],
   "dataset": "Jeu de données EBRAINS"
+ },
+ "disordersPanel": {
+  "heading": "Différences cas–témoins",
+  "compare": "Explorer les deux hémisphères · toutes les estimations",
+  "measure": {
+   "thickness": "Épaisseur corticale, patients moins témoins (d<NBSP>de<NBSP>Cohen)",
+   "volume": "Volume ajusté à la taille de la tête, patients moins témoins (d<NBSP>de<NBSP>Cohen)"
+  },
+  "direction": {
+   "thickness": {
+    "smaller": "plus mince",
+    "larger": "plus épais"
+   },
+   "volume": {
+    "smaller": "plus petit",
+    "larger": "plus grand"
+   }
+  },
+  "pooled": "les deux côtés réunis",
+  "beyondPaper": "non significatif dans l’article",
+  "none": "Aucune différence d’un trouble ne survit ici au taux de fausses découvertes de son tableau.",
+  "paint": [
+   "[\"Alpha\",\"\"] → \"Peindre Alpha, , sur le cerveau\"",
+   "[\"\",\"Alpha\"] → \"Peindre , Alpha, sur le cerveau\""
+  ],
+  "shown": [
+   "[\"Alpha\"] → \"Sur le cerveau<NNBSP>: Alpha.\"",
+   "[\"\"] → \"Sur le cerveau<NNBSP>: .\""
+  ],
+  "cohort": [
+   "[\"Alpha\",\"\"] → \"Les effectifs médians par région étaient de Alpha patients et  témoins\"",
+   "[\"\",\"Alpha\"] → \"Les effectifs médians par région étaient de  patients et Alpha témoins\""
+  ],
+  "note": [
+   "[\"Alpha\"] → \"Les groupes de travail du consortium ENIGMA ont comparé patients et témoins dans plusieurs centres. Les ajustements varient selon l’étude et la mesure. Seules les différences qui survivent au taux de fausses découvertes de Alpha de chaque tableau sont listées. Elles comparent des moyennes de groupes. Les groupes se recouvrent, à environ 92<NNBSP>% pour d<NBSP>=<NBSP>0,2 et à 34<NNBSP>% pour d<NBSP>=<NBSP>1,9, si bien qu’aucune différence ne décrit une personne.\"",
+   "[\"\"] → \"Les groupes de travail du consortium ENIGMA ont comparé patients et témoins dans plusieurs centres. Les ajustements varient selon l’étude et la mesure. Seules les différences qui survivent au taux de fausses découvertes de  de chaque tableau sont listées. Elles comparent des moyennes de groupes. Les groupes se recouvrent, à environ 92<NNBSP>% pour d<NBSP>=<NBSP>0,2 et à 34<NNBSP>% pour d<NBSP>=<NBSP>1,9, si bien qu’aucune différence ne décrit une personne.\""
+  ],
+  "basis": {
+   "thickness": "Rapportée par région de Desikan-Killiany, l’atlas sur lequel un trouble peint est montré<NNBSP>; non mesurée dans ce cerveau.",
+   "volume": "Rapporté par structure FreeSurfer<NNBSP>; non mesuré dans ce cerveau."
+  },
+  "unit": [
+   "[\"Alpha\"] → \"Cette unité de l’ensemble pédagogique reçoit les différences rapportées pour toute la structure FreeSurfer «<NBSP>Alpha<NBSP>», qui en contient la plus grande partie.\"",
+   "[\"\"] → \"Cette unité de l’ensemble pédagogique reçoit les différences rapportées pour toute la structure FreeSurfer «<NBSP><NBSP>», qui en contient la plus grande partie.\""
+  ],
+  "paper": "Article",
+  "toolbox": "Données (ENIGMA Toolbox)"
  },
  "bilateral-effects": {
   "measure": "Mesure",

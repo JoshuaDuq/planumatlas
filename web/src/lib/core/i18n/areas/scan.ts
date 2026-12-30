@@ -105,12 +105,15 @@ export const en = {
   stages: {
     reading: 'Reading the scan…',
     segmenting: 'Segmenting…',
+    outlining: 'Outlining the lesion…',
     fitting: 'Fitting the cortical surfaces…',
     registering: 'Registering the cortex…',
     building: 'Building the 3D view…',
     lobules: 'Labelling the cerebellar lobules…',
     measuring: 'Measuring the folder…',
   },
+  // In the stage's place while the dialog waits for the reader to check a lesion's outline.
+  outlineWaits: 'Check the lesion outline to continue.',
   // Why a scan could not be segmented, by ScanError code (core/user-scan/scan-error.ts).
   reasons: {
     device:
@@ -292,7 +295,7 @@ export const en = {
     subject: 'Subject folder',
     subjectBody:
       'Measurements from reconstructed files. Export one subject or a batch as CSV. No licence or WebGPU required.',
-    limitsBody: `For research use only. Not for diagnosis. ${statisticsEn.tested}`,
+    limitsBody: `For research use only. Not for diagnosis. ${statisticsEn.unoutlined}`,
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     // The planes' accessible name, and the key under them, each entry once it is drawn.
@@ -309,6 +312,7 @@ export const en = {
     steps: {
       reading: 'Read the file',
       segmenting: 'Segment the structures',
+      outlining: 'Outline the lesion',
       fitting: 'Fit the cortical surfaces',
       registering: 'Register the cortex to fsaverage',
       building: 'Build the 3D view',
@@ -324,6 +328,63 @@ export const en = {
       'This browser has no WebGPU: the cortex is meshed from the labels, and no surface area is measured.',
     noLicence:
       'No FreeSurfer licence is loaded: the cortex is meshed from the labels, and no surface area is measured.',
+    // A lesion's outline (features/scan/LesionReview.svelte): the chooser's switch, then the check.
+    lesion: {
+      ask: 'Outline an old stroke',
+      askBody:
+        'For a T1 scan with a chronic stroke, not a subject folder or a Planum archive. SynthStroke suggests an outline and you check it, or you give a mask file. The lesion becomes a structure of its own.',
+      askWithoutGpu:
+        'For a T1 scan with a chronic stroke, not a subject folder or a Planum archive. This browser has no WebGPU, so no outline is suggested: you give a mask file. The lesion becomes a structure of its own.',
+      continues: 'You can close this window. It opens again when the outline is ready to check.',
+      title: 'Check the lesion outline',
+      // How the search ended, by SearchEnd (core/user-scan/lesion/review.ts).
+      search: {
+        found:
+          'SynthStroke suggests this outline. Compare it with the scan on every plane before using it.',
+        none: 'SynthStroke suggests no outline. This does not show that the brain has no lesion.',
+        extent: 'SynthStroke’s outline covers too much of the brain to be used.',
+        'no-webgpu': 'The scan was not searched for a lesion: this browser has no WebGPU.',
+        download: 'The scan was not searched for a lesion: the model could not be downloaded.',
+        checksum: 'The scan was not searched for a lesion: the model did not download intact.',
+        failed:
+          'The scan was not searched for a lesion: SynthStroke stopped on this device’s graphics.',
+        stopped: 'The scan was not searched for a lesion: SynthStroke stopped responding.',
+      },
+      fromFile: (file: string) => `The outline in ${file}. Check that it lies on the lesion.`,
+      reading: (file: string) => `Reading ${file}…`,
+      refused: (file: string) => `${file} cannot be used.`,
+      // By MaskProblem (core/user-scan/lesion/mask-file.ts).
+      problems: {
+        unread:
+          'It cannot be read as one 3-D NIfTI or FreeSurfer volume in millimetres, with one orientation in its header.',
+        empty: 'No voxel of it lies on this scan with a value above 0.5.',
+        'off-brain':
+          'Less than half of it lies in the brain. Choose a mask drawn on this scan’s own file.',
+        extent: 'It covers too much of the brain for the rest to be labelled.',
+      },
+      plane: 'Plane',
+      slider: {
+        sagittal: 'Sagittal slice, left to right',
+        coronal: 'Coronal slice, back to front',
+        axial: 'Axial slice, bottom to top',
+      },
+      slice: (slice: number, slices: number) => `${slice} of ${slices}`,
+      outline: (volume: string) => `Lesion outline, ${volume}`,
+      none: 'No outline',
+      limits: 'Limits of SynthStroke',
+      limitsBody:
+        'Outlines are suggested for chronic strokes only. SynthStroke can miss a recent stroke, a tumour or a cortical dysplasia, or outline the wrong area. Not for diagnosis.',
+      again: 'Search again',
+      use: 'Use this outline',
+      file: 'Use a mask file…',
+      ignore: 'Continue without an outline',
+      save: 'Save the outline',
+      saving: 'Saving…',
+      saveFailed: 'The outline could not be saved.',
+      correct: 'Correct the outline',
+      correctBody:
+        'Save the outline, edit it with your scan in a program such as ITK-SNAP, then open it as a mask file.',
+    },
     progress: 'Processing your scan',
     elapsed: (time: string) => `${time} elapsed`,
     continues:
@@ -349,7 +410,7 @@ export const en = {
         'Your T1, labelled by Brainchop’s MindSnap: 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer’s conformed 1 mm grid. Where the browser has WebGPU and your FreeSurfer licence is loaded, TopoFit fits the white and pial surfaces. Their registration to fsaverage carries Destrieux, HCP-MMP, Julich-Brain and Schaefer onto the scan.',
       source:
         'The file you opened. Every step runs in this browser: the file is not uploaded or carried by a link.',
-      caution: `The labels and surfaces are model estimates, not FreeSurfer’s reconstruction, and not clinically validated. Not for diagnosis. ${statisticsEn.tested} ${statisticsEn.asymmetry}`,
+      caution: `The labels and surfaces are model estimates, not FreeSurfer’s reconstruction, and not clinically validated. Not for diagnosis. ${statisticsEn.unoutlined} ${statisticsEn.asymmetry}`,
     },
     subject: {
       shows:
@@ -515,12 +576,14 @@ export const fr: typeof en = {
   stages: {
     reading: 'Lecture de l’IRM…',
     segmenting: 'Segmentation…',
+    outlining: 'Contour de la lésion…',
     fitting: 'Ajustement des surfaces corticales…',
     registering: 'Recalage du cortex…',
     building: 'Construction de la vue 3D…',
     lobules: 'Étiquetage des lobules cérébelleux…',
     measuring: 'Mesure du dossier…',
   },
+  outlineWaits: 'Vérifiez le contour de la lésion pour continuer.',
   reasons: {
     device:
       'Ce navigateur n’a pas pu exécuter la segmentation. Un Chrome, Edge ou Safari récent sur un ordinateur convient le mieux.',
@@ -692,7 +755,7 @@ export const fr: typeof en = {
     subject: 'Dossier de sujet',
     subjectBody:
       'Mesures calculées à partir des fichiers de reconstruction. Export CSV pour un ou plusieurs sujets. Aucune licence ni WebGPU requis.',
-    limitsBody: `Pour la recherche uniquement. Pas pour le diagnostic. ${statisticsFr.tested}`,
+    limitsBody: `Pour la recherche uniquement. Pas pour le diagnostic. ${statisticsFr.unoutlined}`,
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     view: 'Trois plans de votre IRM',
@@ -707,6 +770,7 @@ export const fr: typeof en = {
     steps: {
       reading: 'Lire le fichier',
       segmenting: 'Segmenter les structures',
+      outlining: 'Délimiter la lésion',
       fitting: 'Ajuster les surfaces corticales',
       registering: 'Recaler le cortex sur fsaverage',
       building: 'Construire la vue 3D',
@@ -721,6 +785,66 @@ export const fr: typeof en = {
       'Ce navigateur n’a pas WebGPU : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
     noLicence:
       'Aucune licence FreeSurfer n’est chargée : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
+    lesion: {
+      ask: 'Délimiter un ancien AVC',
+      askBody:
+        'Pour une IRM T1 avec un AVC chronique, pas un dossier de sujet ni une archive Planum. SynthStroke propose un contour que vous vérifiez, ou vous donnez un fichier de masque. La lésion devient une structure à part.',
+      askWithoutGpu:
+        'Pour une IRM T1 avec un AVC chronique, pas un dossier de sujet ni une archive Planum. Ce navigateur n’a pas WebGPU, si bien qu’aucun contour n’est proposé\u202f: vous donnez un fichier de masque. La lésion devient une structure à part.',
+      continues:
+        'Vous pouvez fermer cette fenêtre. Elle s’ouvre de nouveau quand le contour est prêt à être vérifié.',
+      title: 'Vérifier le contour de la lésion',
+      search: {
+        found:
+          'SynthStroke propose ce contour. Comparez-le à l’IRM sur chaque plan avant de l’utiliser.',
+        none: 'SynthStroke ne propose aucun contour. Cela ne montre pas que le cerveau est sans lésion.',
+        extent:
+          'Le contour de SynthStroke couvre une trop grande part du cerveau pour être utilisé.',
+        'no-webgpu':
+          'Aucune lésion n’a été recherchée sur l’IRM\u202f: ce navigateur n’a pas WebGPU.',
+        download:
+          'Aucune lésion n’a été recherchée sur l’IRM\u202f: le modèle n’a pas pu être téléchargé.',
+        checksum:
+          'Aucune lésion n’a été recherchée sur l’IRM\u202f: le téléchargement du modèle est endommagé.',
+        failed:
+          'Aucune lésion n’a été recherchée sur l’IRM\u202f: SynthStroke s’est arrêté sur le processeur graphique de cet appareil.',
+        stopped: 'Aucune lésion n’a été recherchée sur l’IRM\u202f: SynthStroke ne répondait plus.',
+      },
+      fromFile: (file: string) =>
+        `Le contour du fichier ${file}. Vérifiez qu’il se trouve sur la lésion.`,
+      reading: (file: string) => `Lecture de ${file}…`,
+      refused: (file: string) => `${file} ne peut pas être utilisé.`,
+      problems: {
+        unread:
+          'Il ne peut pas être lu comme un seul volume 3D NIfTI ou FreeSurfer en millimètres, avec une seule orientation dans son en-tête.',
+        empty: 'Aucun de ses voxels de valeur supérieure à 0,5 ne se trouve sur cette IRM.',
+        'off-brain':
+          'Moins de la moitié se trouve dans le cerveau. Choisissez un masque tracé sur le fichier de cette IRM.',
+        extent: 'Il couvre une trop grande part du cerveau pour que le reste soit étiqueté.',
+      },
+      plane: 'Plan',
+      slider: {
+        sagittal: 'Coupe sagittale, de gauche à droite',
+        coronal: 'Coupe coronale, d’arrière en avant',
+        axial: 'Coupe axiale, de bas en haut',
+      },
+      slice: (slice: number, slices: number) => `${slice} sur ${slices}`,
+      outline: (volume: string) => `Contour de la lésion, ${volume}`,
+      none: 'Aucun contour',
+      limits: 'Limites de SynthStroke',
+      limitsBody:
+        'Les contours ne sont proposés que pour les AVC chroniques. SynthStroke peut manquer un AVC récent, une tumeur ou une dysplasie corticale, ou délimiter la mauvaise zone. Pas pour le diagnostic.',
+      again: 'Relancer la recherche',
+      use: 'Utiliser ce contour',
+      file: 'Utiliser un fichier de masque…',
+      ignore: 'Continuer sans contour',
+      save: 'Enregistrer le contour',
+      saving: 'Enregistrement…',
+      saveFailed: 'Le contour n’a pas pu être enregistré.',
+      correct: 'Corriger le contour',
+      correctBody:
+        'Enregistrez le contour, modifiez-le avec votre IRM dans un logiciel comme ITK-SNAP, puis ouvrez-le comme fichier de masque.',
+    },
     progress: 'Traitement de votre IRM',
     elapsed: (time: string) => `Temps écoulé : ${time}`,
     continues:
@@ -742,7 +866,7 @@ export const fr: typeof en = {
         'Votre IRM T1, étiquetée par MindSnap de Brainchop : 68 régions corticales de Desikan-Killiany et 32 structures sous-corticales sur la grille conforme de 1 mm de FreeSurfer. Si le navigateur a WebGPU et que votre licence FreeSurfer est chargée, TopoFit ajuste les surfaces blanche et piale. Leur recalage sur fsaverage reporte Destrieux, HCP-MMP, Julich-Brain et Schaefer sur l’IRM.',
       source:
         'Le fichier que vous avez ouvert. Chaque étape s’exécute dans ce navigateur : le fichier n’est ni téléversé ni porté par un lien.',
-      caution: `Estimations de modèle, non la reconstruction de FreeSurfer. Sans validation clinique. Pas pour le diagnostic. ${statisticsFr.tested} ${statisticsFr.asymmetry}`,
+      caution: `Estimations de modèle, non la reconstruction de FreeSurfer. Sans validation clinique. Pas pour le diagnostic. ${statisticsFr.unoutlined} ${statisticsFr.asymmetry}`,
     },
     subject: {
       shows:

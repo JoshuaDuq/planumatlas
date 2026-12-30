@@ -9,6 +9,7 @@ import {
   type BatchScan,
   type BatchState,
 } from './batch.ts';
+import type { LesionReview } from './lesion/review.ts';
 import type { ScanListener } from './open.ts';
 import { ScanError } from './scan-error.ts';
 import { STATISTICS_FILE, type ScanStatistics } from './statistics.ts';
@@ -284,6 +285,20 @@ describe('a batch run', () => {
     listeners[0]!.onProgress({ stage: 'building', fraction: null });
     expect(told).toHaveLength(before);
     settle[1]!.resolve(built('ernie'));
+    await ran;
+  });
+
+  it('answers a lesion’s review by itself, and goes on without one', async () => {
+    const { given, settle, listeners } = route();
+    const ran = runBatch([folder('a')], given, () => {}, new AbortController().signal);
+    await vi.waitFor(() => expect(listeners).toHaveLength(1));
+    const outline = new Uint8Array(1);
+    const answer = await listeners[0]!.onReview({
+      search: 'found',
+      lesion: { from: 'suggestion', outline },
+    } as LesionReview);
+    expect(answer).toBe('ignore');
+    settle[0]!.resolve(built('a'));
     await ran;
   });
 

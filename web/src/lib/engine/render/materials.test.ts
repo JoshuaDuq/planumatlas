@@ -3,6 +3,7 @@ import { Color, SRGBColorSpace, ShaderLib } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 import { test } from 'vitest';
 import { anatomies, readModel } from '../../core/catalog/test-support.ts';
+import { asegLabel, LESION_CODES } from '../../core/user-scan/mindsnap.ts';
 import type { Region } from '../../types/index.ts';
 import { createAnatomicalMaterial, stageLegible, tissueColor } from './materials.ts';
 import type { AnatomicalUserData } from './materials.ts';
@@ -33,6 +34,15 @@ test('SHADER-01 a region is drawn in its tissue class: the declared tissue, then
   }
   assert.equal(colour({}), '#b09387');
   assert.equal(colour({ tissue: 'fluid', source_name: 'Central canal' }), '#67777c');
+});
+
+test('a lesion keeps its published colour where structures take their tissue’s', () => {
+  for (const code of Object.values(LESION_CODES)) {
+    const { name, color } = asegLabel(code)!;
+    const [r, g, b] = color.map((channel) => channel / 255) as [number, number, number];
+    const drawn = new Color(tissueColor({ kind: 'structure', source_name: name }, palette));
+    assert.equal(drawn.getHex(), new Color().setRGB(r, g, b, SRGBColorSpace).getHex(), name);
+  }
 });
 
 test('FreeSurfer white matter hypointensities keep the white matter tint on cuts', () => {

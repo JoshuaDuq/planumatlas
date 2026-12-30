@@ -2,7 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { GRID, shadedAnatomy } from './anatomy.ts';
 import { annotationName, colourTable, writeVertexValues } from './annotation.ts';
 import { readAnnotation } from './annotation-test-support.ts';
-import { EXPORT_README, EXPORT_STATISTICS, EXPORT_T1, scanExport } from './export.ts';
+import {
+  EXPORT_LABELS,
+  EXPORT_README,
+  EXPORT_STATISTICS,
+  EXPORT_T1,
+  scanExport,
+} from './export.ts';
 import { scanFiles, wholeFiles } from './files.ts';
 import { GRID_TO_SCANNER, syntheticScan } from './files-test-support.ts';
 import { readLayers } from './fsaverage/read.ts';
@@ -20,6 +26,7 @@ import type { HemisphereSurfaces } from './topofit/surfaces.ts';
 import { scanVolumes } from './volumes.ts';
 import { readZip } from './zip-test-support.ts';
 import type { CoordinateSpaces } from '../../types/index.ts';
+import { readNifti } from '../user-map/nifti.ts';
 import {
   buffers,
   buildSubject,
@@ -113,7 +120,7 @@ describe('the anatomy of a subject', () => {
     expect(readme).toContain('label/lh.HCPMMP1.annot, label/rh.HCPMMP1.annot');
     expect(readme).toContain('aparc and aparc.a2009s are the folder’s own');
     expect(readme).not.toContain('MindSnap');
-    expect(readme).not.toContain('The T1 method');
+    expect(readme).not.toContain('Unoutlined lesions');
     expect(readAnnotation(entries.get('bert-planum/label/rh.HCPMMP1.annot')!).values).toHaveLength(
       vertices.length,
     );
@@ -287,9 +294,20 @@ describe('the anatomy of a subject', () => {
         }),
       };
     };
+    /** The front of the left hemisphere, 13 mm or more from its centre, as a lesion; its voxels. */
+    const outline = (codes: Uint16Array) => {
+      let voxels = 0;
+      codes.forEach((code, v) => {
+        if (!code || v % GRID[0] <= 128 || v < 141 * GRID[0] * GRID[1]) return;
+        codes[v] = 25;
+        voxels++;
+      });
+      return voxels;
+    };
     /** The scan as scan.ts builds it from MindSnap's labels and TopoFit's surfaces. */
-    const fittedScan = async (registered: boolean) => {
+    const fittedScan = async (registered: boolean, lesion?: ScanStatistics['lesion']) => {
       const { codes, t1 } = syntheticScan();
+      if (lesion) outline(codes);
       // White matter off the byte toBytes would scale it to: an archive's bytes are read as they are.
       t1.forEach((byte, voxel) => void (byte === 144 && (t1[voxel] = 150)));
       const surfaces = {
@@ -341,15 +359,17 @@ describe('the anatomy of a subject', () => {
             surfaces: 12,
             registration: registered ? 250 : null,
             building: 4,
+            ...(lesion && { lesion: 9 }),
           },
-          surfaces: surfaceAreas(surfaces),
+          surfaces: surfaceAreas(surfaces, anatomy.inLesion),
+          ...(lesion && { lesion }),
           registration: registered
             ? {
                 left: { distance_error_percent: 18, folds: 0 },
                 right: { distance_error_percent: 17, folds: 1 },
               }
             : null,
-          volumes: scanVolumes(codes, GRID, surfaces),
+          volumes: scanVolumes(codes, GRID, lesion ? null : surfaces),
         }),
       });
       // The contrast read on the scan as acquired, which the archive holds at each vertex.
@@ -359,7 +379,7 @@ describe('the anatomy of a subject', () => {
       };
       return wholeFiles(build, {
         quality: {
-          contrast: contrastByRegion(contrast, anatomy),
+          contrast: contrastByRegion(contrast, anatomy, anatomy.thickness!.fields),
           cnr: { absent: 'scan' },
           wm_snr: { absent: 'scan' },
           euler: { absent: 'template' },
@@ -384,6 +404,51 @@ describe('the anatomy of a subject', () => {
           onProgress() {},
         });
         expectReadBack(saved, reopened, 'sub-01_T1w-planum', 'fitted');
+      }, 120_000);
+
+    for (const [registered, origin] of [
+      [true, { from: 'suggestion', filled: true }],
+      [false, { from: 'file', file: 'mask.nii.gz', filled: false }],
+    ] as const)
+      it(`reads back a lesion ${registered ? 'SynthStroke suggested' : 'from a mask file'}, and says how the labels hold it`, async () => {
+        const lesion = {
+          ...origin,
+          volumes_mm3: { left: outline(syntheticScan().codes), right: 0 },
+          mirrored_in_lesion: registered ? 0 : 0.4,
+        };
+        const saved = await fittedScan(registered, lesion);
+        const { name, bytes } = await scanExport(saved, new Date(2026, 11, 8));
+        const entries = new Map(
+          readZip(bytes).map((entry) => [entry.name.replace(/^[^/]*\//, ''), entry.bytes]),
+        );
+        const readme = new TextDecoder().decode(entries.get(EXPORT_README)).replace(/\s+/g, ' ');
+        expect(readme).toContain('The lesion is 25 (Left-Lesion) and 57 (Right-Lesion).');
+        expect(readme).toContain(
+          registered
+            ? 'SynthStroke suggested its outline, which was accepted. The labels around it, and any surfaces, were made on the scan with the lesion filled'
+            : 'Its outline is the mask file mask.nii.gz. It was not filled',
+        );
+        expect(readme).toContain('0 also in the lesion and within 10 mm of it.');
+        expect(readme).toContain('The medial wall and the lesion are left out.');
+        const labels = inflated(entries.get(EXPORT_LABELS)!);
+        const { volumes } = await readNifti(labels.slice().buffer);
+        expect(volumes[0]!.reduce((sum, code) => sum + +(code === 25), 0)).toBe(
+          lesion.volumes_mm3.left,
+        );
+        const subject = subjectFolder(await unpacked([new File([bytes as BlobPart], name)]))!;
+        stubOcclusionWorkers(cast);
+        const reopened = await subjectFiles(
+          subject.name,
+          await readSubjectFiles(subject),
+          given,
+          fsaverage,
+          { onView() {}, onProgress() {} },
+        );
+        expectReadBack(saved, reopened, 'sub-01_T1w-planum', 'fitted');
+        const statistics = JSON.parse(
+          new TextDecoder().decode(reopened.get(STATISTICS_FILE)),
+        ) as ScanStatistics;
+        expect(statistics.lesion).toEqual(lesion);
       }, 120_000);
 
     it('reads back a scan whose cortex was meshed from the labels, without surfaces', async () => {

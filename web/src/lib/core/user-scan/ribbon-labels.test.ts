@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Envelope, ScanAtlas } from './anatomy.ts';
+import { IN_LESION } from './lesion/cortex.ts';
 import { checkRibbonCut, scanRibbonLabels } from './ribbon-labels.ts';
 
 /** Two triangles a hemisphere, over vertices 0–2 and 3–5. */
@@ -58,6 +59,21 @@ test('refuses labels that do not hold one value per vertex of both envelopes', (
   expect(() => scanRibbonLabels(atlas([5, 5, 5, 9, 9, 9]), envelopes(6, 7))).toThrow(
     'x: 6 right labels for 7 vertices of the pial envelope',
   );
+});
+
+test('a lesion’s vertices are no parcel’s: they have an id of their own, and no parcel drawn is cut there', () => {
+  const inLesion = atlas([5, 5, 5, IN_LESION, IN_LESION, IN_LESION]);
+  inLesion.meshes.splice(1, 1);
+  const { labels, region_ids } = scanRibbonLabels(inLesion, envelopes(6));
+  const [, id] = region_ids as [string, string];
+  expect([...labels].slice(3, 6)).toEqual([1, 1, 1]);
+  expect(inLesion.meshes.map(({ region }) => region.id)).not.toContain(id);
+  expect(id).not.toBe('x:left:-1');
+  expect(() => checkRibbonCut(inLesion, envelopes(6))).not.toThrow();
+  // A parcel still drawn where the lesion took its vertices is refused.
+  expect(() =>
+    checkRibbonCut(atlas([5, 5, 5, IN_LESION, IN_LESION, IN_LESION]), envelopes(6)),
+  ).toThrow('x: the left labels do not cut the parcels drawn');
 });
 
 test('refuses labels that do not cut the parcels drawn: another vertex order, or another id', () => {

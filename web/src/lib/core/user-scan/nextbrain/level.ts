@@ -1,3 +1,4 @@
+import { isLesion } from '../mindsnap.ts';
 import type { ManifestCutAtlas, ManifestDetailLevel, Region } from '../../../types/index.ts';
 import {
   localFiles,
@@ -57,7 +58,11 @@ const json = (value: unknown) =>
 function borrows({ atlas, source_label_id: code }: Region, lobules: boolean): boolean {
   if (atlas === SUBREGION_LEVEL) return !CEREBELLAR_WHITE_MATTER.has(code!);
   if (atlas !== 'aseg') return false;
-  return VENTRICLES_AND_CALLOSUM.has(code!) || (!lobules && CEREBELLAR_CORTEX.has(code!));
+  return (
+    VENTRICLES_AND_CALLOSUM.has(code!) ||
+    isLesion(code!) ||
+    (!lobules && CEREBELLAR_CORTEX.has(code!))
+  );
 }
 
 /** `files`, a build of the scan without the level, with it. */

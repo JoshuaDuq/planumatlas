@@ -2,11 +2,9 @@
 // models are FastSurfer's CerebNet checkpoints v1.0.0 (Kügler, Faber, Bahrami-Rad and Reuter,
 // doi:10.5281/zenodo.10390742, CC BY 4.0), changed by Planum: converted to ONNX with each max
 // pooling's indices and max unpooling rewritten as strided maxima, and weights stored as float16.
-// Each session submits one dispatch at a time and is released before the next view's is made, as
-// TopoFit's are.
-import type { InferenceSession, Tensor } from 'onnxruntime-web/webgpu';
-import { sha256Hex } from '../../assets/asset-cache.ts';
+// Each session is released before the next view's is made, as TopoFit's are.
 import type { Grid } from '../conform.ts';
+import { DeviceFailure, fetchModel, openNetwork, runtime, type ServedModel } from '../network.ts';
 import {
   cerebellarLobules,
   CHANNELS,
@@ -23,7 +21,7 @@ import {
 export type LobuleRefusal =
   'no-webgpu' | 'field-of-view' | 'no-cerebellum' | 'download' | 'checksum' | 'failed' | 'stopped';
 
-const MODELS: Record<Plane, { url: URL; sha256: string }> = {
+const MODELS: Record<Plane, ServedModel> = {
   axial: {
     url: new URL('./cerebnet-axial.onnx', import.meta.url),
     sha256: '84e2461c8217b72a68748164e6cd09237d7af7953f7d2131df2d0bda577f3b3e',
@@ -38,33 +36,11 @@ const MODELS: Record<Plane, { url: URL; sha256: string }> = {
   },
 };
 
-/** A model's bytes, or why they cannot be used: not fetched, or not the bytes published. */
-async function model(plane: Plane): Promise<Uint8Array<ArrayBuffer> | 'download' | 'checksum'> {
-  const { url, sha256: expected } = MODELS[plane];
-  let bytes: Uint8Array<ArrayBuffer>;
-  try {
-    const response = await fetch(url);
-    if (!response.ok) return 'download';
-    bytes = new Uint8Array(await response.arrayBuffer());
-  } catch (error) {
-    console.error(error);
-    return 'download';
-  }
-  return (await sha256Hex(bytes)) === expected ? bytes : 'checksum';
-}
-
-/** onnxruntime's code, or `download` where it could not be fetched, as a model that was not. */
-async function runtime() {
-  try {
-    return await import('onnxruntime-web/webgpu');
-  } catch (error) {
-    console.error(error);
-    return 'download' as const;
-  }
-}
-
 const fetchCerebNet = async () => {
-  const [ort, ...models] = await Promise.all([runtime(), ...PLANES.map(model)]);
+  const [ort, ...models] = await Promise.all([
+    runtime(),
+    ...PLANES.map((plane) => fetchModel(MODELS[plane])),
+  ]);
   if (typeof ort === 'string') return ort;
   const failed = models.find((bytes) => typeof bytes === 'string');
   if (failed) return failed;
@@ -92,24 +68,6 @@ export function loadCerebNet(): ReturnType<typeof fetchCerebNet> {
   return loading;
 }
 
-/** onnxruntime or the GPU device failed under a network: the scan stays as it is. */
-class DeviceFailure extends Error {}
-
-const onDevice = async <T>(work: Promise<T>): Promise<T> => {
-  try {
-    return await work;
-  } catch (cause) {
-    throw new DeviceFailure('CerebNet did not run on this device', { cause });
-  }
-};
-
-const OPTIONS: InferenceSession.SessionOptions = {
-  executionProviders: ['webgpu'],
-  graphOptimizationLevel: 'all',
-  logSeverityLevel: 3,
-  extra: { ep: { webgpuexecutionprovider: { maxNumPendingDispatches: '1' } } },
-};
-
 /**
  * The cerebellar lobules of a conformed T1 (bytes) and its MindSnap codes, as FreeSurfer codes on
  * the same grid, or why there are none. A cerebellum within 5 mm of the scan's edge (`scan`, the
@@ -125,34 +83,11 @@ export async function scanLobules(
   const loaded = await loadCerebNet();
   if (typeof loaded === 'string') return loaded;
   const { ort, models } = loaded;
-  ort.env.wasm.numThreads = 1;
   const open = async (plane: Plane): Promise<ViewNetwork> => {
-    const session = await onDevice(ort.InferenceSession.create(models[plane], OPTIONS));
-    // onnxruntime destroys its device as the last session is released, so each view watches the
-    // device its own session runs on. A device lost while the view runs fails the run rather than
-    // leaving it waiting.
-    const device = (await onDevice(ort.env.webgpu.device)) as {
-      lost: Promise<{ reason: string; message: string }>;
-    };
-    const lost = device.lost.then(({ reason, message }) => {
-      throw new Error(`The GPU device was lost (${reason}): ${message}`);
-    });
-    // Handled by the run it is raced with; the loss as the session is released has none to fail.
-    lost.catch(() => {});
+    const network = await openNetwork(ort, models[plane]);
     return {
-      run: async (stacks, count) => {
-        const feeds = { stack: new ort.Tensor('float32', stacks, [count, CHANNELS, 128, 128]) };
-        const result: Record<string, Tensor> = await onDevice(
-          Promise.race([session.run(feeds), lost]),
-        );
-        const logits = result.logits!;
-        try {
-          return (await onDevice(logits.getData())) as Float32Array;
-        } finally {
-          logits.dispose();
-        }
-      },
-      release: () => onDevice(session.release()),
+      run: (stacks, count) => network.run('stack', stacks, [count, CHANNELS, 128, 128], 'logits'),
+      release: network.release,
     };
   };
   try {

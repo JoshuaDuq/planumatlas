@@ -7,6 +7,7 @@ import {
   measuredLocalFile,
 } from '../core/assets/local-anatomy.ts';
 import type { NextbrainFolder } from '../core/user-scan/nextbrain/folder.ts';
+import type { LesionAnswer, LesionRequest, LesionReview } from '../core/user-scan/lesion/review.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { ScanError, type RegistrationFailure } from '../core/user-scan/scan-error.ts';
 import { STATISTICS_FILE } from '../core/user-scan/statistics.ts';
@@ -84,6 +85,7 @@ async function setup({
   let signal!: AbortSignal;
   let ranUnder: string | null | undefined;
   const ranOn: string[] = [];
+  const askedFor: LesionRequest[] = [];
   const storage = fakeStorage(licence === null ? {} : { [PREF_KEYS.freesurferLicence]: licence });
   let settle!: {
     resolve: (files: Map<string, ArrayBuffer> | null) => void;
@@ -117,7 +119,8 @@ async function setup({
     storage: storage as unknown as Storage,
     ...(keeper && { keeper }),
     ...(runScan && { runScan }),
-    build: (given, under, on, aborts) => {
+    build: (given, under, lesion, on, aborts) => {
+      askedFor.push(lesion);
       ranOn.push(given.name);
       ranUnder = under;
       return waits(on, aborts);
@@ -143,6 +146,7 @@ async function setup({
     kept: storage.store,
     ranUnder: () => ranUnder,
     ranOn,
+    askedFor,
     builtSubjects,
     on: () => listener,
     signal: () => signal,
@@ -1346,4 +1350,133 @@ test('a NextBrain folder joins the open scan as a TractSeg folder does, and is s
   adoptStagedFiles();
   expect(store.takePlaced()).toBe('nextbrain');
   expect(store.takePlaced()).toBeNull();
+});
+
+const REVIEW: LesionReview = {
+  t1: new Uint8Array(1),
+  voxelToWorld: [],
+  scan: { dims: [1, 1, 1], voxelToWorld: [] },
+  centre: [0, 0, 0],
+  search: 'found',
+  lesion: { from: 'suggestion', outline: Uint8Array.of(1) },
+  refused: null,
+};
+
+test('the clock and the figure stand while the scan waits for its lesion to be reviewed', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
+  const { store, work, on, settle, askedFor } = await setup({ licence: null });
+  const reading = store.read(file(), 'search');
+  expect(askedFor).toEqual(['search']);
+  on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
+  expect(work().stages).toEqual(['reading', 'segmenting', 'outlining', 'building', 'lobules']);
+  vi.advanceTimersByTime(4000);
+  on().onProgress({ stage: 'segmenting', fraction: 0 });
+  on().onProgress({ stage: 'outlining', fraction: null });
+  vi.advanceTimersByTime(3000);
+  const before = work();
+  expect(before.review).toBeNull();
+  expect(before.elapsed).toBeCloseTo(7, 3);
+
+  const answered = on().onReview(REVIEW);
+  expect(work().review!.shown).toBe(REVIEW);
+  vi.advanceTimersByTime(600_000);
+  expect(work()).toMatchObject({
+    elapsed: before.elapsed,
+    stageSeconds: before.stageSeconds,
+    share: before.share,
+  });
+  work().review!.answer('use');
+  expect(await answered).toBe('use');
+  expect(work()).toMatchObject({ review: null, reviewed: true });
+  expect(work().elapsed).toBeCloseTo(7, 3);
+  expect(work().share).toBeCloseTo(before.share, 6);
+
+  // Running again, it counts from where it stood, and the stage's time leaves the review out.
+  vi.advanceTimersByTime(2000);
+  expect(work().elapsed).toBeCloseTo(9, 3);
+  expect(work().stageSeconds).toBeCloseTo(5, 3);
+  on().onProgress({ stage: 'building', fraction: null });
+  expect(work().took.outlining).toBeCloseTo(5, 3);
+  settle().resolve(built());
+  await reading;
+});
+
+test('the outline stays up while a mask file is read in its place', async () => {
+  const { store, work, on } = await setup();
+  const reading = store.read(file(), 'search');
+  const replaced = on().onReview(REVIEW);
+  work().review!.answer(file('mask.nii'));
+  await replaced;
+  expect(work().review!.shown).toBe(REVIEW);
+  const next = { ...REVIEW, refused: { file: 'mask.nii', problem: 'empty' } } as const;
+  const answered = on().onReview(next);
+  expect(work().review!.shown).toBe(next);
+  work().review!.answer('ignore');
+  await answered;
+  expect(work().review).toBeNull();
+  store.cancel();
+  await reading;
+});
+
+test('a search run again leaves the outline to be reviewed', async () => {
+  const { store, work, on } = await setup();
+  const reading = store.read(file(), 'search');
+  const answered = on().onReview({ ...REVIEW, search: 'download', lesion: null });
+  work().review!.answer('search');
+  expect(await answered).toBe('search');
+  expect(work()).toMatchObject({ review: null, reviewed: false });
+  store.cancel();
+  await reading;
+});
+
+test('a scan cancelled during the review of its lesion ends idle', async () => {
+  const { store, work, on } = await setup();
+  const reading = store.read(file(), 'search');
+  void on().onReview(REVIEW);
+  const { answer } = work().review!;
+  store.cancel();
+  await reading;
+  expect(store.state).toEqual({ status: 'idle' });
+  answer('use');
+  await Promise.resolve();
+  expect(store.state).toEqual({ status: 'idle' });
+});
+
+test('a registration run again takes the outline last accepted, and none where it was ignored', async () => {
+  const given = { from: 'file', file: 'mask.nii', outline: Uint8Array.of(2) } as const;
+  const { store, work, on, settle, askedFor } = await setup();
+  const answer = async (review: LesionReview, said: LesionAnswer) => {
+    const answered = on().onReview(review);
+    work().review!.answer(said);
+    await answered;
+  };
+  const failsRegistration = async (reading: Promise<void>) => {
+    on().onOpen(built());
+    on().onRegistrationFailed(EXITED);
+    settle().resolve(null);
+    await reading;
+  };
+  const first = store.read(file(), 'search');
+  await answer(REVIEW, file('mask.nii'));
+  await answer({ ...REVIEW, lesion: given }, 'use');
+  await failsRegistration(first);
+
+  const again = store.registerAgain();
+  expect(askedFor).toEqual(['search', given]);
+  expect(work().stages).toContain('outlining');
+  // Failed again, it is still the outline the scan is built around.
+  await failsRegistration(again);
+  const third = store.registerAgain();
+  expect(askedFor[2]).toBe(given);
+  store.cancel();
+  await third;
+
+  const ignored = store.read(file(), 'search');
+  await answer(REVIEW, 'ignore');
+  await failsRegistration(ignored);
+  const without = store.registerAgain();
+  expect(askedFor.slice(3)).toEqual(['search', null]);
+  expect(work().stages).not.toContain('outlining');
+  store.cancel();
+  await without;
 });

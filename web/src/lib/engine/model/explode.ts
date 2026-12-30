@@ -1,6 +1,8 @@
 import { Box3, BufferAttribute, DoubleSide, Matrix4, Ray, Vector3 } from 'three';
 import type { IUniform, Material, Mesh, Object3D } from 'three';
 import type { MeshBVH } from 'three-mesh-bvh';
+import type { Region } from '../../types/index.ts';
+import { rasToWorld } from '../slices/coordinates.ts';
 
 /**
  * Deep pieces move out along their own directions from the centre, each as far as it must to clear
@@ -277,6 +279,25 @@ export function leftRightAxis(left: readonly Mesh[], right: readonly Mesh[]): Ve
     return sum.divideScalar(count);
   };
   return centroid(right).sub(centroid(left)).normalize();
+}
+
+/**
+ * The same axis on a brain with a lesion, from the Desikan-Killiany parcels both hemispheres keep,
+ * each pair counting by its smaller one. An opening moves its hemisphere's whole centroid: one of
+ * 35 mm radius turned CDMD's axis by up to 13°, and this one by 1.0°. Desikan-Killiany serves whatever
+ * atlas is drawn: equal numbers are not homologous parcels in Schaefer.
+ */
+export function pairedLeftRightAxis(regions: ReadonlyMap<string, Region>): Vector3 {
+  const axis = new Vector3();
+  for (const left of regions.values()) {
+    if (left.atlas !== 'desikan' || left.hemisphere !== 'left' || !left.centroid_ras_mm) continue;
+    const right = regions.get(left.id.replace(':left:', ':right:'));
+    if (!right?.centroid_ras_mm) continue;
+    const between = rasToWorld(right.centroid_ras_mm).sub(rasToWorld(left.centroid_ras_mm));
+    axis.addScaledVector(between, Math.min(left.vertex_count!, right.vertex_count!));
+  }
+  if (!axis.length()) throw new Error('No parcel lies on both hemispheres.');
+  return axis.normalize();
 }
 
 /** A box's extent along a unit axis: the least and greatest projections of its corners. */

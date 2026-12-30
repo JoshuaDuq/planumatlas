@@ -22,6 +22,8 @@ export const en = {
   area,
   sides: 'The left hemisphere maps the right foot and hand, the right hemisphere the left.',
   limits: 'What the map leaves out',
+  // On a reader's scan with an outlined lesion.
+  lesion: 'The cortex the lesion takes: the figures cover the rest of each hemisphere.',
   group: (people: number) =>
     `A group average of ${people} other adults, carried onto this brain through its folding: not what this brain does.`,
   floor: (d: number) =>
@@ -51,6 +53,8 @@ export const fr: typeof en = {
   sides:
     'L’hémisphère gauche représente le pied et la main droits, l’hémisphère droit les gauches.',
   limits: 'Ce que la carte laisse de côté',
+  lesion:
+    'Le cortex occupé par la lésion\u202f: les chiffres portent sur le reste de chaque hémisphère.',
   group: (people) =>
     `Une moyenne de groupe de ${people} autres adultes, portée sur ce cerveau par ses plissements : ce n’est pas ce que fait ce cerveau.`,
   floor: (d) =>

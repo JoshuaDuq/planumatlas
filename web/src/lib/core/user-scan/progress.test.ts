@@ -21,6 +21,25 @@ describe('scanStages', () => {
     expect(scanStages(true, false, true)).toEqual(['reading', 'segmenting', 'building', 'lobules']);
     expect(scanStages(false, true, true)).toEqual(['reading', 'segmenting', 'building']);
   });
+
+  it('outlines a lesion between the labels it is drawn over and the surfaces fitted around it', () => {
+    expect(scanStages(true, true, true, true)).toEqual([
+      'reading',
+      'segmenting',
+      'outlining',
+      'fitting',
+      'registering',
+      'lobules',
+      'building',
+    ]);
+    // A mask file needs neither WebGPU nor a licence.
+    expect(scanStages(false, false, false, true)).toEqual([
+      'reading',
+      'segmenting',
+      'outlining',
+      'building',
+    ]);
+  });
 });
 
 describe('scanShare', () => {
@@ -88,6 +107,15 @@ describe('scanShare', () => {
     expect(
       scanShare(scanStages(false, false, false), { stage: 'building', fraction: null }, 0),
     ).toBeCloseTo(11 / 15, 10);
+  });
+
+  it('gives the outlining its own share, and never falls into it or out of it', () => {
+    const outlined = scanStages(true, true, true, true);
+    const at = (stage: 'segmenting' | 'outlining' | 'fitting', fraction: number | null, s = 0) =>
+      scanShare(outlined, { stage, fraction }, s);
+    expect(at('outlining', null, 0)).toBe(at('segmenting', 1));
+    expect(at('outlining', null, 5)).toBeGreaterThan(at('outlining', null, 0));
+    expect(at('outlining', null, 1e6)).toBeLessThan(at('fitting', 0));
   });
 
   it('refuses a stage the scan does not run', () => {

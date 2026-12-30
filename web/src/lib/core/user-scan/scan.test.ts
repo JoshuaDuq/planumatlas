@@ -25,6 +25,20 @@ describe('surfaceAreas', () => {
       vertices: 3,
     });
   });
+
+  it('leaves out each triangle with most of its corners in the lesion, and counts every vertex', () => {
+    // Two such triangles, over vertices 0–2 and 3–5; the pial triangles are 200 mm² each.
+    const both = (positions: Float32Array) => Float32Array.of(...positions, ...positions);
+    const pair = {
+      white: both(hemisphere.white),
+      pial: both(hemisphere.pial),
+      faces: Uint32Array.of(0, 1, 2, 3, 4, 5),
+    };
+    const left = Uint8Array.of(1, 1, 0, 0, 0, 1);
+    const areas = surfaceAreas({ lh: pair, rh: pair }, { left, right: new Uint8Array(6) });
+    expect(areas.left).toEqual({ white_mm2: 50, pial_mm2: 200, vertices: 6 });
+    expect(areas.right).toEqual({ white_mm2: 100, pial_mm2: 400, vertices: 6 });
+  });
 });
 
 describe('whiteToCortex', () => {

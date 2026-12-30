@@ -9,7 +9,7 @@
  *   { plot }                   a plot of scripts/figure_plots.py
  * A panel with `scan` opens that T1 as the reader's scan first; no link carries a scan, so none is linked.
  * with `steps` a reader would take first, `keys` to draw the stage's colour key under the panel, `crop` as
- * fractions of the capture, and `link: false` for a state that another panel's legend link already gives.
+ * fractions of the capture, `outlined` for a plane of Linked MRI with its surface outlines, and `link: false` for a state that another panel's legend link already gives.
  * `state` is exactly what the legend links: the script refuses a state the viewer rewrites.
  */
 
@@ -74,9 +74,11 @@ const hcp = (state, extra, after = [['press', 'Escape']]) => stage({ colors: 'mr
   map: 'hcp-motor', steps: [...openMap('hcp-motor', 'unstated', '10', '25'), ...after], link: false, ...extra,
 });
 
-/** T1 volumes opened as a reader's scan: a published anatomy's own, written as NIfTI by figures.mjs. */
+/** T1 volumes opened as a reader's scan: a published anatomy's own, written as NIfTI by figures.mjs, or a download. */
 export const SCANS = {
   cdmd: { anatomy: 'cdmd', file: 'sub-013_T1w.nii.gz' },
+  // A chronic stroke of the Aphasia Recovery Cohort, 529 days after onset (OpenNeuro ds004884, CC0).
+  stroke: { url: 'https://s3.amazonaws.com/openneuro.org/ds004884/sub-M2075/ses-529/anat/sub-M2075_ses-529_acq-tfl3p2_run-3_T1w.nii.gz' },
 };
 
 // A reader opens their scan from the Subject list; the dialog takes the file and shows it being processed.
@@ -84,6 +86,20 @@ const OPEN_SCAN = [['css', '.data-toggle'], ['click', 'button', 'Open your scanâ
 // The scan once open, then the view a panel shows of it.
 const scan = (view = {}, steps = [], extra) => ({
   state: base, scan: 'cdmd', link: false, steps: [...OPEN_SCAN, ['subject', 'Your scan'], ['hash', view], ...steps], ...extra,
+});
+
+// The same with a lesion searched for: the dialog stops at SynthStroke's outline.
+const OUTLINE_LESION = [
+  ['css', '.data-toggle'], ['click', 'button', 'Open your scanâ€¦'], ['css', 'dialog[open] [role="switch"]'],
+  ['file', 'dialog[open] input[type=file]', 'stroke'], ['shown', '.review-slider', 600_000],
+];
+const PLANES_ALONE = ['style', '.scan-view{border-radius:0!important}.review-slider{display:none!important}'];
+const review = (steps, extra) => ({
+  state: base, scan: 'stroke', link: false, contain: true, scale: 3, viewport: [1400, 1000], steps: [...OUTLINE_LESION, PLANES_ALONE, ...steps], ...extra,
+});
+const strokeScan = (view, steps = [], extra) => ({
+  state: base, scan: 'stroke', link: false,
+  steps: [...OUTLINE_LESION, ['click', 'button', 'Use this outline'], ['subject', 'Your scan'], ['hash', view], ...steps], ...extra,
 });
 
 export const FIGURES = [
@@ -520,6 +536,23 @@ export const FIGURES = [
         shot: 'dialog[open]', themed: true, viewport: [1400, 770],
       }),
     ],
+  },
+  { name: 'your-scan-2', to: 'docs', columns: 5, aspect: 0.4, grid: [[0, 0, 2, 1], [2, 0, 3, 1]], panels: [{ plot: 'scan-dice-age' }, { plot: 'scan-volumes' }] },
+  {
+    name: 'lesions-in-a-scan-1', to: 'docs', columns: 1, aspect: 2.62,
+    panels: [review([], { shot: '.scan-view' }), review([['filled']], { shot: '#filled-scan' })],
+  },
+  {
+    name: 'lesions-in-a-scan-2', to: 'docs', columns: 3, aspect: 1.05,
+    panels: [
+      strokeScan({ view: 'superior' }),
+      strokeScan({ cut: 'coronal', pos: '-8', view: 'anterior' }),
+      strokeScan({ cut: 'coronal', pos: '-8', view: 'anterior' }, [['click', 'button', 'Linked MRI'], NO_OVERLAY], { mri: 'coronal', outlined: true, scale: 4, crop: [0.05, 0.05, 0.95, 0.95] }),
+    ],
+  },
+  {
+    name: 'lesions-in-a-scan-3', to: 'docs', columns: 4, aspect: 0.78, grid: [[0, 0, 2, 1], [2, 0, 1, 1], [3, 0, 1, 1], [0, 1, 4, 1]],
+    panels: [{ plot: 'lesion-outline-dice' }, { plot: 'lesion-surface-error' }, { plot: 'lesion-label-agreement' }, { plot: 'lesion-registration' }],
   },
   {
     // A 1,200 px stage saved at 2x is the figure's own 2,400 px, so the saved image is shown pixel for pixel.

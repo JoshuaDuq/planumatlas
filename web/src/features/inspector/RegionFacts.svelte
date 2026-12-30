@@ -10,6 +10,7 @@
   import { stillShown } from '../../lib/ui/still-shown.ts';
   import { sets } from './morphometry-atlases.ts';
   import { HIPPOCAMPAL_PROJECTIONS } from '../../lib/core/catalog/hippocampal-projection.ts';
+  import { isLesion } from '../../lib/core/catalog/structure-groups.ts';
   import { partlyDrawnVolume, regionVolume } from '../../lib/core/catalog/region-volume.ts';
   import { decimal, formatRas, quantity, withUnit } from '../../lib/core/format.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
@@ -114,6 +115,9 @@
           {#if manifest?.anatomy.id === 'cdmd' && metric !== ABSENT}
             <div class="fact-drawn">{copy.smallBrain}</div>
           {/if}
+          {#if manifest?.scan_statistics?.lesion && !isLesion(region) && metric !== ABSENT}
+            <div class="fact-drawn">{copy.withoutLesion}</div>
+          {/if}
         </dd>
       {/if}
       {#if thickness}
@@ -150,9 +154,12 @@
       <dd class="measure">
         {@render value(place ? framed(formatRas(place, lang), lang, readout.mni) : ABSENT)}
       </dd>
-      {#key `${region.id}:${lang}`}
-        <SourceLabel {region} {lang} />
-      {/key}
+      <!-- A lesion outlined on the scan is no atlas's label. -->
+      {#if !isLesion(region)}
+        {#key `${region.id}:${lang}`}
+          <SourceLabel {region} {lang} />
+        {/key}
+      {/if}
     </dl>
     {#if manifest && onregion && (manifest.anatomy.id === 'cdmd' || manifest.anatomy.id === 'mni152') && sets.includes(region.atlas) && (region.kind === 'cortex' || region.kind === 'structure')}
       <div class="actions">

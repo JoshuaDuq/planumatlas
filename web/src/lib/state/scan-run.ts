@@ -13,6 +13,7 @@ import { withScanTracts } from '../core/diffusion/scan-catalog.ts';
 import { withScanNextbrain } from '../core/user-scan/nextbrain/level.ts';
 import type { BatchScan, BatchState } from '../core/user-scan/batch.ts';
 import type { LobuleRefusal } from '../core/user-scan/cerebnet/lobules.ts';
+import type { LesionAnswer } from '../core/user-scan/lesion/review.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { scanShare, scanStages, SUBJECT_STAGES } from '../core/user-scan/progress.ts';
 import { ScanError, scanChunk, type RegistrationFailure } from '../core/user-scan/scan-error.ts';
@@ -48,7 +49,12 @@ const asks = (event: BeforeUnloadEvent) => event.preventDefault();
 export async function run(
   host: ScanHost,
   name: string,
-  { licensed, subject, opened }: Pick<ScanWork, 'licensed' | 'subject' | 'opened'>,
+  {
+    licensed,
+    subject,
+    opened,
+    outlines,
+  }: Pick<ScanWork, 'licensed' | 'subject' | 'opened'> & { outlines: boolean },
   start: (listener: ScanListener, signal: AbortSignal) => Promise<Map<string, ArrayBuffer> | null>,
 ): Promise<'built' | 'stopped' | RegistrationFailure> {
   if (host.running) throw new Error('A scan is already being segmented.');
@@ -57,8 +63,8 @@ export async function run(
   // A folder is read and built, then measured; a scan's stages follow its device and licence.
   const registers = Boolean(import.meta.env.SCAN_TOOLS);
   const stages = (fits: boolean, registered = registers) =>
-    subject ? SUBJECT_STAGES : scanStages(fits, licensed, registered);
-  const started = performance.now();
+    subject ? SUBJECT_STAGES : scanStages(fits, licensed, registered, outlines);
+  let started = performance.now();
   // When the stage began, and when its step now running did.
   let stageStarted = started;
   let since = started;
@@ -79,12 +85,16 @@ export async function run(
     subject,
     opened,
     lobules: null,
+    review: null,
+    reviewed: false,
     view: { t1: null, labels: null, surfaces: {} },
   };
   host.lobulesRefused = null;
   const report = (change: Partial<ScanWork> = {}) => {
     if (signal.aborted) return;
     work = { ...work, ...change };
+    // The clock stands while the scan waits for its reader.
+    if (work.review) return void (host.state = work);
     const share = scanShare(work.stages, work.progress, secondsSince(since));
     work = {
       ...work,
@@ -130,6 +140,19 @@ export async function run(
           if (next.stage !== stage) stageStarted = performance.now();
           if (next.stage !== stage || next.fraction !== fraction) since = performance.now();
           report({ progress: next, took });
+        },
+        onReview: async (shown) => {
+          const asked = performance.now();
+          const answer = await new Promise<LesionAnswer>((resolve) =>
+            report({ review: { shown, answer: resolve } }),
+          );
+          const waited = performance.now() - asked;
+          started += waited;
+          stageStarted += waited;
+          since += waited;
+          // The outline stays up while a mask file is read in its place.
+          if (!(answer instanceof File)) report({ review: null, reviewed: answer !== 'search' });
+          return answer;
         },
         onView: (update) => {
           const { view } = work;
@@ -283,6 +306,8 @@ export async function runBatch(
                 opened: false,
                 view: { t1: null, labels: null, surfaces: {} },
                 lobules: null,
+                review: null,
+                reviewed: false,
               }
             : { status: 'idle' };
       },

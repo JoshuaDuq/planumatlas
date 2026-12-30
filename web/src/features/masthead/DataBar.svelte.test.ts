@@ -92,6 +92,8 @@ const working = (progress: ScanProgress, share: number, opened = false): UserSca
   subject: false,
   lobules: null,
   view: { t1: null, labels: null, surfaces: {} },
+  review: null,
+  reviewed: false,
 });
 const failed = (): UserScanState => ({
   status: 'error',
@@ -593,6 +595,14 @@ describe('DataBar lists', () => {
     await expect
       .poll(() => status().textContent!.trim())
       .toMatch(/^Registering the cortex…\s+63\s?%$/);
+    // While an outline waits for the reader, the summary says so in place of a share that stands still.
+    scan.state = Object.assign(working({ stage: 'outlining', fraction: 1 }, 0.48), {
+      review: {},
+    }) as unknown as UserScanState;
+    await expect
+      .element(summary())
+      .toHaveAccessibleName(/^Subject Your scan · Check outline, Atlas /);
+    scan.state = working({ stage: 'registering', fraction: 0.3 }, 0.63);
     expect(bar().querySelector('.data-scan-note')).toBeNull();
     // Another subject would drop the scan mid-way.
     expect(option('Subject', 'CDMD sub_014').getAttribute('aria-disabled')).toBe('true');

@@ -8,6 +8,7 @@ import {
   scanPlanes,
   surfaceOutlines,
   viewBuffers,
+  voxelOn,
 } from './view.ts';
 
 const N = VIEW_SIZE;
@@ -89,6 +90,28 @@ describe('labelPlanes', () => {
     expect(rgba(labels.axial, pixel(90, 115))).toEqual([20, 220, 160, 255]);
     // An unlabelled voxel is clear.
     expect(rgba(labels.axial, pixel(0, 0))).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe('a lesion on the planes', () => {
+  const codes = new Uint16Array(N ** 3);
+  codes[voxel(100, 120, 140)] = 25;
+  codes[voxel(100, 120, 141)] = 17;
+
+  it('takes its own colour, unlike the structure beside it', () => {
+    const { labels } = labelPlanes(new Uint8Array(N ** 3), codes, [100, 120, 140]);
+    const rgba = (col: number) =>
+      Array.from(labels.sagittal.subarray(pixel(col, 120) * 4, pixel(col, 120) * 4 + 4));
+    expect(rgba(N - 1 - 140)).toEqual([238, 136, 255, 255]);
+    expect(rgba(N - 1 - 141)).toEqual([220, 216, 20, 255]);
+  });
+
+  it('is found at the voxel each plane shows at a pixel', () => {
+    const at: [number, number, number] = [100, 120, 140];
+    // Each plane's edges: anterior or the patient's right at the left, superior or anterior on top.
+    expect(voxelOn('sagittal', N - 1 - 141, 119, at)).toEqual([100, 119, 141]);
+    expect(voxelOn('coronal', 99, 119, at)).toEqual([99, 119, 140]);
+    expect(voxelOn('axial', 99, N - 1 - 141, at)).toEqual([99, 120, 141]);
   });
 });
 

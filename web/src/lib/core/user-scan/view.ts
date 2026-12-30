@@ -2,7 +2,7 @@
 // mindsnap's labels on the same planes, then TopoFit's surfaces where they cross them.
 import type { NiftiImage } from '../user-map/nifti.ts';
 import { targetToSource } from './conform.ts';
-import { ASEG_LABELS, DESIKAN_LABELS, isCortex } from './mindsnap.ts';
+import { asegLabel, DESIKAN_LABELS, isCortex } from './mindsnap.ts';
 import type { Dims } from './mesh.ts';
 import { sectionMesh } from './section-mesh.ts';
 import type { HemisphereSurfaces } from './topofit/surfaces.ts';
@@ -57,6 +57,10 @@ const VOXEL_OF: Planes<(col: number, row: number, at: Dims) => Dims> = {
   coronal: (col, row, at) => [col, row, at[2]],
   axial: (col, row, at) => [col, at[1], N - 1 - row],
 };
+
+/** The conformed voxel `plane` shows at a pixel, for the plane through `at`. */
+export const voxelOn = (plane: ViewPlane, col: number, row: number, at: Dims): Dims =>
+  VOXEL_OF[plane](col, row, at);
 
 function eachPixel(visit: (plane: ViewPlane, pixel: number, voxel: Dims) => void, at: Dims) {
   for (const plane of VIEW_PLANES)
@@ -152,7 +156,7 @@ export function brainCentre(codes: Uint16Array): Dims {
 }
 
 const colourOf = (code: number) =>
-  isCortex(code) ? DESIKAN_LABELS.get(code % 1000)?.color : ASEG_LABELS.get(code)?.color;
+  isCortex(code) ? DESIKAN_LABELS.get(code % 1000)?.color : asegLabel(code)?.color;
 
 /** The conformed scan and its labels' colours (FreeSurfer's, opaque where a voxel is labelled) through `at`. */
 export function labelPlanes(

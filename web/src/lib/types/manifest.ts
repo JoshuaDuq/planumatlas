@@ -160,6 +160,8 @@ export interface Manifest {
     review?: boolean;
     cortex: 'fitted' | 'no-webgpu' | 'no-licence' | 'fit-failed' | 'subject';
     input_file: string;
+    /** Whose outline its lesion has: SynthStroke's suggestion or the reader's own mask; absent without one. */
+    lesion?: 'suggestion' | 'file';
     /** Of a scan read back from an archive Planum saved: the archive's folder. */
     archive?: string;
   };
@@ -316,10 +318,14 @@ export interface BodyMapHemisphere {
   /** The body side whose foot and hand this hemisphere maps. */
   moves: 'left' | 'right';
   strip_mm2: number;
-  assigned_share: number;
+  /** Null where a lesion takes the whole strip. */
+  assigned_share: number | null;
   area_mm2: Record<BodyPart, number>;
-  /** The share of each part's map above the floor that lies off the strip, which the map leaves out. */
-  off_strip_share: Record<BodyPart, number>;
+  /**
+   * The share of each part's map above the floor that lies off the strip, which the map leaves out;
+   * null where a lesion leaves nothing of that map.
+   */
+  off_strip_share: Record<BodyPart, number | null>;
 }
 
 /**
@@ -337,6 +343,8 @@ export interface BodyMap {
   people: number;
   floor: { d: number; z: number };
   hemispheres: Record<'left' | 'right', BodyMapHemisphere>;
+  /** On a scan with a lesion: its cortex is left out of the figures. */
+  lesion?: boolean;
   validation: Record<string, unknown>;
 }
 
@@ -360,8 +368,10 @@ export interface LanguageNetwork {
     'left' | 'right',
     { share_at_least: Record<'0.1' | '0.25' | '0.5', number>; maximum: number }
   >;
-  /** The left hemisphere's part of the share summed over cortex area. */
-  left_share: number;
+  /** The left hemisphere's part of the share summed over cortex area; null on a scan with a lesion. */
+  left_share: number | null;
+  /** On a scan with a lesion: its cortex is left out of the figures. */
+  lesion?: boolean;
   validation: Record<string, unknown>;
   /** The same bytes on the native grid, each cortex voxel in the grey ribbon its nearest vertex's, for the linked MRI. */
   volume: ManifestVolume;

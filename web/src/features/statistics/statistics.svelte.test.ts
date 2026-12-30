@@ -170,7 +170,7 @@ describe('Statistics sheet', () => {
     expect(document.activeElement).toBe(dialog().querySelector('h2'));
     // A T1's figures are estimates, and the sheet says so first.
     expect(dialog().querySelector('.statistics-lead')!.textContent).toBe(
-      'Estimates from your T1, made in this browser and not for diagnosis. The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3\u202fT. A lesion is labelled as normal tissue or left out.',
+      'Estimates from your T1, made in this browser and not for diagnosis. Unoutlined lesions are labelled as normal tissue or omitted.',
     );
     expect(dialog().querySelector('.statistics-warning')).toBeNull();
     // Its estimates leave in no table: the archive alone, with its labels and surfaces.
@@ -187,7 +187,7 @@ describe('Statistics sheet', () => {
       (h) => h.textContent === 'Midline structures',
     )!;
     expect(midline.nextElementSibling!.nextElementSibling!.textContent).toMatch(
-      /^Voxel counts at 1\u202fmm³, without the partial-volume correction of aseg\.stats’ Volume_mm3\. In the test scans, .* Do not read asymmetry from them\.$/,
+      /^Voxel counts at 1\u202fmm³, without the partial-volume correction of aseg\.stats’ Volume_mm3\. The accumbens and the hippocampus are usually smaller than .* Do not read asymmetry from them\.$/,
     );
   });
 

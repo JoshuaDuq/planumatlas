@@ -198,12 +198,13 @@
   // A failed scan is said in the summary until the lists that give its reason are open.
   let seenFailure = $state<unknown>(null);
   // The summary draws what the brain is, the atlas, the colour and the internal anatomy, as its name
-  // does; the reader's scan by name, and how far it has run while it is processed.
+  // does; the reader's scan by name, and how far it has run while it is processed or that its
+  // outline waits.
   const subjectKind = $derived.by(() => {
     const state = scan.state;
     // An open scan still being registered is named as any subject; the bar under the summary runs on.
     if (state.status === 'working' && !state.opened) {
-      return `${copy.scanName} · ${percent(state.share, lang)}`;
+      return `${copy.scanName} · ${state.review ? copy.scanCheck : percent(state.share, lang)}`;
     }
     if (state.status === 'error' && state.error !== seenFailure) {
       return `${copy.scanName} · ${copy.scanFailed}`;

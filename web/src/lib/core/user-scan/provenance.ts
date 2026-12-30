@@ -34,6 +34,10 @@ export const WEIGHTS = {
     'align.onnx': '13c7cd0842f111972c452a3e461daeac6691ab6ffa071a1bf7a454db02b50002',
     'topofit.onnx': 'e583f49f62760d302fd8a345ca1e3a9fbf90be26f1c827c33b55ecb83102ab24',
   },
+  // As lesion/synthstroke.ts checks it.
+  synthstroke: {
+    'synthstroke.onnx': '0846140f4d5076a709d98c2d4187fe3b2490dbc9e4afaacb5517f2c7af11a9f3',
+  },
   // As cerebnet/lobules.ts checks them.
   cerebnet: {
     'cerebnet-axial.onnx': '84e2461c8217b72a68748164e6cd09237d7af7953f7d2131df2d0bda577f3b3e',
@@ -45,7 +49,7 @@ export const WEIGHTS = {
 type Step =
   | { step: 'segmentation'; tool: string; version: string; weights: Record<string, string> }
   | {
-      step: 'surfaces' | 'lobules';
+      step: 'lesion' | 'surfaces' | 'lobules';
       tool: string;
       model: string;
       weights: Record<string, string>;
@@ -97,6 +101,8 @@ export interface ScanProvenance {
   seconds: ScanStatistics['seconds'];
   registration: ScanStatistics['registration'];
   folder_atlases?: string[];
+  /** The lesion's outline the reader accepted. */
+  lesion?: ScanStatistics['lesion'];
   /** What the Statistics sheet cautions about above the measurements. */
   cautions: string[];
   browser: BrowserRuntime;
@@ -117,6 +123,7 @@ type Described = Pick<
   | 'unparcelled'
   | 'labels_at_edge'
   | 'background_hidden'
+  | 'lesion'
 >;
 
 /** Where an atlas's label at each vertex comes from. */
@@ -152,6 +159,7 @@ export function scanCautions(statistics: Described) {
     ...(registration && fitOutsideTested(registration) ? ['registration-outside-tested'] : []),
     ...(statistics.labels_at_edge ? [LABELS_AT_EDGE] : []),
     ...(statistics.background_hidden ? [BACKGROUND_HIDDEN] : []),
+    ...(statistics.lesion ? ['lesion-outlined'] : []),
   ];
 }
 
@@ -175,7 +183,7 @@ export function scanProvenance(
   atlases: readonly Pick<AtlasEntry, 'id' | 'label' | 'citation'>[],
   runtime: BrowserRuntime,
 ): ScanProvenance {
-  const { input, cortex, seconds, registration, folder_atlases } = statistics;
+  const { input, cortex, seconds, registration, folder_atlases, lesion } = statistics;
   const commit: unknown = import.meta.env.PLANUM_COMMIT;
   const steps: Step[] =
     cortex === 'subject'
@@ -194,6 +202,15 @@ export function scanProvenance(
             weights: WEIGHTS.mindsnap,
           },
         ];
+  if (lesion?.from === 'suggestion')
+    steps.push({
+      step: 'lesion',
+      tool: 'SynthStroke',
+      model:
+        'SynthStroke’s SPM toolbox model (doi:10.59275/j.melba.2025-f3g6, MIT), converted by Planum to ONNX with the lesion’s probability as its output and weights stored as float16',
+      weights: WEIGHTS.synthstroke,
+      runtime: `onnxruntime-web ${dependencies['onnxruntime-web']}, WebGPU`,
+    });
   if (cortex === 'fitted')
     steps.push({
       step: 'surfaces',
@@ -247,6 +264,7 @@ export function scanProvenance(
     seconds,
     registration,
     ...(folder_atlases && { folder_atlases }),
+    ...(lesion && { lesion }),
     cautions: scanCautions(statistics),
     browser: runtime,
   };
@@ -276,7 +294,23 @@ function validRegistration(registration: ScanProvenance['registration']) {
   );
 }
 
-function validTimes({ seconds, cortex, registration }: ScanProvenance) {
+function validLesion({ lesion, cortex }: ScanProvenance) {
+  if (lesion === undefined) return true;
+  const { left, right } = lesion?.volumes_mm3 ?? {};
+  return (
+    cortex !== 'subject' &&
+    (lesion?.from === 'suggestion'
+      ? lesion.file === undefined
+      : lesion?.from === 'file' && typeof lesion.file === 'string') &&
+    [left, right].every((volume) => Number.isInteger(volume) && volume! >= 0) &&
+    left! + right! > 0 &&
+    typeof lesion.filled === 'boolean' &&
+    nonnegative(lesion.mirrored_in_lesion) &&
+    lesion.mirrored_in_lesion <= 1
+  );
+}
+
+function validTimes({ seconds, cortex, registration, lesion }: ScanProvenance) {
   if (!seconds || !nonnegative(seconds.building)) return false;
   const timed = (value: number | null, ran: boolean) =>
     ran ? value !== null && nonnegative(value) : value === null;
@@ -284,14 +318,16 @@ function validTimes({ seconds, cortex, registration }: ScanProvenance) {
     timed(seconds.segmentation, cortex !== 'subject') &&
     timed(seconds.surfaces, cortex === 'fitted') &&
     timed(seconds.registration, registration !== null) &&
+    timed(seconds.lesion ?? null, lesion !== undefined) &&
     (seconds.lobules == null || nonnegative(seconds.lobules))
   );
 }
 
-function validSteps({ steps, cortex, registration, seconds }: ScanProvenance) {
+function validSteps({ steps, cortex, registration, seconds, lesion }: ScanProvenance) {
   if (!Array.isArray(steps)) return false;
   const names = new Set(steps.map((item) => item?.step));
   const expected = new Set<Step['step']>([cortex === 'subject' ? 'reading' : 'segmentation']);
+  if (lesion?.from === 'suggestion') expected.add('lesion');
   if (cortex === 'fitted') expected.add('surfaces');
   if (registration !== null) expected.add('registration');
   if (seconds.lobules != null || names.has('lobules')) expected.add('lobules');
@@ -353,6 +389,7 @@ export function readProvenance(bytes: ArrayBuffer) {
     !Array.isArray(grid.voxel_mm) ||
     grid.voxel_mm.length !== 3 ||
     !grid.voxel_mm.every((n) => n === 1) ||
+    !validLesion(provenance) ||
     !validTimes(provenance) ||
     !validSteps(provenance) ||
     !validRegistration(registration) ||

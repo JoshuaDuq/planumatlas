@@ -4,8 +4,8 @@
         --with numpy==2.4.6 --with nibabel==5.4.2 --with scipy==1.18.1 \
         python -I scripts/figure_plots.py --out <directory> --dpi <dpi> <plot>:<width>x<height> ...
 
-figures.mjs runs this itself. Each plot is drawn from the published files under public/ and nothing
-else, at the pixel size of its panel, and written as <plot>-light.png and <plot>-dark.png on a
+figures.mjs runs this itself. Each plot is drawn from the published files under public/ or, for a
+user's scan, from the evaluations in data/, at the pixel size of its panel, and written as <plot>-light.png and <plot>-dark.png on a
 transparent ground. `<name>=<path>` writes the synthetic map of that name instead. Text is Source
 Sans 3 at 7 pt, lines are 0.5 pt, and series colours are from Wong (2011).
 """
@@ -22,13 +22,18 @@ MODEL = ROOT / "public" / "models" / "cdmd"
 FONT = ROOT / "docs" / "_static" / "fonts" / "source-sans-3-latin-wght-normal.woff2"
 INKS = {"light": "#000000", "dark": "#e6edf3"}
 # Wong, B. Points of view: Color blindness. Nat. Methods 8, 441 (2011).
-BLUE, ORANGE = "#0072b2", "#e69f00"
+BLUE, ORANGE, GREEN = "#0072b2", "#e69f00", "#009e73"
+DASHED = (0, (3, 2))
 TEXT_PT = 7
 STRUCTURES = ("caudate", "putamen", "thalamus", "hippocampus", "amygdala")
 
 
 def published(name: str) -> dict:
     return json.loads((MODEL / name).read_text(encoding="utf-8"))
+
+
+def evaluated(name: str) -> dict:
+    return json.loads((ROOT / "data" / name).read_text(encoding="utf-8"))
 
 
 def regular_font(directory: Path) -> Path:
@@ -53,6 +58,7 @@ def axes(figure, ink: str, rectangle):
         ax.spines[side].set_color(ink)
         ax.spines[side].set_linewidth(0.5)
     ax.tick_params(colors=ink, width=0.5, length=2.5, labelsize=TEXT_PT, pad=2)
+    ax.tick_params(which="minor", color=ink, width=0.5, length=1.5)
     ax.xaxis.label.set_color(ink)
     ax.yaxis.label.set_color(ink)
     return ax
@@ -384,6 +390,220 @@ def connectivity_r(figure, ink: str) -> None:
     ax.set_ylabel(f"Pairs of areas (count, n = {len(r):,})", fontsize=TEXT_PT)
 
 
+def scan_dice_by_age(figure, ink: str) -> None:
+    """Median Dice of 32 structures against FreeSurfer in each healthy adult, by age."""
+    import numpy as np
+
+    record = evaluated("your-scan-evaluation.json")
+    at = record["columns"]["structures"].index
+    ax = axes(figure, ink, (0.2, 0.17, 0.76, 0.78))
+    ages = [scan["age"] for scan in record["scans"]]
+    ends = [
+        [
+            np.median([row[at(column)] for row in scan["structures"].values()])
+            for column in ("route_dice", "fastsurfer_dice")
+        ]
+        for scan in record["scans"]
+    ]
+    for age, pair in zip(ages, ends):
+        ax.plot([age, age], pair, color=ink, linewidth=0.5, zorder=1)
+    ours, theirs = zip(*ends)
+    ax.plot(ages, theirs, "s", color=ORANGE, markersize=3, mew=0, label="FastSurfer")
+    ax.plot(ages, ours, "o", color=BLUE, markersize=3.2, mew=0, label="Planum")
+    ax.legend(frameon=False, loc="lower left", handletextpad=0.2, borderaxespad=0.2)
+    ax.set_xlim(15, 92)
+    ax.set_ylim(0.76, 0.90)
+    ax.set_xlabel("Age (years)", fontsize=TEXT_PT)
+    ax.set_ylabel("Dice against FreeSurfer (median)", fontsize=TEXT_PT)
+
+
+def scan_volumes(figure, ink: str) -> None:
+    """Volume of each paired structure in each healthy adult, relative to FreeSurfer's."""
+    import numpy as np
+
+    record = evaluated("your-scan-evaluation.json")
+    at = record["columns"]["structures"].index
+    names = {
+        "Lateral-Ventricle": "Lateral ventricle",
+        "Inf-Lat-Vent": "Inferior lateral ventricle",
+        "Cerebellum-White-Matter": "Cerebellar white matter",
+        "Cerebellum-Cortex": "Cerebellar cortex",
+        "Thalamus": "Thalamus",
+        "Caudate": "Caudate",
+        "Putamen": "Putamen",
+        "Pallidum": "Pallidum",
+        "Hippocampus": "Hippocampus",
+        "Amygdala": "Amygdala",
+        "Accumbens-area": "Accumbens area",
+        "VentralDC": "Ventral diencephalon",
+    }
+    ax = axes(figure, ink, (0.3, 0.17, 0.66, 0.78))
+    for side, shift, colour, marker in (
+        ("Left", -0.18, BLUE, "o"),
+        ("Right", 0.18, ORANGE, "s"),
+    ):
+        for row, name in enumerate(names):
+            volumes = [scan["structures"][f"{side}-{name}"] for scan in record["scans"]]
+            change = [
+                100 * (v[at("route_mm3")] / v[at("freesurfer_mm3")] - 1)
+                for v in volumes
+            ]
+            ax.plot(
+                change,
+                [row + shift] * len(change),
+                marker,
+                color=colour,
+                markersize=2.4 if marker == "o" else 1.8,
+                mew=0,
+                label=None if row else side,
+            )
+            ax.plot(
+                [np.median(change)] * 2,
+                [row + shift - 0.17, row + shift + 0.17],
+                color=ink,
+                linewidth=1,
+            )
+    ax.axvline(0, color=ink, linewidth=0.5, zorder=0)
+    ax.legend(frameon=False, loc="lower right", handletextpad=0.2, borderaxespad=0.2)
+    ax.set_yticks(range(len(names)), names.values())
+    ax.set_ylim(len(names) - 0.5, -0.6)
+    ax.set_xlim(-65, 70)
+    ax.set_xlabel("Volume difference from FreeSurfer (%)", fontsize=TEXT_PT)
+    ax.tick_params(axis="y", length=0)
+
+
+def lesion_outline_dice(figure, ink: str) -> None:
+    """Dice of SynthStroke's outline against the dataset's mask, by the volume of the lesion."""
+    groups = evaluated("your-scan-lesion-evaluation.json")["outline"]["scans"]
+    ax = axes(figure, ink, (0.14, 0.17, 0.82, 0.78))
+    for name, label, colour, marker, size in (
+        ("chronic_stroke", "Chronic stroke", BLUE, "o", 3.6),
+        ("acute_stroke", "Acute stroke", GREEN, "D", 3.2),
+        ("tumour", "Tumour", ORANGE, "s", 3.4),
+        ("focal_cortical_dysplasia", "Focal cortical dysplasia", ink, "x", 3.2),
+    ):
+        ax.plot(
+            [scan["lesion_cm3"] for scan in groups[name]],
+            [scan["dice"][1] for scan in groups[name]],
+            marker,
+            color=colour,
+            markersize=size,
+            mew=0.8 if marker == "x" else 0,
+            label=f"{label} (n = {len(groups[name])})",
+            clip_on=False,
+            zorder=2,
+        )
+    ax.axhline(0.5, color=ink, linewidth=0.5, linestyle=DASHED, zorder=1)
+    ax.legend(
+        frameon=False,
+        loc="upper left",
+        handletextpad=0.2,
+        borderaxespad=0.2,
+        labelspacing=0.3,
+    )
+    ax.set_xscale("log")
+    ax.set_xlim(0.2, 250)
+    ax.set_xticks([1, 10, 100], ["1", "10", "100"])
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("Volume of the lesion (cm³)", fontsize=TEXT_PT)
+    ax.set_ylabel("Dice against the dataset's mask", fontsize=TEXT_PT)
+
+
+def paired(figure, ink: str, pairs, label: str, ticks) -> None:
+    """One value of each scan before and after filling, joined, with the medians as bars."""
+    import numpy as np
+
+    ax = axes(figure, ink, (0.25, 0.17, 0.7, 0.78))
+    for pair in pairs:
+        ax.plot([0, 1], pair, color=ink, linewidth=0.5, alpha=0.6, zorder=1)
+    for x, colour, marker in ((0, ORANGE, "s"), (1, BLUE, "o")):
+        values = [pair[x] for pair in pairs]
+        ax.plot([x] * len(values), values, marker, color=colour, markersize=3.4, mew=0)
+        beside = x + (0.22 if x else -0.22)
+        ax.plot(
+            [beside - 0.09, beside + 0.09],
+            [np.median(values)] * 2,
+            color=ink,
+            linewidth=1.2,
+        )
+    ax.set_xticks([0, 1], ["Unfilled", "Filled"])
+    ax.set_xlim(-0.45, 1.45)
+    ax.set_yticks(ticks)
+    ax.set_ylim(ticks[0], ticks[-1])
+    ax.set_ylabel(label, fontsize=TEXT_PT)
+    ax.tick_params(axis="x", length=0)
+
+
+def lesion_surface_error(figure, ink: str) -> None:
+    """Median white-surface error within 4 mm of each simulated lesion."""
+    scans = evaluated("your-scan-lesion-evaluation.json")["surfaces"][
+        "simulated_second"
+    ]["scans"]
+    pairs = [
+        [scan["error_mm"][arm]["white"]["near"][0] for arm in ("unfilled", "filled")]
+        for scan in scans
+    ]
+    paired(figure, ink, pairs, "White-surface error (mm)", (0, 0.5, 1, 1.5))
+
+
+def lesion_label_agreement(figure, ink: str) -> None:
+    """Share of voxels within 10 mm of each simulated lesion that keep their label."""
+    scans = evaluated("your-scan-lesion-evaluation.json")["labels"]["scans"]
+    pairs = [[scan["unfilled"][0], scan["filled"][0]] for scan in scans]
+    ticks = (0.8, 0.85, 0.9, 0.95, 1)
+    paired(figure, ink, pairs, "Voxels with the same label (share)", ticks)
+
+
+def lesion_registration(figure, ink: str) -> None:
+    """Agreement of each atlas with FreeSurfer's labels in the 12 filled strokes, by zone."""
+    import numpy as np
+
+    scans = evaluated("your-scan-lesion-evaluation.json")["registration"]["scans"]
+    atlases = {
+        "destrieux": "Destrieux",
+        "hcp-mmp": "HCP-MMP1.0",
+        "julich": "Julich-Brain",
+        "schaefer": "Schaefer (400 parcels)",
+    }
+    zones = (
+        ("Intact hemisphere", BLUE, "o"),
+        ("Lesioned, over 10 mm from the lesion", GREEN, "D"),
+        ("Lesioned, within 10 mm", ORANGE, "s"),
+    )
+    ax = axes(figure, ink, (0.08, 0.17, 0.9, 0.78))
+    # Dots of one column are spread evenly in the order of the scans, so that none hides another.
+    spread = np.linspace(-0.08, 0.08, len(scans))
+    for zone, (label, colour, marker) in enumerate(zones):
+        for column, atlas in enumerate(atlases):
+            values = [scan["filled"][atlas][zone] for scan in scans]
+            x = column + (zone - 1) * 0.27
+            ax.plot(
+                x + spread,
+                values,
+                marker,
+                color=colour,
+                markersize=3,
+                mew=0,
+                label=None if column else label,
+            )
+            ax.plot(
+                [x - 0.11, x + 0.11], [np.median(values)] * 2, color=ink, linewidth=1.2
+            )
+    ax.legend(
+        frameon=False,
+        loc="lower left",
+        ncols=3,
+        handletextpad=0.2,
+        columnspacing=1.6,
+        borderaxespad=0.2,
+    )
+    ax.set_xticks(range(len(atlases)), atlases.values())
+    ax.set_xlim(-0.5, len(atlases) - 0.5)
+    ax.set_ylim(0.4, 1)
+    ax.set_ylabel("Vertices with FreeSurfer's label (share)", fontsize=TEXT_PT)
+    ax.tick_params(axis="x", length=0)
+
+
 PLOTS = {
     "segmentation-dice": segmentation_dice,
     "boundary-shares": boundary_shares,
@@ -392,6 +612,12 @@ PLOTS = {
     "division-matrix": division_matrix,
     "disorder-effects": disorder_effects,
     "connectivity-r": connectivity_r,
+    "scan-dice-age": scan_dice_by_age,
+    "scan-volumes": scan_volumes,
+    "lesion-outline-dice": lesion_outline_dice,
+    "lesion-surface-error": lesion_surface_error,
+    "lesion-label-agreement": lesion_label_agreement,
+    "lesion-registration": lesion_registration,
 }
 
 

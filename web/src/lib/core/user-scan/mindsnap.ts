@@ -134,11 +134,27 @@ export const DESIKAN_LABELS: ReadonlyMap<number, { name: string; color: Rgb }> =
   ).map(([index, name, color]) => [index, { name, color }]),
 );
 
+/**
+ * A lesion outlined on the scan (lesion/), by side: FreeSurferColorLUT's codes and names, in a colour
+ * no other structure has. MindSnap labels none.
+ */
+export const LESION_CODES: Record<'left' | 'right', number> = { left: 25, right: 57 };
+const LESION_COLOR: Rgb = [238, 136, 255];
+const LESION_LABELS = new Map([
+  [LESION_CODES.left, { name: 'Left-Lesion', color: LESION_COLOR }],
+  [LESION_CODES.right, { name: 'Right-Lesion', color: LESION_COLOR }],
+]);
+
+export const isLesion = (code: number) => LESION_LABELS.has(code);
+
+/** An aseg structure's name and colour, a lesion's included. */
+export const asegLabel = (code: number) => ASEG_LABELS.get(code) ?? LESION_LABELS.get(code);
+
 /** The grey CDMD's medial wall ("Unknown") is drawn in. */
 export const UNKNOWN_COLOR: Rgb = [128, 128, 128];
 
-const LEFT = new Set([2, 4, 5, 7, 8, 10, 11, 12, 13, 17, 18, 26, 28]);
-const RIGHT = new Set([41, 43, 44, 46, 47, 49, 50, 51, 52, 53, 54, 58, 60]);
+const LEFT = new Set([2, 4, 5, 7, 8, 10, 11, 12, 13, 17, 18, 25, 26, 28]);
+const RIGHT = new Set([41, 43, 44, 46, 47, 49, 50, 51, 52, 53, 54, 57, 58, 60]);
 // Labelled by mindsnap but not drawn as a region by Planum's aseg anatomy.
 const UNDRAWN = new Set([2, 41, 24]);
 
@@ -175,7 +191,7 @@ export function describeRegion(code: number): Region {
       kind: 'cortex',
     };
   }
-  const { name } = ASEG_LABELS.get(code)!;
+  const { name } = asegLabel(code)!;
   return {
     id: regionId(code)!,
     label: name.replaceAll('-', ' '),

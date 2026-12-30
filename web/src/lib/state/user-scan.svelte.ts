@@ -1,6 +1,12 @@
 import { stagedFiles } from '../core/assets/local-anatomy.ts';
 import type { BatchScan, BatchState } from '../core/user-scan/batch.ts';
 import type { LobuleRefusal } from '../core/user-scan/cerebnet/lobules.ts';
+import type {
+  AcceptedLesion,
+  LesionAnswer,
+  LesionRequest,
+  LesionReview,
+} from '../core/user-scan/lesion/review.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.ts';
 import type { RegistrationFailure } from '../core/user-scan/scan-error.ts';
@@ -54,6 +60,10 @@ export interface ScanWork {
    * took and why there are none, where there are none.
    */
   lobules: { started: number; seconds?: number; refused?: LobuleRefusal } | null;
+  /** The lesion's outline the scan waits for its reader to check. */
+  review: { shown: LesionReview; answer: (answer: LesionAnswer) => void } | null;
+  /** The outline was used or ignored, so no other review follows. */
+  reviewed: boolean;
   view: ScanView;
 }
 
@@ -92,11 +102,12 @@ export type UserScanState =
 /**
  * Builds the files of the reader's anatomy from their scan, reporting to `listener` until `signal`
  * aborts. FreeSurfer's code runs only under `licence`. A scan is registered and its lobules
- * labelled after it opens (open.ts `buildScan`).
+ * labelled after it opens (open.ts `buildScan`). `lesion` asks for a lesion's outline first.
  */
 export type BuildScan = (
   file: File,
   licence: string | null,
+  lesion: LesionRequest,
   listener: ScanListener,
   signal: AbortSignal,
 ) => Promise<Map<string, ArrayBuffer> | null>;
@@ -104,9 +115,9 @@ export type BuildScan = (
 /** The scan's own chunk: what reads the file, runs brainchop and starts the scan worker. */
 const loadPipeline = () => scanChunk(import('../core/user-scan/open.ts'));
 
-const buildInBrowser: BuildScan = async (file, licence, listener, signal) => {
+const buildInBrowser: BuildScan = async (file, licence, lesion, listener, signal) => {
   const { buildScan, scanCompanions } = await loadPipeline();
-  return buildScan(file, await scanCompanions(), licence, listener, signal);
+  return buildScan(file, await scanCompanions(), licence, lesion, listener, signal);
 };
 
 /**
@@ -186,7 +197,11 @@ export function createUserScanStore({
   let runs: RunScan | undefined;
   const loaded = async () => (runs ??= await runScan());
   /** The file of the open scan whose registration failed, and why: `registerAgain` runs on it. */
-  let unregistered = $state.raw<{ file: File; failure: RegistrationFailure } | null>(null);
+  let unregistered = $state.raw<{
+    file: File;
+    failure: RegistrationFailure;
+    lesion: AcceptedLesion | null;
+  } | null>(null);
   /** A failed registration no app has yet said. */
   let unsaid: RegistrationFailure | null = null;
   /** What was placed on the open scan that the app, about to open again, has yet to say. */
@@ -282,7 +297,7 @@ export function createUserScanStore({
    */
   const run = async (
     name: string,
-    flags: Pick<ScanWork, 'licensed' | 'subject' | 'opened'>,
+    flags: Pick<ScanWork, 'licensed' | 'subject' | 'opened'> & { outlines: boolean },
     start: (
       listener: ScanListener,
       signal: AbortSignal,
@@ -295,18 +310,37 @@ export function createUserScanStore({
     if (!code || (waited && running)) return 'stopped';
     return code.run(host, name, flags, start);
   };
-  /** Reads `file` as the scan; `again` on the scan already open, whose registration failed. */
-  const read = async (file: File, again = false) => {
+  /**
+   * Reads `file` as the scan, asking for the `lesion` outlined; `again` on the scan already open,
+   * whose registration failed.
+   */
+  const read = async (file: File, lesion: LesionRequest = null, again = false) => {
     // The licence as the scan begins: one loaded or removed meanwhile is the next scan's.
     const held = licence;
+    // The outline this scan is built around: a registration run again takes it as it was accepted.
+    let accepted = lesion === 'search' ? null : lesion;
     const ended = await run(
       file.name,
-      { licensed: held !== null, subject: false, opened: again },
-      (listener, signal) => build(file, held, listener, signal),
+      { licensed: held !== null, subject: false, opened: again, outlines: lesion !== null },
+      (listener, signal) =>
+        build(
+          file,
+          held,
+          lesion,
+          {
+            ...listener,
+            onReview: async (review) => {
+              const answer = await listener.onReview(review);
+              if (answer === 'use') accepted = review.lesion;
+              return answer;
+            },
+          },
+          signal,
+        ),
     );
     if (ended === 'built' || ended === 'stopped') return;
     // A scan left open without its atlases can be registered again, under a licence FreeSurfer takes.
-    unregistered = { file, failure: ended };
+    unregistered = { file, failure: ended, lesion: accepted };
     if (ended.cause === 'licence') {
       licence = null;
       writePref(PREF_KEYS.freesurferLicence, null, storage);
@@ -428,13 +462,13 @@ export function createUserScanStore({
     registerAgain() {
       if (!unregistered) throw new Error('No registration failed.');
       if (licence === null) throw new Error('No FreeSurfer licence is loaded.');
-      return read(unregistered.file, true);
+      return read(unregistered.file, unregistered.lesion, true);
     },
     /** Opens a FreeSurfer subject's folder as the scan: its own surfaces and labels, read as they are. */
     async readSubject(subject: Subject) {
       await run(
         subject.name,
-        { licensed: licence !== null, subject: true, opened: false },
+        { licensed: licence !== null, subject: true, opened: false, outlines: false },
         (listener, signal) => buildSubject(subject, listener, signal, true),
       );
     },

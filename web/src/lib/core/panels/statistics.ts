@@ -60,6 +60,8 @@ export interface StatisticsSheet {
   software: string | null;
   /** How the cortex was made, and whether that is other than TopoFit's fit. */
   cortex: { text: string; meshed: boolean };
+  /** Where an accepted lesion's outline comes from; null without one. */
+  lesion: string | null;
   times: { label: string; value: string }[];
   registration: StatisticsTable | null;
   /** Whether the registration went past the test scans' checks. */
@@ -125,6 +127,7 @@ export function statisticsSheet({
   const mm = (value: number, unit: string) => withUnit(grouped(Math.round(value)), unit, lang);
   const percent = (value: number) => withUnit(decimal(value, 1, lang), '%', lang);
   const thick = (value: number) => withUnit(decimal(value, 2, lang), 'mm', lang);
+  const meanThickness = (value: number | null) => (value === null ? '' : thick(value));
 
   const shown = regions.filter((region) => region.atlas === atlas && region.kind === 'cortex');
   const measured = regions.filter(
@@ -222,6 +225,7 @@ export function statisticsSheet({
   const times: { label: string; value: string }[] = [];
   for (const stage of [
     'segmentation',
+    'lesion',
     'surfaces',
     'registration',
     'building',
@@ -258,6 +262,7 @@ export function statisticsSheet({
   if (input.cortex_labels === false) cautions.push(copy.noCortexLabels);
   if (statistics.labels_at_edge) cautions.push(copy.labelsAtEdge);
   if (statistics.background_hidden) cautions.push(copy.backgroundHidden);
+  if (statistics.lesion) cautions.push(copy.lesionCaution(statistics.lesion.filled));
 
   return {
     volumes: given.length
@@ -298,7 +303,7 @@ export function statisticsSheet({
         cell(side[s]),
         cell(mm(surfaces[s].white_mm2, 'mm²')),
         cell(mm(surfaces[s].pial_mm2, 'mm²')),
-        ...(thickness ? [cell(thick(thickness.hemispheres[s]))] : []),
+        ...(thickness ? [cell(meanThickness(thickness.hemispheres[s]))] : []),
       ]),
     },
     regions: surfaces && {
@@ -345,6 +350,9 @@ export function statisticsSheet({
       text: copy.cortexValue[statistics.cortex],
       meshed: statistics.cortex !== 'fitted' && !subject,
     },
+    lesion: statistics.lesion
+      ? copy.lesionValue[statistics.lesion.from](statistics.lesion.file ?? '')
+      : null,
     times,
     registration: registration && {
       columns: [copy.side, copy.distanceError, copy.folds],

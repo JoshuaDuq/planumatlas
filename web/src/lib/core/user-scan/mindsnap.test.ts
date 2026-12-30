@@ -6,8 +6,11 @@ import type { Region } from '../../types/index.ts';
 import {
   ASEG_LABELS,
   DESIKAN_LABELS,
+  LESION_CODES,
   MINDSNAP_CODES,
+  asegLabel,
   describeRegion,
+  isLesion,
   regionId,
   unknownRegion,
 } from './mindsnap.ts';
@@ -68,4 +71,32 @@ test('label names and colours are CDMD’s', () => {
       assert.deepEqual({ name, color }, { name: label.name, color: label.color });
     }
   }
+});
+
+test('a lesion takes FreeSurferColorLUT’s code of its side, a structure of its own that mindsnap never labels', () => {
+  assert.deepEqual(LESION_CODES, { left: 25, right: 57 });
+  assert.deepEqual(
+    [...MINDSNAP_CODES, 25, 57].filter((code) => isLesion(code)),
+    [25, 57],
+  );
+  for (const [code, side, name] of [
+    [25, 'left', 'Left-Lesion'],
+    [57, 'right', 'Right-Lesion'],
+  ] as const) {
+    assert.deepEqual(describeRegion(code), {
+      id: `aseg:${side}:${code}`,
+      label: name.replace('-', ' '),
+      source_name: name,
+      atlas: 'aseg',
+      hemisphere: side,
+      source_label_id: code,
+      kind: 'structure',
+    });
+    assert.equal(asegLabel(code)!.name, name);
+    // Told apart by its colour from every tissue and parcel drawn beside it.
+    for (const { name: other, color } of [...ASEG_LABELS.values(), ...DESIKAN_LABELS.values()])
+      assert.notDeepEqual(asegLabel(code)!.color, color, other);
+  }
+  assert.equal(asegLabel(17), ASEG_LABELS.get(17));
+  assert.equal(asegLabel(1028), undefined);
 });

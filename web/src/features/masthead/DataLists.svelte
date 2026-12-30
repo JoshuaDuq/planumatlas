@@ -349,7 +349,9 @@
   {@const warned = !busy && anatomy.id === SCAN_ANATOMY && scanOutsideTested}
   {@const said =
     state.status === 'working'
-      ? scanCopy.stages[state.progress.stage]
+      ? state.review
+        ? scanCopy.outlineWaits
+        : scanCopy.stages[state.progress.stage]
       : warned
         ? statisticsCopy(lang).outsideTested
         : ''}

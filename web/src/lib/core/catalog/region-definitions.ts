@@ -1,5 +1,6 @@
 import records from '../../../../../data/region-definitions.yaml';
 import type { Language, Localised, Region } from '../../types/index.ts';
+import * as lesionRegion from '../i18n/areas/lesionRegion.ts';
 
 export interface RegionDefinition {
   text: Localised;
@@ -79,6 +80,17 @@ for (const record of data.definitions) {
   definitions.set(id, definition);
   // A source region has no Parts section to move its note to.
   for (const same of also) definitions.set(same, { ...definition, keepNote: true });
+}
+
+// A lesion outlined on a reader's scan, on either side: what it is, with no function or partner.
+for (const id of ['aseg:25', 'aseg:57']) {
+  definitions.set(id, {
+    text: { en: lesionRegion.en.definition, fr: lesionRegion.fr.definition },
+    functions: {},
+    connection: null,
+    sources: [],
+    keepNote: true,
+  });
 }
 
 // Some teaching units carry their side at the end of the id: `learning:crus-i-left`.

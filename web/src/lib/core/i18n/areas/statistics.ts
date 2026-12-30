@@ -3,10 +3,9 @@
  * Loaded with the sheet and the data lists; the Subject list's button is
  * `scan.statistics`.
  */
-// What the test scans show of a T1's figures (data/your-scan-evaluation.json), said here, in the
-// scan dialog, in About this data and in the archive's README.
-const testedEn =
-  'The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3\u202fT. A lesion is labelled as normal tissue or left out.';
+// The limits of a T1's figures, said here, in the scan dialog, in About this data and in the archive's
+// README.
+const unoutlinedEn = 'Unoutlined lesions are labelled as normal tissue or omitted.';
 const asymmetryEn =
   'Left–right volume differences do not match FreeSurfer’s. Do not read asymmetry from them.';
 
@@ -16,8 +15,8 @@ export const en = {
   lead: (subject: boolean): string =>
     subject
       ? 'Measured in this browser from the subject folder. Not for diagnosis.'
-      : `Estimates from your T1, made in this browser and not for diagnosis. ${testedEn}`,
-  tested: testedEn,
+      : `Estimates from your T1, made in this browser and not for diagnosis. ${unoutlinedEn}`,
+  unoutlined: unoutlinedEn,
   asymmetry: asymmetryEn,
   measurements: 'Measurements',
   // FreeSurfer's global measures (aseg.stats), each over its name there.
@@ -50,8 +49,8 @@ export const en = {
     corrected
       ? 'Corrected for partial volume on norm.mgz, as FreeSurfer 8.2’s mri_segstats gives aseg.stats’ Volume_mm3.'
       : 'Voxel counts at 1\u202fmm³, without the partial-volume correction of aseg.stats’ Volume_mm3.',
-  // After it, of a T1: the test scans' differences from FreeSurfer (data/your-scan-evaluation.json).
-  structuresAgreement: `In the test scans, the accumbens was a median 26% smaller than FreeSurfer 8.2’s on the left and 29% on the right, and the hippocampus 11% and 10%. In four of the nine adults aged 70 or over, the left caudate was 29–51% smaller, and in two of them the right was 26–37% smaller. Relative to the right, the left thalamus, putamen and caudate were each smaller than FreeSurfer’s in 20 of the 21 scans. ${asymmetryEn}`,
+  // After it, of a T1: where its volumes depart from FreeSurfer's (data/your-scan-evaluation.json).
+  structuresAgreement: `The accumbens and the hippocampus are usually smaller than FreeSurfer 8.2’s. In adults aged 70 or over, the caudate can be much smaller. ${asymmetryEn}`,
   // Of a FastSurfer folder: its aseg.stats is FastSurfer's segstats.py's.
   fastsurferStructuresNote:
     'Corrected for partial volume on norm.mgz, as FreeSurfer 8.2’s mri_segstats --pv gives them. This folder’s aseg.stats is FastSurfer’s segstats.py’s, which differs.',
@@ -81,6 +80,13 @@ export const en = {
   // Above the measurements, where the scan's values are offset from 0 and some voxels hold none.
   backgroundHidden:
     'The scan’s values are offset from 0 and some of its voxels hold none, so its background may be hidden. Planum scaled it from its dimmest voxels, which may be tissue: the intensities shown and the surfaces may be off.',
+  // Above the measurements, where the reader accepted a lesion's outline (core/user-scan/lesion/).
+  lesionCaution: (filled: boolean): string =>
+    `The outlined lesion is left out of every other volume and area, and no thickness is given within 10\u202fmm of it. ${
+      filled
+        ? 'The labels and surfaces around it are estimates, made on the scan with the lesion filled with tissue mirrored from the other hemisphere.'
+        : 'It was not filled, because its mirror image lies partly in the lesion, so the labels and surfaces around it are less certain.'
+    }`,
   // A collapsed list: the atlas on screen and how many regions it has.
   regions: (atlas: string, count: number) => `${atlas} regions (${count})`,
   region: 'Region',
@@ -127,8 +133,15 @@ export const en = {
     'fit-failed': 'Meshed from the labels; the surface fit did not run on this device',
     subject: 'White and pial surfaces from the subject folder',
   },
+  // Where the outline comes from.
+  lesion: 'Lesion outline',
+  lesionValue: {
+    suggestion: (_file: string): string => 'Suggested by SynthStroke and accepted',
+    file: (file: string): string => `Mask file ${file}`,
+  },
   stages: {
     segmentation: 'Reading and segmentation',
+    lesion: 'Lesion outline',
     surfaces: 'Cortical surfaces',
     registration: 'Registration',
     building: 'Building the 3D view',
@@ -176,8 +189,7 @@ export const en = {
   qualityMissing: (file: string): string => `the folder has no ${file}.`,
 };
 
-const testedFr =
-  'La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86\u00a0ans, à 3\u202fT. Une lésion est étiquetée comme du tissu normal ou non étiquetée.';
+const unoutlinedFr = 'Les lésions non délimitées sont étiquetées comme tissu normal ou omises.';
 const asymmetryFr = 'L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas.';
 
 export const fr: typeof en = {
@@ -185,8 +197,8 @@ export const fr: typeof en = {
   lead: (subject: boolean): string =>
     subject
       ? 'Mesures calculées dans ce navigateur à partir du dossier du sujet. Pas pour le diagnostic.'
-      : `Estimations tirées de votre IRM T1 dans ce navigateur, à ne pas utiliser pour le diagnostic. ${testedFr}`,
-  tested: testedFr,
+      : `Estimations tirées de votre IRM T1 dans ce navigateur, à ne pas utiliser pour le diagnostic. ${unoutlinedFr}`,
+  unoutlined: unoutlinedFr,
   asymmetry: asymmetryFr,
   measurements: 'Mesures',
   volumes: 'Volumes cérébraux',
@@ -214,7 +226,7 @@ export const fr: typeof en = {
     corrected
       ? 'Corrigés de l’effet de volume partiel sur norm.mgz, comme mri_segstats de FreeSurfer 8.2 donne le Volume_mm3 d’aseg.stats.'
       : 'Nombres de voxels de 1\u202fmm³, sans la correction de volume partiel du Volume_mm3 d’aseg.stats.',
-  structuresAgreement: `Sur les IRM du test, le noyau accumbens était en médiane plus petit que celui de FreeSurfer 8.2 de 26\u202f% à gauche et de 29\u202f% à droite, et l’hippocampe de 11\u202f% et de 10\u202f%. Chez quatre des neuf adultes de 70\u00a0ans ou plus, le noyau caudé gauche était plus petit de 29 à 51\u202f% et, chez deux d’entre eux, le droit de 26 à 37\u202f%. Par rapport au côté droit, le thalamus, le putamen et le noyau caudé gauches étaient chacun plus petits que ceux de FreeSurfer sur 20 des 21\u00a0IRM. ${asymmetryFr}`,
+  structuresAgreement: `Le noyau accumbens et l’hippocampe sont en général plus petits que ceux de FreeSurfer 8.2. À partir de 70\u00a0ans, le noyau caudé peut être beaucoup plus petit. ${asymmetryFr}`,
   fastsurferStructuresNote:
     'Corrigés de l’effet de volume partiel sur norm.mgz, comme les donne mri_segstats --pv de FreeSurfer 8.2. L’aseg.stats de ce dossier est celui de segstats.py de FastSurfer, qui en diffère.',
   side: 'Côté',
@@ -236,6 +248,12 @@ export const fr: typeof en = {
     'Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.',
   backgroundHidden:
     'Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu\u202f: les intensités affichées et les surfaces peuvent en être faussées.',
+  lesionCaution: (filled: boolean): string =>
+    `La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10\u202fmm d’elle. ${
+      filled
+        ? 'Les étiquettes et les surfaces qui l’entourent sont des estimations, faites sur l’IRM dont la lésion a été remplie avec le tissu symétrique de l’autre hémisphère.'
+        : 'Elle n’a pas été remplie, car son image en miroir se trouve en partie dans la lésion, si bien que les étiquettes et les surfaces qui l’entourent sont moins sûres.'
+    }`,
   regions: (atlas: string, count: number) => `Régions ${atlas} (${count})`,
   region: 'Région',
   pialArea: 'Aire piale',
@@ -278,8 +296,14 @@ export const fr: typeof en = {
       'Maillé à partir des étiquettes ; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil',
     subject: 'Surfaces blanche et piale du dossier du sujet',
   },
+  lesion: 'Contour de la lésion',
+  lesionValue: {
+    suggestion: (_file: string): string => 'Proposé par SynthStroke et accepté',
+    file: (file: string): string => `Fichier de masque ${file}`,
+  },
   stages: {
     segmentation: 'Lecture et segmentation',
+    lesion: 'Contour de la lésion',
     surfaces: 'Surfaces corticales',
     registration: 'Recalage',
     building: 'Construction de la vue 3D',

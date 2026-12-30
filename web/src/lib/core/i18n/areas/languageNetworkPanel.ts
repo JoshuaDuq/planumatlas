@@ -18,6 +18,8 @@ export const en = {
   maximum: (left: number, right: number) =>
     `The highest share is ${percent(left)} on the left and ${percent(right)} on the right.`,
   limits: 'What the map leaves out',
+  // On a reader's scan with an outlined lesion.
+  lesion: 'The cortex the lesion takes: the figures cover the rest of each hemisphere.',
   group: (people: number) =>
     `A group overlap of ${people.toLocaleString('en')} other people, carried onto this brain through its folding: not this brain’s own language areas.`,
   comprehension:
@@ -45,6 +47,8 @@ export const fr: typeof en = {
   maximum: (left, right) =>
     `La part la plus élevée est de ${percent(left, 'fr')} à gauche et de ${percent(right, 'fr')} à droite.`,
   limits: 'Ce que la carte laisse de côté',
+  lesion:
+    'Le cortex occupé par la lésion\u202f: les chiffres portent sur le reste de chaque hémisphère.',
   group: (people) =>
     `Un chevauchement de groupe de ${people.toLocaleString('fr')} autres personnes, porté sur ce cerveau par ses plissements : ce ne sont pas les aires du langage de ce cerveau.`,
   comprehension:

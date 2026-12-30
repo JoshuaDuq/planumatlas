@@ -17,10 +17,12 @@ import * as mpr from './areas/mpr.ts';
 import * as neurovault from './areas/neurovault.ts';
 import * as comparison from './areas/comparison.ts';
 import * as lesion from './areas/lesion.ts';
+import * as lesionRegion from './areas/lesionRegion.ts';
 import * as mri from './areas/mri.ts';
 import * as overlayPopover from './areas/overlayPopover.ts';
 import * as provenance from './areas/provenance.ts';
 import * as receptors from './areas/receptors.ts';
+import * as disordersPanel from './areas/disordersPanel.ts';
 import * as overlayTable from './areas/overlayTable.ts';
 import * as scan from './areas/scan.ts';
 import * as scanBatch from './areas/scanBatch.ts';
@@ -83,10 +85,12 @@ const TABLES = {
     overlayTable: overlayTable.en,
     comparison: comparison.en,
     lesion: lesion.en,
+    lesionRegion: lesionRegion.en,
     mri: mri.en,
     provenance: provenance.en,
     shortcuts: shortcuts.en,
     receptors: receptors.en,
+    disordersPanel: disordersPanel.en,
     'bilateral-effects': bilateralEffects.en,
     'cerebellar-lobules': cerebellarLobules.en,
     'deficit-comparison': deficitComparison.en,
@@ -135,10 +139,12 @@ const TABLES = {
     overlayTable: overlayTable.fr,
     comparison: comparison.fr,
     lesion: lesion.fr,
+    lesionRegion: lesionRegion.fr,
     mri: mri.fr,
     provenance: provenance.fr,
     shortcuts: shortcuts.fr,
     receptors: receptors.fr,
+    disordersPanel: disordersPanel.fr,
     'bilateral-effects': bilateralEffects.fr,
     'cerebellar-lobules': cerebellarLobules.fr,
     'deficit-comparison': deficitComparison.fr,

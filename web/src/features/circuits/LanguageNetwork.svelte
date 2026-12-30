@@ -106,12 +106,13 @@
       </tbody>
     </table>
     <p class="note">
-      {copy.left(record.left_share)}
+      {#if record.left_share !== null}{copy.left(record.left_share)}{/if}
       {copy.maximum(record.hemispheres.left.maximum, record.hemispheres.right.maximum)}
     </p>
 
     <h3 class="heading">{copy.limits}</h3>
     <ul class="limits">
+      {#if record.lesion}<li>{copy.lesion}</li>{/if}
       <li>{copy.group(record.people)}</li>
       <li>{copy.comprehension}</li>
       <li>{copy.individual}</li>

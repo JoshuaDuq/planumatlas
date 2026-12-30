@@ -5,6 +5,11 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { BatchScan, BatchState } from '../../lib/core/user-scan/batch.ts';
 import type { NextbrainFolder } from '../../lib/core/user-scan/nextbrain/folder.ts';
+import type {
+  LesionAnswer,
+  LesionRequest,
+  LesionReview,
+} from '../../lib/core/user-scan/lesion/review.ts';
 import { pathOf } from '../../lib/core/user-scan/path-of.ts';
 import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
 import { zip } from '../../lib/core/user-scan/zip.ts';
@@ -43,12 +48,16 @@ function working(progress: ScanProgress, change: Partial<ScanWork> = {}): ScanWo
     opened: false,
     lobules: null,
     view: { t1: null, labels: null, surfaces: {} },
+    review: null,
+    reviewed: false,
     ...change,
   };
 }
 
 function store(initial: UserScanState = { status: 'idle' }, licence: LicenceState = 'loaded') {
   const read: string[] = [];
+  /** What was asked of the lesion as each file was read. */
+  const lesions: LesionRequest[] = [];
   const subjects: Subject[] = [];
   const batches: (readonly BatchScan[])[] = [];
   const counts = { cancelled: 0, dismissed: 0, prepared: 0 };
@@ -69,7 +78,10 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
       scan.licence = scan.checks;
     },
     forgetLicence: () => void (scan.licence = 'none'),
-    read: async (file: File) => void read.push(file.name),
+    read: async (file: File, lesion: LesionRequest = null) => {
+      read.push(file.name);
+      lesions.push(lesion);
+    },
     readSubject: async (subject: Subject) => void subjects.push(subject),
     readBatch: async (scans: readonly BatchScan[]) => void batches.push(scans),
     readTracts: (folder: TractFolder, name: string, progress: (share: number) => void) => {
@@ -92,7 +104,7 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
       if (scan.state.status === 'error') scan.state = { status: 'idle' };
     },
   });
-  return { scan, read, subjects, batches, counts, tracts, nextbrain, placed };
+  return { scan, read, lesions, subjects, batches, counts, tracts, nextbrain, placed };
 }
 
 beforeEach(() => page.viewport(1280, 800));
@@ -165,6 +177,46 @@ function dicom(series: (typeof T1)[]) {
     },
   };
 }
+const T1_BYTES = new Uint8Array(N ** 3).fill(90);
+/** A box of 10 × 20 × 30 mm on the conformed grid, 6 cm³: rightward, downward, forward. */
+const BOX = new Uint8Array(N ** 3);
+for (let k = 100; k < 130; k++)
+  for (let j = 80; j < 100; j++) for (let i = 60; i < 70; i++) BOX[i + N * (j + N * k)] = 1;
+const AFFINE = [
+  [-1, 0, 0, 128],
+  [0, 0, 1, -128],
+  [0, -1, 0, 128],
+  [0, 0, 0, 1],
+];
+/** A scan waiting for the reader's answer on a lesion's outline, and the answers given. */
+function reviewed(change: Partial<LesionReview> = {}) {
+  const answers: LesionAnswer[] = [];
+  const work = working(
+    { stage: 'outlining', fraction: 1 },
+    {
+      stages: ['reading', 'segmenting', 'outlining', 'fitting', 'building'],
+      review: {
+        shown: {
+          t1: T1_BYTES,
+          voxelToWorld: AFFINE,
+          scan: { dims: [N, N, N], voxelToWorld: AFFINE },
+          centre: [128, 120, 110],
+          search: 'found',
+          lesion: { from: 'suggestion', outline: BOX },
+          refused: null,
+          ...change,
+        },
+        answer: (answer) => void answers.push(answer),
+      },
+    },
+  );
+  return { work, answers };
+}
+const sliders = () =>
+  [...dialog().querySelectorAll<HTMLInputElement>('input[type="range"]')].map((input) => [
+    input.getAttribute('aria-label'),
+    input.valueAsNumber,
+  ]);
 const folder = (name: string): Subject => ({ name, files: new Map() });
 /** Three subjects measured: the first measured, the second as `second`, the third waiting. */
 function queue(second: BatchState['scans'][number], running: boolean): BatchState {
@@ -227,8 +279,8 @@ describe('Scan dialog', () => {
     expect(text('.scan-methods')).toContain('No files are uploaded or shared in links.');
     expect(dialog().querySelector('.scan-opens')!.getAttribute('aria-label')).toBe('T1 processing');
     expect(
-      [...dialog().querySelectorAll('.scan-part-name')].map((name) => name.textContent),
-    ).toEqual(['Segmentation', 'Cortical surfaces and registration']);
+      [...dialog().querySelectorAll('.scan-part-name')].map((name) => name.textContent.trim()),
+    ).toEqual(['Segmentation', 'Cortical surfaces and registration', 'Outline an old stroke']);
     expect([...dialog().querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual([
       'Files',
       'Folders',
@@ -1547,4 +1599,262 @@ describe('Scan dialog', () => {
       await expectAxeCleanOnce(theme, width);
     },
   );
+
+  test('asks for a stroke’s outline only where the reader switches it on', async () => {
+    withAdapter({});
+    const { scan, read, lesions } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    const ask = page.getByRole('switch', { name: 'Outline an old stroke' });
+    await expect.element(ask).not.toBeChecked();
+    const input = dialog().querySelector<HTMLInputElement>('input[accept^=".nii"]')!;
+    const give = (name: string) => {
+      input.files = fileList(name).files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    give('healthy.nii');
+    await userEvent.click(ask);
+    await expect
+      .poll(() => text('p.scan-need'))
+      .toMatch(/^For a T1 scan with a chronic stroke, not a subject folder or a Planum archive\./);
+    give('stroke.nii');
+    expect(read).toEqual(['healthy.nii', 'stroke.nii']);
+    expect(lesions).toEqual([null, 'search']);
+  });
+
+  test('without WebGPU, says that a mask file is needed for an outline', async () => {
+    withAdapter(null);
+    const { scan } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    await expect.poll(() => part(1).status).not.toBe('Ready');
+    await userEvent.click(page.getByRole('switch', { name: 'Outline an old stroke' }));
+    await expect
+      .poll(() => [...dialog().querySelectorAll('p.scan-need')].at(-1)?.textContent)
+      .toMatch(/This browser has no WebGPU, so no outline is suggested/);
+  });
+
+  test('shows a suggested outline at its largest sections, and gives the reader’s answer', async () => {
+    const { scan, counts } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    const { work, answers } = reviewed();
+    scan.state = work;
+    await expect.poll(() => text('h2')).toBe('Check the lesion outline');
+    expect(document.activeElement).toBe(dialog().querySelector('h2'));
+    expect(text('.review-lead')).toMatch(/^SynthStroke suggests this outline\./);
+    expect(text('.scan-key')!.replace(/\s/g, ' ')).toBe('Lesion outline, 6.0 cm³');
+    // The first slice across the box on each axis: i 69 and j 99 count from the other end.
+    const [sagittal, coronal, axial] = sliders();
+    expect(sagittal![0]).toBe('Sagittal slice, left to right');
+    expect(sagittal![1]).toBeGreaterThanOrEqual(255 - 69);
+    expect(sagittal![1]).toBeLessThanOrEqual(255 - 60);
+    expect(coronal![1]).toBe(100);
+    expect(axial![1]).toBeGreaterThanOrEqual(255 - 99);
+    expect(axial![1]).toBeLessThanOrEqual(255 - 80);
+    // Each track is coloured across the box's slices, i and j counting from the other end.
+    const coloured = [...dialog().querySelectorAll<HTMLInputElement>('input[type="range"]')].map(
+      ({ style, min, max }) => {
+        const share = (name: string) => Number(style.getPropertyValue(name)) * (+max - +min);
+        return [share('--from') + +min, share('--to') + +min].map((at) => Math.round(at * 2) / 2);
+      },
+    );
+    expect(coloured).toEqual([
+      [255 - 69.5, 255 - 59.5],
+      [99.5, 129.5],
+      [255 - 99.5, 255 - 79.5],
+    ]);
+    const inked = () =>
+      [...dialog().querySelectorAll<HTMLCanvasElement>('.scan-plane canvas:last-of-type')].map(
+        (canvas) =>
+          canvas
+            .getContext('2d')!
+            .getImageData(0, 0, canvas.width, canvas.height)
+            .data.some((value, at) => at % 4 === 3 && value > 0),
+      );
+    expect(inked()).toEqual([true, true, true]);
+    // A plane past the lesion shows no line, and the others keep theirs.
+    const slider = dialog().querySelectorAll<HTMLInputElement>('input[type="range"]')[1]!;
+    slider.value = '131';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    await expect.poll(inked).toEqual([true, false, true]);
+
+    await userEvent.click(page.getByRole('button', { name: 'Continue without an outline' }));
+    await userEvent.click(page.getByRole('button', { name: 'Use this outline' }));
+    expect(answers).toEqual(['ignore', 'use']);
+    await userEvent.click(page.getByRole('button', { name: 'Cancel processing' }));
+    expect(counts.cancelled).toBe(1);
+  });
+
+  test('shows one plane at a time on a phone, the one chosen', async () => {
+    await page.viewport(390, 844);
+    const { scan } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    scan.state = reviewed().work;
+    const drawn = () =>
+      [...dialog().querySelectorAll<HTMLInputElement>('input[type="range"]')]
+        .filter((slider) => slider.checkVisibility())
+        .map((slider) => slider.getAttribute('aria-label'));
+    await expect.poll(drawn).toEqual(['Axial slice, bottom to top']);
+    await userEvent.click(page.getByRole('radio', { name: 'Coronal' }));
+    await expect.poll(drawn).toEqual(['Coronal slice, back to front']);
+    await page.viewport(1280, 800);
+    await expect.poll(() => drawn().length).toBe(3);
+    expect(page.getByRole('radio', { name: 'Coronal' }).elements()).toHaveLength(0);
+  });
+
+  test('saves the outline as a mask on the scan’s own file, for an editor', async () => {
+    const saved: { name: string; blob: Blob }[] = [];
+    let blob!: Blob;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((given) => {
+      blob = given as Blob;
+      return 'blob:outline';
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push({ name: this.download, blob });
+    });
+    onTestFinished(() => void vi.restoreAllMocks());
+    const { scan } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    scan.state = reviewed().work;
+    await userEvent.click(page.getByText('Correct the outline'));
+    await userEvent.click(page.getByRole('button', { name: 'Save the outline' }));
+    await expect.poll(() => saved.length).toBe(1);
+    expect(saved[0]!.name).toBe('sub-01_T1w-lesion.nii.gz');
+    const bytes = await new Response(
+      saved[0]!.blob.stream().pipeThrough(new DecompressionStream('gzip')),
+    ).arrayBuffer();
+    const voxels = new Uint8Array(bytes, new DataView(bytes).getFloat32(108, true));
+    expect(voxels.length).toBe(N ** 3);
+    expect(voxels.reduce((sum, value) => sum + value, 0)).toBe(6000);
+  });
+
+  test.each([
+    ['light', 1280],
+    ['dark', 390],
+  ] as const)('axe: the outline’s check in the %s theme at %i px', async (theme, width) => {
+    const { scan } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    scan.state = reviewed({ refused: { file: 'a.nii', problem: 'extent' } }).work;
+    await expect.poll(() => text('h2')).toBe('Check the lesion outline');
+    await expectAxeCleanOnce(theme, width);
+  });
+
+  test('takes a mask file in the outline’s place, and says why one cannot be used', async () => {
+    const { scan } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    const { work, answers } = reviewed({ search: 'none', lesion: null });
+    scan.state = work;
+    await expect.poll(() => text('.review-lead')).toMatch(/^SynthStroke suggests no outline\./);
+    // The middle of the brain, where there is no outline to open on.
+    expect(sliders().map(([, slice]) => slice)).toEqual([255 - 128, 110, 255 - 120]);
+    expect(page.getByRole('button', { name: 'Use this outline' }).elements()).toHaveLength(0);
+    expect(page.getByText('Correct the outline').elements()).toHaveLength(0);
+    const input = dialog().querySelector<HTMLInputElement>(
+      'input[accept=".nii,.nii.gz,.gz,.mgz,.mgh"]',
+    )!;
+    const choose = page.getByRole('button', { name: 'Use a mask file…' });
+    (choose.element() as HTMLElement).focus();
+    input.files = fileList('lesion.nii.gz').files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    expect((answers[0] as File).name).toBe('lesion.nii.gz');
+    await expect.poll(() => text('.review-note[role="status"]')).toBe('Reading lesion.nii.gz…');
+    // The buttons take no answer while the file is read, and the one pressed keeps the focus.
+    const ignore = page.getByRole('button', { name: 'Continue without an outline' });
+    await expect.element(ignore).toHaveAttribute('aria-disabled', 'true');
+    (ignore.element() as HTMLElement).click();
+    expect(answers).toHaveLength(1);
+    expect(document.activeElement).toBe(choose.element());
+
+    scan.state = reviewed({
+      search: 'none',
+      lesion: null,
+      refused: { file: 'lesion.nii.gz', problem: 'off-brain' },
+    }).work;
+    await expect
+      .poll(() => text('[role="alert"]')?.replace(/\s+/g, ' '))
+      .toBe(
+        'lesion.nii.gz cannot be used. Less than half of it lies in the brain. Choose a mask drawn on this scan’s own file.',
+      );
+    await expect.element(ignore).not.toHaveAttribute('aria-disabled');
+    const alert = dialog().querySelector('[role="alert"]');
+    // The same file refused again is announced again, by an alert of its own.
+    scan.state = reviewed({
+      search: 'none',
+      lesion: null,
+      refused: { file: 'lesion.nii.gz', problem: 'off-brain' },
+    }).work;
+    await expect.poll(() => dialog().querySelector('[role="alert"]') === alert).toBe(false);
+    expect(text('[role="alert"]')).toContain('lesion.nii.gz cannot be used.');
+
+    scan.state = reviewed({
+      search: 'none',
+      lesion: { from: 'file', file: 'lesion2.nii.gz', outline: BOX },
+    }).work;
+    await expect
+      .poll(() => text('.review-lead'))
+      .toBe('The outline in lesion2.nii.gz. Check that it lies on the lesion.');
+    expect(dialog().querySelector('[role="alert"]')).toBeNull();
+    // SynthStroke's limits say nothing of the reader's own mask.
+    expect(page.getByText('Limits of SynthStroke').elements()).toHaveLength(0);
+  });
+
+  test.each([
+    ['no-webgpu', 'this browser has no WebGPU', false],
+    ['download', 'could not be downloaded', true],
+    ['checksum', 'did not download intact', true],
+    ['failed', 'stopped on this device’s graphics', true],
+    ['stopped', 'stopped responding', true],
+  ] as const)(
+    'says that a search that ended in %s did not run, and offers another where one can',
+    async (search, reason, retried) => {
+      const { scan } = store();
+      render(Fixture, { lang: 'en', scan });
+      await open();
+      const { work, answers } = reviewed({ search, lesion: null });
+      scan.state = work;
+      await expect.poll(() => text('.review-lead')).toContain('The scan was not searched');
+      expect(text('.review-lead')).toContain(reason);
+      const again = page.getByRole('button', { name: 'Search again' });
+      expect(again.elements()).toHaveLength(retried ? 1 : 0);
+      if (!retried) return;
+      await userEvent.click(again);
+      expect(answers).toEqual(['search']);
+    },
+  );
+
+  test('opens again once when the outline is ready to check', async () => {
+    const { scan } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    scan.state = working(
+      { stage: 'segmenting', fraction: 0.5 },
+      { stages: ['reading', 'segmenting', 'outlining', 'building'] },
+    );
+    await expect
+      .poll(() => text('.scan-foot'))
+      .toContain('It opens again when the outline is ready');
+    // Once the outline is answered no other check follows, and the scan opens by itself.
+    scan.state = working(
+      { stage: 'outlining', fraction: null },
+      { stages: ['reading', 'segmenting', 'outlining', 'building'], reviewed: true },
+    );
+    await expect.poll(() => text('.scan-foot')).toContain('the scan opens when it is ready');
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => dialog().open).toBe(false);
+    scan.state = reviewed().work;
+    await expect.poll(() => dialog().open).toBe(true);
+    // Closed on purpose, it stays closed while the same outline waits.
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => dialog().open).toBe(false);
+    scan.state = reviewed({ refused: { file: 'a.nii', problem: 'empty' } }).work;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    expect(dialog().open).toBe(false);
+  });
 });

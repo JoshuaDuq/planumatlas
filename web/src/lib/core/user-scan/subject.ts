@@ -21,7 +21,7 @@ import { EXPORT_LABELS, EXPORT_README, EXPORT_STATISTICS } from './export.ts';
 import { scanFiles } from './files.ts';
 import { readLayers, type AtlasId, type Fsaverage } from './fsaverage/read.ts';
 import { mghGrid, mghToNifti } from './mgh.ts';
-import { ASEG_LABELS, DESIKAN_LABELS, isCortex } from './mindsnap.ts';
+import { ASEG_LABELS, DESIKAN_LABELS, isCortex, isLesion } from './mindsnap.ts';
 import { templateSpace, WARP_FILE } from './mni.ts';
 import {
   BACKGROUND_HIDDEN,
@@ -502,12 +502,17 @@ function checkSegmentation(values: Float32Array, file: string) {
 
 /**
  * aparc+aseg's codes the anatomy draws or reads (the aseg structures, white matter, CSF and the
- * Desikan-Killiany cortex); every other code, such as white-matter hypointensities, reads 0.
+ * Desikan-Killiany cortex); every other code, such as white-matter hypointensities, reads 0. Of a
+ * scan whose lesion was outlined here (`outlined`), the lesion's codes are kept.
  */
-export function subjectCodes(values: Float32Array, file = LABELS): Uint16Array {
+export function subjectCodes(values: Float32Array, file = LABELS, outlined = false): Uint16Array {
   checkSegmentation(values, file);
   return Uint16Array.from(values, (code) =>
-    ASEG_LABELS.has(code) || (isCortex(code) && DESIKAN_LABELS.has(code % 1000)) ? code : 0,
+    ASEG_LABELS.has(code) ||
+    (isCortex(code) && DESIKAN_LABELS.has(code % 1000)) ||
+    (outlined && isLesion(code))
+      ? code
+      : 0,
   );
 }
 
@@ -727,7 +732,11 @@ export async function buildSubjectFiles(
   const aseg = buffers.aseg && (await readNifti(await mghToNifti(buffers.aseg)));
   if (aseg && !sameGrid(aseg, labels)) throw new ScanError('subjectGrid');
   if (aseg) checkSegmentation(aseg.volumes[0]!, ASEG);
-  const codes = subjectCodes(labels.volumes[0]!, scan ? EXPORT_LABELS : LABELS);
+  const codes = subjectCodes(
+    labels.volumes[0]!,
+    scan ? EXPORT_LABELS : LABELS,
+    scan?.lesion !== undefined,
+  );
   const t1 = scan
     ? Uint8Array.from(orig.volumes[0]!)
     : toBytes(orig.volumes[0]!, (voxel) => codes[voxel] === 2 || codes[voxel] === 41);
@@ -786,9 +795,10 @@ export async function buildSubjectFiles(
         ...(scan.cautions.includes(BACKGROUND_HIDDEN) && { background_hidden: true }),
         cortex: scan.cortex,
         seconds: { ...scan.seconds, building: building() },
-        surfaces: read ? surfaceAreas(read.surfaces) : null,
+        surfaces: read ? surfaceAreas(read.surfaces, anatomy.inLesion) : null,
+        ...(scan.lesion && { lesion: scan.lesion }),
         registration: scan.registration,
-        volumes: scanVolumes(codes, GRID, read?.surfaces ?? null),
+        volumes: scanVolumes(codes, GRID, (!scan.lesion && read?.surfaces) || null),
       }),
     });
     return {

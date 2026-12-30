@@ -5,6 +5,7 @@ import type { ScanProgress, ScanStage } from './scan.ts';
 const SECONDS: Record<ScanStage, number> = {
   reading: 1,
   segmenting: 10,
+  outlining: 12,
   fitting: 8,
   registering: 260,
   building: 4,
@@ -13,15 +14,22 @@ const SECONDS: Record<ScanStage, number> = {
 };
 
 /**
- * The stages a scan runs: TopoFit's fit where WebGPU is and a licence is loaded, then the
- * registration where its tools are, and the cerebellar lobules where WebGPU is. The lobules run once
- * the scan opens: beside the registration, or after the building.
+ * The stages a scan runs: a lesion's outline where the reader asked for one, TopoFit's fit where
+ * WebGPU is and a licence is loaded, then the registration where its tools are, and the cerebellar
+ * lobules where WebGPU is. The lobules run once the scan opens: beside the registration, or after the
+ * building.
  */
-export function scanStages(webGpu: boolean, licensed: boolean, registers: boolean): ScanStage[] {
+export function scanStages(
+  webGpu: boolean,
+  licensed: boolean,
+  registers: boolean,
+  outlines = false,
+): ScanStage[] {
   const fits = webGpu && licensed;
   return [
     'reading',
     'segmenting',
+    ...(outlines ? (['outlining'] as const) : []),
     ...(fits ? (['fitting'] as const) : []),
     ...(fits && registers ? (['registering', 'lobules'] as const) : []),
     'building',

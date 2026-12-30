@@ -104,6 +104,29 @@ describe('THICK-05 the measurements of a cortical region', () => {
       );
   });
 
+  test.each([
+    ['of a region beside an outlined lesion', precentral, 'file', true],
+    [
+      'of the lesion itself',
+      { ...precentral, kind: 'structure', source_name: 'Left-Lesion' },
+      'file',
+      false,
+    ],
+    ['of a scan without one', precentral, undefined, false],
+  ] as const)('say what the figures %s leave out', async (_, region, lesion, said) => {
+    const manifest = { anatomy: { id: 'your-scan' }, scan_statistics: { lesion } };
+    await render(RegionFacts, {
+      region: { ...region, segmentation_volume_mm3: 900 } as typeof precentral,
+      lang: 'en',
+      centroid: null,
+      manifest: manifest as unknown as Manifest,
+    });
+    await open();
+    const metric = document.querySelector('.measurements .fact-metric')!.textContent!;
+    expect(metric).toMatch(/mm/);
+    expect(metric.includes('The outlined lesion is left out.')).toBe(said);
+  });
+
   test('say nothing of thickness where none is published, and a dash where this region has none', async () => {
     await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, thickness: null });
     await open();
@@ -188,6 +211,22 @@ describe('THICK-05 the measurements of a cortical region', () => {
     });
     await open();
     expect(terms()).toContain('Volume');
+  });
+
+  test('a lesion outlined on a scan has a volume and no source label', async () => {
+    const lesion = {
+      id: 'aseg:left:25',
+      atlas: 'aseg',
+      kind: 'structure',
+      hemisphere: 'left',
+      source_name: 'Left-Lesion',
+      source_label_id: 25,
+      segmentation_volume_mm3: 8200,
+    } as unknown as typeof precentral;
+    await render(RegionFacts, { region: lesion, lang: 'en', centroid: [1, 2, 3] });
+    await open();
+    const terms = [...document.querySelectorAll('.measurements dt')].map((dt) => dt.textContent);
+    expect(terms).toEqual(['Volume', 'Centroid']);
   });
 });
 

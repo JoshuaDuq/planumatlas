@@ -22,6 +22,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The search in **Circuits** finds circuits by other names, such as Papez circuit, spinothalamic tract
   and indirect pathway.
 - **Overlay** opens AFNI files with several sub-bricks as a series.
+- **Open your scan…** can suggest the outline of an old stroke, to be checked on the scan, or read it from a
+  mask file. The lesion is a structure with its own volume, and the cortical surfaces are fitted to a scan in
+  which it is filled. The outline comes from SynthStroke (Chalcroft et al., 2025).
 - A privacy page lists what the viewer keeps in the browser and which other servers it contacts. The ⋯
   menu links to it.
 

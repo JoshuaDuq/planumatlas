@@ -140,7 +140,7 @@ describe('the Statistics sheet', () => {
     expect(fr.structuresNote).toContain('Corrigés de l’effet de volume partiel');
   });
 
-  it('quotes the test scans’ differences from FreeSurfer as data/your-scan-evaluation.json gives them', () => {
+  it('cautions about the volumes that data/your-scan-evaluation.json shows to be off', () => {
     const { scans } = evaluation;
     type Scan = (typeof scans)[number];
     const volumes = (scan: Scan, name: keyof Scan['structures']) =>
@@ -149,12 +149,8 @@ describe('the Statistics sheet', () => {
       const [reference, route] = volumes(scan, name);
       return (1 - route / reference) * 100;
     };
-    const median = (name: keyof Scan['structures']) => {
-      const values = scans.map((scan) => smaller(scan, name)).sort((a, b) => a - b);
-      return Math.round(values[(values.length - 1) / 2]!);
-    };
-    const range = (values: number[]) =>
-      `${Math.round(Math.min(...values))}–${Math.round(Math.max(...values))}%`;
+    const median = (name: keyof Scan['structures']) =>
+      scans.map((scan) => smaller(scan, name)).sort((a, b) => a - b)[(scans.length - 1) / 2]!;
     const shrunk = (name: 'Left-Caudate' | 'Right-Caudate') =>
       scans.filter((scan) => smaller(scan, name) > 25);
     const left = shrunk('Left-Caudate');
@@ -173,34 +169,30 @@ describe('the Statistics sheet', () => {
         scans.filter((scan) => asymmetry(scan, name, 1) < asymmetry(scan, name, 0)),
         name,
       ).toHaveLength(20);
-    for (const words of [
-      `accumbens was a median ${median('Left-Accumbens-area')}% smaller than FreeSurfer 8.2’s on the left and ${median('Right-Accumbens-area')}% on the right`,
-      `hippocampus ${median('Left-Hippocampus')}% and ${median('Right-Hippocampus')}%`,
-      `left caudate was ${range(left.map((scan) => smaller(scan, 'Left-Caudate')))} smaller`,
-      `right was ${range(right.map((scan) => smaller(scan, 'Right-Caudate')))} smaller`,
-      'four of the nine adults aged 70 or over',
-      'each smaller than FreeSurfer’s in 20 of the 21 scans',
-    ])
-      expect(statisticsEn.structuresAgreement).toContain(words);
+    for (const name of ['Accumbens-area', 'Hippocampus'] as const)
+      for (const side of ['Left', 'Right'] as const)
+        expect(median(`${side}-${name}`), `${side} ${name}`).toBeGreaterThan(5);
   });
 
-  it('says of a T1 alone which adults the method was tested on, wherever its limits are said', () => {
-    const ages = evaluation.scans.map(({ age }) => age).sort((a, b) => a - b);
-    // Nobody was tested between the two groups.
-    const second = ages.findIndex((age, index) => age - ages[index - 1]! > 20);
-    expect(statisticsEn.tested).toContain(
-      `${ages.length} healthy adults aged ${ages[0]} to ${ages[second - 1]} and ${ages[second]} to ${ages.at(-1)} at`,
-    );
+  it('says a T1’s limits wherever they are due, without the results of our tests', () => {
     for (const [sheet, words] of [
       [statisticsEn, scanEn],
       [statisticsFr, scanFr],
     ] as const) {
-      expect(sheet.lead(false)).toContain(sheet.tested);
-      expect(sheet.lead(true)).not.toContain(sheet.tested);
+      expect(sheet.lead(false)).toContain(sheet.unoutlined);
+      expect(sheet.lead(true)).not.toContain(sheet.unoutlined);
       expect(sheet.structuresAgreement).toContain(sheet.asymmetry);
-      expect(words.dialog.limitsBody).toContain(sheet.tested);
-      expect(words.about.scan.caution).toContain(`${sheet.tested} ${sheet.asymmetry}`);
-      expect(words.about.subject.caution).not.toContain(sheet.tested);
+      expect(words.dialog.limitsBody).toContain(sheet.unoutlined);
+      expect(words.about.scan.caution).toContain(`${sheet.unoutlined} ${sheet.asymmetry}`);
+      expect(words.about.subject.caution).not.toContain(sheet.unoutlined);
+      for (const said of [
+        sheet.lead(false),
+        sheet.structuresAgreement,
+        words.dialog.limitsBody,
+        words.dialog.lesion.limitsBody,
+        words.about.scan.caution,
+      ])
+        expect(said).not.toMatch(/Dice|test|%|\b(13|21)\b/i);
     }
   });
 
@@ -451,6 +443,51 @@ describe('the Statistics sheet', () => {
     const hidden = { ...registered, labels_at_edge: true, background_hidden: true } as const;
     expect(sheet(hidden).cautions[1]).toMatch(/^The scan’s values are offset from 0 and some/);
     expect(sheet(hidden, 'fr').cautions[1]).toMatch(/^Les valeurs de l’IRM sont décalées de 0/);
+  });
+
+  it('says where a lesion’s outline comes from and how long it took, and cautions about it last', () => {
+    const suggested = {
+      ...registered,
+      labels_at_edge: true,
+      background_hidden: true,
+      seconds: { ...registered.seconds, lesion: 9.4 },
+      lesion: {
+        from: 'suggestion',
+        volumes_mm3: { left: 4120, right: 0 },
+        filled: true,
+        mirrored_in_lesion: 0.03,
+      },
+    } satisfies ScanStatistics;
+    const masked = {
+      ...suggested,
+      lesion: { ...suggested.lesion, from: 'file', file: 'lesion_mask.nii.gz', filled: false },
+    } satisfies ScanStatistics;
+    const en = sheet(suggested);
+    expect(en.lesion).toBe('Suggested by SynthStroke and accepted');
+    expect(sheet(suggested, 'fr').lesion).toBe('Proposé par SynthStroke et accepté');
+    expect(sheet(masked).lesion).toBe('Mask file lesion_mask.nii.gz');
+    expect(sheet(masked, 'fr').lesion).toBe('Fichier de masque lesion_mask.nii.gz');
+    expect(sheet(registered).lesion).toBeNull();
+    expect(en.times.slice(0, 3)).toEqual([
+      { label: 'Reading and segmentation', value: `32${NNBSP}s` },
+      { label: 'Lesion outline', value: `9${NNBSP}s` },
+      { label: 'Cortical surfaces', value: `7${NNBSP}s` },
+    ]);
+    expect(sheet(registered).times.map(({ label }) => label)).not.toContain('Lesion outline');
+    // After those of the field of view and the background.
+    expect(en.cautions).toHaveLength(3);
+    expect(en.cautions[2]).toMatch(/^The outlined lesion is left out .* 10\u202fmm of it\. /);
+    expect(en.cautions[2]).toContain('filled with tissue mirrored from the other hemisphere');
+    expect(sheet(masked).cautions[2]).toContain('It was not filled');
+    expect(sheet(masked, 'fr').cautions[2]).toContain('Elle n’a pas été remplie');
+  });
+
+  it('leaves the mean thickness of a hemisphere with none measured empty', () => {
+    const unmeasured = {
+      ...registered,
+      thickness: { ...registered.thickness!, hemispheres: { left: null, right: 2.504 } },
+    };
+    expect(texts(sheet(unmeasured).surfaces)!.map((row) => row[3])).toEqual(['', `2.50${NNBSP}mm`]);
   });
 
   it('a FreeSurfer subject says whose surfaces it has, and takes no caution meant for MindSnap or TopoFit', () => {

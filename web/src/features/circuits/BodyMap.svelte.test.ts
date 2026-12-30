@@ -47,7 +47,7 @@ const record: BodyMapRecord = {
 
 afterEach(() => cleanup());
 
-function mount(lang: Language = 'en') {
+function mount(lang: Language = 'en', shown = record) {
   const current = {
     explorer: 'circuits',
     lang,
@@ -58,7 +58,7 @@ function mount(lang: Language = 'en') {
     view: { current } as unknown as Pick<ViewStore, 'current'>,
     excursions: { openCortexMap: async () => undefined },
     store,
-    record,
+    record: shown,
   });
   render(BodyMap, { props: { model } });
   flushSync();
@@ -95,6 +95,29 @@ test("BODY-06 the table gives each part's area on the strip per hemisphere, and 
     .toBeVisible();
   await expect.element(page.getByText(/A group average of 486 other adults/)).toBeVisible();
   await expect.element(page.getByText(/Cohen’s d ≥ 0.53/)).toBeVisible();
+});
+
+test('a scan with a lesion says so among the limits, and quotes a foot’s share off the strip where one is left', async () => {
+  const offStrip = /of the foot’s map at that effect lies off the strip/;
+  mount();
+  expect(page.getByText(panelEn.lesion).elements()).toEqual([]);
+  cleanup();
+
+  const without = (side: 'left' | 'right') => {
+    const { off_strip_share: share, ...rest } = record.hemispheres[side];
+    return { ...rest, off_strip_share: { ...share, foot: null } };
+  };
+  const oneSide = { ...record.hemispheres, left: without('left') };
+  mount('en', { ...record, lesion: true, hemispheres: oneSide });
+  await expect.element(page.getByText(panelEn.lesion)).toBeVisible();
+  // The right hemisphere's 73% alone.
+  await expect.element(page.getByText(/: 73% of the foot’s map/)).toBeVisible();
+  cleanup();
+
+  const neither = { left: without('left'), right: without('right') };
+  mount('en', { ...record, lesion: true, hemispheres: neither });
+  await expect.element(page.getByText(panelEn.lesion)).toBeVisible();
+  expect(page.getByText(offStrip).elements()).toEqual([]);
 });
 
 test('BODY-06 in French the areas take a no-break space and the decimal comma', async () => {

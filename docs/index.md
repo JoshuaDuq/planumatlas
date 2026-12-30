@@ -39,6 +39,7 @@ This choice has two costs. One brain cannot show how much people differ, and its
 | Fine structure registered from the template | The median distance between centroids is 1.2 mm (90th percentile, 2.9 mm). Structures under 100 mm³ take no value from a registered map | [Registration accuracy](features/registration-landing.md) |
 | Tracts on the template | 93.4% of the published streamline length lies in the template's white matter | [Tracts](features/tracts.md) |
 | Structure of a user's scan | MindSnap and FreeSurfer 8.2's aseg agree at a median Dice of 0.858 over 32 structures in 21 healthy adults (0.779–0.872 per scan, lower with age) | [Your scan](features/your-scan.md) |
+| Outline of an old stroke on a user's scan | SynthStroke and the published masks agree at a median Dice of 0.78 in 12 chronic left-hemisphere strokes chosen as visible on T1 (0.54–0.89) | [Lesions in a scan](features/lesions-in-a-scan.md) |
 
 (methods)=
 ## Methods by feature
@@ -70,6 +71,7 @@ This choice has two costs. One brain cannot show how much people differ, and its
 - [Registration accuracy](features/registration-landing.md)
 - [MNI template](features/mni-template.md)
 - [Your scan](features/your-scan.md)
+- [Lesions in a scan](features/lesions-in-a-scan.md)
 - [Spinal cord](features/spinal-cord.md)
 - [Arousal nuclei](features/arousal-nuclei.md)
 - [Tracts](features/tracts.md)
@@ -124,7 +126,7 @@ The published models and tracts are in the repository under `public/models/` and
 
 The viewer, the compiler, the published assets and these pages are in one repository, [JoshuaDuq/planumatlas](https://github.com/JoshuaDuq/planumatlas), under the GNU AGPL 3.0 or later. Each page ends with the code of its feature.
 
-We generate the figures of these pages and of the README with [`scripts/figures.mjs`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/figures.mjs). Anatomical panels are captures of the viewer, cropped and composed without recolouring, and the plots are drawn from the published files. Colours in the plots follow the palette for colour-blind readers of Wong (2011; [doi:10.1038/nmeth.1618](https://doi.org/10.1038/nmeth.1618)).
+We generate the figures of these pages and of the README with [`scripts/figures.mjs`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/figures.mjs). Anatomical panels are captures of the viewer, cropped and composed without recolouring, and the plots are drawn from the published files and the evaluations in `data/`. Colours in the plots follow the palette for colour-blind readers of Wong (2011; [doi:10.1038/nmeth.1618](https://doi.org/10.1038/nmeth.1618)).
 
 ```bash
 npm ci --prefix web
@@ -132,6 +134,8 @@ npx --prefix web playwright install chromium
 npm run dev --prefix web          # in a second terminal: the viewer at http://127.0.0.1:5173/
 node scripts/figures.mjs          # every figure; name figures to render only those
 ```
+
+The figures of a user's scan need a computer with WebGPU and the path of a FreeSurfer licence in `FS_LICENSE`.
 
 ```{toctree}
 :hidden:
@@ -160,6 +164,7 @@ features/donor-tissue
 features/registration-landing
 features/mni-template
 features/your-scan
+features/lesions-in-a-scan
 features/spinal-cord
 features/arousal-nuclei
 features/tracts

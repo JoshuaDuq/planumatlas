@@ -13,6 +13,7 @@ import type { AtlasEntry } from './anatomy.ts';
 import { FSAVERAGE_ATLASES } from './fsaverage/read.ts';
 import type { LicenceJob, RegisterReply } from './register/worker.ts';
 import type { BuildListener, ScanCompanions } from './scan.ts';
+import type { LesionAnswer, LesionOrigin, LesionRequest, LesionReview } from './lesion/review.ts';
 import type { ScanJob, ScanRead, ScanReply } from './scan-worker.ts';
 import { readSubjectFiles, subjectBuffers, type Subject } from './subject.ts';
 
@@ -20,6 +21,8 @@ import { readSubjectFiles, subjectBuffers, type Subject } from './subject.ts';
 export interface ScanListener extends BuildListener {
   /** The scan is read: the file's grid, and whether this device fits surfaces. */
   onRead: (read: ScanRead) => void;
+  /** The outline to check before the scan is built; asked again where a mask file is given. */
+  onReview: (review: LesionReview) => Promise<LesionAnswer>;
 }
 
 /**
@@ -137,7 +140,7 @@ function scanWorker(listener: BuildListener) {
     );
   worker.onmessageerror = () => stop(new ScanError('worker'));
   const ask = (job: ScanJob, transfer: Transferable[]) =>
-    new Promise<Extract<ScanReply, { kind: 'read' | 'build' }>>((resolve, reject) => {
+    new Promise<Extract<ScanReply, { kind: ScanJob['kind'] }>>((resolve, reject) => {
       if (stopped) return reject(stopped);
       stop = (error) => {
         stopped = error;
@@ -203,7 +206,11 @@ let segmenting = 0;
 function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
     const stop = () => reject(signal.reason);
-    if (signal.aborted) return stop();
+    if (signal.aborted) {
+      // Nobody waits for the work any more: what it fails of is not said.
+      work.catch(() => {});
+      return stop();
+    }
     signal.addEventListener('abort', stop, { once: true });
     work.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop));
   });
@@ -226,6 +233,120 @@ export function checkLicence(licence: string): Promise<boolean> {
   }).finally(() => worker.terminate());
 }
 
+/** A volume segmented by brainchop's mindsnap: its labels on the conformed grid. */
+async function segment(
+  volume: ArrayBuffer,
+  signal: AbortSignal,
+  onFraction: (fraction: number) => void = () => {},
+) {
+  const brainchop = await scanChunk(import('@brainchop/core/mindsnap'));
+  signal.throwIfAborted();
+  // brainchop's worker cannot stop a job: terminated mid-job, the job never settles and every
+  // later segmentation queues behind it until its 15-minute timeout. A cancelled job runs out.
+  segmenting += 1;
+  try {
+    return await brainchop.segment(volume, {
+      model: 'mindsnap',
+      saveConform: true,
+      // The scan worker reads the labels; gzipped they would only be inflated again.
+      gzipOutput: false,
+      worker: true,
+      onProgress: ({ progress }) => onFraction(progress),
+    });
+  } catch (error) {
+    // An option mindsnap lacks is Planum's mistake, not the reader's file.
+    if (!(error instanceof brainchop.BrainchopError) || error.code === 'unsupported-option') {
+      throw error;
+    }
+    // Weights that could not be fetched are the reason, whatever the device can run: brainchop
+    // words them so, and offline no model comes down.
+    const code: ScanFailure =
+      error.code === 'bad-input'
+        ? 'input'
+        : error.code === 'inference-failed'
+          ? WORKER_UNLOADED.test(error.message) || MODULE_UNFETCHED.test(error.message)
+            ? 'chunk'
+            : 'segmentation'
+          : navigator.onLine === false || WEIGHTS_FAILED.test(error.message)
+            ? 'download'
+            : 'device';
+    throw new ScanError(code, { cause: error });
+  } finally {
+    segmenting -= 1;
+    if (segmenting === 0) brainchop.disposeWorker();
+  }
+}
+
+/**
+ * The lesion the reader accepts on the scan `labels` label, and the scan with it filled; no `origin`
+ * where they go on without one. `seconds` leaves out the time the reader took.
+ */
+async function outlineLesion(
+  { ask }: Pick<ReturnType<typeof scanWorker>, 'ask'>,
+  labels: ArrayBuffer,
+  lesion: Exclude<LesionRequest, null>,
+  { onReview }: Pick<ScanListener, 'onReview'>,
+  signal: AbortSignal,
+): Promise<{ origin?: LesionOrigin; filled?: ArrayBuffer | null; seconds: number }> {
+  let seconds = 0;
+  const timed = async <Kind extends 'outline' | 'mask' | 'fill'>(
+    job: Extract<ScanJob, { kind: Kind }>,
+    transfer: Transferable[],
+  ) => {
+    const since = performance.now();
+    const reply = await abortable(ask(job, transfer), signal);
+    seconds += (performance.now() - since) / 1000;
+    if (reply.kind !== (job as ScanJob).kind)
+      throw new Error(`The scan worker answered ${reply.kind}`);
+    return reply as Extract<ScanReply, { kind: Kind }>;
+  };
+  const search = (again: boolean) =>
+    timed<'outline'>({ kind: 'outline', labels: labels.slice(0), again }, []);
+  const read = await search(false);
+  let accepted = lesion === 'search' ? null : lesion;
+  if (!accepted) {
+    const reviewOf = (found: typeof read): LesionReview => ({
+      t1: found.t1,
+      voxelToWorld: found.voxelToWorld,
+      scan: found.scan,
+      centre: found.centre,
+      search: found.search!,
+      lesion: found.outline && { from: 'suggestion', outline: found.outline },
+      refused: null,
+    });
+    let review = reviewOf(read);
+    for (;;) {
+      const answer = await abortable(onReview(review), signal);
+      if (answer === 'ignore') return { seconds };
+      if (answer === 'use') break;
+      if (answer === 'search') {
+        review = reviewOf(await search(true));
+        continue;
+      }
+      const { name: file } = answer;
+      const given = await abortable(
+        readMapFile(answer).catch((error: unknown) => {
+          console.error(error);
+          return null;
+        }),
+        signal,
+      );
+      const { mask } = given
+        ? await timed<'mask'>({ kind: 'mask', file, mask: given }, [given])
+        : { mask: 'unread' as const };
+      review =
+        typeof mask === 'string'
+          ? { ...review, refused: { file, problem: mask } }
+          : { ...review, refused: null, lesion: { from: 'file', file, outline: mask } };
+    }
+    if (!review.lesion) throw new Error('No outline was shown to use');
+    accepted = review.lesion;
+  }
+  const { outline, ...origin } = accepted;
+  const { scan } = await timed<'fill'>({ kind: 'fill', outline }, []);
+  return { origin, filled: scan, seconds };
+}
+
 /**
  * The files of the reader's anatomy: their scan read (so a bad file fails first; a FreeSurfer
  * .mgz or .mgh as NIfTI, mgh.ts), segmented by
@@ -236,11 +357,14 @@ export function checkLicence(licence: string): Promise<boolean> {
  * browser has WebGPU the scan gives its files to `onOpen` first, then is registered and its lobules
  * labelled (scan.ts `buildScanFiles`): its files come here, or null. Without WebGPU they come here
  * once.
+ * Where a `lesion` is asked for, the scan waits for the reader to accept, replace or ignore its
+ * outline. One accepted is filled, and the filled scan segmented again, before the build.
  */
 export async function buildScan(
   file: File,
   companions: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>,
   licence: string | null,
+  lesion: LesionRequest,
   listener: ScanListener,
   signal: AbortSignal,
 ): Promise<Map<string, ArrayBuffer> | null> {
@@ -254,61 +378,51 @@ export async function buildScan(
   try {
     const copy = buffer.slice(0);
     const read = await abortable(
-      worker.ask({ kind: 'read', file: file.name, scan: copy, licence, lock: worker.lock }, [copy]),
+      worker.ask(
+        {
+          kind: 'read',
+          file: file.name,
+          scan: copy,
+          licence,
+          searches: lesion === 'search',
+          lock: worker.lock,
+        },
+        [copy],
+      ),
       signal,
     );
     if (read.kind !== 'read') throw new Error('The scan worker did not read the scan');
     listener.onRead({ input: read.input, fits: read.fits });
     onProgress({ stage: 'segmenting', fraction: 0 });
-    const brainchop = await abortable(scanChunk(import('@brainchop/core/mindsnap')), signal);
-    // brainchop's worker cannot stop a job: terminated mid-job, the job never settles and every
-    // later segmentation queues behind it until its 15-minute timeout. A cancelled job runs out.
-    segmenting += 1;
-    const segmented = brainchop
-      .segment(buffer, {
-        model: 'mindsnap',
-        saveConform: true,
-        // The scan worker reads the labels; gzipped they would only be inflated again.
-        gzipOutput: false,
-        worker: true,
-        onProgress: ({ progress }) => onProgress({ stage: 'segmenting', fraction: progress }),
-      })
-      .finally(() => {
-        segmenting -= 1;
-        if (segmenting === 0) brainchop.disposeWorker();
-      });
-    let result;
-    try {
-      result = await abortable(segmented, signal);
-    } catch (error) {
-      // An option mindsnap lacks is Planum's mistake, not the reader's file.
-      if (!(error instanceof brainchop.BrainchopError) || error.code === 'unsupported-option') {
-        throw error;
+    let segmented = await abortable(
+      segment(buffer, signal, (fraction) => onProgress({ stage: 'segmenting', fraction })),
+      signal,
+    );
+    const segmentationSeconds = (performance.now() - started) / 1000;
+    let accepted: { origin: LesionOrigin; seconds: number } | undefined;
+    if (lesion) {
+      onProgress({ stage: 'outlining', fraction: null });
+      const outlined = await outlineLesion(worker, segmented.image, lesion, listener, signal);
+      if (outlined.origin) {
+        if (outlined.filled) {
+          const since = performance.now();
+          segmented = await abortable(segment(outlined.filled, signal), signal);
+          outlined.seconds += (performance.now() - since) / 1000;
+        }
+        accepted = { origin: outlined.origin, seconds: outlined.seconds };
       }
-      // Weights that could not be fetched are the reason, whatever the device can run: brainchop
-      // words them so, and offline no model comes down.
-      const code: ScanFailure =
-        error.code === 'bad-input'
-          ? 'input'
-          : error.code === 'inference-failed'
-            ? WORKER_UNLOADED.test(error.message) || MODULE_UNFETCHED.test(error.message)
-              ? 'chunk'
-              : 'segmentation'
-            : navigator.onLine === false || WEIGHTS_FAILED.test(error.message)
-              ? 'download'
-              : 'device';
-      throw new ScanError(code, { cause: error });
     }
     const reply = await abortable(
       worker.ask(
         {
           kind: 'build',
-          labels: result.image,
+          labels: segmented.image,
           ...companions,
-          segmentation: `Brainchop MindSnap (@brainchop/core ${version}, ${result.backend})`,
-          segmentationSeconds: (performance.now() - started) / 1000,
+          segmentation: `Brainchop MindSnap (@brainchop/core ${version}, ${segmented.backend})`,
+          segmentationSeconds,
+          ...(accepted && { lesion: accepted }),
         },
-        [result.image],
+        [segmented.image],
       ),
       signal,
     );

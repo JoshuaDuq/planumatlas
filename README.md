@@ -131,7 +131,7 @@ Where its source covers a region, Planum also gives an [atlas comparison](https:
 
 **Coordinates and maps.** A [published coordinate](https://planumatlas.com/docs/features/published-coordinates.html) in MNI152NLin2009cAsym or SPM12 space is transformed to the subject, and the regions around it are reported. An [overlay](https://planumatlas.com/docs/features/overlays.html) displays an MNI-space NIfTI-1 map or 4D series on the surfaces, cut faces and MRI (Fig. 6). A [lesion report](https://planumatlas.com/docs/features/lesion-report.html) places a sphere of 3–30 mm radius and measures the tissue, functions, deficits and tracts within it.
 
-**Your scan.** A T1-weighted scan (NIfTI, FreeSurfer `.mgz` or DICOM) can be opened as the subject. MindSnap, a model of [Brainchop](https://github.com/neuroneural/brainchop-core)<sup><a href="#ref-37">37</a></sup>, labels 68 Desikan-Killiany regions and 32 subcortical structures. In a browser with WebGPU, and with the user’s FreeSurfer licence, TopoFit then fits the white and pial surfaces, and the other four cortical atlases are registered to them. A finished FreeSurfer subject folder can also be opened directly. All processing takes place in the browser and nothing is uploaded. We compared the segmentation with FreeSurfer 8.2 on scans of 21 healthy adults aged 20 to 32 and 60 to 86. Lesions are labelled as normal tissue or omitted, and the results are not for diagnosis ([your scan](https://planumatlas.com/docs/features/your-scan.html)).
+**Your scan.** A T1-weighted scan (NIfTI, FreeSurfer `.mgz` or DICOM) can be opened as the subject. MindSnap, a model of [Brainchop](https://github.com/neuroneural/brainchop-core)<sup><a href="#ref-37">37</a></sup>, labels 68 Desikan-Killiany regions and 32 subcortical structures. In a browser with WebGPU, and with the user’s FreeSurfer licence, TopoFit then fits the white and pial surfaces, and the other four cortical atlases are registered to them. A finished FreeSurfer subject folder can also be opened directly. All processing takes place in the browser and nothing is uploaded. We compared the segmentation with FreeSurfer 8.2 on scans of 21 healthy adults aged 20 to 32 and 60 to 86. On request, SynthStroke<sup><a href="#ref-38">38</a></sup> suggests the outline of an old stroke, which the user must check. Lesions without an outline are labelled as normal tissue or omitted, and the results are not for diagnosis ([your scan](https://planumatlas.com/docs/features/your-scan.html)).
 
 **Sharing.** Any view can be shared as a [link](https://planumatlas.com/docs/features/sharing-and-snapshots.html), embedded in a course page or saved as an image, and its sources can be exported as references.
 
@@ -256,12 +256,12 @@ Each release is archived on Zenodo. [10.5281/zenodo.25666790](https://doi.org/10
 | CC BY-NC-SA 4.0 | Julich-Brain, receptor fingerprints, F-TRACT, BigBrain cell densities |
 | CC BY-NC 3.0 | Nettekoven cerebellar atlas, SUIT |
 | CC BY-SA 4.0 | Arterial territories, HCP1065 tract atlas (the MNI template’s tracts) |
-| CC BY 4.0 | Lyu et al. stimulation responses, Domhof et al. functional connectivity, TractSeg weights, Wang et al. visual areas, LanA language atlas<sup><a href="#ref-38">38</a></sup> |
+| CC BY 4.0 | Lyu et al. stimulation responses, Domhof et al. functional connectivity, TractSeg weights, Wang et al. visual areas, LanA language atlas<sup><a href="#ref-39">39</a></sup> |
 | ODbL 1.0 | Neurosynth |
 | AGPL-3.0 | Benson visual-field template (neuropythy) |
 | MNI template licence | MNI152NLin2009cAsym |
 | GPL-2.0-or-later | SPM12 tissue probability maps (built from IXI, CC BY-SA 3.0) |
-| MIT | Schaefer parcellation, PAM50, Brainchop MindSnap weights |
+| MIT | Schaefer parcellation, PAM50, Brainchop MindSnap weights, SynthStroke weights |
 | BSD-2-Clause | Aphasia Recovery Cohort normalised lesions |
 | BSD-3-Clause | ENIGMA disorder effects (ENIGMA Toolbox) |
 
@@ -312,6 +312,7 @@ Much of the code was written with Claude (Anthropic) through Claude Code. Some o
 35. <a id="ref-35"></a>Wang, L., Mruczek, R. E., Arcaro, M. J. & Kastner, S. Probabilistic maps of visual topography in human cortex. *Cereb. Cortex* **25**, 3911–3931 (2015). [doi:10.1093/cercor/bhu277](https://doi.org/10.1093/cercor/bhu277)
 36. <a id="ref-36"></a>Barch, D. M. et al. Function in the human connectome: task-fMRI and individual differences in behavior. *Neuroimage* **80**, 169–189 (2013). [doi:10.1016/j.neuroimage.2013.05.033](https://doi.org/10.1016/j.neuroimage.2013.05.033)
 37. <a id="ref-37"></a>Plis, S. M. et al. Brainchop: Providing an edge ecosystem for deployment of neuroimaging artificial intelligence models. *Aperture Neuro* **4** (2024). [doi:10.52294/001c.123059](https://doi.org/10.52294/001c.123059)
-38. <a id="ref-38"></a>Lipkin, B. et al. Probabilistic atlas for the language network based on precision fMRI data from >800 individuals. *Sci. Data* **9**, 529 (2022). [doi:10.1038/s41597-022-01645-3](https://doi.org/10.1038/s41597-022-01645-3)
+38. <a id="ref-38"></a>Chalcroft, L., Pappas, I., Price, C. J. & Ashburner, J. Synthetic data for robust stroke segmentation. *Mach. Learn. Biomed. Imaging* **2025**, 317–346 (2025). [doi:10.59275/j.melba.2025-f3g6](https://doi.org/10.59275/j.melba.2025-f3g6)
+39. <a id="ref-39"></a>Lipkin, B. et al. Probabilistic atlas for the language network based on precision fMRI data from >800 individuals. *Sci. Data* **9**, 529 (2022). [doi:10.1038/s41597-022-01645-3](https://doi.org/10.1038/s41597-022-01645-3)
 
 The [references page](https://planumatlas.com/docs/reference/references.html) of the methods site gives the complete bibliography, with the version, licence and acknowledgement of each source.

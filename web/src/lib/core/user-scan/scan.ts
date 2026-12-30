@@ -1,5 +1,6 @@
 // mindsnap's labels and the reader's scan to the files of an anatomy, as the scan worker runs it.
-import { qformOverSform, readNifti, type NiftiImage } from '../user-map/nifti.ts';
+import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
+import { placedTwice } from './placed-twice.ts';
 import {
   buildAnatomy,
   GRID,
@@ -9,22 +10,25 @@ import {
   VOXEL_TO_SURFACE,
   type AtlasRecords,
 } from './anatomy.ts';
-import {
-  RegistrationError,
-  ScanError,
-  scanChunk,
-  workerUnloaded,
-  type RegistrationFailure,
-} from './scan-error.ts';
-import { scanBytes, targetToSource } from './conform.ts';
+import { RegistrationError, ScanError, scanChunk, type RegistrationFailure } from './scan-error.ts';
+import { sameGrid, scanBytes, targetToSource } from './conform.ts';
 import { scanFiles, scanVolume, wholeFiles, type ScanSources } from './files.ts';
-import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
+import { withLesion, type MidPlane } from './lesion/fill.ts';
+import type { LesionOrigin } from './lesion/review.ts';
+import { isCortex, LESION_CODES, MINDSNAP_CODES } from './mindsnap.ts';
 import { occlusionOf } from './occlusion.ts';
 import { contrastFiles, scanContrast, scanQuality } from './quality.ts';
-import { voxelSizes, type ScanStatistics, type Side, type SurfaceAreas } from './statistics.ts';
+import {
+  voxelSizes,
+  type LesionRecord,
+  type ScanStatistics,
+  type Side,
+  type SurfaceAreas,
+} from './statistics.ts';
 import { BROWSER_LOBULES, lobuleLevel, type SubregionLevel } from './subregions.ts';
 import type { LobuleRefusal } from './cerebnet/lobules.ts';
-import type { LobuleJob, LobuleReply } from './cerebnet/worker.ts';
+import type { LobuleInput } from './cerebnet/worker.ts';
+import { networkWorker } from './network-worker.ts';
 import type { Grid } from './conform.ts';
 import type { Dims } from './mesh.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
@@ -45,25 +49,7 @@ export async function readScan(buffer: ArrayBuffer): Promise<NiftiImage> {
   const { intent } = scan;
   if ((intent >= 2 && intent <= 24) || intent === 1002 || intent === 1003)
     throw new ScanError('mapIntent');
-  const qform = await qformOverSform(buffer);
-  if (qform) {
-    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((n) =>
-      scan.shape.map((size, axis) => ((n >> axis) & 1) * (size - 1)),
-    );
-    const at = (affine: number[][], voxel: number[]) =>
-      [0, 1, 2].map(
-        (r) =>
-          affine[r]![0]! * voxel[0]! +
-          affine[r]![1]! * voxel[1]! +
-          affine[r]![2]! * voxel[2]! +
-          affine[r]![3]!,
-      );
-    const apart = corners.map((voxel) => {
-      const [a, b] = [at(scan.voxelToWorld, voxel), at(qform, voxel)];
-      return Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
-    });
-    if (!apart.every((distance) => distance <= 0.1)) throw new ScanError('placement');
-  }
+  if (await placedTwice(buffer, scan)) throw new ScanError('placement');
   return scan;
 }
 
@@ -159,6 +145,48 @@ export function labelsAtEdge(codes: Uint16Array, scan: Grid, labels: number[][])
   return false;
 }
 
+/** The scan on its labels' grid, checked to be one an anatomy can be built from. */
+export async function conformScan(scan: NiftiImage, labelsFile: ArrayBuffer) {
+  const { codes, voxelToWorld } = await readLabels(labelsFile);
+  checkPlacement(scan, voxelToWorld);
+  checkLabels(codes);
+  const { bytes, zero, backgroundHidden } = scanBytes(
+    scan.volumes[0]!,
+    { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
+    { dims: GRID, voxelToWorld },
+    (voxel) => codes[voxel] === 2 || codes[voxel] === 41,
+  );
+  return { codes, voxelToWorld, t1: bytes, zero, backgroundHidden };
+}
+
+export type ConformedScan = Awaited<ReturnType<typeof conformScan>>;
+
+/** The lesion the reader accepted, and what the scan is built with around it. */
+export interface OutlinedLesion {
+  /** The scan as it was labelled before the lesion was filled. */
+  conformed: ConformedScan;
+  outline: Uint8Array;
+  plane: MidPlane;
+  /** The scan with the lesion filled; null where too much of its mirror image is lesion (lesion/fill.ts). */
+  filled: Uint8Array<ArrayBuffer> | null;
+  mirrored: number;
+}
+
+/**
+ * The scan built around `lesion`: the labels of the scan with the lesion filled, the lesion laid over
+ * them, on the bytes the scan was first read in, which the lesion does not scale.
+ */
+async function aroundLesion(
+  labelsFile: ArrayBuffer,
+  { conformed, outline, plane }: OutlinedLesion,
+): Promise<ConformedScan> {
+  const { codes, voxelToWorld } = await readLabels(labelsFile);
+  if (!sameGrid({ shape: GRID, voxelToWorld }, { shape: GRID, ...conformed }))
+    throw new Error('The filled scan was labelled on another grid');
+  checkLabels(codes);
+  return { ...conformed, codes: withLesion(codes, outline, plane) };
+}
+
 /**
  * The median byte of the cerebral white matter over that of the cerebral cortex, on mindsnap's
  * labels: about 1.4 to 1.7 on a T1-weighted scan, and near or below 1 on another contrast. A cortex
@@ -182,7 +210,14 @@ export function whiteToCortex(codes: Uint16Array, t1: Uint8Array): number {
 }
 
 export type ScanStage =
-  'reading' | 'segmenting' | 'fitting' | 'registering' | 'building' | 'lobules' | 'measuring';
+  | 'reading'
+  | 'segmenting'
+  | 'outlining'
+  | 'fitting'
+  | 'registering'
+  | 'building'
+  | 'lobules'
+  | 'measuring';
 
 export interface ScanProgress {
   stage: ScanStage;
@@ -250,73 +285,20 @@ export type ScanCompanions = Pick<
 > & {
   /** Reading and segmenting the scan, before this worker builds it. */
   segmentationSeconds: number;
+  /** Where the accepted lesion's outline comes from, and the time outlining and filling it took. */
+  lesion?: { origin: LesionOrigin; seconds: number };
   /** The default anatomy's entries and records of fsaverage's atlases and group maps. */
   atlasRecords: AtlasRecords;
 };
 
 /** CerebNet's worker (cerebnet/worker.ts), started as the scan is read so its models come down meanwhile. */
-export interface LobuleWorker {
-  /** The lobules, or why there are none. The worker ends with the run. */
-  label(
-    t1: Uint8Array,
-    codes: Uint16Array,
-    scan: Grid,
-    labels: Pick<Grid, 'voxelToWorld'>,
-  ): Promise<Uint16Array | LobuleRefusal>;
-}
+export const lobuleWorker = () =>
+  networkWorker<LobuleInput, Uint16Array | LobuleRefusal>(
+    new Worker(new URL('./cerebnet/worker.ts', import.meta.url), { type: 'module' }),
+    'CerebNet',
+  );
 
-// A thread onnxruntime has blocked answers nothing and raises nothing, so CerebNet's worker has
-// stopped once it leaves a ping unanswered this long.
-const UNANSWERED_MS = 30_000;
-
-export function lobuleWorker(): LobuleWorker {
-  const worker = new Worker(new URL('./cerebnet/worker.ts', import.meta.url), { type: 'module' });
-  let failure: { cause: unknown; refusal: LobuleRefusal } | null = null;
-  let stop = (cause: unknown, refusal: LobuleRefusal = 'stopped') =>
-    void (failure ??= { cause, refusal });
-  // Kept from the scan worker, which an uncaught error of its own would end. A script that did not
-  // load is a download that failed.
-  worker.onerror = (event) => {
-    event.preventDefault();
-    if (workerUnloaded(event)) return stop(new Error('CerebNet’s worker did not load'), 'download');
-    stop(event.error ?? new Error(event.message || 'CerebNet’s worker stopped'));
-  };
-  worker.onmessageerror = () => stop(new Error('A reply of CerebNet’s worker could not be read'));
-  const ask = (job: LobuleJob) => worker.postMessage(job);
-  return {
-    label: (t1, codes, scan, labels) =>
-      new Promise((resolve) => {
-        let asked: number | null = null;
-        const watch = setInterval(() => {
-          if (asked === null) {
-            asked = performance.now();
-            ask({ kind: 'ping' });
-          } else if (performance.now() - asked >= UNANSWERED_MS) {
-            stop(new Error(`CerebNet’s worker left a ping unanswered for ${UNANSWERED_MS} ms`));
-          }
-        }, UNANSWERED_MS / 3);
-        const end = () => {
-          clearInterval(watch);
-          worker.terminate();
-        };
-        stop = (cause, refusal = 'stopped') => {
-          end();
-          console.error(cause);
-          resolve(refusal);
-        };
-        if (failure) return stop(failure.cause, failure.refusal);
-        worker.onmessage = ({ data }: MessageEvent<LobuleReply>) => {
-          if (data.kind === 'pong') return void (asked = null);
-          // An error the run reports ends it as one it raised would: the registration beside it goes on.
-          if (data.kind === 'error') return stop(new Error(data.error));
-          end();
-          resolve(data.lobules);
-        };
-        // Copied: the build goes on with both.
-        ask({ kind: 'label', t1, codes, scan, labels });
-      }),
-  };
-}
+export type LobuleWorker = Pick<ReturnType<typeof lobuleWorker>, 'run'>;
 
 /**
  * Every file of the reader's anatomy: their scan resampled onto the labels' grid, meshed and described.
@@ -334,27 +316,18 @@ export async function buildScanFiles(
   file: string,
   scan: NiftiImage,
   labelsFile: ArrayBuffer,
-  { atlasRecords, segmentationSeconds, ...companions }: ScanCompanions,
+  { atlasRecords, segmentationSeconds, lesion, ...companions }: ScanCompanions,
   { onProgress, onView, onFitFailed, onOpen, onLobules, onRegistrationFailed }: BuildListener,
   fits: boolean,
   licence: string | null,
   cerebnet: LobuleWorker | null,
+  outlined: OutlinedLesion | null,
 ): Promise<Map<string, ArrayBuffer> | null> {
   const started = performance.now();
   const seconds = (since: number) => (performance.now() - since) / 1000;
-  const { codes, voxelToWorld } = await readLabels(labelsFile);
-  checkPlacement(scan, voxelToWorld);
-  checkLabels(codes);
-  const {
-    bytes: t1,
-    zero,
-    backgroundHidden,
-  } = scanBytes(
-    scan.volumes[0]!,
-    { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
-    { dims: GRID, voxelToWorld },
-    (voxel) => codes[voxel] === 2 || codes[voxel] === 41,
-  );
+  const { codes, voxelToWorld, t1, zero, backgroundHidden } = await (outlined
+    ? aroundLesion(labelsFile, outlined)
+    : conformScan(scan, labelsFile));
   const contrast = whiteToCortex(codes, t1);
   const atEdge = labelsAtEdge(
     codes,
@@ -383,7 +356,7 @@ export async function buildScanFiles(
     // When the step now running began: the alignment, then each hemisphere.
     let began = performance.now();
     try {
-      fitted = await fitSurfaces(t1, voxelToWorld, {
+      fitted = await fitSurfaces(outlined?.filled ?? t1, voxelToWorld, {
         onFitting: (hemi) => {
           const took = seconds(began);
           began = performance.now();
@@ -464,6 +437,7 @@ export async function buildScanFiles(
           ...(lobules && { subregions: lobules.level }),
           segmentation: [
             companions.segmentation,
+            outlined && lesionMethod(lesion!.origin, outlined),
             fitted && 'cortical surfaces by TopoFit (FreeSurfer 8.2)',
             registered &&
               'cortical atlases, Yeo’s 17 networks, the language network and the body map read from fsaverage through FreeSurfer 8.2’s sphere registration',
@@ -485,11 +459,13 @@ export async function buildScanFiles(
               registration: registered?.seconds ?? null,
               // Conforming the scan before the fit, and meshing and writing after it; a fit that failed is not counted.
               building: (built ??= seconds(building)) + (fitting - started) / 1000,
+              ...(lesion && { lesion: lesion.seconds }),
               ...(lobules && { lobules: lobules.seconds }),
             },
-            surfaces: fitted ? surfaceAreas(fitted) : null,
+            surfaces: fitted ? surfaceAreas(fitted, anatomy.inLesion) : null,
+            ...(outlined && { lesion: lesionRecord(lesion!.origin, outlined, codes) }),
             registration: registered?.registration ?? null,
-            volumes: scanVolumes(codes, GRID, fitted ?? null),
+            volumes: scanVolumes(codes, GRID, (!outlined && fitted) || null),
           }),
         }),
         // The contrast at each vertex, which the archive holds as FreeSurfer's files.
@@ -500,14 +476,18 @@ export async function buildScanFiles(
   const labelLobules = async (worker: LobuleWorker): Promise<Lobules | LobuleRefusal> => {
     const since = performance.now();
     onProgress({ stage: 'lobules', fraction: null });
-    const labelled = await worker.label(
+    const labelled = await worker.run({
       t1,
       codes,
-      { dims: scan.shape as Dims, voxelToWorld: scan.voxelToWorld },
-      { voxelToWorld },
-    );
+      scan: { dims: scan.shape as Dims, voxelToWorld: scan.voxelToWorld },
+      labels: { voxelToWorld },
+    });
     if (typeof labelled === 'string') return labelled;
-    return { level: lobuleLevel(labelled, BROWSER_LOBULES), seconds: seconds(since) };
+    // A lobule ends where the lesion begins.
+    const outside = outlined
+      ? labelled.map((code, v) => (outlined.outline[v] ? 0 : code))
+      : labelled;
+    return { level: lobuleLevel(outside, BROWSER_LOBULES), seconds: seconds(since) };
   };
   const tools = import.meta.env.SCAN_TOOLS;
   if (!fitted || !tools || licence === null || !cerebnet) {
@@ -555,12 +535,49 @@ export async function buildScanFiles(
   return (await build(registered))(typeof lobules === 'string' ? undefined : lobules);
 }
 
-/** Each hemisphere's white and pial surface area; TopoFit's surfaces are in millimetres. */
-export function surfaceAreas(surfaces: TopoFitSurfaces): Record<Side, SurfaceAreas> {
-  const of = ({ white, pial, faces }: TopoFitSurfaces['lh']): SurfaceAreas => ({
-    white_mm2: meshArea(white, faces),
-    pial_mm2: meshArea(pial, faces),
-    vertices: white.length / 3,
-  });
-  return { left: of(surfaces.lh), right: of(surfaces.rh) };
+/**
+ * Each hemisphere's white and pial surface area; TopoFit's surfaces are in millimetres. A triangle
+ * with most of its corners `inLesion` is left out, as the cortex drawn leaves it out.
+ */
+export function surfaceAreas(
+  surfaces: TopoFitSurfaces,
+  inLesion?: Record<Side, Uint8Array>,
+): Record<Side, SurfaceAreas> {
+  const of = ({ white, pial, faces }: TopoFitSurfaces['lh'], taken?: Uint8Array): SurfaceAreas => {
+    const kept = taken
+      ? faces.filter((_, corner) => {
+          const at = corner - (corner % 3);
+          return taken[faces[at]!]! + taken[faces[at + 1]!]! + taken[faces[at + 2]!]! < 2;
+        })
+      : faces;
+    return {
+      white_mm2: meshArea(white, kept),
+      pial_mm2: meshArea(pial, kept),
+      vertices: white.length / 3,
+    };
+  };
+  return { left: of(surfaces.lh, inLesion?.left), right: of(surfaces.rh, inLesion?.right) };
 }
+
+/** The lesion as the statistics and the provenance record it. */
+function lesionRecord(
+  origin: LesionOrigin,
+  { filled, mirrored }: OutlinedLesion,
+  codes: Uint16Array,
+): LesionRecord {
+  const count = (code: number) => codes.reduce((sum, value) => sum + +(value === code), 0);
+  return {
+    ...origin,
+    volumes_mm3: { left: count(LESION_CODES.left), right: count(LESION_CODES.right) },
+    filled: filled !== null,
+    mirrored_in_lesion: +mirrored.toFixed(4),
+  };
+}
+
+/** What outlined the lesion and how the brain was built around it, for the provenance. */
+const lesionMethod = (origin: LesionOrigin, { filled }: OutlinedLesion) =>
+  `lesion ${origin.from === 'file' ? 'from a mask file' : 'suggested by SynthStroke and accepted'}, ${
+    filled
+      ? 'filled with the other hemisphere’s mirrored tissue before the brain was labelled again and the cortex fitted'
+      : 'not filled, since its mirror image lies partly in the lesion'
+  }`;

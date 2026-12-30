@@ -21,6 +21,7 @@ export const en = {
   // The reader's own scan as a subject; in the summary while it is processed, then if it failed.
   scanName: 'Your scan',
   scanFailed: 'Failed',
+  scanCheck: 'Check outline',
   // What the brain on screen is, read first in the masthead's summary.
   subjectKind: { individual: 'Individual', template: 'Template' },
   atlas: 'Atlas',
@@ -123,6 +124,7 @@ export const fr: typeof en = {
   subject: 'Sujet',
   scanName: 'Votre IRM',
   scanFailed: 'Échec',
+  scanCheck: 'Contour à vérifier',
   subjectKind: { individual: 'Individuel', template: 'Gabarit' },
   atlas: 'Atlas',
   colour: 'Couleur',

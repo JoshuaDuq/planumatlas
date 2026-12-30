@@ -68,7 +68,13 @@ import { carryVolume } from '../user-map/carry.ts';
 import { nativeInverse } from '../user-map/inverse-field.ts';
 import { readNifti } from '../user-map/nifti.ts';
 import { readSurface } from './register/surface-file.ts';
-import { STATISTICS_FILE, VERTEX_SULC_FILE, type ScanStatistics } from './statistics.ts';
+import {
+  STATISTICS_FILE,
+  VERTEX_SULC_FILE,
+  VERTEX_THICKNESS_FILE,
+  vertexLabelsFile,
+  type ScanStatistics,
+} from './statistics.ts';
 import { readZip } from './zip-test-support.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
@@ -388,7 +394,7 @@ describe('the export of a scan without fitted surfaces', () => {
     expect(readme).not.toMatch(/csv/i);
     expect(readme).toContain('Estimated in a browser by a research method.');
     const running = readme.replaceAll('\n', ' ');
-    expect(running).toContain(statisticsEn.tested);
+    expect(running).toContain(statisticsEn.unoutlined);
     expect(running).toContain(statisticsEn.asymmetry);
     expect(readme).toContain('Planum opens it again from Open your scan');
     expect(readme).not.toContain('surf/');
@@ -1459,5 +1465,250 @@ describe('a scan with fitted surfaces', () => {
         expect(color, region_id!).toEqual(colours.get(region_id));
       }
     }
+  });
+
+  describe('with an outlined lesion', () => {
+    // The left hemisphere's labelled voxels 13 mm or more in front of its centre.
+    const lesioned = () => {
+      const scan = syntheticScan();
+      const lesion: [number, number, number][] = [];
+      for (let v = 0; v < scan.codes.length; v++) {
+        const [i, j, k] = [v % GRID[0], ((v / GRID[0]) | 0) % GRID[1], (v / GRID[0] / GRID[1]) | 0];
+        if (!scan.codes[v] || i <= 128 || k < 141) continue;
+        scan.codes[v] = 25;
+        lesion.push([i, j, k]);
+      }
+      return { ...scan, lesion };
+    };
+    /** Each left vertex's distance from the lesion, voxel to voxel at mid-thickness: 0 inside it. */
+    const distances = (lesion: [number, number, number][]) => {
+      const { white, pial } = surfaces.lh;
+      return Array.from({ length: white.length / 3 }, (_, v) => {
+        const [r, a, s] = [0, 1, 2].map((c) => (white[v * 3 + c]! + pial[v * 3 + c]!) / 2);
+        const at = [128 - r!, 128 - s!, 128 + a!].map(Math.round);
+        return lesion.reduce(
+          (least, voxel) => Math.min(least, Math.hypot(...voxel.map((n, axis) => n - at[axis]!))),
+          Infinity,
+        );
+      });
+    };
+    const LESION = {
+      from: 'suggestion',
+      volumes_mm3: { left: 1, right: 0 },
+      filled: true,
+      mirrored_in_lesion: 0,
+    } as const;
+
+    it('files it as a structure, and leaves its vertices unlabelled and without a thickness', async () => {
+      const { codes, t1, lesion } = lesioned();
+      const scan = await built({
+        codes,
+        t1,
+        anatomy: buildAnatomy(codes, t1, unregistered()),
+        surfaces: unregistered(),
+        ...(await sources()),
+        statistics: () => ({
+          ...FOLDED,
+          registration: null,
+          seconds: { ...FOLDED.seconds, lesion: 9 },
+          lesion: { ...LESION, filled: false },
+        }),
+      });
+      const fromLesion = distances(lesion);
+      const inside = fromLesion.filter((mm) => !mm).length;
+      expect(inside).toBeGreaterThan(50);
+      const count = fromLesion.length;
+      const labels = new Int16Array(scan.get(vertexLabelsFile('desikan'))!);
+      expect([...labels.subarray(0, count)].map((label) => label === -1)).toEqual(
+        fromLesion.map((mm) => mm === 0),
+      );
+      expect(Math.min(...labels.subarray(count))).toBeGreaterThan(0);
+      const thickness = new Float32Array(scan.get(VERTEX_THICKNESS_FILE)!);
+      expect([...thickness.subarray(0, count)].map((mm) => mm > 0)).toEqual(
+        fromLesion.map((mm) => mm >= 10),
+      );
+      expect(thickness.subarray(count).every((mm) => mm > 0)).toBe(true);
+
+      const manifest = decoded<{
+        regions: Region[];
+        scan_statistics: { lesion?: string; review?: boolean };
+      }>(scan, 'manifest.json');
+      expect(manifest.scan_statistics).toMatchObject({ lesion: 'suggestion', review: true });
+      expect(JSON.stringify(manifest)).not.toContain('with its lesion filled');
+      expect(manifest.regions.find(({ id }) => id === 'aseg:left:25')).toMatchObject({
+        source_name: 'Left-Lesion',
+        segmentation_volume_mm3: lesion.length,
+      });
+      expect(
+        manifest.regions
+          .filter(({ atlas, hemisphere }) => atlas === 'desikan' && hemisphere === 'left')
+          .map(({ id }) => id)
+          .sort(),
+      ).toEqual(['desikan:left:11', 'desikan:left:28']);
+      const { labels: names } = decoded<{ labels: Record<string, { name: string }> }>(
+        scan,
+        'volumes.json',
+      );
+      expect(names['25']!.name).toBe('Left-Lesion');
+      // The cut names its voxels; the right lesion, which this scan has none of, is not in its table.
+      type Table = VolumeFile & { labels: { name: string; region_id: string | null }[] };
+      const table = (of: Map<string, ArrayBuffer>) =>
+        decoded<{ atlases: { desikan: Table } }>(of, 'tissue-labels.json').atlases.desikan;
+      const listed = (of: Map<string, ArrayBuffer>) =>
+        table(of).labels.filter(({ name }) => name.endsWith('Lesion'));
+      expect(listed(scan)).toEqual([
+        expect.objectContaining({ name: 'Left-Lesion', region_id: 'aseg:left:25' }),
+      ]);
+      expect(listed(files)).toEqual([]);
+      try {
+        serve(scan);
+        const cut = await loadVolume(table(scan), BASE);
+        const [i, j, k] = cut.voxel([-40, 15, 0]).map(Math.round) as [number, number, number];
+        const value = cut.data[i + cut.shape[0] * (j + cut.shape[1] * k)]!;
+        expect(table(scan).labels[value]!.name).toBe('Left-Lesion');
+      } finally {
+        serve(fitted);
+      }
+    }, 60_000);
+
+    it('says in the maps’ and the thickness’s records what the lesion leaves out', async () => {
+      const { codes, t1 } = lesioned();
+      const scan = await built({
+        codes,
+        t1,
+        anatomy: buildAnatomy(codes, t1, surfaces, layers),
+        surfaces,
+        ...(await sources()),
+        statistics: () => ({
+          ...FOLDED,
+          seconds: { ...FOLDED.seconds, lesion: 9 },
+          lesion: LESION,
+        }),
+      });
+      type Records = {
+        language_network: LanguageNetwork;
+        body_map: BodyMap;
+        cortical_thickness: CorticalThickness;
+      };
+      const [without, records] = [fitted, scan].map((of) => decoded<Records>(of, 'manifest.json'));
+      const maps = ({ language_network, body_map }: Records) => [language_network, body_map];
+      for (const map of maps(records!)) {
+        expect(map.lesion).toBe(true);
+        expect(map.method).toContain('the cortex a lesion takes');
+      }
+      expect(records!.language_network.left_share).toBeNull();
+      expect(records!.language_network.method).toContain('so no left share is given');
+      const onFilled = 'fitted to it with its lesion filled';
+      expect(records!.cortical_thickness.method).toContain(
+        'a vertex with no cortical label between the surfaces, in the lesion or within 10 mm of it is unmeasured',
+      );
+      expect(records!.cortical_thickness.source).toBe(
+        `TopoFit’s white and pial surfaces of this scan, ${onFilled}`,
+      );
+      expect(JSON.stringify(records)).toContain(
+        `TopoFit’s pial and white surfaces of each hemisphere, ${onFilled}`,
+      );
+      // Without one, nothing is said of it.
+      for (const map of maps(without!)) {
+        expect(map).not.toHaveProperty('lesion');
+        expect(map.method).not.toContain('lesion');
+        expect(map.method).toContain('Areas are on the mid-thickness surface');
+      }
+      expect(without!.language_network.left_share).toEqual(expect.any(Number));
+      expect(without!.language_network.method).toContain(
+        'and the left share is the left hemisphere’s part of the value summed over cortex area. The checks',
+      );
+      expect(without!.cortical_thickness.method).toContain(
+        'a vertex with no cortical label between the surfaces is unmeasured. Each region',
+      );
+      expect(without!.cortical_thickness.source).toBe(
+        'TopoFit’s white and pial surfaces of this scan',
+      );
+      expect(JSON.stringify(without)).not.toContain(onFilled);
+    }, 60_000);
+
+    it('keeps the cortex maps whole beside a lesion that takes none of the cortex', async () => {
+      const { codes, t1 } = syntheticScan();
+      const scan = await built({
+        codes,
+        t1,
+        anatomy: buildAnatomy(codes, t1, surfaces, layers),
+        surfaces,
+        ...(await sources()),
+        statistics: () => ({ ...FOLDED, lesion: LESION }),
+      });
+      const { language_network, body_map } = decoded<{
+        language_network: LanguageNetwork;
+        body_map: BodyMap;
+      }>(scan, 'manifest.json')!;
+      expect(language_network.left_share).toEqual(expect.any(Number));
+      expect(language_network.method).toContain('the left share is the left hemisphere’s part');
+      for (const map of [language_network, body_map]) {
+        expect(map).not.toHaveProperty('lesion');
+        expect(map.method).not.toContain('lesion');
+      }
+    }, 60_000);
+
+    it('keeps fsaverage’s atlases and maps out of it, and labels no cortex from its vertices', () => {
+      const { codes, t1, lesion } = lesioned();
+      const { atlases, inLesion, maps } = buildAnatomy(codes, t1, surfaces, layers);
+      const fromLesion = distances(lesion);
+      expect([...inLesion!.left].map(Boolean)).toEqual(fromLesion.map((mm) => mm === 0));
+      expect(inLesion!.right.some(Boolean)).toBe(false);
+      expect(atlases).toHaveLength(FSAVERAGE_ATLASES.length);
+      // The left hemisphere's share would compare an open cortex with a whole one.
+      expect(maps!.language.left_share).toBeNull();
+      for (const { entry, meshes, vertexLabels } of atlases) {
+        const given = layers.labels.lh[entry.id as (typeof FSAVERAGE_ATLASES)[number]];
+        expect([...vertexLabels!.left], entry.id).toEqual(
+          [...given].map((label, v) => (fromLesion[v] ? label : -2)),
+        );
+        // The fixture gives every vertex a value; Desikan-Killiany's medial wall takes none.
+        const wall = layers.regions.find(({ id }) => id === picks['desikan:left']!.medial)!;
+        for (const { region, native, maps } of meshes) {
+          if (region.hemisphere !== 'left') continue;
+          expect(region.source_vertex_count, region.id).toBe(
+            given.filter((label, v) => fromLesion[v] && label === region.source_label_id).length,
+          );
+          native!.forEach((vertex, n) => {
+            const valued =
+              fromLesion[vertex]! > 0 && layers.labels.lh.desikan[vertex] !== wall.source_label_id;
+            expect(maps!.language[n], `${region.id} ${vertex}`).toBe(valued ? 204 : 0);
+            if (!fromLesion[vertex]) expect([maps!.networks17[n], maps!.body[n]]).toEqual([0, 0]);
+          });
+        }
+      }
+      // Each left cortical voxel whose nearest vertex the lesion takes: the nearest one outside it.
+      const { ribbon } = atlases.find(({ entry }) => entry.id === 'desikan')!;
+      const { white, pial } = surfaces.lh;
+      let checked = 0;
+      ribbon!.voxels.forEach((voxel, n) => {
+        const [i, j, k] = [
+          voxel % GRID[0],
+          ((voxel / GRID[0]) | 0) % GRID[1],
+          (voxel / GRID[0] / GRID[1]) | 0,
+        ];
+        if (i <= 128 || k < 137) return;
+        const point = [128 - i, k - 128, 128 - j];
+        const apart = [white, pial].flatMap((surface) =>
+          fromLesion.map((mm, v) => ({
+            taken: mm === 0,
+            label: layers.labels.lh.desikan[v]!,
+            mm: Math.hypot(...point.map((value, c) => value - surface[v * 3 + c]!)),
+          })),
+        );
+        const nearest = (among: typeof apart) =>
+          among.reduce((best, one) => (one.mm < best.mm ? one : best));
+        if (!nearest(apart).taken) return;
+        checked++;
+        const outside = apart.filter(({ taken }) => !taken);
+        const least = nearest(outside).mm;
+        const labels = outside.filter(({ mm }) => mm - least < 1e-4).map(({ label }) => label);
+        expect(labels, `${i} ${j} ${k}`).toContain(
+          ribbon!.labels[ribbon!.values[n]!]!.source_label_id,
+        );
+      });
+      expect(checked).toBeGreaterThan(50);
+    }, 60_000);
   });
 });

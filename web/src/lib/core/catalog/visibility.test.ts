@@ -116,6 +116,15 @@ test('hiding internal anatomy hides structures but keeps cortex', () => {
   assert.equal(visibilityOf(region(), settings({ internalVisible: false })).visible, true);
 });
 
+test('a lesion stays in the cortex it fills when internal anatomy is hidden', () => {
+  const lesion = region({ atlas: 'aseg', kind: 'structure', source_name: 'Left-Lesion' });
+  const reason = (changes: object) =>
+    visibilityOf(lesion, settings({ internalVisible: false, ...changes })).reason;
+  assert.equal(reason({}), null);
+  assert.equal(reason({ cortexVisible: false }), 'internal-hidden');
+  assert.equal(reason({ cortexOpacity: 0 }), 'internal-hidden');
+});
+
 test('the medial wall stands in for internal anatomy only while it is hidden', () => {
   const wall = region({ kind: 'non-region', source_name: 'Unknown' });
   assert.deepEqual(visibilityOf(wall, settings()), { visible: false, reason: 'internal-shown' });

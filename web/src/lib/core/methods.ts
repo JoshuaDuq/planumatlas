@@ -19,6 +19,7 @@ export const METHODS_PAGES = {
   disorders: 'disorder-effects',
   display: 'dissection-and-display',
   scan: 'your-scan',
+  scanLesion: 'lesions-in-a-scan',
 } as const;
 
 export type MethodsPage = keyof typeof METHODS_PAGES;

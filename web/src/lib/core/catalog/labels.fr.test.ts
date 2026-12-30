@@ -186,7 +186,8 @@ test('exact 1:1 key parity between English and French Destrieux tables', () => {
 test('exact 1:1 key parity between English and French subcortical structure tables', () => {
   const enKeys = Object.keys(STRUCTURE_LABELS).sort();
   const frKeys = Object.keys(STRUCTURE_LABELS_FR).sort();
-  assert.equal(enKeys.length, 35);
+  // The 35 labels aseg draws, and a scan's lesion on either side.
+  assert.equal(enKeys.length, 37);
   assert.deepEqual(enKeys, frKeys);
   for (const key of enKeys) {
     const fr = STRUCTURE_LABELS_FR[key];

@@ -1,0 +1,777 @@
+{
+ "evaluated": "2026-12-29 and 2026-12-30",
+ "question": "Whether SynthStroke outlines chronic strokes well enough to suggest, and whether filling the outlined lesion improves the surfaces, labels and registration of Your scan",
+ "datasets": {
+  "ds004884": {
+   "doi": "https://doi.org/10.1038/s41597-024-03819-7",
+   "license": "CC0-1.0",
+   "scan": "ses-<days after the stroke>"
+  },
+  "ds004889": {
+   "license": "CC0-1.0"
+  },
+  "ds001226": {
+   "license": "CC0-1.0"
+  },
+  "ds004199": {
+   "license": "CC0-1.0"
+  },
+  "ds003592": "as in your-scan-evaluation.json",
+  "ds004856": "as in your-scan-evaluation.json"
+ },
+ "outline": {
+  "criteria": {
+   "set": "2026-12-29, before SynthStroke was run on any of these scans",
+   "stroke": "Median Dice at least 0.65, and Dice at least 0.5 in at least 80% of the chronic and acute strokes",
+   "healthy": "An outline of 0.5 cm3 or more in at most 1 of 21 scans",
+   "tumour": "Dice at least 0.5 in at least 5 of 6",
+   "focal_cortical_dysplasia": "None; found where at least 10% of the lesion is covered"
+  },
+  "columns": "outline_cm3 and dice: [cut at the edge of the closed brain, the rule the criteria were applied to; whole pieces, the rule adopted afterwards]. lesion_covered: share of the mask, first rule",
+  "excluded": "The scan of `setup` was used to develop the method and is in no result",
+  "scans": {
+   "chronic_stroke": [
+    {"dataset": "ds004884", "file": "sub-M2012_ses-1158_acq-tfl3p2_run-3_T1w.nii.gz", "lesion_cm3": 64.055, "outline_cm3": [32.815, 40.72], "dice": [0.607, 0.684], "lesion_covered": 0.459},
+    {"dataset": "ds004884", "file": "sub-M2057_ses-520_acq-tfl3p2_run-3_T1w.nii.gz", "lesion_cm3": 103.4, "outline_cm3": [90.728, 100.23], "dice": [0.733, 0.775], "lesion_covered": 0.688},
+    {"dataset": "ds004884", "file": "sub-M2075_ses-529_acq-tfl3p2_run-3_T1w.nii.gz", "lesion_cm3": 25.387, "outline_cm3": [16.813, 21.92], "dice": [0.698, 0.787], "lesion_covered": 0.58},
+    {"dataset": "ds004884", "file": "sub-M2122_ses-207_acq-tfl3p2_run-2_T1w.nii.gz", "lesion_cm3": 157.594, "outline_cm3": [170.209, 183.62], "dice": [0.91, 0.89], "lesion_covered": 0.947},
+    {"dataset": "ds004884", "file": "sub-M2181_ses-370_acq-tfl3p2_run-3_T1w.nii.gz", "lesion_cm3": 41.745, "outline_cm3": [46.484, 52.15], "dice": [0.821, 0.839], "lesion_covered": 0.868},
+    {"dataset": "ds004884", "file": "sub-M2207_ses-3014_acq-tfl3p2_run-3_T1w.nii.gz", "lesion_cm3": 21.49, "outline_cm3": [11.111, 11.11], "dice": [0.659, 0.659], "lesion_covered": 0.5},
+    {"dataset": "ds004884", "file": "sub-M2214_ses-362_acq-tfl3_run-6_T1w.nii.gz", "lesion_cm3": 58.498, "outline_cm3": [42.556, 49.1], "dice": [0.768, 0.837], "lesion_covered": 0.664},
+    {"dataset": "ds004884", "file": "sub-M2279_ses-272_acq-tfl3p2_run-3_T1w.nii.gz", "lesion_cm3": 37.612, "outline_cm3": [38.293, 39.67], "dice": [0.778, 0.778], "lesion_covered": 0.785},
+    {"dataset": "ds004884", "file": "sub-M2283_ses-246_acq-tfl3p2_run-4_T1w.nii.gz", "lesion_cm3": 37.211, "outline_cm3": [31.126, 31.54], "dice": [0.813, 0.813], "lesion_covered": 0.747},
+    {"dataset": "ds004884", "file": "sub-M2285_ses-344_acq-tfl3p2_run-3_T1w.nii.gz", "lesion_cm3": 23.479, "outline_cm3": [23.609, 24.26], "dice": [0.679, 0.672], "lesion_covered": 0.681},
+    {"dataset": "ds004884", "file": "sub-M2307_ses-371_acq-tfl3p2_run-2_T1w.nii.gz", "lesion_cm3": 7.573, "outline_cm3": [4.434, 4.43], "dice": [0.539, 0.539], "lesion_covered": 0.427},
+    {"dataset": "ds004884", "file": "sub-M2309_ses-960_acq-tfl3p2_run-3_T1w.nii.gz", "lesion_cm3": 45.478, "outline_cm3": [51.06, 58.0], "dice": [0.824, 0.801], "lesion_covered": 0.874}
+   ],
+   "acute_stroke": [
+    {"dataset": "ds004889", "file": "sub-1705_T1w.nii.gz", "lesion_cm3": 0.291, "outline_cm3": [20.158, 25.57], "dice": [0.0, 0.0], "lesion_covered": 0.0}
+   ],
+   "focal_cortical_dysplasia": [
+    {"dataset": "ds004199", "file": "sub-00014_acq-sag111_T1w.nii.gz", "lesion_cm3": 1.95, "outline_cm3": [0.112, 0.11], "dice": [0.0, 0.0], "lesion_covered": 0.0},
+    {"dataset": "ds004199", "file": "sub-00016_acq-sag111_T1w.nii.gz", "lesion_cm3": 51.633, "outline_cm3": [2.93, 2.93], "dice": [0.107, 0.107], "lesion_covered": 0.057},
+    {"dataset": "ds004199", "file": "sub-00040_acq-sag111_T1w.nii.gz", "lesion_cm3": 9.306, "outline_cm3": [0.05, 0.05], "dice": [0.0, 0.0], "lesion_covered": 0.0},
+    {"dataset": "ds004199", "file": "sub-00076_acq-sag111_T1w.nii.gz", "lesion_cm3": 1.674, "outline_cm3": [0.011, 0.0], "dice": [0.0, 0.0], "lesion_covered": 0.0},
+    {"dataset": "ds004199", "file": "sub-00089_acq-sag111_T1w.nii.gz", "lesion_cm3": 2.111, "outline_cm3": [0.0, 0.0], "dice": [0.0, 0.0], "lesion_covered": 0.0},
+    {"dataset": "ds004199", "file": "sub-00125_acq-sag111_T1w.nii.gz", "lesion_cm3": 2.799, "outline_cm3": [0.0, 0.0], "dice": [0.0, 0.0], "lesion_covered": 0.0}
+   ],
+   "tumour": [
+    {"dataset": "ds001226", "file": "sub-PAT05_ses-preop_T1w.nii.gz", "lesion_cm3": 11.406, "outline_cm3": [0.0, 0.0], "dice": [0.0, 0.0], "lesion_covered": 0.0},
+    {"dataset": "ds001226", "file": "sub-PAT07_ses-preop_T1w.nii.gz", "lesion_cm3": 29.629, "outline_cm3": [16.644, 16.7], "dice": [0.597, 0.599], "lesion_covered": 0.466},
+    {"dataset": "ds001226", "file": "sub-PAT20_ses-preop_T1w.nii.gz", "lesion_cm3": 12.328, "outline_cm3": [5.278, 5.28], "dice": [0.247, 0.247], "lesion_covered": 0.177},
+    {"dataset": "ds001226", "file": "sub-PAT22_ses-preop_T1w.nii.gz", "lesion_cm3": 13.882, "outline_cm3": [0.074, 0.07], "dice": [0.0, 0.0], "lesion_covered": 0.0},
+    {"dataset": "ds001226", "file": "sub-PAT28_ses-preop_T1w.nii.gz", "lesion_cm3": 10.264, "outline_cm3": [1.551, 1.62], "dice": [0.222, 0.228], "lesion_covered": 0.128},
+    {"dataset": "ds001226", "file": "sub-PAT29_ses-preop_T1w.nii.gz", "lesion_cm3": 31.931, "outline_cm3": [12.117, 12.12], "dice": [0.55, 0.55], "lesion_covered": 0.379}
+   ],
+   "setup": [
+    {"dataset": "ds001226", "file": "sub-PAT26_ses-preop_T1w.nii.gz", "lesion_cm3": 55.185, "outline_cm3": [47.414, 50.13], "dice": [0.851, 0.868], "lesion_covered": 0.791}
+   ],
+   "healthy": [
+    {"dataset": "ds003592", "participant": "sub-01", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds003592", "participant": "sub-02", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds003592", "participant": "sub-03", "outline_cm3": [0.003, 0.0]},
+    {"dataset": "ds003592", "participant": "sub-04", "outline_cm3": [0.125, 0.12]},
+    {"dataset": "ds003592", "participant": "sub-05", "outline_cm3": [0.099, 0.1]},
+    {"dataset": "ds003592", "participant": "sub-15", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds003592", "participant": "sub-197", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds003592", "participant": "sub-239", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds003592", "participant": "sub-240", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds003592", "participant": "sub-266", "outline_cm3": [0.001, 0.0]},
+    {"dataset": "ds003592", "participant": "sub-267", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds003592", "participant": "sub-269", "outline_cm3": [0.034, 0.03]},
+    {"dataset": "ds003592", "participant": "sub-272", "outline_cm3": [0.393, 0.39]},
+    {"dataset": "ds003592", "participant": "sub-274", "outline_cm3": [0.001, 0.0]},
+    {"dataset": "ds004856", "participant": "sub-133", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds004856", "participant": "sub-135", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds004856", "participant": "sub-138", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds004856", "participant": "sub-142", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds004856", "participant": "sub-21", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds004856", "participant": "sub-224", "outline_cm3": [0.0, 0.0]},
+    {"dataset": "ds004856", "participant": "sub-49", "outline_cm3": [0.0, 0.0]}
+   ]
+  }
+ },
+ "surfaces": {
+  "columns": "[median, mean, 95th percentile], mm, of the distance from the reference vertices to the surface, by distance from the lesion: near 0-4 mm, mid 4-10 mm, far over 10 mm. unfilled; feathered: the first fill, which fades over 4 mm around the lesion; filled: the fill used, inside the lesion only",
+  "strokes": {
+   "reference": "FreeSurfer 8.2 on the scan filled by a separate method (ANTs)",
+   "criterion": "Mean white-surface error over 10 mm from the lesion at most 0.5 mm in at least 11 of 12; near median of `filled` at most 0.15 mm above that of `feathered` (median over scans)",
+   "scans": [
+    {
+     "lesion": "M2012",
+     "lesion_cm3": 64.055,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.598, 2.534, 8.324], "mid": [0.283, 0.695, 2.627], "far": [0.158, 0.258, 0.777]},
+       "pial": {"near": [2.537, 3.433, 10.624], "mid": [0.405, 0.858, 3.256], "far": [0.154, 0.25, 0.755]}
+      },
+      "feathered": {
+       "white": {"near": [1.244, 1.474, 3.682], "mid": [0.269, 0.637, 2.41], "far": [0.172, 0.279, 0.844]},
+       "pial": {"near": [1.012, 1.306, 3.493], "mid": [0.381, 0.768, 2.796], "far": [0.165, 0.265, 0.797]}
+      },
+      "filled": {
+       "white": {"near": [1.467, 1.815, 4.979], "mid": [0.274, 0.741, 3.144], "far": [0.17, 0.278, 0.842]},
+       "pial": {"near": [1.197, 1.587, 4.486], "mid": [0.391, 0.854, 3.229], "far": [0.164, 0.267, 0.806]}
+      }
+     }
+    },
+    {
+     "lesion": "M2057",
+     "lesion_cm3": 103.4,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.932, 3.05, 10.284], "mid": [0.631, 1.391, 5.591], "far": [0.287, 0.382, 1.045]},
+       "pial": {"near": [2.548, 3.714, 11.925], "mid": [0.545, 1.591, 6.575], "far": [0.191, 0.319, 0.952]}
+      },
+      "feathered": {
+       "white": {"near": [0.754, 1.031, 2.907], "mid": [0.481, 0.827, 2.571], "far": [0.263, 0.347, 0.961]},
+       "pial": {"near": [0.631, 0.95, 3.19], "mid": [0.389, 0.809, 2.954], "far": [0.178, 0.284, 0.862]}
+      },
+      "filled": {
+       "white": {"near": [1.293, 1.65, 4.513], "mid": [0.561, 1.131, 4.351], "far": [0.267, 0.353, 0.956]},
+       "pial": {"near": [1.06, 1.51, 4.629], "mid": [0.494, 1.242, 4.722], "far": [0.178, 0.298, 0.884]}
+      }
+     }
+    },
+    {
+     "lesion": "M2075",
+     "lesion_cm3": 25.387,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.494, 1.885, 5.08], "mid": [0.186, 0.483, 1.948], "far": [0.108, 0.171, 0.48]},
+       "pial": {"near": [1.523, 1.871, 4.986], "mid": [0.194, 0.558, 2.439], "far": [0.108, 0.167, 0.507]}
+      },
+      "feathered": {
+       "white": {"near": [0.947, 1.07, 2.451], "mid": [0.175, 0.447, 1.836], "far": [0.107, 0.17, 0.479]},
+       "pial": {"near": [0.792, 0.969, 2.499], "mid": [0.189, 0.502, 2.04], "far": [0.107, 0.167, 0.503]}
+      },
+      "filled": {
+       "white": {"near": [1.156, 1.331, 3.25], "mid": [0.178, 0.468, 1.926], "far": [0.107, 0.17, 0.478]},
+       "pial": {"near": [0.857, 1.133, 3.154], "mid": [0.193, 0.525, 2.192], "far": [0.107, 0.166, 0.502]}
+      }
+     }
+    },
+    {
+     "lesion": "M2122",
+     "lesion_cm3": 157.594,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.225, 2.31, 10.429], "mid": [0.378, 0.594, 1.948], "far": [0.223, 0.428, 0.869]},
+       "pial": {"near": [2.215, 3.457, 12.243], "mid": [0.519, 0.94, 3.319], "far": [0.182, 0.363, 0.863]}
+      },
+      "feathered": {
+       "white": {"near": [0.917, 1.209, 3.512], "mid": [0.263, 0.534, 2.011], "far": [0.177, 0.381, 0.859]},
+       "pial": {"near": [0.842, 1.166, 3.576], "mid": [0.307, 0.665, 2.629], "far": [0.133, 0.306, 0.744]}
+      },
+      "filled": {
+       "white": {"near": [1.335, 1.724, 4.833], "mid": [0.268, 0.643, 2.573], "far": [0.179, 0.39, 0.893]},
+       "pial": {"near": [1.112, 1.39, 3.612], "mid": [0.324, 0.788, 3.302], "far": [0.137, 0.311, 0.764]}
+      }
+     }
+    },
+    {
+     "lesion": "M2181",
+     "lesion_cm3": 41.745,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.203, 1.576, 4.369], "mid": [0.282, 0.551, 2.123], "far": [0.153, 0.223, 0.569]},
+       "pial": {"near": [1.897, 2.193, 5.201], "mid": [0.306, 0.683, 2.636], "far": [0.115, 0.192, 0.609]}
+      },
+      "feathered": {
+       "white": {"near": [1.346, 1.449, 3.238], "mid": [0.223, 0.528, 2.202], "far": [0.141, 0.215, 0.551]},
+       "pial": {"near": [1.338, 1.494, 3.348], "mid": [0.232, 0.568, 2.195], "far": [0.109, 0.182, 0.565]}
+      },
+      "filled": {
+       "white": {"near": [1.305, 1.5, 3.591], "mid": [0.226, 0.542, 2.275], "far": [0.143, 0.215, 0.549]},
+       "pial": {"near": [1.201, 1.512, 3.841], "mid": [0.233, 0.602, 2.412], "far": [0.108, 0.181, 0.562]}
+      }
+     }
+    },
+    {
+     "lesion": "M2207",
+     "lesion_cm3": 21.49,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.304, 1.534, 3.732], "mid": [0.393, 0.554, 1.702], "far": [0.268, 0.343, 0.912]},
+       "pial": {"near": [3.077, 2.934, 5.543], "mid": [0.277, 0.534, 2.213], "far": [0.158, 0.228, 0.649]}
+      },
+      "feathered": {
+       "white": {"near": [0.898, 1.11, 2.883], "mid": [0.414, 0.562, 1.663], "far": [0.277, 0.354, 0.928]},
+       "pial": {"near": [1.295, 1.56, 3.808], "mid": [0.263, 0.507, 2.061], "far": [0.165, 0.231, 0.647]}
+      },
+      "filled": {
+       "white": {"near": [1.126, 1.412, 3.6], "mid": [0.427, 0.585, 1.756], "far": [0.284, 0.363, 0.954]},
+       "pial": {"near": [2.733, 2.664, 5.469], "mid": [0.281, 0.535, 2.184], "far": [0.169, 0.237, 0.663]}
+      }
+     }
+    },
+    {
+     "lesion": "M2214",
+     "lesion_cm3": 58.498,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.179, 1.383, 3.43], "mid": [0.426, 0.677, 2.151], "far": [0.233, 0.311, 0.847]},
+       "pial": {"near": [1.594, 2.133, 5.689], "mid": [0.407, 0.779, 2.937], "far": [0.156, 0.237, 0.68]}
+      },
+      "feathered": {
+       "white": {"near": [1.047, 1.304, 3.298], "mid": [0.346, 0.613, 2.059], "far": [0.213, 0.297, 0.842]},
+       "pial": {"near": [1.007, 1.391, 3.837], "mid": [0.303, 0.612, 2.248], "far": [0.14, 0.214, 0.605]}
+      },
+      "filled": {
+       "white": {"near": [1.175, 1.42, 3.47], "mid": [0.366, 0.629, 2.156], "far": [0.214, 0.298, 0.84]},
+       "pial": {"near": [0.968, 1.372, 3.965], "mid": [0.33, 0.67, 2.541], "far": [0.143, 0.219, 0.625]}
+      }
+     }
+    },
+    {
+     "lesion": "M2279",
+     "lesion_cm3": 37.612,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.508, 2.501, 8.905], "mid": [0.309, 0.5, 1.671], "far": [0.221, 0.326, 0.936]},
+       "pial": {"near": [2.027, 2.665, 8.253], "mid": [0.241, 0.572, 2.263], "far": [0.134, 0.22, 0.659]}
+      },
+      "feathered": {
+       "white": {"near": [0.813, 0.983, 2.555], "mid": [0.269, 0.457, 1.661], "far": [0.204, 0.318, 0.952]},
+       "pial": {"near": [0.696, 0.905, 2.537], "mid": [0.198, 0.436, 1.835], "far": [0.129, 0.219, 0.672]}
+      },
+      "filled": {
+       "white": {"near": [1.201, 1.456, 3.703], "mid": [0.288, 0.498, 1.801], "far": [0.208, 0.32, 0.945]},
+       "pial": {"near": [0.891, 1.22, 3.484], "mid": [0.219, 0.52, 2.22], "far": [0.13, 0.22, 0.669]}
+      }
+     }
+    },
+    {
+     "lesion": "M2283",
+     "lesion_cm3": 37.211,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.347, 1.633, 4.082], "mid": [0.419, 0.663, 2.164], "far": [0.252, 0.341, 0.945]},
+       "pial": {"near": [1.639, 1.933, 4.756], "mid": [0.485, 0.766, 2.631], "far": [0.225, 0.331, 1.008]}
+      },
+      "feathered": {
+       "white": {"near": [1.328, 1.444, 3.224], "mid": [0.36, 0.613, 2.115], "far": [0.239, 0.326, 0.913]},
+       "pial": {"near": [1.408, 1.538, 3.475], "mid": [0.388, 0.649, 2.328], "far": [0.214, 0.315, 0.944]}
+      },
+      "filled": {
+       "white": {"near": [1.395, 1.639, 4.087], "mid": [0.362, 0.642, 2.258], "far": [0.245, 0.332, 0.924]},
+       "pial": {"near": [1.301, 1.507, 3.687], "mid": [0.411, 0.691, 2.532], "far": [0.221, 0.323, 0.971]}
+      }
+     }
+    },
+    {
+     "lesion": "M2285",
+     "lesion_cm3": 23.479,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.13, 1.694, 5.392], "mid": [0.337, 0.528, 1.704], "far": [0.201, 0.25, 0.609]},
+       "pial": {"near": [1.284, 1.59, 4.028], "mid": [0.36, 0.625, 2.176], "far": [0.136, 0.194, 0.533]}
+      },
+      "feathered": {
+       "white": {"near": [0.574, 0.865, 2.694], "mid": [0.26, 0.457, 1.655], "far": [0.172, 0.227, 0.572]},
+       "pial": {"near": [0.538, 0.792, 2.631], "mid": [0.253, 0.487, 1.725], "far": [0.118, 0.174, 0.487]}
+      },
+      "filled": {
+       "white": {"near": [1.044, 1.326, 3.677], "mid": [0.294, 0.559, 2.039], "far": [0.194, 0.245, 0.608]},
+       "pial": {"near": [0.811, 1.105, 3.077], "mid": [0.305, 0.609, 2.25], "far": [0.13, 0.185, 0.498]}
+      }
+     }
+    },
+    {
+     "lesion": "M2307",
+     "lesion_cm3": 7.573,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.926, 1.09, 2.494], "mid": [0.264, 0.39, 1.308], "far": [0.225, 0.305, 0.784]},
+       "pial": {"near": [1.632, 1.705, 3.605], "mid": [0.19, 0.333, 1.221], "far": [0.14, 0.228, 0.692]}
+      },
+      "feathered": {
+       "white": {"near": [0.702, 0.796, 1.856], "mid": [0.246, 0.373, 1.241], "far": [0.211, 0.299, 0.788]},
+       "pial": {"near": [0.741, 1.016, 3.111], "mid": [0.173, 0.304, 1.082], "far": [0.129, 0.222, 0.703]}
+      },
+      "filled": {
+       "white": {"near": [0.9, 1.024, 2.491], "mid": [0.254, 0.394, 1.363], "far": [0.214, 0.302, 0.795]},
+       "pial": {"near": [0.971, 1.281, 3.417], "mid": [0.184, 0.328, 1.185], "far": [0.131, 0.224, 0.708]}
+      }
+     }
+    },
+    {
+     "lesion": "M2309",
+     "lesion_cm3": 45.478,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.579, 2.218, 6.357], "mid": [0.446, 0.626, 1.915], "far": [0.203, 0.309, 0.848]},
+       "pial": {"near": [2.045, 2.857, 9.718], "mid": [0.386, 0.69, 2.562], "far": [0.173, 0.249, 0.694]}
+      },
+      "feathered": {
+       "white": {"near": [0.785, 1.156, 3.502], "mid": [0.295, 0.538, 2.073], "far": [0.179, 0.277, 0.77]},
+       "pial": {"near": [0.526, 0.759, 2.295], "mid": [0.254, 0.544, 2.109], "far": [0.143, 0.22, 0.654]}
+      },
+      "filled": {
+       "white": {"near": [1.415, 1.829, 4.945], "mid": [0.349, 0.604, 2.244], "far": [0.189, 0.285, 0.79]},
+       "pial": {"near": [0.892, 1.209, 3.396], "mid": [0.303, 0.632, 2.505], "far": [0.153, 0.229, 0.66]}
+      }
+     }
+    }
+   ]
+  },
+  "simulated_first": {
+   "reference": "TopoFit on the same healthy scan without the lesion",
+   "criterion": "Near median of the white surface lower with `feathered` than `unfilled` in at least 10 of 12",
+   "scans": [
+    {
+     "lesion": "M2012",
+     "healthy": "ds003592 sub-01",
+     "lesion_cm3": 48.49,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.633, 1.768, 7.408], "mid": [0.074, 0.392, 2.359], "far": [0.026, 0.038, 0.11]},
+       "pial": {"near": [0.569, 1.885, 8.247], "mid": [0.087, 0.443, 2.897], "far": [0.039, 0.056, 0.147]}
+      },
+      "feathered": {
+       "white": {"near": [0.584, 1.01, 3.718], "mid": [0.038, 0.1, 0.337], "far": [0.014, 0.021, 0.064]},
+       "pial": {"near": [0.584, 0.985, 3.34], "mid": [0.04, 0.127, 0.429], "far": [0.012, 0.019, 0.055]}
+      },
+      "filled": {
+       "white": {"near": [0.245, 0.628, 2.607], "mid": [0.046, 0.105, 0.267], "far": [0.027, 0.041, 0.117]},
+       "pial": {"near": [0.202, 0.419, 1.579], "mid": [0.051, 0.117, 0.323], "far": [0.042, 0.061, 0.176]}
+      }
+     }
+    },
+    {
+     "lesion": "M2057",
+     "healthy": "ds003592 sub-02",
+     "lesion_cm3": 62.57,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.745, 2.061, 8.358], "mid": [0.111, 0.341, 1.046], "far": [0.065, 0.108, 0.365]},
+       "pial": {"near": [0.776, 3.469, 15.398], "mid": [0.219, 0.544, 2.465], "far": [0.085, 0.116, 0.3]}
+      },
+      "feathered": {
+       "white": {"near": [0.578, 0.8, 2.265], "mid": [0.039, 0.114, 0.223], "far": [0.034, 0.055, 0.166]},
+       "pial": {"near": [0.558, 0.851, 2.648], "mid": [0.049, 0.108, 0.293], "far": [0.033, 0.05, 0.131]}
+      },
+      "filled": {
+       "white": {"near": [0.367, 0.866, 3.57], "mid": [0.04, 0.316, 1.405], "far": [0.026, 0.043, 0.131]},
+       "pial": {"near": [0.218, 0.511, 1.969], "mid": [0.049, 0.355, 2.338], "far": [0.02, 0.034, 0.092]}
+      }
+     }
+    },
+    {
+     "lesion": "M2075",
+     "healthy": "ds003592 sub-03",
+     "lesion_cm3": 22.084,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.471, 1.461, 7.204], "mid": [0.042, 0.075, 0.249], "far": [0.019, 0.03, 0.092]},
+       "pial": {"near": [0.746, 2.478, 9.837], "mid": [0.034, 0.104, 0.147], "far": [0.012, 0.02, 0.064]}
+      },
+      "feathered": {
+       "white": {"near": [0.639, 0.987, 3.0], "mid": [0.028, 0.057, 0.179], "far": [0.011, 0.019, 0.062]},
+       "pial": {"near": [0.723, 1.042, 3.08], "mid": [0.021, 0.046, 0.097], "far": [0.008, 0.014, 0.047]}
+      },
+      "filled": {
+       "white": {"near": [0.263, 0.644, 2.45], "mid": [0.027, 0.047, 0.137], "far": [0.012, 0.019, 0.058]},
+       "pial": {"near": [0.163, 0.54, 2.56], "mid": [0.018, 0.039, 0.073], "far": [0.009, 0.014, 0.044]}
+      }
+     }
+    },
+    {
+     "lesion": "M2122",
+     "healthy": "ds003592 sub-04",
+     "lesion_cm3": 143.065,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.57, 1.657, 7.363], "mid": [0.12, 0.243, 0.86], "far": [0.076, 0.142, 0.456]},
+       "pial": {"near": [1.034, 3.738, 14.485], "mid": [0.199, 0.313, 0.805], "far": [0.097, 0.139, 0.362]}
+      },
+      "feathered": {
+       "white": {"near": [0.684, 0.988, 2.946], "mid": [0.058, 0.131, 0.409], "far": [0.044, 0.071, 0.216]},
+       "pial": {"near": [0.751, 1.037, 3.054], "mid": [0.071, 0.115, 0.304], "far": [0.043, 0.065, 0.185]}
+      },
+      "filled": {
+       "white": {"near": [0.414, 0.844, 3.081], "mid": [0.041, 0.206, 0.421], "far": [0.032, 0.051, 0.156]},
+       "pial": {"near": [0.319, 0.633, 2.39], "mid": [0.046, 0.173, 0.403], "far": [0.028, 0.053, 0.114]}
+      }
+     }
+    },
+    {
+     "lesion": "M2181",
+     "healthy": "ds003592 sub-05",
+     "lesion_cm3": 44.397,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.36, 1.573, 7.233], "mid": [0.064, 0.089, 0.242], "far": [0.031, 0.044, 0.131]},
+       "pial": {"near": [0.498, 1.871, 8.966], "mid": [0.134, 0.237, 0.41], "far": [0.04, 0.06, 0.184]}
+      },
+      "feathered": {
+       "white": {"near": [0.671, 1.0, 2.967], "mid": [0.027, 0.05, 0.13], "far": [0.017, 0.027, 0.083]},
+       "pial": {"near": [0.61, 0.957, 3.1], "mid": [0.05, 0.091, 0.233], "far": [0.015, 0.024, 0.074]}
+      },
+      "filled": {
+       "white": {"near": [0.289, 0.741, 2.955], "mid": [0.024, 0.039, 0.102], "far": [0.016, 0.025, 0.077]},
+       "pial": {"near": [0.26, 0.449, 1.6], "mid": [0.04, 0.092, 0.245], "far": [0.017, 0.025, 0.074]}
+      }
+     }
+    },
+    {
+     "lesion": "M2207",
+     "healthy": "ds003592 sub-15",
+     "lesion_cm3": 28.046,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.615, 1.28, 4.535], "mid": [0.046, 0.312, 2.009], "far": [0.043, 0.165, 0.288]},
+       "pial": {"near": [0.372, 0.755, 2.99], "mid": [0.066, 0.191, 0.749], "far": [0.05, 0.147, 0.271]}
+      },
+      "feathered": {
+       "white": {"near": [0.366, 0.543, 1.631], "mid": [0.023, 0.038, 0.113], "far": [0.019, 0.031, 0.092]},
+       "pial": {"near": [0.528, 0.801, 2.328], "mid": [0.026, 0.047, 0.156], "far": [0.016, 0.025, 0.077]}
+      },
+      "filled": {
+       "white": {"near": [0.114, 0.256, 0.934], "mid": [0.026, 0.041, 0.11], "far": [0.021, 0.035, 0.103]},
+       "pial": {"near": [0.132, 0.22, 0.713], "mid": [0.026, 0.04, 0.112], "far": [0.016, 0.026, 0.081]}
+      }
+     }
+    },
+    {
+     "lesion": "M2214",
+     "healthy": "ds003592 sub-197",
+     "lesion_cm3": 52.426,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.406, 1.214, 5.556], "mid": [0.062, 0.166, 0.521], "far": [0.041, 0.065, 0.194]},
+       "pial": {"near": [0.648, 2.871, 14.047], "mid": [0.096, 0.253, 0.607], "far": [0.037, 0.062, 0.184]}
+      },
+      "feathered": {
+       "white": {"near": [0.54, 0.986, 3.568], "mid": [0.039, 0.08, 0.233], "far": [0.037, 0.056, 0.164]},
+       "pial": {"near": [0.623, 1.006, 3.079], "mid": [0.046, 0.115, 0.31], "far": [0.036, 0.054, 0.148]}
+      },
+      "filled": {
+       "white": {"near": [0.196, 0.748, 3.475], "mid": [0.027, 0.109, 0.184], "far": [0.018, 0.03, 0.092]},
+       "pial": {"near": [0.237, 0.734, 3.002], "mid": [0.026, 0.146, 0.289], "far": [0.011, 0.022, 0.065]}
+      }
+     }
+    },
+    {
+     "lesion": "M2279",
+     "healthy": "ds003592 sub-239",
+     "lesion_cm3": 33.927,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.4, 1.497, 7.495], "mid": [0.062, 0.108, 0.309], "far": [0.032, 0.052, 0.162]},
+       "pial": {"near": [0.428, 1.397, 7.125], "mid": [0.085, 0.194, 0.289], "far": [0.045, 0.064, 0.179]}
+      },
+      "feathered": {
+       "white": {"near": [0.703, 1.065, 3.273], "mid": [0.041, 0.11, 0.198], "far": [0.029, 0.048, 0.146]},
+       "pial": {"near": [0.759, 1.185, 3.612], "mid": [0.044, 0.112, 0.26], "far": [0.039, 0.059, 0.159]}
+      },
+      "filled": {
+       "white": {"near": [0.219, 0.667, 2.907], "mid": [0.046, 0.085, 0.166], "far": [0.031, 0.05, 0.153]},
+       "pial": {"near": [0.185, 0.612, 2.993], "mid": [0.05, 0.1, 0.188], "far": [0.041, 0.059, 0.161]}
+      }
+     }
+    },
+    {
+     "lesion": "M2283",
+     "healthy": "ds003592 sub-240",
+     "lesion_cm3": 45.523,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.381, 1.125, 5.154], "mid": [0.064, 0.156, 0.366], "far": [0.035, 0.052, 0.149]},
+       "pial": {"near": [0.322, 1.241, 6.266], "mid": [0.084, 0.188, 0.383], "far": [0.046, 0.063, 0.17]}
+      },
+      "feathered": {
+       "white": {"near": [0.494, 0.752, 2.3], "mid": [0.034, 0.074, 0.234], "far": [0.011, 0.017, 0.049]},
+       "pial": {"near": [0.533, 0.811, 2.55], "mid": [0.082, 0.113, 0.286], "far": [0.013, 0.021, 0.067]}
+      },
+      "filled": {
+       "white": {"near": [0.236, 0.583, 2.424], "mid": [0.025, 0.066, 0.146], "far": [0.011, 0.018, 0.055]},
+       "pial": {"near": [0.199, 0.377, 1.421], "mid": [0.04, 0.085, 0.219], "far": [0.011, 0.018, 0.059]}
+      }
+     }
+    },
+    {
+     "lesion": "M2285",
+     "healthy": "ds003592 sub-266",
+     "lesion_cm3": 28.036,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.39, 1.35, 6.398], "mid": [0.118, 0.34, 1.003], "far": [0.049, 0.081, 0.238]},
+       "pial": {"near": [0.28, 0.715, 3.436], "mid": [0.107, 0.363, 1.919], "far": [0.046, 0.071, 0.203]}
+      },
+      "feathered": {
+       "white": {"near": [0.563, 0.811, 2.498], "mid": [0.038, 0.145, 0.348], "far": [0.013, 0.021, 0.064]},
+       "pial": {"near": [0.533, 0.823, 2.567], "mid": [0.035, 0.156, 0.439], "far": [0.011, 0.018, 0.055]}
+      },
+      "filled": {
+       "white": {"near": [0.221, 0.801, 4.04], "mid": [0.06, 0.211, 0.488], "far": [0.014, 0.027, 0.089]},
+       "pial": {"near": [0.134, 0.423, 1.848], "mid": [0.042, 0.251, 1.696], "far": [0.012, 0.022, 0.071]}
+      }
+     }
+    },
+    {
+     "lesion": "M2307",
+     "healthy": "ds003592 sub-267",
+     "lesion_cm3": 7.687,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.172, 0.577, 2.656], "mid": [0.032, 0.051, 0.135], "far": [0.019, 0.032, 0.108]},
+       "pial": {"near": [0.166, 0.371, 1.578], "mid": [0.046, 0.068, 0.148], "far": [0.022, 0.032, 0.095]}
+      },
+      "feathered": {
+       "white": {"near": [0.454, 0.751, 2.432], "mid": [0.016, 0.027, 0.09], "far": [0.006, 0.01, 0.032]},
+       "pial": {"near": [0.547, 0.923, 2.949], "mid": [0.014, 0.021, 0.062], "far": [0.007, 0.01, 0.032]}
+      },
+      "filled": {
+       "white": {"near": [0.092, 0.236, 0.896], "mid": [0.028, 0.035, 0.089], "far": [0.008, 0.015, 0.05]},
+       "pial": {"near": [0.073, 0.169, 0.712], "mid": [0.032, 0.037, 0.086], "far": [0.009, 0.014, 0.043]}
+      }
+     }
+    },
+    {
+     "lesion": "M2309",
+     "healthy": "ds003592 sub-269",
+     "lesion_cm3": 40.171,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.528, 1.83, 8.348], "mid": [0.106, 0.19, 0.424], "far": [0.022, 0.048, 0.189]},
+       "pial": {"near": [0.504, 2.209, 9.731], "mid": [0.117, 0.269, 0.454], "far": [0.022, 0.046, 0.152]}
+      },
+      "feathered": {
+       "white": {"near": [0.686, 0.98, 2.859], "mid": [0.035, 0.057, 0.163], "far": [0.013, 0.023, 0.075]},
+       "pial": {"near": [0.763, 1.096, 3.254], "mid": [0.05, 0.093, 0.212], "far": [0.013, 0.023, 0.074]}
+      },
+      "filled": {
+       "white": {"near": [0.479, 0.918, 3.222], "mid": [0.026, 0.074, 0.141], "far": [0.013, 0.021, 0.068]},
+       "pial": {"near": [0.289, 0.679, 2.807], "mid": [0.024, 0.132, 0.258], "far": [0.011, 0.018, 0.057]}
+      }
+     }
+    }
+   ]
+  },
+  "simulated_second": {
+   "reference": "As simulated_first; the lesions are mirrored to the right hemisphere",
+   "criterion": "Near median and mean, white and pial, each lower with `filled` than `unfilled` in at least 8 of 9",
+   "scans": [
+    {
+     "lesion": "M2012",
+     "healthy": "ds003592 sub-272",
+     "lesion_cm3": 48.623,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [1.373, 3.303, 12.943], "mid": [0.205, 1.347, 7.651], "far": [0.043, 0.092, 0.228]},
+       "pial": {"near": [0.985, 3.571, 14.028], "mid": [0.147, 1.894, 12.713], "far": [0.035, 0.095, 0.184]}
+      },
+      "filled": {
+       "white": {"near": [0.321, 0.767, 3.284], "mid": [0.086, 0.203, 0.5], "far": [0.014, 0.025, 0.086]},
+       "pial": {"near": [0.184, 0.435, 1.747], "mid": [0.056, 0.241, 1.174], "far": [0.01, 0.019, 0.063]}
+      }
+     }
+    },
+    {
+     "lesion": "M2057",
+     "healthy": "ds003592 sub-274",
+     "lesion_cm3": 70.122,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.775, 1.811, 7.313], "mid": [0.274, 0.752, 3.694], "far": [0.079, 0.118, 0.378]},
+       "pial": {"near": [0.84, 3.086, 12.606], "mid": [0.19, 0.636, 3.459], "far": [0.062, 0.091, 0.256]}
+      },
+      "filled": {
+       "white": {"near": [0.346, 0.881, 3.704], "mid": [0.074, 0.216, 0.589], "far": [0.02, 0.034, 0.107]},
+       "pial": {"near": [0.288, 0.709, 2.852], "mid": [0.049, 0.189, 0.577], "far": [0.013, 0.024, 0.073]}
+      }
+     }
+    },
+    {
+     "lesion": "M2075",
+     "healthy": "ds004856 sub-133",
+     "lesion_cm3": 25.765,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.779, 1.998, 8.137], "mid": [0.056, 0.176, 0.483], "far": [0.018, 0.027, 0.081]},
+       "pial": {"near": [0.645, 1.583, 6.633], "mid": [0.102, 0.445, 2.223], "far": [0.016, 0.027, 0.09]}
+      },
+      "filled": {
+       "white": {"near": [0.206, 0.655, 3.096], "mid": [0.031, 0.096, 0.132], "far": [0.009, 0.014, 0.044]},
+       "pial": {"near": [0.153, 0.372, 1.434], "mid": [0.048, 0.171, 0.417], "far": [0.01, 0.018, 0.063]}
+      }
+     }
+    },
+    {
+     "lesion": "M2122",
+     "healthy": "ds004856 sub-135",
+     "lesion_cm3": 117.251,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.545, 1.064, 4.069], "mid": [0.13, 0.221, 0.607], "far": [0.06, 0.089, 0.258]},
+       "pial": {"near": [0.952, 2.828, 10.7], "mid": [0.203, 0.317, 0.848], "far": [0.084, 0.119, 0.324]}
+      },
+      "filled": {
+       "white": {"near": [0.232, 0.583, 2.392], "mid": [0.049, 0.07, 0.19], "far": [0.035, 0.051, 0.152]},
+       "pial": {"near": [0.238, 0.494, 1.883], "mid": [0.063, 0.094, 0.25], "far": [0.034, 0.051, 0.153]}
+      }
+     }
+    },
+    {
+     "lesion": "M2181",
+     "healthy": "ds004856 sub-138",
+     "lesion_cm3": 41.059,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.644, 2.087, 9.142], "mid": [0.097, 0.201, 0.429], "far": [0.04, 0.058, 0.164]},
+       "pial": {"near": [0.622, 1.573, 7.598], "mid": [0.274, 0.777, 4.532], "far": [0.081, 0.118, 0.344]}
+      },
+      "filled": {
+       "white": {"near": [0.214, 0.545, 2.281], "mid": [0.028, 0.043, 0.106], "far": [0.013, 0.02, 0.057]},
+       "pial": {"near": [0.192, 0.334, 1.163], "mid": [0.047, 0.109, 0.244], "far": [0.015, 0.026, 0.089]}
+      }
+     }
+    },
+    {
+     "lesion": "M2207",
+     "healthy": "ds004856 sub-142",
+     "lesion_cm3": 21.749,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.235, 0.409, 1.48], "mid": [0.058, 0.157, 0.336], "far": [0.049, 0.102, 0.248]},
+       "pial": {"near": [0.155, 0.224, 0.619], "mid": [0.095, 0.151, 0.36], "far": [0.059, 0.106, 0.261]}
+      },
+      "filled": {
+       "white": {"near": [0.095, 0.223, 0.905], "mid": [0.026, 0.034, 0.087], "far": [0.019, 0.027, 0.077]},
+       "pial": {"near": [0.077, 0.141, 0.459], "mid": [0.031, 0.042, 0.118], "far": [0.015, 0.023, 0.066]}
+      }
+     }
+    },
+    {
+     "lesion": "M2214",
+     "healthy": "ds004856 sub-21",
+     "lesion_cm3": 43.526,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.701, 2.06, 8.309], "mid": [0.143, 0.617, 3.851], "far": [0.035, 0.063, 0.18]},
+       "pial": {"near": [0.953, 3.573, 15.798], "mid": [0.226, 0.814, 4.565], "far": [0.036, 0.076, 0.223]}
+      },
+      "filled": {
+       "white": {"near": [0.298, 0.802, 3.227], "mid": [0.04, 0.173, 0.25], "far": [0.033, 0.049, 0.141]},
+       "pial": {"near": [0.259, 0.549, 2.149], "mid": [0.052, 0.184, 0.442], "far": [0.036, 0.052, 0.14]}
+      }
+     }
+    },
+    {
+     "lesion": "M2279",
+     "healthy": "ds004856 sub-224",
+     "lesion_cm3": 40.391,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.742, 2.082, 8.368], "mid": [0.171, 0.25, 0.673], "far": [0.081, 0.127, 0.389]},
+       "pial": {"near": [0.508, 2.13, 9.933], "mid": [0.109, 0.245, 0.469], "far": [0.054, 0.083, 0.24]}
+      },
+      "filled": {
+       "white": {"near": [0.292, 0.754, 3.482], "mid": [0.097, 0.134, 0.375], "far": [0.069, 0.11, 0.342]},
+       "pial": {"near": [0.16, 0.577, 2.949], "mid": [0.056, 0.117, 0.219], "far": [0.046, 0.073, 0.216]}
+      }
+     }
+    },
+    {
+     "lesion": "M2283",
+     "healthy": "ds004856 sub-49",
+     "lesion_cm3": 39.576,
+     "error_mm": {
+      "unfilled": {
+       "white": {"near": [0.541, 1.613, 7.467], "mid": [0.148, 0.249, 0.621], "far": [0.048, 0.07, 0.198]},
+       "pial": {"near": [0.471, 1.357, 6.553], "mid": [0.222, 0.499, 1.011], "far": [0.063, 0.088, 0.25]}
+      },
+      "filled": {
+       "white": {"near": [0.26, 0.726, 3.324], "mid": [0.044, 0.132, 0.231], "far": [0.016, 0.024, 0.074]},
+       "pial": {"near": [0.146, 0.446, 2.123], "mid": [0.053, 0.182, 0.342], "far": [0.017, 0.026, 0.08]}
+      }
+     }
+    }
+   ]
+  }
+ },
+ "labels": {
+  "reference": "MindSnap on the same healthy scan without the lesion (the scans of simulated_second)",
+  "columns": "Share of labelled voxels with the reference label, [within 10 mm of the lesion, farther]",
+  "criterion": "Higher within 10 mm after filling in at least 8 of 9; set for `feathered`",
+  "scans": [
+   {"lesion": "M2012", "unfilled": [0.8349, 0.9784], "feathered": [0.8479, 0.9885], "filled": [0.9178, 0.9891]},
+   {"lesion": "M2057", "unfilled": [0.8194, 0.9737], "feathered": [0.8517, 0.9888], "filled": [0.9181, 0.9883]},
+   {"lesion": "M2075", "unfilled": [0.8564, 0.9845], "feathered": [0.8862, 0.9911], "filled": [0.9426, 0.9911]},
+   {"lesion": "M2122", "unfilled": [0.8333, 0.9624], "feathered": [0.8839, 0.9883], "filled": [0.9318, 0.988]},
+   {"lesion": "M2181", "unfilled": [0.8597, 0.9796], "feathered": [0.8963, 0.9912], "filled": [0.9437, 0.9904]},
+   {"lesion": "M2207", "unfilled": [0.9289, 0.9775], "feathered": [0.9456, 0.9887], "filled": [0.9715, 0.9885]},
+   {"lesion": "M2214", "unfilled": [0.8118, 0.9758], "feathered": [0.9019, 0.9917], "filled": [0.9354, 0.9895]},
+   {"lesion": "M2279", "unfilled": [0.8623, 0.9766], "feathered": [0.8823, 0.9871], "filled": [0.9363, 0.9882]},
+   {"lesion": "M2283", "unfilled": [0.862, 0.9808], "feathered": [0.8873, 0.9902], "filled": [0.936, 0.9894]}
+  ]
+ },
+ "registration": {
+  "reference": "FreeSurfer 8.2's labels, on the reconstruction used for the surfaces",
+  "columns": "Share of vertices with the reference label: [intact hemisphere, lesioned hemisphere more than 10 mm from the lesion, lesioned hemisphere within 10 mm]",
+  "criterion": "In each atlas, the second at least 0.9 of the first in at least 10 of 12",
+  "scans": [
+   {
+    "lesion": "M2012",
+    "feathered": {"destrieux": [0.8142, 0.8294, 0.69], "hcp-mmp": [0.8653, 0.8838, 0.62], "julich": [0.8883, 0.8861, 0.7161], "schaefer": [0.8755, 0.89, 0.6538]},
+    "filled": {"destrieux": [0.8218, 0.827, 0.6381], "hcp-mmp": [0.89, 0.8853, 0.5235], "julich": [0.9012, 0.8881, 0.6469], "schaefer": [0.9008, 0.889, 0.5701]}
+   },
+   {
+    "lesion": "M2057",
+    "feathered": {"destrieux": [0.8108, 0.8174, 0.7296], "hcp-mmp": [0.8558, 0.8516, 0.6974], "julich": [0.8744, 0.8682, 0.7571], "schaefer": [0.8684, 0.8737, 0.703]},
+    "filled": {"destrieux": [0.8115, 0.8169, 0.6665], "hcp-mmp": [0.8524, 0.8631, 0.6007], "julich": [0.8697, 0.8751, 0.6555], "schaefer": [0.8661, 0.8789, 0.5914]}
+   },
+   {
+    "lesion": "M2075",
+    "feathered": {"destrieux": [0.8235, 0.8147, 0.8216], "hcp-mmp": [0.8903, 0.8973, 0.7589], "julich": [0.9008, 0.909, 0.8253], "schaefer": [0.8984, 0.904, 0.7675]},
+    "filled": {"destrieux": [0.823, 0.8136, 0.7931], "hcp-mmp": [0.8937, 0.8931, 0.7068], "julich": [0.9043, 0.9061, 0.7695], "schaefer": [0.901, 0.8996, 0.6995]}
+   },
+   {
+    "lesion": "M2122",
+    "feathered": {"destrieux": [0.818, 0.7981, 0.7201], "hcp-mmp": [0.8891, 0.8075, 0.6841], "julich": [0.9045, 0.8367, 0.6933], "schaefer": [0.9008, 0.8087, 0.6813]},
+    "filled": {"destrieux": [0.8184, 0.7959, 0.6611], "hcp-mmp": [0.8889, 0.8038, 0.5804], "julich": [0.9037, 0.8315, 0.621], "schaefer": [0.9, 0.8007, 0.5702]}
+   },
+   {
+    "lesion": "M2181",
+    "feathered": {"destrieux": [0.822, 0.8314, 0.7669], "hcp-mmp": [0.8805, 0.8716, 0.7196], "julich": [0.8938, 0.8899, 0.719], "schaefer": [0.8818, 0.8745, 0.7273]},
+    "filled": {"destrieux": [0.8222, 0.8298, 0.7505], "hcp-mmp": [0.877, 0.8628, 0.6936], "julich": [0.8929, 0.8806, 0.7032], "schaefer": [0.8803, 0.8667, 0.7121]}
+   },
+   {
+    "lesion": "M2207",
+    "feathered": {"destrieux": [0.8234, 0.8313, 0.8069], "hcp-mmp": [0.8677, 0.8715, 0.7804], "julich": [0.8804, 0.8919, 0.7931], "schaefer": [0.8748, 0.8718, 0.7866]},
+    "filled": {"destrieux": [0.8226, 0.8285, 0.7959], "hcp-mmp": [0.8663, 0.8683, 0.7678], "julich": [0.8791, 0.8878, 0.7805], "schaefer": [0.8725, 0.8667, 0.7764]}
+   },
+   {
+    "lesion": "M2214",
+    "feathered": {"destrieux": [0.8202, 0.8335, 0.7094], "hcp-mmp": [0.8716, 0.8857, 0.6983], "julich": [0.8906, 0.8881, 0.7992], "schaefer": [0.8799, 0.8861, 0.7186]},
+    "filled": {"destrieux": [0.8228, 0.8423, 0.686], "hcp-mmp": [0.8826, 0.9062, 0.6871], "julich": [0.8973, 0.9138, 0.8096], "schaefer": [0.8861, 0.9102, 0.7107]}
+   },
+   {
+    "lesion": "M2279",
+    "feathered": {"destrieux": [0.8142, 0.8216, 0.7905], "hcp-mmp": [0.8874, 0.8614, 0.7913], "julich": [0.8966, 0.8749, 0.8128], "schaefer": [0.8904, 0.87, 0.792]},
+    "filled": {"destrieux": [0.8105, 0.8237, 0.757], "hcp-mmp": [0.8824, 0.8752, 0.7228], "julich": [0.8946, 0.8892, 0.7413], "schaefer": [0.8869, 0.8878, 0.7085]}
+   },
+   {
+    "lesion": "M2283",
+    "feathered": {"destrieux": [0.8088, 0.8159, 0.7752], "hcp-mmp": [0.8221, 0.8336, 0.7139], "julich": [0.838, 0.8626, 0.7525], "schaefer": [0.8323, 0.8451, 0.73]},
+    "filled": {"destrieux": [0.8071, 0.8159, 0.7509], "hcp-mmp": [0.8496, 0.8316, 0.6608], "julich": [0.8662, 0.8613, 0.7184], "schaefer": [0.8553, 0.8446, 0.6995]}
+   },
+   {
+    "lesion": "M2285",
+    "feathered": {"destrieux": [0.8162, 0.8264, 0.7744], "hcp-mmp": [0.8596, 0.8711, 0.7981], "julich": [0.8722, 0.8861, 0.8417], "schaefer": [0.8681, 0.8727, 0.8243]},
+    "filled": {"destrieux": [0.8153, 0.8254, 0.7393], "hcp-mmp": [0.8602, 0.8759, 0.7385], "julich": [0.8718, 0.889, 0.8211], "schaefer": [0.8702, 0.8787, 0.7903]}
+   },
+   {
+    "lesion": "M2307",
+    "feathered": {"destrieux": [0.8245, 0.8043, 0.8435], "hcp-mmp": [0.8915, 0.8507, 0.8298], "julich": [0.899, 0.8772, 0.8383], "schaefer": [0.8953, 0.8631, 0.848]},
+    "filled": {"destrieux": [0.8168, 0.7667, 0.7699], "hcp-mmp": [0.8819, 0.7653, 0.627], "julich": [0.8934, 0.8113, 0.6394], "schaefer": [0.89, 0.7792, 0.6642]}
+   },
+   {
+    "lesion": "M2309",
+    "feathered": {"destrieux": [0.8155, 0.8245, 0.8145], "hcp-mmp": [0.8811, 0.8841, 0.7589], "julich": [0.8953, 0.9009, 0.8315], "schaefer": [0.8926, 0.8947, 0.7585]},
+    "filled": {"destrieux": [0.8156, 0.8214, 0.7884], "hcp-mmp": [0.8731, 0.875, 0.7048], "julich": [0.8884, 0.8944, 0.8012], "schaefer": [0.8856, 0.8866, 0.7178]}
+   }
+  ]
+ }
+}
