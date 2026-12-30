@@ -54,6 +54,7 @@ jobs:
               - web/src/lib/core/catalog/{*-labels,*-labels.fr,classical-names,labels,networks,networks.fr}.ts
               - web/src/lib/core/catalog/{nextbrain-systems,region-definitions,source-names}.ts
               - web/src/lib/core/catalog/{structure-abbreviations,structure-groups,structure-groups.fr}.ts
+              - web/src/lib/core/i18n/areas/lesionRegion.ts
               - web/src/lib/engine/{diffusion/streamlines,diffusion/tract-decode,render/border-slide}.ts
               - web/src/lib/engine/tissues/{ribbon-wedges,vertex-box}.ts
               - web/src/lib/types/constants.ts
