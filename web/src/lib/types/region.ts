@@ -70,6 +70,8 @@ export interface Region {
   /** A cortical parcel's most open pial vertex, ties to the nearest its middle: where its name stands on the stage. */
   label_point_ras_mm?: [number, number, number];
   constituent_regions?: string[];
+  /** The hindbrain structure most of an outlined lesion lies in; unset for one in the cerebrum. */
+  system?: 'Brainstem' | 'Cerebellum';
   display_names?: Localised;
   system_names?: Localised;
   display_color?: Rgb;

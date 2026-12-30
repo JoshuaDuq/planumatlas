@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Dims } from '../mesh.ts';
-import { lesionDistance, takeCutOff, withoutHindbrainLesion } from './cortex.ts';
+import { lesionDistance, lesionSystems, takeCutOff, withoutHindbrainLesion } from './cortex.ts';
 import type { Point } from './lesion-test-support.ts';
 
 describe('lesionDistance', () => {
@@ -97,6 +97,33 @@ describe('withoutHindbrainLesion', () => {
   it('gives labels without a lesion back as they are', () => {
     const codes = labels(8);
     expect(withoutHindbrainLesion(codes, dims)).toBe(codes);
+  });
+
+  it('names the hindbrain structure each side’s lesion lies in, and none for the cerebrum', () => {
+    const lesion: [from: Point, codes: number[]] = [
+      [4, 5, 5],
+      [LEFT, LEFT],
+    ];
+    for (const [code, system] of [
+      [7, 'Cerebellum'],
+      [8, 'Cerebellum'],
+      [16, 'Brainstem'],
+      [46, 'Cerebellum'],
+      [47, 'Cerebellum'],
+    ] as const)
+      expect([...lesionSystems(labels(code, lesion), dims)], `${code}`).toEqual([[LEFT, system]]);
+    expect(lesionSystems(labels(WHITE, lesion), dims).size).toBe(0);
+    expect(lesionSystems(labels(8), dims).size).toBe(0);
+  });
+
+  it('goes by where most of a side’s lesion lies when its pieces are apart', () => {
+    const codes = labels(8);
+    codes.fill(WHITE, at(0, 0, 6));
+    codes.set([LEFT, LEFT, LEFT], at(4, 5, 9));
+    codes[at(5, 5, 2)] = LEFT;
+    codes.set([RIGHT, RIGHT], at(8, 5, 2));
+    codes[at(9, 5, 9)] = RIGHT;
+    expect([...lesionSystems(codes, dims)]).toEqual([[RIGHT, 'Cerebellum']]);
   });
 });
 

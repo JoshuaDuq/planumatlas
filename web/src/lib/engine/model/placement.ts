@@ -231,7 +231,7 @@ export class Placement {
   /**
    * Internal pieces expand radially, with interlocking regions kept together. The cord stays on
    * the brainstem, and the hemispheres open just clear of the resulting internal layout. A lesion
-   * goes with its hemisphere, whose opening it fills.
+   * goes with its hemisphere, whose opening it fills, or with the hindbrain structure it lies in.
    */
   private shifts(): Map<Mesh, Vector3> {
     const { manifest, regions, layers, whiteMatterSurfaces } = this.source;
@@ -252,7 +252,10 @@ export class Placement {
       return side as 'left' | 'right';
     };
     const internal = layers.get(detailId)!.meshes;
-    const lesions = internal.filter((mesh) => isLesion(regions.get(regionIdOf(mesh))!));
+    const lesions = internal.filter((mesh) => {
+      const region = regions.get(regionIdOf(mesh))!;
+      return isLesion(region) && !region.system;
+    });
     for (const mesh of [...cortex, ...lesions]) halves[sideOf(mesh)].union(restBox(mesh));
     // A structure drawn in parts moves whole: each part travels as the unit that holds it.
     const wholes = new Map<string, Region>();
@@ -272,9 +275,10 @@ export class Placement {
       const region = wholes.get(part.id) ?? part;
       const label = labelOf(region, 'en');
       if (!label) throw new Error(`No anatomical system holds ${region.id}.`);
+      const system = region.system ?? label.group;
       const name =
-        label.group === 'Brainstem' || label.group === 'Cerebellum'
-          ? label.group
+        system === 'Brainstem' || system === 'Cerebellum'
+          ? system
           : callosal(region)
             ? callosum
             : region.id;

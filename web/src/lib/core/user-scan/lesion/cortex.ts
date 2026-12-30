@@ -1,9 +1,12 @@
 // The cortex a lesion takes: the surface vertices that belong to no region, and those too near the
 // lesion to be measured. Both follow from the lesion's voxels, so an archive gives them again.
+import type { Region } from '../../../types/index.ts';
 import type { Dims } from '../mesh.ts';
 import { isLesion } from '../mindsnap.ts';
 import { distanceTo } from '../tracts/edt.ts';
 import { eachPiece } from './pieces.ts';
+
+type HindbrainSystem = NonNullable<Region['system']>;
 
 /**
  * An atlas label at a surface vertex the lesion takes; no region has it. The medial wall's is -1.
@@ -34,31 +37,74 @@ export function lesionDistance(codes: Uint16Array, dims: Dims): Float32Array | n
   return found ? distanceTo(mask, dims, UNMEASURED_MM) : null;
 }
 
-/** The brainstem and the cerebellum's white matter and cortex, which no cortical surface encloses. */
-const HINDBRAIN = new Set([7, 8, 16, 46, 47]);
+/** The hindbrain structures, which no cortical surface encloses, by their labels' codes. */
+const HINDBRAIN = new Map<number, HindbrainSystem>([
+  [7, 'Cerebellum'],
+  [8, 'Cerebellum'],
+  [16, 'Brainstem'],
+  [46, 'Cerebellum'],
+  [47, 'Cerebellum'],
+]);
 /** The fourth ventricle and the CSF, which lie beside either. */
 const BESIDE_EITHER = new Set([15, 24]);
 
 /**
- * `codes` without the lesion's pieces in the brainstem or cerebellum, which touch more of their voxels
- * than of the cerebrum's: a cortex meshed from the labels encloses the others.
+ * Each piece of the lesion, with the hindbrain structure it lies in: null where it touches no more of
+ * their voxels than of the cerebrum's.
  */
-export function withoutHindbrainLesion(codes: Uint16Array, dims: Dims): Uint16Array {
-  const mask = Uint8Array.from(codes, (code) => +isLesion(code));
-  if (!mask.includes(1)) return codes;
-  const out = codes.slice();
+function eachPlacedPiece(
+  codes: Uint16Array,
+  mask: Uint8Array,
+  dims: Dims,
+  visit: (piece: Int32Array, system: HindbrainSystem | null) => void,
+): void {
   const [nx, ny] = dims;
   eachPiece(mask, dims, (piece) => {
-    let hindbrain = 0;
+    const beside = { Brainstem: 0, Cerebellum: 0 };
     let cerebrum = 0;
     for (const v of piece)
       for (const step of [1, nx, nx * ny])
         for (const code of [codes[v - step], codes[v + step]]) {
           if (!code || isLesion(code) || BESIDE_EITHER.has(code)) continue;
-          if (HINDBRAIN.has(code)) hindbrain++;
+          const system = HINDBRAIN.get(code);
+          if (system) beside[system]++;
           else cerebrum++;
         }
-    if (hindbrain > cerebrum) for (const v of piece) out[v] = 0;
+    if (beside.Brainstem + beside.Cerebellum <= cerebrum) visit(piece, null);
+    else visit(piece, beside.Brainstem > beside.Cerebellum ? 'Brainstem' : 'Cerebellum');
+  });
+}
+
+/** The hindbrain structure that holds most of a side's lesion, by the lesion's code. */
+export function lesionSystems(codes: Uint16Array, dims: Dims): Map<number, HindbrainSystem> {
+  const mask = Uint8Array.from(codes, (code) => +isLesion(code));
+  const held = new Map<number, Map<HindbrainSystem | null, number>>();
+  if (mask.includes(1))
+    eachPlacedPiece(codes, mask, dims, (piece, system) => {
+      for (const v of piece) {
+        const side = held.get(codes[v]!) ?? new Map<HindbrainSystem | null, number>();
+        side.set(system, (side.get(system) ?? 0) + 1);
+        held.set(codes[v]!, side);
+      }
+    });
+  const systems = new Map<number, HindbrainSystem>();
+  for (const [code, side] of held) {
+    const [system] = [...side].reduce((most, next) => (next[1] > most[1] ? next : most));
+    if (system) systems.set(code, system);
+  }
+  return systems;
+}
+
+/**
+ * `codes` without the lesion's pieces in the brainstem or cerebellum: a cortex meshed from the labels
+ * encloses the others.
+ */
+export function withoutHindbrainLesion(codes: Uint16Array, dims: Dims): Uint16Array {
+  const mask = Uint8Array.from(codes, (code) => +isLesion(code));
+  if (!mask.includes(1)) return codes;
+  const out = codes.slice();
+  eachPlacedPiece(codes, mask, dims, (piece, system) => {
+    if (system) for (const v of piece) out[v] = 0;
   });
   return out;
 }

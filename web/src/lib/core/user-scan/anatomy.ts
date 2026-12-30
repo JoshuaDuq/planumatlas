@@ -16,6 +16,7 @@ import { boxOf, crop, labelBoxes, march, meshLabels, smoothDisplay, type Dims } 
 import {
   IN_LESION,
   lesionDistance,
+  lesionSystems,
   takeCutOff,
   UNMEASURED_MM,
   withoutHindbrainLesion,
@@ -409,13 +410,16 @@ type Placed = ReturnType<typeof placements>;
 
 /** The aseg level's structures, as build_structure_layer meshes and describes them. */
 function structureMeshes(codes: Uint16Array, placed: Placed): ScanMesh[] {
+  const systems = lesionSystems(codes, GRID);
   return meshLabels(codes, GRID, STRUCTURE_CODES).map(
     ({ label, positions: voxels, index: voxelIndex }) => {
       const { positions, index } = toWorld(voxels, voxelIndex);
       const { voxel_count, centroid_ras_mm, anchor_ras_mm } = placed.get(label)!;
+      const system = systems.get(label);
       return {
         region: {
           ...describeRegion(label),
+          ...(system && { system }),
           voxel_count,
           voxel_size_mm: [1, 1, 1],
           vertex_count: positions.length / 3,

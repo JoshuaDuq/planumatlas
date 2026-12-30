@@ -658,12 +658,16 @@ const LESION = {
   kind: 'structure',
 } as const;
 
-async function lesionedBrain(centre: Vector3, atlas = ATLAS): Promise<BrainAtlas> {
+async function lesionedBrain(
+  centre: Vector3,
+  atlas = ATLAS,
+  system?: 'Brainstem' | 'Cerebellum',
+): Promise<BrainAtlas> {
   const manifest = readManifest('cdmd');
   const published = publishedLoader(modelDirectory('cdmd'));
   const structuresFile = manifest.detail_levels.find(({ id }) => id === 'aseg')!.file;
   const brain = new BrainAtlas(
-    { ...manifest, regions: [...manifest.regions, LESION] },
+    { ...manifest, regions: [...manifest.regions, { ...LESION, ...(system && { system }) }] },
     {
       async loadAsync(file, ...rest) {
         const loaded = await published.loadAsync(file, ...rest);
@@ -688,7 +692,7 @@ async function lesionedBrain(centre: Vector3, atlas = ATLAS): Promise<BrainAtlas
   }
   const inside = cortex.filter((mesh) => !brain.regions.has(mesh.userData['region_id'] as string));
   for (const mesh of inside) cortex.splice(cortex.indexOf(mesh), 1);
-  assert.ok(inside.length > 3, 'the cortex has an opening');
+  if (!system) assert.ok(inside.length > 3, 'the cortex has an opening');
   return brain;
 }
 
@@ -742,5 +746,30 @@ test('a scan’s lesion explodes with the hemisphere it lies in, and leaves the 
     assert.ok(Math.abs(deepMin - inner - HEMISPHERE_GAP) < 1e-12, 'the gap is the whole brain’s');
   } finally {
     brain.dispose();
+  }
+}, 120_000);
+
+test('a scan’s lesion in the cerebellum or brainstem explodes with it', async () => {
+  for (const system of ['Cerebellum', 'Brainstem'] as const) {
+    const held = (brain: BrainAtlas) =>
+      brain.layers
+        .get('aseg')!
+        .meshes.filter(
+          (mesh) => labelOf(brain.regions.get(mesh.userData['region_id'])!, 'en')?.group === system,
+        );
+    await model.setDetail('aseg');
+    const box = held(model).reduce((all, mesh) => all.union(restBox(mesh)), new Box3());
+    const brain = await lesionedBrain(box.getCenter(new Vector3()), ATLAS, system);
+    try {
+      at(1000);
+      brain.setExploded(true);
+      brain.stepExplode(Number.MAX_SAFE_INTEGER);
+      const lesion = brain.layers
+        .get('aseg')!
+        .meshes.find((mesh) => mesh.userData['region_id'] === LESION.id)!;
+      close(drawnShift(lesion), drawnShift(held(brain)[0]!), `it stays in the ${system}`);
+    } finally {
+      brain.dispose();
+    }
   }
 }, 120_000);
