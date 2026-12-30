@@ -121,7 +121,7 @@ export class Placement {
    * The rotation taking world x onto the brain's own left–right axis (`leftRightAxis`): the scan's roll
    * and yaw, not its pitch. Named views, the orbit and the orientation letters are squared to it, and the
    * exploded view lays out along it. Every cortical atlas tiles one pial surface, so the first measured
-   * serves for all. A lesion leaves an opening in it, so a scan with one is measured pair by pair.
+   * serves for all. A lesion leaves an opening in it, so a scan with one is measured from its parcels' records.
    */
   get anatomicalFrame(): Quaternion {
     if (!this.frame) {
@@ -130,13 +130,7 @@ export class Placement {
         cortex.filter((mesh) => mesh.userData['hemisphere'] === hemisphere);
       const lesioned = [...this.source.regions.values()].some(isLesion);
       const axis = lesioned
-        ? pairedLeftRightAxis(
-            side('left').flatMap((left) => {
-              const mirror = regionIdOf(left).replace(':left:', ':right:');
-              const right = cortex.find((mesh) => regionIdOf(mesh) === mirror);
-              return right ? [[left, right] as const] : [];
-            }),
-          )
+        ? pairedLeftRightAxis(this.source.regions)
         : leftRightAxis(side('left'), side('right'));
       this.frame = new Quaternion().setFromUnitVectors(new Vector3(1, 0, 0), axis);
     }

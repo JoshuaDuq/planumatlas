@@ -658,7 +658,7 @@ const LESION = {
   kind: 'structure',
 } as const;
 
-async function lesionedBrain(centre: Vector3): Promise<BrainAtlas> {
+async function lesionedBrain(centre: Vector3, atlas = ATLAS): Promise<BrainAtlas> {
   const manifest = readManifest('cdmd');
   const published = publishedLoader(modelDirectory('cdmd'));
   const structuresFile = manifest.detail_levels.find(({ id }) => id === 'aseg')!.file;
@@ -678,26 +678,40 @@ async function lesionedBrain(centre: Vector3): Promise<BrainAtlas> {
       },
     },
   );
-  await brain.initialize(ATLAS);
+  await brain.initialize(atlas);
   await brain.setDetail('aseg');
   // Opened once loaded: CDMD's borders cut triangles, which have to be whole to be smoothed.
-  const cortex = brain.layers.get(ATLAS)!.meshes;
-  const inside = cortex.filter(
-    (mesh) =>
-      mesh.userData['hemisphere'] === 'left' &&
-      restBox(mesh).getCenter(new Vector3()).distanceTo(centre) < LESION_RADIUS,
-  );
+  const cortex = brain.layers.get(atlas)!.meshes;
+  for (const { id, kind, hemisphere, centroid_ras_mm: at } of manifest.regions) {
+    if (kind !== 'cortex' || hemisphere !== 'left' || !at) continue;
+    if (rasToWorld(at).distanceTo(centre) < LESION_RADIUS) brain.regions.delete(id);
+  }
+  const inside = cortex.filter((mesh) => !brain.regions.has(mesh.userData['region_id'] as string));
   for (const mesh of inside) cortex.splice(cortex.indexOf(mesh), 1);
   assert.ok(inside.length > 3, 'the cortex has an opening');
   return brain;
 }
 
-test('a scan’s lesion explodes with the hemisphere it lies in, and leaves the frame as the whole brain’s', async () => {
-  // The occipital pole, where an opening turns the hemispheres' centroids most.
+/** The left occipital pole, where an opening turns the hemispheres' centroids most. */
+function occipitalPole(): Vector3 {
   const left = meshes(ATLAS).filter((mesh) => mesh.userData['hemisphere'] === 'left');
   const box = left.reduce((all, mesh) => all.union(restBox(mesh)), new Box3());
-  const centre = box.getCenter(new Vector3()).setZ(box.max.z - LESION_RADIUS);
-  const brain = await lesionedBrain(centre);
+  return box.getCenter(new Vector3()).setZ(box.max.z - LESION_RADIUS);
+}
+
+test('a scan with a lesion has the same frame whichever atlas it opens on', async () => {
+  // Schaefer's equal numbers are not homologous parcels, so its own pairs would turn it.
+  const brain = await lesionedBrain(occipitalPole(), 'schaefer');
+  try {
+    const turned = degrees(brain.anatomicalFrame.angleTo(model.anatomicalFrame));
+    assert.ok(turned < 2, `the frame turned ${turned}°`);
+  } finally {
+    brain.dispose();
+  }
+}, 120_000);
+
+test('a scan’s lesion explodes with the hemisphere it lies in, and leaves the frame as the whole brain’s', async () => {
+  const brain = await lesionedBrain(occipitalPole());
   try {
     const axis = (of: BrainAtlas) => new Vector3(1, 0, 0).applyQuaternion(of.anatomicalFrame);
     const turned = degrees(axis(brain).angleTo(axis(model)));
