@@ -1627,6 +1627,28 @@ describe('a scan with fitted surfaces', () => {
       expect(JSON.stringify(without)).not.toContain(onFilled);
     }, 60_000);
 
+    it('keeps the cortex maps whole beside a lesion that takes none of the cortex', async () => {
+      const { codes, t1 } = syntheticScan();
+      const scan = await built({
+        codes,
+        t1,
+        anatomy: buildAnatomy(codes, t1, surfaces, layers),
+        surfaces,
+        ...(await sources()),
+        statistics: () => ({ ...FOLDED, lesion: LESION }),
+      });
+      const { language_network, body_map } = decoded<{
+        language_network: LanguageNetwork;
+        body_map: BodyMap;
+      }>(scan, 'manifest.json')!;
+      expect(language_network.left_share).toEqual(expect.any(Number));
+      expect(language_network.method).toContain('the left share is the left hemisphere’s part');
+      for (const map of [language_network, body_map]) {
+        expect(map).not.toHaveProperty('lesion');
+        expect(map.method).not.toContain('lesion');
+      }
+    }, 60_000);
+
     it('keeps fsaverage’s atlases and maps out of it, and labels no cortex from its vertices', () => {
       const { codes, t1, lesion } = lesioned();
       const { atlases, inLesion, maps } = buildAnatomy(codes, t1, surfaces, layers);

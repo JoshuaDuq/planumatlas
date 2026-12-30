@@ -550,6 +550,8 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
   const measured = sources.statistics();
   const subject = measured.cortex === 'subject';
   const lesioned = Boolean(measured.lesion);
+  // A lesion of the deep structures or the cerebellum leaves the maps of the cortex whole.
+  const opened = Boolean(anatomy.inLesion);
   const onFilled = measured.lesion?.filled ? ', fitted to it with its lesion filled' : '';
   const statistics = {
     ...measured,
@@ -830,20 +832,20 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
         },
         language_network: {
           ...anatomy.maps.language.entry,
-          method: `Each cortex vertex takes the LanA value of its nearest fsaverage vertex on its registered sphere; the medial wall, which Desikan-Killiany leaves unlabelled, is 0. On the linked MRI each cortex voxel takes the value of its nearest pial or white vertex. Areas are on the mid-thickness surface, and ${lesioned ? `the cortex a lesion takes is left out, so no left share is given` : `the left share is the left hemisphere’s part of the value summed over cortex area`}. The checks a published anatomy’s map must pass are not run on a scan`,
+          method: `Each cortex vertex takes the LanA value of its nearest fsaverage vertex on its registered sphere; the medial wall, which Desikan-Killiany leaves unlabelled, is 0. On the linked MRI each cortex voxel takes the value of its nearest pial or white vertex. Areas are on the mid-thickness surface, and ${opened ? `the cortex a lesion takes is left out, so no left share is given` : `the left share is the left hemisphere’s part of the value summed over cortex area`}. The checks a published anatomy’s map must pass are not run on a scan`,
           files: fieldFiles(languageField),
           hemispheres: anatomy.maps.language.hemispheres,
           left_share: anatomy.maps.language.left_share,
-          ...(lesioned && { lesion: true }),
+          ...(opened && { lesion: true }),
           validation: {},
           volume: languageVolume!.record,
         },
         body_map: {
           ...anatomy.maps.body.entry,
-          method: `Each group map is read at every fsaverage vertex’s MNI152 coordinate from registration fusion (RF-ANTs), linearly interpolated, and each vertex of this scan takes its nearest fsaverage vertex on its registered sphere. On the central strip, the cortex vertices Destrieux labels ${BODY_STRIP.slice(0, -1).join(', ')} or ${BODY_STRIP.at(-1)}, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches ${anatomy.maps.body.entry.floor.z} (Cohen’s d ${anatomy.maps.body.entry.floor.d} over ${anatomy.maps.body.entry.people} people); every other vertex is 0. Areas are on the mid-thickness surface${lesioned ? ', without the cortex a lesion takes' : ''}. The criteria a published anatomy’s map must pass are not run on a scan`,
+          method: `Each group map is read at every fsaverage vertex’s MNI152 coordinate from registration fusion (RF-ANTs), linearly interpolated, and each vertex of this scan takes its nearest fsaverage vertex on its registered sphere. On the central strip, the cortex vertices Destrieux labels ${BODY_STRIP.slice(0, -1).join(', ')} or ${BODY_STRIP.at(-1)}, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches ${anatomy.maps.body.entry.floor.z} (Cohen’s d ${anatomy.maps.body.entry.floor.d} over ${anatomy.maps.body.entry.people} people); every other vertex is 0. Areas are on the mid-thickness surface${opened ? ', without the cortex a lesion takes' : ''}. The criteria a published anatomy’s map must pass are not run on a scan`,
           files: fieldFiles(bodyField),
           hemispheres: anatomy.maps.body.hemispheres,
-          ...(lesioned && { lesion: true }),
+          ...(opened && { lesion: true }),
           validation: {},
         },
       }),
