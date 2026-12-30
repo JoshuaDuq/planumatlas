@@ -12,7 +12,7 @@ export const IN_LESION = -2;
 
 /**
  * The cortex's thickness and contrast are not given within this distance of the lesion, mm: beside
- * the lesion the surfaces are an estimate (docs/features/your-scan.md › Outline and filling of strokes).
+ * the lesion the surfaces are an estimate (docs/features/lesions-in-a-scan.md › Surfaces).
  */
 export const UNMEASURED_MM = 10;
 

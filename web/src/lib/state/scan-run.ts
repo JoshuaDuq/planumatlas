@@ -86,6 +86,7 @@ export async function run(
     opened,
     lobules: null,
     review: null,
+    reviewed: false,
     view: { t1: null, labels: null, surfaces: {} },
   };
   host.lobulesRefused = null;
@@ -150,7 +151,7 @@ export async function run(
           stageStarted += waited;
           since += waited;
           // The outline stays up while a mask file is read in its place.
-          if (!(answer instanceof File)) report({ review: null });
+          if (!(answer instanceof File)) report({ review: null, reviewed: answer !== 'search' });
           return answer;
         },
         onView: (update) => {
@@ -306,6 +307,7 @@ export async function runBatch(
                 view: { t1: null, labels: null, surfaces: {} },
                 lobules: null,
                 review: null,
+                reviewed: false,
               }
             : { status: 'idle' };
       },

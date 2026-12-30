@@ -675,7 +675,7 @@
               : copy.continuesLobules
           : work.progress.stage !== 'building' &&
               work.stages.includes('outlining') &&
-              !work.took.outlining
+              !work.reviewed
             ? copy.lesion.continues
             : copy.continues}
       </p>

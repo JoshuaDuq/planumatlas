@@ -1387,7 +1387,7 @@ test('the clock and the figure stand while the scan waits for its lesion to be r
   });
   work().review!.answer('use');
   expect(await answered).toBe('use');
-  expect(work().review).toBeNull();
+  expect(work()).toMatchObject({ review: null, reviewed: true });
   expect(work().elapsed).toBeCloseTo(7, 3);
   expect(work().share).toBeCloseTo(before.share, 6);
 
@@ -1414,6 +1414,17 @@ test('the outline stays up while a mask file is read in its place', async () => 
   work().review!.answer('ignore');
   await answered;
   expect(work().review).toBeNull();
+  store.cancel();
+  await reading;
+});
+
+test('a search run again leaves the outline to be reviewed', async () => {
+  const { store, work, on } = await setup();
+  const reading = store.read(file(), 'search');
+  const answered = on().onReview({ ...REVIEW, search: 'download', lesion: null });
+  work().review!.answer('search');
+  expect(await answered).toBe('search');
+  expect(work()).toMatchObject({ review: null, reviewed: false });
   store.cancel();
   await reading;
 });

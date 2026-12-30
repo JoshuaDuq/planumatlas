@@ -380,6 +380,16 @@ test('a lesion accepted before is filled without a search or a review, and one t
   expect(accepted.outline).toEqual(Uint8Array.of(2));
 });
 
+test('a search run again shows its outline for review in the first one’s place', async () => {
+  const { jobs, kinds } = lesionWorker();
+  segmentsInTurn();
+  const { files, shown } = reviewed('search', ['search', 'use']);
+  await files;
+  expect(kinds()).toEqual(['read', 'outline', 'outline', 'fill', 'build']);
+  expect(jobs.flatMap((job) => (job.kind === 'outline' ? [job.again] : []))).toEqual([false, true]);
+  expect(shown[1]).toEqual(shown[0]);
+});
+
 test('a scan not asked for a lesion is neither searched nor reviewed', async () => {
   const { jobs, kinds } = lesionWorker();
   segmentsInTurn();

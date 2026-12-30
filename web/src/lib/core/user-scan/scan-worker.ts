@@ -46,10 +46,11 @@ export interface ReadJob {
   lock: string;
 }
 
-/** Read mindsnap's labels, and where the scan `searches`, look for a lesion. */
+/** Read mindsnap's labels, and where the scan `searches`, look for a lesion; `again` after a search that failed. */
 export interface OutlineJob {
   kind: 'outline';
   labels: ArrayBuffer;
+  again: boolean;
 }
 
 /** Read the reader's mask file on the scan outlined. */
@@ -216,6 +217,8 @@ scope.onmessage = async ({ data: job }) => {
       const { t1, codes, voxelToWorld } = conformed;
       const centre = brainCentre(codes);
       showView(labelPlanes(t1, codes, centre));
+      // A search's worker ends with its run, so another needs a new one.
+      if (job.again && read.search) read.search = searchWorker();
       const found = read.searches ? await suggestLesion(conformed, read.search) : null;
       const outline = typeof found === 'string' ? null : found;
       // A copy: the scan is built from these bytes.

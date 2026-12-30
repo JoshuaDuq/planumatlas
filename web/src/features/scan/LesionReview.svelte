@@ -23,6 +23,7 @@
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { downloadBytes } from '../../lib/ui/download.ts';
+  import MethodsLink from '../info/MethodsLink.svelte';
   import ScanPlanes from './ScanPlanes.svelte';
 
   interface Props {
@@ -62,6 +63,10 @@
     review.lesion
       ? review.lesion.from === 'suggestion'
       : ['none', 'extent'].includes(review.search),
+  );
+  // Without WebGPU another search would end the same way.
+  const searchable = $derived(
+    !review.lesion && !['none', 'extent', 'no-webgpu'].includes(review.search),
   );
   const volume = $derived.by(() => {
     if (!outline) return '';
@@ -113,6 +118,7 @@
     reading = null;
   });
   function answer(given: LesionAnswer) {
+    if (reading !== null) return;
     if (given instanceof File) reading = given.name;
     onAnswer(given);
   }
@@ -120,6 +126,7 @@
   let saving = $state(false);
   let saveFailed = $state(false);
   async function save(shown: Uint8Array) {
+    if (saving) return;
     saving = true;
     saveFailed = false;
     // The button says so before the outline is resampled on this thread.
@@ -140,7 +147,7 @@
   }
 </script>
 
-<p class="review-lead" id="{uid}-lead">
+<p class="review-lead" id="{uid}-lead" role="status">
   {review.lesion?.from === 'file' ? copy.fromFile(review.lesion.file) : copy.search[review.search]}
 </p>
 <ChoiceGroup
@@ -202,7 +209,7 @@
       <button
         type="button"
         class="review-button review-save"
-        disabled={saving}
+        aria-disabled={saving || undefined}
         onclick={() => void save(outline)}
       >
         {saving ? copy.saving : copy.save}
@@ -213,16 +220,20 @@
   {#if suggested}
     <Disclosure summary={copy.limits}>
       <p class="review-note">{copy.limitsBody}</p>
+      <MethodsLink page="scanLesion" {lang} />
     </Disclosure>
   {/if}
 </div>
 
-{#if review.refused}
-  <p class="review-refused" role="alert">
-    <strong>{copy.refused(review.refused.file)}</strong>
-    {copy.problems[review.refused.problem]}
-  </p>
-{/if}
+<!-- A file refused twice is announced twice. -->
+{#key review.refused}
+  {#if review.refused}
+    <p class="review-refused" role="alert">
+      <strong>{copy.refused(review.refused.file)}</strong>
+      {copy.problems[review.refused.problem]}
+    </p>
+  {/if}
+{/key}
 
 <div class="review-actions">
   {#if review.lesion}
@@ -230,24 +241,35 @@
       type="button"
       class="review-button review-button-primary"
       aria-describedby="{uid}-lead"
-      disabled={reading !== null}
+      aria-disabled={reading !== null || undefined}
       onclick={() => answer('use')}
     >
       {copy.use}
     </button>
   {/if}
+  {#if searchable}
+    <button
+      type="button"
+      class="review-button review-button-primary"
+      aria-describedby="{uid}-lead"
+      aria-disabled={reading !== null || undefined}
+      onclick={() => answer('search')}
+    >
+      {copy.again}
+    </button>
+  {/if}
   <button
     type="button"
     class="review-button"
-    disabled={reading !== null}
-    onclick={() => input?.click()}
+    aria-disabled={reading !== null || undefined}
+    onclick={() => reading === null && input?.click()}
   >
     {copy.file}
   </button>
   <button
     type="button"
     class="review-button"
-    disabled={reading !== null}
+    aria-disabled={reading !== null || undefined}
     onclick={() => answer('ignore')}
   >
     {copy.ignore}
@@ -393,16 +415,16 @@
       background: var(--primary-fill);
       color: var(--primary-ink);
     }
-    .review-button:disabled {
+    .review-button[aria-disabled='true'] {
       background: var(--surface-tonal);
       color: var(--text-secondary);
       cursor: default;
     }
     @media (hover: hover) and (pointer: fine) {
-      .review-button:enabled:hover {
+      .review-button:not([aria-disabled='true']):hover {
         background: var(--surface-tonal-hover);
       }
-      .review-button-primary:enabled:hover {
+      .review-button-primary:not([aria-disabled='true']):hover {
         background: var(--primary-fill-hover);
       }
     }

@@ -49,6 +49,7 @@ function working(progress: ScanProgress, change: Partial<ScanWork> = {}): ScanWo
     lobules: null,
     view: { t1: null, labels: null, surfaces: {} },
     review: null,
+    reviewed: false,
     ...change,
   };
 }
@@ -1615,7 +1616,7 @@ describe('Scan dialog', () => {
     await userEvent.click(ask);
     await expect
       .poll(() => text('p.scan-need'))
-      .toMatch(/^For a T1 file with a chronic stroke, not a folder\./);
+      .toMatch(/^For a T1 scan with a chronic stroke, not a subject folder or a Planum archive\./);
     give('stroke.nii');
     expect(read).toEqual(['healthy.nii', 'stroke.nii']);
     expect(lesions).toEqual([null, 'search']);
@@ -1758,13 +1759,18 @@ describe('Scan dialog', () => {
     const input = dialog().querySelector<HTMLInputElement>(
       'input[accept=".nii,.nii.gz,.gz,.mgz,.mgh"]',
     )!;
+    const choose = page.getByRole('button', { name: 'Use a mask file…' });
+    (choose.element() as HTMLElement).focus();
     input.files = fileList('lesion.nii.gz').files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
     expect((answers[0] as File).name).toBe('lesion.nii.gz');
     await expect.poll(() => text('.review-note[role="status"]')).toBe('Reading lesion.nii.gz…');
-    await expect
-      .element(page.getByRole('button', { name: 'Continue without an outline' }))
-      .toBeDisabled();
+    // The buttons take no answer while the file is read, and the one pressed keeps the focus.
+    const ignore = page.getByRole('button', { name: 'Continue without an outline' });
+    await expect.element(ignore).toHaveAttribute('aria-disabled', 'true');
+    (ignore.element() as HTMLElement).click();
+    expect(answers).toHaveLength(1);
+    expect(document.activeElement).toBe(choose.element());
 
     scan.state = reviewed({
       search: 'none',
@@ -1776,9 +1782,16 @@ describe('Scan dialog', () => {
       .toBe(
         'lesion.nii.gz cannot be used. Less than half of it lies in the brain. Choose a mask drawn on this scan’s own file.',
       );
-    await expect
-      .element(page.getByRole('button', { name: 'Continue without an outline' }))
-      .toBeEnabled();
+    await expect.element(ignore).not.toHaveAttribute('aria-disabled');
+    const alert = dialog().querySelector('[role="alert"]');
+    // The same file refused again is announced again, by an alert of its own.
+    scan.state = reviewed({
+      search: 'none',
+      lesion: null,
+      refused: { file: 'lesion.nii.gz', problem: 'off-brain' },
+    }).work;
+    await expect.poll(() => dialog().querySelector('[role="alert"]') === alert).toBe(false);
+    expect(text('[role="alert"]')).toContain('lesion.nii.gz cannot be used.');
 
     scan.state = reviewed({
       search: 'none',
@@ -1793,19 +1806,28 @@ describe('Scan dialog', () => {
   });
 
   test.each([
-    ['no-webgpu', 'this browser has no WebGPU'],
-    ['download', 'could not be downloaded'],
-    ['checksum', 'did not download intact'],
-    ['failed', 'stopped on this device’s graphics'],
-    ['stopped', 'stopped responding'],
-  ] as const)('says that a search that ended in %s did not run', async (search, reason) => {
-    const { scan } = store();
-    render(Fixture, { lang: 'en', scan });
-    await open();
-    scan.state = reviewed({ search, lesion: null }).work;
-    await expect.poll(() => text('.review-lead')).toContain('The scan was not searched');
-    expect(text('.review-lead')).toContain(reason);
-  });
+    ['no-webgpu', 'this browser has no WebGPU', false],
+    ['download', 'could not be downloaded', true],
+    ['checksum', 'did not download intact', true],
+    ['failed', 'stopped on this device’s graphics', true],
+    ['stopped', 'stopped responding', true],
+  ] as const)(
+    'says that a search that ended in %s did not run, and offers another where one can',
+    async (search, reason, retried) => {
+      const { scan } = store();
+      render(Fixture, { lang: 'en', scan });
+      await open();
+      const { work, answers } = reviewed({ search, lesion: null });
+      scan.state = work;
+      await expect.poll(() => text('.review-lead')).toContain('The scan was not searched');
+      expect(text('.review-lead')).toContain(reason);
+      const again = page.getByRole('button', { name: 'Search again' });
+      expect(again.elements()).toHaveLength(retried ? 1 : 0);
+      if (!retried) return;
+      await userEvent.click(again);
+      expect(answers).toEqual(['search']);
+    },
+  );
 
   test('opens again once when the outline is ready to check', async () => {
     const { scan } = store();
@@ -1818,6 +1840,12 @@ describe('Scan dialog', () => {
     await expect
       .poll(() => text('.scan-foot'))
       .toContain('It opens again when the outline is ready');
+    // Once the outline is answered no other check follows, and the scan opens by itself.
+    scan.state = working(
+      { stage: 'outlining', fraction: null },
+      { stages: ['reading', 'segmenting', 'outlining', 'building'], reviewed: true },
+    );
+    await expect.poll(() => text('.scan-foot')).toContain('the scan opens when it is ready');
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => dialog().open).toBe(false);
     scan.state = reviewed().work;

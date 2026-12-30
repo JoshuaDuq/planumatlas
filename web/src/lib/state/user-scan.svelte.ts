@@ -62,6 +62,8 @@ export interface ScanWork {
   lobules: { started: number; seconds?: number; refused?: LobuleRefusal } | null;
   /** The lesion's outline the scan waits for its reader to check. */
   review: { shown: LesionReview; answer: (answer: LesionAnswer) => void } | null;
+  /** The outline was used or ignored, so no other review follows. */
+  reviewed: boolean;
   view: ScanView;
 }
 

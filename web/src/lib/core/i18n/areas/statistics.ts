@@ -251,7 +251,7 @@ export const fr: typeof en = {
   lesionCaution: (filled: boolean): string =>
     `La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10\u202fmm d’elle. ${
       filled
-        ? 'Les étiquettes et les surfaces qui l’entourent sont des estimations, faites sur l’IRM dont la lésion a été remplie de tissu en miroir de l’autre hémisphère.'
+        ? 'Les étiquettes et les surfaces qui l’entourent sont des estimations, faites sur l’IRM dont la lésion a été remplie avec le tissu symétrique de l’autre hémisphère.'
         : 'Elle n’a pas été remplie, car son image en miroir se trouve en partie dans la lésion, si bien que les étiquettes et les surfaces qui l’entourent sont moins sûres.'
     }`,
   regions: (atlas: string, count: number) => `Régions ${atlas} (${count})`,

@@ -300,23 +300,29 @@ async function outlineLesion(
       throw new Error(`The scan worker answered ${reply.kind}`);
     return reply as Extract<ScanReply, { kind: Kind }>;
   };
-  const read = await timed<'outline'>({ kind: 'outline', labels: labels.slice(0) }, []);
+  const search = (again: boolean) =>
+    timed<'outline'>({ kind: 'outline', labels: labels.slice(0), again }, []);
+  const read = await search(false);
   let accepted = lesion === 'search' ? null : lesion;
   if (!accepted) {
-    const { t1, voxelToWorld, scan, centre, search, outline } = read;
-    let review: LesionReview = {
-      t1,
-      voxelToWorld,
-      scan,
-      centre,
-      search: search!,
-      lesion: outline && { from: 'suggestion', outline },
+    const reviewOf = (found: typeof read): LesionReview => ({
+      t1: found.t1,
+      voxelToWorld: found.voxelToWorld,
+      scan: found.scan,
+      centre: found.centre,
+      search: found.search!,
+      lesion: found.outline && { from: 'suggestion', outline: found.outline },
       refused: null,
-    };
+    });
+    let review = reviewOf(read);
     for (;;) {
       const answer = await abortable(onReview(review), signal);
       if (answer === 'ignore') return { seconds };
       if (answer === 'use') break;
+      if (answer === 'search') {
+        review = reviewOf(await search(true));
+        continue;
+      }
       const { name: file } = answer;
       const given = await abortable(
         readMapFile(answer).catch((error: unknown) => {

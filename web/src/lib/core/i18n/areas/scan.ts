@@ -332,9 +332,9 @@ export const en = {
     lesion: {
       ask: 'Outline an old stroke',
       askBody:
-        'For a T1 file with a chronic stroke, not a folder. SynthStroke suggests an outline and you check it, or you give a mask file. The lesion becomes a structure of its own.',
+        'For a T1 scan with a chronic stroke, not a subject folder or a Planum archive. SynthStroke suggests an outline and you check it, or you give a mask file. The lesion becomes a structure of its own.',
       askWithoutGpu:
-        'This browser has no WebGPU, so no outline is suggested: you give a mask file. The lesion becomes a structure of its own.',
+        'For a T1 scan with a chronic stroke, not a subject folder or a Planum archive. This browser has no WebGPU, so no outline is suggested: you give a mask file. The lesion becomes a structure of its own.',
       continues: 'You can close this window. It opens again when the outline is ready to check.',
       title: 'Check the lesion outline',
       // How the search ended, by SearchEnd (core/user-scan/lesion/review.ts).
@@ -373,7 +373,8 @@ export const en = {
       none: 'No outline',
       limits: 'Limits of SynthStroke',
       limitsBody:
-        'SynthStroke was made for chronic strokes. It can miss a recent stroke, a tumour or a cortical dysplasia, or outline the wrong area. Not for diagnosis.',
+        'Outlines are suggested for chronic strokes only. SynthStroke can miss a recent stroke, a tumour or a cortical dysplasia, or outline the wrong area. Not for diagnosis.',
+      again: 'Search again',
       use: 'Use this outline',
       file: 'Use a mask file…',
       ignore: 'Continue without an outline',
@@ -787,9 +788,9 @@ export const fr: typeof en = {
     lesion: {
       ask: 'Délimiter un ancien AVC',
       askBody:
-        'Pour un fichier T1 avec un AVC chronique, pas un dossier. SynthStroke propose un contour que vous vérifiez, ou vous donnez un fichier de masque. La lésion devient une structure à part.',
+        'Pour une IRM T1 avec un AVC chronique, pas un dossier de sujet ni une archive Planum. SynthStroke propose un contour que vous vérifiez, ou vous donnez un fichier de masque. La lésion devient une structure à part.',
       askWithoutGpu:
-        'Ce navigateur n’a pas WebGPU, si bien qu’aucun contour n’est proposé\u202f: vous donnez un fichier de masque. La lésion devient une structure à part.',
+        'Pour une IRM T1 avec un AVC chronique, pas un dossier de sujet ni une archive Planum. Ce navigateur n’a pas WebGPU, si bien qu’aucun contour n’est proposé\u202f: vous donnez un fichier de masque. La lésion devient une structure à part.',
       continues:
         'Vous pouvez fermer cette fenêtre. Elle s’ouvre de nouveau quand le contour est prêt à être vérifié.',
       title: 'Vérifier le contour de la lésion',
@@ -832,7 +833,8 @@ export const fr: typeof en = {
       none: 'Aucun contour',
       limits: 'Limites de SynthStroke',
       limitsBody:
-        'SynthStroke a été conçu pour les AVC chroniques. Il peut manquer un AVC récent, une tumeur ou une dysplasie corticale, ou délimiter la mauvaise zone. Pas pour le diagnostic.',
+        'Les contours ne sont proposés que pour les AVC chroniques. SynthStroke peut manquer un AVC récent, une tumeur ou une dysplasie corticale, ou délimiter la mauvaise zone. Pas pour le diagnostic.',
+      again: 'Relancer la recherche',
       use: 'Utiliser ce contour',
       file: 'Utiliser un fichier de masque…',
       ignore: 'Continuer sans contour',

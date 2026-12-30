@@ -37,5 +37,5 @@ export interface LesionReview {
   refused: { file: string; problem: MaskProblem } | null;
 }
 
-/** Use the outline shown, go on without a lesion, or read this mask file in its place. */
-export type LesionAnswer = 'use' | 'ignore' | File;
+/** Use the outline shown, go on without a lesion, run a failed search again, or read this mask file. */
+export type LesionAnswer = 'use' | 'ignore' | 'search' | File;
