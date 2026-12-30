@@ -140,7 +140,7 @@ describe('the Statistics sheet', () => {
     expect(fr.structuresNote).toContain('Corrigés de l’effet de volume partiel');
   });
 
-  it('quotes the test scans’ differences from FreeSurfer as data/your-scan-evaluation.json gives them', () => {
+  it('cautions about the volumes that data/your-scan-evaluation.json shows to be off', () => {
     const { scans } = evaluation;
     type Scan = (typeof scans)[number];
     const volumes = (scan: Scan, name: keyof Scan['structures']) =>
@@ -149,12 +149,8 @@ describe('the Statistics sheet', () => {
       const [reference, route] = volumes(scan, name);
       return (1 - route / reference) * 100;
     };
-    const median = (name: keyof Scan['structures']) => {
-      const values = scans.map((scan) => smaller(scan, name)).sort((a, b) => a - b);
-      return Math.round(values[(values.length - 1) / 2]!);
-    };
-    const range = (values: number[]) =>
-      `${Math.round(Math.min(...values))}–${Math.round(Math.max(...values))}%`;
+    const median = (name: keyof Scan['structures']) =>
+      scans.map((scan) => smaller(scan, name)).sort((a, b) => a - b)[(scans.length - 1) / 2]!;
     const shrunk = (name: 'Left-Caudate' | 'Right-Caudate') =>
       scans.filter((scan) => smaller(scan, name) > 25);
     const left = shrunk('Left-Caudate');
@@ -173,34 +169,30 @@ describe('the Statistics sheet', () => {
         scans.filter((scan) => asymmetry(scan, name, 1) < asymmetry(scan, name, 0)),
         name,
       ).toHaveLength(20);
-    for (const words of [
-      `accumbens was a median ${median('Left-Accumbens-area')}% smaller than FreeSurfer 8.2’s on the left and ${median('Right-Accumbens-area')}% on the right`,
-      `hippocampus ${median('Left-Hippocampus')}% and ${median('Right-Hippocampus')}%`,
-      `left caudate was ${range(left.map((scan) => smaller(scan, 'Left-Caudate')))} smaller`,
-      `right was ${range(right.map((scan) => smaller(scan, 'Right-Caudate')))} smaller`,
-      'four of the nine adults aged 70 or over',
-      'each smaller than FreeSurfer’s in 20 of the 21 scans',
-    ])
-      expect(statisticsEn.structuresAgreement).toContain(words);
+    for (const name of ['Accumbens-area', 'Hippocampus'] as const)
+      for (const side of ['Left', 'Right'] as const)
+        expect(median(`${side}-${name}`), `${side} ${name}`).toBeGreaterThan(5);
   });
 
-  it('says of a T1 alone which adults the method was tested on, wherever its limits are said', () => {
-    const ages = evaluation.scans.map(({ age }) => age).sort((a, b) => a - b);
-    // Nobody was tested between the two groups.
-    const second = ages.findIndex((age, index) => age - ages[index - 1]! > 20);
-    expect(statisticsEn.tested).toContain(
-      `${ages.length} healthy adults aged ${ages[0]} to ${ages[second - 1]} and ${ages[second]} to ${ages.at(-1)} at`,
-    );
+  it('says a T1’s limits wherever they are due, without the results of our tests', () => {
     for (const [sheet, words] of [
       [statisticsEn, scanEn],
       [statisticsFr, scanFr],
     ] as const) {
-      expect(sheet.lead(false)).toContain(sheet.tested);
-      expect(sheet.lead(true)).not.toContain(sheet.tested);
+      expect(sheet.lead(false)).toContain(sheet.unoutlined);
+      expect(sheet.lead(true)).not.toContain(sheet.unoutlined);
       expect(sheet.structuresAgreement).toContain(sheet.asymmetry);
-      expect(words.dialog.limitsBody).toContain(sheet.tested);
-      expect(words.about.scan.caution).toContain(`${sheet.tested} ${sheet.asymmetry}`);
-      expect(words.about.subject.caution).not.toContain(sheet.tested);
+      expect(words.dialog.limitsBody).toContain(sheet.unoutlined);
+      expect(words.about.scan.caution).toContain(`${sheet.unoutlined} ${sheet.asymmetry}`);
+      expect(words.about.subject.caution).not.toContain(sheet.unoutlined);
+      for (const said of [
+        sheet.lead(false),
+        sheet.structuresAgreement,
+        words.dialog.limitsBody,
+        words.dialog.lesion.limitsBody,
+        words.about.scan.caution,
+      ])
+        expect(said).not.toMatch(/Dice|test|%|\b(13|21)\b/i);
     }
   });
 

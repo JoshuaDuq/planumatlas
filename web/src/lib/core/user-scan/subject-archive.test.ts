@@ -120,7 +120,7 @@ describe('the anatomy of a subject', () => {
     expect(readme).toContain('label/lh.HCPMMP1.annot, label/rh.HCPMMP1.annot');
     expect(readme).toContain('aparc and aparc.a2009s are the folder’s own');
     expect(readme).not.toContain('MindSnap');
-    expect(readme).not.toContain('The T1 method');
+    expect(readme).not.toContain('Unoutlined lesions');
     expect(readAnnotation(entries.get('bert-planum/label/rh.HCPMMP1.annot')!).values).toHaveLength(
       vertices.length,
     );

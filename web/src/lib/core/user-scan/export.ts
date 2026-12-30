@@ -504,7 +504,7 @@ function readme(
         ]),
     '',
     `${subject ? 'Read' : 'Estimated'} in a browser by a research method. Not for diagnosis, treatment or any clinical decision.`,
-    ...(subject ? [] : [...wrapped(statisticsEn.tested), ...wrapped(statisticsEn.asymmetry)]),
+    ...(subject ? [] : [...wrapped(statisticsEn.unoutlined), ...wrapped(statisticsEn.asymmetry)]),
     'https://planumatlas.com/docs/features/your-scan.html',
     '',
   );

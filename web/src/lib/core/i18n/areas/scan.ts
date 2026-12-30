@@ -295,7 +295,7 @@ export const en = {
     subject: 'Subject folder',
     subjectBody:
       'Measurements from reconstructed files. Export one subject or a batch as CSV. No licence or WebGPU required.',
-    limitsBody: `For research use only. Not for diagnosis. ${statisticsEn.tested}`,
+    limitsBody: `For research use only. Not for diagnosis. ${statisticsEn.unoutlined}`,
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     // The planes' accessible name, and the key under them, each entry once it is drawn.
@@ -371,9 +371,9 @@ export const en = {
       slice: (slice: number, slices: number) => `${slice} of ${slices}`,
       outline: (volume: string) => `Lesion outline, ${volume}`,
       none: 'No outline',
-      limits: 'What SynthStroke finds',
+      limits: 'Limits of SynthStroke',
       limitsBody:
-        'SynthStroke was made for chronic strokes. On 13 stroke scans its outline matched the reference in 12 (median Dice 0.78) and missed the one acute stroke. On 21 healthy adults it suggested nothing. It matched two of six tumours and none of six focal cortical dysplasias, and some of its outlines there were wrong. Not for diagnosis.',
+        'SynthStroke was made for chronic strokes. It can miss a recent stroke, a tumour or a cortical dysplasia, or outline the wrong area. Not for diagnosis.',
       use: 'Use this outline',
       file: 'Use a mask file…',
       ignore: 'Continue without an outline',
@@ -409,7 +409,7 @@ export const en = {
         'Your T1, labelled by Brainchop’s MindSnap: 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer’s conformed 1 mm grid. Where the browser has WebGPU and your FreeSurfer licence is loaded, TopoFit fits the white and pial surfaces. Their registration to fsaverage carries Destrieux, HCP-MMP, Julich-Brain and Schaefer onto the scan.',
       source:
         'The file you opened. Every step runs in this browser: the file is not uploaded or carried by a link.',
-      caution: `The labels and surfaces are model estimates, not FreeSurfer’s reconstruction, and not clinically validated. Not for diagnosis. ${statisticsEn.tested} ${statisticsEn.asymmetry}`,
+      caution: `The labels and surfaces are model estimates, not FreeSurfer’s reconstruction, and not clinically validated. Not for diagnosis. ${statisticsEn.unoutlined} ${statisticsEn.asymmetry}`,
     },
     subject: {
       shows:
@@ -754,7 +754,7 @@ export const fr: typeof en = {
     subject: 'Dossier de sujet',
     subjectBody:
       'Mesures calculées à partir des fichiers de reconstruction. Export CSV pour un ou plusieurs sujets. Aucune licence ni WebGPU requis.',
-    limitsBody: `Pour la recherche uniquement. Pas pour le diagnostic. ${statisticsFr.tested}`,
+    limitsBody: `Pour la recherche uniquement. Pas pour le diagnostic. ${statisticsFr.unoutlined}`,
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     view: 'Trois plans de votre IRM',
@@ -830,9 +830,9 @@ export const fr: typeof en = {
       slice: (slice: number, slices: number) => `${slice} sur ${slices}`,
       outline: (volume: string) => `Contour de la lésion, ${volume}`,
       none: 'Aucun contour',
-      limits: 'Ce que SynthStroke trouve',
+      limits: 'Limites de SynthStroke',
       limitsBody:
-        'SynthStroke a été conçu pour les AVC chroniques. Sur 13 IRM d’AVC, son contour correspondait à la référence pour 12 (Dice médian de 0,78) et il a manqué le seul AVC aigu. Sur 21 adultes sains, il n’a rien proposé. Son contour correspondait à deux tumeurs sur six et à aucune des six dysplasies corticales focales, et certains de ses contours y étaient faux. Pas pour le diagnostic.',
+        'SynthStroke a été conçu pour les AVC chroniques. Il peut manquer un AVC récent, une tumeur ou une dysplasie corticale, ou délimiter la mauvaise zone. Pas pour le diagnostic.',
       use: 'Utiliser ce contour',
       file: 'Utiliser un fichier de masque…',
       ignore: 'Continuer sans contour',
@@ -864,7 +864,7 @@ export const fr: typeof en = {
         'Votre IRM T1, étiquetée par MindSnap de Brainchop : 68 régions corticales de Desikan-Killiany et 32 structures sous-corticales sur la grille conforme de 1 mm de FreeSurfer. Si le navigateur a WebGPU et que votre licence FreeSurfer est chargée, TopoFit ajuste les surfaces blanche et piale. Leur recalage sur fsaverage reporte Destrieux, HCP-MMP, Julich-Brain et Schaefer sur l’IRM.',
       source:
         'Le fichier que vous avez ouvert. Chaque étape s’exécute dans ce navigateur : le fichier n’est ni téléversé ni porté par un lien.',
-      caution: `Estimations de modèle, non la reconstruction de FreeSurfer. Sans validation clinique. Pas pour le diagnostic. ${statisticsFr.tested} ${statisticsFr.asymmetry}`,
+      caution: `Estimations de modèle, non la reconstruction de FreeSurfer. Sans validation clinique. Pas pour le diagnostic. ${statisticsFr.unoutlined} ${statisticsFr.asymmetry}`,
     },
     subject: {
       shows:

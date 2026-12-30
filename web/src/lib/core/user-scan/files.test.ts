@@ -394,7 +394,7 @@ describe('the export of a scan without fitted surfaces', () => {
     expect(readme).not.toMatch(/csv/i);
     expect(readme).toContain('Estimated in a browser by a research method.');
     const running = readme.replaceAll('\n', ' ');
-    expect(running).toContain(statisticsEn.tested);
+    expect(running).toContain(statisticsEn.unoutlined);
     expect(running).toContain(statisticsEn.asymmetry);
     expect(readme).toContain('Planum opens it again from Open your scan');
     expect(readme).not.toContain('surf/');

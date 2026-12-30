@@ -3243,9 +3243,9 @@
   "title": "Statistiques",
   "lead": [
    "[true] → \"Mesures calculées dans ce navigateur à partir du dossier du sujet. Pas pour le diagnostic.\"",
-   "[false] → \"Estimations tirées de votre IRM T1 dans ce navigateur, à ne pas utiliser pour le diagnostic. La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86<NBSP>ans, à 3<NNBSP>T. Les lésions non délimitées sont étiquetées comme tissu normal ou omises.\""
+   "[false] → \"Estimations tirées de votre IRM T1 dans ce navigateur, à ne pas utiliser pour le diagnostic. Les lésions non délimitées sont étiquetées comme tissu normal ou omises.\""
   ],
-  "tested": "La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86<NBSP>ans, à 3<NNBSP>T. Les lésions non délimitées sont étiquetées comme tissu normal ou omises.",
+  "unoutlined": "Les lésions non délimitées sont étiquetées comme tissu normal ou omises.",
   "asymmetry": "L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas.",
   "measurements": "Mesures",
   "volumes": "Volumes cérébraux",
@@ -3277,7 +3277,7 @@
    "[true] → \"Corrigés de l’effet de volume partiel sur norm.mgz, comme mri_segstats de FreeSurfer 8.2 donne le Volume_mm3 d’aseg.stats.\"",
    "[false] → \"Nombres de voxels de 1<NNBSP>mm³, sans la correction de volume partiel du Volume_mm3 d’aseg.stats.\""
   ],
-  "structuresAgreement": "Sur les IRM du test, le noyau accumbens était en médiane plus petit que celui de FreeSurfer 8.2 de 26<NNBSP>% à gauche et de 29<NNBSP>% à droite, et l’hippocampe de 11<NNBSP>% et de 10<NNBSP>%. Chez quatre des neuf adultes de 70<NBSP>ans ou plus, le noyau caudé gauche était plus petit de 29 à 51<NNBSP>% et, chez deux d’entre eux, le droit de 26 à 37<NNBSP>%. Par rapport au côté droit, le thalamus, le putamen et le noyau caudé gauches étaient chacun plus petits que ceux de FreeSurfer sur 20 des 21<NBSP>IRM. L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas.",
+  "structuresAgreement": "Le noyau accumbens et l’hippocampe sont en général plus petits que ceux de FreeSurfer 8.2. À partir de 70<NBSP>ans, le noyau caudé peut être beaucoup plus petit. L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas.",
   "fastsurferStructuresNote": "Corrigés de l’effet de volume partiel sur norm.mgz, comme les donne mri_segstats --pv de FreeSurfer 8.2. L’aseg.stats de ce dossier est celui de segstats.py de FastSurfer, qui en diffère.",
   "side": "Côté",
   "surfaces": "Surfaces corticales",
@@ -3723,7 +3723,7 @@
    "t1Body": "Estimations uniquement, sans export CSV. Vérifiez la pondération en T1 et la couverture de toute la tête.",
    "subject": "Dossier de sujet",
    "subjectBody": "Mesures calculées à partir des fichiers de reconstruction. Export CSV pour un ou plusieurs sujets. Aucune licence ni WebGPU requis.",
-   "limitsBody": "Pour la recherche uniquement. Pas pour le diagnostic. La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86<NBSP>ans, à 3<NNBSP>T. Les lésions non délimitées sont étiquetées comme tissu normal ou omises.",
+   "limitsBody": "Pour la recherche uniquement. Pas pour le diagnostic. Les lésions non délimitées sont étiquetées comme tissu normal ou omises.",
    "file": [
     "[\"Alpha\",\"\"] → \"Alpha · \"",
     "[\"\",\"Alpha\"] → \" · Alpha\""
@@ -3809,8 +3809,8 @@
      "[\"\"] → \"Contour de la lésion, \""
     ],
     "none": "Aucun contour",
-    "limits": "Ce que SynthStroke trouve",
-    "limitsBody": "SynthStroke a été conçu pour les AVC chroniques. Sur 13 IRM d’AVC, son contour correspondait à la référence pour 12 (Dice médian de 0,78) et il a manqué le seul AVC aigu. Sur 21 adultes sains, il n’a rien proposé. Son contour correspondait à deux tumeurs sur six et à aucune des six dysplasies corticales focales, et certains de ses contours y étaient faux. Pas pour le diagnostic.",
+    "limits": "Limites de SynthStroke",
+    "limitsBody": "SynthStroke a été conçu pour les AVC chroniques. Il peut manquer un AVC récent, une tumeur ou une dysplasie corticale, ou délimiter la mauvaise zone. Pas pour le diagnostic.",
     "use": "Utiliser ce contour",
     "file": "Utiliser un fichier de masque…",
     "ignore": "Continuer sans contour",
@@ -3846,7 +3846,7 @@
    "scan": {
     "shows": "Votre IRM T1, étiquetée par MindSnap de Brainchop<NNBSP>: 68 régions corticales de Desikan-Killiany et 32 structures sous-corticales sur la grille conforme de 1<NNBSP>mm de FreeSurfer. Si le navigateur a WebGPU et que votre licence FreeSurfer est chargée, TopoFit ajuste les surfaces blanche et piale. Leur recalage sur fsaverage reporte Destrieux, HCP-MMP, Julich-Brain et Schaefer sur l’IRM.",
     "source": "Le fichier que vous avez ouvert. Chaque étape s’exécute dans ce navigateur<NNBSP>: le fichier n’est ni téléversé ni porté par un lien.",
-    "caution": "Estimations de modèle, non la reconstruction de FreeSurfer. Sans validation clinique. Pas pour le diagnostic. La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86<NBSP>ans, à 3<NNBSP>T. Les lésions non délimitées sont étiquetées comme tissu normal ou omises. L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas."
+    "caution": "Estimations de modèle, non la reconstruction de FreeSurfer. Sans validation clinique. Pas pour le diagnostic. Les lésions non délimitées sont étiquetées comme tissu normal ou omises. L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas."
    },
    "subject": {
     "shows": "Votre dossier de sujet FreeSurfer, dessiné avec les surfaces, les étiquettes et l’épaisseur qu’il contient. Les atlas dont il n’a pas d’annotation sont lus sur fsaverage par son sphere.reg.",
