@@ -19,6 +19,7 @@ export const en = {
   volume: 'Volume',
   // Under NextBrain's own volume, where the drawn label holds under half of it.
   drawnVolume: (volume: string) => `${volume} drawn`,
+  withoutLesion: 'The outlined lesion is left out.',
   // CDMD's BrainSegVolNotVent; the template is scaled to the same mean (docs/features/mni-template.md).
   smallBrain:
     'This person’s brain is small: 888\u202fcm³, against a mean of 1,133\u202fcm³ in this dataset’s 26 adults.',
@@ -104,6 +105,7 @@ export const fr: typeof en = {
   thicknessFailed: 'Impossible de charger la mesure d’épaisseur.',
   volume: 'Volume',
   drawnVolume: (volume: string) => `${volume} représentés`,
+  withoutLesion: 'La lésion délimitée en est exclue.',
   smallBrain:
     'Le cerveau de cette personne est petit\u202f: 888\u202fcm³, contre 1\u202f133\u202fcm³ en moyenne chez les 26 adultes de ce jeu de données.',
   centroid: 'Centroïde',

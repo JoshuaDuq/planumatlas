@@ -1321,6 +1321,7 @@
    "[\"Alpha\"] → \"Alpha drawn\"",
    "[\"\"] → \" drawn\""
   ],
+  "withoutLesion": "The outlined lesion is left out.",
   "smallBrain": "This person’s brain is small: 888<NNBSP>cm³, against a mean of 1,133<NNBSP>cm³ in this dataset’s 26 adults.",
   "centroid": "Centroid",
   "sourceLabel": "Source label",
@@ -3788,8 +3789,8 @@
    "noLicence": "No FreeSurfer licence is loaded: the cortex is meshed from the labels, and no surface area is measured.",
    "lesion": {
     "ask": "Outline an old stroke",
-    "askBody": "For a T1 file with a chronic stroke, not a folder. SynthStroke suggests an outline and you check it, or you give a mask file. The lesion becomes a structure of its own.",
-    "askWithoutGpu": "This browser has no WebGPU, so no outline is suggested: you give a mask file. The lesion becomes a structure of its own.",
+    "askBody": "For a T1 scan with a chronic stroke, not a subject folder or a Planum archive. SynthStroke suggests an outline and you check it, or you give a mask file. The lesion becomes a structure of its own.",
+    "askWithoutGpu": "For a T1 scan with a chronic stroke, not a subject folder or a Planum archive. This browser has no WebGPU, so no outline is suggested: you give a mask file. The lesion becomes a structure of its own.",
     "continues": "You can close this window. It opens again when the outline is ready to check.",
     "title": "Check the lesion outline",
     "search": {
@@ -3836,7 +3837,8 @@
     ],
     "none": "No outline",
     "limits": "Limits of SynthStroke",
-    "limitsBody": "SynthStroke was made for chronic strokes. It can miss a recent stroke, a tumour or a cortical dysplasia, or outline the wrong area. Not for diagnosis.",
+    "limitsBody": "Outlines are suggested for chronic strokes only. SynthStroke can miss a recent stroke, a tumour or a cortical dysplasia, or outline the wrong area. Not for diagnosis.",
+    "again": "Search again",
     "use": "Use this outline",
     "file": "Use a mask file…",
     "ignore": "Continue without an outline",

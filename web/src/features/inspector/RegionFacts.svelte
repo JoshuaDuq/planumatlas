@@ -115,6 +115,9 @@
           {#if manifest?.anatomy.id === 'cdmd' && metric !== ABSENT}
             <div class="fact-drawn">{copy.smallBrain}</div>
           {/if}
+          {#if manifest?.scan_statistics?.lesion && !isLesion(region) && metric !== ABSENT}
+            <div class="fact-drawn">{copy.withoutLesion}</div>
+          {/if}
         </dd>
       {/if}
       {#if thickness}

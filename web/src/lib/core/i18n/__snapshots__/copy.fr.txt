@@ -1321,6 +1321,7 @@
    "[\"Alpha\"] → \"Alpha représentés\"",
    "[\"\"] → \" représentés\""
   ],
+  "withoutLesion": "La lésion délimitée en est exclue.",
   "smallBrain": "Le cerveau de cette personne est petit<NNBSP>: 888<NNBSP>cm³, contre 1<NNBSP>133<NNBSP>cm³ en moyenne chez les 26 adultes de ce jeu de données.",
   "centroid": "Centroïde",
   "sourceLabel": "Étiquette source",
@@ -3310,7 +3311,7 @@
   "labelsAtEdge": "Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.",
   "backgroundHidden": "Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu<NNBSP>: les intensités affichées et les surfaces peuvent en être faussées.",
   "lesionCaution": [
-   "[\"Alpha\"] → \"La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10<NNBSP>mm d’elle. Les étiquettes et les surfaces qui l’entourent sont des estimations, faites sur l’IRM dont la lésion a été remplie de tissu en miroir de l’autre hémisphère.\"",
+   "[\"Alpha\"] → \"La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10<NNBSP>mm d’elle. Les étiquettes et les surfaces qui l’entourent sont des estimations, faites sur l’IRM dont la lésion a été remplie avec le tissu symétrique de l’autre hémisphère.\"",
    "[\"\"] → \"La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10<NNBSP>mm d’elle. Elle n’a pas été remplie, car son image en miroir se trouve en partie dans la lésion, si bien que les étiquettes et les surfaces qui l’entourent sont moins sûres.\""
   ],
   "regions": [
@@ -3763,8 +3764,8 @@
    "noLicence": "Aucune licence FreeSurfer n’est chargée<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
    "lesion": {
     "ask": "Délimiter un ancien AVC",
-    "askBody": "Pour un fichier T1 avec un AVC chronique, pas un dossier. SynthStroke propose un contour que vous vérifiez, ou vous donnez un fichier de masque. La lésion devient une structure à part.",
-    "askWithoutGpu": "Ce navigateur n’a pas WebGPU, si bien qu’aucun contour n’est proposé<NNBSP>: vous donnez un fichier de masque. La lésion devient une structure à part.",
+    "askBody": "Pour une IRM T1 avec un AVC chronique, pas un dossier de sujet ni une archive Planum. SynthStroke propose un contour que vous vérifiez, ou vous donnez un fichier de masque. La lésion devient une structure à part.",
+    "askWithoutGpu": "Pour une IRM T1 avec un AVC chronique, pas un dossier de sujet ni une archive Planum. Ce navigateur n’a pas WebGPU, si bien qu’aucun contour n’est proposé<NNBSP>: vous donnez un fichier de masque. La lésion devient une structure à part.",
     "continues": "Vous pouvez fermer cette fenêtre. Elle s’ouvre de nouveau quand le contour est prêt à être vérifié.",
     "title": "Vérifier le contour de la lésion",
     "search": {
@@ -3811,7 +3812,8 @@
     ],
     "none": "Aucun contour",
     "limits": "Limites de SynthStroke",
-    "limitsBody": "SynthStroke a été conçu pour les AVC chroniques. Il peut manquer un AVC récent, une tumeur ou une dysplasie corticale, ou délimiter la mauvaise zone. Pas pour le diagnostic.",
+    "limitsBody": "Les contours ne sont proposés que pour les AVC chroniques. SynthStroke peut manquer un AVC récent, une tumeur ou une dysplasie corticale, ou délimiter la mauvaise zone. Pas pour le diagnostic.",
+    "again": "Relancer la recherche",
     "use": "Utiliser ce contour",
     "file": "Utiliser un fichier de masque…",
     "ignore": "Continuer sans contour",
