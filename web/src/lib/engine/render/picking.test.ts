@@ -198,6 +198,38 @@ describe('picker', () => {
     ]);
   });
 
+  it('takes the pointer away from a point with no region too, and hands a click there on', () => {
+    const clock = frames();
+    const domElement = canvas();
+    const hovered: unknown[] = [];
+    const missed: unknown[] = [];
+    const chosen: string[] = [];
+    let region: Region | null = null;
+    createPicker<Region>({
+      domElement: domElement as unknown as HTMLElement,
+      camera: new PerspectiveCamera(),
+      model: () => ({ pick: () => region }),
+      onHover: (over, position) => hovered.push([over, position]),
+      onSelect: (id) => chosen.push(id),
+      onMiss: (ray) => missed.push(ray),
+    });
+    const click = () => {
+      domElement.emit('pointerdown', { button: 0 });
+      domElement.emit('pointerup', { button: 0 });
+    };
+    domElement.emit('pointermove');
+    clock.run();
+    domElement.emit('pointerleave');
+    assert.deepEqual(hovered.at(-1), [null, null]);
+    click();
+    assert.equal(missed.length, 1);
+    assert(missed[0] instanceof Raycaster);
+    region = { id: 'destrieux:left:1' };
+    click();
+    assert.equal(missed.length, 1);
+    assert.deepEqual(chosen, ['destrieux:left:1']);
+  });
+
   it('does not clear the selection on a click on the empty stage', () => {
     const { domElement, chosen } = selecting(() => null);
     domElement.emit('pointerdown', { button: 0 });

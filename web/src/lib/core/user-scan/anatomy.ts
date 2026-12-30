@@ -15,6 +15,7 @@ import {
 import { boxOf, crop, labelBoxes, march, meshLabels, smoothDisplay, type Dims } from './mesh.ts';
 import {
   IN_LESION,
+  labelsTouching,
   lesionDistance,
   lesionSystems,
   takeCutOff,
@@ -491,6 +492,8 @@ export interface HemisphereCortex {
   t1: Float32Array;
   /** A fitted cortex's thickness at each vertex, mm; 0 on the medial wall. */
   thickness?: Float32Array;
+  /** 1 at each vertex too near a lesion for a thickness; unset without one. */
+  nearLesion?: Uint8Array;
   /** Its grey-matter volume at each vertex, mm³ (volumes.ts `vertexGrayVolume`). */
   grayVolume?: Float64Array;
   /** Its sulcal depth at each vertex, as a share of the scan's range (`appearance.field_ranges._SULC`). */
@@ -613,6 +616,7 @@ export function fittedCortex(
     parcels,
     t1: t1Field,
     thickness,
+    ...(fromLesion && { nearLesion: Uint8Array.from(distance, (mm) => +(mm < UNMEASURED_MM)) }),
     grayVolume: vertexGrayVolume(surfaces, thickness),
   };
 }
@@ -620,6 +624,17 @@ export function fittedCortex(
 /** Each pial vertex's index in aparc (its code less 1000 or 2000), -1 on the medial wall, IN_LESION in a lesion. */
 const labelsOf = ({ parcels }: HemisphereCortex) =>
   Int16Array.from(parcels, (code) => (isLesion(code) ? IN_LESION : code ? code % 1000 : -1));
+
+/** Where a lesion leaves each region of an atlas, by its label and its vertices. */
+function lesionReach({ pial, nearLesion }: HemisphereCortex, labels: ArrayLike<number>) {
+  const touching = labelsTouching(pial.index, labels);
+  return (label: number, own: readonly number[]): Pick<Region, 'lesion'> =>
+    touching.has(label)
+      ? { lesion: 'touches' }
+      : nearLesion && own.some((vertex) => nearLesion[vertex])
+        ? { lesion: 'near' }
+        : {};
+}
 
 /** One label's share of a hemisphere's cortex. */
 interface Parcel {
@@ -782,7 +797,9 @@ function desikanMeshes(
   const offset = CORTEX_OFFSET[side];
   const owned = verticesByLabel(cortex.parcels);
   // The lesion's share is no parcel: the cortex is open there.
-  const parcels = splitCortex(cortex.pial.index, labelsOf(cortex), alone);
+  const labels = labelsOf(cortex);
+  const parcels = splitCortex(cortex.pial.index, labels, alone);
+  const reach = lesionReach(cortex, labels);
   return parcels
     .filter(({ label }) => label !== IN_LESION)
     .map((parcel) => {
@@ -792,7 +809,13 @@ function desikanMeshes(
       const region: Region = code
         ? (() => {
             const { centroid_ras_mm, anchor_ras_mm } = placed.get(code)!;
-            return { ...describeRegion(code), ...surface, centroid_ras_mm, anchor_ras_mm };
+            return {
+              ...describeRegion(code),
+              ...surface,
+              centroid_ras_mm,
+              anchor_ras_mm,
+              ...reach(parcel.label, own),
+            };
           })()
         : { ...unknownRegion(side), ...surface };
       return {
@@ -998,6 +1021,7 @@ function fittedAtlases(
       const { pial, white } = surfaces[HEMI[side]];
       const owned = verticesByLabel(labels);
       const parcels = splitCortex(cortices[s]!.pial.index, labels);
+      const reach = lesionReach(cortices[s]!, labels);
       return parcels
         .filter(({ label }) => label !== IN_LESION)
         .map((parcel): ScanMesh => {
@@ -1038,7 +1062,11 @@ function fittedAtlases(
               source_vertex_count: own.length,
               networks: assigned ? shares : [],
               ...surface,
-              ...(source.kind === 'cortex' && { centroid_ras_mm: centroid, anchor_ras_mm: anchor }),
+              ...(source.kind === 'cortex' && {
+                centroid_ras_mm: centroid,
+                anchor_ras_mm: anchor,
+                ...reach(parcel.label, own),
+              }),
             },
             color: labelColor(source),
             ...mesh,

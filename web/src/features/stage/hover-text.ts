@@ -70,6 +70,10 @@ function domainNames(
   return shown ? domainName(shown, lang) : '';
 }
 
+/** What the chip says of cerebral white matter that belongs to no region. */
+export const whiteMatterText = (side: 'left' | 'right', lang: Language): string =>
+  `${t(lang, 'viewport').cerebralWhiteMatter} · ${t(lang, 'sides').capitalized[side]}`;
+
 /**
  * What the chip says about the region under the pointer, or null where the model does not let it be
  * selected. Both hemispheres share every name, so the chip says which side as well.

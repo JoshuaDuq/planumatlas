@@ -85,7 +85,7 @@ async function series(tracts: { key: string } | null = null) {
     engineState: createEngineSync(engine),
     mpr,
     live,
-    anatomy: { subject: 'sub_013', individual: true },
+    anatomy: { id: 'cdmd', subject: 'sub_013', individual: true },
     tracts,
   });
   await userEvent.click(page.getByRole('button', { name: 'Linked MRI' }));
@@ -153,7 +153,7 @@ describe('SECT-40 serial sections', () => {
       engineState: createEngineSync(engine),
       mpr,
       live,
-      anatomy: { subject: 'MNI152', individual: false },
+      anatomy: { id: 'mni152', subject: 'MNI152', individual: false },
     });
     await userEvent.click(page.getByRole('button', { name: 'Linked MRI' }));
     await userEvent.click(page.getByRole('radio', { name: 'Serial sections' }));
@@ -218,7 +218,7 @@ describe('SECT-40 serial sections', () => {
       engineState: createEngineSync(engine),
       mpr,
       live,
-      anatomy: { subject: 'sub_013', individual: true },
+      anatomy: { id: 'cdmd', subject: 'sub_013', individual: true },
     });
     await userEvent.click(page.getByRole('button', { name: 'Linked MRI' }));
     await userEvent.click(page.getByRole('radio', { name: 'Coupes sériées' }));

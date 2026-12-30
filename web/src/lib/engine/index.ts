@@ -1,5 +1,5 @@
 import { Box3, Group, Vector3 } from 'three';
-import type { Object3D } from 'three';
+import type { Object3D, Raycaster } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchAsset, sha256Hex } from '../core/assets/asset-cache.ts';
 import { AssetError } from '../core/assets/published-assets.ts';
@@ -451,6 +451,11 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       scene.invalidate();
     };
 
+    /** Where a ray meets white matter on a cut that belongs to no region. */
+    const whiteMatterAt = (ray: Raycaster) => {
+      const hit = sections.active && !reference.active ? sections.intersect(ray) : null;
+      return hit?.whiteMatter ? hit : null;
+    };
     const picker = createPicker({
       domElement: scene.domElement,
       camera: scene.camera,
@@ -474,10 +479,15 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
           hit && measured
             ? measureAt(hit, atlas.manifest, atlas.manifest.appearance.field_ranges)
             : null,
+          region || !ray ? null : whiteMatterAt(ray)?.whiteMatter,
         );
       },
       onSelect: (id, hit) =>
         events.emit('pick', { id, point: hit && worldToRas(anatomicalPoint(hit)) }),
+      onMiss: (ray) => {
+        const hit = whiteMatterAt(ray);
+        if (hit) events.emit('whiteMatterPoint', { point: worldToRas(anatomicalPoint(hit)) });
+      },
       onFocusPoint: stage.focusWorldPoint,
       placing: () => (lesion.placing || probing) && !reference.active,
       onPlace: (hit) =>

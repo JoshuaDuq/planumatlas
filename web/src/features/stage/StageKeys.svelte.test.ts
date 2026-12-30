@@ -762,6 +762,21 @@ describe('framing', () => {
     expect(stage.keyInset).toEqual({ top: 0, right });
   });
 
+  test('on a stage wider than tall the keys choose above the dock', async () => {
+    mount({ legend: DEFICIT });
+    await toggle('Aphasia').click();
+    await eventually(() => expect(host().getBoundingClientRect().height).toBeLessThan(60));
+    const box = host().getBoundingClientRect();
+    const top = Math.round(12 + box.height);
+    const right = Math.round(12 + box.width);
+    // Over 800 px the strip leaves the larger square; over the 750 above the dock (38) and gutter (12), the column.
+    const room = 800 - top + right - 25;
+    expect(room).toBeGreaterThan(800);
+    stage.setPlateBand(1200 - room, { immediate: true });
+    stage.framing();
+    expect(stage.keyInset).toEqual({ top: 0, right });
+  });
+
   test('no plate, no band', async () => {
     mount({ legend: DEFICIT });
     await eventually(() => expect(stage.keyInset.top + stage.keyInset.right).toBeGreaterThan(0));

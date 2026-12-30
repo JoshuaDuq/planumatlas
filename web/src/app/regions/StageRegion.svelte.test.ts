@@ -238,6 +238,19 @@ describe('the MRI dialogs', () => {
       .toHaveAttribute('aria-checked', 'true');
   });
 
+  test('a click on white matter without a region moves the open Linked MRI’s crosshair, and keeps the selection', async () => {
+    await boot();
+    engine.model.select('learning:left:putamen');
+    engine.emit('whiteMatterPoint', { point: [18, -6, 19] });
+    expect(call('sections', 'setCrosshair')).toHaveLength(0);
+    app.ports.openLinkedMri({ instant: true });
+    await vi.waitFor(() => expect(linkedMri()).not.toBeNull());
+    const selected = app.world!.view.current.selectedRegion;
+    engine.emit('whiteMatterPoint', { point: [18, -6, 19] });
+    expect(engine.sections.state.crosshair).toEqual([18, -6, 19]);
+    expect(app.world!.view.current.selectedRegion).toBe(selected);
+  });
+
   test('openLinkedMri loads the scan and opens the Linked MRI, and a second press leaves it open', async () => {
     await boot();
     app.ports.openLinkedMri({ instant: true });

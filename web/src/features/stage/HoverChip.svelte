@@ -1,5 +1,5 @@
 <!--
-  The name of the region under the pointer, beside the pointer.
+  The name of the region under the pointer, or of the white matter deep to every region, beside the pointer.
   On the chip rather than in a rail: the reader is reading the cut face, and a name that appears at the far
   edge of the screen is a name they have to leave the anatomy to find.
 
@@ -11,7 +11,7 @@
 -->
 <script lang="ts">
   import type { Engine, HoverEvent } from '../../lib/engine/api.ts';
-  import { hoverText } from './hover-text.ts';
+  import { hoverText, whiteMatterText } from './hover-text.ts';
   import type { HoverSources, HoverView } from './hover-text.ts';
 
   interface Props {
@@ -32,15 +32,20 @@
   // The stage's and the chip's boxes are read from layout: once, not on every pointer move.
   let bounds: DOMRect | null = null;
   let size: { width: number; height: number } | null = null;
-  // The region Escape dismissed the chip for.
+  // What Escape dismissed the chip for: a region's id, or the side of deep white matter.
   let dismissed: string | null = null;
+
+  const pointedAt = ({ region, whiteMatter }: HoverEvent) => region?.id ?? whiteMatter ?? null;
 
   function show(event: HoverEvent) {
     last = event;
-    const { region, position } = event;
-    if (dismissed !== null && region?.id !== dismissed) dismissed = null;
-    const text =
-      region && position && dismissed === null ? hoverText(region, view, sources, event) : null;
+    const { region, position, whiteMatter } = event;
+    if (pointedAt(event) !== dismissed) dismissed = null;
+    const words = () =>
+      region
+        ? hoverText(region, view, sources, event)
+        : whiteMatter && whiteMatterText(whiteMatter, view.lang);
+    const text = position && dismissed === null ? words() : null;
     if (!text || !position) {
       chip.hidden = true;
       return;
@@ -117,7 +122,7 @@
       if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
       // The next Escape, with the chip gone, is the page's: the keymap skips an event already handled.
       event.preventDefault();
-      dismissed = last!.region!.id;
+      dismissed = pointedAt(last!);
       chip.hidden = true;
     };
     document.addEventListener('keydown', onKeydown);

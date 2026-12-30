@@ -24,7 +24,7 @@
     mpr: MprDialogController;
     /** Reactive, so a test can change the language. */
     live: { lang: Language };
-    anatomy: Pick<ManifestAnatomy, 'subject' | 'individual'>;
+    anatomy: Pick<ManifestAnatomy, 'id' | 'subject' | 'individual'>;
     agreementName?: string | null;
     regionName?: (id: string) => string;
     tracts?: { key: string } | null;

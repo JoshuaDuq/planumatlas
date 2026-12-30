@@ -115,6 +115,8 @@ export interface EngineEvents {
   cameraSettled: undefined;
   /** A click on the model chose a region, at this surface RAS point when the model has a surface. */
   pick: { id: string; point: Vec3 | null };
+  /** A click on a cut met cerebral white matter that belongs to no region, in RAS millimetres. */
+  whiteMatterPoint: { point: Vec3 };
   /**
    * The tract reference became active or inactive: the Tracts tab is open on an anatomy the tracts do not
    * belong to. The engine has already reframed the last named view and cleared the hover.

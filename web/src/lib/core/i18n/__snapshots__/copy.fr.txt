@@ -745,6 +745,7 @@
   "network17Note": "Un second regroupement des mêmes données, et non une subdivision des 7 réseaux.",
   "thicknessNote": "Mesurée sur cet examen par FreeSurfer. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.",
   "thicknessFittedNote": "Mesurée entre les surfaces blanche et piale que TopoFit a ajustées à cet examen. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.",
+  "thicknessNearLesion": "Aucune épaisseur n’est donnée à moins de 10<NNBSP>mm de la lésion délimitée.",
   "sulcNote": "Profondeur selon FreeSurfer<NNBSP>: le déplacement de chaque point quand la surface est gonflée, vers l’extérieur dans les sillons (rouge), vers l’intérieur sur les crêtes des gyrus (bleu), autour de la moyenne de l’hémisphère.",
   "highlightKey": {
    "title": "Vos surlignages",
@@ -1322,7 +1323,7 @@
    "[\"Alpha\"] → \"Alpha représentés\"",
    "[\"\"] → \" représentés\""
   ],
-  "withoutLesion": "La lésion délimitée en est exclue.",
+  "touchesLesion": "La lésion délimitée touche cette région. Seul ce qui se trouve hors de la lésion est mesuré.",
   "mostlyCsf": "Non donné. L’étiquette se trouve surtout dans le liquide cérébro-spinal, ce qui peut arriver à côté d’un ventricule élargi.",
   "smallBrain": "Le cerveau de cette personne est petit<NNBSP>: 888<NNBSP>cm³, contre 1<NNBSP>133<NNBSP>cm³ en moyenne chez les 26 adultes de ce jeu de données.",
   "centroid": "Centroïde",
@@ -1505,6 +1506,7 @@
    "coord": "coordonnée MNI",
    "space": "gabarit de la coordonnée",
    "cases": "cas d’AVC",
+   "brainstem": "coupe du tronc cérébral",
    "tracts": "faisceaux",
    "keeptracts": "faisceaux gardés sur les autres onglets",
    "mark": "vos surlignages",
@@ -2048,6 +2050,7 @@
  "viewport": {
   "navigationHint": "Glisser<NNBSP>: tourner, molette<NNBSP>: zoom, clic<NNBSP>: inspecter",
   "navigationHintTracts": "Glisser<NNBSP>: tourner, molette<NNBSP>: zoom",
+  "cerebralWhiteMatter": "Substance blanche cérébrale",
   "navigationHintTouch": "Glisser<NNBSP>: tourner, pincer<NNBSP>: zoom, toucher<NNBSP>: inspecter",
   "navigationHintTractsTouch": "Glisser<NNBSP>: tourner, pincer<NNBSP>: zoom",
   "keyboardHint": "Vue 3D (flèches<NNBSP>: tourner, + −<NNBSP>: zoom)",
@@ -2504,6 +2507,7 @@
    "[{\"individual\":true}] → \"Grille de 1<NNBSP>mm d’un sujet unique · coordonnées RAS de surface.\"",
    "[{\"individual\":false}] → \"Grille de 1<NNBSP>mm d’un gabarit moyenné · coordonnées RAS de surface.\""
   ],
+  "scanContrast": "Sur cet examen, le pallidum et le thalamus latéral ont presque le même gris que la capsule interne. Leurs limites proviennent de la segmentation, et le gabarit MNI les montre mieux. L’hémisphère droit est aussi un peu plus clair que le gauche.",
   "ras": [
    "[\"Alpha\"] → \"Alpha, RAS de surface\"",
    "[\"\"] → \", RAS de surface\""

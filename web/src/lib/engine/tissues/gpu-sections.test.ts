@@ -572,7 +572,7 @@ test('a cap answers for the anatomy it was drawn from, not the voxel under it', 
   sections.dispose();
 });
 
-function whiteMatterFixture() {
+function whiteMatterFixture(parcel = 2) {
   const { sections, model, layer } = fixture();
   const parcels = { precentral: 'wmparc:left:3024', insula: 'wmparc:left:3035' };
   for (const id of Object.values(parcels)) model.regions.set(id, { id, hemisphere: 'left' });
@@ -585,9 +585,9 @@ function whiteMatterFixture() {
       { source_label_id: 3035, region_id: parcels.insula },
     ],
   };
-  // The ray every test casts meets voxel (1, 1, 1), the last one: insula.
+  // The ray every test casts meets voxel (1, 1, 1), the last one: insula, unless `parcel` is 0.
   const codes = new Uint8Array(8);
-  codes[7] = 2;
+  codes[7] = parcel;
   sections.whiteMatter = createWhiteMatter(record, new Volume(record, codes));
   const white = new Mesh(
     new BoxGeometry(0.1, 0.1, 0.1),
@@ -611,6 +611,36 @@ test('a cut through gyral white matter answers with the parcel under the pointer
   const { sections, parcels, ray, frame } = whiteMatterFixture();
   sections.update(frame, 'destrieux');
   assert.equal(sections.intersect(ray).region.id, parcels.insula);
+  sections.dispose();
+});
+
+test('white matter that no gyrus holds is told by its side, and has no region', () => {
+  const { sections, layer, ray, frame } = whiteMatterFixture(0);
+  Object.assign(layer.metadata.labels[1], {
+    source_label_id: 2,
+    region_id: null,
+    name: 'Left-Cerebral-White-Matter',
+  });
+  sections.update(frame, 'destrieux');
+  assert.partialDeepStrictEqual(sections.intersect(ray), { region: null, whiteMatter: 'left' });
+  // Other tissue without a region, and white matter under a cap drawn as something else, are not.
+  layer.metadata.labels[1].name = 'Left-choroid-plexus';
+  assert.equal(sections.intersect(ray).whiteMatter, undefined);
+  layer.metadata.labels[1].name = 'Left-Cerebral-White-Matter';
+  sections.intersect(ray).source.userData.boundary = 'pial';
+  assert.equal(sections.intersect(ray).whiteMatter, undefined);
+  sections.dispose();
+});
+
+test('a gyrus names its own white matter, which is not told by its side alone', () => {
+  const { sections, layer, parcels, ray, frame } = whiteMatterFixture();
+  Object.assign(layer.metadata.labels[1], {
+    region_id: null,
+    name: 'Left-Cerebral-White-Matter',
+  });
+  sections.update(frame, 'destrieux');
+  assert.equal(sections.intersect(ray).region.id, parcels.insula);
+  assert.equal(sections.intersect(ray).whiteMatter, undefined);
   sections.dispose();
 });
 

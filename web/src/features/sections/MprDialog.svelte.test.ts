@@ -20,7 +20,7 @@ import type { MprDialogController } from './mpr-dialog.svelte.ts';
 import Fixture from './mpr-test-support.svelte';
 
 const SIZE = 128;
-const anatomy = { subject: 'sub_013', individual: true };
+const anatomy = { id: 'cdmd', subject: 'sub_013', individual: true };
 
 /** The MNI template's own space: drawn at 0.9, shifted onto surface RAS. */
 const templateSpaces = {
@@ -76,13 +76,13 @@ afterEach(async () => {
 
 let view: { holdsKeys(): boolean };
 
-async function mount(tracts: { key: string } | null = null) {
+async function mount(tracts: { key: string } | null = null, brain = anatomy) {
   const result = await render(Fixture, {
     engine,
     engineState: createEngineSync(engine),
     mpr,
     live,
-    anatomy,
+    anatomy: brain,
     tracts,
   });
   view = result.component as unknown as typeof view;
@@ -953,6 +953,20 @@ describe('the tracts and FA', () => {
     ]);
     expect(onPlane).not.toHaveBeenCalled();
     expect(page.getByRole('slider', { name: 'FA opacity' }).query()).toBeNull();
+  });
+
+  test('the individual’s data row says which borders its scan does not show, and another brain’s does not', async () => {
+    const says = async (id: string) => {
+      await mount(null, { ...anatomy, id });
+      await userEvent.click(opener());
+      const notes = shell().querySelector('.note')!.textContent!;
+      mpr.close({ instant: true });
+      cleanup();
+      return notes.includes('nearly the same grey as the internal capsule');
+    };
+    expect(await says('cdmd')).toBe(true);
+    expect(await says('mni152')).toBe(false);
+    expect(await says('your-scan')).toBe(false);
   });
 
   test('tracts published without an FA map, an averaged atlas’s, are drawn with no FA control or note', async () => {

@@ -36,7 +36,14 @@
     region,
     lang,
     regions,
-  }: { region: Region | null; lang: Language; regions?: readonly Region[] } = $props();
+    visible = true,
+  }: {
+    region: Region | null;
+    lang: Language;
+    regions?: readonly Region[];
+    /** The row that holds this section is open. */
+    visible?: boolean;
+  } = $props();
   let Pair = $state<typeof import('./DonorPair.svelte').default>();
   let comparing = $state(false);
   let instant = $state(false);
@@ -144,7 +151,14 @@
           retry={() => void retryIndexes()}
         />
       {:else if level && brainstem}
-        <BrainstemSections {lang} {open} start={level} {asked} levels={brainstem.levels} />
+        <BrainstemSections
+          {lang}
+          region={region!.id}
+          open={open && visible}
+          start={level}
+          {asked}
+          levels={brainstem.levels}
+        />
       {:else if plate && picture}
         {#if regions}
           <button type="button" class="compare" aria-haspopup="dialog" onclick={compare}>

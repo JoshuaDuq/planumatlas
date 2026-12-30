@@ -73,6 +73,7 @@ function build({ announce }: { announce: boolean }) {
         view,
         lesion,
         strokeCases,
+        donorSections: { shown: null, ask() {}, published: async () => true },
         highlights: { list: [], status: 'drawn', replace() {} },
         userMap: {
           available: false,

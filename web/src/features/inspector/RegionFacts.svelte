@@ -118,8 +118,8 @@
           {#if manifest?.anatomy.id === 'cdmd' && metric !== ABSENT}
             <div class="fact-drawn">{copy.smallBrain}</div>
           {/if}
-          {#if manifest?.scan_statistics?.lesion && !isLesion(region) && metric !== ABSENT}
-            <div class="fact-drawn">{copy.withoutLesion}</div>
+          {#if region.lesion === 'touches' && metric !== ABSENT}
+            <div class="fact-drawn">{copy.touchesLesion}</div>
           {/if}
         </dd>
       {/if}
@@ -141,6 +141,9 @@
                   : 'thicknessNote'
               ]}
             </div>
+          {/if}
+          {#if region.lesion && download?.status === 'ready'}
+            <div class="fact-drawn">{t(lang, 'display').thicknessNearLesion}</div>
           {/if}
           {#if errorCode === 'asset-fetch' || errorCode === 'asset-updated'}
             <div class="actions">

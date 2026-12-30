@@ -149,6 +149,27 @@ test('a structure the search found opens its level with its outline marked, unti
   expect(marked(screen.container)).toEqual([]);
 });
 
+test('the link carries the level on screen and the structure marked, while the section is open', async () => {
+  const screen = await render(DonorSection, { region: MEDULLA, lang: 'en' });
+  await expect.element(screen.getByText('Donor tissue')).toBeVisible();
+  expect(sectionRequest.shown).toBeNull();
+  await screen.getByText('Donor tissue').click();
+  const at = (level: string, structure: string | null = null) =>
+    expect.poll(() => sectionRequest.shown).toEqual({ region: MEDULLA.id, level, structure });
+  await at('open-medulla');
+  await screen.getByRole('button', { name: '2 Nucleus ambiguus' }).click();
+  await at('open-medulla', 'ambiguus');
+  await screen.getByRole('button', { name: 'More rostral section' }).click();
+  await at('trigeminal');
+  // The row around it is closed, then opened again.
+  await screen.rerender({ visible: false });
+  await expect.poll(() => sectionRequest.shown).toBeNull();
+  await screen.rerender({ visible: true });
+  await at('trigeminal');
+  await screen.unmount();
+  expect(sectionRequest.shown).toBeNull();
+});
+
 test('the arrows step along the brainstem and stop at its ends', async () => {
   const screen = await openOn(MEDULLA);
   const next = screen.getByRole('button', { name: 'More caudal section' });

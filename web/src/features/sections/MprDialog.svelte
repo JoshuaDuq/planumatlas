@@ -96,7 +96,7 @@
     /** The sections' display snapshot, replaced on every engine `change` (engine-sync). */
     engineState: Pick<EngineSync, 'model' | 'sections'>;
     lang: Language;
-    anatomy: Pick<ManifestAnatomy, 'subject' | 'individual'>;
+    anatomy: Pick<ManifestAnatomy, 'id' | 'subject' | 'individual'>;
     /** The structure whose segmentation agreement the planes show; null when none is. */
     agreementName: string | null;
     /** A region's name in the reader's language, for the readout. */
@@ -875,6 +875,7 @@
           <p>{copy.asStage}</p>
           <p>{copy.subtitle}</p>
           <p>{copy.note(anatomy)}</p>
+          {#if anatomy.id === 'cdmd'}<p>{copy.scanContrast}</p>{/if}
           <p>{copy.coloursNote}</p>
           {#if outlinable}<p>{copy.outlinesNote}</p>{/if}
           <p>{serial.note(SERIES_COUNT)}</p>

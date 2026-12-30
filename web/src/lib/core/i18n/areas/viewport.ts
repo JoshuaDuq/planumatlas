@@ -6,6 +6,8 @@ const megabytes = (bytes: number, unit: 'MB' | 'Mo', lang: 'en' | 'fr') =>
 export const en = {
   navigationHint: 'Drag to rotate, scroll to zoom, click to inspect',
   navigationHintTracts: 'Drag to rotate, scroll to zoom',
+  // On a cut, white matter that belongs to no region; the Linked MRI's readout says the same.
+  cerebralWhiteMatter: 'Cerebral white matter',
   // For a finger rather than a mouse.
   navigationHintTouch: 'Drag to rotate, pinch to zoom, tap to inspect',
   navigationHintTractsTouch: 'Drag to rotate, pinch to zoom',
@@ -85,6 +87,7 @@ export const en = {
 export const fr: typeof en = {
   navigationHint: 'Glisser : tourner, molette : zoom, clic : inspecter',
   navigationHintTracts: 'Glisser : tourner, molette : zoom',
+  cerebralWhiteMatter: 'Substance blanche cérébrale',
   navigationHintTouch: 'Glisser\u202f: tourner, pincer\u202f: zoom, toucher\u202f: inspecter',
   navigationHintTractsTouch: 'Glisser\u202f: tourner, pincer\u202f: zoom',
   keyboardHint: 'Vue 3D (flèches\u202f: tourner, + −\u202f: zoom)',

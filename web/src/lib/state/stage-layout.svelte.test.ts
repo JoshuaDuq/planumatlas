@@ -489,6 +489,20 @@ describe('framing', () => {
       expect(stage.compactGizmo).toBe(false);
     });
 
+    test('beside a key’s column in landscape, the view button is compact on the width left', () => {
+      const stage = createStageLayout({ media: { phone: true }, storage: null });
+      const at = (width: number, height: number, right: number) => {
+        stage.setViewport(rect(width, height), { width, height });
+        stage.setKeys({ top: 0, right }, { width: right, height: 54 });
+        return stage.compactGizmo;
+      };
+      expect(at(377, 375, 0)).toBe(false);
+      expect(at(377, 375, 105)).toBe(false);
+      expect(at(377, 375, 106)).toBe(true);
+      // An upright stage keeps its control.
+      expect(at(370, 380, 140)).toBe(false);
+    });
+
     test('a closing landscape rail frames for its destination before the letters catch up', () => {
       const stage = createStageLayout({ media: { phone: true }, storage: null });
       const host = { width: 568, height: 268 };

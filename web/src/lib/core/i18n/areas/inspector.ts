@@ -19,7 +19,8 @@ export const en = {
   volume: 'Volume',
   // Under NextBrain's own volume, where the drawn label holds under half of it.
   drawnVolume: (volume: string) => `${volume} drawn`,
-  withoutLesion: 'The outlined lesion is left out.',
+  touchesLesion:
+    'The outlined lesion touches this region. Only what lies outside the lesion is measured.',
   // In place of a caudate's volume, on a reader's scan.
   mostlyCsf:
     'Not given. The label lies mostly in cerebrospinal fluid, as can happen beside an enlarged ventricle.',
@@ -108,7 +109,8 @@ export const fr: typeof en = {
   thicknessFailed: 'Impossible de charger la mesure d’épaisseur.',
   volume: 'Volume',
   drawnVolume: (volume: string) => `${volume} représentés`,
-  withoutLesion: 'La lésion délimitée en est exclue.',
+  touchesLesion:
+    'La lésion délimitée touche cette région. Seul ce qui se trouve hors de la lésion est mesuré.',
   mostlyCsf:
     'Non donné. L’étiquette se trouve surtout dans le liquide cérébro-spinal, ce qui peut arriver à côté d’un ventricule élargi.',
   smallBrain:

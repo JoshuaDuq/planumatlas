@@ -138,6 +138,8 @@ export const en = {
   // The same key on the reader's own scan.
   thicknessFittedNote:
     'Measured between the white and pial surfaces TopoFit fitted to this scan. Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.',
+  // On a scan with an outlined lesion: under a region's mean, and in the colour key.
+  thicknessNearLesion: 'No thickness is given within 10\u202fmm of the outlined lesion.',
   sulcNote:
     'FreeSurfer’s depth: how far each point moved as the surface was inflated, outward in sulci (red), inward on gyral crowns (blue), around the hemisphere’s mean.',
   highlightKey: {
@@ -260,6 +262,8 @@ export const fr: typeof en = {
     'Mesurée sur cet examen par FreeSurfer. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.',
   thicknessFittedNote:
     'Mesurée entre les surfaces blanche et piale que TopoFit a ajustées à cet examen. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.',
+  thicknessNearLesion:
+    'Aucune épaisseur n’est donnée à moins de 10\u202fmm de la lésion délimitée.',
   sulcNote:
     'Profondeur selon FreeSurfer : le déplacement de chaque point quand la surface est gonflée, vers l’extérieur dans les sillons (rouge), vers l’intérieur sur les crêtes des gyrus (bleu), autour de la moyenne de l’hémisphère.',
   highlightKey: {
