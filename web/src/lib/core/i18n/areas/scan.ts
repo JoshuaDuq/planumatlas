@@ -331,7 +331,6 @@ export const en = {
     // A lesion's outline (features/scan/LesionReview.svelte): the chooser's switch, then the check.
     lesion: {
       ask: 'Outline an old stroke',
-      optional: 'Optional',
       askBody:
         'For a T1 file with a chronic stroke, not a folder. SynthStroke suggests an outline and you check it, or you give a mask file. The lesion becomes a structure of its own.',
       askWithoutGpu:
@@ -363,6 +362,7 @@ export const en = {
           'Less than half of it lies in the brain. Choose a mask drawn on this scan’s own file.',
         extent: 'It covers too much of the brain for the rest to be labelled.',
       },
+      plane: 'Plane',
       slider: {
         sagittal: 'Sagittal slice, left to right',
         coronal: 'Coronal slice, back to front',
@@ -380,9 +380,9 @@ export const en = {
       save: 'Save the outline',
       saving: 'Saving…',
       saveFailed: 'The outline could not be saved.',
-      correct:
-        'To correct it, save the outline, edit it with your scan in a program such as ITK-SNAP, then open it as a mask file.',
-      waits: 'Processing waits for your answer.',
+      correct: 'Correct the outline',
+      correctBody:
+        'Save the outline, edit it with your scan in a program such as ITK-SNAP, then open it as a mask file.',
     },
     progress: 'Processing your scan',
     elapsed: (time: string) => `${time} elapsed`,
@@ -786,7 +786,6 @@ export const fr: typeof en = {
       'Aucune licence FreeSurfer n’est chargée : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
     lesion: {
       ask: 'Délimiter un ancien AVC',
-      optional: 'Facultatif',
       askBody:
         'Pour un fichier T1 avec un AVC chronique, pas un dossier. SynthStroke propose un contour que vous vérifiez, ou vous donnez un fichier de masque. La lésion devient une structure à part.',
       askWithoutGpu:
@@ -822,6 +821,7 @@ export const fr: typeof en = {
           'Moins de la moitié se trouve dans le cerveau. Choisissez un masque tracé sur le fichier de cette IRM.',
         extent: 'Il couvre une trop grande part du cerveau pour que le reste soit étiqueté.',
       },
+      plane: 'Plan',
       slider: {
         sagittal: 'Coupe sagittale, de gauche à droite',
         coronal: 'Coupe coronale, d’arrière en avant',
@@ -839,9 +839,9 @@ export const fr: typeof en = {
       save: 'Enregistrer le contour',
       saving: 'Enregistrement…',
       saveFailed: 'Le contour n’a pas pu être enregistré.',
-      correct:
-        'Pour le corriger, enregistrez le contour, modifiez-le avec votre IRM dans un logiciel comme ITK-SNAP, puis ouvrez-le comme fichier de masque.',
-      waits: 'Le traitement attend votre réponse.',
+      correct: 'Corriger le contour',
+      correctBody:
+        'Enregistrez le contour, modifiez-le avec votre IRM dans un logiciel comme ITK-SNAP, puis ouvrez-le comme fichier de masque.',
     },
     progress: 'Traitement de votre IRM',
     elapsed: (time: string) => `Temps écoulé : ${time}`,

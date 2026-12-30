@@ -1205,6 +1205,7 @@
   "subject": "Subject",
   "scanName": "Your scan",
   "scanFailed": "Failed",
+  "scanCheck": "Check outline",
   "subjectKind": {
    "individual": "Individual",
    "template": "Template"
@@ -3787,7 +3788,6 @@
    "noLicence": "No FreeSurfer licence is loaded: the cortex is meshed from the labels, and no surface area is measured.",
    "lesion": {
     "ask": "Outline an old stroke",
-    "optional": "Optional",
     "askBody": "For a T1 file with a chronic stroke, not a folder. SynthStroke suggests an outline and you check it, or you give a mask file. The lesion becomes a structure of its own.",
     "askWithoutGpu": "This browser has no WebGPU, so no outline is suggested: you give a mask file. The lesion becomes a structure of its own.",
     "continues": "You can close this window. It opens again when the outline is ready to check.",
@@ -3820,6 +3820,7 @@
      "off-brain": "Less than half of it lies in the brain. Choose a mask drawn on this scan’s own file.",
      "extent": "It covers too much of the brain for the rest to be labelled."
     },
+    "plane": "Plane",
     "slider": {
      "sagittal": "Sagittal slice, left to right",
      "coronal": "Coronal slice, back to front",
@@ -3842,8 +3843,8 @@
     "save": "Save the outline",
     "saving": "Saving…",
     "saveFailed": "The outline could not be saved.",
-    "correct": "To correct it, save the outline, edit it with your scan in a program such as ITK-SNAP, then open it as a mask file.",
-    "waits": "Processing waits for your answer."
+    "correct": "Correct the outline",
+    "correctBody": "Save the outline, edit it with your scan in a program such as ITK-SNAP, then open it as a mask file."
    },
    "progress": "Processing your scan",
    "elapsed": [

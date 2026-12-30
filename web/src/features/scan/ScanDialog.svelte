@@ -585,11 +585,11 @@
       name={work.name}
       review={review.shown}
       onAnswer={review.answer}
-    />
-    <div class="scan-foot">
-      <p class="scan-note">{copy.lesion.waits}</p>
-      <button type="button" class="scan-button" onclick={cancel}>{words.cancel}</button>
-    </div>
+    >
+      <button type="button" class="scan-button scan-button-quiet" onclick={cancel}>
+        {words.cancel}
+      </button>
+    </LesionReview>
   {:else if work}
     <p class="scan-file">{grid ? copy.file(work.name, grid) : work.name}</p>
     <ScanPlanes label={copy.view} names={copy.planes} edges={t1 !== null}>
@@ -901,10 +901,12 @@
         </div>
       </li>
       <li class="scan-part">
+        <span class="scan-mark" data-mark={outlines ? 'done' : 'pending'} aria-hidden="true">
+          {#if outlines}{@render iconGraphic('check')}{/if}
+        </span>
         <span class="scan-part-name scan-part-switch">
           <Switch bind:checked={outlines} label={copy.lesion.ask} />
         </span>
-        <span class="scan-part-status">{copy.lesion.optional}</span>
         {#if outlines}
           <p class="scan-need">
             {device === 'labels' ? copy.lesion.askWithoutGpu : copy.lesion.askBody}
@@ -1126,9 +1128,14 @@
     .scan-part-name {
       font-weight: 500;
     }
-    /* The switch says its own state, in place of a mark. */
+    /* The name stands with the other parts' names, and the switch where their states do. */
     .scan-part-switch {
-      grid-column: 2;
+      grid-column: 2 / -1;
+    }
+    .scan-part-switch :global(.switch-field) {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: space-between;
     }
     .scan-part-status,
     .scan-need {

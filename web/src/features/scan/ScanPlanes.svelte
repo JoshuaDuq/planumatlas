@@ -12,6 +12,7 @@
     edges,
     layers,
     controls,
+    alone = null,
     key,
   }: {
     label: string;
@@ -20,14 +21,16 @@
     edges: boolean;
     layers: Snippet<[ViewPlane]>;
     controls?: Snippet<[ViewPlane]>;
+    /** The one plane a narrow sheet has room for, where the reader moves them. */
+    alone?: ViewPlane | null;
     key: Snippet;
   } = $props();
 </script>
 
-<div class="scan-view" class:scan-view-moved={controls} role="group" aria-label={label}>
+<div class="scan-view" class:scan-view-alone={alone} role="group" aria-label={label}>
   {#each VIEW_PLANES as plane (plane)}
     {@const [top, right, bottom, left] = VIEW_EDGES[plane]}
-    <figure class="scan-plane">
+    <figure class="scan-plane" data-alone={plane === alone || undefined}>
       <div class="scan-plane-frame">
         {@render layers(plane)}
         {#if edges}
@@ -129,10 +132,13 @@
         column-gap: var(--space-2);
         padding-inline: var(--space-1);
       }
-      /* Planes the reader moves are read closely: one under the other, each as wide as the sheet. */
-      .scan-view-moved {
+      /* Planes the reader moves are read closely: one at a time, as wide as the sheet. */
+      .scan-view-alone {
         grid-template-columns: minmax(0, 1fr);
-        row-gap: var(--space-4);
+      }
+      .scan-view-alone .scan-plane:not([data-alone]),
+      .scan-view-alone figcaption {
+        display: none;
       }
     }
   }

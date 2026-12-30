@@ -1205,6 +1205,7 @@
   "subject": "Sujet",
   "scanName": "Votre IRM",
   "scanFailed": "Échec",
+  "scanCheck": "Contour à vérifier",
   "subjectKind": {
    "individual": "Individuel",
    "template": "Gabarit"
@@ -3762,7 +3763,6 @@
    "noLicence": "Aucune licence FreeSurfer n’est chargée<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
    "lesion": {
     "ask": "Délimiter un ancien AVC",
-    "optional": "Facultatif",
     "askBody": "Pour un fichier T1 avec un AVC chronique, pas un dossier. SynthStroke propose un contour que vous vérifiez, ou vous donnez un fichier de masque. La lésion devient une structure à part.",
     "askWithoutGpu": "Ce navigateur n’a pas WebGPU, si bien qu’aucun contour n’est proposé<NNBSP>: vous donnez un fichier de masque. La lésion devient une structure à part.",
     "continues": "Vous pouvez fermer cette fenêtre. Elle s’ouvre de nouveau quand le contour est prêt à être vérifié.",
@@ -3795,6 +3795,7 @@
      "off-brain": "Moins de la moitié se trouve dans le cerveau. Choisissez un masque tracé sur le fichier de cette IRM.",
      "extent": "Il couvre une trop grande part du cerveau pour que le reste soit étiqueté."
     },
+    "plane": "Plan",
     "slider": {
      "sagittal": "Coupe sagittale, de gauche à droite",
      "coronal": "Coupe coronale, d’arrière en avant",
@@ -3817,8 +3818,8 @@
     "save": "Enregistrer le contour",
     "saving": "Enregistrement…",
     "saveFailed": "Le contour n’a pas pu être enregistré.",
-    "correct": "Pour le corriger, enregistrez le contour, modifiez-le avec votre IRM dans un logiciel comme ITK-SNAP, puis ouvrez-le comme fichier de masque.",
-    "waits": "Le traitement attend votre réponse."
+    "correct": "Corriger le contour",
+    "correctBody": "Enregistrez le contour, modifiez-le avec votre IRM dans un logiciel comme ITK-SNAP, puis ouvrez-le comme fichier de masque."
    },
    "progress": "Traitement de votre IRM",
    "elapsed": [

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { labelPlanes, VIEW_EDGES, VIEW_PLANES, type ViewPlane } from '../view.ts';
 import { fillBox, maskOf, N, voxel, type Point } from './lesion-test-support.ts';
-import { largestSlices, outlineEdges, planeOf, slicesThrough } from './planes.ts';
+import { fieldAbout, outlineEdges, outlineSlices, planeOf, slicesThrough } from './planes.ts';
 
 /** One conformed step towards each side: i runs left, j inferior and k anterior. */
 const TOWARDS: Record<string, Point> = {
@@ -13,8 +13,8 @@ const TOWARDS: Record<string, Point> = {
   P: [0, 0, -1],
 };
 const AT: Point = [100, 120, 150];
-const shifted = (side: string, by: number) =>
-  AT.map((x, axis) => x + by * TOWARDS[side]![axis]!) as Point;
+const shifted = (side: string, by: number, from = AT) =>
+  from.map((x, axis) => x + by * TOWARDS[side]![axis]!) as Point;
 
 describe('the planes an outline is checked on', () => {
   it('show what view.ts draws through the same voxel', () => {
@@ -69,7 +69,52 @@ describe('the planes an outline is checked on', () => {
     fillBox(outline, [100, 60, 84], [114, 60, 98]);
     fillBox(outline, [60, 96, 200], [74, 110, 200]);
     // Right is 255 − i, and up 255 − j.
-    expect(largestSlices(outline)).toEqual({ sagittal: 125, coronal: 200, axial: 195 });
+    expect(outlineSlices(outline)).toEqual({
+      sagittal: { first: 125, last: 195, largest: 125 },
+      coronal: { first: 84, last: 200, largest: 200 },
+      axial: { first: 145, last: 195, largest: 195 },
+    });
+  });
+});
+
+describe('fieldAbout', () => {
+  /** The pixel of a voxel on each plane, and its slider position, counted from the field's own first. */
+  const within = (at: Point, { from, corner }: ReturnType<typeof fieldAbout>) =>
+    VIEW_PLANES.map((plane) => {
+      const volume = new Uint8Array(N ** 3);
+      volume[voxel(...at)] = 1;
+      const slice = slicesThrough(at)[plane];
+      const pixel = planeOf(volume, plane, slice).indexOf(1);
+      const [col, row] = corner[plane];
+      return [(pixel % N) - col, Math.floor(pixel / N) - row, slice - from[plane]];
+    });
+
+  it('holds a brain of 200 mm whose middle lies 110 mm behind its front', () => {
+    const middle: Point = [128, 120, 130];
+    const field = fieldAbout(middle, null);
+    expect(field.side).toBeLessThan(N);
+    for (const at of [shifted('A', 109, middle), shifted('P', 90, middle)])
+      for (const place of within(at, field).flat()) {
+        expect(place).toBeGreaterThanOrEqual(0);
+        expect(place).toBeLessThan(field.side);
+      }
+  });
+
+  it('stays on the grid about a brain near its border', () => {
+    const { side, from, corner } = fieldAbout([20, 128, 240], null);
+    for (const start of [...Object.values(from), ...Object.values(corner).flat()]) {
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(start + side).toBeLessThanOrEqual(N);
+    }
+  });
+
+  it('widens to hold an outline that passes it', () => {
+    const outline = maskOf([128, 120, 10], [130, 122, 12]);
+    const field = fieldAbout([128, 128, 128], outlineSlices(outline));
+    for (const place of within([129, 121, 10], field).flat()) {
+      expect(place).toBeGreaterThanOrEqual(0);
+      expect(place).toBeLessThan(field.side);
+    }
   });
 });
 

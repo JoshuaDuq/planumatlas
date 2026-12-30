@@ -1651,6 +1651,18 @@ describe('Scan dialog', () => {
     expect(coronal![1]).toBe(100);
     expect(axial![1]).toBeGreaterThanOrEqual(255 - 99);
     expect(axial![1]).toBeLessThanOrEqual(255 - 80);
+    // Each track is coloured across the box's slices, i and j counting from the other end.
+    const coloured = [...dialog().querySelectorAll<HTMLInputElement>('input[type="range"]')].map(
+      ({ style, min, max }) => {
+        const share = (name: string) => Number(style.getPropertyValue(name)) * (+max - +min);
+        return [share('--from') + +min, share('--to') + +min].map((at) => Math.round(at * 2) / 2);
+      },
+    );
+    expect(coloured).toEqual([
+      [255 - 69.5, 255 - 59.5],
+      [99.5, 129.5],
+      [255 - 99.5, 255 - 79.5],
+    ]);
     const inked = () =>
       [...dialog().querySelectorAll<HTMLCanvasElement>('.scan-plane canvas:last-of-type')].map(
         (canvas) =>
@@ -1673,6 +1685,24 @@ describe('Scan dialog', () => {
     expect(counts.cancelled).toBe(1);
   });
 
+  test('shows one plane at a time on a phone, the one chosen', async () => {
+    await page.viewport(390, 844);
+    const { scan } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    scan.state = reviewed().work;
+    const drawn = () =>
+      [...dialog().querySelectorAll<HTMLInputElement>('input[type="range"]')]
+        .filter((slider) => slider.checkVisibility())
+        .map((slider) => slider.getAttribute('aria-label'));
+    await expect.poll(drawn).toEqual(['Axial slice, bottom to top']);
+    await userEvent.click(page.getByRole('radio', { name: 'Coronal' }));
+    await expect.poll(drawn).toEqual(['Coronal slice, back to front']);
+    await page.viewport(1280, 800);
+    await expect.poll(() => drawn().length).toBe(3);
+    expect(page.getByRole('radio', { name: 'Coronal' }).elements()).toHaveLength(0);
+  });
+
   test('saves the outline as a mask on the scan’s own file, for an editor', async () => {
     const saved: { name: string; blob: Blob }[] = [];
     let blob!: Blob;
@@ -1690,6 +1720,7 @@ describe('Scan dialog', () => {
     render(Fixture, { lang: 'en', scan });
     await open();
     scan.state = reviewed().work;
+    await userEvent.click(page.getByText('Correct the outline'));
     await userEvent.click(page.getByRole('button', { name: 'Save the outline' }));
     await expect.poll(() => saved.length).toBe(1);
     expect(saved[0]!.name).toBe('sub-01_T1w-lesion.nii.gz');
@@ -1723,14 +1754,14 @@ describe('Scan dialog', () => {
     // The middle of the brain, where there is no outline to open on.
     expect(sliders().map(([, slice]) => slice)).toEqual([255 - 128, 110, 255 - 120]);
     expect(page.getByRole('button', { name: 'Use this outline' }).elements()).toHaveLength(0);
-    expect(page.getByRole('button', { name: 'Save the outline' }).elements()).toHaveLength(0);
+    expect(page.getByText('Correct the outline').elements()).toHaveLength(0);
     const input = dialog().querySelector<HTMLInputElement>(
       'input[accept=".nii,.nii.gz,.gz,.mgz,.mgh"]',
     )!;
     input.files = fileList('lesion.nii.gz').files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
     expect((answers[0] as File).name).toBe('lesion.nii.gz');
-    await expect.poll(() => text('.review-note')).toBe('Reading lesion.nii.gz…');
+    await expect.poll(() => text('.review-note[role="status"]')).toBe('Reading lesion.nii.gz…');
     await expect
       .element(page.getByRole('button', { name: 'Continue without an outline' }))
       .toBeDisabled();
@@ -1757,6 +1788,8 @@ describe('Scan dialog', () => {
       .poll(() => text('.review-lead'))
       .toBe('The outline in lesion2.nii.gz. Check that it lies on the lesion.');
     expect(dialog().querySelector('[role="alert"]')).toBeNull();
+    // SynthStroke's limits say nothing of the reader's own mask.
+    expect(page.getByText('Limits of SynthStroke').elements()).toHaveLength(0);
   });
 
   test.each([
