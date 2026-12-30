@@ -9,14 +9,14 @@ import {
   recordOf,
 } from '../../scripts/published-version.mjs';
 import type { WorkerVersions } from '../src/lib/core/assets/published-files.ts';
-import { servedTract } from '../src/lib/core/assets/tract-layout.ts';
+import { servedTract } from '../src/lib/core/assets/served-tract.ts';
 import { compressField, coordinateFields } from './coordinate-files.ts';
 import { compressGlb, modelLayers } from './meshopt-glb.ts';
 import { sharingLevels, splitLevels } from './shared-structures.ts';
 import { shareSurface, sharingLayers } from './shared-surface-glb.ts';
 import { ASSET_BASE } from './site.ts';
 import { layRuns, maskFiles } from './stroke-masks.ts';
-import { compressTract, tractFiles } from './tract-files.ts';
+import { compressTract, tractFiles, tractVertices } from './tract-files.ts';
 
 const webRoot = fileURLToPath(new URL('../', import.meta.url));
 const publicDirectory = resolve(webRoot, '../public');
@@ -234,7 +234,10 @@ export function publishedAssets(): Plugin {
         files[path] = recordOf(bytes, path);
       }
       for (const path of tractFiles(Object.keys(files))) {
-        const bytes = compressTract(readFileSync(resolve(publicDirectory, path)));
+        const bytes = compressTract(
+          readFileSync(resolve(publicDirectory, path)),
+          tractVertices(path),
+        );
         tracts.set(path, bytes);
         delete files[path];
         files[servedTract(path)] = recordOf(bytes, servedTract(path));

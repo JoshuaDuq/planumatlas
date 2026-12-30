@@ -46,7 +46,7 @@ jobs:
       manifest: ${{ steps.expected.outputs.manifest }}
       version: ${{ steps.expected.outputs.version }}
     steps:
-      # Skip data/*/ neuroimaging subdirectories (~235 MB); web and docs only read top-level data/* files.
+      # Skip data/*/ neuroimaging subdirectories (~235 MB); web and docs read top-level data/* files and the template's tract vertices.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,6 +54,7 @@ jobs:
           sparse-checkout: |
             /*
             !/data/*/
+            /data/mni152/tracts/
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

@@ -82,6 +82,8 @@ ICBM 2009a, the space of the atlas, and ICBM 2009c, that of the template, are re
 2. We kept every fourth streamline of each atlas file, which reduced 253,421 streamlines to 63,366 and preserves each bundle's share of the total.
 3. Streamlines were trimmed to the template's brain and resampled to 0.5 mm as for CDMD. The trim shortened 9,487 streamlines and removed none.
 
+The site sends the trimmed vertices, which lie on the atlas's 1/32 mm grid (`data/mni152/tracts/`), and the viewer performs the resampling. The site build checks that this gives the published TRK files byte for byte.
+
 We required at least 90% of the published length to lie in the template's white matter: the cerebral white matter of `ribbon.mgz` with the cerebellar white matter, brainstem, ventral diencephalon and corpus callosum of aseg.
 
 ```{figure} figures/tracts-2-light.webp

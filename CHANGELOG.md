@@ -27,6 +27,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The tracts of the MNI template download about four times less data, so the **Tracts** tab opens faster
+  on it. The streamlines are the same.
 - Shortened region definitions and deficit summaries in English and French. Region sheets
   distinguish atlas boundaries from anatomical landmarks. Deficit profiles give examples
   that help distinguish similar symptoms.

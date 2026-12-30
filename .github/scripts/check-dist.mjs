@@ -19,7 +19,8 @@ import { MESH_NORMALS } from '../../web/src/lib/core/assets/mesh-normals.ts';
 import { restoreRuns } from '../../web/src/lib/core/assets/runs-layout.ts';
 import { readSurface, restoreGlb } from '../../web/src/lib/core/assets/shared-surface.ts';
 import { spliced } from '../../web/src/lib/core/assets/spliced.ts';
-import { restoreTrk, servedTract } from '../../web/src/lib/core/assets/tract-layout.ts';
+import { servedTract } from '../../web/src/lib/core/assets/served-tract.ts';
+import { restoreTrk } from '../../web/src/lib/core/assets/tract-layout.ts';
 import { isFieldLayout, restoreField } from '../../web/src/lib/core/coordinates/field-layout.ts';
 import { PUBLISHED_TREES } from '../../scripts/published-version.mjs';
 
