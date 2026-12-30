@@ -6,12 +6,14 @@
  * origin defaults to http://127.0.0.1:5173/, the dev server of this working tree (npm run dev --prefix web);
  * pass https://planumatlas.com/ to render from the live site. Needs the Playwright Chromium installed for web/
  * (npx playwright install chromium) and, for the plots and the synthetic overlay map, uv. The figure of
- * a reader's scan segments and fits one in the page: about a minute a panel, on a computer with WebGPU.
+ * a reader's scan segments and fits one in the page: about a minute a panel, on a computer with WebGPU, with
+ * a FreeSurfer licence at the path in FS_LICENSE.
  *
  * Each panel is a native capture of the viewer: the stage, a Linked MRI plane, a panel of the interface or a
  * saved image. Captures are cropped and composed, never recoloured. The script draws only what a figure
  * needs around them: panel letters, scale bars from the viewer's own, and colour keys read from the stage's.
- * Plots come from scripts/figure_plots.py, drawn from the published files. Figures are 2,400 px wide for
+ * Plots come from scripts/figure_plots.py, drawn from the published files
+ * and the evaluations in data/. Figures are 2,400 px wide for
  * Nature's 183 mm, so 1 pt is 4.6 px: letters are 8 pt bold, other text 7 pt, in Source Sans 3.
  * README figures go to .github/assets/readme/, the methods pages' to docs/features/figures/, each as
  * -light.webp and -dark.webp on a transparent ground.
@@ -87,6 +89,12 @@ async function scanFile(anatomy) {
   return gzipSync(Buffer.concat([header, voxels]));
 }
 
+async function download(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${new URL(url).host} answered ${response.status} for ${url}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
 export const hashOf = (state) => new URLSearchParams(state).toString().replaceAll('%2C', ',').replaceAll('%3A', ':');
 
 /** Where each panel sits: [column, row, columns spanned, rows spanned], or row by row. */
@@ -100,8 +108,18 @@ function slotsOf({ columns = 3, aspect, grid, panels }) {
 }
 
 /** Run before the viewer's own scripts, on every load. */
-function prepare({ theme, css }) {
+function prepare({ theme, css, licence }) {
   localStorage.clear();
+  if (licence) localStorage.setItem('planum.freesurfer-licence', licence);
+  // The viewer never draws the scan with its lesion filled: the scan worker hands it over to be labelled again.
+  window.Worker = class extends Worker {
+    constructor(...given) {
+      super(...given);
+      this.addEventListener('message', ({ data }) => {
+        if (data?.kind === 'fill' && data.scan) window.filledScan = new Uint8Array(data.scan.slice(352));
+      });
+    }
+  };
   localStorage.setItem('planum.guide', 'seen');
   localStorage.setItem('planum.stage-hint', 'retired');
   localStorage.setItem('planum.detail-tip', 'dismissed');
@@ -167,6 +185,36 @@ async function atRest(target, page, pad) {
   return last;
 }
 
+/**
+ * In the page: accept the outline under review, then show the scan as it is filled on the same planes, over
+ * everything else. The planes are the viewer's own, copied before the review closes.
+ */
+async function showFilled() {
+  const { planeOf } = await import('/src/lib/core/user-scan/lesion/planes.ts');
+  const review = document.querySelector('.scan-view');
+  const copy = review.cloneNode(true);
+  const lines = [...review.querySelectorAll('canvas')];
+  const slices = [...review.querySelectorAll('.review-slider')].map((slider) => slider.valueAsNumber);
+  copy.querySelectorAll('canvas').forEach((canvas, i) => canvas.getContext('2d').drawImage(lines[i], 0, 0));
+  copy.querySelectorAll('.review-slider').forEach((slider, i) => { slider.value = slices[i]; });
+  const width = Math.floor(review.getBoundingClientRect().width);
+  const height = Math.floor(review.getBoundingClientRect().height);
+  [...document.querySelectorAll('dialog[open] button')].find((button) => button.textContent.trim() === 'Use this outline').click();
+  while (!window.filledScan) await new Promise(requestAnimationFrame);
+  if (window.filledScan.length !== 256 ** 3) throw new Error('The filled scan is not on the conformed grid.');
+  ['sagittal', 'coronal', 'axial'].forEach((plane, i) => {
+    const context = copy.querySelectorAll('.review-grid')[i].querySelector('canvas').getContext('2d');
+    const image = context.createImageData(256, 256);
+    planeOf(window.filledScan, plane, slices[i]).forEach((value, p) => image.data.set([value, value, value, 255], 4 * p));
+    context.putImageData(image, 0, 0);
+  });
+  const over = Object.assign(document.createElement('div'), { id: 'filled-scan', popover: 'manual' });
+  over.style.cssText = `inset:0 auto auto 0;margin:0;padding:0;border:0;width:${width}px;height:${height}px;overflow:hidden`;
+  over.append(copy);
+  document.body.append(over);
+  over.showPopover();
+}
+
 /** One interaction a reader would make, as [action, ...arguments]. */
 async function act(page, [action, a, b], files) {
   const find = (selector) => page.locator(selector).first();
@@ -199,6 +247,7 @@ async function act(page, [action, a, b], files) {
     }
     await page.waitForFunction(() => document.querySelector('#app')?.dataset.status === 'ready');
   }
+  else if (action === 'filled') await page.evaluate(showFilled);
   else if (action === 'attached') await find(a).waitFor({ state: 'attached' });
   else if (action === 'style') await page.addStyleTag({ content: a });
   else if (action === 'into') await find(a).scrollIntoViewIfNeeded();
@@ -284,15 +333,19 @@ async function capture(contexts, panel, theme, files) {
       // It is sampled at 512 px over the scan's 256 mm field of view (volumes.json), then cropped to the scan:
       // unless the figure crops it further, it is centred on that field again, so planes share one scale.
       const FIELD = 512;
-      result.png = Buffer.from((await target.evaluate((canvas, field) => {
-        if (!field) return canvas.toDataURL('image/png');
-        const whole = Object.assign(document.createElement('canvas'), { width: field, height: field });
+      // The surface outlines are lines on a canvas of their own: the plane is enlarged to draw them finely.
+      const enlarged = panel.outlined ? 4 : 1;
+      result.png = Buffer.from((await target.evaluate((canvas, { field, enlarged }) => {
+        if (!field && enlarged === 1) return canvas.toDataURL('image/png');
+        const whole = Object.assign(document.createElement('canvas'), { width: (field || canvas.width) * enlarged, height: (field || canvas.height) * enlarged });
         const context = whole.getContext('2d');
-        context.fillRect(0, 0, field, field);
-        context.drawImage(canvas, Math.round((field - canvas.width) / 2), Math.round((field - canvas.height) / 2));
+        context.fillRect(0, 0, whole.width, whole.height);
+        const [x, y] = field ? [Math.round((field - canvas.width) / 2), Math.round((field - canvas.height) / 2)] : [0, 0];
+        const layers = enlarged === 1 ? [canvas] : [canvas, canvas.parentElement.querySelector('.outlines')];
+        for (const layer of layers) context.drawImage(layer, x * enlarged, y * enlarged, canvas.width * enlarged, canvas.height * enlarged);
         return whole.toDataURL('image/png');
-      }, panel.crop ? 0 : FIELD)).split(',')[1], 'base64');
-      result.mm = 256 / FIELD;
+      }, { field: panel.crop ? 0 : FIELD, enlarged })).split(',')[1], 'base64');
+      result.mm = 256 / FIELD / enlarged;
     }
     if (errors.length) throw new Error(errors.join('\n'));
     return result;
@@ -574,14 +627,13 @@ try {
     // The file keeps its name: the Overlay tool reads the statistic from it.
     files[name] = join(temporary, map.file ?? basename(new URL(map.url).pathname));
     if (!map.url) continue;
-    const response = await fetch(map.url);
-    if (!response.ok) throw new Error(`${new URL(map.url).host} answered ${response.status} for ${map.url}`);
-    await writeFile(files[name], Buffer.from(await response.arrayBuffer()));
+    await writeFile(files[name], await download(map.url));
   }
-  // A reader's scan: a published T1, written as the file they would open.
+  // A reader's scan: a published T1, written as the file they would open, or a downloaded one.
   for (const name of new Set(every.flatMap(({ panel }) => (panel.scan ? [panel.scan] : [])))) {
-    files[name] = join(temporary, SCANS[name].file);
-    await writeFile(files[name], await scanFile(SCANS[name].anatomy));
+    const { anatomy, file, url } = SCANS[name];
+    files[name] = join(temporary, file ?? basename(new URL(url).pathname));
+    await writeFile(files[name], anatomy ? await scanFile(anatomy) : await download(url));
   }
   const jobs = [
     ...every.filter(({ panel }) => panel.plot).map(({ panel, slot }) => `${panel.plot}:${slot.w}x${slot.cell * slot.down + (slot.down - 1) * (STYLE.band + GUTTER)}`),
@@ -596,12 +648,13 @@ try {
   }
 
   const opened = new Map();
+  const licence = process.env.FS_LICENSE && await readFile(process.env.FS_LICENSE, 'utf8');
   const contexts = async (scale, theme, fits = false) => {
     const key = `${scale} ${theme} ${fits}`;
     if (!opened.has(key)) {
       if (fits) fitting ??= await chromium.launch({ channel: 'chromium', args: GPU });
       const context = await (fits ? fitting : browser).newContext({ deviceScaleFactor: scale, colorScheme: theme, locale: 'en-GB', timezoneId: 'UTC', acceptDownloads: true });
-      await context.addInitScript(prepare, { theme, css: '.orientation,.scale-bar,.orientation-gizmo{visibility:hidden!important}.stage-keys{display:none!important}' });
+      await context.addInitScript(prepare, { theme, licence, css: '.orientation,.scale-bar,.orientation-gizmo{visibility:hidden!important}.stage-keys{display:none!important}' });
       opened.set(key, context);
     }
     return opened.get(key);
