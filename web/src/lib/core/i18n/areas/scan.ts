@@ -105,12 +105,15 @@ export const en = {
   stages: {
     reading: 'Reading the scan…',
     segmenting: 'Segmenting…',
+    outlining: 'Outlining the lesion…',
     fitting: 'Fitting the cortical surfaces…',
     registering: 'Registering the cortex…',
     building: 'Building the 3D view…',
     lobules: 'Labelling the cerebellar lobules…',
     measuring: 'Measuring the folder…',
   },
+  // In the stage's place while the dialog waits for the reader to check a lesion's outline.
+  outlineWaits: 'Check the lesion outline to continue.',
   // Why a scan could not be segmented, by ScanError code (core/user-scan/scan-error.ts).
   reasons: {
     device:
@@ -309,6 +312,7 @@ export const en = {
     steps: {
       reading: 'Read the file',
       segmenting: 'Segment the structures',
+      outlining: 'Outline the lesion',
       fitting: 'Fit the cortical surfaces',
       registering: 'Register the cortex to fsaverage',
       building: 'Build the 3D view',
@@ -324,6 +328,62 @@ export const en = {
       'This browser has no WebGPU: the cortex is meshed from the labels, and no surface area is measured.',
     noLicence:
       'No FreeSurfer licence is loaded: the cortex is meshed from the labels, and no surface area is measured.',
+    // A lesion's outline (features/scan/LesionReview.svelte): the chooser's switch, then the check.
+    lesion: {
+      ask: 'Outline an old stroke',
+      optional: 'Optional',
+      askBody:
+        'For a T1 file with a chronic stroke, not a folder. SynthStroke suggests an outline and you check it, or you give a mask file. The lesion becomes a structure of its own.',
+      askWithoutGpu:
+        'This browser has no WebGPU, so no outline is suggested: you give a mask file. The lesion becomes a structure of its own.',
+      continues: 'You can close this window. It opens again when the outline is ready to check.',
+      title: 'Check the lesion outline',
+      // How the search ended, by SearchEnd (core/user-scan/lesion/review.ts).
+      search: {
+        found:
+          'SynthStroke suggests this outline. Compare it with the scan on every plane before using it.',
+        none: 'SynthStroke suggests no outline. This does not show that the brain has no lesion.',
+        extent: 'SynthStroke’s outline covers too much of the brain to be used.',
+        'no-webgpu': 'The scan was not searched for a lesion: this browser has no WebGPU.',
+        download: 'The scan was not searched for a lesion: the model could not be downloaded.',
+        checksum: 'The scan was not searched for a lesion: the model did not download intact.',
+        failed:
+          'The scan was not searched for a lesion: SynthStroke stopped on this device’s graphics.',
+        stopped: 'The scan was not searched for a lesion: SynthStroke stopped responding.',
+      },
+      fromFile: (file: string) => `The outline in ${file}. Check that it lies on the lesion.`,
+      reading: (file: string) => `Reading ${file}…`,
+      refused: (file: string) => `${file} cannot be used.`,
+      // By MaskProblem (core/user-scan/lesion/mask-file.ts).
+      problems: {
+        unread:
+          'It cannot be read as one 3-D NIfTI or FreeSurfer volume in millimetres, with one orientation in its header.',
+        empty: 'No voxel of it lies on this scan with a value above 0.5.',
+        'off-brain':
+          'Less than half of it lies in the brain. Choose a mask drawn on this scan’s own file.',
+        extent: 'It covers too much of the brain for the rest to be labelled.',
+      },
+      slider: {
+        sagittal: 'Sagittal slice, left to right',
+        coronal: 'Coronal slice, back to front',
+        axial: 'Axial slice, bottom to top',
+      },
+      slice: (slice: number, slices: number) => `${slice} of ${slices}`,
+      outline: (volume: string) => `Lesion outline, ${volume}`,
+      none: 'No outline',
+      limits: 'What SynthStroke finds',
+      limitsBody:
+        'SynthStroke was made for chronic strokes. On 13 stroke scans its outline matched the reference in 12 (median Dice 0.78) and missed the one acute stroke. On 21 healthy adults it suggested nothing. It matched two of six tumours and none of six focal cortical dysplasias, and some of its outlines there were wrong. Not for diagnosis.',
+      use: 'Use this outline',
+      file: 'Use a mask file…',
+      ignore: 'Continue without an outline',
+      save: 'Save the outline',
+      saving: 'Saving…',
+      saveFailed: 'The outline could not be saved.',
+      correct:
+        'To correct it, save the outline, edit it with your scan in a program such as ITK-SNAP, then open it as a mask file.',
+      waits: 'Processing waits for your answer.',
+    },
     progress: 'Processing your scan',
     elapsed: (time: string) => `${time} elapsed`,
     continues:
@@ -515,12 +575,14 @@ export const fr: typeof en = {
   stages: {
     reading: 'Lecture de l’IRM…',
     segmenting: 'Segmentation…',
+    outlining: 'Contour de la lésion…',
     fitting: 'Ajustement des surfaces corticales…',
     registering: 'Recalage du cortex…',
     building: 'Construction de la vue 3D…',
     lobules: 'Étiquetage des lobules cérébelleux…',
     measuring: 'Mesure du dossier…',
   },
+  outlineWaits: 'Vérifiez le contour de la lésion pour continuer.',
   reasons: {
     device:
       'Ce navigateur n’a pas pu exécuter la segmentation. Un Chrome, Edge ou Safari récent sur un ordinateur convient le mieux.',
@@ -707,6 +769,7 @@ export const fr: typeof en = {
     steps: {
       reading: 'Lire le fichier',
       segmenting: 'Segmenter les structures',
+      outlining: 'Délimiter la lésion',
       fitting: 'Ajuster les surfaces corticales',
       registering: 'Recaler le cortex sur fsaverage',
       building: 'Construire la vue 3D',
@@ -721,6 +784,65 @@ export const fr: typeof en = {
       'Ce navigateur n’a pas WebGPU : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
     noLicence:
       'Aucune licence FreeSurfer n’est chargée : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
+    lesion: {
+      ask: 'Délimiter un ancien AVC',
+      optional: 'Facultatif',
+      askBody:
+        'Pour un fichier T1 avec un AVC chronique, pas un dossier. SynthStroke propose un contour que vous vérifiez, ou vous donnez un fichier de masque. La lésion devient une structure à part.',
+      askWithoutGpu:
+        'Ce navigateur n’a pas WebGPU, si bien qu’aucun contour n’est proposé\u202f: vous donnez un fichier de masque. La lésion devient une structure à part.',
+      continues:
+        'Vous pouvez fermer cette fenêtre. Elle s’ouvre de nouveau quand le contour est prêt à être vérifié.',
+      title: 'Vérifier le contour de la lésion',
+      search: {
+        found:
+          'SynthStroke propose ce contour. Comparez-le à l’IRM sur chaque plan avant de l’utiliser.',
+        none: 'SynthStroke ne propose aucun contour. Cela ne montre pas que le cerveau est sans lésion.',
+        extent:
+          'Le contour de SynthStroke couvre une trop grande part du cerveau pour être utilisé.',
+        'no-webgpu':
+          'Aucune lésion n’a été recherchée sur l’IRM\u202f: ce navigateur n’a pas WebGPU.',
+        download:
+          'Aucune lésion n’a été recherchée sur l’IRM\u202f: le modèle n’a pas pu être téléchargé.',
+        checksum:
+          'Aucune lésion n’a été recherchée sur l’IRM\u202f: le téléchargement du modèle est endommagé.',
+        failed:
+          'Aucune lésion n’a été recherchée sur l’IRM\u202f: SynthStroke s’est arrêté sur le processeur graphique de cet appareil.',
+        stopped: 'Aucune lésion n’a été recherchée sur l’IRM\u202f: SynthStroke ne répondait plus.',
+      },
+      fromFile: (file: string) =>
+        `Le contour du fichier ${file}. Vérifiez qu’il se trouve sur la lésion.`,
+      reading: (file: string) => `Lecture de ${file}…`,
+      refused: (file: string) => `${file} ne peut pas être utilisé.`,
+      problems: {
+        unread:
+          'Il ne peut pas être lu comme un seul volume 3D NIfTI ou FreeSurfer en millimètres, avec une seule orientation dans son en-tête.',
+        empty: 'Aucun de ses voxels de valeur supérieure à 0,5 ne se trouve sur cette IRM.',
+        'off-brain':
+          'Moins de la moitié se trouve dans le cerveau. Choisissez un masque tracé sur le fichier de cette IRM.',
+        extent: 'Il couvre une trop grande part du cerveau pour que le reste soit étiqueté.',
+      },
+      slider: {
+        sagittal: 'Coupe sagittale, de gauche à droite',
+        coronal: 'Coupe coronale, d’arrière en avant',
+        axial: 'Coupe axiale, de bas en haut',
+      },
+      slice: (slice: number, slices: number) => `${slice} sur ${slices}`,
+      outline: (volume: string) => `Contour de la lésion, ${volume}`,
+      none: 'Aucun contour',
+      limits: 'Ce que SynthStroke trouve',
+      limitsBody:
+        'SynthStroke a été conçu pour les AVC chroniques. Sur 13 IRM d’AVC, son contour correspondait à la référence pour 12 (Dice médian de 0,78) et il a manqué le seul AVC aigu. Sur 21 adultes sains, il n’a rien proposé. Son contour correspondait à deux tumeurs sur six et à aucune des six dysplasies corticales focales, et certains de ses contours y étaient faux. Pas pour le diagnostic.',
+      use: 'Utiliser ce contour',
+      file: 'Utiliser un fichier de masque…',
+      ignore: 'Continuer sans contour',
+      save: 'Enregistrer le contour',
+      saving: 'Enregistrement…',
+      saveFailed: 'Le contour n’a pas pu être enregistré.',
+      correct:
+        'Pour le corriger, enregistrez le contour, modifiez-le avec votre IRM dans un logiciel comme ITK-SNAP, puis ouvrez-le comme fichier de masque.',
+      waits: 'Le traitement attend votre réponse.',
+    },
     progress: 'Traitement de votre IRM',
     elapsed: (time: string) => `Temps écoulé : ${time}`,
     continues:

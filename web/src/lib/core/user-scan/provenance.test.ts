@@ -32,6 +32,27 @@ const MESHED = {
   seconds: { ...FITTED.seconds, surfaces: null },
   unparcelled: null,
 } satisfies typeof FITTED;
+const SUGGESTED = {
+  ...FITTED,
+  seconds: { ...FITTED.seconds, lesion: 9.5 },
+  lesion: {
+    from: 'suggestion',
+    volumes_mm3: { left: 4120, right: 0 },
+    filled: true,
+    mirrored_in_lesion: 0.0312,
+  },
+} satisfies typeof FITTED;
+const MASKED = {
+  ...MESHED,
+  seconds: { ...MESHED.seconds, lesion: 0.4 },
+  lesion: {
+    from: 'file',
+    file: 'lesion_mask.nii.gz',
+    volumes_mm3: { left: 10, right: 5120 },
+    filled: false,
+    mirrored_in_lesion: 0.4,
+  },
+} satisfies typeof FITTED;
 const ATLASES = [
   { id: 'desikan', label: 'Desikan-Killiany', citation: 'https://doi.org/10.1016/1' },
   { id: 'hcp-mmp', label: 'HCP-MMP', citation: 'https://doi.org/10.1038/2' },
@@ -47,7 +68,7 @@ const bytes = (provenance: object) => new TextEncoder().encode(JSON.stringify(pr
 
 describe('provenance.json', () => {
   it('reads back what the anatomy wrote, without the export’s stamp', () => {
-    for (const statistics of [FITTED, SUBJECT, MESHED]) {
+    for (const statistics of [FITTED, SUBJECT, MESHED, SUGGESTED, MASKED]) {
       const written = made(statistics);
       const exported = { ...written, exported: { date: '2026-12-09', planum: '0.1.2' } };
       expect(readProvenance(bytes(exported))).toEqual({ provenance: written, sha256: undefined });
@@ -75,6 +96,7 @@ describe('provenance.json', () => {
       mindsnap: {
         'mindsnap.bin': '../../../../node_modules/@brainchop/core/dist/models/mindsnap.bin',
       },
+      synthstroke: { 'synthstroke.onnx': './lesion/synthstroke.onnx' },
       topofit: { 'align.onnx': './topofit/align.onnx', 'topofit.onnx': './topofit/topofit.onnx' },
       cerebnet: Object.fromEntries(
         ['axial', 'coronal', 'sagittal'].map((plane) => [
@@ -158,6 +180,23 @@ describe('provenance.json', () => {
     expect(readProvenance(bytes(written)).provenance).toEqual(written);
   });
 
+  it('names SynthStroke’s run where it suggested the lesion’s outline, and the lesion as a caution', () => {
+    const suggested = made(SUGGESTED);
+    expect(suggested.lesion).toEqual(SUGGESTED.lesion);
+    expect(suggested.steps.map(({ step }) => step)).toEqual(['segmentation', 'lesion', 'surfaces']);
+    expect(suggested.steps[1]).toMatchObject({
+      tool: 'SynthStroke',
+      model: expect.stringContaining('doi:10.59275/j.melba.2025-f3g6, MIT'),
+      weights: WEIGHTS.synthstroke,
+    });
+    // The reader's own mask ran no model.
+    const masked = made(MASKED);
+    expect(masked.steps.map(({ step }) => step)).toEqual(['segmentation']);
+    expect(masked.lesion).toEqual(MASKED.lesion);
+    for (const { cautions } of [suggested, masked]) expect(cautions).toEqual(['lesion-outlined']);
+    expect(made(FITTED)).not.toHaveProperty('lesion');
+  });
+
   it('refuses one of an earlier form as an earlier Planum’s', () => {
     const earlier = { ...made(FITTED), schema_version: PROVENANCE_SCHEMA - 1 };
     const refusal: unknown = (() => {
@@ -174,6 +213,9 @@ describe('provenance.json', () => {
   it('refuses one of a later version, or that contradicts itself', () => {
     const fitted = made(FITTED);
     const subject = made(SUBJECT);
+    const suggested = made(SUGGESTED);
+    const masked = made(MASKED);
+    const { lesion } = suggested;
     const cases: Record<string, object> = {
       version: { ...fitted, schema_version: PROVENANCE_SCHEMA + 1 },
       'no input file': { ...fitted, input: { shape: [256, 256, 256] } },
@@ -218,6 +260,40 @@ describe('provenance.json', () => {
       'a subject without them': { ...subject, folder_atlases: undefined },
       'a registered subject': { ...subject, registration: {} },
       'a registered meshed cortex': { ...made(MESHED), registration: {} },
+      'no lesion': { ...masked, lesion: null },
+      'a lesion of another origin': { ...suggested, lesion: { ...lesion, from: 'atlas' } },
+      'a suggestion with a file': { ...suggested, lesion: { ...lesion, file: 'mask.nii' } },
+      'a mask file without its name': { ...masked, lesion: { ...masked.lesion, file: undefined } },
+      'a lesion of no voxel': {
+        ...suggested,
+        lesion: { ...lesion, volumes_mm3: { left: 0, right: 0 } },
+      },
+      'a lesion of half a voxel': {
+        ...suggested,
+        lesion: { ...lesion, volumes_mm3: { left: 4.5, right: 0 } },
+      },
+      'a lesion below nothing': {
+        ...suggested,
+        lesion: { ...lesion, volumes_mm3: { left: 5, right: -1 } },
+      },
+      'a lesion of one side': { ...suggested, lesion: { ...lesion, volumes_mm3: { left: 5 } } },
+      'a lesion neither filled nor not': { ...suggested, lesion: { ...lesion, filled: 'yes' } },
+      'more mirrored than there is': {
+        ...suggested,
+        lesion: { ...lesion, mirrored_in_lesion: 1.01 },
+      },
+      'a subject’s lesion': {
+        ...subject,
+        lesion: masked.lesion,
+        seconds: { ...subject.seconds, lesion: 1 },
+      },
+      'a lesion not timed': { ...masked, seconds: MESHED.seconds },
+      'a time for no lesion': { ...fitted, seconds: SUGGESTED.seconds },
+      'a suggestion no step made': {
+        ...suggested,
+        steps: suggested.steps.filter(({ step }) => step !== 'lesion'),
+      },
+      'a step that suggested nothing': { ...fitted, steps: suggested.steps },
     };
     for (const [name, provenance] of Object.entries(cases)) {
       expect(() => readProvenance(bytes(provenance)), name).toThrow(

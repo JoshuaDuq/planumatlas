@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { en, fr } from '../../lib/core/i18n/areas/disordersPanel.ts';
   import { tick } from 'svelte';
   import type { Language, Manifest } from '../../lib/types/index.ts';
   import type {
@@ -52,7 +53,7 @@
 
   const uid = $props.id();
   const copy = $derived(lang === 'fr' ? words.fr : words.en);
-  const labels = $derived(t(lang, 'disorders'));
+  const labels = $derived({ en, fr }[lang]);
   const sides = $derived(t(lang, 'sides').capitalized);
   const rate = $derived(percent(data.false_discovery_rate, lang));
   let title: HTMLHeadingElement;

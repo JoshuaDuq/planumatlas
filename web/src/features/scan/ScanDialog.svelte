@@ -16,12 +16,7 @@
   import { MINDSNAP_CODES, isCortex, regionId } from '../../lib/core/user-scan/mindsnap.ts';
   import { ScanError, scanChunk, scanReason } from '../../lib/core/user-scan/scan-error.ts';
   import type { ScanStage } from '../../lib/core/user-scan/scan.ts';
-  import {
-    VIEW_EDGES,
-    VIEW_PLANES,
-    VIEW_SIZE,
-    type ViewPlane,
-  } from '../../lib/core/user-scan/view.ts';
+  import { VIEW_PLANES, VIEW_SIZE, type ViewPlane } from '../../lib/core/user-scan/view.ts';
   import { hardwareAdapter } from '../../lib/core/user-scan/webgpu.ts';
   import type { Placed, UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
@@ -32,7 +27,10 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import ExternalLink from '../info/ExternalLink.svelte';
+  import Switch from '../../lib/ui/Switch.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
+  import LesionReview from './LesionReview.svelte';
+  import ScanPlanes from './ScanPlanes.svelte';
 
   interface Props {
     open?: boolean;
@@ -138,6 +136,11 @@
           : 'licence',
   );
 
+  // Whether a lesion's outline is asked for on the scans opened from here.
+  let outlines = $state(false);
+  const readScan = (file: File) => void scan.read(file, outlines ? 'search' : null);
+  const review = $derived(work?.review ?? null);
+
   let input = $state<HTMLInputElement>();
   let addedInput = $state<HTMLInputElement>();
   let folderInput = $state<HTMLInputElement>();
@@ -188,7 +191,7 @@
     const file = await dicomTool.convert(series, signal);
     if (signal.aborted) return;
     dicom = null;
-    void scan.read(file);
+    readScan(file);
   }
   /**
    * One volume file is read as it is, alone or beside its sidecars, and a FreeSurfer subject's folder
@@ -215,7 +218,7 @@
       volumes[0]!.name !== 'orig.mgz' &&
       files.every((file) => file === volumes[0] || BESIDE.test(file.name))
     )
-      return void scan.read(volumes[0]!);
+      return readScan(volumes[0]!);
     scan.dismiss();
     void run(name, async (signal) => {
       const [{ batchScans, loneVolume }, { subjectFolders, unpacked }, { tractFolder }, nextbrain] =
@@ -253,7 +256,7 @@
       }
       if (scans[0]) return void scan.readSubject(scans[0].subject);
       const volume = loneVolume(found);
-      if (volume) return void scan.read(volume);
+      if (volume) return readScan(volume);
       dicom = { status: 'listing', files: found.length };
       const series = await dicomTool.list(found, signal, (share) => (listed = share));
       if (signal.aborted) return;
@@ -346,10 +349,20 @@
   // The chooser and the steps replace one another, so focus goes to the heading that names what is shown.
   let shownStatus: string | null = null;
   $effect(() => {
-    const { status } = current;
+    const status = review ? 'review' : current.status;
     const changed = shownStatus !== null && status !== shownStatus;
     shownStatus = status;
     if (changed && open) title?.focus();
+  });
+
+  // The scan waits for its outline to be checked, so a dialog closed meanwhile opens on it, once.
+  let waiting = false;
+  $effect(() => {
+    if (review && !waiting && !open) {
+      instant = false;
+      open = true;
+    }
+    waiting = review !== null;
   });
 
   // The scan's code comes down while the reader chooses a file. A failure read here needs no
@@ -535,14 +548,22 @@
   bind:open
   bind:instant
   {fallbackFocus}
-  variant="wide"
+  variant={review ? 'imaging' : 'wide'}
   isolateKeys
   closeLabel={t(lang, 'footer').close}
 >
   {#snippet heading(id)}
     <!-- svelte-ignore a11y_autofocus -->
     <h2 {id} bind:this={title} class="scan-title" tabindex="-1" autofocus>
-      {batch ? (batch.running ? copy.measuring : copy.measured) : work ? copy.working : copy.title}
+      {batch
+        ? batch.running
+          ? copy.measuring
+          : copy.measured
+        : review
+          ? copy.lesion.title
+          : work
+            ? copy.working
+            : copy.title}
     </h2>
   {/snippet}
 
@@ -557,48 +578,48 @@
         onBack={leaveBatch}
       />
     {/if}
+  {:else if work && review}
+    <LesionReview
+      {lang}
+      words={copy}
+      name={work.name}
+      review={review.shown}
+      onAnswer={review.answer}
+    />
+    <div class="scan-foot">
+      <p class="scan-note">{copy.lesion.waits}</p>
+      <button type="button" class="scan-button" onclick={cancel}>{words.cancel}</button>
+    </div>
   {:else if work}
     <p class="scan-file">{grid ? copy.file(work.name, grid) : work.name}</p>
-    <div class="scan-view" role="group" aria-label={copy.view}>
-      {#each VIEW_PLANES as plane (plane)}
-        {@const [top, rightEdge, bottom, leftEdge] = VIEW_EDGES[plane]}
-        <figure class="scan-plane">
-          <div class="scan-plane-frame">
-            <canvas
-              bind:this={canvases[plane].t1}
-              class="scan-layer"
-              class:scan-layer-shown={t1}
-              width={VIEW_SIZE}
-              height={VIEW_SIZE}
-            ></canvas>
-            <canvas
-              bind:this={canvases[plane].labels}
-              class="scan-layer scan-layer-labels"
-              class:scan-layer-shown={labels}
-              class:scan-layer-under={fitted}
-              width={VIEW_SIZE}
-              height={VIEW_SIZE}
-            ></canvas>
-            {#each ['left', 'right'] as const as side (side)}
-              <canvas
-                bind:this={canvases[plane][side]}
-                class="scan-layer"
-                class:scan-layer-shown={side === 'left' ? left : right}
-                width={VIEW_SIZE * LINE_SCALE}
-                height={VIEW_SIZE * LINE_SCALE}
-              ></canvas>
-            {/each}
-            {#if t1}
-              <span class="scan-edge" data-edge="top" aria-hidden="true">{top}</span>
-              <span class="scan-edge" data-edge="right" aria-hidden="true">{rightEdge}</span>
-              <span class="scan-edge" data-edge="bottom" aria-hidden="true">{bottom}</span>
-              <span class="scan-edge" data-edge="left" aria-hidden="true">{leftEdge}</span>
-            {/if}
-          </div>
-          <figcaption>{copy.planes[plane]}</figcaption>
-        </figure>
-      {/each}
-      <p class="scan-key">
+    <ScanPlanes label={copy.view} names={copy.planes} edges={t1 !== null}>
+      {#snippet layers(plane)}
+        <canvas
+          bind:this={canvases[plane].t1}
+          class="scan-layer"
+          class:scan-layer-shown={t1}
+          width={VIEW_SIZE}
+          height={VIEW_SIZE}
+        ></canvas>
+        <canvas
+          bind:this={canvases[plane].labels}
+          class="scan-layer scan-layer-labels"
+          class:scan-layer-shown={labels}
+          class:scan-layer-under={fitted}
+          width={VIEW_SIZE}
+          height={VIEW_SIZE}
+        ></canvas>
+        {#each ['left', 'right'] as const as side (side)}
+          <canvas
+            bind:this={canvases[plane][side]}
+            class="scan-layer"
+            class:scan-layer-shown={side === 'left' ? left : right}
+            width={VIEW_SIZE * LINE_SCALE}
+            height={VIEW_SIZE * LINE_SCALE}
+          ></canvas>
+        {/each}
+      {/snippet}
+      {#snippet key()}
         {#if labels}
           <span>{work.subject ? copy.key.subjectLabels : copy.key.labels}</span>
         {:else if t1}
@@ -608,8 +629,8 @@
           <span><i class="scan-key-line" data-surface="white"></i>{copy.key.white}</span>
           <span><i class="scan-key-line" data-surface="pial"></i>{copy.key.pial}</span>
         {/if}
-      </p>
-    </div>
+      {/snippet}
+    </ScanPlanes>
 
     <div class="scan-progress">
       <progress id="{uid}-progress" aria-label={copy.progress} value={work.share} max="1"
@@ -652,7 +673,11 @@
             : work.stages.includes('registering')
               ? copy.continuesOpen
               : copy.continuesLobules
-          : copy.continues}
+          : work.progress.stage !== 'building' &&
+              work.stages.includes('outlining') &&
+              !work.took.outlining
+            ? copy.lesion.continues
+            : copy.continues}
       </p>
       <!-- An open folder's files are whole only once measured, in a few seconds. -->
       {#if !(work.opened && work.subject)}
@@ -875,6 +900,17 @@
           {/if}
         </div>
       </li>
+      <li class="scan-part">
+        <span class="scan-part-name scan-part-switch">
+          <Switch bind:checked={outlines} label={copy.lesion.ask} />
+        </span>
+        <span class="scan-part-status">{copy.lesion.optional}</span>
+        {#if outlines}
+          <p class="scan-need">
+            {device === 'labels' ? copy.lesion.askWithoutGpu : copy.lesion.askBody}
+          </p>
+        {/if}
+      </li>
     </ul>
 
     <Disclosure summary={copy.more}>
@@ -1090,6 +1126,10 @@
     .scan-part-name {
       font-weight: 500;
     }
+    /* The switch says its own state, in place of a mark. */
+    .scan-part-switch {
+      grid-column: 2;
+    }
     .scan-part-status,
     .scan-need {
       font-size: var(--text-caption);
@@ -1155,34 +1195,6 @@
       color: var(--text-primary);
     }
 
-    /* The planes sit on true black, as a workstation shows slices, in both themes. */
-    .scan-view {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      /* Apart, so that one plane's edge letter is not read with its neighbour's. */
-      column-gap: var(--space-4);
-      padding: var(--space-1) var(--space-2) var(--space-2);
-      border-radius: var(--radius-panel);
-      background: var(--scene-background);
-      color: var(--overlay-ink-muted);
-      --scan-white: var(--overlay-ink);
-      --scan-pial: var(--overlay-accent);
-    }
-    .scan-plane {
-      margin: 0;
-      min-width: 0;
-    }
-    .scan-plane figcaption {
-      font-size: var(--text-caption);
-      line-height: var(--lh-caption);
-      text-align: center;
-    }
-    /* The orientation letters stand in a margin around each slice, never over the anatomy. */
-    .scan-plane-frame {
-      --scan-margin: 0.875rem;
-      position: relative;
-      aspect-ratio: 1;
-    }
     .scan-layer {
       position: absolute;
       inset: var(--scan-margin);
@@ -1200,55 +1212,6 @@
     }
     .scan-layer-labels.scan-layer-under {
       opacity: 0.3;
-    }
-    .scan-edge {
-      position: absolute;
-      display: grid;
-      place-items: center;
-      font-size: 0.75rem;
-      line-height: var(--lh-caption);
-      font-weight: 500;
-    }
-    .scan-edge[data-edge='top'],
-    .scan-edge[data-edge='bottom'] {
-      inset-inline: 0;
-      height: var(--scan-margin);
-    }
-    .scan-edge[data-edge='left'],
-    .scan-edge[data-edge='right'] {
-      inset-block: 0;
-      width: var(--scan-margin);
-    }
-    .scan-edge[data-edge='top'] {
-      top: 0;
-    }
-    .scan-edge[data-edge='bottom'] {
-      bottom: 0;
-    }
-    .scan-edge[data-edge='left'] {
-      left: 0;
-    }
-    .scan-edge[data-edge='right'] {
-      right: 0;
-    }
-    /* The key belongs to the planes: under them, on their black, ruled off from the slices. */
-    .scan-key {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: var(--space-1) var(--space-4);
-      min-height: var(--lh-caption);
-      margin: var(--space-2) 0 0;
-      padding-top: var(--space-2);
-      border-top: 1px solid var(--overlay-border);
-      font-size: var(--text-caption);
-      line-height: var(--lh-caption);
-    }
-    .scan-key span {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
     }
     .scan-key-line {
       display: inline-block;
@@ -1401,11 +1364,6 @@
       .scan-series-meta {
         grid-column: 2;
         white-space: normal;
-      }
-      /* A narrow sheet gives the width to the slices. */
-      .scan-view {
-        column-gap: var(--space-2);
-        padding-inline: var(--space-1);
       }
       /* A part's state goes under its name, and what it needs under each label. */
       .scan-part {

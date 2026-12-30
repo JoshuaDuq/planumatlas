@@ -1,16 +1,26 @@
 import { MapFileError } from '../user-map/map-file-error.ts';
 import type { LobuleRefusal } from './cerebnet/lobules.ts';
 import type { NiftiImage } from '../user-map/nifti.ts';
+import { GRID } from './anatomy.ts';
+import type { Grid } from './conform.ts';
+import { maskProblem, readMask, type MaskProblem } from './lesion/mask-file.ts';
+import type { SearchEnd } from './lesion/review.ts';
+import { byteNifti } from './lesion/save-outline.ts';
+import { outlinedLesion, searchWorker, suggestLesion, type SearchWorker } from './lesion/search.ts';
 import {
   buildScanFiles,
+  conformScan,
   lobuleWorker,
   readScan,
   scanInput,
+  type ConformedScan,
   type LobuleWorker,
+  type OutlinedLesion,
   type ScanCompanions,
   type ScanInput,
   type ScanProgress,
 } from './scan.ts';
+import type { Dims } from './mesh.ts';
 import {
   RegistrationError,
   ScanError,
@@ -19,7 +29,7 @@ import {
   type ScanFailure,
 } from './scan-error.ts';
 import type { SubjectBuffers } from './subject.ts';
-import { scanPlanes, viewBuffers, type ScanViewUpdate } from './view.ts';
+import { brainCentre, labelPlanes, scanPlanes, viewBuffers, type ScanViewUpdate } from './view.ts';
 import { hardwareAdapter } from './webgpu.ts';
 
 /** Read the reader's scan and keep it; sent first, so a file that cannot be read fails before segmenting. */
@@ -30,8 +40,29 @@ export interface ReadJob {
   scan: ArrayBuffer;
   /** The reader's FreeSurfer licence, which TopoFit and the registration run under; null without one. */
   licence: string | null;
+  /** The scan is to be searched for a lesion, so SynthStroke comes down while it is segmented. */
+  searches: boolean;
   /** The Web Lock the worker holds while it lives (open.ts `scanWorker`). */
   lock: string;
+}
+
+/** Read mindsnap's labels, and where the scan `searches`, look for a lesion. */
+export interface OutlineJob {
+  kind: 'outline';
+  labels: ArrayBuffer;
+}
+
+/** Read the reader's mask file on the scan outlined. */
+export interface MaskJob {
+  kind: 'mask';
+  file: string;
+  mask: ArrayBuffer;
+}
+
+/** Fill the accepted lesion; the build that follows is made around it. */
+export interface FillJob {
+  kind: 'fill';
+  outline: Uint8Array;
 }
 
 /** Build the anatomy from mindsnap's labels and the scan kept. */
@@ -51,7 +82,7 @@ export interface SubjectJob extends Omit<ScanCompanions, 'segmentation' | 'segme
   opens: boolean;
 }
 
-export type ScanJob = ReadJob | BuildJob | SubjectJob;
+export type ScanJob = ReadJob | OutlineJob | MaskJob | FillJob | BuildJob | SubjectJob;
 
 /** What the worker knows once it has read the scan: the file, and whether this device fits surfaces. */
 export interface ScanRead {
@@ -62,6 +93,19 @@ export interface ScanRead {
 
 export type ScanReply =
   | ({ kind: 'read' } & ScanRead)
+  | {
+      kind: 'outline';
+      t1: Uint8Array;
+      voxelToWorld: number[][];
+      /** The file's own grid, and the middle of the labelled brain on the conformed one. */
+      scan: Grid;
+      centre: Dims;
+      search: SearchEnd | null;
+      outline: Uint8Array<ArrayBuffer> | null;
+    }
+  | { kind: 'mask'; mask: Uint8Array<ArrayBuffer> | MaskProblem }
+  /** The scan with the lesion filled, to be labelled again; null where it is built as it was labelled. */
+  | { kind: 'fill'; scan: ArrayBuffer | null }
   | { kind: 'progress'; progress: ScanProgress }
   | { kind: 'view'; view: ScanViewUpdate }
   | { kind: 'fit-failed' }
@@ -95,8 +139,11 @@ let read:
       scan: NiftiImage;
       fits: boolean;
       cerebnet: LobuleWorker | null;
+      search: SearchWorker | null;
     })
   | null = null;
+let conformed: ConformedScan | null = null;
+let outlined: OutlinedLesion | null = null;
 
 let living: Promise<void> | null = null;
 /** Holds `lock` until the worker ends, however it ends, so the page waiting on it learns of the end. */
@@ -113,12 +160,18 @@ const showView = (view: ScanViewUpdate) =>
 
 scope.onmessage = async ({ data: job }) => {
   try {
-    if (job.kind !== 'build') await live(job.lock);
+    if ('lock' in job) await live(job.lock);
     if (job.kind === 'read') {
       const scan = await readScan(job.scan);
       const fits = (await hardwareAdapter()) !== null;
       // CerebNet's runtime and models come down on its own worker, which needs no licence.
-      read = { ...job, scan, fits, cerebnet: fits ? lobuleWorker() : null };
+      read = {
+        ...job,
+        scan,
+        fits,
+        cerebnet: fits ? lobuleWorker() : null,
+        search: fits && job.searches ? searchWorker() : null,
+      };
       scope.postMessage({ kind: 'read', input: scanInput(job.file, scan), fits }, []);
       showView({ kind: 'scan', t1: scanPlanes(scan) });
       // The fit's runtime and weights come down while the scan is segmented, on its own worker.
@@ -158,6 +211,48 @@ scope.onmessage = async ({ data: job }) => {
       return;
     }
     if (!read) throw new Error('No scan has been read.');
+    if (job.kind === 'outline') {
+      conformed = await conformScan(read.scan, job.labels);
+      const { t1, codes, voxelToWorld } = conformed;
+      const centre = brainCentre(codes);
+      showView(labelPlanes(t1, codes, centre));
+      const found = read.searches ? await suggestLesion(conformed, read.search) : null;
+      const outline = typeof found === 'string' ? null : found;
+      // A copy: the scan is built from these bytes.
+      const shown = t1.slice();
+      scope.postMessage(
+        {
+          kind: 'outline',
+          t1: shown,
+          voxelToWorld,
+          scan: { dims: read.scan.shape, voxelToWorld: read.scan.voxelToWorld },
+          centre,
+          search: typeof found === 'string' ? found : found && 'found',
+          outline,
+        },
+        outline ? [shown.buffer, outline.buffer] : [shown.buffer],
+      );
+      return;
+    }
+    if (job.kind === 'mask' || job.kind === 'fill') {
+      if (!conformed) throw new Error('The scan has not been labelled.');
+      if (job.kind === 'mask') {
+        const mask = await readMask(job.mask, job.file, conformed);
+        const problem = mask === 'unread' ? mask : maskProblem(mask, conformed.codes);
+        const given = problem ?? (mask as Uint8Array<ArrayBuffer>);
+        scope.postMessage(
+          { kind: 'mask', mask: given },
+          typeof given === 'string' ? [] : [given.buffer],
+        );
+        return;
+      }
+      outlined = outlinedLesion(conformed, job.outline);
+      const { filled } = outlined;
+      const scan =
+        filled && byteNifti(filled, { dims: GRID, voxelToWorld: conformed.voxelToWorld }).buffer;
+      scope.postMessage({ kind: 'fill', scan }, scan ? [scan] : []);
+      return;
+    }
     const {
       appearance,
       domains,
@@ -166,12 +261,22 @@ scope.onmessage = async ({ data: job }) => {
       segmentation,
       atlasRecords,
       segmentationSeconds,
+      lesion,
     } = job;
     const files = await buildScanFiles(
       read.file,
       read.scan,
       job.labels,
-      { appearance, domains, disorders, tables, segmentation, atlasRecords, segmentationSeconds },
+      {
+        appearance,
+        domains,
+        disorders,
+        tables,
+        segmentation,
+        atlasRecords,
+        segmentationSeconds,
+        lesion,
+      },
       {
         onProgress,
         onView: showView,
@@ -188,6 +293,7 @@ scope.onmessage = async ({ data: job }) => {
       read.fits,
       read.licence,
       read.cerebnet,
+      outlined,
     );
     scope.postMessage(
       { kind: 'build', files: files && [...files] },

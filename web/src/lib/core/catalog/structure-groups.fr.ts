@@ -52,4 +52,7 @@ export const STRUCTURE_LABELS_FR: Record<string, StructureLabel> = {
   CC_Central: { name: 'Corps calleux, central', system: 'Corps calleux' },
   CC_Mid_Posterior: { name: 'Corps calleux, médio-postérieur', system: 'Corps calleux' },
   CC_Posterior: { name: 'Corps calleux, postérieur', system: 'Corps calleux' },
+
+  'Left-Lesion': { name: 'Lésion', system: 'Lésion' },
+  'Right-Lesion': { name: 'Lésion', system: 'Lésion' },
 };

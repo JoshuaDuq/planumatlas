@@ -478,6 +478,12 @@ describe('a subject’s labels', () => {
     expect([...subjectCodes(codes)]).toEqual([0, 10, 2, 41, 24, 1028, 2035, 251, 0, 0, 0, 0, 0, 0]);
   });
 
+  it('keeps a lesion where it was outlined here, and none a FreeSurfer folder labels', () => {
+    const codes = Float32Array.of(25, 57, 10, 77);
+    expect([...subjectCodes(codes, 'mri/aparc+aseg.mgz', true)]).toEqual([25, 57, 10, 0]);
+    expect([...subjectCodes(codes)]).toEqual([0, 0, 10, 0]);
+  });
+
   it('reads an annotation as the default anatomy’s labels, the medial wall as none', () => {
     const table = colourTable('desikan', 'lh');
     const regions = [

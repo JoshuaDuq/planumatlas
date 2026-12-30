@@ -1935,51 +1935,6 @@
   ]
  },
  "disorders": {
-  "heading": "Case–control differences",
-  "compare": "Explore both hemispheres · all estimates",
-  "measure": {
-   "thickness": "Cortical thickness, patients minus controls (Cohen’s<NBSP>d)",
-   "volume": "Volume adjusted for head size, patients minus controls (Cohen’s<NBSP>d)"
-  },
-  "direction": {
-   "thickness": {
-    "smaller": "thinner",
-    "larger": "thicker"
-   },
-   "volume": {
-    "smaller": "smaller",
-    "larger": "larger"
-   }
-  },
-  "pooled": "both sides together",
-  "beyondPaper": "not significant in the paper",
-  "none": "No disorder’s difference here survives its table’s false discovery rate.",
-  "paint": [
-   "[\"Alpha\",\"\"] → \"Paint Alpha, , on the brain\"",
-   "[\"\",\"Alpha\"] → \"Paint , Alpha, on the brain\""
-  ],
-  "shown": [
-   "[\"Alpha\"] → \"On the brain: Alpha.\"",
-   "[\"\"] → \"On the brain: .\""
-  ],
-  "cohort": [
-   "[\"Alpha\",\"\"] → \"Median counts per region were Alpha patients and  controls\"",
-   "[\"\",\"Alpha\"] → \"Median counts per region were  patients and Alpha controls\""
-  ],
-  "note": [
-   "[\"Alpha\"] → \"ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s Alpha false discovery rate are listed. They compare group averages. The groups overlap, by about 92% at d<NBSP>0.2 and 34% at d<NBSP>1.9, so no difference describes one person.\"",
-   "[\"\"] → \"ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s  false discovery rate are listed. They compare group averages. The groups overlap, by about 92% at d<NBSP>0.2 and 34% at d<NBSP>1.9, so no difference describes one person.\""
-  ],
-  "basis": {
-   "thickness": "Reported per Desikan-Killiany region, the atlas a painted disorder is shown on; not measured in this brain.",
-   "volume": "Reported per FreeSurfer structure; not measured in this brain."
-  },
-  "unit": [
-   "[\"Alpha\"] → \"This teaching-set unit takes the differences reported for the whole FreeSurfer structure “Alpha”, which most of it lies in.\"",
-   "[\"\"] → \"This teaching-set unit takes the differences reported for the whole FreeSurfer structure “”, which most of it lies in.\""
-  ],
-  "paper": "Paper",
-  "toolbox": "Data (ENIGMA Toolbox)",
   "keyTitle": [
    "[\"Alpha\"] → \"Alpha: patients minus controls\"",
    "[\"\"] → \": patients minus controls\""
@@ -2826,6 +2781,7 @@
   ],
   "sides": "The left hemisphere maps the right foot and hand, the right hemisphere the left.",
   "limits": "What the map leaves out",
+  "lesion": "The cortex the lesion takes: the figures cover the rest of each hemisphere.",
   "group": [
    "[\"Alpha\"] → \"A group average of Alpha other adults, carried onto this brain through its folding: not what this brain does.\"",
    "[\"\"] → \"A group average of  other adults, carried onto this brain through its folding: not what this brain does.\""
@@ -2904,6 +2860,7 @@
    "[12345,0] → \"The highest share is 1234500% on the left and 0% on the right.\""
   ],
   "limits": "What the map leaves out",
+  "lesion": "The cortex the lesion takes: the figures cover the rest of each hemisphere.",
   "group": [
    "[0] → \"A group overlap of 0 other people, carried onto this brain through its folding: not this brain’s own language areas.\"",
    "[1] → \"A group overlap of 1 other people, carried onto this brain through its folding: not this brain’s own language areas.\"",
@@ -3311,9 +3268,9 @@
   "title": "Statistics",
   "lead": [
    "[true] → \"Measured in this browser from the subject folder. Not for diagnosis.\"",
-   "[false] → \"Estimates from your T1, made in this browser and not for diagnosis. The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3<NNBSP>T. A lesion is labelled as normal tissue or left out.\""
+   "[false] → \"Estimates from your T1, made in this browser and not for diagnosis. The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3<NNBSP>T. Unoutlined lesions are labelled as normal tissue or omitted.\""
   ],
-  "tested": "The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3<NNBSP>T. A lesion is labelled as normal tissue or left out.",
+  "tested": "The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3<NNBSP>T. Unoutlined lesions are labelled as normal tissue or omitted.",
   "asymmetry": "Left–right volume differences do not match FreeSurfer’s. Do not read asymmetry from them.",
   "measurements": "Measurements",
   "volumes": "Brain volumes",
@@ -3376,6 +3333,10 @@
   ],
   "labelsAtEdge": "MindSnap’s labels reach the image boundary. Check for missing anatomy before using volumes or areas.",
   "backgroundHidden": "The scan’s values are offset from 0 and some of its voxels hold none, so its background may be hidden. Planum scaled it from its dimmest voxels, which may be tissue: the intensities shown and the surfaces may be off.",
+  "lesionCaution": [
+   "[\"Alpha\"] → \"The outlined lesion is left out of every other volume and area, and no thickness is given within 10<NNBSP>mm of it. The labels and surfaces around it are estimates, made on the scan with the lesion filled with tissue mirrored from the other hemisphere.\"",
+   "[\"\"] → \"The outlined lesion is left out of every other volume and area, and no thickness is given within 10<NNBSP>mm of it. It was not filled, because its mirror image lies partly in the lesion, so the labels and surfaces around it are less certain.\""
+  ],
   "regions": [
    "[\"Alpha\",1] → \"Alpha regions (1)\"",
    "[\"\",2] → \" regions (2)\"",
@@ -3437,8 +3398,20 @@
    "fit-failed": "Meshed from the labels; the surface fit did not run on this device",
    "subject": "White and pial surfaces from the subject folder"
   },
+  "lesion": "Lesion outline",
+  "lesionValue": {
+   "suggestion": [
+    "[\"Alpha\"] → \"Suggested by SynthStroke and accepted\"",
+    "[\"\"] → \"Suggested by SynthStroke and accepted\""
+   ],
+   "file": [
+    "[\"Alpha\"] → \"Mask file Alpha\"",
+    "[\"\"] → \"Mask file \""
+   ]
+  },
   "stages": {
    "segmentation": "Reading and segmentation",
+   "lesion": "Lesion outline",
    "surfaces": "Cortical surfaces",
    "registration": "Registration",
    "building": "Building the 3D view",
@@ -3576,12 +3549,14 @@
   "stages": {
    "reading": "Reading the scan…",
    "segmenting": "Segmenting…",
+   "outlining": "Outlining the lesion…",
    "fitting": "Fitting the cortical surfaces…",
    "registering": "Registering the cortex…",
    "building": "Building the 3D view…",
    "lobules": "Labelling the cerebellar lobules…",
    "measuring": "Measuring the folder…"
   },
+  "outlineWaits": "Check the lesion outline to continue.",
   "reasons": {
    "device": "This browser could not run the segmentation. A recent Chrome, Edge or Safari on a computer works best.",
    "download": "A model could not be downloaded. Check the connection, then open the scan again.",
@@ -3773,7 +3748,7 @@
    "t1Body": "Estimates only, without CSV export. Verify T1 contrast and whole-head coverage before opening.",
    "subject": "Subject folder",
    "subjectBody": "Measurements from reconstructed files. Export one subject or a batch as CSV. No licence or WebGPU required.",
-   "limitsBody": "For research use only. Not for diagnosis. The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3<NNBSP>T. A lesion is labelled as normal tissue or left out.",
+   "limitsBody": "For research use only. Not for diagnosis. The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3<NNBSP>T. Unoutlined lesions are labelled as normal tissue or omitted.",
    "file": [
     "[\"Alpha\",\"\"] → \"Alpha · \"",
     "[\"\",\"Alpha\"] → \" · Alpha\""
@@ -3795,6 +3770,7 @@
    "steps": {
     "reading": "Read the file",
     "segmenting": "Segment the structures",
+    "outlining": "Outline the lesion",
     "fitting": "Fit the cortical surfaces",
     "registering": "Register the cortex to fsaverage",
     "building": "Build the 3D view",
@@ -3809,6 +3785,66 @@
    "fitFailedNote": "The surface fit stopped on this device’s graphics. The cortex is meshed from the labels instead, and no surface area is measured.",
    "noWebGpu": "This browser has no WebGPU: the cortex is meshed from the labels, and no surface area is measured.",
    "noLicence": "No FreeSurfer licence is loaded: the cortex is meshed from the labels, and no surface area is measured.",
+   "lesion": {
+    "ask": "Outline an old stroke",
+    "optional": "Optional",
+    "askBody": "For a T1 file with a chronic stroke, not a folder. SynthStroke suggests an outline and you check it, or you give a mask file. The lesion becomes a structure of its own.",
+    "askWithoutGpu": "This browser has no WebGPU, so no outline is suggested: you give a mask file. The lesion becomes a structure of its own.",
+    "continues": "You can close this window. It opens again when the outline is ready to check.",
+    "title": "Check the lesion outline",
+    "search": {
+     "found": "SynthStroke suggests this outline. Compare it with the scan on every plane before using it.",
+     "none": "SynthStroke suggests no outline. This does not show that the brain has no lesion.",
+     "extent": "SynthStroke’s outline covers too much of the brain to be used.",
+     "no-webgpu": "The scan was not searched for a lesion: this browser has no WebGPU.",
+     "download": "The scan was not searched for a lesion: the model could not be downloaded.",
+     "checksum": "The scan was not searched for a lesion: the model did not download intact.",
+     "failed": "The scan was not searched for a lesion: SynthStroke stopped on this device’s graphics.",
+     "stopped": "The scan was not searched for a lesion: SynthStroke stopped responding."
+    },
+    "fromFile": [
+     "[\"Alpha\"] → \"The outline in Alpha. Check that it lies on the lesion.\"",
+     "[\"\"] → \"The outline in . Check that it lies on the lesion.\""
+    ],
+    "reading": [
+     "[\"Alpha\"] → \"Reading Alpha…\"",
+     "[\"\"] → \"Reading …\""
+    ],
+    "refused": [
+     "[\"Alpha\"] → \"Alpha cannot be used.\"",
+     "[\"\"] → \" cannot be used.\""
+    ],
+    "problems": {
+     "unread": "It cannot be read as one 3-D NIfTI or FreeSurfer volume in millimetres, with one orientation in its header.",
+     "empty": "No voxel of it lies on this scan with a value above 0.5.",
+     "off-brain": "Less than half of it lies in the brain. Choose a mask drawn on this scan’s own file.",
+     "extent": "It covers too much of the brain for the rest to be labelled."
+    },
+    "slider": {
+     "sagittal": "Sagittal slice, left to right",
+     "coronal": "Coronal slice, back to front",
+     "axial": "Axial slice, bottom to top"
+    },
+    "slice": [
+     "[\"Alpha\",\"\"] → \"Alpha of \"",
+     "[\"\",\"Alpha\"] → \" of Alpha\""
+    ],
+    "outline": [
+     "[\"Alpha\"] → \"Lesion outline, Alpha\"",
+     "[\"\"] → \"Lesion outline, \""
+    ],
+    "none": "No outline",
+    "limits": "What SynthStroke finds",
+    "limitsBody": "SynthStroke was made for chronic strokes. On 13 stroke scans its outline matched the reference in 12 (median Dice 0.78) and missed the one acute stroke. On 21 healthy adults it suggested nothing. It matched two of six tumours and none of six focal cortical dysplasias, and some of its outlines there were wrong. Not for diagnosis.",
+    "use": "Use this outline",
+    "file": "Use a mask file…",
+    "ignore": "Continue without an outline",
+    "save": "Save the outline",
+    "saving": "Saving…",
+    "saveFailed": "The outline could not be saved.",
+    "correct": "To correct it, save the outline, edit it with your scan in a program such as ITK-SNAP, then open it as a mask file.",
+    "waits": "Processing waits for your answer."
+   },
    "progress": "Processing your scan",
    "elapsed": [
     "[\"Alpha\"] → \"Alpha elapsed\"",
@@ -3835,7 +3871,7 @@
    "scan": {
     "shows": "Your T1, labelled by Brainchop’s MindSnap: 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer’s conformed 1<NNBSP>mm grid. Where the browser has WebGPU and your FreeSurfer licence is loaded, TopoFit fits the white and pial surfaces. Their registration to fsaverage carries Destrieux, HCP-MMP, Julich-Brain and Schaefer onto the scan.",
     "source": "The file you opened. Every step runs in this browser: the file is not uploaded or carried by a link.",
-    "caution": "The labels and surfaces are model estimates, not FreeSurfer’s reconstruction, and not clinically validated. Not for diagnosis. The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3<NNBSP>T. A lesion is labelled as normal tissue or left out. Left–right volume differences do not match FreeSurfer’s. Do not read asymmetry from them."
+    "caution": "The labels and surfaces are model estimates, not FreeSurfer’s reconstruction, and not clinically validated. Not for diagnosis. The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3<NNBSP>T. Unoutlined lesions are labelled as normal tissue or omitted. Left–right volume differences do not match FreeSurfer’s. Do not read asymmetry from them."
    },
    "subject": {
     "shows": "Your FreeSurfer subject folder, drawn with the surfaces, labels and thickness it holds. The atlases it has no annotation for are read from fsaverage through its sphere.reg.",
@@ -4242,6 +4278,9 @@
    "[\"\",\"Alpha\"] → \" of Alpha findings cannot appear here: they have no mapped region, or only cerebellar lobules, which this report does not measure.\""
   ]
  },
+ "lesionRegion": {
+  "definition": "Tissue outlined as a lesion on this scan, from an accepted SynthStroke suggestion or a mask file. It belongs to no anatomical region. The outline is not a diagnosis."
+ },
  "mri": {
   "tissueNames": {
    "Unknown": "Unlabelled",
@@ -4547,6 +4586,53 @@
    "[\"\"] → \" report major differences between the hemispheres in this area, which these pooled values do not show.\""
   ],
   "dataset": "EBRAINS dataset"
+ },
+ "disordersPanel": {
+  "heading": "Case–control differences",
+  "compare": "Explore both hemispheres · all estimates",
+  "measure": {
+   "thickness": "Cortical thickness, patients minus controls (Cohen’s<NBSP>d)",
+   "volume": "Volume adjusted for head size, patients minus controls (Cohen’s<NBSP>d)"
+  },
+  "direction": {
+   "thickness": {
+    "smaller": "thinner",
+    "larger": "thicker"
+   },
+   "volume": {
+    "smaller": "smaller",
+    "larger": "larger"
+   }
+  },
+  "pooled": "both sides together",
+  "beyondPaper": "not significant in the paper",
+  "none": "No disorder’s difference here survives its table’s false discovery rate.",
+  "paint": [
+   "[\"Alpha\",\"\"] → \"Paint Alpha, , on the brain\"",
+   "[\"\",\"Alpha\"] → \"Paint , Alpha, on the brain\""
+  ],
+  "shown": [
+   "[\"Alpha\"] → \"On the brain: Alpha.\"",
+   "[\"\"] → \"On the brain: .\""
+  ],
+  "cohort": [
+   "[\"Alpha\",\"\"] → \"Median counts per region were Alpha patients and  controls\"",
+   "[\"\",\"Alpha\"] → \"Median counts per region were  patients and Alpha controls\""
+  ],
+  "note": [
+   "[\"Alpha\"] → \"ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s Alpha false discovery rate are listed. They compare group averages. The groups overlap, by about 92% at d<NBSP>0.2 and 34% at d<NBSP>1.9, so no difference describes one person.\"",
+   "[\"\"] → \"ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s  false discovery rate are listed. They compare group averages. The groups overlap, by about 92% at d<NBSP>0.2 and 34% at d<NBSP>1.9, so no difference describes one person.\""
+  ],
+  "basis": {
+   "thickness": "Reported per Desikan-Killiany region, the atlas a painted disorder is shown on; not measured in this brain.",
+   "volume": "Reported per FreeSurfer structure; not measured in this brain."
+  },
+  "unit": [
+   "[\"Alpha\"] → \"This teaching-set unit takes the differences reported for the whole FreeSurfer structure “Alpha”, which most of it lies in.\"",
+   "[\"\"] → \"This teaching-set unit takes the differences reported for the whole FreeSurfer structure “”, which most of it lies in.\""
+  ],
+  "paper": "Paper",
+  "toolbox": "Data (ENIGMA Toolbox)"
  },
  "bilateral-effects": {
   "measure": "Measure",

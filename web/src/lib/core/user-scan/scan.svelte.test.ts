@@ -25,7 +25,12 @@ function workersAt(url: string) {
 }
 
 const label = (worker = lobuleWorker()) =>
-  worker.label(new Uint8Array(8), new Uint16Array(8), GRID, { voxelToWorld: [] });
+  worker.run({
+    t1: new Uint8Array(8),
+    codes: new Uint16Array(8),
+    scan: GRID,
+    labels: { voxelToWorld: [] },
+  });
 
 /** The run's outcome, or a wait said as one. */
 const settled = (run: Promise<unknown>) =>
@@ -42,7 +47,7 @@ afterEach(() => {
 
 test('the lobules CerebNet’s worker labels are given, and the worker ends', async () => {
   const made = workerRunning(`onmessage = ({ data }) => {
-    if (data.kind === 'label') postMessage({ kind: 'lobules', lobules: data.codes.map(() => 601) });
+    if (data.kind === 'run') postMessage({ kind: 'done', result: data.codes.map(() => 601) });
   };`);
   expect(await settled(label())).toEqual(new Uint16Array(8).fill(601));
   expect(made[0]!.terminate).toHaveBeenCalled();
@@ -51,12 +56,12 @@ test('the lobules CerebNet’s worker labels are given, and the worker ends', as
 test('a reason the worker gives is given, and an error it reports stops the stage', async () => {
   const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
   workerRunning(`onmessage = ({ data }) => {
-    if (data.kind === 'label') postMessage({ kind: 'lobules', lobules: 'field-of-view' });
+    if (data.kind === 'run') postMessage({ kind: 'done', result: 'field-of-view' });
   };`);
   expect(await settled(label())).toBe('field-of-view');
   // A rejection would end the scan worker's build before it awaits the registration.
   const made = workerRunning(`onmessage = ({ data }) => {
-    if (data.kind === 'label') postMessage({ kind: 'error', error: 'a bug' });
+    if (data.kind === 'run') postMessage({ kind: 'error', error: 'a bug' });
   };`);
   expect(await settled(label())).toBe('stopped');
   expect(logged).toHaveBeenCalledWith(new Error('a bug'));
@@ -115,7 +120,7 @@ test('a worker that leaves a ping unanswered for 30 s has stopped; one that answ
 
   workerRunning(`onmessage = ({ data }) => {
     if (data.kind === 'ping') postMessage({ kind: 'pong' });
-    else setTimeout(() => postMessage({ kind: 'lobules', lobules: 'no-cerebellum' }), 1000);
+    else setTimeout(() => postMessage({ kind: 'done', result: 'no-cerebellum' }), 1000);
   };`);
   const slow = label();
   await pass(120);

@@ -87,6 +87,24 @@ describe('languageSummary', () => {
     expect(summary.left_share).toBe(0.799);
   });
 
+  it('gives no left share beside a lesion, and each hemisphere’s figures over the cortex left', () => {
+    const hemisphere = { bytes: Uint8Array.of(51, 153), area: Float64Array.of(1, 1) };
+    // The lesion takes the left hemisphere's second vertex.
+    const { left_share, hemispheres } = languageSummary(
+      {
+        left: { ...hemisphere, cortex: Uint8Array.of(1, 0) },
+        right: { ...hemisphere, cortex: Uint8Array.of(1, 1) },
+      },
+      255,
+      true,
+    );
+    expect(left_share).toBeNull();
+    expect(hemispheres.left).toEqual({
+      share_at_least: { '0.1': 1, '0.25': 0, '0.5': 0 },
+      maximum: 0.2,
+    });
+  });
+
   it('refuses a hemisphere whose bytes, areas and cortex differ in length', () => {
     const one = { bytes: Uint8Array.of(1), area: Float64Array.of(1), cortex: Uint8Array.of(1) };
     expect(() =>
@@ -165,6 +183,28 @@ describe('bodySummary', () => {
       // Foot: 3 off the strip of 1 + 2 + 3 above the floor; hand: 6 of 2 + 6; the medial wall counts for neither.
       off_strip_share: { foot: 0.5, hand: 0.75, tongue: 0 },
     });
+  });
+
+  it('gives a part a lesion takes no area, and no share of nothing', () => {
+    // The lesion takes the tongue's only vertex: it is off the cortex and the strip.
+    const spared = [1, 1, 0, 1, 1, 1, 0];
+    const taken = { ...hemisphere, cortex: spared, strip: [1, 1, 0, 1, 0, 0, 0] };
+    expect(bodySummary(taken, PARTS, true)).toEqual({
+      strip_mm2: 4,
+      assigned_share: 0.75,
+      area_mm2: { foot: 1, hand: 2, tongue: 0 },
+      off_strip_share: { foot: 0.5, hand: 0.75, tongue: null },
+    });
+    // It takes the whole strip: the foot and the hand reach the floor off it alone.
+    const none = [0, 0, 0, 0, 0, 0, 0];
+    const offStrip = { ...hemisphere, cortex: [0, 0, 0, 0, 1, 1, 0], strip: none };
+    expect(bodySummary(offStrip, PARTS, true)).toEqual({
+      strip_mm2: 0,
+      assigned_share: null,
+      area_mm2: { foot: 0, hand: 0, tongue: 0 },
+      off_strip_share: { foot: 1, hand: 1, tongue: null },
+    });
+    expect(() => bodySummary(taken, PARTS)).toThrow('No tongue territory');
   });
 
   it('refuses a strip no vertex of a part wins, and inputs of different surfaces', () => {

@@ -153,9 +153,10 @@ function tractMethods({ id, bundles }: NonNullable<OnScreen['tracts']>): readonl
   ];
 }
 const HCP_TRACTS = 'mni152-hcp1065';
-/** What segments a reader's T1, and what fits its surfaces. */
+/** What segments a reader's T1, what fits its surfaces, and what suggests a lesion's outline on it. */
 const BRAINCHOP = 'https://doi.org/10.52294/001c.123059';
 const TOPOFIT = pubmedLink(37220495);
+const SYNTHSTROKE = 'https://doi.org/10.59275/j.melba.2025-f3g6';
 /** Each of them, for the library the build writes. */
 export const METHOD_CITATIONS: readonly string[] = [
   ...Object.values(ATLAS_DATA),
@@ -165,6 +166,7 @@ export const METHOD_CITATIONS: readonly string[] = [
   TRACTSEG,
   BRAINCHOP,
   TOPOFIT,
+  SYNTHSTROKE,
 ].map((citation) => citation!);
 
 /**
@@ -238,6 +240,7 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
     manifest.coordinate_spaces?.spaces.find((space) => space.native)?.doi,
     cortex !== undefined && cortex !== 'subject' ? BRAINCHOP : undefined,
     cortex === 'fitted' ? TOPOFIT : undefined,
+    manifest.scan_statistics?.lesion === 'suggestion' ? SYNTHSTROKE : undefined,
   ]);
   // A cut samples the atlas, the colouring's map or the internal anatomy's labels, each cited there.
   add(

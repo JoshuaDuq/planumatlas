@@ -19,7 +19,9 @@ import {
 } from './annotation.ts';
 import type { AtlasId } from './fsaverage/read.ts';
 import { readGlb } from './glb.ts';
+import { UNMEASURED_MM } from './lesion/cortex.ts';
 import { isMgh, mghWithoutTags, NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
+import { LESION_CODES } from './mindsnap.ts';
 import {
   freesurferFile,
   PROVENANCE_FILE,
@@ -296,6 +298,17 @@ const names = (entries: readonly ZipEntry[]) => entries.map(({ name }) => name).
 /** `text` in lines of at most 100 characters, broken at ordinary spaces. */
 const wrapped = (text: string) => text.match(/.{1,100}(?: |$)/g)!.map((line) => line.trimEnd());
 
+/** The outlined lesion in the labels and the surfaces. */
+const lesionNote = ({ from, file, filled }: NonNullable<ScanStatistics['lesion']>) => [
+  `  The lesion is ${LESION_CODES.left} (Left-Lesion) and ${LESION_CODES.right} (Right-Lesion). ${from === 'file' ? `Its outline is the mask file ${file}.` : 'SynthStroke suggested its outline, which was accepted.'}`,
+  ...(filled
+    ? [
+        '  The labels around it, and any surfaces, were made on the scan with the lesion filled with the',
+        `  other hemisphere’s mirrored tissue. ${EXPORT_T1} shows the scan unfilled.`,
+      ]
+    : ['  It was not filled: its mirror image lies partly in the lesion.']),
+];
+
 /** What each file of the archive is. */
 function readme(
   statistics: ScanStatistics,
@@ -344,6 +357,7 @@ function readme(
       : [
           "  MindSnap's labels in FreeSurfer's codes (FreeSurferColorLUT.txt): the aseg structures and the",
           '  Desikan-Killiany cortical parcels, on the same grid. The sform places it on the scan.',
+          ...(statistics.lesion ? lesionNote(statistics.lesion) : []),
         ]),
   ];
   if (lobules)
@@ -390,6 +404,9 @@ function readme(
         ? []
         : [
             '  from the white surface to the pial surface and of the distance back. 0 where no parcel was found.',
+            ...(statistics.lesion
+              ? [`  0 also in the lesion and within ${UNMEASURED_MM} mm of it.`]
+              : []),
           ]),
     );
     if (surfaces.sulc.length)
@@ -432,7 +449,7 @@ function readme(
           ? ['  The subject’s cortex labels, as the folder holds them.']
           : [
               '  The cortex as FreeSurfer label files: the vertices whose Desikan-Killiany label is a cortical',
-              '  region, at their white-surface position. The medial wall is left out.',
+              `  region, at their white-surface position. The medial wall${statistics.lesion ? ' and the lesion are' : ' is'} left out.`,
             ]),
       );
   }

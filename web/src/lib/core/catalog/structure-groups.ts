@@ -4,8 +4,9 @@
  *
  * Names drop the Left-/Right- prefix because laterality is displayed as its
  * own field rather than folded into the name. The systems are the conventional
- * groupings for these 35 labels; like the cortical lobes they are a navigation
- * aid, not a measured boundary.
+ * groupings for these 35 labels, and one of its own for a lesion outlined on a
+ * reader's scan; like the cortical lobes they are a navigation aid, not a
+ * measured boundary.
  */
 export interface StructureLabel {
   name: string;
@@ -53,4 +54,11 @@ export const STRUCTURE_LABELS: Record<string, StructureLabel> = {
   CC_Central: { name: 'Corpus callosum, central', system: 'Corpus callosum' },
   CC_Mid_Posterior: { name: 'Corpus callosum, mid-posterior', system: 'Corpus callosum' },
   CC_Posterior: { name: 'Corpus callosum, posterior', system: 'Corpus callosum' },
+
+  'Left-Lesion': { name: 'Lesion', system: 'Lesion' },
+  'Right-Lesion': { name: 'Lesion', system: 'Lesion' },
 };
+
+/** Whether a region is a lesion outlined on a reader's scan: no atlas labels it. */
+export const isLesion = ({ source_name: name }: { source_name?: string }): boolean =>
+  name === 'Left-Lesion' || name === 'Right-Lesion';

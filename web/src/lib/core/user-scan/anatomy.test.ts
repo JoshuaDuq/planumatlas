@@ -13,6 +13,8 @@ import {
   SUBJECT_SURFACE_COLUMNS,
   SURFACE_COLUMNS,
 } from './curvature.ts';
+import { icosphere } from './files-test-support.ts';
+import { checkRibbonCut } from './ribbon-labels.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 
 describe('limitJunctions', () => {
@@ -143,6 +145,229 @@ describe('fittedCortex', () => {
     ]);
     expect(pial.index).toBe(surfaces.faces);
     expect(white.positions.length).toBe(pial.positions.length);
+  });
+});
+
+describe('a cortex beside a lesion', () => {
+  // Five vertices as above, each on its own row y: the first in the lesion, then 9 mm, 10 mm, 20 mm and
+  // 60 mm from it. Every one has a parcel beside it.
+  const rows = [100, 109, 110, 120, 160];
+  const ras = (x: number, y: number) => [128 - x, 100 - 128, 128 - y];
+  const surfaces = {
+    white: Float32Array.from(rows.flatMap((y) => ras(100, y))),
+    pial: Float32Array.from(rows.flatMap((y) => ras(104, y))),
+    faces: Uint32Array.of(0, 1, 2, 0, 2, 3, 0, 3, 4),
+  };
+  const labelled = (lesion: number) => {
+    const codes = new Uint16Array(GRID[0] * GRID[1] * GRID[2]);
+    for (const y of rows) codes[at(101, y, 100)] = 1024;
+    codes[at(102, 100, 100)] = lesion;
+    return codes;
+  };
+  const t1 = new Uint8Array(GRID[0] * GRID[1] * GRID[2]).fill(7);
+
+  it('is the lesion’s at mid-thickness inside it, and has no thickness within 10 mm of it', () => {
+    const left = fittedCortex(labelled(25), t1, surfaces, 'left');
+    expect([...left.parcels]).toEqual([25, 1024, 1024, 1024, 1024]);
+    expect([...left.thickness!]).toEqual([0, 0, 4, 4, 4]);
+    // The scan is read there as elsewhere.
+    expect([...left.t1]).toEqual([7, 7, 7, 7, 7]);
+    // The hemisphere, not the voxel's own side, names the lesion.
+    expect(fittedCortex(labelled(57), t1, surfaces, 'left').parcels[0]).toBe(25);
+    // Without a lesion there, the parcel beyond mid-thickness and its thickness.
+    const whole = fittedCortex(labelled(2), t1, surfaces, 'left');
+    expect([...whole.parcels]).toEqual([1024, 1024, 1024, 1024, 1024]);
+    expect([...whole.thickness!]).toEqual([4, 4, 4, 4, 4]);
+  });
+
+  it('keeps the thickness it was given beyond 10 mm alone, and all of it without a lesion', () => {
+    const given = { ...surfaces, thickness: Float32Array.of(1, 2, 3, 0, 5) };
+    expect([...fittedCortex(labelled(25), t1, given, 'left').thickness!]).toEqual([0, 0, 3, 0, 5]);
+    // Without a lesion a vertex with no cortical label keeps its thickness too.
+    for (const codes of [labelled(2), new Uint16Array(t1.length)])
+      expect([...fittedCortex(codes, t1, given, 'left').thickness!]).toEqual([1, 2, 3, 0, 5]);
+  });
+
+  it('is the lesion’s too on a piece of cortex the lesion cuts off, of under 1% of the hemisphere', () => {
+    const { vertices, faces } = icosphere(3);
+    const shell = (radius: number) =>
+      Float32Array.from(
+        vertices.flatMap(([x, y, z]) => [radius * x! - 40, radius * y!, radius * z!]),
+      );
+    // One vertex of 642, all its neighbours in the lesion.
+    const alone = 100;
+    const around = new Set<number>();
+    for (let f = 0; f < faces.length; f += 3) {
+      const corners = [...faces.subarray(f, f + 3)];
+      if (corners.includes(alone)) for (const v of corners) if (v !== alone) around.add(v);
+    }
+    const codes = new Uint16Array(GRID[0] * GRID[1] * GRID[2]);
+    const mid = shell(21);
+    for (const v of around) {
+      const [r, a, s] = [mid[v * 3]!, mid[v * 3 + 1]!, mid[v * 3 + 2]!];
+      codes[at(Math.round(128 - r), Math.round(128 - s), Math.round(128 + a))] = 25;
+    }
+    const cortex = { white: shell(19), pial: shell(23), faces };
+    const { parcels } = fittedCortex(codes, t1, cortex, 'left');
+    expect([...parcels].flatMap((code, v) => (code === 25 ? [v] : []))).toEqual(
+      [...around, alone].sort((a, b) => a - b),
+    );
+  });
+
+  it('is open where the lesion is, on the surfaces and in the labels at each vertex', () => {
+    const codes = labelled(25);
+    for (const y of rows) codes[at(103, y, 100)] = 2024;
+    const both = { lh: surfaces, rh: surfaces } as TopoFitSurfaces;
+    const { atlases, inLesion, structures } = buildAnatomy(codes, t1, both);
+    const [desikan] = atlases;
+    expect(inLesion!.left).toEqual(Uint8Array.of(1, 0, 0, 0, 0));
+    expect([...desikan!.vertexLabels!.left]).toEqual([-2, 24, 24, 24, 24]);
+    expect(
+      desikan!.meshes
+        .filter(({ region }) => region.hemisphere === 'left')
+        .map(({ region }) => region.id),
+    ).toEqual(['desikan:left:24']);
+    expect(structures.map(({ region }) => [region.id, region.voxel_count])).toEqual([
+      ['aseg:left:25', 1],
+    ]);
+    const without = codes.map((code) => (code === 25 ? 1024 : code));
+    expect(buildAnatomy(without, t1, both)).not.toHaveProperty('inLesion');
+  });
+});
+
+describe('the anatomy of a cortex beside a lesion', () => {
+  const t1 = new Uint8Array(GRID[0] * GRID[1] * GRID[2]);
+  /** A flat cortex of these voxels, 4 mm thick, each labelled by its code beyond mid-thickness: the
+   * left hemisphere's on `faces`, the right one's on `right`. */
+  const flat = (
+    points: [x: number, y: number, code: number][],
+    faces: Uint32Array,
+    right = points,
+  ) => {
+    const codes = new Uint16Array(t1.length);
+    for (const [x, y, code] of [...points, ...right]) codes[at(x, y, 102)] = code;
+    const cortex = (of: typeof points) => {
+      const surface = (z: number) =>
+        Float32Array.from(of.flatMap(([x, y]) => [128 - x, z - 128, 128 - y]));
+      return { white: surface(100), pial: surface(104), faces };
+    };
+    return buildAnatomy(codes, t1, { lh: cortex(points), rh: cortex(right) } as TopoFitSurfaces);
+  };
+
+  it('draws the parcels its vertex labels cut where the wall, the lesion and two parcels meet', () => {
+    // Around one vertex of parcel 3: the wall and the lesion on two vertices each, parcel 8 on three.
+    const rim = [0, 0, 25, 25, 1008, 1008, 1008];
+    const points = rim.map((code, n): [number, number, number] => [
+      Math.round(100 + 30 * Math.cos((2 * Math.PI * n) / 7)),
+      Math.round(100 + 30 * Math.sin((2 * Math.PI * n) / 7)),
+      code,
+    ]);
+    const { atlases, envelopes } = flat(
+      [[100, 100, 1003], ...points],
+      Uint32Array.from(rim.flatMap((_, n) => [0, 1 + n, 1 + ((n + 1) % 7)])),
+    );
+    expect([...atlases[0]!.vertexLabels!.left]).toEqual([3, -1, -1, -2, -2, 8, 8, 8]);
+    expect(() => checkRibbonCut(atlases[0]!, envelopes)).not.toThrow();
+  });
+
+  it('counts the cortex without a parcel over the pial area outside the lesion', () => {
+    // Three triangles of 200, 400 and 600 mm²: the wall's, the lesion's and a parcel's.
+    const triangle = (y: number, height: number, code: number): [number, number, number][] => [
+      [100, y, code],
+      [120, y, code],
+      [100, y + height, code],
+    ];
+    const { unparcelled } = flat(
+      [...triangle(20, 20, 0), ...triangle(60, 40, 25), ...triangle(120, 60, 1003)],
+      Uint32Array.from({ length: 9 }, (_, n) => n),
+    );
+    expect(unparcelled!.left).toBeCloseTo(200 / 800, 6);
+  });
+
+  it('gives a hemisphere no mean thickness where all its cortex is within 10 mm of the lesion', () => {
+    const { thickness } = flat(
+      [
+        [100, 100, 25],
+        [105, 100, 1003],
+        [100, 105, 1003],
+      ],
+      Uint32Array.of(0, 1, 2),
+      [
+        [50, 200, 2003],
+        [55, 200, 2003],
+        [50, 205, 2003],
+      ],
+    );
+    expect(thickness!.hemispheres).toEqual({
+      left: { mean_mm: null, vertices: 0 },
+      right: { mean_mm: 4, vertices: 3 },
+    });
+  });
+});
+
+describe('a cortex meshed around a lesion', () => {
+  // A hemisphere as above, a 6-voxel cube of its outer corner taken by the lesion.
+  const codes = new Uint16Array(GRID[0] * GRID[1] * GRID[2]);
+  for (let z = 94; z < 114; z++)
+    for (let y = 94; y < 114; y++)
+      for (let x = 94; x < 114; x++) {
+        const white = [x, y, z].every((v) => v >= 96 && v < 112);
+        const taken = [x, y, z].every((v) => v >= 108);
+        codes[at(x, y, z)] = taken ? 25 : white ? 2 : 1003;
+        codes[at(x + 46, y, z)] = white ? 41 : 2003;
+      }
+
+  /** How many vertices lie in the lesion's outer corner, 3 voxels or more from its edges. */
+  const inside = (positions: Float32Array) => {
+    let count = 0;
+    for (let v = 0; v < positions.length; v += 3) {
+      const [x, y, z] = [
+        128 - 1000 * positions[v]!,
+        128 - 1000 * positions[v + 1]!,
+        128 - 1000 * positions[v + 2]!,
+      ];
+      if (x > 111 && y > 111 && z > 111) count++;
+    }
+    return count;
+  };
+
+  it('leaves its surface open there, and draws the lesion as a structure of its voxels', () => {
+    const { atlases, structures } = buildAnatomy(codes, new Uint8Array(codes.length));
+    const [desikan] = atlases;
+    expect(desikan!.meshes.map(({ region }) => region.id)).toEqual([
+      'desikan:left:3',
+      'desikan:right:3',
+    ]);
+    expect(structures.map(({ region }) => region.id)).toEqual(['aseg:left:25']);
+    expect(structures[0]!.region.voxel_count).toBe(6 ** 3);
+    const [left] = desikan!.meshes;
+    expect(inside(left!.positions)).toBe(0);
+    expect(inside(structures[0]!.positions)).toBeGreaterThan(0);
+  });
+
+  it('encloses it in the hemisphere’s surface where it lies in the cerebrum, not in the brainstem', () => {
+    // A brainstem below the hemisphere, 4 voxels of it across taken by a second piece of the lesion.
+    const withStem = codes.slice();
+    for (let z = 100; z < 110; z++)
+      for (let y = 160; y < 180; y++)
+        for (let x = 100; x < 110; x++) {
+          const taken = [x, y - 65, z].every((v) => v >= 103 && v < 107);
+          withStem[at(x, y, z)] = taken ? 25 : 16;
+        }
+    const { envelopes, structures } = buildAnatomy(withStem, new Uint8Array(codes.length));
+    const { positions } = envelopes.find(
+      ({ hemisphere, boundary }) => hemisphere === 'left' && boundary === 'pial',
+    )!;
+    // The pial surface reaches the lesion's outer corner, which the cortex left does not.
+    expect(inside(positions)).toBeGreaterThan(0);
+    // None reaches the brainstem, from row 160: y is superior, in metres.
+    for (const envelope of envelopes)
+      expect(Math.min(...envelope.positions.filter((_, c) => c % 3 === 1))).toBeGreaterThan(
+        (128 - 120) / 1000,
+      );
+    expect(structures.find(({ region }) => region.id === 'aseg:left:25')!.region.voxel_count).toBe(
+      6 ** 3 + 4 ** 3,
+    );
   });
 });
 

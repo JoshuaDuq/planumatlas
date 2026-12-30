@@ -5,6 +5,7 @@
   the tables report has the section; it stays mounted so its open state survives a new selection.
 -->
 <script lang="ts">
+  import { en, fr } from '../../lib/core/i18n/areas/disordersPanel.ts';
   import type { Language, Manifest, Region } from '../../lib/types/index.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { stillShown } from '../../lib/ui/still-shown.ts';
@@ -60,7 +61,7 @@
     if (shown() && reported === subject) comparing = true;
   }
 
-  const copy = $derived(t(lang, 'disorders'));
+  const copy = $derived({ en, fr }[lang]);
   const reported = $derived(region ? reportedRegion(disorders, region.id, units) : null);
   const effects = $derived(reported ? effectsOf(disorders!, reported) : []);
   const measure = $derived(reported?.startsWith('aseg:') ? 'volume' : 'thickness');

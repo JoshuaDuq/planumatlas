@@ -241,42 +241,62 @@ function encloses(outer: Entry, inner: Entry, toOuter: Matrix4): boolean {
  * in its FreeSurfer MNI305 affine gives 2.6° and 2.4°. Box centres missed that yaw by 2°.
  */
 export function leftRightAxis(left: readonly Mesh[], right: readonly Mesh[]): Vector3 {
+  const { centroid: from } = vertexCentroid(left);
+  const { centroid: to } = vertexCentroid(right);
+  return to.sub(from).normalize();
+}
+
+/**
+ * The same axis from the parcels both hemispheres have, each pair counting by its smaller one. An
+ * opening in one hemisphere moves its whole centroid: one of 35 mm radius turned CDMD's axis by up to
+ * 13°, and this one by 1.5°.
+ */
+export function pairedLeftRightAxis(pairs: readonly (readonly [Mesh, Mesh])[]): Vector3 {
+  const axis = new Vector3();
+  for (const [left, right] of pairs) {
+    const from = vertexCentroid([left]);
+    const to = vertexCentroid([right]);
+    axis.addScaledVector(to.centroid.sub(from.centroid), Math.min(from.count, to.count));
+  }
+  if (!axis.length()) throw new Error('No parcel lies on both hemispheres.');
+  return axis.normalize();
+}
+
+/** How many vertices the meshes hold, and their mean position in the anatomy. */
+function vertexCentroid(meshes: readonly Mesh[]): { centroid: Vector3; count: number } {
   const matrix = new Matrix4();
-  const centroid = (meshes: readonly Mesh[]) => {
-    const sum = new Vector3();
-    let count = 0;
-    for (const mesh of meshes) {
-      const position = mesh.geometry.getAttribute('position');
-      const mean = new Vector3();
-      if (position instanceof BufferAttribute && position.array instanceof Float32Array) {
-        // The numbers its accessors would hand back, in their order, read where they lie: three
-        // calls a vertex over the whole cortex were twenty milliseconds of the first cortex frame.
-        const { array, itemSize } = position;
-        const end = position.count * itemSize;
-        let x = 0;
-        let y = 0;
-        let z = 0;
-        for (let at = 0; at < end; at += itemSize) {
-          x += array[at]!;
-          y += array[at + 1]!;
-          z += array[at + 2]!;
-        }
-        mean.set(x, y, z);
-      } else {
-        for (let i = 0; i < position.count; i++) {
-          mean.x += position.getX(i);
-          mean.y += position.getY(i);
-          mean.z += position.getZ(i);
-        }
+  const sum = new Vector3();
+  let count = 0;
+  for (const mesh of meshes) {
+    const position = mesh.geometry.getAttribute('position');
+    const mean = new Vector3();
+    if (position instanceof BufferAttribute && position.array instanceof Float32Array) {
+      // The numbers its accessors would hand back, in their order, read where they lie: three
+      // calls a vertex over the whole cortex were twenty milliseconds of the first cortex frame.
+      const { array, itemSize } = position;
+      const end = position.count * itemSize;
+      let x = 0;
+      let y = 0;
+      let z = 0;
+      for (let at = 0; at < end; at += itemSize) {
+        x += array[at]!;
+        y += array[at + 1]!;
+        z += array[at + 2]!;
       }
-      mean.divideScalar(position.count).applyMatrix4(anatomicalMatrixWorld(mesh, matrix));
-      sum.addScaledVector(mean, position.count);
-      count += position.count;
+      mean.set(x, y, z);
+    } else {
+      for (let i = 0; i < position.count; i++) {
+        mean.x += position.getX(i);
+        mean.y += position.getY(i);
+        mean.z += position.getZ(i);
+      }
     }
-    if (!count) throw new Error('A hemisphere holds no cortical vertices.');
-    return sum.divideScalar(count);
-  };
-  return centroid(right).sub(centroid(left)).normalize();
+    mean.divideScalar(position.count).applyMatrix4(anatomicalMatrixWorld(mesh, matrix));
+    sum.addScaledVector(mean, position.count);
+    count += position.count;
+  }
+  if (!count) throw new Error('A hemisphere holds no cortical vertices.');
+  return { centroid: sum.divideScalar(count), count };
 }
 
 /** A box's extent along a unit axis: the least and greatest projections of its corners. */

@@ -1,6 +1,7 @@
 // A scan atlas's region index at every vertex of its cortical envelopes: the `ribbon_labels` record
 // loadRibbonSources cuts parcel solids from (engine/tissues/solid-assets.ts).
 import { splitCortex, type Envelope, type ScanAtlas } from './anatomy.ts';
+import { IN_LESION } from './lesion/cortex.ts';
 
 type Side = 'left' | 'right';
 const SIDES: readonly Side[] = ['left', 'right'];
@@ -19,8 +20,8 @@ const same = (a: Uint32Array, b: Uint32Array) =>
 
 /**
  * Each envelope vertex's region, as an index into `region_ids`. A label's region is
- * `atlas:side:label`, as the scan names its parcels, so the medial wall and unlabelled vertices keep
- * their non-region ids. Throws unless the labels hold one value per vertex of the pial and white
+ * `atlas:side:label`, as the scan names its parcels, so the medial wall, unlabelled vertices and
+ * those a lesion takes keep their non-region ids. Throws unless the labels hold one value per vertex of the pial and white
  * envelopes; `checkRibbonCut` checks that they cut the parcels drawn.
  */
 export function scanRibbonLabels(
@@ -74,7 +75,9 @@ export function checkRibbonCut(
         .filter(({ region }) => region.hemisphere === side)
         .map((mesh) => [mesh.region.id, mesh]),
     );
-    const parcels = splitCortex(pial.index, vertexLabels[side]);
+    const parcels = splitCortex(pial.index, vertexLabels[side]).filter(
+      ({ label }) => label !== IN_LESION,
+    );
     const cut = parcels.every(({ label, index, vertices }) => {
       const mesh = drawn.get(`${entry.id}:${side}:${label}`);
       return mesh?.native && same(mesh.native, vertices) && same(mesh.index, index);

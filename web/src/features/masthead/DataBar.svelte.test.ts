@@ -92,6 +92,7 @@ const working = (progress: ScanProgress, share: number, opened = false): UserSca
   subject: false,
   lobules: null,
   view: { t1: null, labels: null, surfaces: {} },
+  review: null,
 });
 const failed = (): UserScanState => ({
   status: 'error',

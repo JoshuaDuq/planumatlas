@@ -374,6 +374,45 @@ test('a structure whose main piece holds under 80% of its surface says it is in 
   expect(await noted([2, 2, 2])).toBe(false);
 });
 
+test('NextBrain labels nothing in a lesion outlined on the scan', async () => {
+  // Over the right lateral nucleus, conformed voxels 139–146 along the first axis: the insula is clear of it.
+  const labels = structures();
+  box(labels, CROP, [49, 4, 4], [8, 20, 16], 57);
+  const level = await buildNextbrain(
+    await input({
+      labels: await through(Uint16Array.from(labels), new CompressionStream('gzip')),
+      // SuperSynth, run on the scan as it is, labels a fornix through the lesion.
+      outlines: await outlines(0, [[[50, 12, 8], [6, 4, 6], 199]]),
+    }),
+  );
+  expect(level.regions.map(({ id }) => id)).toEqual([
+    'nextbrain:left:7',
+    'nextbrain:left:215',
+    'nextbrain:left:216',
+    'nextbrain:left:9001',
+    'nextbrain:right:12035',
+  ]);
+  expect(readGlb(level.glb).map(({ name }) => name)).toEqual([
+    'nextbrain:left:215',
+    'nextbrain:left:9001',
+  ]);
+  expect(level.tissues.labels.map(({ name }) => name)).not.toContain('Right-lateral_nucleus');
+});
+
+test('the lesion’s own voxels say nothing of whose folder it is', () => {
+  const labels = structures();
+  // Half of each left structure is lesion, which SuperSynth labels as anatomy.
+  for (let n = 0; n < 6; n++) box(labels, CROP, [2 + 9 * n, 4, 8], [3, 6, 6], 25);
+  for (let n = 0; n < 6; n++) box(labels, CROP, [2 + 9 * n, 20, 8], [3, 6, 6], 57);
+  const scan = { labels: Uint16Array.from(labels), shape: CROP, toScanner: GRID_TO_SCANNER };
+  const image = {
+    shape: CROP,
+    voxelToWorld: GRID_TO_SCANNER,
+    volumes: [Float32Array.from(structures())],
+  } as unknown as NiftiImage;
+  expect(overlap(scan, image)).toBe(1);
+});
+
 test('a folder of another scan is refused, by where its deep structures lie', async () => {
   // Three of six voxels off: each structure's Dice is 0.5.
   await expect(buildNextbrain(await input({ outlines: await outlines(3) }))).rejects.toMatchObject({

@@ -171,6 +171,17 @@ describe('statisticsCsv', () => {
     ]);
   });
 
+  it('has no mean thickness row for a hemisphere a lesion leaves unmeasured', () => {
+    const rows = statisticsCsv(regions, {
+      ...statistics,
+      thickness: { ...statistics.thickness!, hemispheres: { left: null, right: 2.504 } },
+    })
+      .split('\n')
+      .filter((row) => row.includes('mean cortical thickness,,'));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toContain('mean cortical thickness,,right,,,,2.504,mm');
+  });
+
   it('names the averaging method when a subject lacks cortex labels', () => {
     const csv = statisticsCsv(regions, {
       ...statistics,

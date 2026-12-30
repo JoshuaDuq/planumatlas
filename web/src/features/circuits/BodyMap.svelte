@@ -24,7 +24,11 @@
     { value: 'all' as const, label: copy.all },
     ...BODY_PARTS.map((part) => ({ value: part, label: copy.parts[part] })),
   ]);
-  const footOffStrip = $derived(SIDES.map((side) => record.hemispheres[side].off_strip_share.foot));
+  const footOffStrip = $derived(
+    SIDES.map((side) => record.hemispheres[side].off_strip_share.foot).filter(
+      (share) => share !== null,
+    ),
+  );
   const sources = $derived<[string, string][]>([
     ['https://neurovault.org/collections/457/', copy.dataset],
     [record.citations[0]!, copy.task],
@@ -81,9 +85,12 @@
 
     <h3 class="heading">{copy.limits}</h3>
     <ul class="limits">
+      {#if record.lesion}<li>{copy.lesion}</li>{/if}
       <li>{copy.group(record.people)}</li>
       <li>{copy.floor(record.floor.d)}</li>
-      <li>{copy.strip(Math.min(...footOffStrip), Math.max(...footOffStrip))}</li>
+      {#if footOffStrip.length}
+        <li>{copy.strip(Math.min(...footOffStrip), Math.max(...footOffStrip))}</li>
+      {/if}
       <li>{copy.sensorimotor}</li>
       <li>{copy.five}</li>
     </ul>

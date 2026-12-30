@@ -33,6 +33,20 @@ export interface RegistrationCheck {
   folds: number;
 }
 
+/** The lesion the reader accepted (lesion/). */
+export interface LesionRecord {
+  /** SynthStroke's suggestion, or the reader's own mask `file`. */
+  from: 'suggestion' | 'file';
+  file?: string;
+  volumes_mm3: Record<Side, number>;
+  /**
+   * Whether the lesion was filled with the other hemisphere's tissue before the brain was labelled
+   * and the cortex fitted, and the share of that tissue that lies in the lesion itself.
+   */
+  filled: boolean;
+  mirrored_in_lesion: number;
+}
+
 export interface ScanStatistics {
   schema_version: 1;
   /**
@@ -81,10 +95,15 @@ export interface ScanStatistics {
     surfaces: number | null;
     registration: number | null;
     building: number;
+    /** Outlining, filling and labelling again around a lesion, without the reader's own time. */
+    lesion?: number;
     /** CerebNet's cerebellar lobules, labelled and meshed once the scan opened; absent before they ran. */
     lobules?: number | null;
   };
+  /** Without the triangles a lesion takes. */
   surfaces: Record<Side, SurfaceAreas> | null;
+  /** Of a scan whose reader accepted a lesion's outline. */
+  lesion?: LesionRecord;
   /**
    * On surfaces: the share of each hemisphere's pial area without a Desikan-Killiany parcel. Of a
    * scan it is measured on the segmentation's labels and kept through the registration; of a
@@ -98,7 +117,8 @@ export interface ScanStatistics {
    * (`cortexMeanThickness`).
    */
   thickness: {
-    hemispheres: Record<Side, number>;
+    /** Null where the lesion leaves no vertex measured. */
+    hemispheres: Record<Side, number | null>;
     regions: Record<string, [mean: number, sd: number]>;
   } | null;
   registration: Record<Side, RegistrationCheck> | null;
@@ -350,7 +370,7 @@ export function statisticsCsv(listed: readonly Region[], statistics: ScanStatist
   }
   for (const [side, mean] of Object.entries(statistics.thickness?.hemispheres ?? {})) {
     const source = statistics.input.cortex_labels === false ? 'positive thickness vertices' : '';
-    whole('mean cortical thickness', '', side, mean, 'mm', source);
+    if (mean !== null) whole('mean cortical thickness', '', side, mean, 'mm', source);
   }
   for (const region of statistics.surfaces ? regions : []) {
     if (region.kind === 'cortex' && region.surface_area_mm2 !== undefined) {

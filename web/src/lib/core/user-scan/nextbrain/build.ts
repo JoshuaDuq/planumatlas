@@ -11,6 +11,7 @@ import { invert } from '../conform.ts';
 import { glbRegion, writeGlb } from '../glb.ts';
 import { DISPLAY_GEOMETRY, labelBoxes, meshLabels, SMOOTHING, type Dims } from '../mesh.ts';
 import { mghToNifti } from '../mgh.ts';
+import { isLesion } from '../mindsnap.ts';
 import { ScanError } from '../scan-error.ts';
 import { volumeFile } from '../volume-file.ts';
 import { apply, multiply, scaled, type Matrix } from './affine.ts';
@@ -89,7 +90,10 @@ export function readLut(text: string): Map<number, { name: string; color: Rgb }>
   return table;
 }
 
-/** The median Dice of the deep structures of the scan's labels and SuperSynth's, in scanner RAS. */
+/**
+ * The median Dice of the deep structures of the scan's labels and SuperSynth's, in scanner RAS, outside
+ * a lesion outlined on the scan: SuperSynth labels it as anatomy.
+ */
 export function overlap(
   scan: { labels: Uint16Array; shape: Dims; toScanner: Matrix },
   outlines: NiftiImage,
@@ -109,6 +113,7 @@ export function overlap(
     for (let j = 0; j < ny; j++)
       for (let i = 0; i < nx; i++, voxel++) {
         const code = scan.labels[voxel]!;
+        if (isLesion(code)) continue;
         const [x, y, z] = apply(m, i, j, k).map(Math.round) as [number, number, number];
         const inside = x >= 0 && y >= 0 && z >= 0 && x < mx && y < my && z < mz;
         const other = inside ? data![x + mx * (y + my * z)]! : 0;
@@ -228,6 +233,26 @@ export function blockMajority(labels: Uint16Array, [nx, ny, nz]: Dims) {
   return { labels: out, shape };
 }
 
+/** Clears the labels of a volume (`toScan` its voxels to the scan's) in a lesion outlined on the scan. */
+export function clearLesion(
+  labels: Uint16Array | Float32Array,
+  [nx, ny, nz]: Dims,
+  toScan: Matrix,
+  scan: { labels: Uint16Array; shape: Dims },
+): void {
+  if (!scan.labels.some(isLesion)) return;
+  const [sx, sy, sz] = scan.shape;
+  let voxel = 0;
+  for (let k = 0; k < nz; k++)
+    for (let j = 0; j < ny; j++)
+      for (let i = 0; i < nx; i++, voxel++) {
+        if (!labels[voxel]) continue;
+        const [x, y, z] = apply(toScan, i, j, k).map(Math.round) as [number, number, number];
+        if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) continue;
+        if (isLesion(scan.labels[x + sx * (y + sy * z)]!)) labels[voxel] = 0;
+      }
+}
+
 /**
  * White matter, the cerebellar cortical layers and the cortical parcels are cut labels alone,
  * whatever their size: they enclose the nuclei, and the cortex has surfaces of its own.
@@ -289,6 +314,20 @@ export async function buildNextbrain(
   }
   const { labels, shape, origin } = join(sides, invert(gridToScanner));
   sides.length = 0;
+  const inScan = { labels: scan, shape: segmentation.shape };
+  const gridToScan = invert(corner);
+  clearLesion(
+    labels,
+    shape,
+    multiply(gridToScan, [...scaled(SPACING_MM, origin), [0, 0, 0, 1]]),
+    inScan,
+  );
+  clearLesion(
+    outlines.volumes[0]!,
+    outlines.shape,
+    multiply(gridToScan, multiply(invert(gridToScanner), outlines.voxelToWorld)),
+    inScan,
+  );
   for (let voxel = 0; voxel < labels.length; voxel++) {
     const base = labels[voxel]! % RIGHT;
     if (isMerged(base)) labels[voxel] = labels[voxel]! - base + MERGED.label;

@@ -2,6 +2,7 @@ import { Box3, Matrix4, Quaternion, Vector3 } from 'three';
 import type { Mesh } from 'three';
 import type { Region } from '../../types/index.ts';
 import { labelOf } from '../../core/catalog/labels.ts';
+import { isLesion } from '../../core/catalog/structure-groups.ts';
 import { CAMERA_RESPONSE, noOvershoot, springAt, springSettled } from '../../core/spring.ts';
 import { prefersReducedMotion } from '../render/camera-motion.ts';
 import type { WhiteMatterSurfaces } from '../tissues/white-matter-surfaces.ts';
@@ -10,6 +11,7 @@ import {
   deepShifts,
   hemisphereShifts,
   leftRightAxis,
+  pairedLeftRightAxis,
   restBox,
   shiftMesh,
 } from './explode.ts';
@@ -31,6 +33,8 @@ interface ExplodeMotion {
   /** Under reduced motion it arrives with the next frame, with no way between. */
   jump: boolean;
 }
+
+const regionIdOf = (mesh: Mesh) => mesh.userData['region_id'] as string;
 
 /** What placement reads of the model: its layers and which of them are shown. */
 export interface PlacementSource {
@@ -117,17 +121,24 @@ export class Placement {
    * The rotation taking world x onto the brain's own left–right axis (`leftRightAxis`): the scan's roll
    * and yaw, not its pitch. Named views, the orbit and the orientation letters are squared to it, and the
    * exploded view lays out along it. Every cortical atlas tiles one pial surface, so the first measured
-   * serves for all.
+   * serves for all. A lesion leaves an opening in it, so a scan with one is measured pair by pair.
    */
   get anatomicalFrame(): Quaternion {
     if (!this.frame) {
       const cortex = this.source.layers.get(this.source.atlas())!.meshes;
       const side = (hemisphere: string) =>
         cortex.filter((mesh) => mesh.userData['hemisphere'] === hemisphere);
-      this.frame = new Quaternion().setFromUnitVectors(
-        new Vector3(1, 0, 0),
-        leftRightAxis(side('left'), side('right')),
-      );
+      const lesioned = [...this.source.regions.values()].some(isLesion);
+      const axis = lesioned
+        ? pairedLeftRightAxis(
+            side('left').flatMap((left) => {
+              const mirror = regionIdOf(left).replace(':left:', ':right:');
+              const right = cortex.find((mesh) => regionIdOf(mesh) === mirror);
+              return right ? [[left, right] as const] : [];
+            }),
+          )
+        : leftRightAxis(side('left'), side('right'));
+      this.frame = new Quaternion().setFromUnitVectors(new Vector3(1, 0, 0), axis);
     }
     return this.frame;
   }
@@ -225,7 +236,8 @@ export class Placement {
 
   /**
    * Internal pieces expand radially, with interlocking regions kept together. The cord stays on
-   * the brainstem, and the hemispheres open just clear of the resulting internal layout.
+   * the brainstem, and the hemispheres open just clear of the resulting internal layout. A lesion
+   * goes with its hemisphere, whose opening it fills.
    */
   private shifts(): Map<Mesh, Vector3> {
     const { manifest, regions, layers, whiteMatterSurfaces } = this.source;
@@ -245,7 +257,9 @@ export class Placement {
       }
       return side as 'left' | 'right';
     };
-    for (const mesh of cortex) halves[sideOf(mesh)].union(restBox(mesh));
+    const internal = layers.get(detailId)!.meshes;
+    const lesions = internal.filter((mesh) => isLesion(regions.get(regionIdOf(mesh))!));
+    for (const mesh of [...cortex, ...lesions]) halves[sideOf(mesh)].union(restBox(mesh));
     // A structure drawn in parts moves whole: each part travels as the unit that holds it.
     const wholes = new Map<string, Region>();
     for (const unit of regions.values()) {
@@ -258,8 +272,9 @@ export class Placement {
     const groups = new Map<string, Mesh[]>();
     // A lateral structure's group under its side-free name and side, to find its mirror image.
     const sided = new Map<string, string>();
-    for (const mesh of layers.get(detailId)!.meshes) {
-      const part = regions.get(mesh.userData['region_id'] as string)!;
+    for (const mesh of internal) {
+      if (lesions.includes(mesh)) continue;
+      const part = regions.get(regionIdOf(mesh))!;
       const region = wholes.get(part.id) ?? part;
       const label = labelOf(region, 'en');
       if (!label) throw new Error(`No anatomical system holds ${region.id}.`);
@@ -306,7 +321,7 @@ export class Placement {
     for (const [mesh, shift] of shifts) deep.union(restBox(mesh).translate(shift));
     const across = new Vector3(1, 0, 0).applyQuaternion(this.anatomicalFrame);
     const sideways = hemisphereShifts(halves.left, halves.right, deep, across);
-    for (const mesh of [...cortex, ...(whiteMatterSurfaces?.meshes ?? [])]) {
+    for (const mesh of [...cortex, ...lesions, ...(whiteMatterSurfaces?.meshes ?? [])]) {
       shifts.set(mesh, sideways[sideOf(mesh)]);
     }
     this.shiftCache = { key, shifts };

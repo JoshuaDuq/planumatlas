@@ -49,7 +49,7 @@ const record: LanguageNetworkRecord = {
 
 afterEach(() => cleanup());
 
-function mount(lang: Language = 'en', map = 'language-network') {
+function mount(lang: Language = 'en', map = 'language-network', shown = record) {
   const current = {
     explorer: 'circuits',
     lang,
@@ -58,7 +58,7 @@ function mount(lang: Language = 'en', map = 'language-network') {
   const model = createLanguageNetworkExplorer({
     view: { current } as unknown as Pick<ViewStore, 'current'>,
     excursions: { openCortexMap: async () => undefined },
-    record,
+    record: shown,
   });
   render(LanguageNetwork, { props: { model } });
   flushSync();
@@ -84,6 +84,16 @@ test("LANG-07 the table gives each hemisphere's cortex at each share, the note i
     .toBeVisible();
   await expect.element(page.getByText(/A group overlap of 804 other people/)).toBeVisible();
   await expectAxeClean();
+});
+
+test('a scan with a lesion says so among the limits and gives no left share', async () => {
+  mount();
+  expect(page.getByText(panelEn.lesion).elements()).toEqual([]);
+  cleanup();
+  mount('en', 'language-network', { ...record, lesion: true, left_share: null });
+  await expect.element(page.getByText(panelEn.lesion)).toBeVisible();
+  await expect.element(page.getByText(/highest share is 90% on the left/)).toBeVisible();
+  expect(page.getByText(/The left hemisphere holds/).elements()).toEqual([]);
 });
 
 test('LANG-07 in French the percentages take a narrow no-break space', () => {

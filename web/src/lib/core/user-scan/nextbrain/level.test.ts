@@ -156,6 +156,28 @@ test('on a scan with lobules the level draws them, not the whole cerebellar cort
   ]);
 });
 
+test('the level draws an outlined lesion, which NextBrain does not label', () => {
+  const lesioned = scan();
+  const manifest = parsed(lesioned, 'manifest.json');
+  const lesions = ['aseg:left:25', 'aseg:right:57'];
+  manifest['regions'].push(...lesions.map((id) => region(id)));
+  lesioned.set('manifest.json', json(manifest));
+  lesioned.set('structures.glb', glb([...ASEG, ...lesions]));
+  const files = withNextbrain(lesioned, added());
+  expect(names(files.get('nextbrain.glb'))).toEqual([
+    'nextbrain:left:200',
+    'aseg:left:4',
+    'aseg:left:8',
+    'aseg:midline:251',
+    ...lesions,
+  ]);
+  const drawnIn = new Map(
+    parsed(files, 'manifest.json')['regions'].map((r: Region) => [r.id, r.also_drawn_in]),
+  );
+  for (const id of lesions) expect(drawnIn.get(id)).toEqual(['nextbrain']);
+  expect(contents(withoutNextbrain(files))).toEqual(contents(lesioned));
+});
+
 test('a scan without the level is the scan before it', () => {
   for (const lobules of [false, true]) {
     const before = scan(lobules);

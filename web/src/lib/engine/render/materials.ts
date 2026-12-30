@@ -10,6 +10,7 @@ import type {
 } from 'three';
 import type { Region } from '../../types/index.ts';
 import { VISUAL_RESPONSE_THRESHOLD } from '../../core/learning/visual-field.ts';
+import { isLesion } from '../../core/catalog/structure-groups.ts';
 import { SULC_RAMP, sulcExtent } from '../../core/catalog/sulcal-depth.ts';
 import { POSITIVE_RAMP } from '../../core/user-map/display.ts';
 import {
@@ -205,6 +206,9 @@ const WHITE_PATHWAYS = new Set([
   'habenular commissure',
 ]);
 
+/** A lesion keeps its published colour (user-scan/mindsnap.ts): as grey matter it would read as healthy. */
+const LESION_COLOR = '#ee88ff';
+
 /** Display colours describe tissue classes, never a measured tissue albedo. */
 export function tissueColor(
   region: { tissue?: string; kind?: string; source_name?: string },
@@ -213,6 +217,7 @@ export function tissueColor(
   const named = region.tissue ? palette[region.tissue as keyof TissuePalette] : undefined;
   if (named) return named;
   if (region.kind === 'non-region') return palette.unlabelled;
+  if (isLesion(region)) return LESION_COLOR;
   if (region.kind === 'cortex') return palette.cortex;
   // A region without a name matches no pattern, so it is gray matter.
   const name = region.source_name ?? '';

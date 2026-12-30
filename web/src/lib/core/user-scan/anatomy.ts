@@ -13,13 +13,23 @@ import {
   type Networks17Entry,
 } from './group-maps.ts';
 import { boxOf, crop, labelBoxes, march, meshLabels, smoothDisplay, type Dims } from './mesh.ts';
+import {
+  IN_LESION,
+  lesionDistance,
+  takeCutOff,
+  UNMEASURED_MM,
+  withoutHindbrainLesion,
+} from './lesion/cortex.ts';
 import { castSurfaces, checkCast, type Occlusion } from './occlusion.ts';
 import {
   ASEG_LABELS,
   DESIKAN_LABELS,
+  LESION_CODES,
   UNKNOWN_COLOR,
+  asegLabel,
   describeRegion,
   isCortex,
+  isLesion,
   regionId,
   unknownRegion,
 } from './mindsnap.ts';
@@ -74,14 +84,20 @@ export const NEUTRAL_SHADING = { sulc: -1, openness: 1 } as const;
 
 /** The aseg structures each hemisphere's surfaces enclose with its cortex; cerebellum and brainstem stay out. */
 const ENCLOSED: Record<Side, readonly number[]> = {
-  left: [2, 4, 5, 10, 11, 12, 13, 17, 18, 26, 28],
-  right: [41, 43, 44, 49, 50, 51, 52, 53, 54, 58, 60],
+  left: [2, 4, 5, 10, 11, 12, 13, 17, 18, LESION_CODES.left, 26, 28],
+  right: [41, 43, 44, 49, 50, 51, 52, 53, 54, LESION_CODES.right, 58, 60],
 };
 const CORTEX_OFFSET: Record<Side, number> = { left: 1000, right: 2000 };
 const SIDES: readonly Side[] = ['left', 'right'];
 
-/** The structures the aseg level draws: every aseg code mindsnap labels but white matter and CSF. */
-export const STRUCTURE_CODES: readonly number[] = [...ASEG_LABELS.keys()].filter(regionId);
+/**
+ * The structures the aseg level draws: every aseg code mindsnap labels but white matter and CSF, and
+ * an outlined lesion.
+ */
+export const STRUCTURE_CODES: readonly number[] = [
+  ...[...ASEG_LABELS.keys()].filter(regionId),
+  ...Object.values(LESION_CODES),
+];
 
 export interface ScanMesh {
   region: Region;
@@ -194,7 +210,10 @@ export interface ScanAtlas {
    * label, an entry of `labels`.
    */
   ribbon?: { voxels: Int32Array; values: Uint16Array; labels: CutLabel[] };
-  /** On a fitted cortex: the atlas's source_label_id at every vertex of TopoFit's surfaces, -1 for none. */
+  /**
+   * On a fitted cortex: the atlas's source_label_id at every vertex of TopoFit's surfaces, -1 for none
+   * and IN_LESION where the lesion takes it.
+   */
   vertexLabels?: Record<Side, Int16Array>;
 }
 
@@ -214,12 +233,14 @@ export interface ScanAnatomy {
   /** On a fitted cortex: the thickness key's range, and each hemisphere's mean over its measured vertices. */
   thickness?: {
     display_range_mm: [number, number];
-    hemispheres: Record<Side, { mean_mm: number; vertices: number }>;
+    hemispheres: Record<Side, { mean_mm: number | null; vertices: number }>;
     /** The thickness at every vertex of TopoFit's surfaces, mm; 0 where none was measured. */
     fields: Record<Side, Float32Array>;
   };
   /** Where the surfaces carry FreeSurfer's sulcal depth: its lowest and highest value, and every vertex's, mm. */
   sulc?: { range_mm: [number, number]; fields: Record<Side, Float32Array> };
+  /** Where the labels hold an outlined lesion: 1 at each cortex vertex it takes, in no atlas's region. */
+  inLesion?: Record<Side, Uint8Array>;
 }
 
 const linear = (x: number, y: number, z: number, row: readonly number[]) =>
@@ -404,7 +425,7 @@ function structureMeshes(codes: Uint16Array, placed: Placed): ScanMesh[] {
           centroid_ras_mm,
           anchor_ras_mm,
         },
-        color: ASEG_LABELS.get(label)!.color,
+        color: asegLabel(label)!.color,
         positions,
         normals: vertexNormals(positions, index),
         index,
@@ -457,7 +478,10 @@ function insideCodes(
 export interface HemisphereCortex {
   pial: { positions: Float32Array; index: Uint32Array };
   white: { positions: Float32Array; index: Uint32Array };
-  /** Each pial vertex's cortical code, or 0 where no cortical voxel is beside it (the medial wall). */
+  /**
+   * Each pial vertex's cortical code, its side's lesion code where a lesion takes it, or 0 where no
+   * cortical voxel is beside it (the medial wall).
+   */
   parcels: Uint16Array;
   /** The scan at each pial vertex's mid-thickness. */
   t1: Float32Array;
@@ -484,7 +508,7 @@ function marchedCortex(
   const pial = enclosingSurface(codes, boxes, [...ENCLOSED[side], ...cortexCodes]);
   const white = enclosingSurface(codes, boxes, [...ENCLOSED[side]]);
   const beside = insideCodes(pial.raw.positions, pial.mask, pial.origin, pial.size, codes);
-  const parcels = beside.map((code) => (isCortex(code) ? code : 0));
+  const parcels = beside.map((code) => (isCortex(code) || isLesion(code) ? code : 0));
 
   // The scan at mid-thickness: inward along the voxel-space normal, outward for this winding.
   const voxelNormals = vertexNormals(pial.smoothed, pial.raw.index);
@@ -519,13 +543,16 @@ function rasToWorld(ras: Float32Array): Float32Array {
 /**
  * One hemisphere's cortex from TopoFit's surfaces: a vertex takes the first of its side's cortical
  * codes found along its white-to-pial segment (PARCEL_DEPTHS, nearest voxel), and reads the scan at
- * mid-thickness.
+ * mid-thickness. Where the scan has a lesion, `fromLesion` is each voxel's distance from it
+ * (lesion/cortex.ts): a vertex whose mid-thickness lies in the lesion, or on a small piece of cortex
+ * the lesion cuts off, is the lesion's, and one within UNMEASURED_MM of it has no thickness.
  */
 export function fittedCortex(
   codes: Uint16Array,
   t1: Uint8Array,
   surfaces: HemisphereSurfaces,
   side: Side,
+  fromLesion = lesionDistance(codes, GRID),
 ): HemisphereCortex {
   const { white, pial, faces } = surfaces;
   const count = pial.length / 3;
@@ -541,6 +568,7 @@ export function fittedCortex(
   ];
   const parcels = new Uint16Array(count);
   const t1Field = new Float32Array(count);
+  const distance = new Float32Array(fromLesion ? count : 0);
   for (let v = 0; v < count; v++) {
     const at = (depth: number) =>
       voxel(
@@ -558,9 +586,23 @@ export function fittedCortex(
       }
     }
     t1Field[v] = trilinear(t1, GRID, ...at(0.5));
+    if (fromLesion) {
+      const [x, y, z] = at(0.5).map((value) => Math.min(Math.max(Math.round(value), 0), nx - 1));
+      distance[v] = fromLesion[x! + nx * (y! + ny * z!)]!;
+    }
   }
-  const thickness =
-    surfaces.thickness ?? vertexThickness(white, pial, faces).map((mm, v) => (parcels[v] ? mm : 0));
+  if (fromLesion) {
+    const inLesion = Uint8Array.from(distance, (mm) => +!mm);
+    takeCutOff(faces, inLesion);
+    inLesion.forEach((taken, v) => {
+      if (taken) parcels[v] = LESION_CODES[side];
+    });
+  }
+  const measured = (v: number) =>
+    isCortex(parcels[v]!) && (!fromLesion || distance[v]! >= UNMEASURED_MM);
+  const thickness = (surfaces.thickness ?? vertexThickness(white, pial, faces)).map((mm, v) =>
+    (surfaces.thickness && !fromLesion) || measured(v) ? mm : 0,
+  );
   return {
     pial: { positions: rasToWorld(pial), index: faces },
     white: { positions: rasToWorld(white), index: faces },
@@ -570,6 +612,10 @@ export function fittedCortex(
     grayVolume: vertexGrayVolume(surfaces, thickness),
   };
 }
+
+/** Each pial vertex's index in aparc (its code less 1000 or 2000), -1 on the medial wall, IN_LESION in a lesion. */
+const labelsOf = ({ parcels }: HemisphereCortex) =>
+  Int16Array.from(parcels, (code) => (isLesion(code) ? IN_LESION : code ? code % 1000 : -1));
 
 /** One label's share of a hemisphere's cortex. */
 interface Parcel {
@@ -681,13 +727,22 @@ function parcelMesh<Bytes extends string = never>(
   };
 }
 
-/** The share of a hemisphere's pial area on the triangles `splitCortex` gives no label of the volume. */
+/**
+ * The share of a hemisphere's pial area on the triangles `splitCortex` gives no label of the volume;
+ * the lesion's triangles are left out of both.
+ */
 function unparcelledShare(cortex: HemisphereCortex): number {
   const { positions, index } = cortex.pial;
-  const none = splitCortex(index, cortex.parcels).find(({ label }) => label === 0);
-  if (!none) return 0;
-  const corners = Uint32Array.from(none.index, (local) => none.vertices[local]!);
-  return meshArea(positions, corners) / meshArea(positions, index);
+  const parcels = splitCortex(index, labelsOf(cortex));
+  const area = (of: number) => {
+    const parcel = parcels.find(({ label }) => label === of);
+    if (!parcel) return 0;
+    return meshArea(
+      positions,
+      Uint32Array.from(parcel.index, (local) => parcel.vertices[local]!),
+    );
+  };
+  return area(-1) / (meshArea(positions, index) - area(IN_LESION));
 }
 
 /**
@@ -722,25 +777,29 @@ function desikanMeshes(
 ): ScanMesh[] {
   const offset = CORTEX_OFFSET[side];
   const owned = verticesByLabel(cortex.parcels);
-  return splitCortex(cortex.pial.index, cortex.parcels, alone).map((parcel) => {
-    const { mesh, surface, thickness } = parcelMesh(cortex, normals, parcel);
-    const code = parcel.label;
-    const own = code ? (owned.get(code) ?? []) : [];
-    const region: Region = code
-      ? (() => {
-          const { centroid_ras_mm, anchor_ras_mm } = placed.get(code)!;
-          return { ...describeRegion(code), ...surface, centroid_ras_mm, anchor_ras_mm };
-        })()
-      : { ...unknownRegion(side), ...surface };
-    return {
-      region,
-      color: code ? DESIKAN_LABELS.get(code - offset)!.color : UNKNOWN_COLOR,
-      ...mesh,
-      ...(thickness && {
-        thickness: regionMeasures(cortex, thickness, own, false),
-      }),
-    };
-  });
+  // The lesion's share is no parcel: the cortex is open there.
+  const parcels = splitCortex(cortex.pial.index, labelsOf(cortex), alone);
+  return parcels
+    .filter(({ label }) => label !== IN_LESION)
+    .map((parcel) => {
+      const { mesh, surface, thickness } = parcelMesh(cortex, normals, parcel);
+      const code = parcel.label < 0 ? 0 : offset + parcel.label;
+      const own = code ? (owned.get(code) ?? []) : [];
+      const region: Region = code
+        ? (() => {
+            const { centroid_ras_mm, anchor_ras_mm } = placed.get(code)!;
+            return { ...describeRegion(code), ...surface, centroid_ras_mm, anchor_ras_mm };
+          })()
+        : { ...unknownRegion(side), ...surface };
+      return {
+        region,
+        color: code ? DESIKAN_LABELS.get(code - offset)!.color : UNKNOWN_COLOR,
+        ...mesh,
+        ...(thickness && {
+          thickness: regionMeasures(cortex, thickness, own, false),
+        }),
+      };
+    });
 }
 
 function hemisphereEnvelopes(
@@ -784,9 +843,14 @@ const annotationColor = (value: number): Rgb => [
 
 /**
  * Each cortical voxel of the grid and the nearest pial or white vertex of its hemisphere, as
- * brain_model projects a surface atlas into the cut (validate_volumes.py).
+ * brain_model projects a surface atlas into the cut (validate_volumes.py). A vertex the lesion takes
+ * is passed over.
  */
-function ribbonOf(codes: Uint16Array, surfaces: TopoFitSurfaces) {
+function ribbonOf(
+  codes: Uint16Array,
+  surfaces: TopoFitSurfaces,
+  inLesion: ScanAnatomy['inLesion'],
+) {
   const voxels: number[] = [];
   const sides: number[] = [];
   const vertices: number[] = [];
@@ -807,7 +871,11 @@ function ribbonOf(codes: Uint16Array, surfaces: TopoFitSurfaces) {
     targets.set(pial);
     targets.set(white, pial.length);
     const count = pial.length / 3;
-    nearestPoints(points, targets, 2).forEach((vertex, n) => {
+    const taken = inLesion?.[side];
+    const nearest = taken
+      ? nearestPoints(points, targets, 2, (_, vertex) => !taken[vertex % count])
+      : nearestPoints(points, targets, 2);
+    nearest.forEach((vertex, n) => {
       voxels.push(own[n]!);
       sides.push(s);
       vertices.push(vertex % count);
@@ -834,8 +902,22 @@ function fittedAtlases(
   surfaces: TopoFitSurfaces,
   cortices: readonly HemisphereCortex[],
   normals: readonly Float32Array[],
-  layers: AtlasLayers,
+  given: AtlasLayers,
+  inLesion: ScanAnatomy['inLesion'],
 ): { atlases: ScanAtlas[]; maps: ScanMaps } {
+  // No atlas labels a vertex the lesion takes.
+  const labels = (side: Side) => {
+    const own = given.labels[HEMI[side]];
+    const taken = inLesion?.[side];
+    if (!taken) return own;
+    return Object.fromEntries(
+      Object.entries(own).map(([atlas, values]) => [
+        atlas,
+        values.map((label, vertex) => (taken[vertex] ? IN_LESION : label)),
+      ]),
+    ) as AtlasLabels;
+  };
+  const layers = { ...given, labels: { lh: labels('left'), rh: labels('right') } };
   const records = new Map(layers.regions.map((region) => [region.id, region]));
   const record = (atlas: string, side: Side, label: number) => {
     const found = records.get(`${atlas}:${side}:${label}`);
@@ -854,20 +936,20 @@ function fittedAtlases(
   };
   const networkFields = SIDES.map((side) =>
     Uint8Array.from(layers.labels[HEMI[side]].schaefer, (label) =>
-      networkOf(record('schaefer', side, label).source_name!),
+      label === IN_LESION ? 0 : networkOf(record('schaefer', side, label).source_name!),
     ),
   );
   const networks17 = layers.networks17.networks;
   const fields17 = SIDES.map((side) =>
     Uint8Array.from(layers.labels[HEMI[side]].schaefer, (label) =>
-      network17Of(record('schaefer', side, label), networks17),
+      label === IN_LESION ? 0 : network17Of(record('schaefer', side, label), networks17),
     ),
   );
-  // The medial wall, which Desikan-Killiany labels as no region, takes no value.
+  // The medial wall, which Desikan-Killiany labels as no region, and the lesion take no value.
   const cortical = SIDES.map((side) =>
     Uint8Array.from(
       layers.labels[HEMI[side]].desikan,
-      (label) => +(record('desikan', side, label).kind === 'cortex'),
+      (label) => +(label !== IN_LESION && record('desikan', side, label).kind === 'cortex'),
     ),
   );
   const language = SIDES.map((side, s) => {
@@ -890,7 +972,7 @@ function fittedAtlases(
   if (entries.length !== FSAVERAGE_ATLASES.length) {
     throw new Error('The default anatomy lacks one of fsaverage’s atlases');
   }
-  const ribbon = ribbonOf(codes, surfaces);
+  const ribbon = ribbonOf(codes, surfaces, inLesion);
   const [nx, ny] = GRID;
   const voxelRas = (i: number) =>
     surfaceRas(i % nx, Math.floor(i / nx) % ny, Math.floor(i / (nx * ny)));
@@ -911,60 +993,63 @@ function fittedAtlases(
       const labels = layers.labels[HEMI[side]][atlas];
       const { pial, white } = surfaces[HEMI[side]];
       const owned = verticesByLabel(labels);
-      return splitCortex(cortices[s]!.pial.index, labels).map((parcel): ScanMesh => {
-        const source = record(atlas, side, parcel.label);
-        const { mesh, surface, thickness, bytes } = parcelMesh(
-          cortices[s]!,
-          normals[s]!,
-          parcel,
-          { _NETWORK: networkFields[s]! },
-          { networks17: fields17[s]!, language: language[s]!, body: body[s]! },
-        );
-        const own = owned.get(parcel.label) ?? [];
-        const counts = new Uint32Array(networks.length + 1);
-        for (const vertex of own) counts[networkFields[s]![vertex]!]!++;
-        const assigned = own.length - counts[0]!;
-        const shares = networks
-          .map((network, n) => ({ network, fraction: counts[n + 1]! / assigned }))
-          .filter(({ fraction }) => fraction > 0)
-          .sort((a, b) => b.fraction - a.fraction);
-        const voxels = voxelsOf.get(`${s}:${parcel.label}`);
-        const points = voxels
-          ? voxels.map(voxelRas)
-          : own.map((v) => [0, 1, 2].map((k) => (pial[v * 3 + k]! + white[v * 3 + k]!) / 2));
-        const centroid = [0, 1, 2].map(
-          (k) => points.reduce((sum, point) => sum + point[k]!, 0) / points.length,
-        ) as [number, number, number];
-        const anchor = points.reduce((best, point) =>
-          distance2(point, centroid) < distance2(best, centroid) ? point : best,
-        ) as [number, number, number];
-        return {
-          region: {
-            ...(Object.fromEntries(
-              ATLAS_FIELDS.filter((field) => field in source).map((field) => [
-                field,
-                source[field],
-              ]),
-            ) as unknown as Region),
-            source_vertex_count: own.length,
-            networks: assigned ? shares : [],
-            ...surface,
-            ...(source.kind === 'cortex' && { centroid_ras_mm: centroid, anchor_ras_mm: anchor }),
-          },
-          color: labelColor(source),
-          ...mesh,
-          thickness:
-            source.kind === 'cortex'
-              ? regionMeasures(
-                  cortices[s]!,
-                  thickness!,
-                  own,
-                  layers.ownAnnotations?.includes(atlas) === true,
-                )
-              : { bytes: thickness!, region: null, volume: null, vertices: null },
-          maps: { ...bytes, counts17: networkCounts(fields17[s]!, own, networks17) },
-        };
-      });
+      const parcels = splitCortex(cortices[s]!.pial.index, labels);
+      return parcels
+        .filter(({ label }) => label !== IN_LESION)
+        .map((parcel): ScanMesh => {
+          const source = record(atlas, side, parcel.label);
+          const { mesh, surface, thickness, bytes } = parcelMesh(
+            cortices[s]!,
+            normals[s]!,
+            parcel,
+            { _NETWORK: networkFields[s]! },
+            { networks17: fields17[s]!, language: language[s]!, body: body[s]! },
+          );
+          const own = owned.get(parcel.label) ?? [];
+          const counts = new Uint32Array(networks.length + 1);
+          for (const vertex of own) counts[networkFields[s]![vertex]!]!++;
+          const assigned = own.length - counts[0]!;
+          const shares = networks
+            .map((network, n) => ({ network, fraction: counts[n + 1]! / assigned }))
+            .filter(({ fraction }) => fraction > 0)
+            .sort((a, b) => b.fraction - a.fraction);
+          const voxels = voxelsOf.get(`${s}:${parcel.label}`);
+          const points = voxels
+            ? voxels.map(voxelRas)
+            : own.map((v) => [0, 1, 2].map((k) => (pial[v * 3 + k]! + white[v * 3 + k]!) / 2));
+          const centroid = [0, 1, 2].map(
+            (k) => points.reduce((sum, point) => sum + point[k]!, 0) / points.length,
+          ) as [number, number, number];
+          const anchor = points.reduce((best, point) =>
+            distance2(point, centroid) < distance2(best, centroid) ? point : best,
+          ) as [number, number, number];
+          return {
+            region: {
+              ...(Object.fromEntries(
+                ATLAS_FIELDS.filter((field) => field in source).map((field) => [
+                  field,
+                  source[field],
+                ]),
+              ) as unknown as Region),
+              source_vertex_count: own.length,
+              networks: assigned ? shares : [],
+              ...surface,
+              ...(source.kind === 'cortex' && { centroid_ras_mm: centroid, anchor_ras_mm: anchor }),
+            },
+            color: labelColor(source),
+            ...mesh,
+            thickness:
+              source.kind === 'cortex'
+                ? regionMeasures(
+                    cortices[s]!,
+                    thickness!,
+                    own,
+                    layers.ownAnnotations?.includes(atlas) === true,
+                  )
+                : { bytes: thickness!, region: null, volume: null, vertices: null },
+            maps: { ...bytes, counts17: networkCounts(fields17[s]!, own, networks17) },
+          };
+        });
     });
     const drawn = new Set(meshes.map(({ region }) => region.id));
     const cutLabels: CutLabel[] = SIDES.flatMap((side) =>
@@ -1017,6 +1102,7 @@ function fittedAtlases(
         strip: strip[s]!,
       },
       layers.bodyMap.parts,
+      Boolean(inLesion),
     ),
   });
   return {
@@ -1034,6 +1120,7 @@ function fittedAtlases(
         ...languageSummary(
           { left: hemisphere(0), right: hemisphere(1) },
           layers.languageNetwork.levels,
+          Boolean(inLesion),
         ),
         ribbon: {
           voxels: ribbon.voxels,
@@ -1136,8 +1223,6 @@ export function limitJunctions(
   }
 }
 
-const parcelIndex = (code: number) => (code ? code % 1000 : -1);
-
 /** Both hemispheres' sulcal depth and its span, where the surfaces carry it. */
 function sulcalDepth(surfaces: TopoFitSurfaces | undefined): ScanAnatomy['sulc'] {
   if (!surfaces?.lh.sulc && !surfaces?.rh.sulc) return undefined;
@@ -1166,9 +1251,13 @@ export function scanCortices(
 ): HemisphereCortex[] {
   const voxels = GRID[0] * GRID[1] * GRID[2];
   if (codes.length !== voxels || t1.length !== voxels) throw new Error('Expected 256³ volumes');
-  if (surfaces) return SIDES.map((side) => fittedCortex(codes, t1, surfaces[HEMI[side]], side));
-  const boxes = labelBoxes(codes, GRID);
-  return SIDES.map((side) => marchedCortex(codes, t1, boxes, side));
+  if (surfaces) {
+    const fromLesion = lesionDistance(codes, GRID);
+    return SIDES.map((side) => fittedCortex(codes, t1, surfaces[HEMI[side]], side, fromLesion));
+  }
+  const enclosed = withoutHindbrainLesion(codes, GRID);
+  const boxes = labelBoxes(enclosed, GRID);
+  return SIDES.map((side) => marchedCortex(enclosed, t1, boxes, side));
 }
 
 /**
@@ -1194,6 +1283,12 @@ export function buildAnatomy(
     });
   }
   const normals = cortices.map(({ pial }) => vertexNormals(pial.positions, pial.index));
+  const inLesion = cortices.some(({ parcels }) => parcels.some(isLesion))
+    ? {
+        left: Uint8Array.from(cortices[0]!.parcels, (code) => +isLesion(code)),
+        right: Uint8Array.from(cortices[1]!.parcels, (code) => +isLesion(code)),
+      }
+    : undefined;
   const facing = surfaces
     ? []
     : facingVertices(cortices[0]!.pial.positions, cortices[1]!.pial.positions);
@@ -1201,13 +1296,16 @@ export function buildAnatomy(
   const hemisphere = (thickness: Float32Array) => {
     const vertices = thickness.keys();
     return {
-      mean_mm: meanThickness(thickness, vertices)![0],
+      mean_mm: meanThickness(thickness, vertices)?.[0] ?? null,
       vertices: thickness.filter(Boolean).length,
     };
   };
   return {
     ...(surfaces && layers
-      ? { ...fittedAtlases(codes, surfaces, cortices, normals, layers), networks: layers.networks }
+      ? {
+          ...fittedAtlases(codes, surfaces, cortices, normals, layers, inLesion),
+          networks: layers.networks,
+        }
       : {
           atlases: [
             {
@@ -1215,11 +1313,10 @@ export function buildAnatomy(
               meshes: SIDES.flatMap((side, s) =>
                 desikanMeshes(cortices[s]!, normals[s]!, placed, side, facing[s]),
               ),
-              // aparc's index of each vertex's code (1000 or 2000 more).
               ...(surfaces && {
                 vertexLabels: {
-                  left: Int16Array.from(cortices[0]!.parcels, parcelIndex),
-                  right: Int16Array.from(cortices[1]!.parcels, parcelIndex),
+                  left: labelsOf(cortices[0]!),
+                  right: labelsOf(cortices[1]!),
                 },
               }),
             },
@@ -1241,6 +1338,7 @@ export function buildAnatomy(
       },
     }),
     ...(sulc && { sulc }),
+    ...(inLesion && { inLesion }),
   };
 }
 

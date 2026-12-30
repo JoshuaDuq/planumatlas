@@ -175,6 +175,8 @@ export async function runBatch(
         onOpen: () => {},
         onLobules: () => {},
         onRegistrationFailed: () => {},
+        // A folder is searched for no lesion.
+        onReview: () => Promise.resolve('ignore'),
       };
       since = performance.now();
       entries[at] = {

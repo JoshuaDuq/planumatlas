@@ -6,7 +6,7 @@
 // What the test scans show of a T1's figures (data/your-scan-evaluation.json), said here, in the
 // scan dialog, in About this data and in the archive's README.
 const testedEn =
-  'The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3\u202fT. A lesion is labelled as normal tissue or left out.';
+  'The T1 method was tested on 21 healthy adults aged 20 to 32 and 60 to 86 at 3\u202fT. Unoutlined lesions are labelled as normal tissue or omitted.';
 const asymmetryEn =
   'Left–right volume differences do not match FreeSurfer’s. Do not read asymmetry from them.';
 
@@ -81,6 +81,13 @@ export const en = {
   // Above the measurements, where the scan's values are offset from 0 and some voxels hold none.
   backgroundHidden:
     'The scan’s values are offset from 0 and some of its voxels hold none, so its background may be hidden. Planum scaled it from its dimmest voxels, which may be tissue: the intensities shown and the surfaces may be off.',
+  // Above the measurements, where the reader accepted a lesion's outline (core/user-scan/lesion/).
+  lesionCaution: (filled: boolean): string =>
+    `The outlined lesion is left out of every other volume and area, and no thickness is given within 10\u202fmm of it. ${
+      filled
+        ? 'The labels and surfaces around it are estimates, made on the scan with the lesion filled with tissue mirrored from the other hemisphere.'
+        : 'It was not filled, because its mirror image lies partly in the lesion, so the labels and surfaces around it are less certain.'
+    }`,
   // A collapsed list: the atlas on screen and how many regions it has.
   regions: (atlas: string, count: number) => `${atlas} regions (${count})`,
   region: 'Region',
@@ -127,8 +134,15 @@ export const en = {
     'fit-failed': 'Meshed from the labels; the surface fit did not run on this device',
     subject: 'White and pial surfaces from the subject folder',
   },
+  // Where the outline comes from.
+  lesion: 'Lesion outline',
+  lesionValue: {
+    suggestion: (_file: string): string => 'Suggested by SynthStroke and accepted',
+    file: (file: string): string => `Mask file ${file}`,
+  },
   stages: {
     segmentation: 'Reading and segmentation',
+    lesion: 'Lesion outline',
     surfaces: 'Cortical surfaces',
     registration: 'Registration',
     building: 'Building the 3D view',
@@ -177,7 +191,7 @@ export const en = {
 };
 
 const testedFr =
-  'La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86\u00a0ans, à 3\u202fT. Une lésion est étiquetée comme du tissu normal ou non étiquetée.';
+  'La méthode T1 a été testée sur 21 adultes sains de 20 à 32 et de 60 à 86\u00a0ans, à 3\u202fT. Les lésions non délimitées sont étiquetées comme tissu normal ou omises.';
 const asymmetryFr = 'L’asymétrie des volumes diffère de celle de FreeSurfer. Ne l’interprétez pas.';
 
 export const fr: typeof en = {
@@ -236,6 +250,12 @@ export const fr: typeof en = {
     'Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.',
   backgroundHidden:
     'Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu\u202f: les intensités affichées et les surfaces peuvent en être faussées.',
+  lesionCaution: (filled: boolean): string =>
+    `La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10\u202fmm d’elle. ${
+      filled
+        ? 'Les étiquettes et les surfaces qui l’entourent sont des estimations, faites sur l’IRM dont la lésion a été remplie de tissu en miroir de l’autre hémisphère.'
+        : 'Elle n’a pas été remplie, car son image en miroir se trouve en partie dans la lésion, si bien que les étiquettes et les surfaces qui l’entourent sont moins sûres.'
+    }`,
   regions: (atlas: string, count: number) => `Régions ${atlas} (${count})`,
   region: 'Région',
   pialArea: 'Aire piale',
@@ -278,8 +298,14 @@ export const fr: typeof en = {
       'Maillé à partir des étiquettes ; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil',
     subject: 'Surfaces blanche et piale du dossier du sujet',
   },
+  lesion: 'Contour de la lésion',
+  lesionValue: {
+    suggestion: (_file: string): string => 'Proposé par SynthStroke et accepté',
+    file: (file: string): string => `Fichier de masque ${file}`,
+  },
   stages: {
     segmentation: 'Lecture et segmentation',
+    lesion: 'Contour de la lésion',
     surfaces: 'Surfaces corticales',
     registration: 'Recalage',
     building: 'Construction de la vue 3D',

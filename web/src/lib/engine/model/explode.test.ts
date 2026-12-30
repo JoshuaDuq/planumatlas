@@ -11,8 +11,10 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
   Ray,
   Raycaster,
+  SphereGeometry,
   TorusGeometry,
   Vector3,
 } from 'three';
@@ -642,3 +644,89 @@ test('a cord loaded while exploded retains its connection to the brainstem', asy
     }
   }
 });
+
+// A lesion of the left hemisphere as a scan's files carry it: a structure of its own, and an opening in
+// the cortex, here the parcels centred in it.
+const LESION_RADIUS = 0.035;
+const LESION = {
+  id: 'aseg:left:25',
+  label: 'Left Lesion',
+  source_name: 'Left-Lesion',
+  atlas: 'aseg',
+  hemisphere: 'left',
+  source_label_id: 25,
+  kind: 'structure',
+} as const;
+
+async function lesionedBrain(centre: Vector3): Promise<BrainAtlas> {
+  const manifest = readManifest('cdmd');
+  const published = publishedLoader(modelDirectory('cdmd'));
+  const structuresFile = manifest.detail_levels.find(({ id }) => id === 'aseg')!.file;
+  const brain = new BrainAtlas(
+    { ...manifest, regions: [...manifest.regions, LESION] },
+    {
+      async loadAsync(file, ...rest) {
+        const loaded = await published.loadAsync(file, ...rest);
+        if (file === structuresFile) {
+          const lesion = new Mesh(new SphereGeometry(LESION_RADIUS), new MeshStandardMaterial());
+          lesion.geometry.translate(...centre.toArray());
+          const { id, label, hemisphere, atlas, source_label_id, kind } = LESION;
+          lesion.userData = { region_id: id, label, hemisphere, atlas, source_label_id, kind };
+          loaded.scene.add(lesion);
+        }
+        return loaded;
+      },
+    },
+  );
+  await brain.initialize(ATLAS);
+  await brain.setDetail('aseg');
+  // Opened once loaded: CDMD's borders cut triangles, which have to be whole to be smoothed.
+  const cortex = brain.layers.get(ATLAS)!.meshes;
+  const inside = cortex.filter(
+    (mesh) =>
+      mesh.userData['hemisphere'] === 'left' &&
+      restBox(mesh).getCenter(new Vector3()).distanceTo(centre) < LESION_RADIUS,
+  );
+  for (const mesh of inside) cortex.splice(cortex.indexOf(mesh), 1);
+  assert.ok(inside.length > 3, 'the cortex has an opening');
+  return brain;
+}
+
+test('a scan’s lesion explodes with the hemisphere it lies in, and leaves the frame as the whole brain’s', async () => {
+  // The occipital pole, where an opening turns the hemispheres' centroids most.
+  const left = meshes(ATLAS).filter((mesh) => mesh.userData['hemisphere'] === 'left');
+  const box = left.reduce((all, mesh) => all.union(restBox(mesh)), new Box3());
+  const centre = box.getCenter(new Vector3()).setZ(box.max.z - LESION_RADIUS);
+  const brain = await lesionedBrain(centre);
+  try {
+    const axis = (of: BrainAtlas) => new Vector3(1, 0, 0).applyQuaternion(of.anatomicalFrame);
+    const turned = degrees(axis(brain).angleTo(axis(model)));
+    assert.ok(turned < 2, `the frame turned ${turned}°`);
+
+    at(1000);
+    brain.setExploded(true);
+    brain.stepExplode(Number.MAX_SAFE_INTEGER);
+    const cortex = brain.layers.get(ATLAS)!.meshes;
+    const deep = brain.layers.get('aseg')!.meshes;
+    const lesion = deep.find((mesh) => mesh.userData['region_id'] === LESION.id)!;
+    const hemisphere = cortex.find((mesh) => mesh.userData['hemisphere'] === 'left')!;
+    close(drawnShift(lesion), drawnShift(hemisphere), 'the lesion fills its opening');
+    // The hemisphere, its lesion included, still clears every other structure.
+    const [, inner] = along(
+      [lesion, ...cortex.filter((mesh) => mesh.userData['hemisphere'] === 'left')].reduce(
+        (all, mesh) => all.union(drawnBox(mesh)),
+        new Box3(),
+      ),
+      axis(brain),
+    );
+    const [deepMin] = along(
+      deep
+        .filter((mesh) => mesh !== lesion)
+        .reduce((all, mesh) => all.union(drawnBox(mesh)), new Box3()),
+      axis(brain),
+    );
+    assert.ok(Math.abs(deepMin - inner - HEMISPHERE_GAP) < 1e-12, 'the gap is the whole brain’s');
+  } finally {
+    brain.dispose();
+  }
+}, 120_000);

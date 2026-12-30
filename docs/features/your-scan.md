@@ -4,7 +4,7 @@ tocdepth: 3
 
 # Your scan
 
-Planum opens a user's own T1-weighted (T1) magnetic resonance imaging (MRI) scan, or a finished FreeSurfer or FastSurfer subject folder, in the browser as the subject of the atlas (Fig. 1). No file is uploaded. A T1 scan is segmented by MindSnap, fitted with surfaces by TopoFit and registered to `fsaverage` with FreeSurfer's tools, whereas a subject folder is read as reconstructed. Against FreeSurfer 8.2 in 21 healthy adults (20–32 and 60–86 years, 3 T), this T1 method reached a median Dice overlap coefficient (Dice) of 0.858 across 32 structures (0.779–0.872 per scan). Agreement fell with age, and the accumbens and hippocampus were smaller than FreeSurfer's in every scan. Lesions are labelled as normal tissue or left unlabelled, without a warning. The results are research estimates and must not be used for diagnosis.
+Planum opens a user's own T1-weighted (T1) magnetic resonance imaging (MRI) scan, or a finished FreeSurfer or FastSurfer subject folder, in the browser as the subject of the atlas (Fig. 1). No file is uploaded. A T1 scan is segmented by MindSnap, fitted with surfaces by TopoFit and registered to `fsaverage` with FreeSurfer's tools, whereas a subject folder is read as reconstructed. Against FreeSurfer 8.2 in 21 healthy adults (20–32 and 60–86 years, 3 T), this T1 method reached a median Dice overlap coefficient (Dice) of 0.858 across 32 structures (0.779–0.872 per scan). Agreement fell with age, and the accumbens and hippocampus were smaller than FreeSurfer's in every scan. On request, SynthStroke suggests the outline of a chronic stroke, which the user must check. A lesion without an outline is labelled as normal tissue or left unlabelled, without a warning. The results are research estimates and must not be used for diagnosis.
 
 ```{figure} figures/your-scan-1-light.webp
 :alt: Four panels. a, three planes of a head MRI, sagittal, coronal and axial, with the structures of the brain tinted in colour and the cortex outlined by two thin lines. b, the brain from the left, its cortex in the large coloured regions of the Desikan-Killiany atlas. c, a coronal cut seen from the front, the cortex coloured by region around the white matter, with the ventricles, thalamus, hippocampus, brainstem and cerebellum on the cut face. d, the Statistics sheet with the file's name and grid, the time of each stage, the white and pial surface area of each hemisphere and the first volumes of the subcortical structures.
@@ -23,7 +23,7 @@ Planum opens a user's own T1-weighted (T1) magnetic resonance imaging (MRI) scan
 
 | Input | Accepted files | Requirements | Values reported |
 | :--- | :--- | :--- | :--- |
-| T1 scan | One 3D volume of the whole head in NIfTI-1 (`.nii`, `.nii.gz`) or FreeSurfer MGH (`.mgz`, `.mgh`) format, or a DICOM series | WebGL 2 or WebGPU for the labels; WebGPU for cerebellar lobules; WebGPU and a FreeSurfer licence for surfaces, thickness and registered atlases | Estimates, displayed in **Statistics…** and excluded from CSV export |
+| T1 scan | One 3D volume of the whole head in NIfTI-1 (`.nii`, `.nii.gz`) or FreeSurfer MGH (`.mgz`, `.mgh`) format, or a DICOM series | WebGL 2 or WebGPU for the labels; WebGPU for cerebellar lobules and for the suggested outline of a stroke; WebGPU and a FreeSurfer licence for surfaces, thickness and registered atlases | Estimates, displayed in **Statistics…** and excluded from CSV export |
 | Subject folder | Output of FreeSurfer `recon-all` or FastSurfer ([Henschel et al., 2020](../reference/references.md#reference-datasets-and-tools)), alone or in a `SUBJECTS_DIR` | None | Measurements of the reconstruction, with CSV export for one subject or a batch |
 | Planum archive | A ZIP file saved from **Statistics…**, or its unpacked folder | None | Those of the scan it was saved from |
 
@@ -36,6 +36,8 @@ TopoFit and the registration tools are FreeSurfer software, so each user needs a
 - files whose header marks a statistical or label map;
 - headers without an orientation, with stated units other than millimetres (unstated units are read as millimetres), or whose qform and sform differ by more than 0.1 mm at any corner.
 
+**Lesion masks.** A mask of a lesion can be added to a T1 scan as a NIfTI-1 or MGH file in the space of the scan. Subject folders and archives do not take one. No WebGPU is needed to read it.
+
 **Subject folders.** A folder must contain `mri/aparc+aseg.mgz` and `mri/orig.mgz`, and for each hemisphere `surf/?h.{white,pial,sphere.reg,thickness,sulc}` and `label/?h.aparc.annot`. The volumes must lie on FreeSurfer's conformed grid (256³ voxels of 1 mm), which excludes `-hires` reconstructions. FastSurfer output made with `--seg_only` has no surfaces and is rejected. Other files are used when present: the Destrieux annotations, `mri/aseg.mgz` and `mri/norm.mgz` (volumes corrected for partial volume), `mri/transforms/talairach.xfm` (intracranial volume), the files of the quality measures, CerebNet lobules and the SynthMorph warp. A [TractSeg or NextBrain folder](#tractseg-and-nextbrain-folders) of the same subject can be added to an open scan.
 
 **Table 2 | Models, tools and reference data.** References are in the [bibliography](../reference/references.md#reference-datasets-and-tools).
@@ -43,6 +45,7 @@ TopoFit and the registration tools are FreeSurfer software, so each user needs a
 | Component | Version | Used for | Licence |
 | :--- | :--- | :--- | :--- |
 | MindSnap (Plis et al., 2024; Masoud et al., 2023) | Brainchop 1.1.7 | Cortical and subcortical labels | MIT |
+| SynthStroke (Chalcroft et al., 2025) | SPM toolbox, commit `a25beb4`, converted to ONNX | Suggested outline of a chronic stroke | MIT |
 | TopoFit (Hoopes et al., 2022) | FreeSurfer 8.2, converted to ONNX | White and pial surfaces | FreeSurfer Software License |
 | `mris_remesh`, `mris_smooth`, `mris_inflate`, `mris_curvature`, `mris_place_surface`, `mris_sphere`, `mris_register` | FreeSurfer 8.2.0, compiled to WebAssembly | Registration to `fsaverage`, sulcal depth | FreeSurfer Software License |
 | CerebNet (Faber et al., 2022) | FastSurfer 2.6.0, checkpoints 1.0.0 ([doi:10.5281/zenodo.10390742](https://doi.org/10.5281/zenodo.10390742)) | Cerebellar lobules | CC BY 4.0 |
@@ -64,6 +67,16 @@ Brainchop resamples the scan to FreeSurfer's conformed grid, on which MindSnap l
 For display and surface fitting, we resample the original volume to the same grid by trilinear interpolation and scale it linearly so that the median of cerebral white matter is 144 on a 0–255 scale. If the intensities are offset from zero, the 1st percentile of the volume is subtracted first. No bias-field correction is applied.
 
 Structures are meshed as in the published anatomies ([internal anatomy](internal-anatomy.md#method)). Structure volumes of a T1 scan are counts of 1 mm³ voxels, without partial-volume correction.
+
+### Stroke lesions
+
+**Outline.** If the user selects the option for an old stroke, SynthStroke ([Chalcroft et al., 2025](../reference/references.md#reference-datasets-and-tools)) runs in the browser after MindSnap. Otherwise, no lesion is searched for. We use the histogram equalisation and the probability threshold (0.167) of the authors' SPM toolbox, on a box of 192³ voxels centred on the labelled brain. Of the connected pieces above the threshold, we keep those that lie at least half inside the labelled brain, closed by 6 mm to include unlabelled cavities. Nothing is suggested if they total less than 0.5 cm³.
+
+**Review.** The suggested outline is displayed on three movable planes. The user accepts it, replaces it with a mask file or ignores it. A suggestion must be checked against the scan, and no suggestion does not mean that there is no lesion. A mask file can also be used when WebGPU is unavailable or the model fails.
+
+**Filling.** Before the surfaces are fitted, each voxel of the lesion takes the intensity of its mirror position in the other hemisphere. The mirror plane is fitted to the centroids of MindSnap's paired left and right structures, and the filled intensities are blended into the scan over 4 mm around the lesion. We do not fill a lesion if more than 10% of its mirror image lies in the lesion itself. MindSnap then labels the filled scan again, and TopoFit fits its surfaces to it. The MRI displayed remains the original.
+
+**Measurements.** The lesion is a structure with its own volume (`Left-Lesion` or `Right-Lesion`, FreeSurfer codes 25 and 57). Cortex inside it belongs to no region, nor do pieces of cortex that it cuts off, if they are smaller than 1% of the hemisphere. No thickness is given within 10 mm of the lesion, and `CortexVol` and `TotalGrayVol` are not reported. The areas of the [language network](language-network.md) and the [body map](body-map.md) exclude the cortex of the lesion, and the left hemisphere's share of the language network is not given. A NextBrain level has no structure inside the lesion, and its folder is compared with the scan outside the lesion.
 
 ### Cortical surfaces and thickness
 
@@ -130,7 +143,7 @@ A FreeSurfer 8.2 folder can also contain a warp to MNI152NLin2009cAsym computed 
 
 ### Exported files
 
-The archive is arranged as a FreeSurfer subject folder and contains the conformed MRI, the labels, the surfaces, thickness, sulcal depth and annotations. `provenance.json` records the software versions, the SHA-256 checksums of the model weights, the processing times and the cautions. The archive of a T1 scan contains no table of measurements. Tracts placed from a TractSeg folder are included, but a NextBrain level is not.
+The archive is arranged as a FreeSurfer subject folder and contains the conformed MRI, the labels, the surfaces, thickness, sulcal depth and annotations. `provenance.json` records the software versions, the SHA-256 checksums of the model weights, the processing times and the cautions. If a lesion was outlined, the labels include it, and the MRI is the original, unfilled scan. The archive of a T1 scan contains no table of measurements. Tracts placed from a TractSeg folder are included, but a NextBrain level is not.
 
 ## Display
 
@@ -141,6 +154,7 @@ An open scan replaces the published anatomy as the subject, with the same atlase
 - the median intensity of white matter is less than 1.15 times that of the cortex;
 - a voxel side exceeds 1.5 mm;
 - the labels reach the edge of the scan;
+- a lesion was outlined;
 - more than 15% of a hemisphere's pial surface has no cortical label;
 - the folder was made with a FreeSurfer version before 8, or does not state its version;
 - the Desikan-Killiany annotation was mapped from DKT labels.
@@ -157,7 +171,11 @@ The reference is FreeSurfer 8.2 `recon-all` on the same scan, and FastSurfer 2.6
 | CDMD `sub_013` | Tian et al., 2022 | Informed the surface model and registration settings |
 | AOMIC-PIOP1 `sub-0022` and FreeSurfer's `bert` | Snoek et al., 2021; FreeSurfer | Held out at first, then used to choose the 0.9 mm edge length |
 | `ds000117` `sub-01` | Wakeman & Henson, 2015; 3 T, CC0 | Chosen before download; informed no setting |
-| Two patients with a tumour | `ds001226` (Aerts et al., 2018); 3 T, CC0 | Behaviour on a lesion |
+| Two patients with a tumour | `ds001226` (Aerts et al., 2018); 3 T, CC0 | Behaviour on a lesion without an outline |
+| 12 patients with a chronic stroke | `ds004884` ([Gibson et al., 2024](../reference/references.md#group-data-and-templates)); CC0 | Outline and filling |
+| One patient with an acute stroke | `ds004889` (Absher et al., 2024); CC0 | Outline |
+| Six other patients with a tumour | `ds001226`; CC0 | Outline |
+| Six patients with focal cortical dysplasia | `ds004199` (Schuch et al., 2023); CC0 | Outline |
 
 (agreement-with-freesurfer-on-21-public-scans)=
 ### Healthy adults aged 20–32 and 60–86
@@ -262,10 +280,46 @@ On copies of CDMD `sub_013`, the position of the voxel grid mattered almost as m
 
 The ratio of white-matter to cortical intensity is used to flag files without T1 contrast. We set the limit of 1.15 before measuring any file. In 28 test files, the 16 with T1 contrast had ratios of 1.26–1.76, and the 12 others had ratios of 0.95–1.11. Fifteen of the files were synthetic, five each with T1, T2-weighted and fluid-attenuated inversion recovery (FLAIR) contrast. A map of FA had a ratio of 2.44 and opened without a caution.
 
+### Outline and filling of strokes
+
+We set the criteria of each test before it was run.
+
+**Outline.** We compared SynthStroke's outline with the lesion masks of the datasets, and ran it on the 21 healthy adults (Table 8). It met the criteria for strokes and healthy scans but not for tumours. The one stroke that it missed was the acute lesion (0.3 cm³). In that scan it outlined another area, which looks like an older lesion but is not in the dataset's mask.
+
+**Table 8 | SynthStroke's outline.** Dice is measured against the masks of the datasets.
+
+| Scans | Criterion | Result | Met |
+| :--- | :--- | :--- | :--- |
+| 13 strokes (12 chronic, 1 acute) | Median Dice of at least 0.65, and Dice of at least 0.5 in 80% of scans | Median Dice, 0.733; at least 0.5 in 12 of 13 | Yes |
+| 21 healthy adults | A suggestion in at most one scan | No suggestion (largest total, 0.39 cm³) | Yes |
+| 6 tumours | Dice of at least 0.5 in 5 scans | 2 of 6 | No |
+| 6 focal cortical dysplasias | None; found if at least 10% of the lesion is covered | 0 of 6 (at most 6% covered) | – |
+
+In these tests, the outline was cut at the edge of the closed brain, which removed parts of cavities that open to the CSF. After seeing the results, we chose to keep whole pieces instead. On the same scans, the median Dice of the strokes rose to 0.778, and there was still no suggestion on a healthy scan. In the browser, the outlines of the 12 chronic strokes agreed with those of these tests at a Dice of at least 0.96. SynthStroke took about 3.5 s on an Apple M5, and outlining, filling and the second segmentation together took about 10 s.
+
+**Surfaces.** We filled the 12 chronic strokes from the masks of the dataset and compared the white surface with FreeSurfer 8.2's, reconstructed from a scan filled by a separate method. More than 10 mm from the lesion, the mean distance in the lesioned hemisphere was 0.17–0.38 mm per scan (0.17–0.43 mm without filling). All 12 scans met the criterion of 0.5 mm.
+
+Near the lesion, we used simulated lesions. The masks of the 12 strokes were transferred to 12 of the healthy scans and set to the intensity of CSF, and the reference was TopoFit's surface on the same scan without the lesion. Within 4 mm of the lesion, filling reduced the mean error of the white surface from 1.48 to 0.98 mm and the 95th percentile from 7.22 to 2.90 mm (medians over scans). The median error rose from 0.44 to 0.58 mm. It fell in 3 of 12 scans, and our criterion of 10 was not met. For this reason, no thickness is given within 10 mm of a lesion.
+
+**Labels.** We simulated a lesion in the nine other healthy scans and compared MindSnap's labels with those of the same scan without the lesion. Within 10 mm of the lesion, the median share of voxels with the same label was 0.86 before filling and 0.89 after it. The share was higher after filling in all nine scans (criterion, eight).
+
+**Registration.** We registered the 12 filled strokes to `fsaverage` and compared the atlas labels with FreeSurfer's (Table 9). More than 10 mm from the lesion, the agreement of the lesioned hemisphere was at least 0.9 of that of the intact hemisphere in 12 of 12 scans for Destrieux, HCP-MMP1.0 and Julich-Brain and in 11 for Schaefer (criterion, 10 of 12 for each atlas). Within 10 mm, fewer vertices agreed. The borders of regions beside a lesion should therefore not be relied on.
+
+**Table 9 | Atlas labels beside a filled stroke.** Share of vertices with FreeSurfer's label (median of 12 scans).
+
+| Atlas | Intact hemisphere | Lesioned hemisphere, more than 10 mm from the lesion | Lesioned hemisphere, within 10 mm |
+| :--- | ---: | ---: | ---: |
+| Destrieux | 0.82 | 0.82 | 0.78 |
+| HCP-MMP1.0 | 0.88 | 0.87 | 0.74 |
+| Julich-Brain | 0.89 | 0.89 | 0.80 |
+| Schaefer (400 parcels) | 0.88 | 0.87 | 0.74 |
+
 (two-scans-with-a-tumour)=
 ### Tumours
 
-We opened the preoperative T1 scans of two patients and counted the labels inside the tumour masks of the dataset. In an anaplastic astrocytoma (45.4 cm³), 42% of the mask was unlabelled and 20% was labelled as right insula. In a meningioma (85.2 cm³), 46% was labelled as right cerebral white matter and 18% was unlabelled. The remainder was assigned to normal cortex, white matter and deep structures. Neither scan raised a caution, and the fitted surfaces passed through both tumours.
+We opened the preoperative T1 scans of two patients without an outline and counted the labels inside the tumour masks of the dataset. In an anaplastic astrocytoma (45.4 cm³), 42% of the mask was unlabelled and 20% was labelled as right insula. In a meningioma (85.2 cm³), 46% was labelled as right cerebral white matter and 18% was unlabelled. The remainder was assigned to normal cortex, white matter and deep structures. Neither scan raised a caution, and the fitted surfaces passed through both tumours.
+
+SynthStroke does not solve this problem. In six other patients, it outlined two tumours with a Dice above 0.5 (0.55 and 0.60), covered 13% and 18% of two and suggested nothing for two (Table 8). It is therefore offered for old strokes only.
 
 ### Reproduction of FreeSurfer's measures
 
@@ -299,7 +353,9 @@ Each of these options failed criteria set before the test, on the same three sub
 
 ## Limitations
 
-**Scope.** The T1 method was tested on 24 scans of healthy adults at 3 T, on `bert`, whose field strength is not documented, and on the MNI template. Nobody was aged 33 to 59 in the main evaluation, and three were 80 or over. We have not tested children, contrast agents, implants or, knowingly, other field strengths. Two scans with a tumour show that lesions are mislabelled without a warning, but not how often. TopoFit was trained to reproduce FreeSurfer, and it is unknown whether TopoFit or MindSnap was trained on either dataset of the main evaluation.
+**Scope.** The T1 method was tested on 24 scans of healthy adults at 3 T, on `bert`, whose field strength is not documented, and on the MNI template. Nobody was aged 33 to 59 in the main evaluation, and three were 80 or over. We have not tested children, contrast agents, implants or, knowingly, other field strengths. Two scans with a tumour show that lesions without an outline are mislabelled without a warning, but not how often. TopoFit was trained to reproduce FreeSurfer, and it is unknown whether TopoFit or MindSnap was trained on either dataset of the main evaluation.
+
+**Lesions.** SynthStroke's outline is a suggestion and not a diagnosis. It was tested on chronic strokes of 8–158 cm³ in the left hemisphere, chosen because the lesion was visible. Smaller chronic strokes were not tested, and most tumours and all focal cortical dysplasias were missed. Filling was tested with the masks of the datasets and not with SynthStroke's outlines. The filled tissue comes from the other hemisphere, so the surfaces inside a lesion do not describe the anatomy of the person scanned.
 
 **T1 estimates.** Structure volumes are voxel counts and differed from the partial-volume-corrected values of `aseg.stats` by a median of 7.2–11.8% in three scans. Surface error is largest in the insula, where the 95th percentile of the distance to FreeSurfer's surface reached 3.85 mm in one scan (0.28–0.81 mm in the other lobes). No intracranial volume is available to normalise them, and no value is compared with a normative range. A head placed off centre in a field of view larger than 256 mm can lose cortex without triggering the edge caution. In one such copy, 15–17% less cortex was labelled.
 
@@ -314,10 +370,10 @@ Each of these options failed criteria set before the test, on the same three sub
 ## Code availability
 
 Code
-: [`web/src/lib/core/user-scan/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/user-scan) (processing and measurement), [`scripts/prepare_scan_topofit.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_topofit.py) and [`scripts/prepare_scan_cerebnet.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_cerebnet.py) (model conversion), [`scripts/prepare_scan_fsaverage.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_fsaverage.py) (atlases), [`scripts/scan-tools/`](https://github.com/JoshuaDuq/planumatlas/tree/main/scripts/scan-tools) (FreeSurfer tools; licence notices in [`NOTICE.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/scan-tools/NOTICE.txt))
+: [`web/src/lib/core/user-scan/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/user-scan) (processing and measurement), [`scripts/prepare_scan_topofit.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_topofit.py), [`scripts/prepare_scan_cerebnet.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_cerebnet.py) and [`scripts/prepare_scan_synthstroke.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_synthstroke.py) (model conversion), [`scripts/prepare_scan_fsaverage.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_fsaverage.py) (atlases), [`scripts/scan-tools/`](https://github.com/JoshuaDuq/planumatlas/tree/main/scripts/scan-tools) (FreeSurfer tools; licence notices in [`NOTICE.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/scan-tools/NOTICE.txt))
 
 Data
-: [`data/your-scan-evaluation.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/your-scan-evaluation.json) contains the participant number, age, scanner and all values of each of the 21 scans
+: [`data/your-scan-evaluation.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/your-scan-evaluation.json) contains the participant number, age, scanner and all values of each of the 21 scans. The values of the lesion tests are stated only on this page
 
 Tests
 : `*.test.ts` in the same folder as the code, [`scripts/prepare_scan_statistics.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_statistics.py) (registration of AOMIC `sub-0022` and `bert`), [`scripts/scan-agreement.mjs`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/scan-agreement.mjs) (a scan opened in the browser against FreeSurfer)

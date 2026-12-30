@@ -27,7 +27,16 @@ import {
   networks17Field,
 } from './group-maps.ts';
 import { boxOf, DISPLAY_GEOMETRY, labelBoxes } from './mesh.ts';
-import { ASEG_LABELS, DESIKAN_LABELS, asegSide, isCortex, regionId } from './mindsnap.ts';
+import { IN_LESION, UNMEASURED_MM } from './lesion/cortex.ts';
+import {
+  ASEG_LABELS,
+  asegLabel,
+  asegSide,
+  DESIKAN_LABELS,
+  isCortex,
+  LESION_CODES,
+  regionId,
+} from './mindsnap.ts';
 import type { TemplateSpace } from './mni.ts';
 import { checkRibbonCut, ribbonLabelsFile, scanRibbonLabels } from './ribbon-labels.ts';
 import {
@@ -214,8 +223,9 @@ function cropTo(codes: Uint16Array, lobules?: Uint16Array) {
   };
 }
 
-/** The cut tables' first entries: background, then every aseg tissue mindsnap labels. */
+/** The cut tables' first entries: background, every aseg tissue mindsnap labels, then a lesion drawn. */
 function tissueLabels(drawn: ReadonlySet<string>): CutLabel[] {
+  const lesions = Object.values(LESION_CODES).filter((code) => drawn.has(regionId(code)!));
   return [
     {
       source_label_id: 0,
@@ -225,7 +235,8 @@ function tissueLabels(drawn: ReadonlySet<string>): CutLabel[] {
       kind: 'tissue',
       region_id: null,
     },
-    ...[...ASEG_LABELS].map(([code, { name, color }]) => {
+    ...[...ASEG_LABELS.keys(), ...lesions].map((code) => {
+      const { name, color } = asegLabel(code)!;
       const id = regionId(code);
       return {
         source_label_id: code,
@@ -501,7 +512,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
                 const { name, color } = DESIKAN_LABELS.get(code % 1000)!;
                 return [code, { name: `ctx-${code < 2000 ? 'lh' : 'rh'}-${name}`, color }];
               }
-              return [code, ASEG_LABELS.get(code)!];
+              return [code, asegLabel(code)!];
             }),
         ),
         display: MRI_DISPLAY,
@@ -532,8 +543,14 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
   const { field_ranges: _ranges, ...appearance } = sources.appearance;
   const structures = anatomy.structures.length;
   const millimetres = (value: number) => +value.toFixed(3);
+  const mean = (side: 'left' | 'right') => {
+    const value = anatomy.thickness!.hemispheres[side].mean_mm;
+    return value === null ? null : millimetres(value);
+  };
   const measured = sources.statistics();
   const subject = measured.cortex === 'subject';
+  const lesioned = Boolean(measured.lesion);
+  const onFilled = measured.lesion?.filled ? ', fitted to it with its lesion filled' : '';
   const statistics = {
     ...measured,
     // A subject's Desikan-Killiany is its own annotation; a scan's is fsaverage's once registered.
@@ -544,8 +561,8 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
     thickness: anatomy.thickness
       ? {
           hemispheres: {
-            left: millimetres(anatomy.thickness.hemispheres.left.mean_mm),
-            right: millimetres(anatomy.thickness.hemispheres.right.mean_mm),
+            left: mean('left'),
+            right: mean('right'),
           },
           regions: Object.fromEntries<[number, number]>(
             anatomy.atlases.flatMap(({ meshes }) =>
@@ -629,9 +646,11 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
     files.set(VERTEX_THICKNESS_FILE, thickness.buffer);
     for (const { entry, vertexLabels } of anatomy.atlases) {
       if (!vertexLabels) throw new Error(`${entry.id} has no vertex labels on a fitted cortex`);
-      const labels = new Int16Array(vertexLabels.left.length + vertexLabels.right.length);
-      labels.set(vertexLabels.left);
-      labels.set(vertexLabels.right, vertexLabels.left.length);
+      const both = new Int16Array(vertexLabels.left.length + vertexLabels.right.length);
+      both.set(vertexLabels.left);
+      both.set(vertexLabels.right, vertexLabels.left.length);
+      // An annotation has no name for a vertex the lesion takes: it is unlabelled there.
+      const labels = both.map((label) => (label === IN_LESION ? -1 : label));
       files.set(vertexLabelsFile(entry.id), labels.buffer);
     }
     for (const atlas of anatomy.atlases) {
@@ -772,7 +791,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
         source: subject
           ? 'FreeSurfer’s pial and white surfaces of each hemisphere, read from the subject’s folder'
           : statistics.surfaces
-            ? 'TopoFit’s pial and white surfaces of each hemisphere'
+            ? `TopoFit’s pial and white surfaces of each hemisphere${onFilled}`
             : 'Marching cubes of each hemisphere’s labels with and without its cortex, smoothed as the structures are',
       },
       volumes: { file: 'volumes.json' },
@@ -811,19 +830,20 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
         },
         language_network: {
           ...anatomy.maps.language.entry,
-          method:
-            'Each cortex vertex takes the LanA value of its nearest fsaverage vertex on its registered sphere; the medial wall, which Desikan-Killiany leaves unlabelled, is 0. On the linked MRI each cortex voxel takes the value of its nearest pial or white vertex. Areas are on the mid-thickness surface, and the left share is the left hemisphere’s part of the value summed over cortex area. The checks a published anatomy’s map must pass are not run on a scan',
+          method: `Each cortex vertex takes the LanA value of its nearest fsaverage vertex on its registered sphere; the medial wall, which Desikan-Killiany leaves unlabelled, is 0. On the linked MRI each cortex voxel takes the value of its nearest pial or white vertex. Areas are on the mid-thickness surface, and ${lesioned ? `the cortex a lesion takes is left out, so no left share is given` : `the left share is the left hemisphere’s part of the value summed over cortex area`}. The checks a published anatomy’s map must pass are not run on a scan`,
           files: fieldFiles(languageField),
           hemispheres: anatomy.maps.language.hemispheres,
           left_share: anatomy.maps.language.left_share,
+          ...(lesioned && { lesion: true }),
           validation: {},
           volume: languageVolume!.record,
         },
         body_map: {
           ...anatomy.maps.body.entry,
-          method: `Each group map is read at every fsaverage vertex’s MNI152 coordinate from registration fusion (RF-ANTs), linearly interpolated, and each vertex of this scan takes its nearest fsaverage vertex on its registered sphere. On the central strip, the cortex vertices Destrieux labels ${BODY_STRIP.slice(0, -1).join(', ')} or ${BODY_STRIP.at(-1)}, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches ${anatomy.maps.body.entry.floor.z} (Cohen’s d ${anatomy.maps.body.entry.floor.d} over ${anatomy.maps.body.entry.people} people); every other vertex is 0. Areas are on the mid-thickness surface. The criteria a published anatomy’s map must pass are not run on a scan`,
+          method: `Each group map is read at every fsaverage vertex’s MNI152 coordinate from registration fusion (RF-ANTs), linearly interpolated, and each vertex of this scan takes its nearest fsaverage vertex on its registered sphere. On the central strip, the cortex vertices Destrieux labels ${BODY_STRIP.slice(0, -1).join(', ')} or ${BODY_STRIP.at(-1)}, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches ${anatomy.maps.body.entry.floor.z} (Cohen’s d ${anatomy.maps.body.entry.floor.d} over ${anatomy.maps.body.entry.people} people); every other vertex is 0. Areas are on the mid-thickness surface${lesioned ? ', without the cortex a lesion takes' : ''}. The criteria a published anatomy’s map must pass are not run on a scan`,
           files: fieldFiles(bodyField),
           hemispheres: anatomy.maps.body.hemispheres,
+          ...(lesioned && { lesion: true }),
           validation: {},
         },
       }),
@@ -840,9 +860,8 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
                   'FreeSurfer’s thickness at each vertex, as recon-all wrote it; a vertex it gives none is unmeasured. Each region’s mean and standard deviation are over its measured vertices',
               }
             : {
-                source: 'TopoFit’s white and pial surfaces of this scan',
-                method:
-                  'At each vertex, the mean of the distance from its white position to the nearest pial vertex and from its pial position to the nearest white vertex, FreeSurfer’s measure taken between vertices; a vertex with no cortical label between the surfaces is unmeasured. Each region’s mean and standard deviation are over its measured vertices',
+                source: `TopoFit’s white and pial surfaces of this scan${onFilled}`,
+                method: `At each vertex, the mean of the distance from its white position to the nearest pial vertex and from its pial position to the nearest white vertex, FreeSurfer’s measure taken between vertices; a vertex with no cortical label between the surfaces${lesioned ? `, in the lesion or within ${UNMEASURED_MM} mm of it` : ''} is unmeasured. Each region’s mean and standard deviation are over its measured vertices`,
               }),
           file: 'cortical-thickness.json',
           files: fieldFiles((atlas) => `thickness-${atlas}.field`),
@@ -866,6 +885,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
           statistics.registration !== null && fitOutsideTested(statistics.registration),
         cortex: statistics.cortex,
         input_file: statistics.input.file,
+        ...(statistics.lesion && { lesion: statistics.lesion.from }),
         ...(sources.archive && { archive: sources.archive.name }),
       },
     });

@@ -340,6 +340,17 @@ test('a T1 opened in the browser cites its segmentation and surface fit; a subje
   assert.deepEqual(subject('subject'), []);
 });
 
+test('a scan’s lesion cites SynthStroke where SynthStroke suggested its outline', () => {
+  const synthStroke = (lesion?: 'suggestion' | 'file') =>
+    viewCitations(
+      { scan_statistics: { cortex: 'fitted', lesion } } as unknown as Partial<Manifest>,
+      opening,
+    ).cited.some(({ citation }) => citation === 'https://doi.org/10.59275/j.melba.2025-f3g6');
+  assert.equal(synthStroke('suggestion'), true);
+  assert.equal(synthStroke('file'), false);
+  assert.equal(synthStroke(), false);
+});
+
 test('the cord, an open function, deficit, stroke cohort and visual field map each add theirs', () => {
   assert.ok(cited({ spinalCordVisible: true }).includes('spinalCord pam50'));
   assert.deepEqual(

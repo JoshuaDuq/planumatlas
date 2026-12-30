@@ -1,6 +1,7 @@
 import type { DisplaySettings, Region } from '../../types/index.ts';
 import { MAP_ATLASES, SURFACE_MAPS, cutAtlasesOf, cutLabelsReason } from './cut-labels.ts';
 import { labelOf } from './labels.ts';
+import { isLesion } from './structure-groups.ts';
 
 /**
  * Where a region's geometry lives, and therefore what can hide it.
@@ -136,7 +137,9 @@ export function visibilityOf(region: Region, settings: VisibilitySettings): Visi
   if (followsCortex(region) && !(settings.cortexVisible && settings.cortexOpacity > 0)) {
     return hidden('cortex-hidden');
   }
-  if (isStructure(region) && settings.internalVisible === false) {
+  // A lesion fills the opening it leaves in the cortex, so it stays while the cortex is drawn.
+  const fillsCortex = isLesion(region) && settings.cortexVisible && settings.cortexOpacity > 0;
+  if (isStructure(region) && settings.internalVisible === false && !fillsCortex) {
     return hidden('internal-hidden');
   }
   if (isMedialWall(region) && settings.internalVisible !== false) return hidden('internal-shown');

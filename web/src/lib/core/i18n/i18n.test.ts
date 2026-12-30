@@ -135,8 +135,9 @@ test('every area file is composed into both languages, once', () => {
   // the network matrix's with its dialog, the body map, language network and visual field panels' with the panel, a coordinate's Julich-Brain
   // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the stimulation, boundary, layer, network and agreement sections' with the section, the Statistics sheet's with
   // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay popover's and region table's
-  // with the Overlay tool. The lesion report's, the atlas overlap's, the provenance sheet's, the shortcuts dialog's, the receptor sections' and the scan's tissue names load with what shows them.
+  // with the Overlay tool. The lesion report's, the atlas overlap's, the provenance sheet's, the shortcuts dialog's, the receptor and disorder sections' and the scan's tissue names load with what shows them.
   // Each comparison or finder dialog's wording loads with the dialog.
+  // What a scan's lesion is loads with the region definitions.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
     .filter(
@@ -155,6 +156,7 @@ test('every area file is composed into both languages, once', () => {
           'visualFieldPanel',
           'julichProbabilities',
           'donor',
+          'lesionRegion',
           'brainstem-sections',
           'ftract',
           'stimulation',
@@ -171,6 +173,7 @@ test('every area file is composed into both languages, once', () => {
           'provenance',
           'shortcuts',
           'receptors',
+          'disordersPanel',
           'mri',
           'bilateral-effects',
           'cerebellar-lobules',

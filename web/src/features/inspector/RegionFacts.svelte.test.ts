@@ -189,6 +189,22 @@ describe('THICK-05 the measurements of a cortical region', () => {
     await open();
     expect(terms()).toContain('Volume');
   });
+
+  test('a lesion outlined on a scan has a volume and no source label', async () => {
+    const lesion = {
+      id: 'aseg:left:25',
+      atlas: 'aseg',
+      kind: 'structure',
+      hemisphere: 'left',
+      source_name: 'Left-Lesion',
+      source_label_id: 25,
+      segmentation_volume_mm3: 8200,
+    } as unknown as typeof precentral;
+    await render(RegionFacts, { region: lesion, lang: 'en', centroid: [1, 2, 3] });
+    await open();
+    const terms = [...document.querySelectorAll('.measurements dt')].map((dt) => dt.textContent);
+    expect(terms).toEqual(['Volume', 'Centroid']);
+  });
 });
 
 test('the centroid is in surface RAS on a person, and in MNI millimetres on the template, whose area and volume are drawn', async () => {

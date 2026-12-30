@@ -97,6 +97,7 @@ interface LanguageHemisphere {
 export function languageSummary(
   hemispheres: Record<Side, LanguageHemisphere>,
   levels: number,
+  lesioned = false,
 ): Pick<LanguageNetwork, 'hemispheres' | 'left_share'> {
   const rounded = (value: number) => +value.toFixed(3);
   const measure = (side: Side) => {
@@ -126,7 +127,7 @@ export function languageSummary(
   const [left, right] = [measure('left'), measure('right')];
   return {
     hemispheres: { left: left.record, right: right.record },
-    left_share: rounded(left.mass / (left.mass + right.mass)),
+    left_share: lesioned ? null : rounded(left.mass / (left.mass + right.mass)),
   };
 }
 
@@ -179,6 +180,7 @@ interface BodyHemisphere {
 export function bodySummary(
   { bytes, area, cortex, strip }: BodyHemisphere,
   parts: BodyMap['parts'],
+  lesioned = false,
 ): Omit<BodyMapHemisphere, 'moves'> {
   if ([area.length, cortex.length, strip.length].some((length) => length !== bytes.length))
     throw new Error('The body map, areas, cortex and strip differ in their vertices');
@@ -199,16 +201,17 @@ export function bodySummary(
       if (!strip[v]) off[code]! += area[v]!;
     }
   }
-  for (const { code, id } of parts) if (!won[code]) throw new Error(`No ${id} territory`);
-  const each = (value: (code: number) => number) =>
+  for (const { code, id } of parts)
+    if (!won[code] && !lesioned) throw new Error(`No ${id} territory`);
+  const each = <Value>(value: (code: number) => Value) =>
     Object.fromEntries(parts.map(({ code, id }) => [id, value(code)])) as Record<
       BodyMap['parts'][number]['id'],
-      number
+      Value
     >;
   return {
     strip_mm2: +total.toFixed(1),
-    assigned_share: +((total - won[0]!) / total).toFixed(3),
+    assigned_share: total ? +((total - won[0]!) / total).toFixed(3) : null,
     area_mm2: each((code) => +won[code]!.toFixed(1)),
-    off_strip_share: each((code) => +(off[code]! / above[code]!).toFixed(3)),
+    off_strip_share: each((code) => (above[code] ? +(off[code]! / above[code]!).toFixed(3) : null)),
   };
 }

@@ -139,8 +139,8 @@ export function viewStacks(
   plane: Plane,
   from: number,
   count: number,
-  out: Float32Array,
-): Float32Array {
+  out: Float32Array<ArrayBuffer>,
+): Float32Array<ArrayBuffer> {
   const read = INPUT[plane];
   const size = CHANNELS * P * P;
   if (out.length !== count * size) throw new Error('The stack buffer does not hold the batch');
@@ -222,7 +222,7 @@ export function lobuleCodes(sum: Float32Array, [x0, y0, z0]: readonly number[]):
 
 /** One view's network: its logits for a batch of stacks. */
 export interface ViewNetwork {
-  run: (stacks: Float32Array, count: number) => Promise<Float32Array>;
+  run: (stacks: Float32Array<ArrayBuffer>, count: number) => Promise<Float32Array>;
   release: () => Promise<void>;
 }
 

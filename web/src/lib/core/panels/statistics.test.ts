@@ -453,6 +453,51 @@ describe('the Statistics sheet', () => {
     expect(sheet(hidden, 'fr').cautions[1]).toMatch(/^Les valeurs de l’IRM sont décalées de 0/);
   });
 
+  it('says where a lesion’s outline comes from and how long it took, and cautions about it last', () => {
+    const suggested = {
+      ...registered,
+      labels_at_edge: true,
+      background_hidden: true,
+      seconds: { ...registered.seconds, lesion: 9.4 },
+      lesion: {
+        from: 'suggestion',
+        volumes_mm3: { left: 4120, right: 0 },
+        filled: true,
+        mirrored_in_lesion: 0.03,
+      },
+    } satisfies ScanStatistics;
+    const masked = {
+      ...suggested,
+      lesion: { ...suggested.lesion, from: 'file', file: 'lesion_mask.nii.gz', filled: false },
+    } satisfies ScanStatistics;
+    const en = sheet(suggested);
+    expect(en.lesion).toBe('Suggested by SynthStroke and accepted');
+    expect(sheet(suggested, 'fr').lesion).toBe('Proposé par SynthStroke et accepté');
+    expect(sheet(masked).lesion).toBe('Mask file lesion_mask.nii.gz');
+    expect(sheet(masked, 'fr').lesion).toBe('Fichier de masque lesion_mask.nii.gz');
+    expect(sheet(registered).lesion).toBeNull();
+    expect(en.times.slice(0, 3)).toEqual([
+      { label: 'Reading and segmentation', value: `32${NNBSP}s` },
+      { label: 'Lesion outline', value: `9${NNBSP}s` },
+      { label: 'Cortical surfaces', value: `7${NNBSP}s` },
+    ]);
+    expect(sheet(registered).times.map(({ label }) => label)).not.toContain('Lesion outline');
+    // After those of the field of view and the background.
+    expect(en.cautions).toHaveLength(3);
+    expect(en.cautions[2]).toMatch(/^The outlined lesion is left out .* 10\u202fmm of it\. /);
+    expect(en.cautions[2]).toContain('filled with tissue mirrored from the other hemisphere');
+    expect(sheet(masked).cautions[2]).toContain('It was not filled');
+    expect(sheet(masked, 'fr').cautions[2]).toContain('Elle n’a pas été remplie');
+  });
+
+  it('leaves the mean thickness of a hemisphere with none measured empty', () => {
+    const unmeasured = {
+      ...registered,
+      thickness: { ...registered.thickness!, hemispheres: { left: null, right: 2.504 } },
+    };
+    expect(texts(sheet(unmeasured).surfaces)!.map((row) => row[3])).toEqual(['', `2.50${NNBSP}mm`]);
+  });
+
   it('a FreeSurfer subject says whose surfaces it has, and takes no caution meant for MindSnap or TopoFit', () => {
     // A subject whose figures would caution a segmented scan on all three counts.
     const subject: ScanStatistics = {

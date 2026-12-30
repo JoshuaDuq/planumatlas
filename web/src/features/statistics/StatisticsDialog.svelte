@@ -162,6 +162,10 @@
       <dd>{sheet.input}</dd>
       <dt>{copy.cortex}</dt>
       <dd>{sheet.cortex.text}</dd>
+      {#if sheet.lesion}
+        <dt>{copy.lesion}</dt>
+        <dd class="statistics-file">{sheet.lesion}</dd>
+      {/if}
       {#each sheet.times as { label, value }}
         <dt>{label}</dt>
         <dd>{value}</dd>
