@@ -2,12 +2,9 @@
 // brain without it; and the side of the lesion's voxels.
 import { GRID } from '../anatomy.ts';
 import { DESIKAN_LABELS, LESION_CODES } from '../mindsnap.ts';
-import { distanceTo } from '../tracts/edt.ts';
 import { eachPiece } from './pieces.ts';
 
 const [N] = GRID;
-/** The fill is full inside the lesion and fades into the scan over this distance outside it, mm. */
-export const FEATHER = 4;
 /**
  * The most of the mirrored tissue that may itself lie in the lesion. The 12 strokes the fill was
  * tested on reach 7%.
@@ -182,18 +179,16 @@ export function mirroredShare(mask: Uint8Array, plane: MidPlane): number {
   return within / voxels;
 }
 
-/** The scan with the lesion's tissue replaced by its mirror image, faded into the scan over `FEATHER`. */
+/** The scan with the lesion's tissue replaced by its mirror image. */
 export function filledScan(
   t1: Uint8Array,
   mask: Uint8Array,
   plane: MidPlane,
 ): Uint8Array<ArrayBuffer> {
   const out = Uint8Array.from(t1);
-  const distance = distanceTo(mask, [N, N, N], FEATHER);
   const last = N - 1;
   for (let v = 0; v < t1.length; v++) {
-    const weight = 1 - distance[v]! / FEATHER;
-    if (weight <= 0) continue;
+    if (!mask[v]) continue;
     const [x, y, z] = mirrored(plane, v % N, Math.floor(v / N) % N, Math.floor(v / (N * N)));
     let value = 0;
     if (Math.min(x, y, z) >= 0 && Math.max(x, y, z) <= last) {
@@ -205,7 +200,7 @@ export function filledScan(
         if (share) value += share * t1[i + a + N * (j + b + N * (k + d))]!;
       }
     }
-    out[v] = Math.round(weight * value + (1 - weight) * t1[v]!);
+    out[v] = Math.round(value);
   }
   return out;
 }

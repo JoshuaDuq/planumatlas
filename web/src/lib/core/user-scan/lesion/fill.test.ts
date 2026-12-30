@@ -117,29 +117,15 @@ describe('filledScan', () => {
     offset: (-2 * 128) / length,
   };
   const filled = filledScan(t1, maskOf(lower, upper), plane);
-  const distance = (at: Point) =>
-    Math.hypot(...at.map((x, a) => Math.max(lower[a]! - x, 0, x - upper[a]!)));
 
   it('gives each voxel of the lesion the tissue at its mirror image', () => {
     for (const at of boxVoxels(lower, upper))
       expect(Math.abs(filled[voxel(...at)]! - opposite(at)), at.join()).toBeLessThanOrEqual(0.501);
   });
 
-  it('fades into the scan over 4 mm outside the lesion, and changes nothing beyond', () => {
-    let faded = 0;
-    const around = (by: number) =>
-      boxVoxels(lower.map((x) => x - by) as Point, upper.map((x) => x + by) as Point);
-    for (const at of around(5)) {
-      const mm = distance(at);
-      if (!mm) continue;
-      const share = Math.max(0, 1 - mm / 4);
-      const expected = share * opposite(at) + (1 - share) * own(at);
-      expect(Math.abs(filled[voxel(...at)]! - expected), at.join()).toBeLessThanOrEqual(0.501);
-      if (share) faded++;
-    }
-    expect(faded).toBeGreaterThan(0);
+  it('changes nothing outside the lesion', () => {
     const rest = filled.slice();
-    for (const at of around(5)) rest[voxel(...at)] = t1[voxel(...at)]!;
+    for (const at of boxVoxels(lower, upper)) rest[voxel(...at)] = t1[voxel(...at)]!;
     expect(Buffer.compare(rest, t1)).toBe(0);
   });
 });

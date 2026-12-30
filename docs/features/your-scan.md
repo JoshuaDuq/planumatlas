@@ -74,7 +74,7 @@ Structures are meshed as in the published anatomies ([internal anatomy](internal
 
 **Review.** The suggested outline is displayed on three movable planes. The user accepts it, replaces it with a mask file or ignores it. A suggestion must be checked against the scan, and no suggestion does not mean that there is no lesion. A mask file can also be used when WebGPU is unavailable or the model fails.
 
-**Filling.** Before the surfaces are fitted, each voxel of the lesion takes the intensity of its mirror position in the other hemisphere. The mirror plane is fitted to the centroids of MindSnap's paired left and right structures, and the filled intensities are blended into the scan over 4 mm around the lesion. We do not fill a lesion if more than 10% of its mirror image lies in the lesion itself. MindSnap then labels the filled scan again, and TopoFit fits its surfaces to it. The MRI displayed remains the original.
+**Filling.** Before the surfaces are fitted, each voxel of the lesion takes the intensity of its mirror position in the other hemisphere. The mirror plane is fitted to the centroids of MindSnap's paired left and right structures, and the scan outside the lesion is not changed. We do not fill a lesion if more than 10% of its mirror image lies in the lesion itself. MindSnap then labels the filled scan again, and TopoFit fits its surfaces to it. The MRI displayed remains the original.
 
 **Measurements.** The lesion is a structure with its own volume (`Left-Lesion` or `Right-Lesion`, FreeSurfer codes 25 and 57). Cortex inside it belongs to no region, nor do pieces of cortex that it cuts off, if they are smaller than 1% of the hemisphere. No thickness is given within 10 mm of the lesion, and `CortexVol` and `TotalGrayVol` are not reported. The areas of the [language network](language-network.md) and the [body map](body-map.md) exclude the cortex of the lesion, and the left hemisphere's share of the language network is not given. A NextBrain level has no structure inside the lesion, and its folder is compared with the scan outside the lesion.
 
@@ -297,22 +297,24 @@ We set the criteria of each test before it was run.
 
 In these tests, the outline was cut at the edge of the closed brain, which removed parts of cavities that open to the CSF. After seeing the results, we chose to keep whole pieces instead. On the same scans, the median Dice of the strokes rose to 0.778, and there was still no suggestion on a healthy scan. In the browser, the outlines of the 12 chronic strokes agreed with those of these tests at a Dice of at least 0.96. SynthStroke took about 3.5 s on an Apple M5, and outlining, filling and the second segmentation together took about 10 s.
 
-**Surfaces.** We filled the 12 chronic strokes from the masks of the dataset and compared the white surface with FreeSurfer 8.2's, reconstructed from a scan filled by a separate method. More than 10 mm from the lesion, the mean distance in the lesioned hemisphere was 0.17–0.38 mm per scan (0.17–0.43 mm without filling). All 12 scans met the criterion of 0.5 mm.
+**Surfaces.** We filled the 12 chronic strokes from the masks of the dataset and compared the white surface with FreeSurfer 8.2's, reconstructed from a scan filled by a separate method. More than 10 mm from the lesion, the mean distance in the lesioned hemisphere was 0.17–0.39 mm per scan (0.17–0.43 mm without filling). All 12 scans met the criterion of 0.5 mm.
 
-Near the lesion, we used simulated lesions. The masks of the 12 strokes were transferred to 12 of the healthy scans and set to the intensity of CSF, and the reference was TopoFit's surface on the same scan without the lesion. Within 4 mm of the lesion, filling reduced the mean error of the white surface from 1.48 to 0.98 mm and the 95th percentile from 7.22 to 2.90 mm (medians over scans). The median error rose from 0.44 to 0.58 mm. It fell in 3 of 12 scans, and our criterion of 10 was not met. For this reason, no thickness is given within 10 mm of a lesion.
+Near the lesion, we used simulated lesions. The masks of the 12 strokes were transferred to 12 of the healthy scans and set to the intensity of CSF, and the reference was TopoFit's surface on the same scan without the lesion. We first tested a fill that also replaced the tissue around the lesion, fading over 4 mm. Within 4 mm of the lesion, it reduced the median error of the white surface in 3 of 12 scans only, and our criterion of 10 was not met. After seeing this result, we restricted the fill to the lesion and tested it again on lesions simulated in the nine other healthy scans. The median error fell in all nine, from 0.70 to 0.26 mm, and the mean error from 2.00 to 0.73 mm (medians over scans; criterion, eight of nine). The 95th percentile was still 3.23 mm. For this reason, no thickness is given within 10 mm of a lesion.
 
-**Labels.** We simulated a lesion in the nine other healthy scans and compared MindSnap's labels with those of the same scan without the lesion. Within 10 mm of the lesion, the median share of voxels with the same label was 0.86 before filling and 0.89 after it. The share was higher after filling in all nine scans (criterion, eight).
+One criterion for this change was not met. On the strokes, the median error within 4 mm of the lesion was 1.25 mm with the restricted fill and 0.91 mm with the first one, more than the 0.15 mm that we had allowed. The FreeSurfer reference was itself reconstructed from a scan filled beyond the lesion, which favours the first fill. We therefore relied on the simulated lesions.
 
-**Registration.** We registered the 12 filled strokes to `fsaverage` and compared the atlas labels with FreeSurfer's (Table 9). More than 10 mm from the lesion, the agreement of the lesioned hemisphere was at least 0.9 of that of the intact hemisphere in 12 of 12 scans for Destrieux, HCP-MMP1.0 and Julich-Brain and in 11 for Schaefer (criterion, 10 of 12 for each atlas). Within 10 mm, fewer vertices agreed. The borders of regions beside a lesion should therefore not be relied on.
+**Labels.** We simulated a lesion in the nine other healthy scans and compared MindSnap's labels with those of the same scan without the lesion. Within 10 mm of the lesion, the median share of voxels with the same label was 0.86 before filling and 0.94 after it. The share was higher after filling in all nine scans (criterion, eight).
+
+**Registration.** We registered the 12 filled strokes to `fsaverage` and compared the atlas labels with FreeSurfer's (Table 9). More than 10 mm from the lesion, the agreement of the lesioned hemisphere was at least 0.9 of that of the intact hemisphere in 12 of 12 scans for Destrieux and Julich-Brain, in 11 for HCP-MMP1.0 and in 10 for Schaefer (criterion, 10 of 12 for each atlas). Within 10 mm, fewer vertices agreed: 0.69–0.75 of them, and 0.74–0.80 with the first fill, which the reference favours. The borders of regions beside a lesion should therefore not be relied on.
 
 **Table 9 | Atlas labels beside a filled stroke.** Share of vertices with FreeSurfer's label (median of 12 scans).
 
 | Atlas | Intact hemisphere | Lesioned hemisphere, more than 10 mm from the lesion | Lesioned hemisphere, within 10 mm |
 | :--- | ---: | ---: | ---: |
-| Destrieux | 0.82 | 0.82 | 0.78 |
-| HCP-MMP1.0 | 0.88 | 0.87 | 0.74 |
-| Julich-Brain | 0.89 | 0.89 | 0.80 |
-| Schaefer (400 parcels) | 0.88 | 0.87 | 0.74 |
+| Destrieux | 0.82 | 0.82 | 0.75 |
+| HCP-MMP1.0 | 0.88 | 0.87 | 0.69 |
+| Julich-Brain | 0.89 | 0.89 | 0.73 |
+| Schaefer (400 parcels) | 0.89 | 0.88 | 0.70 |
 
 (two-scans-with-a-tumour)=
 ### Tumours
