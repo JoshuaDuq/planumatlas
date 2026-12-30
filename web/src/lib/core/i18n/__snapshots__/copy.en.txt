@@ -745,6 +745,7 @@
   "network17Note": "A second clustering of the same data, not a subdivision of the 7 networks.",
   "thicknessNote": "Measured on this scan by FreeSurfer. Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.",
   "thicknessFittedNote": "Measured between the white and pial surfaces TopoFit fitted to this scan. Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.",
+  "thicknessNearLesion": "No thickness is given within 10<NNBSP>mm of the outlined lesion.",
   "sulcNote": "FreeSurfer’s depth: how far each point moved as the surface was inflated, outward in sulci (red), inward on gyral crowns (blue), around the hemisphere’s mean.",
   "highlightKey": {
    "title": "Your highlights",
@@ -1322,7 +1323,7 @@
    "[\"Alpha\"] → \"Alpha drawn\"",
    "[\"\"] → \" drawn\""
   ],
-  "withoutLesion": "The outlined lesion is left out.",
+  "touchesLesion": "The outlined lesion touches this region. Only what lies outside the lesion is measured.",
   "mostlyCsf": "Not given. The label lies mostly in cerebrospinal fluid, as can happen beside an enlarged ventricle.",
   "smallBrain": "This person’s brain is small: 888<NNBSP>cm³, against a mean of 1,133<NNBSP>cm³ in this dataset’s 26 adults.",
   "centroid": "Centroid",
@@ -1505,6 +1506,7 @@
    "coord": "MNI coordinate",
    "space": "coordinate template",
    "cases": "stroke cases",
+   "brainstem": "brainstem section",
    "tracts": "tracts",
    "keeptracts": "tracts kept on other tabs",
    "mark": "your highlights",
@@ -2048,6 +2050,7 @@
  "viewport": {
   "navigationHint": "Drag to rotate, scroll to zoom, click to inspect",
   "navigationHintTracts": "Drag to rotate, scroll to zoom",
+  "cerebralWhiteMatter": "Cerebral white matter",
   "navigationHintTouch": "Drag to rotate, pinch to zoom, tap to inspect",
   "navigationHintTractsTouch": "Drag to rotate, pinch to zoom",
   "keyboardHint": "3D view: arrow keys rotate, + − zoom",
@@ -2504,6 +2507,7 @@
    "[{\"individual\":true}] → \"1<NNBSP>mm single-subject grid · surface RAS coordinates.\"",
    "[{\"individual\":false}] → \"1<NNBSP>mm averaged-template grid · surface RAS coordinates.\""
   ],
+  "scanContrast": "On this scan the pallidum and lateral thalamus are nearly the same grey as the internal capsule. Their borders come from the segmentation, and the MNI template shows them better. The right hemisphere is also slightly brighter than the left.",
   "ras": [
    "[\"Alpha\"] → \"Alpha surface RAS\"",
    "[\"\"] → \" surface RAS\""

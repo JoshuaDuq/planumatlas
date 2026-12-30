@@ -109,6 +109,40 @@ export function withoutHindbrainLesion(codes: Uint16Array, dims: Dims): Uint16Ar
   return out;
 }
 
+/** The labels sharing a triangle with a vertex the lesion takes. */
+export function labelsTouching(faces: Uint32Array, labels: ArrayLike<number>): Set<number> {
+  const touching = new Set<number>();
+  for (let f = 0; f < faces.length; f += 3) {
+    const corners = [labels[faces[f]!]!, labels[faces[f + 1]!]!, labels[faces[f + 2]!]!];
+    if (corners.includes(IN_LESION)) for (const label of corners) touching.add(label);
+  }
+  touching.delete(IN_LESION);
+  return touching;
+}
+
+/** The values of `labels` at the voxels outside the lesion that share a face with one of its own. */
+export function voxelsTouching(
+  codes: Uint16Array,
+  labels: Uint16Array,
+  [nx, ny, nz]: Dims,
+): Set<number> {
+  const touching = new Set<number>();
+  for (let v = 0; v < codes.length; v++) {
+    if (!isLesion(codes[v]!)) continue;
+    const [x, y, z] = [v % nx, Math.floor(v / nx) % ny, Math.floor(v / (nx * ny))];
+    const beside = [
+      x > 0 && v - 1,
+      x < nx - 1 && v + 1,
+      y > 0 && v - nx,
+      y < ny - 1 && v + nx,
+      z > 0 && v - nx * ny,
+      z < nz - 1 && v + nx * ny,
+    ];
+    for (const at of beside) if (at !== false && !isLesion(codes[at]!)) touching.add(labels[at]!);
+  }
+  return touching;
+}
+
 /** Adds to `inLesion` each small piece of the cortex it cuts off. */
 export function takeCutOff(faces: Uint32Array, inLesion: Uint8Array): void {
   const parent = Int32Array.from(inLesion.keys());

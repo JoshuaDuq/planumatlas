@@ -50,11 +50,17 @@ function fixture() {
     referenceActive: () => state.reference,
     emit: ((
       type: string,
-      event: { region: Region | null; position: unknown; borders?: Region | null },
+      event: {
+        region: Region | null;
+        position: unknown;
+        borders?: Region | null;
+        whiteMatter?: string | null;
+      },
     ) => {
       if (type === 'hover') {
         const borders = event.borders ? [event.borders.id] : [];
-        log.push(['hover', event.region?.id ?? null, event.position, ...borders]);
+        const tissue = event.whiteMatter ? [event.whiteMatter] : [];
+        log.push(['hover', event.region?.id ?? null, event.position, ...borders, ...tissue]);
       }
     }) as never,
   });
@@ -96,6 +102,28 @@ describe('hover and selection marking', () => {
     state.blocked.add('a');
     presentation.outline();
     assert.deepEqual(only('hover').at(-1), ['hover', null, null]);
+  });
+
+  it('white matter without a region is told as the pointer moves over it, outlines nothing, and goes with it', () => {
+    const { presentation, regions, only } = fixture();
+    const over = (x: number, side: 'left' | 'right' | null) =>
+      presentation.hover(null, { x, y: 0 }, null, null, side);
+    over(1, 'left');
+    over(2, 'left');
+    over(3, 'right');
+    presentation.hover(regions.get('a')!, { x: 4, y: 0 });
+    over(5, 'left');
+    presentation.hover(null, null);
+    assert.deepEqual(only('hover'), [
+      ['hover', null, { x: 1, y: 0 }, 'left'],
+      ['hover', null, { x: 2, y: 0 }, 'left'],
+      ['hover', null, { x: 3, y: 0 }, 'right'],
+      ['hover', 'a', { x: 4, y: 0 }],
+      ['hover', null, { x: 5, y: 0 }, 'left'],
+      ['hover', null, null],
+    ]);
+    const outlined = only('outlined').map(([, { hovered }]: any) => hovered.length);
+    assert.deepEqual(outlined, [0, 0, 1, 0, 0]);
   });
 
   it('FACADE-28 leaving the canvas names nothing', () => {

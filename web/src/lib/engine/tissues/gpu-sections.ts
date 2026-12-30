@@ -169,12 +169,19 @@ export interface CutModel extends EventTarget {
 export type CutHit = (Intersection | SolidHit) & {
   region?: Region | null;
   label?: Label;
+  /** The side of cerebral white matter with no region of its own, deep to the gyri. */
+  whiteMatter?: 'left' | 'right';
   /** A surface drawing a map names the map's region (`BrainAtlas.intersect`). */
   mapRegion?: Region;
 };
 
 const readJson = async <T>(url: URL, priority?: RequestPriority): Promise<T> =>
   JSON.parse(new TextDecoder().decode(await fetchAsset(url, { priority }))) as T;
+
+const deepWhiteMatter = (label?: Label) =>
+  label && /^(Left|Right)-Cerebral-White-Matter$/.test(label.name ?? '')
+    ? { whiteMatter: label.hemisphere as 'left' | 'right' }
+    : null;
 
 /** One persistent GPU plane reads categorical tissue IDs from the native 3D grid. */
 export class TissueSections {
@@ -790,6 +797,7 @@ export class TissueSections {
         ...hit,
         region: visible ? (this.model.regions.get(label.region_id!) ?? null) : null,
         label,
+        ...deepWhiteMatter(label),
       };
     }
     // A cap was drawn from its own geometry, and only the atlas's own labels
@@ -805,7 +813,13 @@ export class TissueSections {
     // boundary the cap just drew.
     const parcel = this.whiteMatterAt(hit);
     const id = hit.source.userData['region_id'] ?? parcel ?? label?.region_id ?? null;
-    return { ...hit, region: this.model.regions.get(id) ?? null, label };
+    const region = this.model.regions.get(id) ?? null;
+    return {
+      ...hit,
+      region,
+      label,
+      ...(!region && hit.source.userData['boundary'] === 'white' && deepWhiteMatter(label)),
+    };
   }
 
   /** The gyral white-matter parcel a white-envelope cap draws at a hit, if it samples one. */

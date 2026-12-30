@@ -30,6 +30,9 @@ export const en = {
   positionLabel: (name: string) => `${name} position`,
   note: (anatomy: { individual: boolean }) =>
     `1\u202fmm ${anatomy.individual ? 'single-subject' : 'averaged-template'} grid · surface RAS coordinates.`,
+  // What the CDMD scan's own contrast does not show; the MNI template and a reader's scan differ.
+  scanContrast:
+    'On this scan the pallidum and lateral thalamus are nearly the same grey as the internal capsule. Their borders come from the segmentation, and the MNI template shows them better. The right hemisphere is also slightly brighter than the left.',
   ras: (position: string) => `${position} surface RAS`,
   // Under the position on a saved picture.
   space: 'Surface RAS',
@@ -101,6 +104,8 @@ export const fr: typeof en = {
   },
   note: (anatomy: { individual: boolean }) =>
     `Grille de 1\u202fmm ${anatomy.individual ? 'd’un sujet unique' : 'd’un gabarit moyenné'} · coordonnées RAS de surface.`,
+  scanContrast:
+    'Sur cet examen, le pallidum et le thalamus latéral ont presque le même gris que la capsule interne. Leurs limites proviennent de la segmentation, et le gabarit MNI les montre mieux. L’hémisphère droit est aussi un peu plus clair que le gauche.',
   ras: (position: string) => `${position}, RAS de surface`,
   space: 'RAS de surface',
   asStage:

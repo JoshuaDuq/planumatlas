@@ -15,16 +15,18 @@
   import IconButton from '../../lib/ui/IconButton.svelte';
   import ReportFailure from '../lesion/ReportFailure.svelte';
   import PlateFrame from './PlateFrame.svelte';
-  import type { SectionRequest } from '../../lib/state/section-request.svelte.ts';
+  import { sectionRequest, type SectionRequest } from '../../lib/state/section-request.svelte.ts';
 
   let {
     lang,
+    region,
     open,
     start,
     asked = null,
     levels,
   }: {
     lang: Language;
+    region: string;
     open: boolean;
     start: string;
     /** The structure a search found: its level is shown, with it marked. */
@@ -68,6 +70,12 @@
   $effect(() => () => {
     live = false;
     shown?.picture.close();
+  });
+
+  $effect(() => {
+    if (!open) return;
+    sectionRequest.show({ region, level: wanted, structure: pressed });
+    return () => sectionRequest.show(null);
   });
 
   let figure = $state<HTMLElement>();

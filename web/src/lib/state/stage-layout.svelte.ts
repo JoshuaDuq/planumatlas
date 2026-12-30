@@ -91,7 +91,7 @@ export function createStageLayout({
   );
 
   // On a short stage narrower than a single tool popover the compass would leave
-  // almost no anatomy. Its disclosure fits in the top orientation marking's band.
+  // almost no anatomy; in landscape, a key's column narrows the stage too. Its disclosure fits in the top orientation marking's band.
   // A full sheet hides both. Keep the regular toolbar laid out behind it so the
   // next frame can measure its glyphs before the sheet starts closing.
   const compactGizmo = $derived(
@@ -99,7 +99,7 @@ export function createStageLayout({
       media.phone &&
       !sheetFull &&
       visibleRect &&
-      visibleRect.width < 272 &&
+      visibleRect.width - (visibleRect.width > visibleRect.height ? keyInset.right : 0) < 272 &&
       visibleRect.height < 390,
     ),
   );

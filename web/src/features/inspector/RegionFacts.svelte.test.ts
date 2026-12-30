@@ -104,29 +104,6 @@ describe('THICK-05 the measurements of a cortical region', () => {
       );
   });
 
-  test.each([
-    ['of a region beside an outlined lesion', precentral, 'file', true],
-    [
-      'of the lesion itself',
-      { ...precentral, kind: 'structure', source_name: 'Left-Lesion' },
-      'file',
-      false,
-    ],
-    ['of a scan without one', precentral, undefined, false],
-  ] as const)('say what the figures %s leave out', async (_, region, lesion, said) => {
-    const manifest = { anatomy: { id: 'your-scan' }, scan_statistics: { lesion } };
-    await render(RegionFacts, {
-      region: { ...region, segmentation_volume_mm3: 900 } as typeof precentral,
-      lang: 'en',
-      centroid: null,
-      manifest: manifest as unknown as Manifest,
-    });
-    await open();
-    const metric = document.querySelector('.measurements .fact-metric')!.textContent!;
-    expect(metric).toMatch(/mm/);
-    expect(metric.includes('The outlined lesion is left out.')).toBe(said);
-  });
-
   test('say nothing of thickness where none is published, and a dash where this region has none', async () => {
     await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, thickness: null });
     await open();
@@ -211,6 +188,41 @@ describe('THICK-05 the measurements of a cortical region', () => {
     });
     await open();
     expect(terms()).toContain('Volume');
+  });
+
+  test('on a scan with an outlined lesion, only the regions it reaches say what is left out', async () => {
+    const said = async (lesion?: 'touches' | 'near', region = precentral) => {
+      const { thickness } = store(async () => json({ regions: {} }));
+      await render(RegionFacts, {
+        region: { ...region, ...(lesion && { lesion }) },
+        lang: 'en',
+        centroid: null,
+        thickness,
+        manifest: { scan_statistics: { lesion: 'suggestion' }, anatomy: {} } as unknown as Manifest,
+      });
+      await open();
+      if (region.kind === 'cortex') {
+        await expect.poll(() => thickness.state.status).toBe('ready');
+      }
+      const notes = [...document.querySelectorAll('.fact-drawn')].map((note) =>
+        note.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+      cleanup();
+      return notes;
+    };
+    const touches =
+      'The outlined lesion touches this region. Only what lies outside the lesion is measured.';
+    const near = 'No thickness is given within 10 mm of the outlined lesion.';
+    expect(await said()).toEqual([]);
+    expect(await said('near')).toEqual([near]);
+    expect(await said('touches')).toEqual([touches, near]);
+    // A structure has no thickness to leave out.
+    const caudate: typeof precentral = {
+      ...precentral,
+      kind: 'structure',
+      segmentation_volume_mm3: 900,
+    };
+    expect(await said('touches', caudate)).toEqual([touches]);
   });
 
   test('a lesion outlined on a scan has a volume and no source label', async () => {

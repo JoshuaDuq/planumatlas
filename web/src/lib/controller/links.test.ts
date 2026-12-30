@@ -17,10 +17,12 @@ import type {
   CoordinateSpaces,
   HighlightedRegion,
   Manifest,
+  Region,
   SurfaceColor,
 } from '../types/index.ts';
 import { readRepoJson } from '../../../test/repo.ts';
 import type { PlacedCoordinate } from '../state/lesion.svelte.ts';
+import type { SectionRequest } from '../state/section-request.svelte.ts';
 import { createScene } from './excursion-test-support.ts';
 import { createLinks } from './links.ts';
 import type { LinkHooks } from './links.ts';
@@ -107,6 +109,12 @@ function setup(
       strokeCases.chosen = [];
     }),
   };
+  // The brainstem section as links reads and asks for it.
+  const donorSections = {
+    shown: null as SectionRequest | null,
+    ask: vi.fn(),
+    published: vi.fn(async (_: Region, { level }: { level: string }) => level === 'open-medulla'),
+  };
   // The reader's highlights as links reads and replaces them.
   const highlights = {
     list: [] as readonly HighlightedRegion[],
@@ -130,6 +138,7 @@ function setup(
     lesson,
     lesion,
     strokeCases,
+    donorSections,
     highlights,
     userMap,
     coordinates: extras.coordinates ?? null,
@@ -190,6 +199,7 @@ function setup(
     commands,
     lesion,
     strokeCases,
+    donorSections,
     highlights,
     userMap,
   };
@@ -668,6 +678,53 @@ describe('stroke cases in the link', () => {
       'cases',
     ]);
     expect(strokeCases.show).not.toHaveBeenCalled();
+  });
+});
+
+describe('a brainstem section in a link', () => {
+  const region = 'learning:left:medulla';
+  const section = { level: 'open-medulla', structure: 'ambiguus' };
+
+  it('is written while it is open under the selected region, and not over another subject', () => {
+    const { links, donorSections, calls } = setup({
+      selectedRegion: published.regions.find(({ id }) => id === region),
+    });
+    expect(links.linkState().brainstemSection).toBeNull();
+    donorSections.shown = { region, ...section };
+    expect(links.linkState().brainstemSection).toEqual(section);
+    links.switchAnatomy('mni152');
+    expect(calls.find(([name]) => name === 'replace')![1]).not.toContain('brainstem=');
+    donorSections.shown = { region: 'learning:right:medulla', ...section };
+    expect(links.linkState().brainstemSection).toBeNull();
+  });
+
+  it('opens under the link’s region, and is named as not applied where it is not published', async () => {
+    const { links, donorSections } = setup();
+    const open = (hash: string) => links.restore(decodeState(hash), {});
+    expect(await open(`region=${region}&brainstem=open-medulla:ambiguus`)).toEqual([]);
+    expect(donorSections.ask.mock.calls).toEqual([[{ region, ...section }]]);
+    expect(donorSections.published.mock.calls[0]![0].id).toBe(region);
+    expect(await open(`region=${region}&brainstem=bogus`)).toEqual(['brainstem']);
+    expect(await open('brainstem=open-medulla')).toEqual(['brainstem']);
+    expect(donorSections.ask).toHaveBeenCalledOnce();
+  });
+
+  it('is said when its files do not download, with the rest of the link applied', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { links, donorSections, session } = setup();
+    donorSections.published.mockRejectedValueOnce(new AssetError('asset-fetch', 'lost'));
+    expect(await links.restore(decodeState(`region=${region}&brainstem=open-medulla`), {})).toEqual(
+      [],
+    );
+    links.report([]);
+    await vi.waitFor(() =>
+      expect(session.state.notice).toMatchObject({
+        text: expect.stringContaining('brainstem section'),
+        action: 'retry',
+      }),
+    );
+    expect(donorSections.ask).not.toHaveBeenCalled();
+    logged.mockRestore();
   });
 });
 
@@ -1462,6 +1519,7 @@ describe('a link written on a whole route', () => {
         coordinate: null,
         placeCoordinate: vi.fn(),
       },
+      donorSections: { shown: null, ask() {}, published: async () => true },
       strokeCases: {
         available: false,
         chosen: [],

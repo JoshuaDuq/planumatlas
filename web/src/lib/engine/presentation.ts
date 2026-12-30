@@ -7,10 +7,11 @@ import type { Highlight } from './tissues/gpu-sections.ts';
 
 /** What the pointer is over, and where. */
 interface Hovered {
-  region: Region;
+  region: Region | null;
   position: { x: number; y: number } | null;
   borders: Region | null;
   measure: VertexMeasure | null;
+  whiteMatter: 'left' | 'right' | null;
 }
 
 /** What presentation reads of the model. */
@@ -38,12 +39,13 @@ export interface PresentationOptions {
 }
 
 export interface Presentation {
-  /** The pointer came over a region, moved on it, or left. */
+  /** The pointer came over a region or `whiteMatter` that has none, moved on it, or left. */
   hover(
     region: Region | null,
     position: { x: number; y: number } | null,
     borders?: Region | null,
     measure?: VertexMeasure | null,
+    whiteMatter?: 'left' | 'right' | null,
   ): void;
   /** Forget what the pointer was over. */
   clearHover(): void;
@@ -72,13 +74,14 @@ export function createPresentation({
       position: hovered?.position ?? null,
       borders: hovered?.borders ?? null,
       measure: hovered?.measure ?? null,
+      whiteMatter: hovered?.whiteMatter ?? null,
     } satisfies HoverEvent);
 
   /** Mark what the pointer is on — a cut face lights — and name it. */
   function highlight() {
-    if (hovered && !model.canSelect(hovered.region)) hovered = null;
+    if (hovered?.region && !model.canSelect(hovered.region)) hovered = null;
     sections.setHighlight({
-      hovered: hovered?.region.id,
+      hovered: hovered?.region?.id,
       selected: model.state.selectedRegion?.id,
     });
     publishHover();
@@ -101,16 +104,17 @@ export function createPresentation({
     // An open deficit's regions are painted, not outlined; the outline is the selection's alone.
     scene.setOutlined({
       selected: overlap.length ? overlap : selected,
-      hovered: meshFor(hovered?.region.id),
+      hovered: meshFor(hovered?.region?.id),
       ...(sections.active && { planes: model.clippingPlanes, leaveOut: sections.stencilCaps }),
     });
   }
 
   return {
-    hover(region, position, borders = null, measure = null) {
-      const regionChanged = region?.id !== hovered?.region.id;
-      hovered = region ? { region, position, borders, measure } : null;
-      if (regionChanged) {
+    hover(region, position, borders = null, measure = null, whiteMatter = null) {
+      const changed =
+        region?.id !== hovered?.region?.id || whiteMatter !== (hovered?.whiteMatter ?? null);
+      hovered = region || whiteMatter ? { region, position, borders, measure, whiteMatter } : null;
+      if (changed) {
         outline();
       } else if (position) {
         publishHover();

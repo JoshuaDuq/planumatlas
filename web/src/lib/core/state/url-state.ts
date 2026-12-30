@@ -64,6 +64,7 @@ type Defaults = Pick<
   | 'coordinate'
   | 'coordinateSpace'
   | 'strokeCases'
+  | 'brainstemSection'
   | 'tracts'
   | 'keepTracts'
   | 'namesShown'
@@ -108,6 +109,7 @@ export const DEFAULTS: Defaults = {
   coordinate: null,
   coordinateSpace: null,
   strokeCases: null,
+  brainstemSection: null,
   tracts: null,
   keepTracts: false,
   namesShown: false,
@@ -237,6 +239,12 @@ const strokeCases: Reader<string[]> = (value) => {
   return ids.length <= 2 && ids.every((id) => /^M\d+$/.test(id)) && new Set(ids).size === ids.length
     ? ids
     : undefined;
+};
+
+/** A brainstem section as `level` or `level:structure`. */
+const brainstemSection: Reader<NonNullable<LinkState['brainstemSection']>> = (value) => {
+  const parts = /^([a-z-]+)(?::([a-z_]+))?$/.exec(value);
+  return parts ? { level: parts[1]!, structure: parts[2] ?? null } : undefined;
 };
 
 /** Highlighted regions as `region:colour`, in the order added: each region once, at most twelve. */
@@ -434,6 +442,9 @@ const FIELDS: Field[] = [
   field('coordinate', 'coord', coordinate, (point) => point.join(',')),
   field('coordinateSpace', 'space', nonempty),
   field('strokeCases', 'cases', strokeCases, (ids) => ids.join(',')),
+  field('brainstemSection', 'brainstem', brainstemSection, ({ level, structure }) =>
+    structure ? `${level}:${structure}` : level,
+  ),
   field('tracts', 'tracts', bundleIds, (ids) => ids.join(',')),
   field('keepTracts', 'keeptracts', flag, writeFlag),
   field('namesShown', 'names', flag, writeFlag),

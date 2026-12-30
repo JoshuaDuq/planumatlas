@@ -61,6 +61,11 @@ export interface Region {
   segmentation_volume_mm3?: number;
   /** Set where the label lies mostly in CSF, so that volume is not given: a caudate of the reader's scan. */
   mostly_csf?: true;
+  /**
+   * On a scan with an outlined lesion: the region touches it, or, for the cortex, has a part too near
+   * it for a thickness (user-scan/lesion/cortex.ts `UNMEASURED_MM`).
+   */
+  lesion?: 'touches' | 'near';
   /** Set where that volume is under SMALL_MM3 but not stated: a NextBrain region of the reader's scan. */
   small?: true;
   /** NextBrain's own volume: its posteriors summed over the label, or over a unit's labels. */

@@ -1501,6 +1501,12 @@ describe('a scan with fitted surfaces', () => {
 
     it('files it as a structure, and leaves its vertices unlabelled and without a thickness', async () => {
       const { codes, t1, lesion } = lesioned();
+      // A putamen on the front of the lesion, outside the cortex.
+      const [fi, fj, fk] = lesion.reduce((front, voxel) => (voxel[2] > front[2] ? voxel : front));
+      for (let n = 0; n < 343; n++) {
+        const at = [fi + (n % 7), fj + (((n / 7) | 0) % 7), fk + 1 + ((n / 49) | 0)];
+        codes[at[0]! + GRID[0] * (at[1]! + GRID[1] * at[2]!)] = 12;
+      }
       const scan = await built({
         codes,
         t1,
@@ -1539,6 +1545,13 @@ describe('a scan with fitted surfaces', () => {
         source_name: 'Left-Lesion',
         segmentation_volume_mm3: lesion.length,
       });
+      // Parcel 11 lies wholly behind the hemisphere's centre, 13 mm from the lesion, as the thalamus is 7 mm.
+      expect(
+        manifest.regions.flatMap(({ id, lesion: reach }) => (reach ? [[id, reach]] : [])),
+      ).toEqual([
+        ['desikan:left:28', 'touches'],
+        ['aseg:left:12', 'touches'],
+      ]);
       expect(
         manifest.regions
           .filter(({ atlas, hemisphere }) => atlas === 'desikan' && hemisphere === 'left')

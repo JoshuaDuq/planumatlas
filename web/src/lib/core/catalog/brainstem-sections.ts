@@ -104,6 +104,18 @@ export function brainstemIndex(): Promise<BrainstemIndex> {
   return index;
 }
 
+/** Whether a region shows the brainstem level, and the level outlines the structure. */
+export async function publishesSection(
+  region: Region,
+  { level, structure }: { level: string; structure: string | null },
+): Promise<boolean> {
+  const published = await brainstemIndex();
+  if (!brainstemLevelOf(region, published) || !published.levels.includes(level)) return false;
+  if (structure === null) return true;
+  const { structures } = parseBrainstemLevel(await json(`${level}.json`), level);
+  return structures.some(({ id }) => id === structure);
+}
+
 /** A level's record and its picture, decoded from the verified bytes. */
 export async function readBrainstemLevel(
   id: string,

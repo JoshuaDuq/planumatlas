@@ -115,6 +115,8 @@ export interface KeySources {
   thickness?: readonly [number, number] | null;
   /** The thickness lies between TopoFit's surfaces of the reader's scan, not FreeSurfer's. */
   thicknessFitted?: boolean;
+  /** The scan has an outlined lesion, around which no thickness is given. */
+  thicknessLesion?: boolean;
   /** The build publishes the network matrix (`manifest.network_matrix`). */
   networkMatrix?: boolean;
   /** The build publishes what the network map comparison reads (Yeo 17, CAB-NP, their pial overlap). */
@@ -292,7 +294,10 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
           ticks: scaleTicks(wholeBetween(low, high), low, high, lang),
         },
       ],
-      note: sources.thicknessFitted ? words.thicknessFittedNote : words.thicknessNote,
+      note: [
+        sources.thicknessFitted ? words.thicknessFittedNote : words.thicknessNote,
+        ...(sources.thicknessLesion ? [words.thicknessNearLesion] : []),
+      ].join(' '),
       pickable: false,
     });
   }
@@ -521,19 +526,22 @@ export function defaultOpen(
 
 /**
  * The band the keys take off the framing rectangle: the top strip down
- * to the keys' foot or the right column, whichever leaves the anatomy the larger square. Nothing
- * while the keys or the stage have no size.
+ * to the keys' foot or the right column, whichever leaves the anatomy the larger square, above the
+ * `dock` pixels at the foot of a stage wider than it is tall. Nothing while the keys or the stage have
+ * no size.
  */
 export function keyBand(
   size: { width: number; height: number },
   visible: { width: number; height: number } | null,
   gutter: number,
+  dock = 0,
 ): { top: number; right: number } {
   if (!size.width || !size.height || !visible?.width || !visible.height)
     return { top: 0, right: 0 };
   const top = Math.round(gutter + size.height);
   const right = Math.round(gutter + size.width);
-  const { width, height } = visible;
+  const { width } = visible;
+  const height = width > visible.height ? visible.height - dock : visible.height;
   return Math.min(width, height - top) >= Math.min(width - right, height)
     ? { top, right: 0 }
     : { top: 0, right };

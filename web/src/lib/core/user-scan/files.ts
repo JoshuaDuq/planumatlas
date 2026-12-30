@@ -27,7 +27,7 @@ import {
   networks17Field,
 } from './group-maps.ts';
 import { boxOf, DISPLAY_GEOMETRY, labelBoxes } from './mesh.ts';
-import { IN_LESION, UNMEASURED_MM } from './lesion/cortex.ts';
+import { IN_LESION, UNMEASURED_MM, voxelsTouching } from './lesion/cortex.ts';
 import {
   ASEG_LABELS,
   asegLabel,
@@ -421,6 +421,13 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
     : [];
   const borrows = new Set(borrowed.map(({ region }) => region.id));
   const inCsf = new Set(sources.csfCaudates?.map((code) => regionId(code)));
+  // The cortex's regions are told by their surfaces (anatomy.ts), these by their voxels.
+  const touching = new Set([
+    ...[...voxelsTouching(codes, codes, GRID)].filter((code) => !isCortex(code)).map(regionId),
+    ...(level
+      ? [...voxelsTouching(codes, level.cut, GRID)].map((at) => level.labels[at - 1]?.region_id)
+      : []),
+  ]);
   const regions = [
     ...anatomy.atlases.flatMap(({ meshes }) => meshes),
     ...anatomy.structures,
@@ -429,6 +436,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
     ...region,
     ...(borrows.has(region.id) && { also_drawn_in: [SUBREGION_LEVEL] }),
     ...(inCsf.has(region.id) && { mostly_csf: true as const }),
+    ...(touching.has(region.id) && { lesion: 'touches' as const }),
   }));
   const drawn = new Set(regions.map(({ id }) => id));
 

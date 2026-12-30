@@ -92,6 +92,8 @@ export interface LinkState {
   coordinateSpace: string | null;
   /** The stroke cases on the stage: one person, or two compared, first first. */
   strokeCases: string[] | null;
+  /** The brainstem section open under the region's Donor tissue, and the structure marked on it. */
+  brainstemSection: { level: string; structure: string | null } | null;
   /** The bundles ticked on the Tracts tab, in catalog order; null for the catalog's initial ones. */
   tracts: string[] | null;
   /** The ticked bundles stay drawn outside the Tracts tab. */

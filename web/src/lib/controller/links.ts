@@ -26,6 +26,7 @@ import type { Engine, MoveOptions } from '../engine/api.ts';
 import { VIEW_DIRECTIONS, viewForRestoredCut } from '../engine/render/camera-views.ts';
 import { gatherersAt } from '../engine/tissues/palette.ts';
 import type { HighlightsStore } from '../state/highlights.svelte.ts';
+import type { sectionRequest } from '../state/section-request.svelte.ts';
 import type { LesionStore } from '../state/lesion.svelte.ts';
 import type { StrokeCasesStore } from '../state/stroke-cases.svelte.ts';
 import type { LinkStore } from '../state/link.svelte.ts';
@@ -163,6 +164,8 @@ export interface LinksOptions {
     StrokeCasesStore,
     'available' | 'chosen' | 'show' | 'clear' | 'known' | 'heldOpacity' | 'heldColor'
   >;
+  /** The brainstem section open in the region's sheet, which the link carries. */
+  donorSections: Pick<typeof sectionRequest, 'shown' | 'ask' | 'published'>;
   /** The reader's highlights, which the link carries and a link replaces. */
   highlights: Pick<HighlightsStore, 'list' | 'status' | 'replace'>;
   /** The overlays, of which the link carries the NeuroVault images. */
@@ -216,6 +219,7 @@ export function createLinks({
   view,
   lesion,
   strokeCases,
+  donorSections,
   highlights,
   userMap,
   coordinates,
@@ -382,6 +386,7 @@ export function createLinks({
     const current = view.current;
     const neurovault = userMap.linked;
     const { explorer } = current;
+    const section = donorSections.shown;
     // The session keeps a tab's open item for the reader's return; the link names it only from its tab.
     const circuit = explorer === 'circuits' ? current.lesson.circuit : null;
     const map = explorer === 'circuits' ? (current.lesson.map ?? null) : null;
@@ -420,6 +425,10 @@ export function createLinks({
       // Cases are a region's; a link without the region would not show them.
       strokeCases:
         strokeCases.chosen.length && current.selectedRegion ? [...strokeCases.chosen] : null,
+      brainstemSection:
+        section && current.selectedRegion?.id === section.region
+          ? { level: section.level, structure: section.structure }
+          : null,
       // Lifted under a masthead colour they are not on the stage, so the link opens on that colour.
       highlights:
         highlights.list.length && highlights.status !== 'lifted' ? [...highlights.list] : null,
@@ -528,6 +537,7 @@ export function createLinks({
       focused: false,
       focusKeepsCortex: false,
       strokeCases: null,
+      brainstemSection: null,
       isolatedRegion: null,
       hiddenRegions: new Set(),
       orbit: null,
@@ -773,6 +783,20 @@ export function createLinks({
         if (!current()) return null;
         if (known) strokeCases.show(valid.strokeCases);
         else if (known === false) notApplied.push(...fields);
+      }
+      if (valid.brainstemSection) {
+        const { selectedRegion: region, brainstemSection } = valid;
+        const fields = [PARAMS.brainstemSection!];
+        let published: boolean | undefined;
+        try {
+          published = await donorSections.published(model.regions.get(region!)!, brainstemSection);
+        } catch (error) {
+          console.error(error);
+          failures.push({ fields, error });
+        }
+        if (!current()) return null;
+        if (published) donorSections.ask({ region: region!, ...brainstemSection });
+        else if (published === false) notApplied.push(...fields);
       }
       // A link is a whole scene: one without highlights clears the reader's.
       highlights.replace(valid.highlights ?? []);

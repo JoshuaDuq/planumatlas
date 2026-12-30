@@ -40,7 +40,7 @@ The 0.4 mm NextBrain labels were reduced to blocks of $2 \times 2 \times 2$ voxe
 
 ### Gyral white matter
 
-On a cut labelled by any of the five surface atlases, white matter is identified by the gyral parcels of `wmparc.mgz`. FreeSurfer assigns white matter within 5 mm of the cortex to the nearest Desikan-Killiany region, and deeper white matter belongs to no parcel.
+On a cut labelled by any of the five surface atlases, white matter is identified by the gyral parcels of `wmparc.mgz`. FreeSurfer assigns white matter within 5 mm of the cortex to the nearest Desikan-Killiany region, and deeper white matter belongs to no parcel. Under the pointer it is named **Cerebral white matter**, with its side. It cannot be selected, and a click on it moves the crosshair of an open [Linked MRI](linked-mri.md).
 
 ### Closed solids
 

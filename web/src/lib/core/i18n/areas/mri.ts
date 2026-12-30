@@ -1,3 +1,5 @@
+import * as viewport from './viewport.ts';
+
 /**
  * The names the linked MRI gives its tissue labels. The orientation
  * letters it draws are the `orientation` area.
@@ -6,8 +8,8 @@ export const en = {
   tissueNames: {
     Unknown: 'Unlabelled',
     '???': 'Unlabelled',
-    'Left-Cerebral-White-Matter': 'Cerebral white matter',
-    'Right-Cerebral-White-Matter': 'Cerebral white matter',
+    'Left-Cerebral-White-Matter': viewport.en.cerebralWhiteMatter,
+    'Right-Cerebral-White-Matter': viewport.en.cerebralWhiteMatter,
     'Left-Cerebral-Cortex': 'Left cerebral cortex',
     'Right-Cerebral-Cortex': 'Right cerebral cortex',
     CSF: 'Cerebrospinal fluid (CSF)',
@@ -23,8 +25,8 @@ export const fr: typeof en = {
   tissueNames: {
     Unknown: 'Non étiqueté',
     '???': 'Non étiqueté',
-    'Left-Cerebral-White-Matter': 'Substance blanche cérébrale',
-    'Right-Cerebral-White-Matter': 'Substance blanche cérébrale',
+    'Left-Cerebral-White-Matter': viewport.fr.cerebralWhiteMatter,
+    'Right-Cerebral-White-Matter': viewport.fr.cerebralWhiteMatter,
     'Left-Cerebral-Cortex': 'Cortex cérébral gauche',
     'Right-Cerebral-Cortex': 'Cortex cérébral droit',
     CSF: 'Liquide cérébro-spinal (LCS)',

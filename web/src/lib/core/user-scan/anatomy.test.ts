@@ -284,6 +284,35 @@ describe('the anatomy of a cortex beside a lesion', () => {
     expect(unparcelled!.left).toBeCloseTo(200 / 800, 6);
   });
 
+  it('marks the regions it touches, and those with cortex within 10 mm of it', () => {
+    // Rows of the surface 6 mm apart from the lesion's: parcels 3, 8, then 9, whose last vertex is 26 mm away.
+    const { atlases } = flat(
+      [
+        [100, 100, 25],
+        [100, 106, 1003],
+        [106, 106, 1003],
+        [100, 109, 1008],
+        [106, 130, 1008],
+        [100, 126, 1009],
+      ],
+      Uint32Array.of(0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4, 5),
+      [
+        [50, 200, 2003],
+        [55, 200, 2003],
+        [50, 205, 2003],
+        [55, 205, 2003],
+        [50, 210, 2003],
+        [55, 210, 2003],
+      ],
+    );
+    const reach = Object.fromEntries(
+      atlases[0]!.meshes.map(({ region }) => [region.id, region.lesion]),
+    );
+    expect(reach['desikan:left:3']).toBe('touches');
+    expect(reach['desikan:left:8']).toBe('near');
+    expect(reach['desikan:right:3']).toBeUndefined();
+  });
+
   it('gives a hemisphere no mean thickness where all its cortex is within 10 mm of the lesion', () => {
     const { thickness } = flat(
       [

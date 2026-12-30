@@ -15,11 +15,15 @@ A view in Planum can be shared as a link, embedded in a course page or saved as 
 
 The state of the view is written after the `#` of the address as `parameter=value` pairs joined by `&`. A setting at its default value is omitted, except the subject, atlas, internal anatomy and language, which are always written. **Share this view** › **Copy link to this view** copies the address.
 
-A link restores the displayed anatomy and colours, the section, the camera, the open function, deficit, circuit or map, a simulated lesion, a published coordinate and maps from [NeuroVault](overlays.md#from-neurovault). It omits:
+A link restores the displayed anatomy and colours, the section, the camera, the open function, deficit, circuit or map, a simulated lesion, a published coordinate, the open [brainstem section](donor-tissue.md) and maps from [NeuroVault](overlays.md#from-neurovault). It omits:
 
 - a [user's scan](your-scan.md) and [maps](overlays.md) opened from a file;
 - the measurements of a lesion, which are computed again when the link is opened;
 - the layers and serial sections displayed in [Linked MRI](linked-mri.md);
+- the cortical surface chosen in **Display**;
+- functional connectivity and disorder effects painted on the brain;
+- the minimum length of tracts and the open tract profile;
+- the other [donor sections](donor-tissue.md);
 - the undo history.
 
 Table 1 lists the parameters for writing a link by hand. Region identifiers have the form `learning:left:putamen` and are listed with the other published identifiers in `public/models/<anatomy>/manifest.json`. The simplest way to find one is to select the item in the viewer and read the address.
@@ -57,6 +61,7 @@ Table 1 lists the parameters for writing a link by hand. Region identifiers have
 | `lesionmode`, `lesiontract` | Colouring of the lesion; one tract that it reaches | `lesion` (default), `functions`, `deficits`; identifier |
 | `coord`, `space` | [Published coordinate](published-coordinates.md) and its template | `x,y,z` in the template's mm; `mni152nlin2009casym`, `spm12`, `unstated`. Both are needed |
 | `cases` | [Stroke cases](stroke-cases.md) | One or two case numbers separated by a comma, such as `M2295,M2294`; needs `region` |
+| `brainstem` | [Brainstem section](donor-tissue.md) open in the region sheet, and the structure marked on it | `level` or `level:structure`, such as `open-medulla:hypoglossal`; needs `region` |
 | `neurovault` | [NeuroVault maps](overlays.md#from-neurovault) | One or two of `image:threshold:max:space:colours:opacity:voxels`; trailing parts can be omitted, such as `3155:10`. Without a threshold and a maximum, the map takes [NeuroVault's display range](overlays.md#neurovault-range) |
 | `lang` | Language | `en`, `fr`; ignored if the visitor has already chosen one |
 | `embed` | Embedded view | Switch |

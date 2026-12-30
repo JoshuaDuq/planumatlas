@@ -40,6 +40,7 @@ import { createCortexHold } from '../lib/state/cortex-hold.svelte.ts';
 import { createMapOverlap } from '../lib/state/map-overlap.svelte.ts';
 import { createMapReach } from '../lib/state/map-reach.svelte.ts';
 import { createLesionStore } from '../lib/state/lesion.svelte.ts';
+import { sectionRequest } from '../lib/state/section-request.svelte.ts';
 import { createStrokeCasesStore } from '../lib/state/stroke-cases.svelte.ts';
 import { createFtractStore } from '../lib/state/ftract.svelte.ts';
 import { createCorticalLayersStore } from '../lib/state/cortical-layers.svelte.ts';
@@ -333,6 +334,7 @@ export async function composeWorld(
       view,
       lesion,
       strokeCases,
+      donorSections: sectionRequest,
       highlights,
       userMap,
       write: () => links.write(),
@@ -389,6 +391,7 @@ export async function composeWorld(
       view,
       lesion,
       strokeCases,
+      donorSections: sectionRequest,
       highlights,
       userMap,
       coordinates,

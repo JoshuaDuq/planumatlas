@@ -27,6 +27,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   which it is filled. The outline comes from SynthStroke (Chalcroft et al., 2025).
 - **Statistics…** and the region sheet do not give the volume of a caudate whose label lies mostly in
   cerebrospinal fluid on a T1 scan, as can happen beside an enlarged ventricle, and say why.
+- A link keeps the open brainstem section and the structure marked on it.
+- **Linked MRI** says, under **About this data**, that the pallidum and lateral thalamus are nearly the same
+  grey as the internal capsule on the individual's scan, and that the MNI template shows their borders better.
 - A privacy page lists what the viewer keeps in the browser and which other servers it contacts. The ⋯
   menu links to it.
 
@@ -128,6 +131,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Screen readers announce the clusters that a new **Overlay** threshold or minimum size leaves.
 - In Safari, Escape goes back to the list after a click in a region's sheet. It cleared the selection.
 - Names on the brain no longer overlap when the browser increases text spacing.
+- Deep white matter, such as the internal capsule and corona radiata, is named **Cerebral white matter**
+  under the pointer on a cut. A click on it moves the crosshair of an open **Linked MRI**.
+- On a scan with an outlined lesion, a region sheet mentions the lesion only where it touches the region.
+  The sheet and the colour key say that no thickness is given within 10 mm of it.
+- The colour key leaves the brain more room in a short, wide window, as on a phone held sideways or a
+  laptop at 300% zoom.
 
 ## [0.2.0] - 2026-12-26
 

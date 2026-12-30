@@ -49,7 +49,7 @@ The accepted outline replaces the labels inside it. The lesion is a structure wi
 
 ## Display
 
-The lesion appears under **Subcortical** in the list of structures, on the 3D view and on every cut (Fig. 2a,b). [Linked MRI](linked-mri.md) displays the original scan with the fitted surfaces (Fig. 2c). The surfaces cross the lesion where the filled tissue lay, so they do not follow its borders there.
+The lesion appears under **Subcortical** in the list of structures, on the 3D view and on every cut (Fig. 2a,b). The sheet of a region that the lesion touches says that only the part outside the lesion is measured. The sheet of a cortical region with cortex within 10 mm of the lesion, and the colour key of cortical thickness, say that no thickness is given there. [Linked MRI](linked-mri.md) displays the original scan with the fitted surfaces (Fig. 2c). The surfaces cross the lesion where the filled tissue lay, so they do not follow its borders there.
 
 **Statistics…** gives the volume of the lesion, the origin of the outline (SynthStroke or the name of the mask file) and a caution. The [exported archive](your-scan.md#exported-files) contains the original scan and the labels with the lesion.
 

@@ -40,6 +40,8 @@ export interface PickerOptions<Region extends { id: string }> {
   ) => void;
   /** The region a click chose, and where the ray met its surface when the model can say. */
   onSelect: (id: string, hit: SurfaceHit | null) => void;
+  /** A click met no region; `ray` is aimed at it. */
+  onMiss?: (ray: Raycaster) => void;
   onFocusPoint?: (point: Vector3) => void;
   /** While this holds, a click places at the point it meets rather than choosing a region. */
   placing?: () => boolean;
@@ -71,6 +73,7 @@ export function createPicker<Region extends { id: string }>({
   model,
   onHover,
   onSelect,
+  onMiss,
   onFocusPoint,
   placing,
   onPlace,
@@ -145,12 +148,14 @@ export function createPicker<Region extends { id: string }>({
     }
     const id = regionAt(event)?.id;
     if (id) onSelect(id, model().intersect?.(raycaster) ?? null);
+    else onMiss?.(raycaster);
   };
 
   function hoverAt({ clientX, clientY }: { clientX: number; clientY: number }) {
     const region = regionAt({ clientX, clientY });
     const rect = domElement.getBoundingClientRect();
-    hovering = Boolean(region);
+    // Even over no region: the pointer can be on tissue that only `onHover` names.
+    hovering = true;
     onHover?.(region, { x: clientX - rect.left, y: clientY - rect.top }, raycaster);
     // OrbitControls writes this inline too, so a stylesheet cannot reach it;
     // `grab` is the resting cursor it is configured with in scene.ts.

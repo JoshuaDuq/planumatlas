@@ -104,6 +104,8 @@ We compared the surface outlines with sections of the same surfaces computed wit
 
 The planes show the anatomy and segmentation of one individual at 1 mm, or on the MNI template an average that corresponds to no individual. Trilinear interpolation does not increase the resolution of the scan.
 
+On the scan of the individual, the pallidum and the lateral thalamus have nearly the same intensity as the internal capsule and are hard to distinguish from it at any window. Their borders come from the segmentation. The [MNI template](mni-template.md) shows them better. The right hemisphere of this scan is also slightly brighter than the left. The scan is displayed without correction.
+
 **Segmentation** always shows aseg, whatever atlas is displayed on the model. Labels from the 3D view, coloured regions and the selection have the resolution of the volume from which they are drawn (1 mm, or 0.8 mm for NextBrain). A region that no cut volume labels, such as a tract, is not outlined on the planes.
 
 Regions are outlined from their labels but selected by their 3D solids, and the two can differ. Near a structure [drawn whole](internal-anatomy.md#structures-drawn-whole), whose surface does not follow its label, a click can select a structure other than the one outlined at that point. A click on a layer of a hippocampal field selects the field.

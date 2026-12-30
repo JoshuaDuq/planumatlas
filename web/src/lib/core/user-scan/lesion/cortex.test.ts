@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Dims } from '../mesh.ts';
-import { lesionDistance, lesionSystems, takeCutOff, withoutHindbrainLesion } from './cortex.ts';
+import {
+  labelsTouching,
+  lesionDistance,
+  lesionSystems,
+  takeCutOff,
+  voxelsTouching,
+  withoutHindbrainLesion,
+} from './cortex.ts';
 import type { Point } from './lesion-test-support.ts';
 
 describe('lesionDistance', () => {
@@ -23,6 +30,31 @@ describe('lesionDistance', () => {
 
   it('is null where the labels hold no lesion', () => {
     expect(lesionDistance(new Uint16Array(20 * 8 * 16).fill(10), dims)).toBeNull();
+  });
+});
+
+describe('what the lesion touches', () => {
+  it('is, on a surface, each label sharing a triangle with it', () => {
+    // A strip of triangles over the lesion (-2), parcel 3, the medial wall (-1) and parcel 8.
+    const faces = Uint32Array.of(0, 1, 2, 1, 2, 3, 2, 3, 4);
+    expect([...labelsTouching(faces, [-2, 3, -1, 8, 8])]).toEqual([3, -1]);
+    expect([...labelsTouching(faces, [3, 3, -1, 8, 8])]).toEqual([]);
+  });
+
+  it('is, in a volume, each label sharing a voxel face with it, none across the grid’s edge', () => {
+    const dims: Dims = [4, 3, 3];
+    const at = (i: number, j: number, k: number) => i + dims[0] * (j + dims[1] * k);
+    const codes = new Uint16Array(36);
+    codes[at(3, 1, 1)] = 25;
+    codes[at(2, 1, 1)] = 11; // beside it
+    codes[at(2, 0, 1)] = 12; // at a corner
+    codes[at(0, 2, 1)] = 18; // the next voxel of the array, on another row
+    codes[at(3, 1, 2)] = 57; // the lesion's other side
+    codes[at(3, 1, 0)] = 10;
+    expect([...voxelsTouching(codes, codes, dims)].sort((a, b) => a - b)).toEqual([0, 10, 11]);
+    // Another segmentation's labels at the same voxels.
+    const lobules = codes.map((code) => (code === 11 ? 2 : 0));
+    expect([...voxelsTouching(codes, lobules, dims)].sort((a, b) => a - b)).toEqual([0, 2]);
   });
 });
 

@@ -59,6 +59,7 @@
     /** The thickness key's ends in mm, when the build publishes this brain's cortical thickness. */
     thickness?: KeySources['thickness'];
     thicknessFitted?: KeySources['thicknessFitted'];
+    thicknessLesion?: KeySources['thicknessLesion'];
     /** The sulcal depth key's half-width in mm (`sulcExtent`). */
     sulc?: KeySources['sulc'];
     /** The build publishes the network matrix, which Yeo's networks' key opens. */
@@ -98,6 +99,7 @@
     cerebellar = null,
     thickness = null,
     thicknessFitted = false,
+    thicknessLesion = false,
     sulc = null,
     networkMatrix = false,
     networkMaps = false,
@@ -125,6 +127,7 @@
       cerebellar,
       thickness,
       thicknessFitted,
+      thicknessLesion,
       sulc,
       networkMatrix,
       networkMaps,
@@ -288,7 +291,7 @@
       // Beside an open popover's band, the room left is what the keys weigh their band in.
       const visible = stage.visibleRect;
       const room = visible && { width: visible.width - stage.plateBand, height: visible.height };
-      const band = keyBand(size, room, stage.gutter);
+      const band = keyBand(size, room, stage.gutter, stage.dock.height + stage.gutter);
       const { keyInset, keySize } = stage;
       if (
         band.top !== keyInset.top ||

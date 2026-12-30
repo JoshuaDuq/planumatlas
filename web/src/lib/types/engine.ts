@@ -59,6 +59,8 @@ export interface HoverEvent {
   borders?: Region | null;
   /** The measure colouring the cortex at the point, while one does. */
   measure?: VertexMeasure | null;
+  /** With no region: the side of the cerebral white matter a cut shows at the point. */
+  whiteMatter?: 'left' | 'right' | null;
 }
 
 /** A cortical measure at a point of the surface, in mm: thickness, or sulcal depth from the hemisphere's mean. */

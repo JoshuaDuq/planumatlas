@@ -686,7 +686,7 @@
         />
       {/if}
       {#if DonorSection}
-        <DonorSection {region} {lang} regions={donorRegions} />
+        <DonorSection {region} {lang} regions={donorRegions} visible={researchOpen} />
       {/if}
       {@render comparison?.()}
       {#if LayersSection}

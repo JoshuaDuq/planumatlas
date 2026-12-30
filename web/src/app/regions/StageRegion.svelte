@@ -539,9 +539,11 @@
     const offPick = world.engine.on('pick', ({ point }) => {
       if (point) mpr.follow(point);
     });
+    const offWhiteMatter = world.engine.on('whiteMatterPoint', ({ point }) => mpr.follow(point));
     return () => {
       withdraw();
       offPick();
+      offWhiteMatter();
       // A slider frame still queued would run after the dialog is gone.
       mpr.dispose();
     };
@@ -800,6 +802,7 @@
       cerebellar={model.manifest.cerebellar_functions?.regions ?? null}
       thickness={model.manifest.cortical_thickness?.display_range_mm ?? null}
       thicknessFitted={model.manifest.scan_statistics?.cortex === 'fitted'}
+      thicknessLesion={Boolean(model.manifest.scan_statistics?.lesion)}
       sulc={sulcExtent(model.manifest.appearance.field_ranges)}
       {lobes}
       legend={tractReference || (mapsDrawn.length && !againstMap)

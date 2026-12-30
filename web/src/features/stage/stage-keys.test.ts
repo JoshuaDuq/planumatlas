@@ -191,6 +191,11 @@ describe('keyPlates', () => {
     expect(keyPlates(fitted)[0]!.note).toMatch(
       /^Measured between the white and pial surfaces TopoFit fitted/,
     );
+    const near = 'No thickness is given within 10\u202fmm of the outlined lesion.';
+    expect(keyPlates(fitted)[0]!.note).not.toContain(near);
+    expect(keyPlates({ ...fitted, thicknessLesion: true })[0]!.note).toMatch(
+      new RegExp(`microscope\\. ${near}$`),
+    );
     expect(
       keyPlates(sources({ surfaceColor: 'thickness', thickness: [1, 4], lang: 'fr' }))[0]!.rows[0]!
         .label,
@@ -503,6 +508,19 @@ describe('keyBand', () => {
     expect(keyBand({ width: 80, height: 80 }, square, 20)).toEqual({ top: 100, right: 0 });
     // One pixel taller: the strip leaves 499, the column 500.
     expect(keyBand({ width: 80, height: 81 }, square, 20)).toEqual({ top: 0, right: 100 });
+  });
+
+  test('a stage wider than tall is weighed above its dock, and an upright one whole', () => {
+    // A folded Yeo 7 key on a 480 × 270 window, its dock and gutter 54 + 8 px.
+    // Strip: min(284, 270 - 62 - 62) = 146. Column: min(284 - 140, 208) = 144.
+    const window = { width: 284, height: 270 };
+    expect(keyBand({ width: 132, height: 54 }, window, 8, 62)).toEqual({ top: 62, right: 0 });
+    // Three pixels narrower, the key leaves the column more. Over the whole height the strip won.
+    expect(keyBand({ width: 129, height: 54 }, window, 8, 62)).toEqual({ top: 0, right: 137 });
+    expect(keyBand({ width: 129, height: 54 }, window, 8)).toEqual({ top: 62, right: 0 });
+    // Upright, 390 × 400: strip 338 against column 290, though above a dock it would be 276 to 290.
+    const phone = { width: 390, height: 400 };
+    expect(keyBand({ width: 92, height: 54 }, phone, 8, 62)).toEqual({ top: 62, right: 0 });
   });
 
   test('the band is whole pixels', () => {
