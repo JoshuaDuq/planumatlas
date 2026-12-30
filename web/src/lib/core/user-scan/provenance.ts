@@ -123,6 +123,7 @@ type Described = Pick<
   | 'unparcelled'
   | 'labels_at_edge'
   | 'background_hidden'
+  | 'csf_caudate'
   | 'lesion'
 >;
 
@@ -159,6 +160,7 @@ export function scanCautions(statistics: Described) {
     ...(registration && fitOutsideTested(registration) ? ['registration-outside-tested'] : []),
     ...(statistics.labels_at_edge ? [LABELS_AT_EDGE] : []),
     ...(statistics.background_hidden ? [BACKGROUND_HIDDEN] : []),
+    ...(statistics.csf_caudate ? ['caudate-mostly-csf'] : []),
     ...(statistics.lesion ? ['lesion-outlined'] : []),
   ];
 }

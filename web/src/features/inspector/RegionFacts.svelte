@@ -102,7 +102,10 @@
     bind:open
   >
     <dl class="facts">
-      {#if !unmeasured}
+      {#if region.mostly_csf}
+        <dt>{copy.volume}</dt>
+        <dd class="fact-metric"><div class="fact-drawn">{copy.mostlyCsf}</div></dd>
+      {:else if !unmeasured}
         <dt>{byVolume ? copy.volume : copy.surfaceArea}</dt>
         <dd class="fact-metric measure">
           {@render value(metric)}

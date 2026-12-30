@@ -6,6 +6,7 @@ test('a region’s volume is NextBrain’s own where it gives one, else its labe
   assert.equal(regionVolume({ posterior_volume_mm3: 42.1, segmentation_volume_mm3: 4.6 }), 42.1);
   assert.equal(regionVolume({ segmentation_volume_mm3: 3185 }), 3185);
   assert.equal(regionVolume({}), undefined);
+  assert.equal(regionVolume({ segmentation_volume_mm3: 3185, mostly_csf: true }), undefined);
 });
 
 test('the drawn volume is given only where it is under half of the region’s own', () => {

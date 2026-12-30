@@ -82,6 +82,8 @@ export interface ScanStatistics {
    * Of its archive, as its provenance's cautions say.
    */
   background_hidden?: true;
+  /** Of a scan segmented here: a caudate's label lies mostly in CSF, so its volume is not given (scan.ts `csfCaudates`). */
+  csf_caudate?: true;
   /**
    * How the cortex was made: `fitted` by TopoFit, or meshed from the labels because this browser has
    * no WebGPU (`no-webgpu`), because the reader loaded no FreeSurfer licence (`no-licence`) or because
@@ -355,6 +357,7 @@ export function statisticsCsv(listed: readonly Region[], statistics: ScanStatist
   ) => measured.push([measure, atlas, side, '', source, '', value, unit]);
   for (const region of regions) {
     if (region.kind === 'structure' && region.segmentation_volume_mm3 !== undefined) {
+      if (region.mostly_csf) continue;
       of('volume', region, region.segmentation_volume_mm3, 'mm3');
       const corrected = statistics.partial_volumes?.[region.id];
       if (corrected !== undefined) of(correctedVolumeMeasure(statistics), region, corrected, 'mm3');

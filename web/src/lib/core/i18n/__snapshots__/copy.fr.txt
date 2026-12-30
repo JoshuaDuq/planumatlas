@@ -1322,6 +1322,7 @@
    "[\"\"] → \" représentés\""
   ],
   "withoutLesion": "La lésion délimitée en est exclue.",
+  "mostlyCsf": "Non donné. L’étiquette se trouve surtout dans le liquide cérébro-spinal, ce qui peut arriver à côté d’un ventricule élargi.",
   "smallBrain": "Le cerveau de cette personne est petit<NNBSP>: 888<NNBSP>cm³, contre 1<NNBSP>133<NNBSP>cm³ en moyenne chez les 26 adultes de ce jeu de données.",
   "centroid": "Centroïde",
   "sourceLabel": "Étiquette source",
@@ -3310,6 +3311,8 @@
   ],
   "labelsAtEdge": "Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.",
   "backgroundHidden": "Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu<NNBSP>: les intensités affichées et les surfaces peuvent en être faussées.",
+  "csfCaudate": "Une étiquette du noyau caudé se trouve surtout dans le liquide cérébro-spinal, ce qui peut arriver à côté d’un ventricule élargi. Son volume n’est pas donné.",
+  "mostlyCsf": "Surtout du LCR",
   "lesionCaution": [
    "[\"Alpha\"] → \"La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10<NNBSP>mm d’elle. Les étiquettes et les surfaces qui l’entourent sont des estimations, faites sur l’IRM dont la lésion a été remplie avec le tissu symétrique de l’autre hémisphère.\"",
    "[\"\"] → \"La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10<NNBSP>mm d’elle. Elle n’a pas été remplie, car son image en miroir se trouve en partie dans la lésion, si bien que les étiquettes et les surfaces qui l’entourent sont moins sûres.\""

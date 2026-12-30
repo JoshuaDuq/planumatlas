@@ -187,6 +187,14 @@ async function aroundLesion(
   return { ...conformed, codes: withLesion(codes, outline, plane) };
 }
 
+/** The median byte of a histogram, or none where it is empty. */
+function medianByte(counts: Uint32Array): number | undefined {
+  const half = counts.reduce((sum, count) => sum + count, 0) / 2;
+  let below = 0;
+  const median = counts.findIndex((count) => (below += count) > half);
+  return median < 0 ? undefined : median;
+}
+
 /**
  * The median byte of the cerebral white matter over that of the cerebral cortex, on mindsnap's
  * labels: about 1.4 to 1.7 on a T1-weighted scan, and near or below 1 on another contrast. A cortex
@@ -200,13 +208,40 @@ export function whiteToCortex(codes: Uint16Array, t1: Uint8Array): number {
     if (code === 2 || code === 41) white[t1[i]!]!++;
     else if (isCortex(code)) cortex[t1[i]!]!++;
   }
-  const median = (counts: Uint32Array) => {
-    const half = counts.reduce((sum, count) => sum + count, 0) / 2;
-    if (!half) throw new Error('The labels hold no cerebral white matter or cortex');
-    let below = 0;
-    return counts.findIndex((count) => (below += count) > half);
-  };
-  return +(median(white) / Math.max(1, median(cortex))).toFixed(3);
+  const [bright, grey] = [medianByte(white), medianByte(cortex)];
+  if (bright === undefined || grey === undefined)
+    throw new Error('The labels hold no cerebral white matter or cortex');
+  return +(bright / Math.max(1, grey)).toFixed(3);
+}
+
+/**
+ * The caudates of mindsnap's labels (11 and 50) that lie mostly in CSF, as beside a ventricle
+ * enlarged by an old stroke: more than half their voxels are nearer the median byte of the lateral
+ * ventricles than that of the putamina (docs/features/your-scan.md › Segmentation).
+ */
+export function csfCaudates(codes: Uint16Array, t1: Uint8Array): number[] {
+  const [ventricles, putamina, left, right] = [0, 0, 0, 0].map(() => new Uint32Array(256));
+  const histograms = new Map([
+    [4, ventricles!],
+    [43, ventricles!],
+    [12, putamina!],
+    [51, putamina!],
+    [11, left!],
+    [50, right!],
+  ]);
+  codes.forEach((code, voxel) => {
+    const counts = histograms.get(code);
+    if (counts) counts[t1[voxel]!]!++;
+  });
+  const [csf, grey] = [medianByte(ventricles!), medianByte(putamina!)];
+  if (csf === undefined || grey === undefined) return [];
+  return [11, 50].filter((code) => {
+    let balance = 0;
+    histograms.get(code)!.forEach((count, byte) => {
+      balance += Math.abs(byte - csf) < Math.abs(byte - grey) ? count : -count;
+    });
+    return balance > 0;
+  });
 }
 
 export type ScanStage =
@@ -329,6 +364,7 @@ export async function buildScanFiles(
     ? aroundLesion(labelsFile, outlined)
     : conformScan(scan, labelsFile));
   const contrast = whiteToCortex(codes, t1);
+  const inCsf = csfCaudates(codes, t1);
   const atEdge = labelsAtEdge(
     codes,
     { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
@@ -435,6 +471,7 @@ export async function buildScanFiles(
           surfaces,
           ...companions,
           ...(lobules && { subregions: lobules.level }),
+          csfCaudates: inCsf,
           segmentation: [
             companions.segmentation,
             outlined && lesionMethod(lesion!.origin, outlined),

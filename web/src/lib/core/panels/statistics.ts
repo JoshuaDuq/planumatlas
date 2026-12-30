@@ -136,14 +136,17 @@ export function statisticsSheet({
   // A subject folder's aseg structures at aseg.stats' tenth of a mm³; other structures' voxel counts.
   const corrected = statistics.partial_volumes;
   const volumeOf = (region: Region) => {
+    if (region.mostly_csf) return cell('', copy.mostlyCsf);
     const volume = corrected?.[region.id];
-    return volume === undefined
-      ? mm(region.segmentation_volume_mm3!, 'mm³')
-      : withUnit(grouped(decimal(volume, 1, lang)), 'mm³', lang);
+    return cell(
+      volume === undefined
+        ? mm(region.segmentation_volume_mm3!, 'mm³')
+        : withUnit(grouped(decimal(volume, 1, lang)), 'mm³', lang),
+    );
   };
   // Each structure's volume by side, in the manifest's order.
   const tables = (structures: readonly Region[]) => {
-    const volumes = new Map<string, Partial<Record<Region['hemisphere'], string>>>();
+    const volumes = new Map<string, Partial<Record<Region['hemisphere'], StatisticsCell>>>();
     for (const region of structures) {
       const name = nameOf(region, lang);
       const sides = volumes.get(name) ?? {};
@@ -162,13 +165,13 @@ export function statisticsSheet({
         columns: [copy.structure, side.left, side.right],
         rows: lateral.map(([name, { left, right }]) => [
           cell(name),
-          ...[left, right].map((volume) => cell(volume ?? '')),
+          ...[left, right].map((volume) => volume ?? cell('')),
         ]),
       },
       midline: midline.length
         ? {
             columns: [copy.structure, copy.volume],
-            rows: midline.map(([name, sides]) => [cell(name), cell(sides.midline!)]),
+            rows: midline.map(([name, sides]) => [cell(name), sides.midline!]),
           }
         : null,
     };
@@ -262,6 +265,7 @@ export function statisticsSheet({
   if (input.cortex_labels === false) cautions.push(copy.noCortexLabels);
   if (statistics.labels_at_edge) cautions.push(copy.labelsAtEdge);
   if (statistics.background_hidden) cautions.push(copy.backgroundHidden);
+  if (statistics.csf_caudate) cautions.push(copy.csfCaudate);
   if (statistics.lesion) cautions.push(copy.lesionCaution(statistics.lesion.filled));
 
   return {

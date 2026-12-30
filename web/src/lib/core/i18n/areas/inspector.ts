@@ -20,6 +20,9 @@ export const en = {
   // Under NextBrain's own volume, where the drawn label holds under half of it.
   drawnVolume: (volume: string) => `${volume} drawn`,
   withoutLesion: 'The outlined lesion is left out.',
+  // In place of a caudate's volume, on a reader's scan.
+  mostlyCsf:
+    'Not given. The label lies mostly in cerebrospinal fluid, as can happen beside an enlarged ventricle.',
   // CDMD's BrainSegVolNotVent; the template is scaled to the same mean (docs/features/mni-template.md).
   smallBrain:
     'This person’s brain is small: 888\u202fcm³, against a mean of 1,133\u202fcm³ in this dataset’s 26 adults.',
@@ -106,6 +109,8 @@ export const fr: typeof en = {
   volume: 'Volume',
   drawnVolume: (volume: string) => `${volume} représentés`,
   withoutLesion: 'La lésion délimitée en est exclue.',
+  mostlyCsf:
+    'Non donné. L’étiquette se trouve surtout dans le liquide cérébro-spinal, ce qui peut arriver à côté d’un ventricule élargi.',
   smallBrain:
     'Le cerveau de cette personne est petit\u202f: 888\u202fcm³, contre 1\u202f133\u202fcm³ en moyenne chez les 26 adultes de ce jeu de données.',
   centroid: 'Centroïde',

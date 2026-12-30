@@ -5,7 +5,7 @@ import { GRID } from './anatomy.ts';
 import { colourTable, writeAnnotation, writeVertexValues } from './annotation.ts';
 import { measuredScan } from './batch.ts';
 import { EXPORT_README, EXPORT_STATISTICS, EXPORT_T1 } from './export.ts';
-import { glbField, icosphere, syntheticScan } from './files-test-support.ts';
+import { addCaudates, glbField, icosphere, syntheticScan } from './files-test-support.ts';
 import { readLayers } from './fsaverage/read.ts';
 import { readGlb } from './glb.ts';
 import { castOpenness } from './occlusion.ts';
@@ -14,6 +14,7 @@ import { freesurferFile, PROVENANCE_FILE } from './provenance.ts';
 import { writeSurface } from './register/surface-file.ts';
 import { createCoordinateSpaces, UNSTATED } from '../coordinates/spaces.ts';
 import { WARP_FILE } from './mni.ts';
+import { csfCaudates } from './scan.ts';
 import { ScanError } from './scan-error.ts';
 import {
   STATISTICS_FILE,
@@ -895,6 +896,16 @@ describe('the anatomy of a subject', () => {
     for (const drawn of ['mri.volume', 'aseg.volume', 'tissues-desikan.volume'])
       expect([files.has(drawn), measured.has(drawn)], drawn).toEqual([true, false]);
     expect(casts.jobs).toHaveLength(cast);
+  }, 60_000);
+
+  it('gives the volume of a dark caudate, which recon-all labelled', async () => {
+    const labels = codes.slice();
+    const { t1 } = syntheticScan();
+    addCaudates(labels, t1);
+    expect(csfCaudates(labels, t1)).toEqual([11]);
+    const folder = { ...buffers, labels: mgh(labels), t1: mgh(t1), aseg: undefined };
+    const measured = await subjectFiles(NAME, folder, given, fsaverage, listener, false);
+    expect(measuredScan(measured).csv).toMatch(/,volume,aseg,left,[^\n]*,Left-Caudate,11,8,mm3/);
   }, 60_000);
 
   it('refuses a pial surface with a vertex that has no normal, whether the subject opens or is only measured', async () => {

@@ -80,6 +80,11 @@ export const en = {
   // Above the measurements, where the scan's values are offset from 0 and some voxels hold none.
   backgroundHidden:
     'The scan’s values are offset from 0 and some of its voxels hold none, so its background may be hidden. Planum scaled it from its dimmest voxels, which may be tissue: the intensities shown and the surfaces may be off.',
+  // Above the measurements, where a caudate's label lies mostly in CSF.
+  csfCaudate:
+    'A caudate label lies mostly in cerebrospinal fluid, as can happen beside an enlarged ventricle. Its volume is not given.',
+  // In place of that volume.
+  mostlyCsf: 'Mostly CSF',
   // Above the measurements, where the reader accepted a lesion's outline (core/user-scan/lesion/).
   lesionCaution: (filled: boolean): string =>
     `The outlined lesion is left out of every other volume and area, and no thickness is given within 10\u202fmm of it. ${
@@ -248,6 +253,9 @@ export const fr: typeof en = {
     'Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.',
   backgroundHidden:
     'Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu\u202f: les intensités affichées et les surfaces peuvent en être faussées.',
+  csfCaudate:
+    'Une étiquette du noyau caudé se trouve surtout dans le liquide cérébro-spinal, ce qui peut arriver à côté d’un ventricule élargi. Son volume n’est pas donné.',
+  mostlyCsf: 'Surtout du LCR',
   lesionCaution: (filled: boolean): string =>
     `La lésion délimitée est exclue de tous les autres volumes et aires, et aucune épaisseur n’est donnée à moins de 10\u202fmm d’elle. ${
       filled

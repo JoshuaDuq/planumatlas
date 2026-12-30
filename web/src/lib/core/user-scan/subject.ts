@@ -36,6 +36,7 @@ import {
   scanInput,
   surfaceAreas,
   whiteToCortex,
+  csfCaudates,
   type BuildListener,
   type ScanCompanions,
 } from './scan.ts';
@@ -787,6 +788,7 @@ export async function buildSubjectFiles(
       ...common,
       voxelToWorld: scan.grid.vox2ras,
       segmentation: `${scan.made_by}; read back from the archive ${name}`,
+      csfCaudates: csfCaudates(codes, t1),
       statistics: () => ({
         schema_version: 1,
         input: scan.input,

@@ -25,6 +25,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Open your scan…** can suggest the outline of an old stroke, to be checked on the scan, or read it from a
   mask file. The lesion is a structure with its own volume, and the cortical surfaces are fitted to a scan in
   which it is filled. The outline comes from SynthStroke (Chalcroft et al., 2025).
+- **Statistics…** and the region sheet do not give the volume of a caudate whose label lies mostly in
+  cerebrospinal fluid on a T1 scan, as can happen beside an enlarged ventricle, and say why.
 - A privacy page lists what the viewer keeps in the browser and which other servers it contacts. The ⋯
   menu links to it.
 

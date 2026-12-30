@@ -327,6 +327,19 @@ describe('the volume of a structure', () => {
     expect(metric()).toEqual(['42.1\u202fmm³']);
   });
 
+  test('is not given for a label that is mostly CSF, which the row says', async () => {
+    const caudate = { ...olive(7413), id: 'aseg:left:11', mostly_csf: true as const };
+    await render(RegionFacts, { region: caudate, lang: 'en', centroid: null });
+    expect(document.body.textContent).not.toContain('mm³');
+    await open();
+    expect(document.querySelector('.fact-metric')!.previousElementSibling!.textContent).toBe(
+      'Volume',
+    );
+    expect(document.querySelector('.fact-metric')!.textContent!.trim()).toBe(
+      'Not given. The label lies mostly in cerebrospinal fluid, as can happen beside an enlarged ventricle.',
+    );
+  });
+
   test('is its label’s voxels where the source gives none of its own', async () => {
     await render(RegionFacts, { region: olive(4.6), lang: 'fr', centroid: null });
     await open();

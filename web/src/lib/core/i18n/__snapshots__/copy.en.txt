@@ -1322,6 +1322,7 @@
    "[\"\"] → \" drawn\""
   ],
   "withoutLesion": "The outlined lesion is left out.",
+  "mostlyCsf": "Not given. The label lies mostly in cerebrospinal fluid, as can happen beside an enlarged ventricle.",
   "smallBrain": "This person’s brain is small: 888<NNBSP>cm³, against a mean of 1,133<NNBSP>cm³ in this dataset’s 26 adults.",
   "centroid": "Centroid",
   "sourceLabel": "Source label",
@@ -3335,6 +3336,8 @@
   ],
   "labelsAtEdge": "MindSnap’s labels reach the image boundary. Check for missing anatomy before using volumes or areas.",
   "backgroundHidden": "The scan’s values are offset from 0 and some of its voxels hold none, so its background may be hidden. Planum scaled it from its dimmest voxels, which may be tissue: the intensities shown and the surfaces may be off.",
+  "csfCaudate": "A caudate label lies mostly in cerebrospinal fluid, as can happen beside an enlarged ventricle. Its volume is not given.",
+  "mostlyCsf": "Mostly CSF",
   "lesionCaution": [
    "[\"Alpha\"] → \"The outlined lesion is left out of every other volume and area, and no thickness is given within 10<NNBSP>mm of it. The labels and surfaces around it are estimates, made on the scan with the lesion filled with tissue mirrored from the other hemisphere.\"",
    "[\"\"] → \"The outlined lesion is left out of every other volume and area, and no thickness is given within 10<NNBSP>mm of it. It was not filled, because its mirror image lies partly in the lesion, so the labels and surfaces around it are less certain.\""

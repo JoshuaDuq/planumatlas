@@ -39,6 +39,27 @@ export function syntheticScan() {
   return { codes, t1 };
 }
 
+/** Gives a scan ventricles, putamina and caudates, in the white matter of `syntheticScan` where it has none, with the left caudate as dark as the ventricles. */
+export function addCaudates(codes: Uint16Array, values: Uint8Array | Float32Array) {
+  const bytes = new Map<number, number>();
+  const present = new Set(codes);
+  for (const [centre, ...structures] of [
+    [168, [4, 20], [12, 100], [11, 20]],
+    [88, [43, 20], [51, 100], [50, 100]],
+  ] as const)
+    structures.forEach(([code, byte], n) => {
+      bytes.set(code, byte);
+      if (present.has(code)) return;
+      const [i, j] = [centre + [0, 0, 12][n]!, 128 + [-12, 12, 0][n]!];
+      for (let at = 0; at < 8; at++)
+        codes[i + (at & 1) + NX * (j + ((at >> 1) & 1) + NY * (128 + (at >> 2)))] = code;
+    });
+  codes.forEach((code, voxel) => {
+    const byte = bytes.get(code);
+    if (byte !== undefined) values[voxel] = byte;
+  });
+}
+
 /** A unit sphere: the icosahedron's faces split in four `levels` times. */
 export function icosphere(levels: number) {
   const g = (1 + Math.sqrt(5)) / 2;

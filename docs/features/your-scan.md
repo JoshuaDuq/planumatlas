@@ -66,6 +66,8 @@ For display and surface fitting, we resample the original volume to the same gri
 
 Structures are meshed as in the published anatomies ([internal anatomy](internal-anatomy.md#method)). Structure volumes of a T1 scan are counts of 1 mm³ voxels, without partial-volume correction.
 
+**Caudate and ventricle.** MindSnap can label part of an enlarged lateral ventricle as caudate. The volume of a caudate is not given if more than half of the voxels of the label are closer to the median intensity of the lateral ventricles than to that of the putamina. The structure is still displayed. We chose this rule on [12 chronic strokes](lesions-in-a-scan.md#caudate-beside-an-enlarged-ventricle).
+
 ### Lesions
 
 If the user selects the option for an old stroke, SynthStroke suggests an outline after the segmentation, or the user supplies a mask. The lesion is filled before the surfaces are fitted and becomes a structure with its own volume. The method, its tests and its limits are described in [Lesions in a scan](lesions-in-a-scan.md). Without this option, no lesion is searched for.
@@ -146,6 +148,7 @@ An open scan replaces the published anatomy as the subject, with the same atlase
 - the median intensity of white matter is less than 1.15 times that of the cortex;
 - a voxel side exceeds 1.5 mm;
 - the labels reach the edge of the scan;
+- a caudate label lies mostly in CSF;
 - a lesion was outlined;
 - more than 15% of a hemisphere's pial surface has no cortical label;
 - the folder was made with a FreeSurfer version before 8, or does not state its version;
@@ -196,7 +199,7 @@ All 21 scans met the four criteria. Median Dice across the 32 structures was 0.8
 
 The median Dice of the cortical atlases was 0.921 for Desikan-Killiany (FastSurfer, 0.931), 0.821 for Destrieux (0.829), 0.882 for HCP-MMP (0.931), 0.860 for Julich-Brain (0.921) and 0.894 for Schaefer (0.939).
 
-These medians conceal larger errors in single structures (Fig. 2b and Table 5). The accumbens was a median 26% smaller than FreeSurfer's on the left and 29% on the right, and the hippocampus 11% and 10%. In four of the nine adults aged 70 or over, the left caudate was 29–51% smaller (Dice, 0.52–0.74), and in two of these four the right caudate was 26% and 37% smaller.
+These medians conceal larger errors in single structures (Fig. 2b and Table 5). The accumbens was a median 26% smaller than FreeSurfer's on the left and 29% on the right, and the hippocampus 11% and 10%. In four of the nine adults aged 70 or over, the left caudate was 29–51% smaller (Dice, 0.52–0.74), and in two of these four the right caudate was 26% and 37% smaller. The last of these (Dice, 0.40) lies mostly in CSF, and **Statistics…** does not give its volume. The other 41 caudates are given.
 
 Left–right differences are shifted against FreeSurfer's. In 20 of 21 scans, the thalamus, the putamen and the caudate were each smaller on the left, relative to the right, than FreeSurfer's. The shifts exceed the median size of the asymmetry that FreeSurfer measures in these structures, so asymmetry should not be read from the volumes of a T1 scan.
 

@@ -7,6 +7,7 @@ import { ScanError } from './scan-error.ts';
 import {
   checkLabels,
   checkPlacement,
+  csfCaudates,
   labelsAtEdge,
   readScan,
   surfaceAreas,
@@ -48,6 +49,8 @@ describe('whiteToCortex', () => {
 
   it('divides the median of the cerebral white matter by the median of the cortex', () => {
     expect(whiteToCortex(codes, bytes([90, 100, 96]))).toBe(1.5);
+    // To three decimals: 144 over 97 is 1.4845.
+    expect(whiteToCortex(codes, bytes([90, 100, 97]))).toBe(1.485);
     // Another contrast: the cortex is the brighter.
     expect(whiteToCortex(codes, bytes([160, 180, 200]))).toBe(0.8);
   });
@@ -221,6 +224,65 @@ describe('checkPlacement', () => {
         expect.objectContaining({ constructor: ScanError, code: 'placement' }),
       );
     }
+  });
+});
+
+describe('csfCaudates', () => {
+  // Medians of 20 in the ventricles and 100 in the putamina, each with an outlier.
+  const references: [code: number, byte: number][] = [
+    [4, 20],
+    [43, 20],
+    [4, 200],
+    [12, 100],
+    [51, 100],
+    [12, 5],
+  ];
+  const dark = (caudates: [code: number, byte: number][], given = references) => {
+    const voxels = [...given, ...caudates, [0, 0], [10, 20]];
+    return csfCaudates(
+      Uint16Array.from(voxels, ([code]) => code!),
+      Uint8Array.from(voxels, ([, byte]) => byte!),
+    );
+  };
+
+  it('are those with more than half their voxels nearer the ventricles’ median than the putamina’s', () => {
+    expect(
+      dark([
+        [11, 0],
+        [11, 59],
+        [11, 100],
+        [50, 0],
+        [50, 60],
+        [50, 100],
+      ]),
+    ).toEqual([11]);
+    // Exactly half.
+    expect(
+      dark([
+        [50, 20],
+        [50, 100],
+      ]),
+    ).toEqual([]);
+  });
+
+  it('are found where the ventricles are the brighter', () => {
+    const inverted = references.map(([code, byte]): [number, number] => [code, 255 - byte]);
+    expect(
+      dark(
+        [
+          [11, 155],
+          [50, 230],
+        ],
+        inverted,
+      ),
+    ).toEqual([50]);
+  });
+
+  it('are none on labels without a ventricle or a putamen to compare with', () => {
+    const without = (...codes: number[]) => references.filter(([code]) => !codes.includes(code));
+    expect(dark([[11, 0]])).toEqual([11]);
+    expect(dark([[11, 0]], without(4, 43))).toEqual([]);
+    expect(dark([[11, 0]], without(12, 51))).toEqual([]);
   });
 });
 

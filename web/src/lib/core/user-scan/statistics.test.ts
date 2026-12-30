@@ -141,6 +141,13 @@ describe('statisticsCsv', () => {
     expect(statisticsCsv([projected], measured)).not.toContain('L_H_ROI');
   });
 
+  it('has no volume of a caudate that is mostly CSF', () => {
+    const caudate = { ...regions[0]!, id: 'aseg:left:11', source_name: 'Left-Caudate' };
+    const row = '"sub-01, T1w.nii.gz",volume,aseg,left,Left Thalamus,Left-Caudate,10,7412,mm3';
+    expect(statisticsCsv([caudate], statistics)).toContain(row);
+    expect(statisticsCsv([{ ...caudate, mostly_csf: true }], statistics)).not.toContain('Caudate');
+  });
+
   it('lists each structure’s volume, each hemisphere’s surfaces and thickness, each region’s pial area and thickness, then the global volumes by FreeSurfer’s names and each region’s GrayVol and other columns of aparc.stats, each row with the scan’s file and each region with its atlas’s own name and code', () => {
     expect(statisticsCsv(regions, statistics).split('\n')).toEqual([
       'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',

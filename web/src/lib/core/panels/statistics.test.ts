@@ -439,6 +439,30 @@ describe('the Statistics sheet', () => {
     expect(sheet({ ...registered, labels_at_edge: false }).cautions).toEqual([]);
   });
 
+  it('gives no volume of a caudate that is mostly CSF, and says why, in either language', () => {
+    const caudates: Region[] = [
+      { ...describeRegion(11), segmentation_volume_mm3: 7413, mostly_csf: true },
+      { ...describeRegion(50), segmentation_volume_mm3: 3821 },
+    ];
+    const scan: ScanStatistics = { ...registered, csf_caudate: true };
+    const en = sheet(scan, 'en', caudates);
+    expect(en.structures.rows).toEqual([
+      [
+        { text: 'Caudate nucleus' },
+        { text: '', note: 'Mostly CSF' },
+        { text: `3${NNBSP}821${NNBSP}mm³` },
+      ],
+    ]);
+    expect(en.cautions).toEqual([
+      'A caudate label lies mostly in cerebrospinal fluid, as can happen beside an enlarged ventricle. Its volume is not given.',
+    ]);
+    const fr = sheet(scan, 'fr', caudates);
+    expect(fr.structures.rows[0]![1]).toEqual({ text: '', note: 'Surtout du LCR' });
+    expect(fr.cautions).toEqual([
+      'Une étiquette du noyau caudé se trouve surtout dans le liquide cérébro-spinal, ce qui peut arriver à côté d’un ventricule élargi. Son volume n’est pas donné.',
+    ]);
+  });
+
   it('says where the scan’s background may be hidden, in either language', () => {
     const hidden = { ...registered, labels_at_edge: true, background_hidden: true } as const;
     expect(sheet(hidden).cautions[1]).toMatch(/^The scan’s values are offset from 0 and some/);

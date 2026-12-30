@@ -42,6 +42,7 @@ The accepted outline replaces the labels inside it. The lesion is a structure wi
 - **Cortical regions.** Cortex inside the lesion belongs to no region. The same applies to any piece of cortex that the lesion cuts off, if it is smaller than 1% of the hemisphere.
 - **Thickness and grey–white contrast.** Neither is given within 10 mm of the lesion.
 - **Volumes and areas.** All other volumes and areas exclude the lesion, and `CortexVol` and `TotalGrayVol` are not reported.
+- **Caudate.** Its volume is not given if the label is [mostly CSF](#caudate-beside-an-enlarged-ventricle).
 - **Projected maps.** The areas of the [language network](language-network.md) and the [body map](body-map.md) exclude the cortex of the lesion. If the lesion takes any cortex, the left hemisphere's share of the language network is not given.
 - **NextBrain.** An added [NextBrain level](your-scan.md#tractseg-and-nextbrain-folders) has no structure inside the lesion, and its folder is compared with the scan outside the lesion only.
 
@@ -118,6 +119,15 @@ The 95th percentile was still 3.23 mm after filling, which is more than the thic
 
 We compared MindSnap's labels on the nine scans of the second simulation with those of the same scans without the lesion. Within 10 mm of the lesion, the median share of voxels with the same label was 0.86 before filling and 0.94 after it (Fig. 3c). The share rose in all nine scans. The criterion, eight of nine, had been set for the first fill, which also met it (0.89).
 
+(caudate-beside-an-enlarged-ventricle)=
+### Caudate beside an enlarged ventricle
+
+The lateral ventricle can enlarge into the space left by a stroke. In two of the 12 strokes, M2057 and M2207, MindSnap labelled part of this ventricle as left caudate, with or without the outline of the lesion. The label was 1.6 and 2.6 times the volume of FreeSurfer's caudate, at a Dice of 0.07 and 0.11.
+
+We therefore withhold the volume of a caudate that is mostly CSF, as described in [Your scan](your-scan.md#segmentation). In the 12 strokes, with SynthStroke's outline accepted, the rule withheld six of 24 caudates, all on the side of the lesion. Their Dice with FreeSurfer's was 0.07–0.50, and 61–99% of their voxels were closer to the ventricles in intensity. The 18 others had a Dice of at least 0.52 and at most 31% of such voxels.
+
+We chose the rule on these strokes, after a first version that used the cortex as the reference in place of the putamen had missed one of the six. In the 21 healthy scans of [Your scan](your-scan.md#healthy-adults-aged-2032-and-6086), measured afterwards, it withheld one of 42 caudates (Dice, 0.40). The others had a Dice of at least 0.52.
+
 ### Registration
 
 We registered the 12 filled strokes to `fsaverage` and compared the atlas labels with FreeSurfer's (Table 3 and Fig. 3d). The criterion was that, more than 10 mm from the lesion, agreement in the lesioned hemisphere reach 0.9 of that in the intact hemisphere in at least 10 of 12 scans. Every atlas met it.
@@ -150,15 +160,17 @@ A lesion that is not outlined can therefore be mislabelled without a warning. Tw
 
 **Filled tissue is not the patient's.** It comes from the other hemisphere, so the surfaces inside a lesion do not describe the anatomy of the person scanned. The method also assumes that the mirror region is healthy. Displacement of the midline, as by a tumour, was not tested.
 
+**An enlarged ventricle is underestimated.** In the 12 strokes, the left lateral ventricle was a median 16% smaller than FreeSurfer's (range, 8–48%). Its volume is given without a caution of its own.
+
 **The reference is a model.** The surfaces and labels of the strokes were compared with FreeSurfer on a scan that had also been filled, and those of the simulated lesions with TopoFit and MindSnap themselves. A simulated lesion does not reproduce the atrophy, gliosis or enlarged ventricle that accompany a chronic stroke.
 
 ## Code availability
 
 Code
-: [`web/src/lib/core/user-scan/lesion/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/user-scan/lesion) (outline, mask, filling and labels), [`scripts/prepare_scan_synthstroke.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_synthstroke.py) (model conversion)
+: [`web/src/lib/core/user-scan/lesion/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/user-scan/lesion) (outline, mask, filling and labels), [`scan.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/core/user-scan/scan.ts) (caudate), [`scripts/prepare_scan_synthstroke.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_synthstroke.py) (model conversion)
 
 Data
-: [`data/your-scan-lesion-evaluation.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/your-scan-lesion-evaluation.json) (test scans, criteria, and the values of each scan in the outline, surface, label and registration tests)
+: [`data/your-scan-lesion-evaluation.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/your-scan-lesion-evaluation.json) (test scans, criteria, and the values of each scan in the outline, surface, label, caudate and registration tests)
 
 Tests
 : `*.test.ts` in the same folder as the code

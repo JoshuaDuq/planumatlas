@@ -122,8 +122,10 @@ export interface ScanSources {
    */
   statistics: () => Omit<
     ScanStatistics,
-    'thickness' | 'unparcelled' | 'gray_volumes' | 'surface_measures' | 'quality'
+    'thickness' | 'unparcelled' | 'gray_volumes' | 'surface_measures' | 'quality' | 'csf_caudate'
   >;
+  /** Of mindsnap's labels: the caudates that lie mostly in CSF (scan.ts `csfCaudates`). */
+  csfCaudates?: readonly number[];
   /** The surfaces the cortex was built on, kept vertex for vertex for the export (export.ts). */
   surfaces?: TopoFitSurfaces;
   /** Of an archive read back: its folder's name, and the provenance it states, kept as it is. */
@@ -418,13 +420,16 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
     ? anatomy.structures.filter(({ region }) => !level.refines.has(region.source_label_id!))
     : [];
   const borrows = new Set(borrowed.map(({ region }) => region.id));
+  const inCsf = new Set(sources.csfCaudates?.map((code) => regionId(code)));
   const regions = [
     ...anatomy.atlases.flatMap(({ meshes }) => meshes),
     ...anatomy.structures,
     ...(level?.meshes ?? []),
-  ].map(({ region }) =>
-    borrows.has(region.id) ? { ...region, also_drawn_in: [SUBREGION_LEVEL] } : region,
-  );
+  ].map(({ region }) => ({
+    ...region,
+    ...(borrows.has(region.id) && { also_drawn_in: [SUBREGION_LEVEL] }),
+    ...(inCsf.has(region.id) && { mostly_csf: true as const }),
+  }));
   const drawn = new Set(regions.map(({ id }) => id));
 
   // CerebNet may label a voxel the segmentation leaves out, so the box holds the lobules too.
@@ -555,6 +560,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
   const onFilled = measured.lesion?.filled ? ', fitted to it with its lesion filled' : '';
   const statistics = {
     ...measured,
+    ...(inCsf.size > 0 && { csf_caudate: true as const }),
     // A subject's Desikan-Killiany is its own annotation; a scan's is fsaverage's once registered.
     unparcelled:
       subject && measured.surfaces

@@ -10,7 +10,7 @@ import {
   scanExport,
 } from './export.ts';
 import { scanFiles, wholeFiles } from './files.ts';
-import { GRID_TO_SCANNER, syntheticScan } from './files-test-support.ts';
+import { addCaudates, GRID_TO_SCANNER, syntheticScan } from './files-test-support.ts';
 import { readLayers } from './fsaverage/read.ts';
 import { occlusionOf } from './occlusion.ts';
 import { contrastByRegion, contrastFiles, writeVertexMgh } from './quality.ts';
@@ -453,6 +453,8 @@ describe('the anatomy of a subject', () => {
 
     it('reads back a scan whose cortex was meshed from the labels, without surfaces', async () => {
       const { codes, t1 } = syntheticScan();
+      // The left caudate mostly CSF, which the archive finds again.
+      addCaudates(codes, t1);
       t1.forEach((byte, voxel) => void (byte === 144 && (t1[voxel] = 150)));
       stubOcclusionWorkers(cast);
       const anatomy = await shadedAnatomy(codes, t1, occlusionOf(given.appearance));
@@ -463,6 +465,7 @@ describe('the anatomy of a subject', () => {
         anatomy,
         ...given,
         segmentation: 'MindSnap',
+        csfCaudates: [11],
         statistics: () => ({
           schema_version: 1,
           input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },

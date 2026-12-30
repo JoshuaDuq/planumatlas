@@ -2,9 +2,11 @@ import { gunzipSync } from 'node:zlib';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AtlasLayers } from './anatomy.ts';
 import type { BuildListener } from './scan.ts';
+import type { ScanProvenance } from './provenance.ts';
 import type { ScanStatistics } from './statistics.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
-import type { Region } from '../../types/index.ts';
+import type { Manifest, Region } from '../../types/index.ts';
+import { regionVolume } from '../catalog/region-volume.ts';
 
 // The fit and the registration, which need a GPU and FreeSurfer's licence, answer these.
 const fits = vi.hoisted(() => {
@@ -31,13 +33,14 @@ afterAll(() => {
 
 const { GRID, scanCortices, shadedAnatomy } = await import('./anatomy.ts');
 const { scanFiles } = await import('./files.ts');
-const { GRID_TO_SCANNER } = await import('./files-test-support.ts');
+const { addCaudates, GRID_TO_SCANNER } = await import('./files-test-support.ts');
 const { readLayers } = await import('./fsaverage/read.ts');
 const { NIFTI_HEADER_BYTES, writeNiftiHeader } = await import('./mgh.ts');
 const { MINDSNAP_CODES } = await import('./mindsnap.ts');
 const { occlusionOf } = await import('./occlusion.ts');
 const { stubOcclusionWorkers } = await import('./occlusion-test-support.ts');
 const { buildScanFiles, conformScan } = await import('./scan.ts');
+const { statisticsCsv } = await import('./statistics.ts');
 const support = await import('./subject-test-support.ts');
 const { volumeFile } = await import('./volume-file.ts');
 
@@ -173,6 +176,47 @@ it('builds a registered scan’s last files as if it had built none before, from
   const same = (a?: ArrayBuffer, b?: ArrayBuffer) =>
     !!a && !!b && Buffer.from(a).equals(Buffer.from(b));
   expect(drawn.filter((name) => !same(last!.get(name), alone.files.get(name)))).toEqual([]);
+}, 60_000);
+
+it('withholds the volume of a caudate that is mostly CSF, and keeps its label and shape', async () => {
+  const { codes, scan } = labelledScan();
+  addCaudates(codes, scan.volumes[0]!);
+  fits.surfaces = { lh: support.shells('lh'), rh: support.shells('rh') };
+  stubOcclusionWorkers(support.cast);
+  vi.stubEnv('SCAN_TOOLS', '');
+  const files = await buildScanFiles(
+    'sub-01_T1w.nii.gz',
+    scan,
+    labelsFile(codes),
+    { ...support.given, segmentation: 'mindsnap', segmentationSeconds: 1 },
+    {
+      onProgress: () => {},
+      onView: () => {},
+      onFitFailed: () => {},
+      onOpen: () => {},
+      onLobules: () => {},
+      onRegistrationFailed: () => {},
+    },
+    true,
+    'a licence',
+    null,
+    null,
+  );
+  const json = <T>(name: string) => JSON.parse(new TextDecoder().decode(files!.get(name))) as T;
+  const { regions, scan_statistics } = json<Manifest>('manifest.json');
+  const caudates = regions.filter(({ id }) => ['aseg:left:11', 'aseg:right:50'].includes(id));
+  expect(caudates.map((region) => [region.segmentation_volume_mm3, regionVolume(region)])).toEqual([
+    [8, undefined],
+    [8, 8],
+  ]);
+  expect(regions.filter(({ mostly_csf }) => mostly_csf).map(({ id }) => id)).toEqual([
+    'aseg:left:11',
+  ]);
+  const statistics = json<ScanStatistics>('statistics.json');
+  expect(statisticsCsv(regions, statistics)).toMatch(/,volume,aseg,right,[^\n]*,50,8,mm3/);
+  expect(statisticsCsv(regions, statistics)).not.toContain('Left-Caudate');
+  expect(json<ScanProvenance>('provenance.json').cautions).toContain('caudate-mostly-csf');
+  expect(scan_statistics!.review).toBe(true);
 }, 60_000);
 
 describe('a scan built around an outlined lesion', () => {
