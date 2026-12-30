@@ -1,5 +1,5 @@
 import { HalfFloatType, NeutralToneMapping, WebGLRenderer, WebGLRenderTarget } from 'three';
-import type { Object3D, PerspectiveCamera, Scene } from 'three';
+import type { Mesh, Object3D, PerspectiveCamera, Scene } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -92,6 +92,37 @@ function startStepping({ pixelRatio, settledCeiling }: QualityProfile): SettledS
 }
 
 /** The renderer, its two pipelines and the targets they draw into. */
+/** A compiled program as three.js keeps it on a material: it checks the link when its uniforms are first read. */
+interface CompiledProgram {
+  getUniforms(): unknown;
+  diagnostics?: { runnable: boolean };
+}
+
+/**
+ * Throws an error coded `shader-failed` if the browser refused one of the programs `root` is drawn
+ * with. Three.js logs why and draws nothing in its place.
+ */
+export function requirePrograms(renderer: WebGLRenderer, root: Object3D): void {
+  // A lost context reports every link as failed; its restoration compiles them again.
+  if (renderer.getContext().isContextLost()) return;
+  root.traverse((object) => {
+    const { material } = object as Partial<Mesh>;
+    for (const each of material ? [material].flat() : []) {
+      const { programs } = renderer.properties.get(each) as {
+        programs?: Map<string, CompiledProgram>;
+      };
+      for (const program of programs?.values() ?? []) {
+        program.getUniforms();
+        if (program.diagnostics?.runnable === false) {
+          throw Object.assign(new Error(`The program that draws ${object.name} did not link.`), {
+            code: 'shader-failed',
+          });
+        }
+      }
+    }
+  });
+}
+
 export interface Renderer {
   renderer: WebGLRenderer;
   /** The pipeline a camera at rest draws through, at the full pixel ratio. */

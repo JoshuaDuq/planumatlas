@@ -391,10 +391,12 @@
   >
     {@render list?.()}
   </div>
+  <!-- Safari gives a clicked button no focus: it goes to the panel, so Escape is Back there too. -->
   <div
     id="inspector"
     class="panel"
     role="tabpanel"
+    tabindex="-1"
     aria-labelledby={tabId(mode)}
     hidden={view !== 'detail'}
     bind:this={detailPanel}

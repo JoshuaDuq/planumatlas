@@ -375,6 +375,21 @@ describe('list and detail', () => {
     el(tab('Anatomy')).focus();
     expect(holder.workspace!.focusInDetail()).toBe(false);
   });
+
+  test('a click in the detail that no control takes, as Safari’s on a button, leaves focus in the detail', async () => {
+    const { holder } = await mount();
+    await row('left:1').click();
+    await expect.poll(view).toBe('detail');
+    (document.activeElement as HTMLElement).blur();
+    expect(holder.workspace!.focusInDetail()).toBe(false);
+    const { left, bottom } = panel('inspector').getBoundingClientRect();
+    await userEvent.click(panel('inspector'), {
+      position: { x: 2, y: panel('inspector').clientHeight - 2 },
+    });
+    expect(document.elementFromPoint(left + 2, bottom - 2)).not.toBeInstanceOf(HTMLButtonElement);
+    expect(holder.workspace!.focusInDetail()).toBe(true);
+    expect(getComputedStyle(panel('inspector')).outlineStyle).toBe('none');
+  });
 });
 
 describe('location bar', () => {

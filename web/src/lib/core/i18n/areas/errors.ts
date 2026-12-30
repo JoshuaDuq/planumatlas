@@ -9,6 +9,8 @@ export const en = {
     'This viewer needs WebGL 2, which this browser or device does not provide. Use a current Firefox, Chrome, Edge or Safari with graphics acceleration turned on, or open Planum on another device.',
   floatTargets:
     'This viewer needs WebGL 2 with floating-point render targets (EXT_color_buffer_float), which this browser or device does not provide. Use a current Firefox, Chrome, Edge or Safari with graphics acceleration turned on, or open Planum on another device.',
+  shaderFailed:
+    'The brain could not be drawn: this browser refused a WebGL shader. If it resists fingerprinting, turn that off for this site and retry, or use another browser.',
   contextLost: 'The 3D view was interrupted by the graphics driver. Restoring…',
   // Chrome keeps WebGL blocked through a reload the page itself starts.
   contextGone: 'The 3D view did not come back. Reload the page from the browser’s menu or toolbar.',
@@ -59,6 +61,8 @@ export const fr: typeof en = {
     'Cette visionneuse nécessite WebGL 2, que ce navigateur ou cet appareil ne fournit pas. Utilisez une version récente de Firefox, Chrome, Edge ou Safari avec l’accélération graphique activée, ou ouvrez Planum sur un autre appareil.',
   floatTargets:
     'Cette visionneuse nécessite WebGL 2 avec des cibles de rendu à virgule flottante (EXT_color_buffer_float), que ce navigateur ou cet appareil ne fournit pas. Utilisez une version récente de Firefox, Chrome, Edge ou Safari avec l’accélération graphique activée, ou ouvrez Planum sur un autre appareil.',
+  shaderFailed:
+    'Le cerveau n’a pas pu être dessiné\u202f: ce navigateur a refusé un shader WebGL. S’il bloque le pistage par empreinte numérique, désactivez cette protection pour ce site et réessayez, ou utilisez un autre navigateur.',
   contextLost: 'La vue 3D a été interrompue par le pilote graphique. Restauration…',
   contextGone:
     'La vue 3D n’a pas pu être rétablie. Rechargez la page depuis le menu ou la barre d’outils du navigateur.',

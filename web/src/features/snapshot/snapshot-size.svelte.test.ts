@@ -50,6 +50,7 @@ const subject: SnapshotSubject = {
   anatomy: { display_name: '“CDMD sub_013”' },
   atlas: 'hcp-mmp',
   surfaceColor: 'atlas',
+  cortexSurface: 'pial',
   detail: 'learning',
   offersDetail: true,
   view: 'left',

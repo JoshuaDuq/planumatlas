@@ -334,9 +334,11 @@ export function createAnatomyCommands(
   /**
    * A click on the model. When it replaces a region the reader had opened a section of, or scrolled
    * into, the notice names that region and offers Undo; a click on a region left at its headline
-   * says nothing, since nearly every click replaces a detail.
+   * says nothing, since nearly every click replaces a detail. A cut can show a label the current set
+   * does not draw: a click there does nothing, as hovering names nothing.
    */
   function pickRegion(id: string) {
+    if (!model.canSelect(model.regions.get(id)!)) return;
     const previous = engineState.model.selectedRegion?.id ?? null;
     const reading = previous !== null && previous !== id && !session.state.tractInFront;
     const place = reading ? ui.readingPlace() : null;

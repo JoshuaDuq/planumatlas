@@ -1009,6 +1009,23 @@ describe('the readout', () => {
     await expect.poll(where).toBe('label-1 +1.0, −2.0, +3.5 mm surface RAS · aseg 1');
   });
 
+  test('leads with the region the 3D brain draws there, as soon as the MRI opens', async () => {
+    const id = 'learning:left:red-nucleus';
+    const { sample } = engine.sections;
+    // The voxel's own label is FreeSurfer's, where the teaching set's cut has none.
+    vi.spyOn(engine.sections, 'sample').mockImplementation((point) => ({
+      ...sample(point),
+      labelId: 28,
+      name: 'Left-VentralDC',
+      cutRegion: engine.model.regions.get('aseg:left:28')!,
+    }));
+    vi.spyOn(engine.sections, 'regionAt').mockResolvedValue(engine.model.regions.get(id)!);
+    await opened();
+    await expect
+      .poll(where)
+      .toBe(`name of ${id} 0.0, 0.0, 0.0 mm surface RAS · Ventral diencephalon (aseg 28)`);
+  });
+
   test("is in the reader's language", async () => {
     await opened();
     engine.sections.setCrosshair([1, -2, 3.5]);
@@ -1068,7 +1085,10 @@ describe('the readout', () => {
 
   test('MRI-3 a region lookup that fails is an alert at that point, gone once the crosshair moves on', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.spyOn(engine.sections, 'regionAt').mockRejectedValueOnce(new Error('ribbon'));
+    vi.spyOn(engine.sections, 'regionAt').mockImplementation(async ([x]) => {
+      if (x === 1) throw new Error('ribbon');
+      return null;
+    });
     await opened();
     sliderElement('Sagittal position').focus();
     await userEvent.keyboard('{ArrowRight}');

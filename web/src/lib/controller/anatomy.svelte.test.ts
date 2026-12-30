@@ -201,6 +201,15 @@ describe('selectRegion', () => {
     expect(ui.revealOnSelect).toHaveBeenCalledOnce();
   });
 
+  test('a click on a label the current set does not draw keeps the selection', () => {
+    const { anatomy, ui } = build();
+    anatomy.pickRegion(SULCUS);
+    // The teaching set's cuts show FreeSurfer's label where the set draws nothing.
+    anatomy.pickRegion('aseg:left:28');
+    expect(engine.model.state.selectedRegion?.id).toBe(SULCUS);
+    expect(ui.showDetailInPlace).toHaveBeenCalledOnce();
+  });
+
   test('choosing the selection again still opens its detail', () => {
     const { anatomy, ui } = build();
     anatomy.selectRegion(SULCUS);

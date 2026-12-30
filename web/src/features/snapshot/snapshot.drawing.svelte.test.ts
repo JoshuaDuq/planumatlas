@@ -100,6 +100,7 @@ async function drawFixture(
     anatomy: { display_name: 'A subject whose name is far too long for the room it has here' },
     atlas: 'hcp-mmp',
     surfaceColor: 'atlas',
+    cortexSurface: 'pial',
     detail: 'learning',
     offersDetail: true,
     view: 'left',

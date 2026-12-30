@@ -59,10 +59,8 @@ function store({
 }
 
 /** The maps as the stage draws them: `drawnMaps` holds those given, the one on top first. */
-const maps = (drawn: MapLayer[], surface = 'pial') =>
-  ({ drawnMaps: drawn, surface }) as unknown as UserMapStore;
-const mapCaption = (map: MapLayer, surface = 'pial') =>
-  mapCaptions(maps([map], surface), spaces, 'en')[0]!;
+const maps = (drawn: MapLayer[]) => ({ drawnMaps: drawn }) as unknown as UserMapStore;
+const mapCaption = (map: MapLayer) => mapCaptions(maps([map]), spaces, 'en')[0]!;
 
 test('the key is titled by the map and has a scale, named by its statistic, for each sign beyond the threshold', () => {
   const both = mapKey(store({ title: 'Faces > Houses' }), 'en')!;
@@ -190,6 +188,7 @@ test('the reported range and peak both clear the threshold that drew the cluster
       spaces,
       lang: 'en',
       onPlace() {},
+      onFound() {},
       askThreshold: false,
     },
   });
@@ -209,6 +208,7 @@ test('reopening a valid narrow scale restores both editable limits', () => {
       spaces,
       lang: 'en',
       onPlace() {},
+      onFound() {},
       askThreshold: false,
     },
   });
@@ -217,7 +217,7 @@ test('reopening a valid narrow scale restores both editable limits', () => {
   assert.ok(!body.includes('aria-invalid="true"'));
 });
 
-test('the caption gives the title, never the file it renames, the template, the scale by its statistic, a partial opacity and a deeper surface', () => {
+test('the caption gives the title, never the file it renames, the template, the scale by its statistic and a partial opacity', () => {
   const caption = (overlay: ReturnType<typeof mapCaption>) => {
     const [, , , line] = snapshotCaption('en', {
       subject: 'MGH CDMD sub_013',
@@ -237,7 +237,6 @@ test('the caption gives the title, never the file it renames, the template, the 
           settings: { threshold: 3.1, max: 7.81, opacity: 0.6, colours: 'red-yellow' },
           minVoxels: 20,
         }),
-        'mid',
       ),
     ),
     [
@@ -246,7 +245,6 @@ test('the caption gives the title, never the file it renames, the template, the 
       '|z| > 3.1, colours to 7.81',
       'clusters of 20 voxels or more',
       'opacity 60%',
-      'on the mid-thickness surface',
     ],
   );
   // A NeuroVault image keeps its number, which is public, under its own name and the reader's.

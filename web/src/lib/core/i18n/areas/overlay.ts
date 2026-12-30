@@ -42,7 +42,6 @@ export const en = {
     `No cluster of ${count} voxels or more in this range reaches the cerebral cortex shown.`,
   surface: 'Cortex surface',
   surfaces: { pial: 'Pial', mid: 'Mid-thickness', white: 'White' },
-  captionSurface: (name: string) => `on the ${name.toLowerCase()} surface`,
   keyRange: (statistic: string | null, from: string, to: string) =>
     `${statistic ? `${statistic} ` : ''}${from} to ${to}`,
   captionTemplate: (label: string) => `from ${label}`,
@@ -162,7 +161,6 @@ export const fr: typeof en = {
     `Aucun amas de ${count} voxels ou plus dans cette plage n’atteint le cortex cérébral affiché.`,
   surface: 'Surface du cortex',
   surfaces: { pial: 'Piale', mid: 'Mi-épaisseur', white: 'Blanche' },
-  captionSurface: (name: string) => `sur la surface ${name.toLowerCase()}`,
   keyRange: (statistic: string | null, from: string, to: string) =>
     `${statistic ? `${statistic} ` : ''}de ${from} à ${to}`,
   captionTemplate: (label: string) => `depuis ${label}`,

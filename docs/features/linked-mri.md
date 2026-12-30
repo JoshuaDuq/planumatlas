@@ -88,7 +88,7 @@ Each plane is seen from the side from which the 3D view faces the same cut, or f
 
 ## Display
 
-A click on a plane moves the crosshair and the 3D cut to that point and selects the smallest displayed structure that contains it. A click on the 3D model moves the crosshair to the point on its surface. The readout gives the region in the labels of the current cut, the position, the aseg structure and label number, and the value of a displayed map or of FA. Positions are in surface RAS (right, anterior, superior) millimetres. On the MNI template they are in the [template's own millimetres](mni-template.md#its-own-coordinate-space), and each measures 0.9 mm on the scaled brain.
+A click on a plane moves the crosshair and the 3D cut to that point and selects the smallest displayed structure that contains it. A click on the 3D model moves the crosshair to the point on its surface. The readout gives the region that the 3D view draws at the crosshair, the position, the aseg structure and label number, and the value of a displayed map or of FA. Positions are in surface RAS (right, anterior, superior) millimetres. On the MNI template they are in the [template's own millimetres](mni-template.md#its-own-coordinate-space), and each measures 0.9 mm on the scaled brain.
 
 **Window** and **Level** also apply when the 3D model is coloured by the T1 scan, so that a tissue has the same grey on surfaces, cut faces and planes. **Save PNG** exports a plane, or the whole series with its positions and spacing, at two pixels per millimetre.
 

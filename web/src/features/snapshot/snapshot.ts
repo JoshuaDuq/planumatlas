@@ -16,6 +16,7 @@ import { subjectName } from '../../lib/core/panels/header.ts';
 import { onStage } from '../../lib/core/panels/on-stage.ts';
 import type { OnStage, StageFacts } from '../../lib/core/panels/on-stage.ts';
 import type { SceneCommands } from '../../lib/core/state/scene-commands.ts';
+import type { CortexSurface } from '../../lib/core/user-map/display.ts';
 import type { Engine, EngineCamera, Rect, SnapshotOptions } from '../../lib/engine/api.ts';
 import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { CutMode, Language, Notice, SurfaceColor, ViewName } from '../../lib/types/index.ts';
@@ -61,6 +62,8 @@ export interface CaptionFacts {
   /** A painted map takes its name from the visible key. */
   paintTitle?: string;
   circuitMap?: CircuitMap;
+  /** The surface the cortex is drawn on, named where it is not the pial. */
+  cortexSurface?: CortexSurface;
   detail?: string | null;
   reference?: string | null;
   view?: ViewName | null;
@@ -89,6 +92,7 @@ export function snapshotCaption(
     surfaceColor,
     paintTitle,
     circuitMap,
+    cortexSurface = 'pial',
     detail,
     reference,
     view,
@@ -117,6 +121,9 @@ export function snapshotCaption(
             ? circuitMapName(circuitMap, lang)
             : background && t(lang, 'display').surfaceColors[background],
           highlights ? null : paintTitle,
+          cortexSurface === 'pial'
+            ? null
+            : t(lang, 'display').cortexOn(t(lang, 'overlay').surfaces[cortexSurface]),
           detail && atlasSwitchLabel(detail, lang),
         ].map((text) => fact(text)),
       ];
@@ -631,6 +638,7 @@ export interface SnapshotSubject {
   /** No surface palette when the tracts leave every region grey. */
   surfaceColor: SurfaceColor | undefined;
   circuitMap?: CircuitMap;
+  cortexSurface: CortexSurface;
   detail: string | null;
   /** The masthead offers an internal anatomy choice (more than one detail level). */
   offersDetail: boolean;
@@ -663,6 +671,7 @@ export function snapshotPlan(
     surfaceColor: subject.surfaceColor,
     paintTitle: plates.find((plate) => plate.name === 'paint')?.title,
     circuitMap: subject.circuitMap,
+    cortexSurface: subject.cortexSurface,
     detail: subject.offersDetail ? subject.detail : null,
     reference,
     view: engine.camera.viewHeld ? subject.view : null,

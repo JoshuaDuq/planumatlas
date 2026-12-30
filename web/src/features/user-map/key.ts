@@ -106,13 +106,12 @@ export function mapCaptions(
 ): NonNullable<CaptionFacts['overlays']> {
   const drawn = maps.drawnMaps;
   return drawn.map((map, index) =>
-    mapCaption(map, maps, spaces, lang, index === 0 ? drawn[1]?.title : undefined),
+    mapCaption(map, spaces, lang, index === 0 ? drawn[1]?.title : undefined),
   );
 }
 
 function mapCaption(
   map: MapLayer,
-  maps: Pick<UserMapStore, 'surface'>,
   spaces: CoordinateSpaces,
   lang: Language,
   over: string | undefined,
@@ -138,7 +137,6 @@ function mapCaption(
       ...(map.byViewer ? [copy.captionByViewer] : []),
       ...(map.minVoxels > 1 ? [copy.captionMinVoxels(String(map.minVoxels))] : []),
       ...(opacity < 1 ? [copy.captionOpacity(percent(opacity, lang))] : []),
-      ...(maps.surface === 'pial' ? [] : [copy.captionSurface(copy.surfaces[maps.surface])]),
       ...(over === undefined ? [] : [copy.captionOver(over)]),
     ],
   };

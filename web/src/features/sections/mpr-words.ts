@@ -45,8 +45,8 @@ export function sampleName(raw: string, lang: Language): string {
 
 /**
  * What is under the crosshair, then where that is: a sample with
- * no name is "Unlabelled". The region the stage's cut labels name there, `cutName`, worded by the
- * caller, is the name; the segmentation's structure and its aseg label number follow the position, as
+ * no name is "Unlabelled". The region the stage shows there, `cutName`, worded by the caller, is
+ * the name; the segmentation's structure and its aseg label number follow the position, as
  * the overlay inks that. Where agreement is shown, the voxel's category follows, so the picture's
  * colours are also said.
  */

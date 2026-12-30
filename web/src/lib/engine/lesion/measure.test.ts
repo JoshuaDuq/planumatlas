@@ -142,6 +142,7 @@ test('classes FreeSurfer labels by tissue or anatomical compartment', () => {
   }
   assert.equal(tissueClass(label('Left-Thalamus-Proper', 'tissue', 'aseg:left:10')), 'deep');
   assert.equal(tissueClass(label('Brain-Stem', 'tissue', 'aseg:midline:16')), 'brainstem');
+  assert.equal(tissueClass(label('Left-Lesion', 'tissue', 'aseg:left:25')), 'lesion');
   assert.equal(tissueClass(label('Left-Cerebellum-Cortex', 'tissue', 'aseg:left:8')), 'cerebellar');
   assert.equal(
     tissueClass(label('Right-Cerebellum-Cortex', 'tissue', 'aseg:right:47')),

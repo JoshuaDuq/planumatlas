@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import {
   AmbientLight,
@@ -8,10 +8,12 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
+  ShaderMaterial,
   WebGLRenderer,
 } from 'three';
 import type { AnatomicalUserData } from './materials.ts';
 import { cutSamples, programKinds, surfaceSamples } from '../programs-ahead.ts';
+import { requirePrograms } from './renderer.ts';
 import { patchCombinations, publishedCortex } from './test-support.ts';
 
 // Real WebGL: nothing else proves a patched shader compiles and links. Each distinct combination of
@@ -220,3 +222,29 @@ test(
     }
   },
 );
+
+test('BOOT-38 a program the browser refuses is an error, not a part missing from the picture', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const renderer = new WebGLRenderer({ canvas: document.createElement('canvas') });
+  const camera = new PerspectiveCamera();
+  const drawn = async (fragmentShader: string) => {
+    const root = new Group();
+    const mesh = new Mesh(new PlaneGeometry(0.1, 0.1), new ShaderMaterial({ fragmentShader }));
+    mesh.name = 'cortex';
+    root.add(mesh);
+    await renderer.compileAsync(root, camera, new Scene());
+    return root;
+  };
+  const good = await drawn('void main() { gl_FragColor = vec4(1.0); }');
+  const refused = await drawn('void main() { gl_FragColor = undeclared; }');
+  expect(() => requirePrograms(renderer, good)).not.toThrow();
+  expect(() => requirePrograms(renderer, refused)).toThrow(
+    expect.objectContaining({ code: 'shader-failed' }),
+  );
+  // Why it was refused stays in the console.
+  expect(logged.mock.calls.flat().join(' ')).toContain('undeclared');
+  // A lost context answers that no program linked, and its restoration compiles them again.
+  renderer.forceContextLoss();
+  expect(() => requirePrograms(renderer, refused)).not.toThrow();
+  renderer.dispose();
+});

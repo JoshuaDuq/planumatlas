@@ -14,8 +14,15 @@ export const en = {
     brainstem: 'Brainstem',
     cerebellar: 'Cerebellar cortex',
     fluid: 'CSF',
+    lesion: 'Outlined lesion',
     outside: 'Outside',
   },
+  // The lesion outlined on the reader's scan, inside the simulated one.
+  inOutlined: (volume: string) =>
+    `The outlined lesion fills ${volume} of this sphere and belongs to no region. Functions and deficits are read from the rest.`,
+  allOutlined:
+    'The outlined lesion fills this sphere and belongs to no region, so no function or deficit can be read here.',
+  mostlyCsf: 'label mostly in CSF',
   cortex: 'Cortex',
   shareNote:
     'Share of each region inside the lesion, measured on 1\u202fmm label grids (0.8\u202fmm for NextBrain)',
@@ -98,8 +105,14 @@ export const fr: typeof en = {
     brainstem: 'Tronc cérébral',
     cerebellar: 'Cortex cérébelleux',
     fluid: 'LCS',
+    lesion: 'Lésion délimitée',
     outside: 'Hors cerveau',
   },
+  inOutlined: (volume: string) =>
+    `La lésion délimitée occupe ${volume} de cette sphère et n’appartient à aucune région. Les fonctions et les déficits sont lus sur le reste.`,
+  allOutlined:
+    'La lésion délimitée occupe toute cette sphère et n’appartient à aucune région\u202f: aucune fonction ni aucun déficit ne peut être lu ici.',
+  mostlyCsf: 'étiquette surtout dans le LCS',
   cortex: 'Cortex',
   shareNote:
     'Part de chaque région comprise dans la lésion, mesurée sur des grilles d’étiquettes de 1\u202fmm (0,8\u202fmm pour NextBrain)',

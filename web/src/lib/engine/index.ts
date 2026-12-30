@@ -168,6 +168,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     compileAhead();
     await compiled;
     if (stopped) return;
+    scene.requirePrograms(model.group);
     scene.scene.add(model.group);
     // The brain turns on, and opens squared to, its own left–right axis rather than the scanner's.
     const frame = model.anatomicalFrame;
@@ -233,6 +234,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     const anatomy = atlas.manifest.anatomy.id;
     // The internal anatomy's programs, before the frame that first draws it.
     await scene.compile(atlas.group);
+    scene.requirePrograms(atlas.group);
     const bounds = brainBounds(atlas);
 
     const absoluteManifestUrl = new URL(manifestUrl, globalThis.location.href);

@@ -44,6 +44,7 @@
     deficitsFirst,
     atlases,
     label: regionName,
+    mostlyCsf,
     bundleName,
     functionName,
     groupName,
@@ -64,6 +65,8 @@
     atlases: readonly { id: string; name: string }[];
     /** A region's name as the panel words it. */
     label: (id: string) => string;
+    /** The region's label lies mostly in CSF, so its volume is not given, nor a share of it. */
+    mostlyCsf: (id: string) => boolean;
     bundleName: (id: string) => string;
     functionName: (id: string) => string;
     groupName: (id: string) => string;
@@ -114,7 +117,13 @@
   let detailOpen = $state(false);
 
   const cortex = $derived(measurement && regionRows(measurement.regions, shownAtlas));
-  const deep = $derived(measurement && regionRows(measurement.regions, 'aseg'));
+  // A lesion outlined on the scan is said on its own, not as a structure the sphere reaches.
+  const outlined = $derived(measurement?.tissue.lesion ?? 0);
+  const structures = $derived(
+    measurement &&
+      new Map([...measurement.regions].filter(([id]) => measurement.tissueOf.get(id) !== 'lesion')),
+  );
+  const deep = $derived(structures && regionRows(structures, 'aseg'));
   const white = $derived(measurement && regionRows(measurement.regions, 'wmparc'));
   const territories = $derived(measurement && territoryRows(measurement.regions));
   const findings = $derived(lesion.findings);
@@ -146,10 +155,15 @@
       <li class="network-row lesion-row">
         <span class="network-row-name">
           {label(row.id)}
-          <span class="lesion-row-volume">{mm3(row.inside)} / {mm3(row.whole)}</span>
+          <span class="lesion-row-volume">
+            {mm3(row.inside)}
+            {mostlyCsf(row.id) ? `· ${copy.mostlyCsf}` : `/ ${mm3(row.whole)}`}
+          </span>
         </span>
-        <Swatch kind="bar" share={row.share} />
-        <span class="network-share measure">{share(row.share)}</span>
+        {#if !mostlyCsf(row.id)}
+          <Swatch kind="bar" share={row.share} />
+          <span class="network-share measure">{share(row.share)}</span>
+        {/if}
       </li>
     {/each}
   </ul>
@@ -295,7 +309,14 @@
   {/if}
 
   {#if measurement && profile && findings}
-    {#if !profile.length}
+    {#if outlined > 0}
+      <p class="detail-note">
+        {outlined < measurement.volume
+          ? copy.inOutlined(withUnit(cm3(outlined), 'cm³', lang))
+          : copy.allOutlined}
+      </p>
+    {/if}
+    {#if !profile.length && outlined < measurement.volume}
       <p class="detail-note">
         {findings.slight.length || lesion.functions?.slight.length
           ? copy.onlySlight

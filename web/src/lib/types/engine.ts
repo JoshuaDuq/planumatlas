@@ -272,6 +272,8 @@ export interface LesionSphere {
 export type LesionTissue = Record<'cortex' | 'white' | 'deep' | 'fluid' | 'outside', number> & {
   brainstem?: number;
   cerebellar?: number;
+  /** Inside a lesion the reader outlined on their scan. */
+  lesion?: number;
 };
 
 export interface LesionMeasurement {

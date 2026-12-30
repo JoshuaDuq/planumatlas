@@ -20,6 +20,10 @@ function report(lang: 'en' | 'fr', spaces?: CoordinateSpaces) {
           ['aseg:left:7', { inside: 105, whole: 15660 }],
           ['aseg:left:8', { inside: 18, whole: 52793 }],
         ]),
+        tissueOf: new Map([
+          ['aseg:left:7', 'white'],
+          ['aseg:left:8', 'cerebellar'],
+        ]),
       },
     },
     selectedTract: null,
@@ -41,6 +45,7 @@ function report(lang: 'en' | 'fr', spaces?: CoordinateSpaces) {
           return lang === 'fr' ? 'Substance blanche cérébelleuse' : 'Cerebellar white matter';
         return lang === 'fr' ? 'Cortex cérébelleux' : 'Cerebellar cortex';
       },
+      mostlyCsf: () => false,
       bundleName: String,
       functionName: String,
       groupName: String,

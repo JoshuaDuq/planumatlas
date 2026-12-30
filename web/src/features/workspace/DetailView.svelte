@@ -427,6 +427,7 @@
             deficitsFirst={current.explorer === 'deficits'}
             atlases={lesionAtlases}
             label={(id) => catalog.label(id).name}
+            mostlyCsf={(id) => Boolean(engine.model.regions.get(id)?.mostly_csf)}
             bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
             deficitName={(id) => clinical.get(id).name[current.lang]}
             prose={app.clinicalProse}

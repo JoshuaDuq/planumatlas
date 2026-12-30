@@ -892,6 +892,7 @@
   "linkRetry": "Retry opens Planum without this link.",
   "webgl2": "This viewer needs WebGL 2, which this browser or device does not provide. Use a current Firefox, Chrome, Edge or Safari with graphics acceleration turned on, or open Planum on another device.",
   "floatTargets": "This viewer needs WebGL 2 with floating-point render targets (EXT_color_buffer_float), which this browser or device does not provide. Use a current Firefox, Chrome, Edge or Safari with graphics acceleration turned on, or open Planum on another device.",
+  "shaderFailed": "The brain could not be drawn: this browser refused a WebGL shader. If it resists fingerprinting, turn that off for this site and retry, or use another browser.",
   "contextLost": "The 3D view was interrupted by the graphics driver. Restoring…",
   "contextGone": "The 3D view did not come back. Reload the page from the browser’s menu or toolbar.",
   "contextGoneScan": "The 3D view did not come back. Reload the page from the browser’s menu or toolbar. Reloading closes your scan.",
@@ -1714,10 +1715,6 @@
    "mid": "Mid-thickness",
    "white": "White"
   },
-  "captionSurface": [
-   "[\"Alpha\"] → \"on the alpha surface\"",
-   "[\"\"] → \"on the  surface\""
-  ],
   "keyRange": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha  to Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \"Alpha to \""
@@ -4185,8 +4182,15 @@
    "brainstem": "Brainstem",
    "cerebellar": "Cerebellar cortex",
    "fluid": "CSF",
+   "lesion": "Outlined lesion",
    "outside": "Outside"
   },
+  "inOutlined": [
+   "[\"Alpha\"] → \"The outlined lesion fills Alpha of this sphere and belongs to no region. Functions and deficits are read from the rest.\"",
+   "[\"\"] → \"The outlined lesion fills  of this sphere and belongs to no region. Functions and deficits are read from the rest.\""
+  ],
+  "allOutlined": "The outlined lesion fills this sphere and belongs to no region, so no function or deficit can be read here.",
+  "mostlyCsf": "label mostly in CSF",
   "cortex": "Cortex",
   "shareNote": "Share of each region inside the lesion, measured on 1<NNBSP>mm label grids (0.8<NNBSP>mm for NextBrain)",
   "deep": "Deep structures",

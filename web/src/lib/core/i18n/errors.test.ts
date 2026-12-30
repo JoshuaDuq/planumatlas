@@ -144,6 +144,13 @@ test('a failed start keeps the link for a download failure and drops it otherwis
     button: 'Recharger',
     dropLink: false,
   });
+  // The browser's own limit: neither the link nor the connection is at fault.
+  const refused = startFailure(assetError('shader-failed', 'did not link'), 'en', true);
+  assert.equal(refused.dropLink, false);
+  assert.match(
+    refused.text,
+    /^The brain could not be drawn: this browser refused a WebGL shader\./,
+  );
   const fromLink = startFailure(new Error('Unknown view: Left'), 'en', true);
   assert.equal(fromLink.dropLink, true);
   assert.equal(fromLink.text, 'Could not open this link. Retry opens Planum without this link.');

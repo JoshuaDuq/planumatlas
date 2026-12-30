@@ -9,7 +9,7 @@
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { entity } from '../../lib/core/user-map/file-name.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
-  import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
+  import type { MapLayer, UserMapStore } from '../../lib/state/user-map.svelte.ts';
   import type { CoordinateSpaces, Language, LinkedMap } from '../../lib/types/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Select from '../../lib/ui/Select.svelte';
@@ -24,12 +24,15 @@
     spaces,
     lang,
     onPlace,
+    onFound,
   }: {
     map: UserMapStore;
     spaces: CoordinateSpaces;
     lang: Language;
     /** Place a peak (template mm in `space`) as a published coordinate and show its report. */
     onPlace: (mm: [number, number, number], space: string, map: string) => void;
+    /** What a map's new threshold, size or volume leaves of it, for a screen reader. */
+    onFound: (layer: MapLayer, found: string) => void;
   } = $props();
 
   const uid = $props.id();
@@ -133,6 +136,7 @@
         {spaces}
         {lang}
         {onPlace}
+        {onFound}
         askThreshold={readInto === layer.slot}
       />
     {/key}

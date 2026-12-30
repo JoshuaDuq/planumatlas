@@ -43,6 +43,7 @@
     spaces,
     lang,
     onPlace,
+    onFound,
     askThreshold,
   }: {
     layer: MapLayer;
@@ -53,6 +54,8 @@
     lang: Language;
     /** Place a peak (template mm) as a published coordinate and show its report. */
     onPlace: (mm: [number, number, number], space: string, map: string) => void;
+    /** The clusters a new threshold, size or volume leaves, once the reader has paused, for a screen reader. */
+    onFound: (layer: MapLayer, found: string) => void;
     /** The file was just read: a map without a threshold asks for one by focusing its field. */
     askThreshold: boolean;
   } = $props();
@@ -169,6 +172,24 @@
         )
       : [],
   );
+  const none = $derived(
+    layer.clusters.status === 'ready' && layer.clusters.minVoxels > 1
+      ? copy.clustersNoneAtSize
+      : copy.clustersNone,
+  );
+  /** How long the reader must pause: a threshold typed digit by digit is said once. */
+  const FOUND_QUIET_MS = 500;
+  // The clusters listed as the popover opens are not news.
+  let heard = untrack(() => layer.clusters);
+  $effect(() => {
+    const { clusters } = layer;
+    if (clusters.status !== 'ready' || clusters === heard) return;
+    const timer = setTimeout(() => {
+      heard = clusters;
+      onFound(layer, clusters.data.length ? `${copy.clusters(clusters.data.length)}.` : none);
+    }, FOUND_QUIET_MS);
+    return () => clearTimeout(timer);
+  });
   const statisticValue = (value: number) =>
     `${layer.statistic ? `${layer.statistic} ` : ''}${mapNumber(value, lang, layer.settings)}`;
 
@@ -383,9 +404,7 @@
           {copy.download}
         </button>
       {:else}
-        <p class="hint">
-          {layer.clusters.minVoxels > 1 ? copy.clustersNoneAtSize : copy.clustersNone}
-        </p>
+        <p class="hint">{none}</p>
       {/if}
     </Disclosure>
   </div>

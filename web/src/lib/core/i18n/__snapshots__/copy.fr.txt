@@ -892,6 +892,7 @@
   "linkRetry": "Réessayer ouvre Planum sans ce lien.",
   "webgl2": "Cette visionneuse nécessite WebGL 2, que ce navigateur ou cet appareil ne fournit pas. Utilisez une version récente de Firefox, Chrome, Edge ou Safari avec l’accélération graphique activée, ou ouvrez Planum sur un autre appareil.",
   "floatTargets": "Cette visionneuse nécessite WebGL 2 avec des cibles de rendu à virgule flottante (EXT_color_buffer_float), que ce navigateur ou cet appareil ne fournit pas. Utilisez une version récente de Firefox, Chrome, Edge ou Safari avec l’accélération graphique activée, ou ouvrez Planum sur un autre appareil.",
+  "shaderFailed": "Le cerveau n’a pas pu être dessiné<NNBSP>: ce navigateur a refusé un shader WebGL. S’il bloque le pistage par empreinte numérique, désactivez cette protection pour ce site et réessayez, ou utilisez un autre navigateur.",
   "contextLost": "La vue 3D a été interrompue par le pilote graphique. Restauration…",
   "contextGone": "La vue 3D n’a pas pu être rétablie. Rechargez la page depuis le menu ou la barre d’outils du navigateur.",
   "contextGoneScan": "La vue 3D n’a pas pu être rétablie. Rechargez la page depuis le menu ou la barre d’outils du navigateur. Le rechargement ferme votre IRM.",
@@ -1714,10 +1715,6 @@
    "mid": "Mi-épaisseur",
    "white": "Blanche"
   },
-  "captionSurface": [
-   "[\"Alpha\"] → \"sur la surface alpha\"",
-   "[\"\"] → \"sur la surface \""
-  ],
   "keyRange": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha de  à Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \"de Alpha à \""
@@ -4160,8 +4157,15 @@
    "brainstem": "Tronc cérébral",
    "cerebellar": "Cortex cérébelleux",
    "fluid": "LCS",
+   "lesion": "Lésion délimitée",
    "outside": "Hors cerveau"
   },
+  "inOutlined": [
+   "[\"Alpha\"] → \"La lésion délimitée occupe Alpha de cette sphère et n’appartient à aucune région. Les fonctions et les déficits sont lus sur le reste.\"",
+   "[\"\"] → \"La lésion délimitée occupe  de cette sphère et n’appartient à aucune région. Les fonctions et les déficits sont lus sur le reste.\""
+  ],
+  "allOutlined": "La lésion délimitée occupe toute cette sphère et n’appartient à aucune région<NNBSP>: aucune fonction ni aucun déficit ne peut être lu ici.",
+  "mostlyCsf": "étiquette surtout dans le LCS",
   "cortex": "Cortex",
   "shareNote": "Part de chaque région comprise dans la lésion, mesurée sur des grilles d’étiquettes de 1<NNBSP>mm (0,8<NNBSP>mm pour NextBrain)",
   "deep": "Structures profondes",

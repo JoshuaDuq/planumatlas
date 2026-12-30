@@ -25,6 +25,26 @@ test('the caption names the subject, then atlas, colouring and internal anatomy 
   expect(lines[0]![0]![0]!.strong).toBe(true);
 });
 
+test('a cortex drawn on a deeper surface than the pial says which, once, map or not', () => {
+  const caption = (lang: 'en' | 'fr', cortexSurface: 'pial' | 'mid' | 'white') =>
+    words(
+      snapshotCaption(lang, {
+        subject: 'S',
+        atlas: 'destrieux',
+        surfaceColor: 'tissue',
+        cortexSurface,
+        overlays: [{ title: 'zstat1', details: ['opacity 60%'] }],
+      }),
+    );
+  expect(caption('en', 'white')).toEqual([
+    'S',
+    'Destrieux · Tissue · Cortex on the white surface',
+    'zstat1 · opacity 60%',
+  ]);
+  expect(caption('fr', 'mid')[1]).toContain('mi-épaisseur');
+  expect(caption('en', 'pial')[1]).toBe('Destrieux · Tissue');
+});
+
 test('a brain drawn at another size than its own says so beside its name', async () => {
   await loadTemplateCopy('mni152');
   const caption = (lang: 'en' | 'fr') =>

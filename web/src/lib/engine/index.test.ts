@@ -50,6 +50,8 @@ const stage = vi.hoisted(() => ({
   detailHeld: null as Promise<void> | null,
   /** Holds the cortex's download while set. */
   cortexHeld: null as Promise<void> | null,
+  /** Which programs the browser refuses: those met as the cortex is first drawn, or once it is on the stage. */
+  refused: null as 'cortex' | 'internal' | null,
   /** The layers in the model each time the light rig and its environment were made. */
   litWith: [] as string[][],
 }));
@@ -74,7 +76,22 @@ vi.mock('three', async (importOriginal) => {
     });
     ratio = 1;
     toneMapping = 0;
-    getContext = () => null;
+    getContext = () => ({ isContextLost: () => false, getExtension: () => null });
+    properties = {
+      get: () => ({
+        programs: new Map([
+          [
+            '',
+            {
+              getUniforms() {},
+              diagnostics: {
+                runnable: stage.refused !== (stage.model?.group.parent ? 'internal' : 'cortex'),
+              },
+            },
+          ],
+        ]),
+      }),
+    };
     setPixelRatio = (ratio: number) => {
       this.ratio = ratio;
     };
@@ -220,6 +237,7 @@ beforeEach(() => {
   stage.overlap = new Mesh();
   stage.overlayVisible = [];
   stage.warmFails = false;
+  stage.refused = null;
   stage.mriAppearance = [];
   stage.rendererDisposed = 0;
   stage.model = null;
@@ -671,6 +689,16 @@ describe('the engine facade', () => {
     assert.equal(stage.rendererDisposed, 1);
     assert.equal(stage.model!.disposed, true);
   });
+
+  it.each(['cortex', 'internal'] as const)(
+    'BOOT-38 rejects when the browser refuses a program of the %s anatomy, freeing the scene and the model',
+    async (refused) => {
+      stage.refused = refused;
+      await assert.rejects(boot(), { code: 'shader-failed' });
+      assert.equal(stage.rendererDisposed, 1);
+      assert.equal(stage.model!.disposed, true);
+    },
+  );
 
   it('opens with the cut hidden, and keeps the scan under a paint, though not under the reference', async () => {
     const engine = await boot();

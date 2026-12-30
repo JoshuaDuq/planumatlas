@@ -68,6 +68,7 @@ function sources(regions: Region[], sight: Sight, overrides: Partial<NameSources
   const input: NameSources = {
     regions: byId,
     drawn: regions,
+    internalHidden: new Set(),
     sight,
     selected: null,
     selectedAt: null,
@@ -160,6 +161,7 @@ describe('chooseNames', () => {
     expect(named[0]).toEqual({
       key: 'r29',
       region: 'r29',
+      selects: true,
       lobe: null,
       on: 'r29',
       face: false,
@@ -185,26 +187,29 @@ describe('chooseNames', () => {
     expect(keys(chooseNames(input))).toEqual(['front']);
   });
 
-  test('a surface names only a region drawn to be selected; a cut face names whatever it cuts', () => {
+  test('names only a region drawn to be selected; a cut face also names hidden internal anatomy, as text', () => {
     const regions = [region('cortex'), region('deep', { kind: 'structure' })];
-    const shown = (face: boolean) => {
+    const shown = (face: boolean, internalHidden = new Set<string>()) => {
       const { sight, paint } = stage(11, 5);
       paint('deep', 0, 0, 5, 5, face);
       paint('cortex', 6, 0, 5, 5);
-      return chooseNames(sources(regions, sight, { drawn: [regions[0]!] }).input);
+      return chooseNames(sources(regions, sight, { drawn: [regions[0]!], internalHidden }).input);
     };
-    expect(keys(shown(false))).toEqual(['cortex']);
-    expect(shown(true)).toEqual([
+    // A label of another set, showing through the cut where the current one draws nothing.
+    expect(keys(shown(true))).toEqual(['cortex']);
+    expect(keys(shown(false, new Set(['deep'])))).toEqual(['cortex']);
+    expect(shown(true, new Set(['deep']))).toEqual([
       {
         key: 'deep',
         region: 'deep',
+        selects: false,
         lobe: null,
         on: 'deep',
         face: true,
         point: { x: 25, y: 25 },
         drawn: [25, 25, 0],
       },
-      expect.objectContaining({ key: 'cortex', face: false }),
+      expect.objectContaining({ key: 'cortex', face: false, selects: true }),
     ]);
   });
 
@@ -315,6 +320,7 @@ describe('chooseNames', () => {
       {
         key: 'tiny',
         region: 'tiny',
+        selects: true,
         lobe: null,
         on: 'tiny',
         face: true,
@@ -356,6 +362,7 @@ describe('chooseNames', () => {
       {
         key: 'a',
         region: 'a',
+        selects: true,
         lobe: null,
         on: 'a',
         face: true,
@@ -508,6 +515,7 @@ describe('chooseNames', () => {
         {
           key: edge.id,
           region: edge.id,
+          selects: true,
           lobe: null,
           on: edge.id,
           face: false,
@@ -517,6 +525,7 @@ describe('chooseNames', () => {
         {
           key: 'lobe:Occipital:left',
           region: null,
+          selects: false,
           lobe: 'Occipital',
           on: occipital.id,
           face: false,
@@ -526,6 +535,7 @@ describe('chooseNames', () => {
         {
           key: 'lobe:Frontal:left',
           region: null,
+          selects: false,
           lobe: 'Frontal',
           on: wide.id,
           face: false,

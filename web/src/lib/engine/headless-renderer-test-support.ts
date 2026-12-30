@@ -33,7 +33,9 @@ export function withHeadlessRenderer(original: typeof Three, probe: HeadlessProb
     });
     ratio = 1;
     toneMapping = 0;
-    getContext = () => null;
+    getContext = () => ({ isContextLost: () => false, getExtension: () => null });
+    // No program is compiled without a GPU.
+    properties = { get: () => ({}) };
     setPixelRatio = (ratio: number) => {
       this.ratio = ratio;
     };

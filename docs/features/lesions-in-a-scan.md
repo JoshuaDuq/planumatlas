@@ -43,6 +43,7 @@ The accepted outline replaces the labels inside it. The lesion is a structure wi
 - **Thickness and grey–white contrast.** Neither is given within 10 mm of the lesion.
 - **Volumes and areas.** All other volumes and areas exclude the lesion, and `CortexVol` and `TotalGrayVol` are not reported.
 - **Caudate.** Its volume is not given if the label is [mostly CSF](#caudate-beside-an-enlarged-ventricle).
+- **Lesion reports.** The outlined lesion is a tissue class of its own in a [lesion report](lesion-report.md) and belongs to no region. No whole volume or share is given for a caudate whose label is mostly CSF.
 - **Projected maps.** The areas of the [language network](language-network.md) and the [body map](body-map.md) exclude the cortex of the lesion. If the lesion takes any cortex, the left hemisphere's share of the language network is not given.
 - **NextBrain.** An added [NextBrain level](your-scan.md#tractseg-and-nextbrain-folders) has no structure inside the lesion, and its folder is compared with the scan outside the lesion only.
 
