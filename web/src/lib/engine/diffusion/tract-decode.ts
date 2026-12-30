@@ -1,7 +1,7 @@
 import { isTractLayout, restoreTrk } from '../../core/assets/tract-layout.ts';
 import { DiffusionInputError } from '../../core/diffusion/validation.ts';
 import type { DiffusionInputCode } from '../../core/diffusion/validation.ts';
-import { streamlineLengths } from './streamlines.ts';
+import { directionColors, streamlineLengths } from './streamlines.ts';
 
 /** A tract file's streamlines in RAS millimetres, with each streamline's first point and the end. */
 export interface TractPoints {
@@ -151,38 +151,6 @@ export function readTrk(buffer: ArrayBuffer): TractPoints {
   }
   offsetPt0[lines] = point;
   return { pts, offsetPt0 };
-}
-
-// Direction colours are display values, as in NiiVue; three.js reads vertex colours as linear and
-// encodes them to sRGB on output, so each 8-bit display level is stored as its linear value.
-// 8-bit linear storage would display 73 of the 256 levels wrongly, so they stay 16-bit.
-const LINEAR_LEVELS = Uint16Array.from({ length: 256 }, (_, level) => {
-  const value = level / 255;
-  return Math.round(65535 * (value < 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
-});
-
-export function directionColors(
-  points: Float32Array,
-  offsets: Uint32Array,
-): Uint16Array<ArrayBuffer> {
-  const colors = new Uint16Array(points.length);
-  for (let line = 0; line < offsets.length - 1; line++) {
-    const start = offsets[line]!;
-    const end = offsets[line + 1]! - 1;
-    for (let point = start; point <= end; point++) {
-      const before = Math.max(start, point - 1) * 3;
-      const after = Math.min(end, point + 1) * 3;
-      const right = points[after]! - points[before]!;
-      const anterior = points[after + 1]! - points[before + 1]!;
-      const superior = points[after + 2]! - points[before + 2]!;
-      const magnitude = Math.hypot(right, anterior, superior);
-      if (magnitude === 0) continue;
-      colors[point * 3] = LINEAR_LEVELS[Math.round((255 * Math.abs(right)) / magnitude)]!;
-      colors[point * 3 + 1] = LINEAR_LEVELS[Math.round((255 * Math.abs(anterior)) / magnitude)]!;
-      colors[point * 3 + 2] = LINEAR_LEVELS[Math.round((255 * Math.abs(superior)) / magnitude)]!;
-    }
-  }
-  return colors;
 }
 
 /** A worker job's error as the page throws it again; a streamline error keeps its class. */

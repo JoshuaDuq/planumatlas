@@ -1,8 +1,7 @@
 import { Box3, BufferAttribute, BufferGeometry, Matrix4, Sphere, Vector3 } from 'three';
 import { TRACT_SLAB_MM } from '../api.ts';
 import type { PlaneTracts } from '../api.ts';
-import { streamlineLengths } from './streamlines.ts';
-import { directionColors } from './tract-decode.ts';
+import { directionColors, streamlineLengths } from './streamlines.ts';
 
 /** RAS millimeters → the normal viewer's R/S/−A meters; no registration. Applied as the lines' matrix. */
 export const RAS_MM_TO_WORLD = new Matrix4().set(

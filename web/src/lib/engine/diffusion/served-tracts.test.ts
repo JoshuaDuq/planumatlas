@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { test } from 'vitest';
-import { compressTract } from '../../../../build/tract-files.ts';
+import { compressTract, tractVertices } from '../../../../build/tract-files.ts';
 import { repoRoot } from '../../../../test/repo.ts';
 import { restoreTrk, tractLayout } from '../../core/assets/tract-layout.ts';
 import { countTract } from './tract-count.ts';
@@ -33,12 +33,15 @@ function trkOf(lines: number[][], edit: (view: DataView) => void = () => {}): Ar
 }
 
 // The build checks every file as it writes it; these are read through the app's own decoder.
-test.each(['cdmd-sub-013/callosum_1.trk.gz', 'mni152-hcp1065/uf.left.trk.gz'])(
-  'BUILD-24 %s, as the site serves it, is half its size and decodes to the published streamlines',
-  async (file) => {
+test.each([
+  ['cdmd-sub-013/callosum_1.trk.gz', 0.6],
+  ['mni152-hcp1065/uf.left.trk.gz', 0.2],
+])(
+  'BUILD-24 %s, as the site serves it, is under %d of its size and decodes to the published streamlines',
+  async (file, share) => {
     const source = published(file);
-    const served = compressTract(source);
-    assert.ok(served.byteLength < source.byteLength * 0.6, `${served.byteLength} bytes`);
+    const served = compressTract(source, tractVertices(`diffusion/${file}`));
+    assert.ok(served.byteLength < source.byteLength * share, `${served.byteLength} bytes`);
     const trk = gunzipSync(source);
     assert.ok(!gunzipSync(served).equals(trk), 'served in another layout');
     // Compressed as Pages sends it, and inflated on the way by a server that says it is gzip.
@@ -88,10 +91,19 @@ test('BUILD-24 a TRK the layout cannot hold stops the build', () => {
   );
 });
 
+test('BUILD-24 vertices that do not give back the published TRK stop the build', () => {
+  const file = 'mni152-hcp1065/atr.right.trk.gz';
+  const layout = gunzipSync(tractVertices(`diffusion/${file}`)!);
+  layout[layout.length - 1]! ^= 1;
+  assert.throws(() => compressTract(published(file), gzipSync(layout)), /tract file/);
+});
+
 test('BUILD-24 a served tract file cut short is refused', async () => {
-  const layout = tractLayout(trkOf([[1, 2, 3, 4, 5, 6]])).buffer;
-  for (const size of [layout.byteLength - 1, 900]) {
-    const { reply } = await decodeTract({ token: 3, buffer: layout.slice(0, size) });
-    assert.match('error' in reply ? reply.error : '', /tract file (ends|does not hold)/);
+  const vertices = gunzipSync(tractVertices('diffusion/mni152-hcp1065/atr.right.trk.gz')!);
+  for (const layout of [tractLayout(trkOf([[1, 2, 3, 4, 5, 6]])).buffer, bufferOf(vertices)]) {
+    for (const size of [layout.byteLength - 1, 900]) {
+      const { reply } = await decodeTract({ token: 3, buffer: layout.slice(0, size) });
+      assert.match('error' in reply ? reply.error : '', /tract file (ends|does not hold)/);
+    }
   }
 });

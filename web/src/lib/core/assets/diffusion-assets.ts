@@ -2,7 +2,7 @@ import { ASSET_BASE } from '../../../../build/site.ts';
 import { fetchAsset } from './asset-cache.ts';
 import { SCAN_ANATOMY } from './local-anatomy.ts';
 import { loadOtherAnatomyFiles } from './published-assets.ts';
-import { servedTract } from './tract-layout.ts';
+import { servedTract } from './served-tract.ts';
 
 /** A tract dataset's file; a reader's scan holds its own among its files (diffusion/scan-catalog.ts). */
 export async function readDiffusionAsset(file: string) {

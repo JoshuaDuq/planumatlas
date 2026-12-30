@@ -8,12 +8,16 @@ brain is dropped, and the line is resampled along its own arc length to the cata
 The share of the published length that lies in the template's white matter is measured and
 must reach the catalog's floor.
 
+Beside each published bundle, the vertices it was resampled from go to data/mni152/tracts: the
+site serves those, a quarter of the size, and the viewer resamples them to the published points.
+
     uv run python scripts/prepare_diffusion_mni152.py
 """
 
 import gzip
 import io
 import shutil
+import struct
 import sys
 import tempfile
 import zipfile
@@ -22,6 +26,7 @@ from pathlib import Path
 import nibabel as nib
 import numpy as np
 import yaml
+from nibabel.streamlines.trk import get_affine_rasmm_to_trackvis
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from brain_model.layers.coordinate_spaces import template_space
@@ -44,6 +49,10 @@ CATALOG = ROOT / "data/diffusion-mni152.yaml"
 # ventral diencephalon (it carries the cerebral peduncle) and corpus callosum.
 RIBBON_WHITE_MATTER = (2, 41)
 ASEG_WHITE_MATTER = (7, 46, 16, 28, 60, 251, 252, 253, 254, 255)
+VERTICES = ROOT / "data/mni152/tracts"
+# DSI Studio stores coordinates in 1/32 voxel, and the atlas's voxels are 1 mm.
+GRID = 32
+TRK_HEADER = 1000
 
 
 def white_matter(directory):
@@ -86,6 +95,34 @@ def trimmed(lines, inside, affine):
         kept.append(part)
         removed.append(len(line) - len(part))
     return kept, np.array(removed), outside
+
+
+def vertex_layout(lines, scale, step, trk):
+    """The layout the site serves: `lines` before resampling, and how `trk` was made from them.
+
+    web/src/lib/core/assets/tract-layout.ts describes the format and restores the TRK from it.
+    """
+    grid = [np.round(line / scale * GRID).astype(np.int64) for line in lines]
+    if not all(np.array_equal(whole / GRID * scale, line) for whole, line in zip(grid, lines, strict=True)):
+        raise ValueError(f"A vertex is off the atlas's 1/{GRID} mm grid")
+    counts = np.array([len(line) for line in grid])
+    published = nib.streamlines.load(io.BytesIO(trk), lazy_load=False)
+    to_trackvis = get_affine_rasmm_to_trackvis(published.header)
+    if not np.array_equal(to_trackvis[:3, :3], np.eye(3)):
+        raise ValueError("The template's TRK axes are not RAS millimetres")
+    # Each line's first vertex, then its first step, then how much each step differs from the last.
+    changes = np.concatenate([np.diff(line, n=2, axis=0, prepend=np.zeros((2, 3), np.int64)) for line in grid])
+    # From two zeros before the line, its second value comes out short of the first step by the first vertex.
+    changes[np.cumsum(counts) - counts + 1] += np.stack([line[0] for line in grid])
+    zigzag = (changes << 1) ^ (changes >> 63)
+    if counts.max() > 0xFFFF or zigzag.max() > 0xFFFF:
+        raise ValueError("A streamline does not fit the layout's 16 bits")
+    planes = [part for values in (counts, *zigzag.T) for part in (values & 0xFF, values >> 8)]
+    return b"".join([
+        b"PLTRACT2", struct.pack("<2I", len(grid), counts.sum()), trk[:TRK_HEADER],
+        struct.pack("<3d3fI", GRID, scale, step, *to_trackvis[:3, 3], published.streamlines.total_nb_rows),
+        *(plane.astype(np.uint8).tobytes() for plane in planes),
+    ])
 
 
 def main():
@@ -134,6 +171,9 @@ def main():
                 filename="", fileobj=compressed, mode="wb", compresslevel=6, mtime=0
             ) as stream, plain.open("rb") as raw:
                 shutil.copyfileobj(raw, stream)
+            vertices = VERTICES / published.name.replace(".trk.gz", ".tract.gz")
+            vertices.parent.mkdir(exist_ok=True)
+            vertices.write_bytes(gzip.compress(vertex_layout(kept, scale, step, plain.read_bytes()), 9, mtime=0))
             white_points = int(points_in(np.concatenate(lines), white, inside_affine).sum())
             all_points = sum(map(len, lines))
             in_white += white_points

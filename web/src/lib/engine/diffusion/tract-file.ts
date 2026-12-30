@@ -3,9 +3,7 @@ import { localFiles, SCAN_ANATOMY } from '../../core/assets/local-anatomy.ts';
 import type { TractBundle } from '../../core/diffusion/catalogs.ts';
 import { DiffusionInputError } from '../../core/diffusion/validation.ts';
 import { workerLoadFailure } from '../../core/assets/worker-load.ts';
-import { countTract } from './tract-count.ts';
 import type { CountJob, CountReply, ScannerSphere } from './tract-count.ts';
-import { decodeTract } from './tract-decode.ts';
 import type {
   TractFailure,
   TractJob,
@@ -51,6 +49,12 @@ function start(): Worker {
   return worker;
 }
 
+/** The worker's jobs in this thread, for a platform without workers; loaded only there. */
+async function runHere(job: TractJob | CountJob): Promise<Reply> {
+  if ('file' in job) return (await import('./tract-count.ts')).countTract(job);
+  return (await (await import('./tract-decode.ts')).decodeTract(job)).reply;
+}
+
 /**
  * Run in the worker, or in this thread where the platform has none. A file's buffer is copied, not
  * transferred: concurrent readers of one published file share it.
@@ -58,9 +62,7 @@ function start(): Worker {
 async function run<R extends Reply>(job: TractJob | CountJob): Promise<Exclude<R, TractFailure>> {
   const reply =
     typeof Worker === 'undefined'
-      ? 'file' in job
-        ? await countTract(job)
-        : (await decodeTract(job)).reply
+      ? await runHere(job)
       : await new Promise<Reply>((resolve, reject) => {
           waiting.set(job.token, { resolve, reject });
           start().postMessage(job);
