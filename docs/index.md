@@ -39,7 +39,7 @@ This choice has two costs. One brain cannot show how much people differ, and its
 | Fine structure registered from the template | The median distance between centroids is 1.2 mm (90th percentile, 2.9 mm). Structures under 100 mm³ take no value from a registered map | [Registration accuracy](features/registration-landing.md) |
 | Tracts on the template | 93.4% of the published streamline length lies in the template's white matter | [Tracts](features/tracts.md) |
 | Structure of a user's scan | MindSnap and FreeSurfer 8.2's aseg agree at a median Dice of 0.858 over 32 structures in 21 healthy adults (0.779–0.872 per scan, lower with age) | [Your scan](features/your-scan.md) |
-| Outline of an old stroke on a user's scan | SynthStroke and the published masks agree at a median Dice of 0.78 in 12 chronic strokes (0.54–0.89) | [Lesions in a scan](features/lesions-in-a-scan.md) |
+| Outline of an old stroke on a user's scan | SynthStroke and the published masks agree at a median Dice of 0.78 in 12 chronic left-hemisphere strokes chosen as visible on T1 (0.54–0.89) | [Lesions in a scan](features/lesions-in-a-scan.md) |
 
 (methods)=
 ## Methods by feature

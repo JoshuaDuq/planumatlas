@@ -1,19 +1,19 @@
 # Lesions in a scan
 
-When a user opens a T1-weighted (T1) scan of a person with an old stroke, Planum can outline the lesion, fill it before the cortical surfaces are fitted and display it as a structure of its own (Figs. 1 and 2). SynthStroke suggests the outline in the browser and the user must check it, or the user supplies a mask. The option is off by default. In 12 chronic strokes of 8–158 cm³, the suggested outline had a median Dice overlap coefficient (Dice) of 0.78 with the published masks, and nothing was suggested in 21 healthy adults. The network missed most tumours and every focal cortical dysplasia, so it is offered for old strokes only. Surfaces and atlas borders within 10 mm of a lesion remain unreliable, and no thickness is given there. The results are research estimates and must not be used for diagnosis.
+When a user opens a T1-weighted (T1) scan of a person with an old stroke, Planum can outline the lesion, fill it before the cortical surfaces are fitted and display it as a structure of its own (Figs. 1 and 2). SynthStroke suggests the outline in the browser and the user must check it, or the user supplies a mask. The option is off by default. In 12 chronic left-hemisphere strokes of 8–158 cm³, chosen because they were visible on the scan, the suggested outline had a median Dice overlap coefficient (Dice) of 0.78 with the published masks, and nothing was suggested in 21 healthy adults. It outlined only two of six tumours at a Dice of at least 0.5 and none of six focal cortical dysplasias, so it is offered for old strokes only. Surfaces and atlas borders within 10 mm of a lesion remain unreliable, and no thickness is given there. The results are research estimates and must not be used for diagnosis.
 
 ```{figure} figures/lesions-in-a-scan-1-light.webp
 :alt: Two rows of three planes of a head MRI, sagittal, coronal and axial. a, a dark cavity at the top of the left hemisphere is enclosed by a thin pink line. b, the same planes, with the area inside the pink line now showing grey and white matter that continue the folds around it.
 :name: fig-lesions-in-a-scan-1
 
-**Outline and filling of a chronic stroke.** The scan is the T1 of participant M2075 of the Aphasia Recovery Cohort, 529 days after a left-hemisphere stroke (OpenNeuro `ds004884`, CC0). **a**, SynthStroke's outline (pink) as the user reviews it, on the sagittal, coronal and axial planes where it is largest. Against the mask of the dataset, its Dice was 0.79. **b**, The same planes of the scan from which the surfaces are fitted, in which each voxel inside the outline has taken the intensity of its mirror position in the right hemisphere. The filled scan is not displayed in the viewer. The coronal and axial planes are radiological, and the sagittal plane is seen from the left.
+**Outline and filling of a chronic stroke.** The scan is the T1 of participant M2075 of the Aphasia Recovery Cohort, 529 days after a left-hemisphere stroke (OpenNeuro `ds004884`, CC0). **a**, SynthStroke's outline (pink) as the user reviews it, on the sagittal, coronal and axial planes where it is largest. In the test below, the Dice of this scan's outline with the mask of the dataset was 0.79. **b**, The same planes of the scan from which the surfaces are fitted, in which each voxel inside the outline has taken the intensity of its mirror position in the right hemisphere. The filled scan is not displayed in the viewer. The coronal and axial planes are radiological, and the sagittal plane is seen from the left.
 ```
 
 ## Data
 
-The scan is a T1 volume that meets the requirements of [Your scan](your-scan.md#supported-inputs). Subject folders and saved archives take no lesion.
+The scan is a T1 volume that meets the requirements of [Your scan](your-scan.md#supported-inputs). A lesion cannot be added to a subject folder or a saved archive. An archive saved with a lesion reopens with it.
 
-A mask is one 3D volume in NIfTI-1 or FreeSurfer MGH format, in the space of the scan. Its voxel grid can differ from that of the scan, and values above 0.5 are lesion. We reject a mask that is empty, that has more than half of its volume outside the brain, or that covers more than half of the labelled brain.
+A mask is one 3D volume in NIfTI-1 or FreeSurfer MGH format, in the space of the scan. Its voxel grid can differ from that of the scan, and values above 0.5 are lesion. We reject a mask that is empty, that has more than half of its volume outside the brain, that covers more than half of the labelled brain, or that leaves too few paired structures to fit the mirror plane described below. The last two limits also apply to SynthStroke's outline.
 
 SynthStroke ([Chalcroft et al., 2025](../reference/references.md#reference-datasets-and-tools)) is a network for segmenting strokes on scans of any contrast. We converted the model of the authors' SPM toolbox to ONNX (commit `a25beb4`, MIT licence). It needs WebGPU, whereas a mask file does not.
 
@@ -40,9 +40,9 @@ A lesion is not filled if more than 10% of its mirror image lies in the lesion i
 The accepted outline replaces the labels inside it. The lesion is a structure with its own volume, `Left-Lesion` or `Right-Lesion` (FreeSurfer codes 25 and 57). Other measures change as follows:
 
 - **Cortical regions.** Cortex inside the lesion belongs to no region. The same applies to any piece of cortex that the lesion cuts off, if it is smaller than 1% of the hemisphere.
-- **Thickness.** None is given within 10 mm of the lesion.
-- **Global volumes.** `CortexVol` and `TotalGrayVol` are not reported.
-- **Projected maps.** The areas of the [language network](language-network.md) and the [body map](body-map.md) exclude the cortex of the lesion, and the left hemisphere's share of the language network is not given.
+- **Thickness and grey–white contrast.** Neither is given within 10 mm of the lesion.
+- **Volumes and areas.** All other volumes and areas exclude the lesion, and `CortexVol` and `TotalGrayVol` are not reported.
+- **Projected maps.** The areas of the [language network](language-network.md) and the [body map](body-map.md) exclude the cortex of the lesion. If the lesion takes any cortex, the left hemisphere's share of the language network is not given.
 - **NextBrain.** An added [NextBrain level](your-scan.md#tractseg-and-nextbrain-folders) has no structure inside the lesion, and its folder is compared with the scan outside the lesion only.
 
 ## Display
@@ -60,7 +60,7 @@ The lesion appears under **Subcortical** in the list of structures, on the 3D vi
 
 ## Validation
 
-We tested the outline first, then the effect of filling on the surfaces, the labels and the registration. The criteria of each test were set before it was run, and two changes made after seeing results are stated below.
+We tested the outline first, then the effect of filling on the surfaces, the labels and the registration. The criteria of each test were set before it was run. Changes made after seeing results, and one choice made against a criterion, are stated below.
 
 **Table 1 | Test scans.** All are 3D T1 scans released under CC0. References are in the [bibliography](../reference/references.md#reference-datasets-and-tools).
 
@@ -71,7 +71,7 @@ We tested the outline first, then the effect of filling on the surfaces, the lab
 | Six patients with a tumour | `ds001226` (Aerts et al., 2018) | Outline |
 | Six patients with focal cortical dysplasia | `ds004199` (Schuch et al., 2023) | Outline |
 | 21 healthy adults, 20–86 years | `ds003592` and `ds004856`, the [main evaluation](your-scan.md#agreement-with-freesurfer-on-21-public-scans) of the T1 method | False outlines, simulated lesions |
-| Two other patients with a tumour | `ds001226` | Lesion without an outline |
+| Two other patients with a tumour | `ds001226`; 3 T | Lesion without an outline |
 
 The strokes were chosen because the lesion was visible on the T1 scan. One further tumour scan was used to develop the method and is excluded from the results.
 
@@ -84,9 +84,9 @@ We compared SynthStroke's outline with the lesion masks of the datasets (Table 2
 | Scans | Criterion | First rule | Met | Rule in use |
 | :--- | :--- | :--- | :--- | :--- |
 | 13 strokes (12 chronic, 1 acute) | Median Dice of at least 0.65 | 0.733 | Yes | 0.778 |
-| | Dice of at least 0.5 in 80% of scans | 12 of 13 | Yes | 12 of 13 |
+| | Dice of at least 0.5 in at least 80% of scans | 12 of 13 | Yes | 12 of 13 |
 | 21 healthy adults | An outline in at most one scan | None | Yes | None |
-| 6 tumours | Dice of at least 0.5 in 5 scans | 2 of 6 | No | 2 of 6 |
+| 6 tumours | Dice of at least 0.5 in at least 5 of 6 scans | 2 of 6 | No | 2 of 6 |
 | 6 focal cortical dysplasias | None set; found if at least 10% of the lesion is covered | 0 of 6 | – | 0 of 6 |
 
 The first rule cut the outline at the edge of the closed brain, which removed parts of cavities that open to the cerebrospinal fluid (CSF). After seeing the results we kept whole pieces instead, and the criteria have not been tested on new scans since.
@@ -99,7 +99,7 @@ The outlines of the 12 chronic strokes made in the browser agreed with those of 
 :alt: Four plots. a, Dice against lesion volume on a log axis, with 12 chronic strokes between 0.54 and 0.89, tumours between 0 and 0.60, and the acute stroke and most dysplasias at zero. b, white-surface error of nine scans, falling in each from a median of 0.70 to 0.26 millimetres after filling. c, share of voxels with the same label in the same nine scans, rising in each from a median of 0.86 to 0.94. d, share of vertices with FreeSurfer's label for four atlases, similar in the intact hemisphere and far from the lesion and lower within 10 millimetres of it.
 :name: fig-lesions-in-a-scan-3
 
-**Accuracy of the outline and effect of filling.** Each point is one scan. **a**, Dice between SynthStroke's outline (rule in use) and the mask of the dataset, by volume of the lesion (log axis). Dashed line, Dice of 0.5. **b**, Median distance from the reference white surface to the fitted one, within 4 mm of nine simulated lesions. **c**, Share of voxels within 10 mm of the same lesions that keep the label of the scan without the lesion. In **b** and **c**, thin lines join the values of one scan, and bars mark medians. **d**, Share of vertices with FreeSurfer's label after registration of 12 filled strokes, in the intact hemisphere (blue circles) and in the lesioned hemisphere more than 10 mm from the lesion (green diamonds) and within 10 mm of it (orange squares). Bars, medians. The vertical axes of **c** and **d** do not start at zero. Source data are in `data/your-scan-lesion-evaluation.json`.
+**Accuracy of the outline and effect of filling.** Each point is one scan. **a**, Dice between SynthStroke's outline (rule in use) and the mask of the dataset, by volume of the lesion (log axis). Dashed line, Dice of 0.5. **b**, Median distance from the reference white surface to the fitted one, within 4 mm of nine simulated lesions. **c**, Share of voxels within 10 mm of the same lesions that keep the label of the scan without the lesion. In **b** and **c**, thin lines join the values of one scan, and bars mark medians. **d**, Share of vertices with FreeSurfer's label after registration of 12 strokes filled from the masks of the dataset, in the intact hemisphere (blue circles) and in the lesioned hemisphere more than 10 mm from the lesion (green diamonds) and within 10 mm of it (orange squares). Bars, medians. The vertical axes of **c** and **d** do not start at zero. Source data are in `data/your-scan-lesion-evaluation.json`.
 ```
 
 ### Surfaces
@@ -112,7 +112,7 @@ We first tested a fill that also replaced the tissue around the lesion, fading o
 
 The 95th percentile was still 3.23 mm after filling, which is more than the thickness of most cortex. For this reason, no thickness is given within 10 mm of a lesion.
 
-**A criterion that was not met.** On the 12 strokes, the median error within 4 mm of the lesion was 1.25 mm with the restricted fill and 0.91 mm with the first one. We had allowed a difference of 0.15 mm. The FreeSurfer reference was itself reconstructed from a scan filled beyond the lesion, which favours the first fill, and we relied on the simulated lesions instead.
+**On real strokes, the benefit is small.** Within 4 mm of the 12 strokes, the median error was 1.33 mm without filling, 1.25 mm with the restricted fill (lower in 9 of 12 scans) and 0.91 mm with the first fill. We had allowed the restricted fill to exceed the first by 0.15 mm, and under the rule set before the test this result would have kept the first fill. We chose the restricted fill nevertheless. The FreeSurfer reference was reconstructed from a scan filled beyond the lesion, which favours the first fill, as we knew when we set the limit. The benefit of filling near a lesion therefore rests on simulated lesions.
 
 ### Labels
 
@@ -131,20 +131,20 @@ We registered the 12 filled strokes to `fsaverage` and compared the atlas labels
 | Julich-Brain | 0.89 | 0.89 | 0.73 | 12 |
 | Schaefer (400 parcels) | 0.89 | 0.88 | 0.70 | 10 |
 
-Within 10 mm of the lesion, 0.69–0.75 of the vertices agreed (0.74–0.80 with the first fill, which the reference favours). The borders of regions beside a lesion should therefore not be relied on.
+We did not register the unfilled scans, so these results do not show whether filling improves the atlas labels. Within 10 mm of the lesion, 0.69–0.75 of the vertices agreed (0.74–0.80 with the first fill, which the reference favours). The borders of regions beside a lesion should therefore not be relied on.
 
 (two-scans-with-a-tumour)=
 ### Lesions without an outline
 
 We opened the preoperative scans of two patients with a tumour without outlining it and counted the labels inside the masks of the dataset. In an anaplastic astrocytoma (45.4 cm³), 42% of the mask was unlabelled and 20% was labelled as right insula. In a meningioma (85.2 cm³), 46% was labelled as right cerebral white matter and 18% was unlabelled. The remainder was assigned to normal cortex, white matter and deep structures. Neither scan raised a caution, and the fitted surfaces passed through both tumours.
 
-A lesion that is not outlined is therefore mislabelled without a warning. SynthStroke does not solve this for tumours (Table 2).
+A lesion that is not outlined can therefore be mislabelled without a warning. Two scans do not show how often. SynthStroke does not solve this for tumours (Table 2).
 
 ## Limitations
 
 **No suggestion is not a negative finding.** SynthStroke was tested on strokes chosen because they were visible. Chronic strokes below 7.6 cm³ were not tested, nor were chronic strokes of the right hemisphere, the brainstem or the cerebellum. A small lesion can be missed. The authors of SynthStroke used this cohort for testing only, but the toolbox does not state on which data its released model was trained, so we cannot exclude an overlap with our test scans.
 
-**An outline is not a diagnosis.** SynthStroke does not identify the nature of a lesion. It also outlined two of six tumours at a Dice above 0.5, and an outlined area need not be a stroke.
+**An outline is not a diagnosis.** SynthStroke does not identify the nature of a lesion. It suggested an outline in four of six tumours, two of them at a Dice above 0.5, and in one of six focal cortical dysplasias, where it covered 6% of the lesion. An outlined area need not be a stroke.
 
 **The outline and the fill were tested separately.** Surfaces and registration were tested with the masks of the datasets and not with SynthStroke's outlines. An outline that is too small leaves part of the cavity in the scan from which the surfaces are fitted.
 
@@ -158,7 +158,7 @@ Code
 : [`web/src/lib/core/user-scan/lesion/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/user-scan/lesion) (outline, mask, filling and labels), [`scripts/prepare_scan_synthstroke.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_synthstroke.py) (model conversion)
 
 Data
-: [`data/your-scan-lesion-evaluation.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/your-scan-lesion-evaluation.json) (file name of each test scan, criteria and all values of each test)
+: [`data/your-scan-lesion-evaluation.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/your-scan-lesion-evaluation.json) (test scans, criteria, and the values of each scan in the outline, surface, label and registration tests)
 
 Tests
 : `*.test.ts` in the same folder as the code

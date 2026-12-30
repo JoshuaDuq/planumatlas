@@ -52,9 +52,9 @@ TopoFit and the registration tools are FreeSurfer software, so each user needs a
 
 ### Privacy and storage
 
-All processing takes place in the browser. Planum downloads models and tools to the browser but uploads no scan, folder or licence, and shared links do not contain the scan. Reloading the page discards the scan unless **Keep in this browser** is chosen. That option stores the processed anatomy on the device, including the MRI resampled to 1 mm and the name of the scan. Anyone using the same browser can open it. One scan can be kept at a time, and the browser may delete it. The FreeSurfer licence is also stored in the browser until it is removed.
+All processing takes place in the browser. Planum downloads models and tools to the browser but uploads no scan, folder or licence, and shared links do not contain the scan. Reloading the page discards the scan unless **Keep in this browser** is chosen. That option stores the processed anatomy on the device, including the MRI resampled to 1 mm and the names of the scan and of any lesion mask. Anyone using the same browser can open it. One scan can be kept at a time, and the browser may delete it. The FreeSurfer licence is also stored in the browser until it is removed.
 
-**Download labels and surfaces (ZIP)** saves the processed scan. The archive contains the MRI, the name of the input file, and the names of the browser and graphics adapter. For a subject folder we remove the command lines, user names, host names and file paths that FreeSurfer writes into its files. Two items remain: the subject's name, in the text and label files and in each CSV row, and the path of the colour table that FreeSurfer read, in each annotation. Files should be checked for identifying information before they are shared.
+**Download labels and surfaces (ZIP)** saves the processed scan. The archive contains the MRI, the names of the input file and of any lesion mask, and the names of the browser and graphics adapter. For a subject folder we remove the command lines, user names, host names and file paths that FreeSurfer writes into its files. Two items remain: the subject's name, in the text and label files and in each CSV row, and the path of the colour table that FreeSurfer read, in each annotation. Files should be checked for identifying information before they are shared.
 
 ## Method
 
@@ -105,7 +105,7 @@ Global volumes follow the definitions of FreeSurfer 8.2 (`mri_brainvol_stats`). 
 
 A folder made with FreeSurfer 8 or later receives every global volume, the regional `GrayVol`, and structure volumes corrected for partial volume as in `mri_segstats --pv`. For FastSurfer folders these differ from the values of FastSurfer's own `segstats.py` by a median of 0.6–0.9% (at most 9.0%, in an inferior lateral ventricle). Folders made with [earlier versions](#earlier-freesurfer-versions) receive fewer measures.
 
-For a T1 scan we report only the global volumes that lay within 5% of FreeSurfer's on each of three test scans (Table 7): `BrainSegVolNotVent`, `CerebralWhiteMatterVol` and, with fitted surfaces, `CortexVol` and `TotalGrayVol`. No intracranial volume is estimated.
+For a T1 scan we report only the global volumes that lay within 5% of FreeSurfer's on each of three test scans (Table 7): `BrainSegVolNotVent`, `CerebralWhiteMatterVol` and, with fitted surfaces, `CortexVol` and `TotalGrayVol`. The last two are not given if a [lesion](lesions-in-a-scan.md#labels-and-measurements) was outlined. No intracranial volume is estimated.
 
 ### Curvature
 

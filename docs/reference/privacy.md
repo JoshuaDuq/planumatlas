@@ -16,7 +16,7 @@ A link to a view contains the settings of the view, including an open coordinate
 | Number of GitHub stars of the project, reused for an hour | During a visit | Browser settings |
 | The viewer and the atlas files already downloaded, for later visits and offline use | During a visit | Browser settings |
 | FreeSurfer licence | When FreeSurfer's check accepts it | **Remove licence** in **Open your scan** |
-| Processed anatomy of a user's scan, the whole MRI resampled to 1 mm, and the name of the scan file or folder | After **Keep in this browser** | **Remove from this browser** |
+| Processed anatomy of a user's scan, the whole MRI resampled to 1 mm, and the names of the scan file or folder and of any lesion mask | After **Keep in this browser** | **Remove from this browser** |
 
 Anyone who uses the same browser profile can open a scan kept in it. Deleting the site data of `planumatlas.com` in the settings of the browser removes every item in the table. The viewer sets no cookies.
 
