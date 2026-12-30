@@ -95,6 +95,9 @@ export function startFailure(
 ): { text: string; button: string; dropLink: boolean } {
   const copy = t(lang, 'errors');
   const retry = t(lang, 'viewport').retry;
+  if (codeOf(error) === 'shader-failed') {
+    return { text: copy.shaderFailed, button: retry, dropLink: false };
+  }
   if (ASSET_CODES.has(codeOf(error)) || !linked) {
     const { text, action } = failureNotice(error, lang, 'start');
     return { text, button: action === 'reload' ? copy.reload : retry, dropLink: false };

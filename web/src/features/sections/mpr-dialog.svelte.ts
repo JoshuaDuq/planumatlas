@@ -6,12 +6,13 @@
  */
 import { readoutOf } from '../../lib/core/coordinates/readout.ts';
 import type { EngineModel, EngineSections, MprPlane, Vec3 } from '../../lib/engine/api.ts';
+import type { Region } from '../../lib/types/index.ts';
 import { SETTLE_MS } from '../../lib/engine/render/quality.ts';
 import { AXES, COORDINATE_LIMIT, PLANES } from './mpr-geometry.ts';
 
 export interface MprDialogDeps {
   engine: {
-    model: Pick<EngineModel, 'manifest'>;
+    model: Pick<EngineModel, 'manifest' | 'settings'>;
     sections: Pick<
       EngineSections,
       | 'load'
@@ -90,8 +91,27 @@ export function createMprDialog({
   let request = 0;
   let failedPoint = $state.raw<Vec3 | null>(null);
   const samePoint = (a: Vec3, b: Vec3) => a.every((value, axis) => value === b[axis]);
-  function invalidateLookup() {
+  // The last lookup asked for, and the last one answered. What the brain draws at a point changes with `display`.
+  type Lookup = { point: Vec3; display: string };
+  let asked: Lookup | null = null;
+  let answered = $state.raw<(Lookup & { region: Region | null }) | null>(null);
+  const isAt = (lookup: Lookup | null, point: Vec3) =>
+    lookup !== null && samePoint(lookup.point, point) && lookup.display === displayed();
+  function displayed(): string {
+    const { atlas, detail, hemisphere, cortexVisible, internalVisible, isolatedRegion } =
+      engine.model.settings;
+    const hidden = [...engine.model.settings.hiddenRegions].sort();
+    return JSON.stringify([
+      [atlas, detail, hemisphere, cortexVisible, internalVisible, isolatedRegion],
+      hidden,
+    ]);
+  }
+  function dropLookup() {
     request++;
+    asked = null;
+  }
+  function invalidateLookup() {
+    dropLookup();
     clearTimeout(settle);
     failedPoint = null;
     previewPlane = dragging = null;
@@ -103,16 +123,20 @@ export function createMprDialog({
     open = false;
   }
 
-  /** Select the region the 3D brain draws at the crosshair. */
-  function selectAt() {
+  /** Find the region the 3D brain draws at the crosshair, for the readout and, if `selects`, the selection. */
+  function lookUp({ selects }: { selects: boolean }) {
     failedPoint = null;
     const applied: Vec3 = [...sections.state.crosshair];
+    const lookup: Lookup = { point: applied, display: displayed() };
+    asked = lookup;
     const mine = ++request;
     // A stage control can move this crosshair while the MRI stays docked.
     const current = () => mine === request && samePoint(applied, sections.state.crosshair);
     void sections.regionAt(applied).then(
       (region) => {
-        if (region && current()) select(region.id);
+        if (!current()) return;
+        answered = { ...lookup, region };
+        if (region && selects) select(region.id);
       },
       (error: unknown) => {
         console.error(error);
@@ -123,7 +147,7 @@ export function createMprDialog({
   function selectPoint(point: Vec3) {
     invalidateLookup();
     sections.setCrosshair(point);
-    selectAt();
+    lookUp({ selects: true });
   }
 
   const along = (name: MprPlane, coordinate: number): Vec3 => {
@@ -134,7 +158,7 @@ export function createMprDialog({
 
   /** Move the shared crosshair during a drag. Only the committed position selects a 3D solid. */
   function moveTo(name: MprPlane, coordinate: number, preview = false) {
-    request++;
+    dropLookup();
     failedPoint = null;
     schedule(`position-${name}`, () => {
       clearTimeout(settle);
@@ -143,7 +167,7 @@ export function createMprDialog({
       const point = along(name, coordinate);
       if (sections.state.crosshair[AXES[name]] !== coordinate)
         sections.setCrosshair(point, preview);
-      if (!preview && selectsOnMove()) selectAt();
+      if (!preview) lookUp({ selects: selectsOnMove() });
     });
   }
 
@@ -162,6 +186,17 @@ export function createMprDialog({
     },
     lookupFailedAt(point: Vec3) {
       return failedPoint !== null && samePoint(failedPoint, point);
+    },
+    /** The region the 3D brain draws at a point, once found; null before that and where it draws none. */
+    drawnAt(point: Vec3): Region | null {
+      return isAt(answered, point) ? answered!.region : null;
+    },
+    /** Finds that region for a crosshair or a display changed elsewhere, without selecting it. */
+    identify() {
+      const { crosshair } = sections.state;
+      if (open && !isAt(asked, crosshair) && !isAt(answered, crosshair)) {
+        lookUp({ selects: false });
+      }
     },
     get instant() {
       return instant;

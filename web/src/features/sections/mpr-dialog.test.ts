@@ -133,8 +133,9 @@ describe('a slider', () => {
     expect(was.windowWidth).not.toBe(120);
   });
 
-  test('selects on a move only where the panel in front allows it; a click still does', async () => {
-    const regionAt = vi.spyOn(engine.sections, 'regionAt');
+  test('selects on a move only where the panel in front allows it, and names the region all the same', async () => {
+    const region = { id: 'aseg:left:10' } as Region;
+    const regionAt = vi.spyOn(engine.sections, 'regionAt').mockResolvedValue(region);
     const mpr = createMprDialog({
       engine: { model: engine.model, sections: engine.sections },
       select,
@@ -144,7 +145,9 @@ describe('a slider', () => {
     mpr.moveTo('axial', 40);
     nextFrame();
     expect(crosshair()[2]).toBe(40);
-    expect(regionAt).not.toHaveBeenCalled();
+    await regionAt.mock.results[0]!.value;
+    expect(mpr.drawnAt(crosshair())).toBe(region);
+    expect(select).not.toHaveBeenCalled();
   });
 
   test('a disposed dialog runs nothing that was waiting', () => {
@@ -266,6 +269,53 @@ describe('MRI-3 a lookup the reader has left', () => {
     answers[1]!.resolve(found);
     await settled();
     expect(select).toHaveBeenCalledExactlyOnceWith('aseg:left:10');
+  });
+});
+
+describe('SECT-29 the region the readout names', () => {
+  const nucleus = { id: 'learning:left:red-nucleus' } as Region;
+  const answer = async (at: number, region: Region | null) => {
+    answers[at]!.resolve(region);
+    await answers[at]!.promise;
+  };
+
+  test('is found for a crosshair placed elsewhere, once, without selecting it', async () => {
+    const mpr = build();
+    mpr.identify();
+    expect(answers).toHaveLength(0);
+    mpr.show({ instant: true });
+    mpr.follow([-4, -20, 8]);
+    mpr.identify();
+    mpr.identify();
+    expect(mpr.drawnAt(crosshair())).toBeNull();
+    await answer(0, nucleus);
+    expect(mpr.drawnAt(crosshair())).toBe(nucleus);
+    expect(mpr.drawnAt([0, 0, 0])).toBeNull();
+    mpr.identify();
+    expect(answers).toHaveLength(1);
+    expect(select).not.toHaveBeenCalled();
+  });
+
+  test('is found again when the brain draws another set', async () => {
+    const mpr = build();
+    mpr.show({ instant: true });
+    mpr.identify();
+    await answer(0, nucleus);
+    engine.model.hideRegions([nucleus.id]);
+    expect(mpr.drawnAt(crosshair())).toBeNull();
+    mpr.identify();
+    await answer(1, null);
+    expect(mpr.drawnAt(crosshair())).toBeNull();
+    expect(answers).toHaveLength(2);
+  });
+
+  test('does not take the selection from a click still being answered', async () => {
+    const mpr = build();
+    mpr.show({ instant: true });
+    mpr.pick('axial', [-4, -20, 8]);
+    mpr.identify();
+    await answer(0, nucleus);
+    expect(select).toHaveBeenCalledExactlyOnceWith(nucleus.id);
   });
 });
 

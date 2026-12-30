@@ -8,7 +8,7 @@ import type { Rect, Size } from './effective-viewport.ts';
 import type { FitScale } from './camera-views.ts';
 import { createCameraMotion } from './camera-motion.ts';
 import { outline, themeOutlines, warmOutlines } from './outline-passes.ts';
-import { createRenderer } from './renderer.ts';
+import { createRenderer, requirePrograms } from './renderer.ts';
 import { SETTLE_MS } from './quality.ts';
 import type { SnapshotOptions } from '../../types/index.ts';
 
@@ -107,6 +107,8 @@ export interface EngineScene {
   warmOutlines(root: Object3D): Promise<void>;
   /** Compile the programs `root`'s materials need now, off the frame that first draws them. */
   compile(root: Object3D): Promise<void>;
+  /** Throws (`shader-failed`) if the browser refused one of the programs `root` was compiled to. */
+  requirePrograms(root: Object3D): void;
   /** Declare how much of the canvas the interface covers; `settle` is the sheet springing to a detent. */
   setChromeInsets(
     next: Partial<ChromeInsets>,
@@ -374,6 +376,7 @@ export function createScene(
     invalidate,
     markMotion: cameraMoved,
     compile: (root) => rendering.compile(root),
+    requirePrograms: (root) => requirePrograms(renderer, root),
     warmOutlines: (root) =>
       warmOutlines(settled, root, {
         renderer,

@@ -69,8 +69,10 @@ export function sightPoints({ x, y, cell, columns, rows }: SightGrid): ScreenPoi
 /** A name the stage draws. */
 export interface Named {
   key: string;
-  /** The region a click on the name selects; null for a lobe, which the colour key names. */
+  /** The region it names; null for a lobe, which the colour key names. */
   region: string | null;
+  /** A click on the name selects its region. */
+  selects: boolean;
   /** The lobe it names; null for a region. */
   lobe: string | null;
   /** The region whose surface or cut face holds the point: the region itself, or one of the lobe's. */
@@ -93,6 +95,8 @@ export interface NameSources {
   regions: ReadonlyMap<string, Region>;
   /** The regions drawn now that a click could select (a map's, on the surfaces drawing it): a surface names no other. */
   drawn: readonly Region[];
+  /** The structures the internal anatomy switch hides, which a cut face still names. */
+  internalHidden: ReadonlySet<string>;
   /** What the reader sees, over the anatomy on the visible stage. */
   sight: Sight;
   /** Named wherever any of it shows, whatever its size. */
@@ -173,7 +177,7 @@ function middle(depth: ReadonlyMap<number, number>, { columns }: SightGrid) {
  * then the names kept, then by how much of each shows.
  */
 export function chooseNames(sources: NameSources): Named[] {
-  const { regions, sight, selected, selectedAt, byLobe, bounds } = sources;
+  const { regions, internalHidden, sight, selected, selectedAt, byLobe, bounds } = sources;
   const kept = new Map(sources.kept.map((name) => [name.key, name]));
   const selectable = new Set(sources.drawn.map(({ id }) => id));
   const groupOf = (region: Region) => {
@@ -191,10 +195,12 @@ export function chooseNames(sources: NameSources): Named[] {
     candidates.set(group.key, candidate);
   };
   sight.seen.forEach((seen, cell) => {
-    // A surface names only what a click on it would select; a cut face names whatever it cuts.
-    if (!seen || (!seen.face && !selectable.has(seen.id))) return;
+    // A name is one a click would select. A cut face also names the internal anatomy while it is hidden,
+    // but not a label that shows through where the current set draws nothing.
+    if (!seen) return;
     const region = regions.get(seen.id);
     if (!region) throw new Error(`Unknown region: ${seen.id}`);
+    if (!selectable.has(seen.id) && !(seen.face && internalHidden.has(seen.id))) return;
     const group = groupOf(region);
     claim(group, cell, seen.face);
     // Under Lobes colour the selection is named as itself too.
@@ -306,6 +312,7 @@ export function chooseNames(sources: NameSources): Named[] {
     named.push({
       key: candidate.key,
       region: candidate.region,
+      selects: candidate.region !== null && selectable.has(candidate.region),
       lobe: candidate.lobe,
       on,
       face,

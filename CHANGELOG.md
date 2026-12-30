@@ -114,6 +114,20 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - When the 3D view does not come back after a graphics reset, a message says to reload the page.
 - Cuts work again after a failed download of their worker script.
 - Planum opens when the browser's cache storage fails.
+- When the browser refuses a WebGL shader, a message says so and offers **Retry**. The brain opened without
+  its cortex.
+- **Linked MRI** names the region the 3D view draws at the crosshair as soon as it opens. It could give the
+  FreeSurfer label instead.
+- With the teaching set, names on a cut no longer show **Hippocampus** twice, and a click on tissue the set
+  does not draw no longer causes an error.
+- On a scan with an outlined lesion, the **Lesion** tool counts the outlined lesion as its own tissue, not as
+  a deep structure, and says how much of the sphere it fills. It gives no share for a caudate whose label
+  lies mostly in cerebrospinal fluid.
+- The caption of a saved image names the white or mid-thickness surface whenever the cortex is drawn on it,
+  not only under an overlay.
+- Screen readers announce the clusters that a new **Overlay** threshold or minimum size leaves.
+- In Safari, Escape goes back to the list after a click in a region's sheet. It cleared the selection.
+- Names on the brain no longer overlap when the browser increases text spacing.
 
 ## [0.2.0] - 2026-12-26
 

@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { flushSync } from 'svelte';
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
@@ -58,7 +59,13 @@ async function opened(
 ) {
   const engines = createFakeUserMap(true, table, undefined, undefined, regionTables);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
-  await render(OverlayPopover, { map: maps, spaces: published, lang: 'fr', onPlace() {} });
+  await render(OverlayPopover, {
+    map: maps,
+    spaces: published,
+    lang: 'fr',
+    onPlace() {},
+    onFound() {},
+  });
   const map = maps.maps[0]!;
   const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
   await expect.poll(() => engines.maps[0]!.loading).toBe(true);
@@ -98,7 +105,7 @@ function neurovault(missing = false, file = 'faces.nii.gz') {
 async function form() {
   const engines = createFakeUserMap(true);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
-  await render(OverlayPopover, { map: maps, spaces, lang: 'fr', onPlace() {} });
+  await render(OverlayPopover, { map: maps, spaces, lang: 'fr', onPlace() {}, onFound() {} });
   await userEvent.click(page.getByText(nv.open));
   const field = page.getByLabelText(nv.field);
   return { engines, maps, field };
@@ -558,7 +565,13 @@ async function chosen(engines: ReturnType<typeof createFakeUserMap>, name: strin
 test('a BIDS name in MNI152NLin2009cAsym is read in it, unless the reader chose a template', async () => {
   const engines = createFakeUserMap(true);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
-  await render(OverlayPopover, { map: maps, spaces: templates, lang: 'fr', onPlace() {} });
+  await render(OverlayPopover, {
+    map: maps,
+    spaces: templates,
+    lang: 'fr',
+    onPlace() {},
+    onFound() {},
+  });
   const space = () => maps.maps.map((map) => map.space);
   await chosen(engines, 'sub-01_space-MNI152NLin2009cAsym_stat-z_statmap.nii.gz');
   expect(space()[0]).toBe('mni152nlin2009casym');
@@ -594,7 +607,13 @@ test('a BIDS name that gives another space than the map is read in is said, in p
   const { nameSays, headerSays, header } = overlayTable.fr;
   const engines = createFakeUserMap(true);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
-  await render(OverlayPopover, { map: maps, spaces: templates, lang: 'fr', onPlace() {} });
+  await render(OverlayPopover, {
+    map: maps,
+    spaces: templates,
+    lang: 'fr',
+    onPlace() {},
+    onFound() {},
+  });
   const template = 'MNI152NLin2009cAsym';
   // A participant's own space, and standard spaces that are not published here.
   for (const name of ['T1w', 'individual', 'MNI152NLin6Asym', 'MNI305', 'Talairach']) {
@@ -618,7 +637,13 @@ test('a BIDS name that gives another space than the map is read in is said, in p
   await loadTemplateCopy(SCAN_ANATOMY);
   const own = createFakeUserMap(true);
   const scan = createUserMapStore({ engine: own, display: { color: 'atlas', setColor() {} } });
-  await render(OverlayPopover, { map: scan, spaces: folder, lang: 'fr', onPlace() {} });
+  await render(OverlayPopover, {
+    map: scan,
+    spaces: folder,
+    lang: 'fr',
+    onPlace() {},
+    onFound() {},
+  });
   await chosen(own, 'sub-01_space-T1w_stat-z_statmap.nii.gz');
   await expect
     .element(page.getByText('Le nom du fichier', { exact: false }))
@@ -657,7 +682,7 @@ test('a threshold lists the clusters it leaves straight under it, five first, ea
   );
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
   const onPlace = vi.fn();
-  await render(OverlayPopover, { map: maps, spaces, lang: 'fr', onPlace });
+  await render(OverlayPopover, { map: maps, spaces, lang: 'fr', onPlace, onFound() {} });
   const map = maps.maps[0]!;
   const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
   await expect.poll(() => engines.maps[0]!.loading).toBe(true);
@@ -735,7 +760,7 @@ test('on the reader’s scan a map is read in the scan’s own space: no templat
     engine: createFakeUserMap(true),
     display: { color: 'atlas', setColor() {} },
   });
-  await render(OverlayPopover, { map: maps, spaces: own, lang: 'fr', onPlace() {} });
+  await render(OverlayPopover, { map: maps, spaces: own, lang: 'fr', onPlace() {}, onFound() {} });
   await expect.element(page.getByText(scan.overlay.intro)).toBeInTheDocument();
   await expect.element(page.getByText(fr.intro)).not.toBeInTheDocument();
   // NeuroVault's maps are in a template, which this scan is not.
@@ -781,7 +806,13 @@ test('on a FreeSurfer folder registered to MNI the list returns with the scan’
   const scan = scanCopy('fr');
   const engines = createFakeUserMap(true);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
-  await render(OverlayPopover, { map: maps, spaces: folder, lang: 'fr', onPlace() {} });
+  await render(OverlayPopover, {
+    map: maps,
+    spaces: folder,
+    lang: 'fr',
+    onPlace() {},
+    onFound() {},
+  });
   await expect.element(page.getByText(scan.template.overlayIntro)).toBeInTheDocument();
   const list = page.getByLabelText(scan.spaceChoice, { exact: true });
   await expect.element(list).toHaveValue('unstated');
@@ -828,7 +859,13 @@ test('a map in MNI on a folder whose registration cannot be inverted says why', 
   if (!(thrown instanceof MapFileError)) throw new Error('The folded field was inverted.');
   const engines = createFakeUserMap(true);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
-  await render(OverlayPopover, { map: maps, spaces: folder, lang: 'fr', onPlace() {} });
+  await render(OverlayPopover, {
+    map: maps,
+    spaces: folder,
+    lang: 'fr',
+    onPlace() {},
+    onFound() {},
+  });
   await userEvent.selectOptions(
     page.getByLabelText(scanCopy('fr').spaceChoice, { exact: true }),
     'mni152nlin2009casym',
@@ -845,4 +882,42 @@ test('a map in MNI on a folder whose registration cannot be inverted says why', 
     .toHaveTextContent(
       said(`${fr.failed('zstat1.nii')} ${fr.reasons.inversion(params[0] as number)}`),
     );
+});
+
+test('what a new threshold leaves is said once, after the reader pauses', async () => {
+  const cluster: Cluster = {
+    id: 1,
+    sign: 1,
+    voxels: 10,
+    sizeMm3: 80,
+    peaks: [{ mm: [0, 0, 0], value: 9 }],
+  };
+  // Nothing passes 5.
+  const engines = createFakeUserMap(true, (threshold: number) => (threshold > 5 ? [] : [cluster]));
+  const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
+  const onFound = vi.fn();
+  await render(OverlayPopover, { map: maps, spaces, lang: 'fr', onPlace() {}, onFound });
+  const map = maps.maps[0]!;
+  const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  engines.maps[0]!.settle(summary);
+  await reading;
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => void vi.useRealTimers());
+  const settle = async (threshold: number) => {
+    map.setSettings({ ...map.settings, threshold });
+    await vi.waitUntil(() => {
+      const { clusters } = map;
+      return clusters.status === 'ready' && clusters.threshold === threshold;
+    });
+    flushSync();
+  };
+  await settle(1);
+  await settle(1.5);
+  expect(onFound).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(500);
+  expect(onFound.mock.calls).toEqual([[map, `${fr.clusters(1)}.`]]);
+  await settle(6);
+  vi.advanceTimersByTime(500);
+  expect(onFound.mock.calls.at(-1)).toEqual([map, fr.clustersNone]);
 });

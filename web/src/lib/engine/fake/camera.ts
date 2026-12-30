@@ -265,7 +265,9 @@ export function createFakeCamera({
       const points = project(
         [...model.regions.keys()]
           .filter((id) => model.isRegionDrawn(id))
-          .map((id) => model.anchorOf(id)!),
+          .map((id) => model.anchorOf(id))
+          // The medial wall is drawn, and has none.
+          .filter((anchor) => anchor !== null),
       );
       if (!points.length) return null;
       const xs = points.map(({ x }) => x);

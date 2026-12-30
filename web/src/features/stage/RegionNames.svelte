@@ -9,11 +9,13 @@
   its place jumps, and fades while its point is out of sight. A moved cut carries the names on its faces.
   Each region's name is a button that selects it, as a click on the region does; the pointer or the keyboard
   on a name marks its region on the stage, and a region pointed at lights its name. Under Lobes colour a
-  lobe's name is drawn only: the key lists the lobes, and a lobe is no region to select.
+  lobe's name is drawn only: the key lists the lobes, and a lobe is no region to select. So is the name of
+  a structure on a cut while the internal anatomy is hidden.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { Engine, Rect, ScreenPoint, SeenPoint, Size, Vec3 } from '../../lib/engine/api.ts';
+  import { visibilityOf } from '../../lib/core/catalog/visibility.ts';
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { bindRoving } from '../../lib/ui/roving.ts';
   import { placeColumns, wrap } from './name-columns.ts';
@@ -28,7 +30,7 @@
     engine: Pick<Engine, 'on'> & {
       model: Pick<
         Engine['model'],
-        'regions' | 'canSelect' | 'anchorOf' | 'seenAt' | 'inSight' | 'point'
+        'regions' | 'settings' | 'canSelect' | 'anchorOf' | 'seenAt' | 'inSight' | 'point'
       >;
       sections: Pick<Engine['sections'], 'active' | 'frame' | 'state'>;
       camera: Pick<Engine['camera'], 'project' | 'visibleRect' | 'anatomyRect'>;
@@ -180,6 +182,11 @@
         drawn: [...model.regions.values()].filter(
           (region) => region.kind !== 'non-region' && model.canSelect(region),
         ),
+        internalHidden: new Set(
+          [...model.regions.values()]
+            .filter((region) => visibilityOf(region, model.settings).reason === 'internal-hidden')
+            .map(({ id }) => id),
+        ),
         sight: { ...grid, seen },
         selected,
         selectedAt: at && met?.id === selected ? { ...at, ...met } : null,
@@ -240,12 +247,12 @@
       const line = parseFloat(style.lineHeight);
       if (!Number.isFinite(line))
         throw new Error(`A stage name's line height is ${style.lineHeight}.`);
+      // The canvas leaves out the page's text spacing (WCAG 1.4.12); "normal" is none.
+      const letter = parseFloat(style.letterSpacing) || 0;
+      const width = (word: string) => ruler!.measureText(word).width + letter * word.length;
       words.set(key, {
-        widths: text
-          .textContent!.trim()
-          .split(/\s+/)
-          .map((word) => ruler!.measureText(word).width),
-        space: ruler.measureText(' ').width,
+        widths: text.textContent!.trim().split(/\s+/).map(width),
+        space: width(' ') + (parseFloat(style.wordSpacing) || 0),
         line,
         em,
       });
@@ -621,13 +628,16 @@
         untrack(() => (attached += 1));
         if (key === hot) node.dataset.hot = '';
         return () => {
-          nodes.delete(key);
-          words.delete(key);
+          // The name may have been drawn anew already, as text or as a button.
+          if (nodes.get(key) === node) {
+            nodes.delete(key);
+            words.delete(key);
+          }
           // A name taken away under the pointer hears no leave.
           if (key === pointed) point(null);
         };
       }}
-      {#if named.region}
+      {#if named.region && named.selects}
         {@const region = named.region}
         {@const words = nameOf(region)}
         <button
@@ -649,7 +659,9 @@
         <span class="region-name stage-label lobe-name" aria-hidden="true" {@attach track}>
           <span class="stage-label-leader"></span>
           <span class="stage-label-dot"></span>
-          <span class="stage-label-text stage-label-name">{lobeLabel(named.lobe!)}</span>
+          <span class="stage-label-text stage-label-name">
+            {named.region ? nameOf(named.region).name : lobeLabel(named.lobe!)}
+          </span>
         </span>
       {/if}
     {/each}

@@ -26,6 +26,7 @@
   import CoordinatePopover from '../../features/lesion/CoordinatePopover.svelte';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { mapCaptions, mapKey, mapKeys, mapSaid } from '../../features/user-map/key.ts';
+  import type { MapLayer } from '../../lib/state/user-map.svelte.ts';
   import LesionPopover from '../../features/lesion/LesionPopover.svelte';
   import Dock from '../../features/stage/Dock.svelte';
   import type { DockCommands } from '../../features/stage/dock-commands.ts';
@@ -365,6 +366,8 @@
         // The tract reference and the circuit maps draw their own colours, not the masthead's.
         surfaceColor: reference || circuitMap ? 'tissue' : keyedSurface(view),
         circuitMap,
+        // A cut draws the pial surface, whatever is chosen.
+        cortexSurface: cut || !view.cortexVisible ? 'pial' : world!.userMap.surface,
         detail: view.detail,
         offersDetail: manifest.detail_levels.length > 1,
         view: view.view as ViewName,
@@ -497,6 +500,14 @@
       void fetchLinkedMri(stage, world);
   });
 
+  /** Says all that a drawn map's key does, then what else was found in it. */
+  async function sayMap(map: MapLayer, found = '') {
+    const { view, mapReach } = world!;
+    await mapReach.settled(map.slot);
+    if (!map.drawn) return;
+    announce(`${mapSaid(map, view.current.lang, mapReach.of(map.slot))} ${found}`.trim());
+  }
+
   // The stage's part of the interface the controllers and the keymap reach (ports.ts).
   $effect(() => {
     if (!app || !world || !stage) return;
@@ -523,12 +534,7 @@
         if (tool === 'coordinate') typedCoordinate = { text: entry! };
         void dock!.openFromPanel(tool);
       },
-      sayMap: async (map) => {
-        await world.mapReach.settled(map.slot);
-        if (map.drawn) {
-          announce(mapSaid(map, world.view.current.lang, world.mapReach.of(map.slot)));
-        }
-      },
+      sayMap: (map) => sayMap(map),
     });
     const offPick = world.engine.on('pick', ({ point }) => {
       if (point) mpr.follow(point);
@@ -628,6 +634,7 @@
             onPlace={async (mm, space, title) => {
               if (await world.coordinates!.place(mm, space, title)) showReport(close);
             }}
+            onFound={(map, found) => void sayMap(map, found)}
           />
         {:catch error}
           <p class="overlay-failed" role="alert">

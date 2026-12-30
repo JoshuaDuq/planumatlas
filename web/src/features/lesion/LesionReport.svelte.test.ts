@@ -1,6 +1,6 @@
 // The lesion report's wording: it says it predicts nothing before it shows any share, and a deficit's
 // share reads as overlap with a cited region, not as a chance of the deficit.
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { page } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -127,6 +127,7 @@ async function mount(
     deficitsFirst,
     atlases: [{ id: 'destrieux', name: 'Destrieux' }],
     label: name,
+    mostlyCsf: (id: string) => id === 'aseg:left:11',
     bundleName: name,
     functionName: name,
     groupName: name,
@@ -156,6 +157,48 @@ test.each([
     expect(resultNames).toEqual(expected);
   },
 );
+
+describe('a lesion outlined on the scan', () => {
+  const OUTLINED = 'aseg:left:25';
+  const CAUDATE = 'aseg:left:11';
+  const within = (lesion: number, rest: number): LesionMeasurement => ({
+    volume: lesion + rest,
+    tissue: { cortex: 0, white: 0, deep: rest, fluid: 0, lesion, outside: 0 },
+    regions: new Map([
+      [OUTLINED, { inside: lesion, whole: 9000 }],
+      ...(rest ? [[CAUDATE, { inside: rest, whole: 4000 }] as const] : []),
+    ]),
+    sizes: new Map([
+      [OUTLINED, 9000],
+      [CAUDATE, 4000],
+    ]),
+    centre: { tissue: 'lesion', region: OUTLINED },
+    tissueOf: new Map([
+      [OUTLINED, 'lesion'],
+      [CAUDATE, 'deep'],
+    ]),
+  });
+
+  test('is said to belong to no region, in place of "nothing is reached", where it fills the sphere', async () => {
+    await mount('en', false, { measured: within(4000, 0) });
+    expect(paragraph(/outlined lesion fills this sphere/)).toBeDefined();
+    expect(paragraph(/No mapped function/)).toBeUndefined();
+    const tissue = [...document.querySelectorAll('.lesion-tissue div')].map((row) =>
+      row.textContent!.trim().replace(/\s+/g, ' '),
+    );
+    expect(tissue).toEqual(['Outlined lesion 4.0']);
+  });
+
+  test('is not listed as a deep structure, and a label mostly in CSF has no whole volume or share', async () => {
+    await mount('en', false, { measured: within(3000, 1000) });
+    expect(paragraph(/outlined lesion fills/).textContent).toContain('fills 3.0');
+    expect(paragraph(/No mapped function/)).toBeDefined();
+    const rows = [...document.querySelectorAll('.lesion-row')].map((row) =>
+      row.textContent!.trim().replace(/\s+/g, ' '),
+    );
+    expect(rows).toEqual([`${CAUDATE} · left 1 000 mm³ · label mostly in CSF`]);
+  });
+});
 
 test('the caveat comes before what the lesion reaches, and a deficit’s share is of a cited region', async () => {
   await mount('en');

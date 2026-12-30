@@ -6,7 +6,7 @@
 // their dots. A turn keeps the names still in sight, and a name whose point leaves sight, or whose cut
 // closes, fades at once rather than at the rest. A name pointed at marks its region on the stage, and the
 // region the stage marks lights its name.
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import type { ComponentProps } from 'svelte';
 import { page, userEvent } from 'vitest/browser';
@@ -347,6 +347,31 @@ test('under Lobes colour the lobes are named, drawn only, the key listing them',
   expect(lobeNames).toEqual(names);
 });
 
+test('a structure on a cut is named as text, not a button, while the internal anatomy is hidden', async () => {
+  const engine = engineOf();
+  const { model } = engine;
+  const HIPPOCAMPUS = 'learning:left:hippocampus';
+  model.setInternalVisible(false);
+  engine.camera.applyView('left', { immediate: true });
+  // The fake shows no hidden structure on its cut: the hippocampus stands in for the gyrus seen most.
+  const { seenAt } = model;
+  let gyrus: string | undefined;
+  vi.spyOn(model, 'seenAt').mockImplementation((points) => {
+    const seen = seenAt(points);
+    gyrus ??= seen.find((point) => point)?.id;
+    return seen.map((point) =>
+      point?.id === gyrus ? point && { ...point, id: HIPPOCAMPUS, face: true } : point,
+    );
+  });
+  vi.spyOn(model, 'inSight').mockImplementation((targets) => targets.map(() => true));
+  mount(engine);
+  await settled();
+  const { label } = model.regions.get(HIPPOCAMPUS)!;
+  const name = placed().find((node) => node.textContent!.trim() === label)!;
+  expect(name.tagName).toBe('SPAN');
+  expect(placed().filter((node) => node.tagName === 'BUTTON').length).toBeGreaterThan(0);
+});
+
 test('a hidden part loses its name once the display has rested', async () => {
   const engine = engineOf();
   mount(engine);
@@ -411,6 +436,21 @@ test('a menu opened beside the anatomy ends the column short of it, no name unde
     }
     expect(under()).toEqual([]);
   });
+});
+
+test('STAGE-34 with the page’s text spacing raised, each name still fits its own box', async () => {
+  const spacing = document.head.appendChild(document.createElement('style'));
+  spacing.textContent = '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }';
+  onTestFinished(() => spacing.remove());
+  mount(engineOf());
+  await settled();
+  for (const node of placed()) {
+    const text = node.querySelector('.stage-label-text')!.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    expect(text.left).toBeGreaterThanOrEqual(box.left - 0.5);
+    expect(text.right).toBeLessThanOrEqual(box.right + 0.5);
+    expect(text.height).toBeLessThanOrEqual(box.height + 0.5);
+  }
 });
 
 test('without room for a column, each name stands level beside its dot, with no leader', async () => {

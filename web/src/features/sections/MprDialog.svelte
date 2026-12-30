@@ -28,6 +28,7 @@
   import * as agreementWords from '../../lib/core/i18n/areas/agreement.ts';
   import * as serialCopy from '../../lib/core/i18n/areas/serial.ts';
   import { mapNumber } from '../../lib/core/user-map/display.ts';
+  import type { EngineSync } from '../../lib/state/engine-sync.svelte.ts';
   import type { MapLayer } from '../../lib/state/user-map.svelte.ts';
   import type {
     EngineModel,
@@ -36,7 +37,6 @@
     MprPlane,
     PlaneFrame,
     PlaneOutlines,
-    SectionsState,
     Vec3,
   } from '../../lib/engine/api.ts';
   import { PHONE_QUERY } from '../../lib/types/index.ts';
@@ -94,7 +94,7 @@
       tracts: Pick<EngineTracts, 'onPlane' | 'onPlanes' | 'loadFa' | 'hasFa'>;
     };
     /** The sections' display snapshot, replaced on every engine `change` (engine-sync). */
-    engineState: { readonly sections: SectionsState };
+    engineState: Pick<EngineSync, 'model' | 'sections'>;
     lang: Language;
     anatomy: Pick<ManifestAnatomy, 'subject' | 'individual'>;
     /** The structure whose segmentation agreement the planes show; null when none is. */
@@ -268,13 +268,21 @@
         : 'none',
   );
   const visible = $derived(series ? [] : singlePlane ? [mpr.plane] : PLANES);
+  // The opening, a click on the brain and the stage's own controls move the crosshair without a lookup.
+  $effect(() => {
+    void [crosshair, engineState.model];
+    if (mpr.open && mpr.previewPlane === null) untrack(() => mpr.identify());
+  });
   const readout = $derived.by(() => {
     if (!reading) return null;
+    void engineState.model;
+    // The cut's labels show through where a set draws nothing, so what the brain draws there comes first.
+    const region = mpr.drawnAt(crosshair) ?? reading.sample.cutRegion;
     const { name, details } = readoutText(
       formatRas(position, lang, exactPlane ? AXES[exactPlane] : undefined),
-      reading.sample,
+      { ...reading.sample, cutRegion: region },
       lang,
-      reading.sample.cutRegion && regionName(reading.sample.cutRegion.id),
+      region && regionName(region.id),
       shown.mni,
     );
     const values = new Map(
@@ -384,10 +392,11 @@
   });
 
   // Opening says nothing (the region's name does); a later change of what is under the crosshair is
-  // said once it has rested.
+  // said once it has rested. A lookup that leaves the words as they are does not restart the wait.
   let spoken: string | null = null;
+  const words = $derived(readout ? `${readout.name} · ${readout.details}` : '');
   $effect(() => {
-    const text = readout ? `${readout.name} · ${readout.details}` : '';
+    const text = words;
     clearTimeout(quiet);
     if (!mpr.open) {
       spoken = null;

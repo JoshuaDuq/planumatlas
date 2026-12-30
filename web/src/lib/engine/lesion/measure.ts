@@ -1,4 +1,5 @@
 import { Matrix4, Vector3 } from 'three';
+import { isLesion } from '../../core/catalog/structure-groups.ts';
 import type { LesionSphere as Sphere, LesionTissue } from '../api.ts';
 import type { Volume } from '../slices/volume.ts';
 
@@ -87,6 +88,7 @@ export function tissueClass({ kind, name = '', region_id }: MeasuredLabel): Tiss
   // FreeSurfer's SubCortGrayVol excludes the brainstem and cerebellum.
   if (name === 'Brain-Stem') return 'brainstem';
   if (name.endsWith('-Cerebellum-Cortex')) return 'cerebellar';
+  if (isLesion({ source_name: name })) return 'lesion';
   if (region_id) return 'deep';
   throw new Error(`No tissue class for the label ${name || '(unnamed)'}.`);
 }
