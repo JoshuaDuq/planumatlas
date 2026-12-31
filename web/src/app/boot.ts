@@ -26,6 +26,7 @@ import { APP } from './application.svelte.ts';
 import type { App } from './application.svelte.ts';
 import { bindAppLifecycle } from './lifecycle.ts';
 import { missingWebgl } from './webgl-check.ts';
+import type { MissingWebgl } from './webgl-check.ts';
 import { composeWorld } from './world.ts';
 
 /** What `mount` is given for `App.svelte`: its status and language follow the app, and every region can read the app from the context. */
@@ -133,13 +134,14 @@ async function openEngine(
  * An app disposed meanwhile, by a reopen, ends its start at the next step: the app that replaced
  * it follows the scan, and is told what the scan staged meanwhile.
  *
- * `createEngine` is a parameter so the whole start can be exercised without a GPU.
+ * `createEngine` is a parameter so the whole start can be exercised without a GPU. `missing` is what
+ * main.ts found, so the check opens one WebGL context a page.
  */
 export async function startApp(
   app: App,
   createEngine: CreateEngine = createRealEngine,
+  missing: MissingWebgl | null = missingWebgl(),
 ): Promise<void> {
-  const missing = missingWebgl();
   if (missing) {
     app.fail(new Error(missing), { text: t(app.language.current, 'errors')[missing] });
     return;

@@ -88,15 +88,29 @@ test('the service worker registers in its scope and serves the second visit', as
   );
 });
 
-test('without WebGL 2 the page says what is needed and offers no Retry', async ({ app }) => {
+const webgl2Message = /^This viewer needs WebGL 2, which this browser or device does not provide\./;
+
+test('without WebGL 2 the page is its description, says what is needed and offers no Retry', async ({
+  app,
+}) => {
   const { page } = app;
   await lackWebgl2(page);
   await app.gotoHash();
-  const message = /^This viewer needs WebGL 2, which this browser or device does not provide\./;
-  await expect(page.getByRole('main').getByText(message)).toBeVisible();
-  await expect(page.locator('#announcer')).toHaveText(message);
-  await expect(page.locator('#app')).toHaveAttribute('data-status', 'error');
+  const main = page.getByRole('main');
+  await expect(main.getByText(webgl2Message)).toBeVisible();
+  await expect(main.getByRole('heading', { name: /interactive 3D atlas/ })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'lesion studies' })).toBeVisible();
+  await expect(page.locator('#app')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Retry', exact: true })).toHaveCount(0);
+});
+
+test('without WebGL 2 an embedded frame says what is needed on its stage', async ({ app }) => {
+  const { page } = app;
+  await lackWebgl2(page);
+  await app.gotoHash({ embed: '1' });
+  await expect(page.getByRole('main').getByText(webgl2Message)).toBeVisible();
+  await expect(page.locator('#app')).toHaveAttribute('data-status', 'error');
+  await expect(page.locator('#static-description')).toHaveCount(0);
 });
 
 test('a failed start from a link says the link failed, and Retry opens Planum without it', async ({

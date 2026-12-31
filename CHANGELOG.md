@@ -35,6 +35,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A [deficit catalogue](https://planumatlas.com/docs/deficits/index.html) in the documentation, with a page
   for each deficit that has at least two findings. The page gives the brain regions, the findings with their
   limitations, and the studies.
+- In a browser without WebGL 2, the home page shows the description of Planum and the links to the methods
+  with the message.
 
 ### Changed
 

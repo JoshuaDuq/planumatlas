@@ -134,11 +134,11 @@
   }
 
   /*
-   * Only ever painted when scripts are off, where none of the app's own layout
-   * has run. It styles itself rather than relying on any of it. The head script
-   * sets data-theme before the first paint, so with scripts on it never shows.
+   * Painted when scripts are off, or when the browser lacks WebGL (app/description.ts sets
+   * data-shown). None of the app's own layout has run then, so it styles itself rather than relying
+   * on any of it. The head script sets data-theme before the first paint, which hides it otherwise.
    */
-  :root[data-theme] #static-description {
+  :root[data-theme] #static-description:not([data-shown]) {
     display: none;
   }
   #static-description {
@@ -154,5 +154,8 @@
   }
   #static-description p {
     margin: 0 0 1rem;
+  }
+  #missing-webgl {
+    color: var(--danger);
   }
 }
