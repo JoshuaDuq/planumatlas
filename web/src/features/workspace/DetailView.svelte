@@ -40,7 +40,7 @@
     functionProfilePanel,
     loadFunctionProfile,
   } from '../functions/function-profile.svelte.ts';
-  import TractProfile from '../tracts/TractProfile.svelte';
+  import { loadTractProfile, tractProfilePanel } from '../tracts/tract-profile.svelte.ts';
   import { tractEnds } from '../../lib/core/diffusion/ends.ts';
   import { tractRows } from '../../lib/core/tracts.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
@@ -248,7 +248,11 @@
     if (!ends || !row) throw new Error(`No profile for tract ${current.selectedTract}.`);
     return { row, ends };
   });
-  let tractProfile = $state<TractProfile>();
+  const TractProfile = $derived(tractProfilePanel.component);
+  $effect(() => {
+    if (current.explorer === 'diffusion') void loadTractProfile();
+  });
+  let tractProfile = $state<{ refresh(): void }>();
   $effect(() => engine.on('tractsVisibility', () => tractProfile?.refresh()));
   // A coordinate's networks gather the parcels of the atlas the network layer assigns.
   const coordinateNetworks = $derived.by(() => {
@@ -388,15 +392,17 @@
       />
     {/if}
     {#if tract}
-      <TractProfile
-        bind:this={tractProfile}
-        row={tract.row}
-        ends={tract.ends}
-        lang={current.lang}
-        tracts={engine.tracts}
-        label={(id) => catalog.label(id)}
-        onOpenMri={(event) => app.ports.openLinkedMri({ instant: isKeyboardActivation(event) })}
-      />
+      {#if TractProfile}
+        <TractProfile
+          bind:this={tractProfile}
+          row={tract.row}
+          ends={tract.ends}
+          lang={current.lang}
+          tracts={engine.tracts}
+          label={(id) => catalog.label(id)}
+          onOpenMri={(event) => app.ports.openLinkedMri({ instant: isKeyboardActivation(event) })}
+        />
+      {/if}
     {:else if circuits.route}
       <!-- The whole route selects nothing: its landmarks and the lesson's notes follow it. -->
       <CircuitNotes model={circuits} {deficitName} />
