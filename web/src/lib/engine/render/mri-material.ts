@@ -7,6 +7,7 @@ import type {
   WebGLProgramParametersWithUniforms,
   WebGLRenderer,
 } from 'three';
+import { CAP_LAYER, inCapLayer } from './cap-layers.ts';
 import { rasToWorld } from '../slices/coordinates.ts';
 import { ANATOMICAL_WORLD, EXPLODE_SHIFT_UNIFORM, explodeShift } from '../model/explode.ts';
 
@@ -147,7 +148,7 @@ export function addMriCutAppearance(
   uniforms: MriUniforms,
   highlight: string,
 ): void {
-  extend(material, uniforms, `mri-${highlight}`, (shader) => {
+  extend(material, uniforms, `mri-v2-${highlight}`, (shader) => {
     shader.vertexShader = replaceOnce(
       `varying vec3 scanWorld;\n${shader.vertexShader}`,
       '#include <begin_vertex>',
@@ -161,8 +162,9 @@ export function addMriCutAppearance(
       varying vec3 scanWorld;
       ${shader.fragmentShader}`,
       '#include <opaque_fragment>',
-      `
-        if (scanEnabled && scanPainted) {
+      `${inCapLayer(
+        CAP_LAYER.scan,
+        `if (scanEnabled && scanPainted) {
           outgoingLight = diffuseColor.rgb;
         } else if (scanEnabled) {
           float gray = scanGray(scanSignal((worldToScan * vec4(scanWorld, 1.0)).xyz));
@@ -178,7 +180,8 @@ export function addMriCutAppearance(
           // The linked canvas writes display grayscale bytes. Decode here so
           // the composer's sRGB output conversion returns the same values.
           outgoingLight = sRGBTransferEOTF(vec4(tone, 1.0)).rgb;
-        }
+        }`,
+      )}
         #include <opaque_fragment>
       `,
     );

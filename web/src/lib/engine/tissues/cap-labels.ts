@@ -1,6 +1,7 @@
 import { Matrix4, Vector2, Vector3 } from 'three';
 import type { Data3DTexture, DataTexture, IUniform, Material } from 'three';
 import type { DisplaySettings } from '../../types/index.ts';
+import { CAP_LAYER, inCapLayer } from '../render/cap-layers.ts';
 import { patchShader } from '../render/shader-patch.ts';
 import { LABEL_AT } from './label-sampling.ts';
 
@@ -69,7 +70,7 @@ export function updateCapLabels(
 
 export function addCapLabels(material: Material, uniforms: CapLabelUniforms): void {
   material.userData.sampledLabels = { value: false };
-  patchShader(material, 'cap-labels-v4', (shader) => {
+  patchShader(material, 'cap-labels-v5', (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.capSampleLabels = material.userData.sampledLabels;
     shader.fragmentShader = `
@@ -99,25 +100,29 @@ export function addCapLabels(material: Material, uniforms: CapLabelUniforms): vo
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        if (capLabelsEnabled && capLabelsColour && capSampleLabels) {
-          uint colourCode = labelAt(capLabelVolume, capLabelShape,
+        ${inCapLayer(
+          CAP_LAYER.labels,
+          `uint capCode = 0u;
+        vec4 capLabelled = vec4(0.0);
+        if (capLabelsEnabled && capSampleLabels) {
+          capCode = labelAt(capLabelVolume, capLabelShape,
             (capWorldToLabels * vec4(sourceWorld, 1.0)).xyz);
-          vec4 labelled = texelFetch(capLabelPalette, ivec2(int(colourCode), 0), 0);
-          if (colourCode > uint(0) && labelled.a >= 0.5) {
-            diffuseColor.rgb = liftHighlight(labelled.rgb, capLabelLift(colourCode, labelled.a));
+          capLabelled = texelFetch(capLabelPalette, ivec2(int(capCode), 0), 0);
+          if (capLabelsColour && capCode > uint(0) && capLabelled.a >= 0.5) {
+            diffuseColor.rgb = liftHighlight(capLabelled.rgb, capLabelLift(capCode, capLabelled.a));
           }
         }`,
+        )}`,
       )
       .replace(
         '#include <opaque_fragment>',
-        `
-        if (capLabelsEnabled && capSampleLabels) {
-          uint code = labelAt(capLabelVolume, capLabelShape,
-            (capWorldToLabels * vec4(sourceWorld, 1.0)).xyz);
-          float visible = texelFetch(capLabelPalette, ivec2(int(code), 0), 0).a;
-          if ((code > uint(0) || capIsolated) && visible < 0.5) discard;
-          capLift = capLabelLift(code, visible);
-        }
+        `${inCapLayer(
+          CAP_LAYER.labels,
+          `if (capLabelsEnabled && capSampleLabels) {
+          if ((capCode > uint(0) || capIsolated) && capLabelled.a < 0.5) discard;
+          capLift = capLabelLift(capCode, capLabelled.a);
+        }`,
+        )}
         #include <opaque_fragment>
       `,
       );

@@ -1,5 +1,6 @@
 import { Color, DataTexture, RedFormat, UnsignedByteType, Vector2, Vector3 } from 'three';
 import type { Data3DTexture, IUniform, Matrix4 } from 'three';
+import { CAP_LAYER, inCapLayer } from '../render/cap-layers.ts';
 import { worldToVoxelMatrix } from '../slices/coordinates.ts';
 import { codeIndex, liftFor } from './highlight.ts';
 import { LABEL_AT, labelTexture } from './label-sampling.ts';
@@ -29,8 +30,11 @@ export const WHITE_MATTER_LIFT = `
         if (whiteMatterActive) {
           float code = float(labelAt(whiteMatterVolume, whiteMatterShape,
             (whiteMatterToVoxel * vec4(sourceWorld, 1.0)).xyz));
-          if (whiteMatterIsolated >= 0.0 && code != whiteMatterIsolated) discard;
-          if (texelFetch(whiteMatterVisibility, ivec2(int(code), 0), 0).r < 0.5) discard;
+          ${inCapLayer(
+            CAP_LAYER.hiddenGyri,
+            `if (whiteMatterIsolated >= 0.0 && code != whiteMatterIsolated) discard;
+          if (texelFetch(whiteMatterVisibility, ivec2(int(code), 0), 0).r < 0.5) discard;`,
+          )}
           if (code > 0.0 && code == whiteMatterCodes.y) {
             capLift = whiteMatterLifts.y;
             whiteMatterChosen = true;
@@ -71,6 +75,8 @@ export interface WhiteMatterUniforms {
 export interface WhiteMatter {
   uniforms: WhiteMatterUniforms;
   readonly active: boolean;
+  /** Whether a parcel is isolated or hidden, so the cap leaves white matter out. */
+  readonly hides: boolean;
   holds(regionId: string): boolean;
   regionAt(point: Vector3): string | null;
   update(state: {
@@ -124,6 +130,13 @@ export function createWhiteMatter(
     uniforms,
     get active() {
       return uniforms.whiteMatterActive.value;
+    },
+    get hides() {
+      return (
+        uniforms.whiteMatterActive.value &&
+        (uniforms.whiteMatterIsolated.value >= 0 ||
+          (visibility.image.data as Uint8Array).includes(0))
+      );
     },
     holds: (regionId) => codes.has(regionId),
     regionAt: (point) => record.labels[volume.label(point)]?.region_id ?? null,
