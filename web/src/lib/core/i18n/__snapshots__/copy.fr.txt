@@ -4328,7 +4328,7 @@
   "name": "Quelle structure est colorée<NNBSP>?",
   "near": [
    "[\"Alpha\"] → \"Presque. Ici, c’est<NNBSP>: Alpha. Essayez juste à côté.\"",
-   "[\"\"] → \"Presque. Ici, c’est<NNBSP>: . Essayez juste à côté.\""
+   "[\"\"] → \"Presque. Essayez juste à côté.\""
   ],
   "reveal": "Voir la réponse",
   "right": "Exact",
@@ -4349,6 +4349,7 @@
   "newRound": "Nouvelle série",
   "another": "Choisir une série"
  },
+  "outside": "Peu ou pas visible sur cette coupe",
  "provenance": {
   "subject": "Sujet",
   "oneBrain": "Sa surface, ses coupes, son IRM et ses faisceaux sont ceux d’une seule personne, et non une moyenne<NNBSP>; les atlas et les cartes de groupe y sont recalés, si bien que leurs limites sont ici des estimations.",

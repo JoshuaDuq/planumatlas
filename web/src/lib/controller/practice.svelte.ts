@@ -25,16 +25,18 @@ export const MISTAKEN = HIGHLIGHT_RGB.raspberry;
 const NEAR_MM = 3;
 /** On a touch screen, half the width of a fingertip. */
 const FINGERTIP_PX = 16;
-const RING = Array.from({ length: 16 }, (_, index) => ({
-  angle: (index * Math.PI) / 4,
-  share: index < 8 ? 1 : 0.5,
-}));
+/** Points tried round a click, close enough together to meet the claustrum, about 8 px wide on a phone. */
+const RING = [0.25, 0.5, 0.75, 1].flatMap((share) =>
+  Array.from({ length: 16 }, (_, index) => ({ angle: (index * Math.PI) / 8, share })),
+);
 /** Kept around a section's structures, so none lies on the stage's edge. */
 const SECTION_MARGIN_MM = 8;
 
 export interface PracticeAnswer {
   /** The region answered in the asked one's place. */
   mistaken: Region | null;
+  /** The question's section misses the mistaken region, or grazes it (`EngineSections.shows`). */
+  outside: boolean;
   /** `near`: shown after two clicks beside it. `shown`: the reader asked for it. */
   verdict: 'right' | 'wrong' | 'near' | 'shown';
 }
@@ -71,7 +73,7 @@ export function createPractice(
   let questions = $state.raw<readonly PracticeQuestion[]>([]);
   let index = $state(0);
   let answer = $state.raw<PracticeAnswer | null>(null);
-  let near = $state.raw<Region | null>(null);
+  let near = $state.raw<{ met: Region | null } | null>(null);
   let missed = $state.raw<readonly PracticeQuestion[]>([]);
   /** The missed questions, asked until each is answered. */
   let reviewing = $state(false);
@@ -110,6 +112,9 @@ export function createPractice(
   /** The reader's scene before the first question. */
   let before: ReaderState | null = null;
   const held = () => before !== null;
+  /** Asked while the panel has been open. */
+  const askedBefore = new Set<Region>();
+  let offWhiteMatter = () => {};
 
   const round: PracticeRound = {
     get paint() {
@@ -119,17 +124,8 @@ export function createPractice(
       return question !== null && !answer;
     },
     pick(id, point) {
-      if (question?.kind !== 'find' || answer || !ready) return;
       const region = model.regions.get(id)!;
-      // White matter is no structure's answer.
-      if (region.kind !== 'cortex' && region.kind !== 'structure') return;
-      const { item } = question;
-      if (item.some((side) => nameOf(side.id) === nameOf(id))) {
-        settle({ mistaken: null, verdict: 'right' });
-      } else if (shareName(region, item[0]!) || (point && besideTarget(point))) {
-        if (near) settle({ mistaken: null, verdict: 'near' });
-        else near = region;
-      } else settle({ mistaken: region, verdict: 'wrong' });
+      met(region.kind === 'cortex' || region.kind === 'structure' ? region : null, point);
     },
     async end() {
       const scene = before!;
@@ -142,48 +138,53 @@ export function createPractice(
     drop: release,
   };
 
+  /** A click on `region`, or on white matter, which is no structure's answer: only a near miss counts. */
+  function met(region: Region | null, point: Vec3 | null) {
+    if (question?.kind !== 'find' || answer || !ready) return;
+    const { item } = question;
+    if (region && item.some((side) => nameOf(side.id) === nameOf(region.id))) {
+      settle('right');
+    } else if ((region && shareName(region, item[0]!)) || (point && besideTarget(point))) {
+      if (near) settle('near');
+      else near = { met: region };
+    } else if (region) settle('wrong', region);
+  }
+
   function release() {
     before = null;
+    offWhiteMatter();
     link.release(held);
     model.ghostAround(null);
     commands.succeeded('practice');
   }
 
   /** Whether the asked structure is in sight within a few millimetres, or a fingertip, of a click. */
-  function besideTarget([x, y, z]: Vec3): boolean {
-    const { basis, scale } = camera.view;
-    const { right, up } = basis;
-    const reach = Math.max(
-      NEAR_MM,
-      touch && scale ? (FINGERTIP_PX * scale.millimetres) / scale.pixels : 0,
-    );
-    const around = RING.map(({ angle, share }): Vec3 => {
-      const across = reach * share * Math.cos(angle);
-      const along = reach * share * Math.sin(angle);
-      return [
-        x + across * right[0] + along * up[0],
-        y + across * right[1] + along * up[1],
-        z + across * right[2] + along * up[2],
-      ];
-    });
+  function besideTarget(point: Vec3): boolean {
+    const { millimetres, pixels } = camera.view.scale!;
+    const [clicked] = camera.project([point]);
+    if (!clicked) return false;
+    const reach = Math.max((NEAR_MM * pixels) / millimetres, touch ? FINGERTIP_PX : 0);
+    const around = RING.map(({ angle, share }) => ({
+      x: clicked.x + reach * share * Math.cos(angle),
+      y: clicked.y + reach * share * Math.sin(angle),
+    }));
     const names = question!.item.map(({ id }) => nameOf(id));
-    return model
-      .seenAt(camera.project(around).filter((point) => point !== null))
-      .some((seen) => seen !== null && names.includes(nameOf(seen.id)));
+    return model.seenAt(around).some((seen) => seen !== null && names.includes(nameOf(seen.id)));
   }
 
-  function settle(next: PracticeAnswer) {
-    answer = next;
+  function settle(verdict: PracticeAnswer['verdict'], mistaken: Region | null = null) {
     near = null;
     const { item, region, section } = question!;
-    if (next.verdict === 'wrong' || next.verdict === 'shown') {
+    const outside = section && mistaken !== null && !engine.sections.shows(mistaken.id);
+    answer = { mistaken, outside, verdict };
+    if (verdict === 'wrong' || verdict === 'shown') {
       if (reviewing) questions = [...questions, turned(question!, pool, random)];
       else if (!missed.some((entry) => entry.item === item)) missed = [...missed, question!];
     }
     if (section) return;
     const drawn = item.map(({ id }) => id);
     if (region.kind !== 'cortex') {
-      model.ghostAround([...drawn, ...(next.mistaken ? [next.mistaken.id] : [])]);
+      model.ghostAround([...drawn, ...(mistaken ? [mistaken.id] : [])]);
     } else if (camera.outOfSight(drawn).length === drawn.length) void stage();
   }
 
@@ -230,18 +231,20 @@ export function createPractice(
     ready = false;
     const current = commands.begin();
     const { atlas, detail } = model.settings;
-    const region = question?.region ?? questions[0]!.region;
-    const cortex = region.kind === 'cortex';
+    const drawn = question ? [question.region] : questions.map((entry) => entry.region);
+    const region = drawn[0]!;
+    const cortex = drawn.find(({ kind }) => kind === 'cortex');
+    const deep = drawn.find(({ kind }) => kind !== 'cortex');
     const section = question?.section ?? false;
-    const through = !cortex && !section && question?.kind !== 'find';
+    const through = deep !== undefined && !section && question?.kind !== 'find';
     const plane = region.hemisphere === 'midline' ? 'sagittal' : 'coronal';
     model.ghostAround(null);
     const failures = await links.applyReaderState(
       readerState(
         {
-          atlas: cortex ? region.atlas! : atlas,
-          detail: cortex ? detail : region.atlas!,
-          cortexVisible: cortex || section || through,
+          atlas: cortex?.atlas ?? atlas,
+          detail: deep?.atlas ?? detail,
+          cortexVisible: cortex !== undefined || section || through,
           ...(through && { cortexOpacity: model.manifest.appearance.see_through_opacity! }),
           ...(section && {
             cut: plane,
@@ -283,6 +286,7 @@ export function createPractice(
     if (!before) {
       before = links.captureReaderState();
       link.hold(held);
+      offWhiteMatter = engine.on('whiteMatterPoint', ({ point }) => met(null, point));
       practice.begin(round);
     }
     questions = asked;
@@ -298,7 +302,11 @@ export function createPractice(
     return stage();
   }
 
-  const begin = () => start(buildRound(pool, pool, random), false);
+  function begin() {
+    const next = buildRound(pool, pool, random, askedBefore);
+    for (const { item } of next) for (const side of item) askedBefore.add(side);
+    return start(next, false);
+  }
 
   return {
     /** The sets with enough structures to choose between. */
@@ -318,7 +326,7 @@ export function createPractice(
     get answer() {
       return answer;
     },
-    /** What the last click met, just outside the asked structure. */
+    /** The last click landed just outside the asked structure, on the region it `met` or on white matter. */
     get near() {
       return near;
     },
@@ -356,10 +364,11 @@ export function createPractice(
       const { item: asked, region } = question!;
       const right = item === asked;
       const side = item.find(({ hemisphere }) => hemisphere === region.hemisphere) ?? item[0]!;
-      settle({ mistaken: right ? null : side, verdict: right ? 'right' : 'wrong' });
+      if (right) settle('right');
+      else settle('wrong', side);
     },
     /** Gives the answer without one from the reader. */
-    reveal: () => settle({ mistaken: null, verdict: 'shown' }),
+    reveal: () => settle('shown'),
     next() {
       index += 1;
       return open();

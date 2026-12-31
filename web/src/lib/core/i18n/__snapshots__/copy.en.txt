@@ -4353,7 +4353,7 @@
   "name": "Which structure is coloured?",
   "near": [
    "[\"Alpha\"] → \"Close. That is: Alpha. Try right beside it.\"",
-   "[\"\"] → \"Close. That is: . Try right beside it.\""
+   "[\"\"] → \"Close. Try right beside it.\""
   ],
   "reveal": "Show answer",
   "right": "Correct",
@@ -4374,6 +4374,7 @@
   "newRound": "New round",
   "another": "Choose a set"
  },
+  "outside": "Little or none in this section",
  "provenance": {
   "subject": "Subject",
   "oneBrain": "Its surface, cuts, MRI and tracts are one person’s, not an average; atlases and group maps are registered onto it, so their borders here are estimates.",

@@ -16,7 +16,9 @@ export const en = {
   left: (count: number) => `${count} left`,
   find: { mouse: 'Click on the brain:', touch: 'Tap on the brain:' },
   name: 'Which structure is coloured?',
-  near: (clicked: string) => `Close. That is: ${clicked}. Try right beside it.`,
+  /** `clicked` is null on white matter. */
+  near: (clicked: string | null) =>
+    clicked ? `Close. That is: ${clicked}. Try right beside it.` : 'Close. Try right beside it.',
   reveal: 'Show answer',
   right: 'Correct',
   wrong: 'Not quite.',
@@ -24,6 +26,7 @@ export const en = {
   inBlue: 'The answer is in blue.',
   answerIs: (name: string) => `Answer: ${name}.`,
   yours: 'Your answer',
+  outside: 'Little or none in this section',
   next: 'Next',
   finish: 'Finish',
   finished: 'Round complete',
@@ -51,7 +54,10 @@ export const fr: typeof en = {
   left: (count) => (count > 1 ? `${count} restantes` : `${count} restante`),
   find: { mouse: 'Cliquez sur le cerveau\u202f:', touch: 'Touchez le cerveau\u202f:' },
   name: 'Quelle structure est colorée\u202f?',
-  near: (clicked) => `Presque. Ici, c’est\u202f: ${clicked}. Essayez juste à côté.`,
+  near: (clicked) =>
+    clicked
+      ? `Presque. Ici, c’est\u202f: ${clicked}. Essayez juste à côté.`
+      : 'Presque. Essayez juste à côté.',
   reveal: 'Voir la réponse',
   right: 'Exact',
   wrong: 'Pas tout à fait.',
@@ -59,6 +65,7 @@ export const fr: typeof en = {
   inBlue: 'La réponse est en bleu.',
   answerIs: (name) => `Réponse\u202f: ${name}.`,
   yours: 'Votre réponse',
+  outside: 'Peu ou pas visible sur cette coupe',
   next: 'Suivante',
   finish: 'Terminer',
   finished: 'Série terminée',

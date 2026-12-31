@@ -105,13 +105,14 @@ Methods: [tracts](https://planumatlas.com/docs/features/tracts.html)
 
 The evidence layers (Fig. 5 and Table 2) describe group findings, templates and spatial overlap. They are not measurements of the subject or predictions for a patient.
 
-**Table 2 | Evidence layers.**
+**Table 2 | Evidence layers and learning tools.**
 
 | Layer | Content |
 | :--- | :--- |
 | [Functions](https://planumatlas.com/docs/features/functions.html) | Neurosynth<sup><a href="#ref-7">7</a></sup> consistency maps for curated functions and searchable terms |
 | [Deficits](https://planumatlas.com/docs/features/deficits.html) | Published lesion findings for acquired deficits in adults |
 | [Circuits](https://planumatlas.com/docs/features/circuits.html) | Guided tours of the main pathways |
+| [Practice](https://planumatlas.com/docs/features/practice.html) | Rounds of questions on where structures lie and what they are called |
 | [Stroke cases](https://planumatlas.com/docs/features/stroke-cases.html) | Lesions of the Aphasia Recovery Cohort<sup><a href="#ref-8">8</a></sup>, with lesion volume and Western Aphasia Battery aphasia quotient |
 | [Stimulation responses](https://planumatlas.com/docs/features/stimulation-responses.html) | Response rates to intracranial stimulation, from Lyu et al.<sup><a href="#ref-9">9</a></sup> (26 people) and F-TRACT<sup><a href="#ref-24">24</a>,<a href="#ref-25">25</a></sup> (613 people) |
 | [Disorder effects](https://planumatlas.com/docs/features/disorder-effects.html) | ENIGMA case–control differences in cortical thickness and subcortical volume<sup><a href="#ref-10">10</a></sup> that survive a 5% false discovery rate |
