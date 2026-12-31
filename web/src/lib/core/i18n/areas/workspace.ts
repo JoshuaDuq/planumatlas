@@ -1,4 +1,5 @@
 export const en = {
+  pageTitle: 'Planum · Interactive 3D Human Brain Atlas',
   modes: {
     anatomy: 'Anatomy',
     functions: 'Functions',
@@ -28,6 +29,7 @@ export const en = {
 };
 
 export const fr: typeof en = {
+  pageTitle: 'Planum · Atlas 3D interactif du cerveau humain',
   modes: {
     anatomy: 'Anatomie',
     functions: 'Fonctions',

@@ -166,7 +166,7 @@ describe('the build config', () => {
   it('BUILD-09 declares lang="en" and the title the app restores when nothing is selected', () => {
     const html = readFileSync(resolve(webRoot, 'index.html'), 'utf8');
     expect(html).toMatch(/<html lang="en">/);
-    expect(html).toContain(`<title>${documentTitle({})}</title>`);
+    expect(html).toContain(`<title>${documentTitle({}, 'en')}</title>`);
   });
 });
 

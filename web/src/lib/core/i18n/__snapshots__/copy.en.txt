@@ -2164,6 +2164,7 @@
    "anatomy": "Anatomy",
    "functions": "Functions",
    "deficits": "Deficits",
+  "pageTitle": "Planum · Interactive 3D Human Brain Atlas",
    "circuits": "Circuits",
    "diffusion": "Tracts"
   },
