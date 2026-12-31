@@ -1,3 +1,7 @@
+---
+search_title: Functional networks of the striatum
+---
+
 # Striatal networks
 
 Choi et al. (2012; [doi:10.1152/jn.00270.2012](https://doi.org/10.1152/jn.00270.2012)) assigned each voxel of the human striatum to the cortical network, among the seven of Yeo et al. (2011), that its resting-state connectivity most resembles in a group of 1,000 adults. We registered this map to the caudate, putamen and nucleus accumbens of `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), and measured the share of each structure in every network (Fig. 1). The striatum of the registered template overlapped the subject's own with a mean Dice overlap coefficient (Dice) of 0.876. The map covered 82.8–98.7% of each structure, and the remaining voxels were filled from their neighbours. The networks describe a group and were not measured in the subject.

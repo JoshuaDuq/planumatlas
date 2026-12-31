@@ -1,3 +1,7 @@
+---
+search_title: Share, embed and save a view of the 3D brain
+---
+
 # Sharing and snapshots
 
 A view in Planum can be shared as a link, embedded in a course page or saved as an annotated image (Fig. 1). The address of the page records the displayed anatomy, colours, section and camera, and opening it restores the same view. A link contains settings only. It does not contain a user's own scan or map files. An embedded view shows the 3D model without the panels and loads about 8 to 20 MB once the visitor starts it. A saved image is the visible stage redrawn at two or three times its size on screen, with a caption, orientation letters and a scale bar. The model is drawn in perspective, and the scale bar is therefore exact at one depth only.

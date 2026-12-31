@@ -1,3 +1,7 @@
+---
+search_title: Histological sections of human brain structures
+---
+
 # Donor tissue
 
 For 212 of 263 NextBrain labels, we show a histological section of the structure from one of the five donor hemispheres on which the NextBrain atlas was built (Casamitjana et al., 2025; [doi:10.1038/s41586-025-09708-2](https://doi.org/10.1038/s41586-025-09708-2); Fig. 1). The sections are stained with Luxol fast blue (LFB), and the outline is the donor's own label. For each label we chose the section with the largest area of the structure, after excluding damaged sections and inconsistent labels. Another 49 labels denote a different region in the donors' labelling protocol, and two have no section that shows the structure. For the brainstem we show seven axial sections of one donor, with cranial nerve nuclei and tracts outlined. The tissue is that of another person, and the outlines are not our segmentation of the subject.

@@ -1,3 +1,7 @@
+---
+search_title: Cortical parcellations in 3D, Destrieux, HCP-MMP, Julich-Brain and Schaefer
+---
+
 # Cortical atlases
 
 Planum shows five published parcellations of the human cerebral cortex: Destrieux, Desikan-Killiany, HCP-MMP1.0 (Human Connectome Project multimodal parcellation), Julich-Brain 3.1 and Schaefer 2018 (Fig. 1). They are drawn on the pial surfaces of `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and of the MNI152NLin2009cAsym template. FreeSurfer assigned the labels of the first two to each brain. We projected the other three, which are group atlases, from the `fsaverage` surface through FreeSurfer's spherical registration, and their boundaries are therefore estimates. When we projected FreeSurfer's own two parcellations in the same way, they agreed with the subject's labels on 94% (Desikan-Killiany) and 83–84% (Destrieux) of the cortex. We expect lower agreement for the finer group atlases. Julich-Brain leaves 24% of the subject's pial surface unmapped.

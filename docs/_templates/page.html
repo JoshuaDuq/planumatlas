@@ -1,5 +1,11 @@
 {% extends "!page.html" %}
 
+{# `search_title` in a page's front matter names it in search results; its heading stays short. #}
+{% block htmltitle %}
+{% if meta and meta.search_title %}<title>{{ meta.search_title|e }} - {{ docstitle|striptags|e }}</title>
+{% else %}{{ super() }}{% endif %}
+{% endblock %}
+
 {% block body %}
 <header class="docs-header">
   <a class="docs-identity" href="{{ pathto(master_doc) }}" aria-label="{{ project }} documentation">

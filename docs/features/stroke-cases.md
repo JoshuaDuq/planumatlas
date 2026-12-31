@@ -1,3 +1,7 @@
+---
+search_title: Stroke lesions and aphasia severity
+---
+
 # Stroke cases
 
 We transformed the stroke lesions of 228 people from the Aphasia Recovery Cohort (ARC) onto one brain, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD). For each region, the lesions that reach it can be compared with each person's Aphasia Quotient of the Western Aphasia Battery (WAB-AQ; Fig. 1). In the registration, 12 subcortical structures and both lateral ventricles had a median Dice overlap coefficient (Dice) of 0.868 and a minimum of 0.739. The cohort was recruited for aphasia studies, larger lesions go with lower scores, and 78 people were tested more than 90 days from their scan. The cases show how outcomes differ between people. They test no association between a region and aphasia, and none is a prognosis for a patient.

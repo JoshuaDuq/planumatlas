@@ -1,3 +1,7 @@
+---
+search_title: Find the brain region of an MNI coordinate
+---
+
 # Published coordinates
 
 A coordinate published in a Montreal Neurological Institute (MNI) template can be placed on the subject's brain, where Planum reports the regions within 5 mm of it. We registered two templates, MNI152NLin2009cAsym and SPM12's tissue probability maps, to `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD). After registration, 12 deep grey structures and the two lateral ventricles had Dice coefficients (Dice) of 0.80–0.92 with the subject's own, and the cerebral cortex 0.72–0.74. A single cortical parcel looked up from template space agreed with the subject's own parcellation at only 47% of points in template cortex, so we report each region's share of a sphere and assign no single cortical label. The position marks a template location on one brain and does not predict the subject's own activation.

@@ -1,3 +1,7 @@
+---
+search_title: Boundary certainty of the NextBrain segmentation
+---
+
 # Boundary certainty
 
 Boundary certainty measures how often the segmentation of the NextBrain histological atlas nearly chose the neighbouring label along the border between two structures. NextBrain gives each 0.4 mm voxel the label with the highest posterior probability. For each pair of touching labels in a hemisphere, we computed the near-tie share, the proportion of voxels at their interface where the other label of the pair was a close second. In `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), we rated 1,728 boundaries. Their median near-tie share was 0.195, and 329 (19%) were soft, with a share of at least one third (Fig. 1d). The rating describes how close the model came to another of its own labels. It measures neither anatomical accuracy nor agreement with another segmentation.

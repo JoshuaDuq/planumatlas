@@ -1,3 +1,7 @@
+---
+search_title: Language network of the brain, LanA probabilistic atlas
+---
+
 # Language network
 
 We projected LanA, a published probabilistic atlas of the language network, onto the cortex of `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and of the MNI152NLin2009cAsym template (Fig. 1). LanA gives, for each point of the cortex, the share of 804 people whose language areas include it. A person's language areas are the 10% of cortical surface vertices, pooled over both hemispheres, with the highest *t*-values for sentences against a control condition. After projection to CDMD, the left hemisphere contains 0.619 of the overlap, against 0.612 on the source surface, `fsaverage`. On both brains, parcel means correlate with those on `fsaverage` at *r* ≥ 0.969. The map describes a group and does not locate the language network of the subject or of any other individual.

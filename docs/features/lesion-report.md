@@ -1,3 +1,7 @@
+---
+search_title: Brain regions and tracts inside a simulated lesion
+---
+
 # Lesion report
 
 A lesion report lists the tissue, regions, functions, deficit findings and tracts inside a sphere placed on the brain. The sphere, of 3 to 30 mm radius, is measured against the subject's label volumes, on a grid of 1 mm (0.8 mm for NextBrain). Functions and deficits are ranked by how much of their regions lies inside, and the reconstructed streamlines that enter the sphere can be counted. For a 15 mm sphere, the measured volume was within 0.1% of the geometric volume, and the tissue, region and streamline counts equalled an independent measurement of the same files. The report describes overlap on one brain and predicts no deficit.

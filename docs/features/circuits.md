@@ -1,3 +1,7 @@
+---
+search_title: Brain pathways and circuits in 3D
+---
+
 # Circuits
 
 We assembled 43 guided tours of brain pathways for teaching, with 121 landmarks in all. Each tour follows one pathway, or one branch of a loop, through two to six landmarks, and each landmark is an atlas region on the subject's brain (Fig. 1). The order of the landmarks comes from the published literature, mostly from tracer studies in macaques, and human regions stand for the structures studied there. At 16 landmarks we also show a bundle tracked in the diffusion magnetic resonance imaging (MRI) of the subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD). No other connection was measured in this individual. Each tour is linked to a deficit reported in patients, but its clinical accuracy has not been validated.

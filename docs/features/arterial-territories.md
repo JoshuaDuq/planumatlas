@@ -1,3 +1,7 @@
+---
+search_title: Arterial territories of the brain in 3D
+---
+
 # Arterial territories
 
 We registered the arterial territory atlas of Liu et al. (2023) to a single subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), to show the typical supply of each cortical and deep region (Fig. 1). The atlas was drawn from the acute infarcts of 1,298 patients with stroke and divides each hemisphere into 15 territories. After registration, 99.6% of the lateralised tissue within a territory lay in a territory of its own side, and 1.2% of the cerebral cortex and white matter had no territory. These are the typical territories of a population. The subject's vessels were not imaged, and in six regions the atlas disagrees with anatomical studies (Table 3). The atlas was also registered to the [MNI template](mni-template.md#registered-group-maps).

@@ -1,3 +1,7 @@
+---
+search_title: 3D brain anatomy in Claude
+---
+
 # Claude connector
 
 The Planum connector displays brain structures inside a conversation with Claude. An answer about the hippocampus, for example, can include an interactive 3D view of the structure and a section of the MRI from which it was segmented. The connector is free, needs no account and reads only published data. It is for education and research and must not inform diagnosis or treatment.

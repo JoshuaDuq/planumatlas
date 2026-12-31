@@ -1,3 +1,7 @@
+---
+search_title: Brain functions by region from Neurosynth meta-analyses
+---
+
 # Functions
 
 We mapped where published activation studies of 70 cognitive functions report activation more often than on average over the brain (Fig. 1). Each function is represented by one abstract term of the Neurosynth database. We computed a meta-analytic consistency map for each term and averaged it over the 360 areas of the Human Connectome Project multimodal parcellation (HCP-MMP1.0) and over 16 deep grey-matter structures. A region is assigned to a function where its mean $z$ is at least 3. An assignment does not show that the region is specific to the function, and 24% of the assignments to cortical areas did not exceed the 95th percentile of randomly drawn studies. The maps do not measure activity in the subject or predict the effect of a lesion.

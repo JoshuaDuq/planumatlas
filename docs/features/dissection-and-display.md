@@ -1,3 +1,7 @@
+---
+search_title: Virtual dissection of a 3D brain
+---
+
 # Dissection and display
 
 Planum colours, shades, hides and displaces the parts of a brain reconstructed from magnetic resonance imaging (MRI), and this page describes which of these steps preserve the measured anatomy. The cortical surfaces are FreeSurfer reconstructions of `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and of the MNI152NLin2009cAsym template. Colour can show tissue, the scan, an atlas, a network or a measurement (Fig. 1a–e), and regions can be hidden, isolated or shown in context (Fig. 1f–h). We shade the cortex from three fields computed at every pial vertex: sulcal depth, openness and T1-weighted (T1) intensity. This shading is illustrative and is not a measured optical or histological property. The exploded view moves structures by translation alone, which preserves their shape but not the distances between them.

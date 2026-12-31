@@ -1,3 +1,7 @@
+---
+search_title: Accuracy of registration from the MNI template
+---
+
 # Registration accuracy
 
 We measured how accurately the registration from the MNI152NLin2009cAsym template to our single subject places fine anatomical structures, and used the result to decide which structures may take values from a registered group map. We transformed each structure that the NextBrain histological atlas segments on the template into the space of the subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), and compared it with the subject's structure of the same label. Across 508 structures, the median distance between centroids was 1.17 mm (90th percentile, 2.93 mm) and the median Dice overlap coefficient (Dice) was 0.37, falling to 0.12 for structures under 20 mm³ (Fig. 1a). Structures under 100 mm³ therefore take no values from a registered map. For these we list the map labels found within 3.0 mm instead.

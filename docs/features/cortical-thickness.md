@@ -1,3 +1,7 @@
+---
+search_title: Cortical thickness map of a human brain
+---
+
 # Cortical thickness
 
 Planum displays the cortical thickness of `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), measured by FreeSurfer 8.2 on a single 1 mm T1-weighted (T1) magnetic resonance imaging (MRI) scan. Thickness is shown at every vertex of the cortical surface (Fig. 1) and as the mean of each cortical region. The means and standard deviations agree with FreeSurfer's own tables to within rounding (0.0005 mm). They describe one individual and are least reliable in the temporal pole and the insula. Thickness is not given for the MNI template, because the thickness of an averaged image is that of no person. A user's [own scan](your-scan.md#cortical-surfaces-and-thickness) is coloured in the same way once its surfaces are fitted or read from a subject folder.

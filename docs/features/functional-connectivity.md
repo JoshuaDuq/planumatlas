@@ -1,3 +1,7 @@
+---
+search_title: Resting-state functional connectivity by brain region
+---
+
 # Functional connectivity
 
 Planum gives the group-average correlation of resting-state functional magnetic resonance imaging (fMRI) signals between the 278 cortical areas of Julich-Brain 3.1. We averaged the published correlations of 200 healthy young adults of the Human Connectome Project (HCP; Domhof et al., 2021). For each area, the ten strongest correlations are listed and all can be displayed on the brain (Fig. 1). A [network matrix](#network-matrix) shows the correlations between 200 parcels sorted by Yeo's seven networks (Fig. 2). Over the 38,503 pairs of Julich-Brain areas, the median correlation was 0.14. An area's mean correlation increased with its size (Spearman $\rho$ = 0.57), and large areas therefore rank high in most lists. The values describe a group and were not measured in either brain shown in Planum.

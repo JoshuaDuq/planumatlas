@@ -1,3 +1,7 @@
+---
+search_title: Cell density of the cortical layers
+---
+
 # Cell density by layer
 
 For twelve Julich-Brain areas, Planum lists the density of cells in each of the six cortical layers (Fig. 1). The densities come from BigBrain, the brain of one man of 65 examined post mortem, in which Dickscheid and colleagues segmented the cells on image patches with hand-drawn layers. We computed the density of each layer, corrected for shrinkage, and gave the mean over the patches of an area to the region of the same name in both hemispheres. No layer was measured in the subject or the template, and none is drawn on the cortex.

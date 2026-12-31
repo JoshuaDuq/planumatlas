@@ -1,3 +1,7 @@
+---
+search_title: Intracranial stimulation responses by brain region
+---
+
 # Stimulation responses
 
 Planum shows how often single-pulse electrical stimulation of one brain region evoked a response in another, from two published sets of intracranial recordings in people with focal epilepsy (Fig. 1). For Destrieux regions and deep structures, we pooled the stereo-electroencephalography (SEEG) recordings of 26 people by anatomical label (Lyu et al., 2025). For Julich-Brain areas, we used version v2307 of the F-TRACT atlas, which aggregates 613 people and also gives the delay of the response. In F-TRACT, the median response rate falls from 0.48 for areas whose centroids lie within 20 mm of each other to 0 beyond 60 mm (Table 2). A response rate is not a measure of anatomical connection, because a response can pass through more than one synapse. The subject on screen was not stimulated.

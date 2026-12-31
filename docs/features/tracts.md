@@ -1,3 +1,7 @@
+---
+search_title: White matter tracts of the human brain in 3D
+---
+
 # Tracts
 
 The **Tracts** tab shows white-matter bundles reconstructed from the diffusion magnetic resonance imaging (MRI) of a single subject, inside that subject's own cortical surface. We tracked 35 bundles in `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) (Fig. 1). RecoBundles recognised 17 of them in a whole-brain tractogram, and TractSeg segmented the other 18. The MNI152NLin2009cAsym template has no diffusion scan, so on the template we display 23 bundles of the HCP1065 population-averaged atlas instead (Fig. 2), with 93.4% of their length in the template's white matter. The number of streamlines is not a count of axons, and their length does not measure the strength of a connection.

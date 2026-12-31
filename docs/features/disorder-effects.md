@@ -1,3 +1,7 @@
+---
+search_title: ENIGMA cortical thickness and volume differences in brain disorders
+---
+
 # Disorder effects
 
 We assigned published differences in cortical thickness and subcortical volume between patients and controls to the regions for which they were reported, for eleven disorders (Fig. 1). The effect sizes come from 21 tables of the ENIGMA consortium, republished by the ENIGMA Toolbox (Larivière et al., 2021; [doi:10.1038/s41592-021-01186-4](https://doi.org/10.1038/s41592-021-01186-4)). A difference is displayed if it survives a false discovery rate (FDR) of 5% in its table. This leaves 425 differences over 84 regions, most of them small (median $\lvert d \rvert$ 0.24; Fig. 2). Three of the source papers used a stricter correction, under which 77 of these differences are not significant. The values are averages of groups scanned at many sites and describe neither the subject on screen nor an individual patient.

@@ -1,4 +1,5 @@
 ---
+search_title: View your own brain MRI scan in 3D
 tocdepth: 3
 ---
 

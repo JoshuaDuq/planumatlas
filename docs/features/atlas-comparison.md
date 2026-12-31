@@ -1,3 +1,7 @@
+---
+search_title: Overlap between cortical atlases
+---
+
 # Atlas comparison
 
 We measured the surface area that each region of one cortical atlas shares with each region of another, for the six pairs formed by Destrieux, HCP-MMP1.0, Julich-Brain 3.1 and Schaefer 2018 (Fig. 1). The areas are those of the pial surfaces of `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and of the MNI152NLin2009cAsym template. Every shared area is reported, however small, and cortex that an atlas leaves unassigned is included. On CDMD, for example, HCP-MMP area 4 covers 20.6% of the left precentral gyrus, and 31.6% of area 4 lies in that gyrus. Such an overlap describes position only. It does not show that two regions have the same function, and three of the four atlases are themselves projections of group boundaries.

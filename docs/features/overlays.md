@@ -1,3 +1,7 @@
+---
+search_title: View a NIfTI statistical map on a 3D brain
+---
+
 # Overlays
 
 A user's own statistical map or mask can be displayed on the subject's cortex, deep structures and cut faces. The map, in a Montreal Neurological Institute (MNI) template and stored as one NIfTI-1 volume or a series, is resampled to `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) through the registration used for [published coordinates](published-coordinates.md), which we inverted numerically. Points mapped through the inverse and then the forward field returned with an error of at most 0.1 mm at the 95th percentile. Clusters and peaks are found on the map's own grid and equalled those of nilearn 0.12.1 in 12 test tables. The file is read in the browser and never uploaded. An overlay shows where a template-space map falls on one person's folds and contains no measurement of that person.

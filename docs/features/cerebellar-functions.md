@@ -1,3 +1,7 @@
+---
+search_title: Functional atlas of the human cerebellum
+---
+
 # Cerebellar functions
 
 Nettekoven et al. (2024; [doi:10.1038/s41467-024-52371-w](https://doi.org/10.1038/s41467-024-52371-w)) divided the human cerebellar cortex into 32 functional regions, 16 on each side, by combining seven task-based functional magnetic resonance imaging (fMRI) datasets. We registered this group atlas to the cerebellar cortex of `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and measured the share of each lobule in every region (Fig. 1). The registered atlas labels 98.5% of the subject's cerebellar cortex, and 99.5% of the labelled voxels are on the correct side. Lobules transformed in the same way overlapped the subject's own lobules with a mean Dice coefficient (Dice) of 0.65, which corresponds to border errors of a few millimetres. The atlas describes a group and does not show the functional organisation of the subject.

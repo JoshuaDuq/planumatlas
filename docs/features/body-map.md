@@ -1,3 +1,7 @@
+---
+search_title: Body map of the sensorimotor cortex
+---
+
 # Body map
 
 The body map divides the cortex around the central sulcus into the parts that respond most strongly to movement of the opposite foot, the opposite hand and the tongue (Fig. 1). It is derived from the group maps of the Human Connectome Project (HCP) motor task in 486 adults. We projected the maps onto `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and onto the MNI152NLin2009cAsym template, and assigned each vertex of this central strip to the movement with the highest value. On both brains, foot, hand and tongue follow the expected order from the midline, and at least 96.9% of the area of each part is in one piece. The map describes a group average and not the motor organisation of the subject.

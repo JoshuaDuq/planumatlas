@@ -1,3 +1,7 @@
+---
+search_title: Functional divisions of the HCP-MMP cortical atlas
+---
+
 # Functional divisions
 
 We assigned the areas of HCP-MMP1.0, the multimodal parcellation of the Human Connectome Project (HCP), to published groupings at two levels. The first level is the 22 cortical sections of Glasser et al. (2016). The second consists of 21 named regions, such as Broca's area or the midcingulate cortex, that Glasser et al. (2016) and Rolls et al. (2022, 2023) defined as sets of HCP-MMP areas. All 360 areas have a section and 114 have a named region (Fig. 1). Six areas are contested, because the supplement of Glasser et al. places each of them in two sections. The groupings come from the literature and were not measured in the subject.

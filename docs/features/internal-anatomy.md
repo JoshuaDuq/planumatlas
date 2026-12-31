@@ -1,3 +1,7 @@
+---
+search_title: Deep brain structures and subcortical anatomy in 3D
+---
+
 # Internal anatomy
 
 Planum shows the deep structures of one subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), at three levels of detail: a teaching set (110 structures), FreeSurfer's automatic subcortical segmentation (aseg; 32 structures) and the NextBrain histological atlas (512 labels and 245 solids; Fig. 1). We segmented the subject's 1 mm T1-weighted magnetic resonance imaging (MRI) scan and converted the labels to surfaces, which smoothing moved by at most 0.6 mm. Some structures that a segmentation misplaces or breaks into pieces are drawn differently (Table 2), and the others are listed under [Limitations](#limitations). NextBrain and aseg agreed at a Dice overlap coefficient (Dice) of 0.77–0.89 for five large structures per hemisphere. All boundaries are model estimates from a single scan, and their accuracy in this subject has not been validated.

@@ -1,3 +1,7 @@
+---
+search_title: Cervical spinal cord tracts and grey matter in 3D
+---
+
 # Spinal cord
 
 Planum displays the cervical spinal cord of one subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), divided into the tracts and grey matter of the PAM50 atlas (Fig. 1). We segmented the cord and its vertebral levels in the subject's 1 mm T1-weighted (T1) magnetic resonance imaging (MRI) scan with the Spinal Cord Toolbox (SCT), and registered PAM50 to it. The result has 34 regions (14 tracts and 3 grey-matter regions on each side) and extends from the medulla to the fifth cervical vertebral level (C5), where the scan ends. The registered atlas overlapped the segmented cord with a Dice overlap coefficient (Dice) of 0.967. The outline and vertebral levels are the subject's. The regions inside the cord are the atlas's, because the scan does not resolve them.

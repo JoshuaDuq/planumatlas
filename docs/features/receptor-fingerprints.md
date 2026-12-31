@@ -1,3 +1,7 @@
+---
+search_title: Neurotransmitter receptor densities by brain region
+---
+
 # Receptor fingerprints
 
 We assigned published densities of up to 17 neurotransmitter receptors to 30 Julich-Brain areas, the putamen, the globus pallidus and two thalamic nuclei (Fig. 1). The densities were measured by quantitative in vitro autoradiography in post-mortem brains by Zilles, Palomero-Gallagher, Ruland, Amunts and colleagues, and are published on EBRAINS as 36 datasets of two to six donors each. The set of densities of one area is its receptor fingerprint. Each fingerprint was assigned to the atlas regions named after the area or structure in which it was measured, 94 regions in all. The subject on screen was not sampled, and because the published values pool the two hemispheres, left and right regions have the same densities.

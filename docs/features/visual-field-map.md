@@ -1,3 +1,7 @@
+---
+search_title: Visual field map of V1, V2 and V3
+---
+
 # Visual field map
 
 We predicted which part of V1, V2 and V3 represents each position of the visual field in one subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), from cortical folding alone (Fig. 1). The prediction is the template that Benson and Winawer (2018) fitted to the average retinotopy of 181 participants of the Human Connectome Project (HCP), projected onto the subject's surface. No retinotopy was measured in the subject. In eight people with measured maps, the template alone had a mean absolute error of 34° of polar angle and 1.3° of eccentricity. The HCP data extend to an eccentricity of 8°, and about 43% of the predicted V1–V3 area lies beyond it, where every position is extrapolated. An atlas of 25 visual maps is also outlined, without positions beyond V3.

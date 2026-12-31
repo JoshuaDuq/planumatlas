@@ -1,3 +1,7 @@
+---
+search_title: Agreement of NextBrain and FreeSurfer aseg segmentations
+---
+
 # Segmentation agreement
 
 We compared the segmentation of the NextBrain histological atlas with FreeSurfer's automatic subcortical segmentation (aseg) for the caudate, putamen, thalamus, hippocampus and amygdala of each hemisphere. Both segment the same 1 mm T1-weighted magnetic resonance imaging (MRI) scan of one subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD). The Dice overlap coefficient (Dice) was 0.772–0.892 on NextBrain's 0.4 mm grid and 0.791–0.908 on aseg's 1 mm grid (Fig. 1c). The left amygdala agreed least on both grids and was the only structure below our criterion of 0.8. The region sheet and the linked MRI show where the two segmentations differ. Neither is a reference, and their agreement does not measure the accuracy of either.

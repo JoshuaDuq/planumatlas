@@ -1,3 +1,7 @@
+---
+search_title: Sulcal depth map of the human cortex
+---
+
 # Sulcal depth
 
 Planum colours the cortex by FreeSurfer's sulcal depth, the signed distance that each point of the white surface moves when the folded cortex is inflated (Fig. 1). The value is positive in sulci, which move outwards, and negative on gyral crowns, with 0 at the mean of the hemisphere. We display FreeSurfer's values for `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and for the MNI152NLin2009cAsym template. They show the folding pattern and are not distances from the outer surface of the brain. A user's [own scan](your-scan.md#sulcal-depth) is coloured in the same way if it has FreeSurfer's surfaces or was registered in the browser.

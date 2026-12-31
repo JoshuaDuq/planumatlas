@@ -1,3 +1,7 @@
+---
+search_title: Yeo and Cole-Anticevic resting-state networks in 3D
+---
+
 # Functional networks
 
 Planum colours the cortex by three published partitions into resting-state networks. Yeo et al. (2011; [doi:10.1152/jn.00338.2011](https://doi.org/10.1152/jn.00338.2011)) divided it into seven networks and, separately, into 17. The Cole-Anticevic Brain-wide Network Partition (CAB-NP; Ji et al., 2019; [doi:10.1016/j.neuroimage.2018.10.006](https://doi.org/10.1016/j.neuroimage.2018.10.006)) has twelve. We transferred Yeo's networks to `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD) through the 400 parcels of Schaefer et al. (2018), and CAB-NP through the areas of the HCP-MMP1.0 parcellation (Figs. 1 and 2). Because Yeo's networks are drawn from Schaefer's parcels, 13.2% of the cortical area is in a different network from that of Yeo et al.'s own map of the seven, and 19.7% for the 17. All three partitions describe groups of people, and none was measured in the subject.

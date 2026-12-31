@@ -1,3 +1,7 @@
+---
+search_title: MNI152 template brain in 3D
+---
+
 # MNI template
 
 The MNI152NLin2009cAsym template of the Montreal Neurological Institute (MNI), an average of the magnetic resonance imaging (MRI) scans of 152 young adults, is the second brain shown in Planum (Fig. 1). Coordinates and maps in this space can be shown on it without registration. We scaled the template by 0.90, to the mean brain size of the adults in the MGH Connectome Diffusion Microstructure Dataset (CDMD), then reconstructed and segmented it as we did CDMD `sub_013`. We corrected one cortical label and the position of the subthalamic nucleus. All group maps registered to the template met the criteria set for CDMD except the visual field map and the stroke cases, which are not published on it. Averaging smooths the folds and blurs small structures, so the anatomy is that of no individual.

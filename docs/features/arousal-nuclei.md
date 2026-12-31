@@ -1,3 +1,7 @@
+---
+search_title: Brainstem arousal nuclei in 3D
+---
+
 # Arousal nuclei
 
 Planum displays ten brainstem nuclei that sustain wakefulness, segmented with FreeSurfer's SegmentAAN (Olchanyi et al., 2025; [doi:10.1002/hbm.70357](https://doi.org/10.1002/hbm.70357); Fig. 1). We compared SegmentAAN with registration of the Harvard Ascending Arousal Network Atlas 2.0, using acceptance criteria fixed before either method was run. In the subject, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), the centroids of the three nuclei that NextBrain also labels lay 0.44–1.23 mm from NextBrain's with SegmentAAN (limit, 3 mm). Neither method met our criterion for containment in the brainstem, and we changed that criterion twice after seeing the results. We report the results before and after both changes. A mask shows the approximate location of a nucleus and not its outline in the subject.

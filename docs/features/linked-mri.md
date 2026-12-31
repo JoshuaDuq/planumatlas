@@ -1,3 +1,7 @@
+---
+search_title: Labelled brain MRI linked to a 3D atlas
+---
+
 # Linked MRI
 
 **Linked MRI** displays the subject's own T1-weighted (T1) magnetic resonance imaging (MRI) scan in three orthogonal planes, around a crosshair shared with the 3D cut (Fig. 1a). The planes are resampled from the conformed 1 mm scan of the FreeSurfer reconstruction, which we publish unchanged with its subcortical segmentation (aseg). Labels, maps and tracts shown on the 3D model can be drawn over the scan. The scan is neither normalised nor sharpened, and within the display window grey is proportional to T1 signal. We measured the window for each subject (level 97.45 and width 181.1 for `sub_013` of the MGH Connectome Diffusion Microstructure Dataset, CDMD). Because the scans have no common intensity scale, grey levels cannot be compared across subjects. On the [MNI template](mni-template.md), the planes show an average of 152 people's scans.

@@ -1,3 +1,7 @@
+---
+search_title: Stroke lesion segmentation on a T1 MRI scan
+---
+
 # Lesions in a scan
 
 When a user opens a T1-weighted (T1) scan of a person with an old stroke, Planum can outline the lesion, fill it before the cortical surfaces are fitted and display it as a structure of its own (Figs. 1 and 2). SynthStroke suggests the outline in the browser and the user must check it, or the user supplies a mask. The option is off by default. In 12 chronic left-hemisphere strokes of 8–158 cm³, chosen because they were visible on the scan, the suggested outline had a median Dice overlap coefficient (Dice) of 0.78 with the published masks, and nothing was suggested in 21 healthy adults. It outlined only two of six tumours at a Dice of at least 0.5 and none of six focal cortical dysplasias, so it is offered for old strokes only. Surfaces and atlas borders within 10 mm of a lesion remain unreliable, and no thickness is given there. The results are research estimates and must not be used for diagnosis.

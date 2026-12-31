@@ -1,3 +1,7 @@
+---
+search_title: Sagittal, coronal and axial brain sections in 3D
+---
+
 # Sections and cuts
 
 The **Section** tool cuts the three-dimensional model with a sagittal, coronal, axial or oblique plane and shows the anatomy on the cut face (Fig. 1). The outlines on a cut are intersections of the plane with the subject's own pial, white-matter and structure surfaces. The labels come from published volumes, either on the subject's 1 mm FreeSurfer grid or in 0.8 mm blocks of its NextBrain segmentation, and follow the atlas, colouring and internal anatomy of the model. For `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), the Destrieux volume is identical to its FreeSurfer source, and the blocks match 96.4% of the voxels of the 0.4 mm NextBrain grid, background included. The HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany labels on a cut are surface labels that we projected into the cortical ribbon.
