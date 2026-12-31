@@ -96,6 +96,8 @@ jobs:
               # The pages the app links to (methods.test.ts).
               - docs/index.md
               - docs/features/**
+              # Written from the catalogue (deficit-pages.test.ts).
+              - docs/deficits/**
               - docs/reference/privacy.md
               - scripts/published-version.mjs
               - scripts/published-version.test.mjs

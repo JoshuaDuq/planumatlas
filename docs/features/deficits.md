@@ -1,6 +1,12 @@
+---
+search_title: How lesion studies of deficits were mapped to brain regions
+---
+
 # Deficits
 
 We compiled a catalogue of 222 acquired deficits in adults and mapped them to the atlas regions that published studies of patients associate with them (Fig. 1). The catalogue contains 597 findings from 1,621 PubMed-indexed studies. Each finding cites the studies that support it and any that qualify it, and states its limitations and how the reported anatomy was converted to atlas regions. We mapped 388 findings to 185 distinct regions. The other 209 have no region, because their anatomy or evidence did not meet the criteria below. The catalogue is a curated selection of the literature and does not result from a systematic review. Its clinical accuracy has not been validated, and it does not predict the deficit of an individual patient.
+
+The [deficit catalogue](../deficits/index.md) lists every deficit. The 191 deficits with at least two findings each have a page with the regions, findings and studies.
 
 ```{figure} figures/deficits-1-light.webp
 :alt: Three panels. a, a brain seen from the right with an opaque beige cortex, the superior frontal gyrus painted magenta and the inferior frontal opercular and triangular parts green, above a key of the two findings with colours. b, the same view with the cortex hidden, in which both putamina and the right caudate and pallidum are painted green among unpainted deep structures. c, the side panel showing the finding "Chronic impairment of emotional speech expression" with its regions, reported finding, and study design and limitations.
@@ -87,15 +93,16 @@ Mapped regions are atlas labels and do not show the extent of a lesion. A parcel
 ## Code availability
 
 Code
-: [`web/src/lib/core/clinical/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/clinical) (record checks and search), [`web/src/features/deficits/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/features/deficits) (display), [`scripts/fetch_references.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_references.py) (citation records)
+: [`web/src/lib/core/clinical/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/clinical) (record checks and search), [`web/src/features/deficits/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/features/deficits) (display), [`scripts/fetch_references.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_references.py) (citation records), [`web/build/deficit-pages.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/build/deficit-pages.ts) (pages of the deficit catalogue)
 
 Data
 : [`data/neuropsychology.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/neuropsychology.yaml) (catalogue), [`data/reference-records.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/reference-records.json) (citation records)
 
 Tests
-: `web/src/lib/core/clinical/*.test.ts`, `web/src/lib/core/learning/references.test.ts`
+: `web/src/lib/core/clinical/*.test.ts`, `web/src/lib/core/learning/references.test.ts`, `web/build/deficit-pages.test.ts`
 
 ```bash
 uv run python scripts/fetch_references.py   # rewrites the citation records from PubMed, Crossref and DataCite
-npm test --prefix web -- clinical references
+npm run deficit-pages --prefix web          # rewrites the pages of the deficit catalogue
+npm test --prefix web -- clinical references deficit-pages
 ```

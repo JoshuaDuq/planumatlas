@@ -32,6 +32,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   grey as the internal capsule on the individual's scan, and that the MNI template shows their borders better.
 - A privacy page lists what the viewer keeps in the browser and which other servers it contacts. The ⋯
   menu links to it.
+- A [deficit catalogue](https://planumatlas.com/docs/deficits/index.html) in the documentation, with a page
+  for each deficit that has at least two findings. The page gives the brain regions, the findings with their
+  limitations, and the studies.
 
 ### Changed
 

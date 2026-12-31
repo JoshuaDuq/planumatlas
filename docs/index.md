@@ -98,6 +98,7 @@ This choice has two costs. One brain cannot show how much people differ, and its
 
 - [Functions](features/functions.md)
 - [Deficits](features/deficits.md)
+- [Deficit catalogue](deficits/index.md)
 - [Circuits](features/circuits.md)
 - [Visual field map](features/visual-field-map.md)
 - [Stroke cases](features/stroke-cases.md)
@@ -193,6 +194,7 @@ features/language-network
 
 features/functions
 features/deficits
+deficits/index
 features/circuits
 features/visual-field-map
 features/stroke-cases
