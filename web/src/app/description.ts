@@ -9,7 +9,9 @@ import type { MissingWebgl } from './webgl-check.ts';
 export function showDescription(description: HTMLElement, missing: MissingWebgl): void {
   document.getElementById('app')!.remove();
   const lang = document.documentElement.lang as Language;
-  const message = document.createElement('p');
+  // Kept out of search snippets by an attribute Google reads on a div, span or section, not on a p.
+  const message = document.createElement('div');
+  message.dataset.nosnippet = '';
   message.id = 'missing-webgl';
   message.lang = lang;
   message.textContent = t(lang, 'errors')[missing];

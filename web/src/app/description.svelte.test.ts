@@ -34,6 +34,8 @@ test.each(['en', 'fr'] as const)('is shown with what the viewer lacks (%s)', asy
   const message = page.getByText(t(lang, 'errors').webgl2);
   await expect.element(message).toBeVisible();
   await expect.element(message).toHaveAttribute('lang', lang);
+  // A search result quotes the description, never this message. Google reads the mark on these alone.
+  expect(message.element().matches(':is(span, div, section)[data-nosnippet]')).toBe(true);
   // The mount point holds the window's height, which would push the text off a phone's screen.
   expect(document.getElementById('app')).toBeNull();
   await expectAxeClean();
