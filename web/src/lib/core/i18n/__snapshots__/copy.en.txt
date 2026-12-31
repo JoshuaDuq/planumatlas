@@ -1906,20 +1906,6 @@
   }
  },
  "connectivity": {
-  "heading": "Functional connectivity (resting fMRI)",
-  "strongest": "Strongest correlations",
-  "paint": "Paint on the brain",
-  "shown": [
-   "[\"Alpha\"] → \"The brain shows resting connectivity with Alpha.\"",
-   "[\"\"] → \"The brain shows resting connectivity with .\""
-  ],
-  "note": [
-   "[\"Alpha\",\"\"] → \"Group average of Alpha healthy adults aged  (Human Connectome Project) at rest: the correlation between each pair of Julich-Brain areas’ BOLD signals. A correlation is not a connection. r also rises with the size of the two areas, so large areas rank high more often. Values depend on preprocessing; here no global signal was regressed, so nearly every pair correlates positively.\"",
-   "[\"\",\"Alpha\"] → \"Group average of  healthy adults aged Alpha (Human Connectome Project) at rest: the correlation between each pair of Julich-Brain areas’ BOLD signals. A correlation is not a connection. r also rises with the size of the two areas, so large areas rank high more often. Values depend on preprocessing; here no global signal was regressed, so nearly every pair correlates positively.\""
-  ],
-  "basis": "Measured on Julich-Brain’s volumetric map in MNI152 space, not in this brain; each area takes the parcel of its name.",
-  "dataset": "Dataset (EBRAINS)",
-  "paper": "Paper (Domhof et al. 2021)",
   "keyTitle": [
    "[\"Alpha\"] → \"Resting connectivity with Alpha\"",
    "[\"\"] → \"Resting connectivity with \""
@@ -2985,6 +2971,22 @@
    "[\"Alpha\"] → \"Julich-Brain Alpha (Amunts et al. 2020), CC BY-NC-SA 4.0\"",
    "[\"\"] → \"Julich-Brain  (Amunts et al. 2020), CC BY-NC-SA 4.0\""
   ]
+ },
+ "connectivityPanel": {
+  "heading": "Functional connectivity (resting fMRI)",
+  "strongest": "Strongest correlations",
+  "paint": "Paint on the brain",
+  "shown": [
+   "[\"Alpha\"] → \"The brain shows resting connectivity with Alpha.\"",
+   "[\"\"] → \"The brain shows resting connectivity with .\""
+  ],
+  "note": [
+   "[\"Alpha\",\"\"] → \"Group average of Alpha healthy adults aged  (Human Connectome Project) at rest: the correlation between each pair of Julich-Brain areas’ BOLD signals. A correlation is not a connection. r also rises with the size of the two areas, so large areas rank high more often. Values depend on preprocessing; here no global signal was regressed, so nearly every pair correlates positively.\"",
+   "[\"\",\"Alpha\"] → \"Group average of  healthy adults aged Alpha (Human Connectome Project) at rest: the correlation between each pair of Julich-Brain areas’ BOLD signals. A correlation is not a connection. r also rises with the size of the two areas, so large areas rank high more often. Values depend on preprocessing; here no global signal was regressed, so nearly every pair correlates positively.\""
+  ],
+  "basis": "Measured on Julich-Brain’s volumetric map in MNI152 space, not in this brain; each area takes the parcel of its name.",
+  "dataset": "Dataset (EBRAINS)",
+  "paper": "Paper (Domhof et al. 2021)"
  },
  "donor": {
   "heading": "Donor tissue",

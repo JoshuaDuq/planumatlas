@@ -14,6 +14,7 @@
     type FunctionalConnectivity,
   } from '../../lib/core/catalog/functional-connectivity.ts';
   import { decimal } from '../../lib/core/format.ts';
+  import * as words from '../../lib/core/i18n/areas/connectivityPanel.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
@@ -44,7 +45,7 @@
   const SHOWN = 10;
   let open = $state(false);
 
-  const copy = $derived(t(lang, 'connectivity'));
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
   // Partners lie on both sides, so each name carries its hemisphere.
   const name = (id: string) => {
     const { region: area, label } = catalog.get(id)!;

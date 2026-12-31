@@ -133,7 +133,7 @@ test('every area file is composed into both languages, once', () => {
   // Loaded on demand: the template's wording with that brain (`loadTemplateCopy`), the tour's with the
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,
   // the network matrix's with its dialog, the body map, language network and visual field panels' with the panel, a coordinate's Julich-Brain
-  // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the stimulation, boundary, layer, network and agreement sections' with the section, the Statistics sheet's with
+  // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the connectivity, stimulation, boundary, layer, network and agreement sections' with the section, the Statistics sheet's with
   // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay popover's and region table's
   // with the Overlay tool. The lesion report's, the atlas overlap's, the provenance sheet's, the shortcuts dialog's, the receptor and disorder sections' and the scan's tissue names load with what shows them.
   // Each comparison or finder dialog's wording loads with the dialog.
@@ -174,6 +174,7 @@ test('every area file is composed into both languages, once', () => {
           'shortcuts',
           'receptors',
           'disordersPanel',
+          'connectivityPanel',
           'mri',
           'bilateral-effects',
           'cerebellar-lobules',

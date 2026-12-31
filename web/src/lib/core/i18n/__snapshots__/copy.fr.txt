@@ -1906,20 +1906,6 @@
   }
  },
  "connectivity": {
-  "heading": "Connectivité fonctionnelle (IRMf de repos)",
-  "strongest": "Corrélations les plus fortes",
-  "paint": "Peindre sur le cerveau",
-  "shown": [
-   "[\"Alpha\"] → \"Le cerveau montre la connectivité de repos avec Alpha.\"",
-   "[\"\"] → \"Le cerveau montre la connectivité de repos avec .\""
-  ],
-  "note": [
-   "[\"Alpha\",\"\"] → \"Moyenne de groupe de Alpha adultes en bonne santé âgés de  ans (Human Connectome Project), au repos<NNBSP>: la corrélation entre les signaux BOLD de chaque paire d’aires de Julich-Brain. Une corrélation n’est pas une connexion. r croît aussi avec la taille des deux aires, si bien que les grandes aires sont plus souvent bien classées. Les valeurs dépendent du prétraitement<NNBSP>; ici, aucun signal global n’a été régressé, si bien que presque toutes les paires sont corrélées positivement.\"",
-   "[\"\",\"Alpha\"] → \"Moyenne de groupe de  adultes en bonne santé âgés de Alpha ans (Human Connectome Project), au repos<NNBSP>: la corrélation entre les signaux BOLD de chaque paire d’aires de Julich-Brain. Une corrélation n’est pas une connexion. r croît aussi avec la taille des deux aires, si bien que les grandes aires sont plus souvent bien classées. Les valeurs dépendent du prétraitement<NNBSP>; ici, aucun signal global n’a été régressé, si bien que presque toutes les paires sont corrélées positivement.\""
-  ],
-  "basis": "Mesurée sur la carte volumique de Julich-Brain dans l’espace MNI152, pas dans ce cerveau<NNBSP>; chaque aire prend la parcelle de son nom.",
-  "dataset": "Jeu de données (EBRAINS)",
-  "paper": "Article (Domhof et al. 2021)",
   "keyTitle": [
    "[\"Alpha\"] → \"Connectivité de repos avec Alpha\"",
    "[\"\"] → \"Connectivité de repos avec \""
@@ -2985,6 +2971,22 @@
    "[\"Alpha\"] → \"Julich-Brain Alpha (Amunts et al. 2020), CC BY-NC-SA 4.0\"",
    "[\"\"] → \"Julich-Brain  (Amunts et al. 2020), CC BY-NC-SA 4.0\""
   ]
+ },
+ "connectivityPanel": {
+  "heading": "Connectivité fonctionnelle (IRMf de repos)",
+  "strongest": "Corrélations les plus fortes",
+  "paint": "Peindre sur le cerveau",
+  "shown": [
+   "[\"Alpha\"] → \"Le cerveau montre la connectivité de repos avec Alpha.\"",
+   "[\"\"] → \"Le cerveau montre la connectivité de repos avec .\""
+  ],
+  "note": [
+   "[\"Alpha\",\"\"] → \"Moyenne de groupe de Alpha adultes en bonne santé âgés de  ans (Human Connectome Project), au repos<NNBSP>: la corrélation entre les signaux BOLD de chaque paire d’aires de Julich-Brain. Une corrélation n’est pas une connexion. r croît aussi avec la taille des deux aires, si bien que les grandes aires sont plus souvent bien classées. Les valeurs dépendent du prétraitement<NNBSP>; ici, aucun signal global n’a été régressé, si bien que presque toutes les paires sont corrélées positivement.\"",
+   "[\"\",\"Alpha\"] → \"Moyenne de groupe de  adultes en bonne santé âgés de Alpha ans (Human Connectome Project), au repos<NNBSP>: la corrélation entre les signaux BOLD de chaque paire d’aires de Julich-Brain. Une corrélation n’est pas une connexion. r croît aussi avec la taille des deux aires, si bien que les grandes aires sont plus souvent bien classées. Les valeurs dépendent du prétraitement<NNBSP>; ici, aucun signal global n’a été régressé, si bien que presque toutes les paires sont corrélées positivement.\""
+  ],
+  "basis": "Mesurée sur la carte volumique de Julich-Brain dans l’espace MNI152, pas dans ce cerveau<NNBSP>; chaque aire prend la parcelle de son nom.",
+  "dataset": "Jeu de données (EBRAINS)",
+  "paper": "Article (Domhof et al. 2021)"
  },
  "donor": {
   "heading": "Tissu d’un donneur",
