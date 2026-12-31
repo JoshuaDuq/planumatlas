@@ -119,6 +119,12 @@ Coordinates are in FreeSurfer surface RAS (right, anterior, superior) millimetre
 
 An offline Python compiler (`brain_model`) turns the reconstruction and the source atlases into meshes, label volumes and data layers. Its validator checks them against their sources and writes its measurements to `validation.json`. A WebGL 2 viewer renders them in the browser.
 
+## Citation
+
+> Duquette, J. (2026). *Planum* [Computer software]. [doi:10.5281/zenodo.24428325](https://doi.org/10.5281/zenodo.24428325). RRID:SCR_029332.
+
+This DOI resolves to the latest release. The DOI of the release in use is in [`CITATION.cff`](https://github.com/JoshuaDuq/planumatlas/blob/main/CITATION.cff). The sources of the view shown should be cited as well: **References for this view**, in the Provenance sheet, lists them as text, BibTeX or RIS. Some sources also require an [acknowledgement](reference/references.md#citation).
+
 ## Data availability
 
 The published models and tracts are in the repository under `public/models/` and `public/diffusion/`, with the measurements of each build in `validation.json` and the origin of each tract file in `provenance.json`. Third-party data keep the terms of their origin, which are listed with the required acknowledgements in [References](reference/references.md#licences).

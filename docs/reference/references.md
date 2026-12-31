@@ -423,7 +423,9 @@ Each coordinate field is derived from a registration of its template to the brai
 
 SPM12's tissue probability maps are part of SPM12 (version 7771), Copyright (C) 1991,1994-2020 Wellcome Centre for Human Neuroimaging, under the [GNU GPL 2.0 or later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html), whose text is included as [`SPM12-GPL-2.0.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/SPM12-GPL-2.0.txt). They are built from the IXI dataset, which is under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
-## Acknowledgements
+(acknowledgements)=
+(citation)=
+## Citation and acknowledgements
 
 A paper, poster or talk that shows a view from Planum should cite Planum ([`CITATION.cff`](https://github.com/JoshuaDuq/planumatlas/blob/main/CITATION.cff); RRID:SCR_029332) and the sources of that view in the bibliography. The following datasets should be cited by their DOIs as well as their papers: CDMD, Julich-Brain 3.1, the [receptor datasets](#receptor-datasets), F-TRACT, the HCP connectomes behind functional connectivity, the [BigBrain cell datasets](../features/cortical-layers.md#data), Lyu et al.'s Zenodo record and the Aphasia Recovery Cohort. **References for this view**, in the Provenance sheet, lists the sources of the current view, with the acknowledgement below if a layer derived from HCP data is shown. The list can be copied as text or saved as BibTeX or RIS.
 
