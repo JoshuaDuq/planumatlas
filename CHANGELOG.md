@@ -8,6 +8,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- **Practice**, in the **Anatomy** tab, asks where structures lie and what they are called, on deep structures,
+  cortical gyri or your highlights. Structures missed in a round can be practised again.
 - Definitions of cortical and deep regions link functions they name, such as working memory or
   face recognition, to their maps in the Functions tab. A function is linked where its map reaches
   the region, on the side shown.

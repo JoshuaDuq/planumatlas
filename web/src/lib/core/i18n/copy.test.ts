@@ -21,6 +21,7 @@ import * as lesion from './areas/lesion.ts';
 import * as lesionRegion from './areas/lesionRegion.ts';
 import * as mri from './areas/mri.ts';
 import * as overlayPopover from './areas/overlayPopover.ts';
+import * as practice from './areas/practice.ts';
 import * as provenance from './areas/provenance.ts';
 import * as receptors from './areas/receptors.ts';
 import * as disordersPanel from './areas/disordersPanel.ts';
@@ -89,6 +90,7 @@ const TABLES = {
     lesion: lesion.en,
     lesionRegion: lesionRegion.en,
     mri: mri.en,
+    practice: practice.en,
     provenance: provenance.en,
     shortcuts: shortcuts.en,
     receptors: receptors.en,
@@ -144,6 +146,7 @@ const TABLES = {
     lesion: lesion.fr,
     lesionRegion: lesionRegion.fr,
     mri: mri.fr,
+    practice: practice.fr,
     provenance: provenance.fr,
     shortcuts: shortcuts.fr,
     receptors: receptors.fr,

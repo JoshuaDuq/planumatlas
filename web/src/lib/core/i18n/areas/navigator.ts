@@ -1,6 +1,7 @@
 export const en = {
   title: 'Atlas explorer',
   clearSearch: 'Clear search',
+  practice: 'Practice',
   expandAll: 'Expand all',
   collapseAll: 'Collapse all',
   downloadTable: 'Download table as CSV',
@@ -59,6 +60,7 @@ export const en = {
 export const fr: typeof en = {
   title: 'Explorateur d’atlas',
   clearSearch: 'Effacer la recherche',
+  practice: 'Exercices',
   expandAll: 'Tout déplier',
   collapseAll: 'Tout replier',
   downloadTable: 'Télécharger le tableau en CSV',

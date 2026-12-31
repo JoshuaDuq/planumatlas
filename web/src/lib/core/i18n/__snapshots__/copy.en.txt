@@ -932,7 +932,9 @@
    "route": "Could not open the whole route.",
    "provenance": "Could not open Provenance.",
    "agreement": "Could not show segmentation agreement on the linked MRI.",
-   "networkMaps": "Could not open the network map comparison."
+   "networkMaps": "Could not open the network map comparison.",
+   "practice": "Could not show this question.",
+   "practicePanel": "Could not open practice."
   }
  },
  "footer": {
@@ -1521,6 +1523,7 @@
  "navigator": {
   "title": "Atlas explorer",
   "clearSearch": "Clear search",
+  "practice": "Practice",
   "expandAll": "Expand all",
   "collapseAll": "Collapse all",
   "downloadTable": "Download table as CSV",
@@ -4312,6 +4315,64 @@
    "ctx_lh_Medial_wall": "Medial wall",
    "ctx_rh_Medial_wall": "Medial wall"
   }
+ },
+ "practice": {
+  "title": "Practice",
+  "leave": "Leave practice",
+  "choose": "Find structures on the brain and name the coloured ones.",
+  "sets": {
+   "deep": {
+    "name": "Deep structures",
+    "about": "Basal ganglia, thalamus, limbic system, ventricles"
+   },
+   "cortex": {
+    "name": "Cortical gyri",
+    "about": "Desikan-Killiany atlas"
+   },
+   "highlights": {
+    "name": "Your highlights",
+    "about": "The regions you highlighted"
+   }
+  },
+  "short": {
+   "hypothalamus": "Hypothalamus",
+   "amygdala": "Amygdala"
+  },
+  "position": [
+   "[\"Alpha\",\"\"] → \"Alpha of \"",
+   "[\"\",\"Alpha\"] → \" of Alpha\""
+  ],
+  "left": [
+   "[\"Alpha\"] → \"Alpha left\"",
+   "[\"\"] → \" left\""
+  ],
+  "find": {
+   "mouse": "Click on the brain:",
+   "touch": "Tap on the brain:"
+  },
+  "name": "Which structure is coloured?",
+  "near": [
+   "[\"Alpha\"] → \"Close. That is: Alpha. Try right beside it.\"",
+   "[\"\"] → \"Close. That is: . Try right beside it.\""
+  ],
+  "reveal": "Show answer",
+  "right": "Correct",
+  "wrong": "Not quite.",
+  "veryClose": "Very close.",
+  "inBlue": "The answer is in blue.",
+  "answerIs": [
+   "[\"Alpha\"] → \"Answer: Alpha.\"",
+   "[\"\"] → \"Answer: .\""
+  ],
+  "yours": "Your answer",
+  "next": "Next",
+  "finish": "Finish",
+  "finished": "Round complete",
+  "missed": "To review",
+  "known": "Found or named",
+  "again": "Practise these again",
+  "newRound": "New round",
+  "another": "Choose a set"
  },
  "provenance": {
   "subject": "Subject",

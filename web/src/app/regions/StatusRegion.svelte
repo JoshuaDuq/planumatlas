@@ -57,7 +57,7 @@
       progress: current.progress,
       choosing,
     })}
-    displayChanges={tractReference
+    displayChanges={tractReference || world.practice.round
       ? []
       : displayChanges(current, world.excursions.displayBaseline, world.userMap.surface)}
     onresetdisplay={world.anatomy.resetDisplay}

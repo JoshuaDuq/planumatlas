@@ -189,6 +189,7 @@ test('every area file is composed into both languages, once', () => {
           'network-crosswalk',
           'parcel-match',
           'peaks',
+          'practice',
           'receptor-comparison',
           'sign-trace',
           'stroke-case-types',

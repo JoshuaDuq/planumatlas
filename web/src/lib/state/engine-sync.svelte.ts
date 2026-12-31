@@ -9,6 +9,7 @@ import { paintFor } from '../core/state/paint.ts';
 import type { LesionPaint } from '../core/state/paint.ts';
 import type { Engine, EngineModel, EngineTracts, SectionsState } from '../engine/api.ts';
 import type { HighlightedRegion, ModelState } from '../types/index.ts';
+import type { PracticeStore } from './practice.svelte.ts';
 import type { StrokeCasesStore } from './stroke-cases.svelte.ts';
 import type { ViewStore } from './view.svelte.ts';
 
@@ -60,6 +61,7 @@ export function syncPaint(
     strokeCases?: { readonly chosen: readonly string[] };
     /** The reader's highlights, painted while nothing else is. */
     highlights?: { readonly list: readonly HighlightedRegion[] };
+    practice?: Pick<PracticeStore, 'round'>;
   },
 ) {
   $effect.pre(() =>
@@ -70,6 +72,7 @@ export function syncPaint(
         mapsDrawn: sources.userMap?.drawnMaps.length ?? 0,
         caseDrawn: Boolean(sources.strokeCases?.chosen.length),
         highlights: sources.highlights?.list ?? [],
+        practice: sources.practice?.round?.paint,
       }),
     ),
   );

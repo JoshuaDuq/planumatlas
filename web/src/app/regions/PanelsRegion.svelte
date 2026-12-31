@@ -267,6 +267,17 @@
     if (engine.camera.viewHeld) engine.camera.frameCurrent(view.current.view as ViewName);
   }
 
+  // A practice question needs the brain and the panel together.
+  $effect(() => {
+    const round = world?.practice.round;
+    if (!round) return;
+    const { asking } = round;
+    untrack(() => {
+      if (asking) sheet?.uncover();
+      sheet?.raise();
+    });
+  });
+
   // The panels' part of the interface the controllers and the keymap reach (ports.ts).
   $effect(() => {
     if (!app || !world || !panels || !workspace || !sheet || !lists) return;
@@ -354,7 +365,7 @@
       workspace!.showDetail();
     }}
     onClear={clearContext}
-    search={label
+    search={label && !world.practice.open
       ? {
           label,
           query,
@@ -409,7 +420,9 @@
         onSearch={() => app.ports.focusSearch(current.explorer)}
         onMode={(mode) => {
           cancelCatalogueRoute();
-          void world.excursions.chooseMode(mode);
+          if (world.practice.open) {
+            void world.practice.leave().then(() => world.excursions.chooseMode(mode));
+          } else void world.excursions.chooseMode(mode);
         }}
         onClear={clearContext}
         onReturn={() => {

@@ -63,6 +63,7 @@ import {
 import { createHighlights, showOverLift } from '../lib/state/highlights.svelte.ts';
 import { highlightStatus } from '../lib/core/state/paint.ts';
 import { createLink } from '../lib/state/link.svelte.ts';
+import { createPracticeStore } from '../lib/state/practice.svelte.ts';
 import { createLessonStore } from '../lib/state/session.svelte.ts';
 import { displayShortcutStatus, type DisplayShortcut } from '../lib/state/display-state.ts';
 import { announceView, createView } from '../lib/state/view.svelte.ts';
@@ -298,6 +299,7 @@ export async function composeWorld(
         }),
       showPaint: () => showOverLift(session, lesion),
     });
+    const practice = createPracticeStore();
     syncPaint(model, view, {
       domains,
       clinical,
@@ -307,6 +309,7 @@ export async function composeWorld(
       userMap,
       strokeCases,
       highlights,
+      practice,
     });
     const mapOverlap = createMapOverlap({ engine: engine.userMap, view, userMap, domains });
     const mapReach = createMapReach({
@@ -406,6 +409,7 @@ export async function composeWorld(
         forgetScenes() {
           excursions.forget();
           anatomy.forgetFollowed();
+          practice.drop();
         },
         hidInternal: () => excursions.hidInternal,
         keepInternalHidden: excursions.keepInternalHidden,
@@ -446,7 +450,10 @@ export async function composeWorld(
     // A disposed app does nothing: the app that next follows decides from its own view (`follow`).
     const follower: ScanFollower = {
       open() {
-        if (!app.disposed) links.openScan();
+        if (app.disposed) return;
+        // The scan takes the reader's view, not a question's.
+        if (practice.round) void practice.leave().then(links.openScan);
+        else links.openScan();
       },
       // An app that shows another subject gives way to the scan only when the reader opens it.
       showPlaced(placed) {
@@ -495,6 +502,7 @@ export async function composeWorld(
       userMap,
       userScan,
       highlights,
+      practice,
       corticalLayers,
       ftract,
       regionThickness,
@@ -576,7 +584,11 @@ export async function composeWorld(
     engine.on('loadError', (error) =>
       session.notify(failureNotice(error, session.state.lang, 'whiteMatter')),
     ),
-    engine.on('pick', ({ id }) => world.anatomy.pickRegion(id)),
+    engine.on('pick', ({ id, point }) => {
+      const { round } = world.practice;
+      if (round) round.pick(id, point);
+      else world.anatomy.pickRegion(id);
+    }),
     engine.on('cameraSettled', () => world.excursions.cameraRested()),
     engine.on('visualFieldPoint', ({ reading, visualArea }) =>
       world.visualFieldMap.read(reading, visualArea),
@@ -628,7 +640,9 @@ export async function composeWorld(
           mprOpen: ports.mprOpen(),
           shortcutsOpen: ports.shortcutsOpen(),
           focusInDetail: ports.focusInDetail(),
-          tractReferenceActive: isIndependentTractReference(view.current),
+          // A practice question's scene, like the tract reference, takes the camera's keys alone.
+          tractReferenceActive:
+            isIndependentTractReference(view.current) || world.practice.round !== null,
           dissectionCanUndo,
         };
       },

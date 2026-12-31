@@ -55,6 +55,8 @@
     embedded?: boolean;
     /** The tract reference alone is shown: it has no sections, lesion or display settings. */
     tractReference: boolean;
+    /** A practice round has the stage to itself. */
+    practising?: boolean;
     /** The display settings the Display popover shows, and what it says is away from its defaults. */
     view: Omit<DisplayView, 'lang'> & Pick<View, 'spinalCordVisible' | 'namesShown'>;
     /** The surface the cortex is drawn on, which the Overlay popover also sets. */
@@ -92,6 +94,7 @@
     status,
     embedded = false,
     tractReference,
+    practising = false,
     view,
     cortexSurface,
     prepared,
@@ -108,6 +111,9 @@
     onPlate,
     onRoom,
   }: Props = $props();
+
+  /** Nothing the tools act on is the reader's to change. */
+  const toolless = $derived(tractReference || practising);
 
   const NARROW_STAGE_PX = 480;
   const uid = $props.id();
@@ -164,7 +170,7 @@
   $effect(() => {
     if (!lesionOpen) placing = false;
   });
-  $effect(() => onLesionPlacing(lesionOpen && placing && !tractReference));
+  $effect(() => onLesionPlacing(lesionOpen && placing && !toolless));
 
   let dock: HTMLElement;
   let tools: HTMLElement;
@@ -216,7 +222,7 @@
 
   /** The first tool left, or the model once the tract reference takes them all; runs before they hide. */
   function rescueFocus() {
-    const next = tractReference
+    const next = toolless
       ? dock.parentElement!.querySelector<HTMLElement>(':scope > canvas')
       : tools.querySelector<HTMLElement>('.stage-tool:not([hidden])');
     next?.focus({ preventScroll: true });
@@ -360,7 +366,7 @@
 <div
   bind:this={dock}
   class="stage-dock"
-  data-shown={shown && !tractReference}
+  data-shown={shown && !toolless}
   data-embedded={embedded ? '' : undefined}
   {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
 >
@@ -374,7 +380,7 @@
     <StagePopover
       bind:open={sectionOpen}
       tool="section"
-      hidden={tractReference}
+      hidden={toolless}
       {covered}
       style={popoverStyle}
       dialogLabelledby={sectionLabelId}
@@ -387,7 +393,7 @@
       <StagePopover
         bind:open={displayOpen}
         tool="display"
-        hidden={tractReference}
+        hidden={toolless}
         {covered}
         style={popoverStyle}
         dialogLabelledby={displayLabelId}
@@ -439,7 +445,7 @@
         bind:open={placeOpen}
         tool="place"
         offers={placeOptions.map(({ value }) => value).join(' ')}
-        hidden={tractReference}
+        hidden={toolless}
         {covered}
         style={popoverStyle}
         dialogLabelledby={placeLabelId}

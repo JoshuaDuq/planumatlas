@@ -47,6 +47,8 @@ export const en = {
     provenance: 'Could not open Provenance.',
     agreement: 'Could not show segmentation agreement on the linked MRI.',
     networkMaps: 'Could not open the network map comparison.',
+    practice: 'Could not show this question.',
+    practicePanel: 'Could not open practice.',
   },
 };
 
@@ -99,5 +101,7 @@ export const fr: typeof en = {
     provenance: 'Impossible d’ouvrir la provenance.',
     agreement: 'Impossible d’afficher l’accord des segmentations sur l’IRM liée.',
     networkMaps: 'Impossible d’ouvrir la comparaison des cartes de réseaux.',
+    practice: 'Impossible d’afficher cette question.',
+    practicePanel: 'Impossible d’ouvrir les exercices.',
   },
 };
