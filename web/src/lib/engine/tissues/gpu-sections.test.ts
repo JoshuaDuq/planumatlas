@@ -7,6 +7,7 @@ import {
   MeshBasicMaterial,
   Raycaster,
   RedIntegerFormat,
+  ShaderLib,
   Vector3,
 } from 'three';
 import { readRepoYaml } from '../../../../test/repo.ts';
@@ -17,6 +18,7 @@ import { HIGHLIGHT_LIFT } from './highlight.ts';
 import { BANDS, addSolidSources } from './solid-assets.ts';
 import { TissueSections } from './gpu-sections.ts';
 import type { CutModel } from './gpu-sections.ts';
+import { CAP_LAYER, WHOLE_CAP } from '../render/cap-layers.ts';
 import type { Appearance } from '../render/materials.ts';
 import { createWhiteMatter } from './white-matter.ts';
 
@@ -606,6 +608,29 @@ function whiteMatterFixture(parcel = 2) {
   const ray = new Raycaster(new Vector3(0.0002, 0.0002, -0.1), new Vector3(0, 0, 1));
   return { sections, model, layer, parcels, ray, frame: centeredFrame('coronal', [0, 0, 0]) };
 }
+
+test('SHADER-38 no cap discards outside the layers left out of the program Firefox on a Mac shares', () => {
+  const { sections } = whiteMatterFixture();
+  const shader: Stub = { ...ShaderLib.physical, uniforms: {} };
+  sections.solids.solids[0].cap.material.onBeforeCompile(shader);
+  const discards = (glsl: string) => glsl.match(/\bdiscard;/g)?.length ?? 0;
+  const shared = shader.fragmentShader.replace(
+    /#if !defined\(CAP_LAYERS\) \|\| \(CAP_LAYERS & (\d+)\)[^]*?#endif/g,
+    (block: string, layer: string) => (WHOLE_CAP & Number(layer) ? block : ''),
+  );
+  assert.equal(
+    discards(shader.fragmentShader),
+    3,
+    'a hidden label, an isolated and a hidden gyrus',
+  );
+  assert.equal(discards(shared), 0);
+  // The scan's programs leave the lights out: with them, NextBrain labels and two maps are too long.
+  assert.match(
+    shader.fragmentShader,
+    new RegExp(`CAP_LAYERS & ${CAP_LAYER.light}\\)\\s*#include <lights_fragment_begin>`),
+  );
+  sections.dispose();
+});
 
 test('a cut through gyral white matter answers with the parcel under the pointer', () => {
   const { sections, parcels, ray, frame } = whiteMatterFixture();

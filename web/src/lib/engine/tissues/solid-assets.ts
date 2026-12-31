@@ -12,6 +12,7 @@ import { addBoundaryEdges } from './boundary-edges.ts';
 import type { EdgeUniforms } from './boundary-edges.ts';
 import { ghostColor, stageLegible, tissueColor } from '../render/materials.ts';
 import type { Appearance } from '../render/materials.ts';
+import { CAP_LAYER, selectCapLayers } from '../render/cap-layers.ts';
 import { addMriCutAppearance, setPainted } from '../render/mri-material.ts';
 import { anatomicalMatrixWorld } from '../model/explode.ts';
 import type { MriUniforms } from '../render/mri-material.ts';
@@ -232,6 +233,24 @@ export async function loadRibbonSources(
   return sources;
 }
 
+/** The layers a cap draws now (`CAP_LAYER`). */
+function layersDrawn(
+  { sampledLabels, striatalHere }: CapUserData,
+  { capLabels, capEdges, striatal, mriUniforms, userMap }: SolidSourceAnatomy,
+  whiteMatter: WhiteMatter | null,
+): number {
+  const labelled = capLabels.capLabelsEnabled.value;
+  return (
+    (labelled && sampledLabels.value ? CAP_LAYER.labels : 0) |
+    (whiteMatter?.hides ? CAP_LAYER.hiddenGyri : 0) |
+    (labelled && capEdges.edgeEnabled.value ? CAP_LAYER.edges : 0) |
+    (striatal.striatalEnabled.value && striatalHere!.value ? CAP_LAYER.striatal : 0) |
+    (mriUniforms.scanEnabled.value ? CAP_LAYER.scan : CAP_LAYER.light) |
+    (userMap['userMapOn0']!.value ? CAP_LAYER.userMap0 : 0) |
+    (userMap['userMapOn1']!.value ? CAP_LAYER.userMap1 : 0)
+  );
+}
+
 export function addSolidSources(
   sections: SolidSections,
   sources: readonly SolidSource[],
@@ -256,6 +275,9 @@ export function addSolidSources(
       enabled: 'capLabelsEnabled',
       selected: 'capHighlightCodes.y',
     });
+    selectCapLayers(material, () =>
+      layersDrawn(material.userData as CapUserData, anatomy, sampled),
+    );
     if (source.userData['mri_registered'] === false) material.userData['tissueRelief'].value = 0;
     sections.add(source, material, band);
   }

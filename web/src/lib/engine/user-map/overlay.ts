@@ -3,6 +3,7 @@ import type { IUniform, Material, WebGLProgramParametersWithUniforms, WebGLRende
 import { COLOUR_SCALES, MAP_SLOTS } from '../../core/user-map/display.ts';
 import type { MapDisplay, MapOverlap } from '../../core/user-map/display.ts';
 import type { Grid } from '../../core/user-map/sampling.ts';
+import { CAP_LAYER, inCapLayer } from '../render/cap-layers.ts';
 import { ANATOMICAL_WORLD, EXPLODE_SHIFT_UNIFORM, explodeShift } from '../model/explode.ts';
 
 /** Where the map has no value: GLSL cannot be trusted to keep a NaN through a fast-math compile. */
@@ -318,8 +319,11 @@ export function addUserMapToCap(material: Material, uniforms: UserMapUniforms): 
       `
         if (${USER_MAP_ANY_ON}) {
           ${SLOTS.map(
-            (slot) => `vec4 userMapMapped${slot} =
-            userMapOn${slot} ? userMapColour${slot}(userMapAt${slot}(sourceWorld)) : vec4(0.0);`,
+            (slot) => `vec4 userMapMapped${slot} = vec4(0.0);
+          ${inCapLayer(
+            CAP_LAYER[`userMap${slot}` as 'userMap0' | 'userMap1'],
+            `if (userMapOn${slot}) userMapMapped${slot} = userMapColour${slot}(userMapAt${slot}(sourceWorld));`,
+          )}`,
           ).join('\n')}
           if (userMapGreys()) outgoingLight = vec3(dot(outgoingLight, ${LUMA}));
           ${stackUserMaps('outgoingLight')}
@@ -328,7 +332,7 @@ export function addUserMapToCap(material: Material, uniforms: UserMapUniforms): 
       `,
     );
   };
-  material.customProgramCacheKey = () => `${key}-user-map-v7`;
+  material.customProgramCacheKey = () => `${key}-user-map-v8`;
 }
 
 /**

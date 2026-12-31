@@ -1,5 +1,6 @@
 import { Matrix4, Vector3 } from 'three';
 import type { Data3DTexture, DataTexture, IUniform, Material } from 'three';
+import { CAP_LAYER, inCapLayer } from '../render/cap-layers.ts';
 import { patchShader } from '../render/shader-patch.ts';
 import { LABEL_AT } from './label-sampling.ts';
 
@@ -72,7 +73,7 @@ vec3 striatalColour(vec3 rgb, vec3 world) {
 /** Let a cap take the striatal network colour where its solid is a striatal structure. */
 export function addStriatalOverlay(material: Material, uniforms: StriatalUniforms): void {
   material.userData.striatalHere = { value: false };
-  patchShader(material, 'striatal-v1', (shader) => {
+  patchShader(material, 'striatal-v2', (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.striatalHere = material.userData.striatalHere;
     shader.fragmentShader = `
@@ -81,7 +82,10 @@ export function addStriatalOverlay(material: Material, uniforms: StriatalUniform
       ${shader.fragmentShader}`.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
-        if (striatalHere) diffuseColor.rgb = striatalColour(diffuseColor.rgb, sourceWorld);`,
+        ${inCapLayer(
+          CAP_LAYER.striatal,
+          'if (striatalHere) diffuseColor.rgb = striatalColour(diffuseColor.rgb, sourceWorld);',
+        )}`,
     );
   });
 }

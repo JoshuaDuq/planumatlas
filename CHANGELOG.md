@@ -90,6 +90,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- In Firefox on a Mac, opening a section no longer freezes the page, and a cut brain turns smoothly.
 - Links from a definition to a deep structure, such as the thalamus, keep the cortex and show the
   structure through it.
 - Small nuclei chosen by name in **By system**, such as the globus pallidus, are shown through the

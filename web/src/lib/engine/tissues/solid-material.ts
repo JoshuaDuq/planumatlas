@@ -1,9 +1,14 @@
 import { DoubleSide, MeshPhysicalMaterial, Vector3 } from 'three';
 import type { Data3DTexture, IUniform, Matrix4, WebGLProgramParametersWithUniforms } from 'three';
+import { CAP_LAYER, inCapLayer } from '../render/cap-layers.ts';
 import type { Appearance } from '../render/materials.ts';
 import { HIGHLIGHT_CHUNK } from './highlight.ts';
 import { WHITE_MATTER_LIFT, WHITE_MATTER_UNIFORMS } from './white-matter.ts';
 import type { WhiteMatter } from './white-matter.ts';
+
+const LIGHTS = `	#include <lights_fragment_begin>
+	#include <lights_fragment_maps>
+	#include <lights_fragment_end>`;
 
 /** The registered MRI a solid's cap is varied by. */
 export interface SolidAnatomy {
@@ -98,13 +103,17 @@ export function createSolidMaterial(
         '#include <normal_fragment_maps>',
         `
         #include <normal_fragment_maps>
-        vec3 gradient = intensityGradient(mriVoxel);
+        ${inCapLayer(
+          CAP_LAYER.light,
+          `vec3 gradient = intensityGradient(mriVoxel);
         vec3 tangentGradient = gradient - normal * dot(gradient, normal);
-        normal = normalize(normal - tissueRelief * tangentGradient * faceDirection);
+        normal = normalize(normal - tissueRelief * tangentGradient * faceDirection);`,
+        )}
       `,
-      );
+      )
+      .replace(LIGHTS, inCapLayer(CAP_LAYER.light, LIGHTS));
   };
   material.customProgramCacheKey = () =>
-    `native-solid-tissue-v3${whiteMatter ? '-white-matter' : ''}`;
+    `native-solid-tissue-v4${whiteMatter ? '-white-matter' : ''}`;
   return material;
 }

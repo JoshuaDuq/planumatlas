@@ -2,6 +2,7 @@ import { DataTexture, NearestFilter, RedFormat, UnsignedByteType } from 'three';
 import type { IUniform, Material } from 'three';
 import { SOFT_SHARE } from '../../core/catalog/boundary-certainty.ts';
 import type { BoundaryCertainty } from '../../core/catalog/boundary-certainty.ts';
+import { CAP_LAYER, inCapLayer } from '../render/cap-layers.ts';
 import { patchShader } from '../render/shader-patch.ts';
 import { LABEL_AT } from './label-sampling.ts';
 
@@ -66,7 +67,7 @@ export function addBoundaryEdges(
   uniforms: EdgeUniforms,
   source: EdgeSource,
 ): void {
-  patchShader(material, 'boundary-edges', (shader) => {
+  patchShader(material, 'boundary-edges-v2', (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = `
       uniform bool edgeEnabled;
@@ -97,8 +98,9 @@ export function addBoundaryEdges(
       )
       .replace(
         '#include <opaque_fragment>',
-        `
-        if (edgeEnabled && (${source.enabled})) {
+        `${inCapLayer(
+          CAP_LAYER.edges,
+          `if (edgeEnabled && (${source.enabled})) {
           mat3 toVoxel = mat3(${source.toLabels});
           vec3 at = (${source.toLabels} * vec4(sourceWorld, 1.0)).xyz;
           vec3 sx = toVoxel * edgeDx * edgeWidth;
@@ -122,7 +124,8 @@ export function addBoundaryEdges(
               : vec4(share >= edgeSoft ? dashInk : vec3(0.002), 0.95);
             outgoingLight = mix(outgoingLight, ink.rgb, ink.a);
           }
-        }
+        }`,
+        )}
         #include <opaque_fragment>
       `,
       );
