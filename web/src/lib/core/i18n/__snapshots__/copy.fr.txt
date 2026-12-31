@@ -1470,6 +1470,7 @@
    "anatomy": "sujet",
    "atlas": "atlas",
    "system": "système",
+  "lesionRemoved": "Lésion simulée retirée.",
    "detail": "anatomie interne",
    "region": "région sélectionnée",
    "isolate": "région isolée",
