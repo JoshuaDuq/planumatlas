@@ -9,17 +9,19 @@ After brain injury, a person may remain convinced that a place exists in two loc
 
 ## Brain regions associated with reduplicative paramnesia for places
 
-Published studies of patients associate reduplicative paramnesia for places with damage to the right thalamus, right precentral gyrus and right supramarginal gyrus. This page summarises 4 findings from 4 lesion-mapping studies and 3 case reports.
+The lesion-mapping evidence on reduplicative paramnesia for places is not mapped to a region: [Controlled focal-lesion comparison](#reduplicative-right-dlpfc) (one lesion-mapping study, n = 22) and [Spatial delusions in acute right stroke](#reduplicative-stroke-disconnection) (one lesion-mapping study, n = 297). The mapped evidence is limited to single cases, with damage to the right thalamus, right precentral gyrus and right supramarginal gyrus.
 
-For [Hospital misidentified as home after right stroke](#reduplicative-right-mca-case), a reported site (right inferior frontal gyrus and insula) is not mapped to a region. No region is mapped for [Controlled focal-lesion comparison](#reduplicative-right-dlpfc) or [Spatial delusions in acute right stroke](#reduplicative-stroke-disconnection).
+For [Hospital misidentified as home after right stroke](#reduplicative-right-mca-case), a reported site (right inferior frontal gyrus and insula) is not mapped to a region.
+
+This page summarises 4 findings from 4 lesion-mapping studies and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=reduplicative-paramnesia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Right | [Place misidentification after right thalamic haemorrhage](#reduplicative-right-thalamic-haemorrhage) |
-| Precentral gyrus | Frontal | Right | [Hospital misidentified as home after right stroke](#reduplicative-right-mca-case) |
-| Supramarginal gyrus | Parietal | Right | [Hospital misidentified as home after right stroke](#reduplicative-right-mca-case) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, right | [Place misidentification after right thalamic haemorrhage](#reduplicative-right-thalamic-haemorrhage): 2 case reports |
+| Precentral gyrus, right | [Hospital misidentified as home after right stroke](#reduplicative-right-mca-case): 1 case report |
+| Supramarginal gyrus, right | [Hospital misidentified as home after right stroke](#reduplicative-right-mca-case): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

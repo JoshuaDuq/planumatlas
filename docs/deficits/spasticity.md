@@ -9,15 +9,15 @@ In spasticity, the faster a muscle is stretched passively, the stronger the exag
 
 ## Brain regions associated with post-stroke spasticity
 
-Published studies of patients associate post-stroke spasticity with damage to the left and right putamen. This page summarises 2 findings from 7 lesion-mapping studies.
+Lesion-mapping studies (n = 39–97) link post-stroke spasticity to damage to the putamen on one or both sides. The finding [Hand flexor spasticity and subcortical white matter](#spasticity-corticospinal) (one lesion-mapping study, n = 53) is not mapped to a region.
 
-No region is mapped for [Hand flexor spasticity and subcortical white matter](#spasticity-corticospinal).
+This page summarises 2 findings from 7 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=spasticity).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Putamen | Basal ganglia | Left and right | [Putaminal lesions and upper-limb spasticity](#spasticity-putamen) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Putamen, left and right | [Putaminal lesions and upper-limb spasticity](#spasticity-putamen): 3 lesion-mapping studies (n = 39–97) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

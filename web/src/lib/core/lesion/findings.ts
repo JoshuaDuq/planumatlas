@@ -9,6 +9,7 @@ type Side = 'left' | 'right';
 interface Finding {
   id: string;
   laterality: 'left' | 'right' | 'bilateral' | 'either';
+  both_sides_injured?: true;
   mappings: readonly { region: string }[];
 }
 
@@ -30,6 +31,8 @@ export interface RankedFinding<F extends Finding = Finding> {
   share: number;
   /** A bilateral finding the lesion reaches on this side only, midline aside; null otherwise. */
   oneSide: Side | null;
+  /** The lesion is on one side, and every patient behind the finding was injured on both. */
+  needsBothSides: boolean;
 }
 
 const sideOf = (region: string): string => region.split(':')[1]!;
@@ -96,7 +99,7 @@ export function unreachable<F extends Pick<Finding, 'mappings'>>(
 
 /**
  * The findings that cite a region the lesion reaches, ranked by how much of a cited region lies
- * inside it. Overlap with a cited region is all this says: it predicts no deficit.
+ * inside it, those that a lesion on one side does not match last. Overlap with a cited region is all this says: it predicts no deficit.
  */
 export function rankFindings<F extends Finding>(
   associations: readonly F[],
@@ -128,9 +131,11 @@ export function rankFindings<F extends Finding>(
       cited: association.mappings.length,
       share: reached[0]!.share,
       oneSide,
+      needsBothSides:
+        association.both_sides_injured === true && (lesioned.size === 1 || oneSide !== null),
     });
   }
-  ranked.sort((a, b) => b.share - a.share);
+  ranked.sort((a, b) => Number(a.needsBothSides) - Number(b.needsBothSides) || b.share - a.share);
   return {
     shown: ranked.filter((row) => row.share >= SLIGHT_SHARE),
     slight: ranked.filter((row) => row.share < SLIGHT_SHARE),

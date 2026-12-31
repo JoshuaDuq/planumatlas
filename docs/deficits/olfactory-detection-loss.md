@@ -9,15 +9,15 @@ A brain injury can reduce sensitivity to odours (hyposmia) or abolish it (anosmi
 
 ## Brain regions associated with acquired olfactory detection impairment
 
-Published studies of patients associate acquired olfactory detection impairment with damage to the right orbital gyri. This page summarises 2 findings from 3 case series and 2 case reports.
+The case-series evidence on acquired olfactory detection impairment is not mapped to a region: [Reduced odour sensitivity after unilateral anterior temporal resection](#olfactory-detection-loss-left-anterior-temporal) (one case series, n = 57). The mapped evidence is a single case, with damage to the right orbital gyri.
 
-No region is mapped for [Reduced odour sensitivity after unilateral anterior temporal resection](#olfactory-detection-loss-left-anterior-temporal).
+This page summarises 2 findings from 3 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=olfactory-detection-loss).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Orbital gyri | Frontal | Right | [Anosmia after a right orbitofrontal contusion](#olfactory-detection-loss-right-orbitofrontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Orbital gyri, right | [Anosmia after a right orbitofrontal contusion](#olfactory-detection-loss-right-orbitofrontal): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

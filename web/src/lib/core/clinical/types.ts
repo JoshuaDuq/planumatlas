@@ -65,6 +65,8 @@ export interface ClinicalAssociation {
   undrawn?: Translated;
   /** `either`: each patient's injury is on one side, left in some and right in others. */
   laterality: 'left' | 'right' | 'bilateral' | 'either';
+  /** With `bilateral` only: every supporting patient had both sides injured, or one injured and the other underperfused. */
+  both_sides_injured?: true;
   evidence: readonly ClinicalEvidence[];
   mappings: readonly ClinicalMapping[];
 }

@@ -9,16 +9,18 @@ When looking to the side, the eye that should turn towards the nose moves too sl
 
 ## Brain regions associated with internuclear ophthalmoplegia
 
-Published studies of patients associate internuclear ophthalmoplegia with damage to the left pons and left pontine nucleus. This page summarises 3 findings from 3 lesion-mapping studies, 3 case series and 1 case report.
+The lesion-mapping and case-series evidence on internuclear ophthalmoplegia is not mapped to a region: [Infarcts at several levels of the pons and midbrain](#internuclear-ophthalmoplegia-brainstem) (one lesion-mapping study, n = 42; one case series, n = 30) and [The affected eye and the side of the infarct](#internuclear-ophthalmoplegia-ipsilateral) (case series, n = 4). The mapped evidence is a single case, with damage to the left pons and left pontine nucleus.
 
-For [Outward deviation of the affected eye after a pontine infarct](#internuclear-ophthalmoplegia-pontine-exotropia), a reported site (medial longitudinal fasciculus) is not mapped to a region. No region is mapped for [Infarcts at several levels of the pons and midbrain](#internuclear-ophthalmoplegia-brainstem) or [The affected eye and the side of the infarct](#internuclear-ophthalmoplegia-ipsilateral).
+For [Outward deviation of the affected eye after a pontine infarct](#internuclear-ophthalmoplegia-pontine-exotropia), a reported site (medial longitudinal fasciculus) is not mapped to a region.
+
+This page summarises 3 findings from 3 lesion-mapping studies, 3 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=internuclear-ophthalmoplegia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Left | [Outward deviation of the affected eye after a pontine infarct](#internuclear-ophthalmoplegia-pontine-exotropia) |
-| Pontine nucleus | Brainstem | Left | [Outward deviation of the affected eye after a pontine infarct](#internuclear-ophthalmoplegia-pontine-exotropia) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, left | [Outward deviation of the affected eye after a pontine infarct](#internuclear-ophthalmoplegia-pontine-exotropia): 1 case report |
+| Pontine nucleus, left | [Outward deviation of the affected eye after a pontine infarct](#internuclear-ophthalmoplegia-pontine-exotropia): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -81,11 +83,11 @@ Evidence
 - [Dysarthria](dysarthria.md) (pons, pontine nucleus)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons, pontine nucleus)
 - [Locked-in syndrome](locked-in.md) (pons, pontine nucleus)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons, pontine nucleus)
 - [Volitional facial paresis](volitional-facial-paresis.md) (pons, pontine nucleus)
 - [Spontaneous upbeat nystagmus](upbeat-nystagmus.md) (pons, pontine nucleus)
 - [Symptomatic palatal tremor](symptomatic-palatal-tremor.md) (pons)
 - [Holmes tremor](holmes-tremor.md) (pons)
-- [Gaze-evoked nystagmus](gaze-evoked-nystagmus.md) (pons)
 
 A shared region does not establish that the lesions overlap.
 

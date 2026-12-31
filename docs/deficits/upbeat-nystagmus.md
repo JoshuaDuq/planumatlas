@@ -9,17 +9,17 @@ Even when looking straight ahead, both eyes drift slowly downwards and make quic
 
 ## Brain regions associated with spontaneous upbeat nystagmus
 
-Published studies of patients associate spontaneous upbeat nystagmus with damage to the left and right myelencephalon (medulla oblongata), left and right pons and left and right pontine nucleus. This page summarises 3 findings from 3 case series and 2 case reports.
+One case series (n = 3–6) describes spontaneous upbeat nystagmus with damage to the myelencephalon (medulla oblongata), pons and pontine nucleus on one or both sides. The finding [Other sites in posterior circulation stroke](#upbeat-nystagmus-posterior-circulation) (one case series, n = 8) is not mapped to a region.
 
-No region is mapped for [Other sites in posterior circulation stroke](#upbeat-nystagmus-posterior-circulation).
+This page summarises 3 findings from 3 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=upbeat-nystagmus).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Myelencephalon (medulla oblongata) | Brainstem | Left and right | [Upbeat nystagmus after medullary injury](#upbeat-nystagmus-medulla) |
-| Pons | Brainstem | Left and right | [Upbeat nystagmus after pontine infarction](#upbeat-nystagmus-pons) |
-| Pontine nucleus | Brainstem | Left and right | [Upbeat nystagmus after pontine infarction](#upbeat-nystagmus-pons) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Myelencephalon (medulla oblongata), left and right | [Upbeat nystagmus after medullary injury](#upbeat-nystagmus-medulla): 1 case series (n = 6) |
+| Pons, left and right | [Upbeat nystagmus after pontine infarction](#upbeat-nystagmus-pons): 1 case series (n = 3) |
+| Pontine nucleus, left and right | [Upbeat nystagmus after pontine infarction](#upbeat-nystagmus-pons): 1 case series (n = 3) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -80,11 +80,11 @@ Evidence
 - [Symptomatic palatal tremor](symptomatic-palatal-tremor.md) (myelencephalon (medulla oblongata), pons, pontine nucleus)
 - [Dysarthria](dysarthria.md) (pons, pontine nucleus)
 - [Locked-in syndrome](locked-in.md) (pons, pontine nucleus)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons, pontine nucleus)
 - [Gaze-evoked nystagmus](gaze-evoked-nystagmus.md) (myelencephalon (medulla oblongata), pons)
 - [Volitional facial paresis](volitional-facial-paresis.md) (pons, pontine nucleus)
 - [Ocular tilt reaction](ocular-tilt-reaction.md) (myelencephalon (medulla oblongata), pons)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons, pontine nucleus)
-- [Peduncular hallucinosis](peduncular-hallucinosis.md) (pons, pontine nucleus)
 
 A shared region does not establish that the lesions overlap.
 

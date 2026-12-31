@@ -9,20 +9,20 @@ Acquired dysarthria is a difficulty executing the movements of speech. Changes i
 
 ## Brain regions associated with dysarthria
 
-Published studies of patients associate dysarthria with damage to the left and right cerebellar lobules I–IV, left and right cerebellar lobule V, left and right cerebellar lobule VI, left or right precentral gyrus, left or right pons and left or right pontine nucleus. This page summarises 3 findings from 1 lesion-mapping study and 6 case series.
+One lesion-mapping study (n = 21) and one case series (n = 7) together link dysarthria to damage to the cerebellar lobules I–IV, cerebellar lobule V and cerebellar lobule VI on one or both sides. One case series (n = 62) describes damage to the precentral gyrus, pons and pontine nucleus on either side. The finding [Dysarthria after medullary infarction](#dysarthria-medullary) (case series, n = 87–352) is not mapped to a region.
 
-No region is mapped for [Dysarthria after medullary infarction](#dysarthria-medullary).
+This page summarises 3 findings from 1 lesion-mapping study and 6 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=dysarthria).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lobules I–IV | Cerebellum | Left and right | [Rostral paravermal cerebellum](#dysarthria-cerebellar) |
-| Lobule V | Cerebellum | Left and right | [Rostral paravermal cerebellum](#dysarthria-cerebellar) |
-| Lobule VI | Cerebellum | Left and right | [Rostral paravermal cerebellum](#dysarthria-cerebellar) |
-| Precentral gyrus | Frontal | Left or right | [Dysarthria after motor cortical and descending pathway injury](#dysarthria-corticobulbar) |
-| Pons | Brainstem | Left or right | [Dysarthria after motor cortical and descending pathway injury](#dysarthria-corticobulbar) |
-| Pontine nucleus | Brainstem | Left or right | [Dysarthria after motor cortical and descending pathway injury](#dysarthria-corticobulbar) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar lobules I–IV, left and right | [Rostral paravermal cerebellum](#dysarthria-cerebellar): 1 lesion-mapping study (n = 21), 1 case series (n = 7) |
+| Cerebellar lobule V, left and right | [Rostral paravermal cerebellum](#dysarthria-cerebellar): 1 lesion-mapping study (n = 21), 1 case series (n = 7) |
+| Cerebellar lobule VI, left and right | [Rostral paravermal cerebellum](#dysarthria-cerebellar): 1 lesion-mapping study (n = 21), 1 case series (n = 7) |
+| Precentral gyrus, left or right | [Dysarthria after motor cortical and descending pathway injury](#dysarthria-corticobulbar): 1 case series (n = 62) |
+| Pons, left or right | [Dysarthria after motor cortical and descending pathway injury](#dysarthria-corticobulbar): 1 case series (n = 62) |
+| Pontine nucleus, left or right | [Dysarthria after motor cortical and descending pathway injury](#dysarthria-corticobulbar): 1 case series (n = 62) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -83,13 +83,13 @@ Evidence
 ## Deficits mapped to the same regions
 
 - [Cerebellar ataxia](ataxia.md) (cerebellar lobules I–IV, cerebellar lobule V, cerebellar lobule VI)
+- [Post-stroke hemiparesis](hemiparesis.md) (precentral gyrus, pons, pontine nucleus)
 - [Volitional facial paresis](volitional-facial-paresis.md) (precentral gyrus, pons, pontine nucleus)
 - [Locked-in syndrome](locked-in.md) (pons, pontine nucleus)
 - [Impaired motor adaptation](motor-adaptation.md) (cerebellar lobule V, cerebellar lobule VI)
 - [Spontaneous upbeat nystagmus](upbeat-nystagmus.md) (pons, pontine nucleus)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons, pontine nucleus)
 - [Symptomatic palatal tremor](symptomatic-palatal-tremor.md) (pons, pontine nucleus)
-- [Cortical hand paresis](hand-paresis.md) (precentral gyrus)
 
 A shared region does not establish that the lesions overlap.
 

@@ -9,15 +9,15 @@ After brain injury, a person may lose track of the date, time of day or sequence
 
 ## Brain regions associated with temporal disorientation
 
-Published studies of patients associate temporal disorientation with damage to the left and right thalamus. This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 2 case reports.
+The lesion-mapping evidence on temporal disorientation is not mapped to a region: [Impaired date and clock-time orientation after focal brain lesions](#temporal-disorientation-cortical) (one lesion-mapping study, n = 156). Case series (n = 2–5) and one case report together describe damage to the thalamus on one or both sides.
 
-No region is mapped for [Impaired date and clock-time orientation after focal brain lesions](#temporal-disorientation-cortical).
+This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=temporal-disorientation).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Temporal disorientation after medial thalamic stroke](#temporal-disorientation-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Temporal disorientation after medial thalamic stroke](#temporal-disorientation-thalamic): 2 case series (n = 2–5), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,22 +9,24 @@ Agrammatism affects sentence production, with simplified structures and frequent
 
 ## Brain regions associated with agrammatism and paragrammatism
 
-Published studies of patients associate agrammatism and paragrammatism with damage to the left opercular part of the inferior frontal gyrus, left triangular part of the inferior frontal gyrus, left middle frontal gyrus, left lateral aspect of the superior temporal gyrus, left middle temporal gyrus, left and right precentral gyrus, left subcentral gyrus and sulci and left orbital part of the inferior frontal gyrus. This page summarises 5 findings from 1 meta-analysis, 11 lesion-mapping studies, 1 case series and 3 case reports.
+Lesion-mapping studies (n = 53–118) link agrammatism and paragrammatism to damage to the left opercular part of the inferior frontal gyrus, left triangular part of the inferior frontal gyrus, left middle frontal gyrus, left lateral aspect of the superior temporal gyrus, left middle temporal gyrus, left precentral gyrus, left subcentral gyrus and sulci and left orbital part of the inferior frontal gyrus. One further patient had damage to the right precentral gyrus.
 
 For [Sentence production in non-fluent primary progressive aphasia](#agrammatism-progressive-frontal), a reported site (deep left frontal operculum and adjacent white matter) is not mapped to a region.
 
+This page summarises 5 findings from 1 meta-analysis, 11 lesion-mapping studies, 1 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
+
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=agrammatism).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Opercular part of the inferior frontal gyrus | Frontal | Left | [Simplified, telegraphic sentences](#agrammatism-inferior-frontal); [Sentence production in non-fluent primary progressive aphasia](#agrammatism-progressive-frontal) |
-| Triangular part of the inferior frontal gyrus | Frontal | Left | [Simplified, telegraphic sentences](#agrammatism-inferior-frontal); [Sentence production in non-fluent primary progressive aphasia](#agrammatism-progressive-frontal) |
-| Middle frontal gyrus | Frontal | Left | [Simplified, telegraphic sentences](#agrammatism-inferior-frontal) |
-| Lateral aspect of the superior temporal gyrus | Temporal | Left | [Grammatical errors in connected speech](#paragrammatism-posterior-temporal) |
-| Middle temporal gyrus | Temporal | Left | [Grammatical errors in connected speech](#paragrammatism-posterior-temporal) |
-| Precentral gyrus | Frontal | Left and right | [Grammatical omissions in acute stroke](#agrammatism-acute-precentral); [Grammatical omissions after a right precentral infarct](#agrammatism-right-precentral) |
-| Subcentral gyrus and sulci | Central | Left | [Grammatical omissions in acute stroke](#agrammatism-acute-precentral) |
-| Orbital part of the inferior frontal gyrus | Frontal | Left | [Sentence production in non-fluent primary progressive aphasia](#agrammatism-progressive-frontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Opercular part of the inferior frontal gyrus, left | [Simplified, telegraphic sentences](#agrammatism-inferior-frontal): 2 lesion-mapping studies (n = 53)<br>[Sentence production in non-fluent primary progressive aphasia](#agrammatism-progressive-frontal): 1 lesion-mapping study (n = 85) |
+| Triangular part of the inferior frontal gyrus, left | [Simplified, telegraphic sentences](#agrammatism-inferior-frontal): 2 lesion-mapping studies (n = 53)<br>[Sentence production in non-fluent primary progressive aphasia](#agrammatism-progressive-frontal): 1 lesion-mapping study (n = 85) |
+| Middle frontal gyrus, left | [Simplified, telegraphic sentences](#agrammatism-inferior-frontal): 2 lesion-mapping studies (n = 53) |
+| Lateral aspect of the superior temporal gyrus, left | [Grammatical errors in connected speech](#paragrammatism-posterior-temporal): 2 lesion-mapping studies (n = 53) |
+| Middle temporal gyrus, left | [Grammatical errors in connected speech](#paragrammatism-posterior-temporal): 2 lesion-mapping studies (n = 53) |
+| Precentral gyrus, left and right | [Grammatical omissions in acute stroke](#agrammatism-acute-precentral): 1 lesion-mapping study (n = 118)<br>[Grammatical omissions after a right precentral infarct](#agrammatism-right-precentral): 1 case report |
+| Subcentral gyrus and sulci, left | [Grammatical omissions in acute stroke](#agrammatism-acute-precentral): 1 lesion-mapping study (n = 118) |
+| Orbital part of the inferior frontal gyrus, left | [Sentence production in non-fluent primary progressive aphasia](#agrammatism-progressive-frontal): 1 lesion-mapping study (n = 85) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

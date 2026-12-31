@@ -9,15 +9,15 @@ Acquired semantic memory impairment makes it harder to understand meanings or us
 
 ## Brain regions associated with semantic memory impairment
 
-Published studies of patients associate semantic memory impairment with damage to the left and right temporal pole. This page summarises 4 findings from 4 lesion-mapping studies and 11 case series.
+The lesion-mapping evidence on semantic memory impairment is not mapped to a region: [Controlled retrieval after left-hemisphere stroke](#semantic-controlled-retrieval) (one lesion-mapping study, n = 23; one case series, n = 30) and [Category-specific semantic deficits for living things](#semantic-memory-category-specific) (one lesion-mapping study, n = 18; one case series, n = 10). Case series (n = 10–34) describe damage to the temporal pole on one or both sides. The finding [Context-dependent retrieval after right-hemisphere stroke](#semantic-controlled-retrieval-right) (one case series, n = 9) is also not mapped to a region.
 
-No region is mapped for [Controlled retrieval after left-hemisphere stroke](#semantic-controlled-retrieval), [Context-dependent retrieval after right-hemisphere stroke](#semantic-controlled-retrieval-right) or [Category-specific semantic deficits for living things](#semantic-memory-category-specific).
+This page summarises 4 findings from 4 lesion-mapping studies and 11 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=semantic-memory).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Temporal pole | Temporal | Left and right | [Conceptual knowledge and the anterior temporal lobes](#semantic-anterior-temporal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Temporal pole, left and right | [Conceptual knowledge and the anterior temporal lobes](#semantic-anterior-temporal): 4 case series (n = 10–34) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,23 +9,23 @@ Low mood and diminished interest or pleasure can emerge after a stroke. The main
 
 ## Brain regions associated with post-stroke depressive symptoms
 
-Published studies of patients associate post-stroke depressive symptoms with damage to the right putamen, right amygdala, right globus pallidus, left triangular part of the inferior frontal gyrus, left opercular part of the inferior frontal gyrus, left orbital part of the inferior frontal gyrus, left precentral gyrus, left postcentral gyrus and left middle frontal gyrus. This page summarises 4 findings from 1 meta-analysis and 9 lesion-mapping studies.
+Lesion-mapping studies (n = 49–1,012) link post-stroke depressive symptoms to damage to the right putamen, right amygdala, right globus pallidus, left triangular part of the inferior frontal gyrus, left opercular part of the inferior frontal gyrus, left orbital part of the inferior frontal gyrus, left precentral gyrus, left postcentral gyrus and left middle frontal gyrus. The finding [Inconsistent lesion and network associations across cohorts](#post-stroke-depressive-symptoms-network) (lesion-mapping studies, n = 62–377) is not mapped to a region.
 
-No region is mapped for [Inconsistent lesion and network associations across cohorts](#post-stroke-depressive-symptoms-network).
+This page summarises 4 findings from 1 meta-analysis and 9 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-depressive-symptoms).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Putamen | Basal ganglia | Right | [Depressive symptom scores after dorsal right putamen injury](#post-stroke-depressive-symptoms-putamen) |
-| Amygdala | Limbic | Right | [Replicated regional associations with depressive symptom scores](#post-stroke-depressive-symptoms-limbic) |
-| Globus pallidus | Basal ganglia | Right | [Replicated regional associations with depressive symptom scores](#post-stroke-depressive-symptoms-limbic) |
-| Triangular part of the inferior frontal gyrus | Frontal | Left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia) |
-| Opercular part of the inferior frontal gyrus | Frontal | Left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia) |
-| Orbital part of the inferior frontal gyrus | Frontal | Left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia) |
-| Precentral gyrus | Frontal | Left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia) |
-| Postcentral gyrus | Parietal | Left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia) |
-| Middle frontal gyrus | Frontal | Left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Putamen, right | [Depressive symptom scores after dorsal right putamen injury](#post-stroke-depressive-symptoms-putamen): 2 lesion-mapping studies (n = 257–270) |
+| Amygdala, right | [Replicated regional associations with depressive symptom scores](#post-stroke-depressive-symptoms-limbic): 1 lesion-mapping study (n = 1,012) |
+| Globus pallidus, right | [Replicated regional associations with depressive symptom scores](#post-stroke-depressive-symptoms-limbic): 1 lesion-mapping study (n = 1,012) |
+| Triangular part of the inferior frontal gyrus, left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia): 1 lesion-mapping study (n = 49) |
+| Opercular part of the inferior frontal gyrus, left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia): 1 lesion-mapping study (n = 49) |
+| Orbital part of the inferior frontal gyrus, left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia): 1 lesion-mapping study (n = 49) |
+| Precentral gyrus, left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia): 1 lesion-mapping study (n = 49) |
+| Postcentral gyrus, left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia): 1 lesion-mapping study (n = 49) |
+| Middle frontal gyrus, left | [Depressive symptoms in chronic aphasia](#post-stroke-depressive-symptoms-aphasia): 1 lesion-mapping study (n = 49) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -5,20 +5,20 @@ search_title: Secondary dystonia, brain regions and lesion evidence
 
 # Secondary dystonia
 
-After a focal brain lesion, sustained or intermittent muscle contractions can produce patterned involuntary movements or abnormal postures. Dystonia may appear soon after the injury or emerge after a delay.
+After a focal brain lesion, sustained or intermittent muscle contractions can produce patterned involuntary movements or abnormal postures. Limb dystonia after a basal ganglia or thalamic lesion usually affects the opposite side. Dystonia may appear soon after the injury or emerge after a delay.
 
 ## Brain regions associated with secondary dystonia
 
-Published studies of patients associate secondary dystonia with damage to the left or right thalamus and left or right putamen. This page summarises 4 findings from 1 lesion-mapping study, 6 case series and 6 case reports.
+One case series (n = 2) and one case report together describe secondary dystonia with damage to the putamen on either side. Further single cases had damage to the thalamus on either side. The findings [Dystonia after focal brainstem injury](#dystonia-brainstem) (single cases) and [Focal dystonia with cerebellar injury](#dystonia-cerebellar) (single cases) are not mapped to a region.
 
-No region is mapped for [Dystonia after focal brainstem injury](#dystonia-brainstem) or [Focal dystonia with cerebellar injury](#dystonia-cerebellar).
+This page summarises 4 findings from 1 lesion-mapping study, 6 case series and 6 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=dystonia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left or right | [Dystonia after posterior thalamic injury](#dystonia-thalamus) |
-| Putamen | Basal ganglia | Left or right | [Dystonia after putaminal injury](#dystonia-putamen) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left or right | [Dystonia after posterior thalamic injury](#dystonia-thalamus): 2 case series (n = 1), 1 case report |
+| Putamen, left or right | [Dystonia after putaminal injury](#dystonia-putamen): 1 case series (n = 2), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,15 +9,17 @@ After a stroke, a person with anosognosia for hemiplegia may fail to recognize w
 
 ## Brain regions associated with anosognosia for hemiplegia
 
-Published studies of patients associate anosognosia for hemiplegia with damage to the right long insular gyrus and central insular sulcus, right putamen and right temporal pole. This page summarises 2 findings from 7 lesion-mapping studies and 1 case series.
+Lesion-mapping studies (n = 27–174) link anosognosia for hemiplegia to damage to the right long insular gyrus and central insular sulcus, right putamen and right temporal pole.
+
+This page summarises 2 findings from 7 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=anosognosia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Long insular gyrus and central insular sulcus | Insula | Right | [Motor unawareness after right posterior insular injury](#anosognosia-insula); [Direct injury and estimated disconnection in motor unawareness](#anosognosia-disconnection) |
-| Putamen | Basal ganglia | Right | [Direct injury and estimated disconnection in motor unawareness](#anosognosia-disconnection) |
-| Temporal pole | Temporal | Right | [Direct injury and estimated disconnection in motor unawareness](#anosognosia-disconnection) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Long insular gyrus and central insular sulcus, right | [Motor unawareness after right posterior insular injury](#anosognosia-insula): 2 lesion-mapping studies (n = 27–49)<br>[Direct injury and estimated disconnection in motor unawareness](#anosognosia-disconnection): 1 lesion-mapping study (n = 174) |
+| Putamen, right | [Direct injury and estimated disconnection in motor unawareness](#anosognosia-disconnection): 1 lesion-mapping study (n = 174) |
+| Temporal pole, right | [Direct injury and estimated disconnection in motor unawareness](#anosognosia-disconnection): 1 lesion-mapping study (n = 174) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

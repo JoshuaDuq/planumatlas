@@ -9,15 +9,15 @@ After a brain injury, a person may sleep unusually long or have trouble staying 
 
 ## Brain regions associated with acquired hypersomnia
 
-Published studies of patients associate acquired hypersomnia with damage to the left and right thalamus. This page summarises 2 findings from 7 case series and 3 case reports.
+Case series (n = 10–46) describe acquired hypersomnia with damage to the thalamus on one or both sides. The finding [Excess sleep with focal hypothalamic injury](#hypersomnia-hypothalamic) (one case series, n = 3; one case report) is not mapped to a region.
 
-No region is mapped for [Excess sleep with focal hypothalamic injury](#hypersomnia-hypothalamic).
+This page summarises 2 findings from 7 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=hypersomnia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Thalamic sleep–wake disturbance and its evolution](#hypersomnia-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Thalamic sleep–wake disturbance and its evolution](#hypersomnia-thalamic): 3 case series (n = 10–46) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

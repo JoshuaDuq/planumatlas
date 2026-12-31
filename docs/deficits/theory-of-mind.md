@@ -9,16 +9,18 @@ After acquired brain injury, a person may have difficulty inferring how someone 
 
 ## Brain regions associated with impaired affective theory of mind
 
-Published studies of patients associate impaired affective theory of mind with damage to the left straight gyrus, right opercular part of the inferior frontal gyrus, right amygdala and right temporal pole. This page summarises 3 findings from 7 lesion-mapping studies and 1 case series.
+Lesion-mapping studies (n = 64–106) link impaired affective theory of mind to damage to the left straight gyrus, right opercular part of the inferior frontal gyrus, right amygdala and right temporal pole.
+
+This page summarises 3 findings from 7 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=theory-of-mind).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Straight gyrus | Frontal | Left | [Inferring emotional mental states](#theory-of-mind-ventromedial) |
-| Opercular part of the inferior frontal gyrus | Frontal | Right | [Inferring mental states from the eyes after right-hemisphere stroke](#theory-of-mind-eyes-right-opercular) |
-| Amygdala | Limbic | Right | [Inferring emotions from a situation after anterior temporal injury](#theory-of-mind-anterior-temporal) |
-| Temporal pole | Temporal | Right | [Inferring emotions from a situation after anterior temporal injury](#theory-of-mind-anterior-temporal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Straight gyrus, left | [Inferring emotional mental states](#theory-of-mind-ventromedial): 1 lesion-mapping study (n = 106) |
+| Opercular part of the inferior frontal gyrus, right | [Inferring mental states from the eyes after right-hemisphere stroke](#theory-of-mind-eyes-right-opercular): 1 lesion-mapping study (n = 64) |
+| Amygdala, right | [Inferring emotions from a situation after anterior temporal injury](#theory-of-mind-anterior-temporal): 1 lesion-mapping study (n = 105) |
+| Temporal pole, right | [Inferring emotions from a situation after anterior temporal injury](#theory-of-mind-anterior-temporal): 1 lesion-mapping study (n = 105) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

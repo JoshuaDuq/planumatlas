@@ -9,17 +9,19 @@ Klüver–Bucy syndrome is an acquired set of signs that can include exploring o
 
 ## Brain regions associated with Klüver–Bucy syndrome
 
-Published studies of patients associate Klüver–Bucy syndrome with damage to the left and right basolateral nucleus (basal nucleus) of the amygdala, left and right lateral nucleus of the amygdala and left and right hippocampus. This page summarises 3 findings from 8 case reports.
+The mapped evidence on Klüver–Bucy syndrome is limited to single cases, with damage to the basolateral nucleus (basal nucleus) of the amygdala, lateral nucleus of the amygdala and hippocampus on both sides. The finding [Bilateral temporal injury after encephalitis](#kluver-bucy-bilateral-temporal) (single cases) is not mapped to a region.
 
-For [Amygdala involvement with broader cortical injury](#kluver-bucy-amygdala), a reported site (bilateral temporal and insular cortex) is not mapped to a region. No region is mapped for [Bilateral temporal injury after encephalitis](#kluver-bucy-bilateral-temporal).
+For [Amygdala involvement with broader cortical injury](#kluver-bucy-amygdala), a reported site (bilateral temporal and insular cortex) is not mapped to a region.
+
+This page summarises 3 findings from 8 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=kluver-bucy).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Basolateral nucleus (basal nucleus) | Amygdala | Left and right | [Amygdala involvement with broader cortical injury](#kluver-bucy-amygdala) |
-| Lateral nucleus | Amygdala | Left and right | [Amygdala involvement with broader cortical injury](#kluver-bucy-amygdala) |
-| Hippocampus | Limbic | Left and right | [Hippocampal injury after encephalitis and status epilepticus](#kluver-bucy-hippocampus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Basolateral nucleus (basal nucleus) of the amygdala, left and right | [Amygdala involvement with broader cortical injury](#kluver-bucy-amygdala): 1 case report |
+| Lateral nucleus of the amygdala, left and right | [Amygdala involvement with broader cortical injury](#kluver-bucy-amygdala): 1 case report |
+| Hippocampus, left and right | [Hippocampal injury after encephalitis and status epilepticus](#kluver-bucy-hippocampus): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

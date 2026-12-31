@@ -9,17 +9,19 @@ After focal brain injury, a person may have difficulty identifying what a famili
 
 ## Brain regions associated with impaired gesture recognition
 
-Published studies of patients associate impaired gesture recognition with damage to the left middle temporal gyrus, left opercular part of the inferior frontal gyrus, left triangular part of the inferior frontal gyrus, left angular gyrus and left supramarginal gyrus. This page summarises 3 findings from 1 meta-analysis and 6 lesion-mapping studies.
+Lesion-mapping studies (n = 23–131) link impaired gesture recognition to damage to the left middle temporal gyrus, left opercular part of the inferior frontal gyrus, left triangular part of the inferior frontal gyrus, left angular gyrus and left supramarginal gyrus.
+
+This page summarises 3 findings from 1 meta-analysis and 6 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=gesture-recognition).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Middle temporal gyrus | Temporal | Left | [Matching actions to their meanings](#gesture-recognition-meaning) |
-| Opercular part of the inferior frontal gyrus | Frontal | Left | [Judging whether a familiar gesture is correct](#gesture-recognition-correctness) |
-| Triangular part of the inferior frontal gyrus | Frontal | Left | [Judging whether a familiar gesture is correct](#gesture-recognition-correctness) |
-| Angular gyrus | Parietal | Left | [Detecting differences in familiar tool actions](#gesture-recognition-spatial) |
-| Supramarginal gyrus | Parietal | Left | [Detecting differences in familiar tool actions](#gesture-recognition-spatial) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Middle temporal gyrus, left | [Matching actions to their meanings](#gesture-recognition-meaning): 2 lesion-mapping studies (n = 43–131) |
+| Opercular part of the inferior frontal gyrus, left | [Judging whether a familiar gesture is correct](#gesture-recognition-correctness): 1 lesion-mapping study (n = 33) |
+| Triangular part of the inferior frontal gyrus, left | [Judging whether a familiar gesture is correct](#gesture-recognition-correctness): 1 lesion-mapping study (n = 33) |
+| Angular gyrus, left | [Detecting differences in familiar tool actions](#gesture-recognition-spatial): 1 lesion-mapping study (n = 23) |
+| Supramarginal gyrus, left | [Detecting differences in familiar tool actions](#gesture-recognition-spatial): 1 lesion-mapping study (n = 23) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,17 +9,19 @@ In Capgras syndrome, a person believes that an identical impostor has replaced s
 
 ## Brain regions associated with Capgras syndrome
 
-Published studies of patients associate Capgras syndrome with damage to the left and right temporal pole, left and right transverse frontopolar gyri and sulci and left hippocampus. This page summarises 3 findings from 1 lesion-mapping study and 4 case reports.
+The mapped evidence on Capgras syndrome is limited to single cases, with damage to the left hippocampus, to the transverse frontopolar gyri and sulci on both sides, and to the temporal pole on one or both sides. The finding [Recognition through touch after right hemispheric haemorrhage](#capgras-syndrome-haemorrhage) (a single case) is not mapped to a region.
 
-For [Intermittent misidentification of a spouse after head injury](#capgras-syndrome-trauma), a reported site (right dorsolateral prefrontal region) is not mapped to a region. No region is mapped for [Recognition through touch after right hemispheric haemorrhage](#capgras-syndrome-haemorrhage).
+For [Intermittent misidentification of a spouse after head injury](#capgras-syndrome-trauma), a reported site (right dorsolateral prefrontal region) is not mapped to a region.
+
+This page summarises 3 findings from 1 lesion-mapping study and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=capgras-syndrome).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Temporal pole | Temporal | Left and right | [Intermittent misidentification of a spouse after head injury](#capgras-syndrome-trauma); [Misidentification with left anterior temporal atrophy](#capgras-syndrome-left-temporal-atrophy) |
-| Transverse frontopolar gyri and sulci | Frontal | Left and right | [Intermittent misidentification of a spouse after head injury](#capgras-syndrome-trauma) |
-| Hippocampus | Limbic | Left | [Misidentification with left anterior temporal atrophy](#capgras-syndrome-left-temporal-atrophy) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Temporal pole, left and right | [Intermittent misidentification of a spouse after head injury](#capgras-syndrome-trauma): 1 case report (n = 1)<br>[Misidentification with left anterior temporal atrophy](#capgras-syndrome-left-temporal-atrophy): 1 case report (n = 1) |
+| Transverse frontopolar gyri and sulci, left and right | [Intermittent misidentification of a spouse after head injury](#capgras-syndrome-trauma): 1 case report (n = 1) |
+| Hippocampus, left | [Misidentification with left anterior temporal atrophy](#capgras-syndrome-left-temporal-atrophy): 1 case report (n = 1) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

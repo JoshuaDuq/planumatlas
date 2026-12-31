@@ -9,17 +9,17 @@ The complete ocular tilt reaction combines vertical misalignment of the eyes, co
 
 ## Brain regions associated with ocular tilt reaction
 
-Published studies of patients associate ocular tilt reaction with damage to the left or right pons, left or right myelencephalon (medulla oblongata) and left and right midbrain (mesencephalon). This page summarises 5 findings from 9 case series and 5 case reports.
+Case series (n = 2–63) and case reports together describe ocular tilt reaction with damage to the pons and myelencephalon (medulla oblongata) on either side, and to the midbrain (mesencephalon) on one or both sides. The findings [Complete ocular tilt reaction after cerebellar stroke](#ocular-tilt-reaction-cerebellar) (one case series, n = 43; one case report) and [Complete ocular tilt reaction after paramedian thalamic infarction](#ocular-tilt-reaction-thalamic) (one case series, n = 7) are not mapped to a region.
 
-No region is mapped for [Complete ocular tilt reaction after cerebellar stroke](#ocular-tilt-reaction-cerebellar) or [Complete ocular tilt reaction after paramedian thalamic infarction](#ocular-tilt-reaction-thalamic).
+This page summarises 5 findings from 9 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=ocular-tilt-reaction).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Left or right | [Ocular tilt with pontine infarction](#ocular-tilt-reaction-pontine) |
-| Myelencephalon (medulla oblongata) | Brainstem | Left or right | [Ocular tilt toward a lateral medullary infarct](#ocular-tilt-reaction-lateral-medulla) |
-| Midbrain (mesencephalon) | Brainstem | Left and right | [Ocular tilt after midbrain stroke](#ocular-tilt-reaction-midbrain) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, left or right | [Ocular tilt with pontine infarction](#ocular-tilt-reaction-pontine): 2 case series (n = 2–14), 2 case reports |
+| Myelencephalon (medulla oblongata), left or right | [Ocular tilt toward a lateral medullary infarct](#ocular-tilt-reaction-lateral-medulla): 2 case series (n = 2–4) |
+| Midbrain (mesencephalon), left and right | [Ocular tilt after midbrain stroke](#ocular-tilt-reaction-midbrain): 2 case series (n = 2–63) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -120,8 +120,8 @@ Evidence
 - [Dysarthria](dysarthria.md) (pons)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons)
 - [Locked-in syndrome](locked-in.md) (pons)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons)
 - [Acquired pendular nystagmus](acquired-pendular-nystagmus.md) (pons)
-- [Volitional facial paresis](volitional-facial-paresis.md) (pons)
 
 A shared region does not establish that the lesions overlap.
 

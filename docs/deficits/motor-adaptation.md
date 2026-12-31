@@ -9,16 +9,16 @@ After brain injury, a person may struggle to adjust a movement to a persistent d
 
 ## Brain regions associated with impaired motor adaptation
 
-Published studies of patients associate impaired motor adaptation with damage to the left and right cerebellar lobule V and left and right cerebellar lobule VI. This page summarises 3 findings from 1 meta-analysis, 3 lesion-mapping studies, 3 case series and 1 case report.
+Lesion-mapping studies (n = 19–24) link impaired motor adaptation to damage to the cerebellar lobule V and cerebellar lobule VI on one or both sides. The findings [Adapting throws to prism glasses](#adaptation-prism-throwing) (one case series, n = 27) and [Reduced adaptation to a rotated cursor after left parietal stroke](#adaptation-left-parietal) (case series, n = 10–20) are not mapped to a region.
 
-No region is mapped for [Adapting throws to prism glasses](#adaptation-prism-throwing) or [Reduced adaptation to a rotated cursor after left parietal stroke](#adaptation-left-parietal).
+This page summarises 3 findings from 1 meta-analysis, 3 lesion-mapping studies, 3 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=motor-adaptation).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lobule V | Cerebellum | Left and right | [Adapting reaching to rotations and force fields](#adaptation-cerebellar-lobules) |
-| Lobule VI | Cerebellum | Left and right | [Adapting reaching to rotations and force fields](#adaptation-cerebellar-lobules) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar lobule V, left and right | [Adapting reaching to rotations and force fields](#adaptation-cerebellar-lobules): 2 lesion-mapping studies (n = 19–24) |
+| Cerebellar lobule VI, left and right | [Adapting reaching to rotations and force fields](#adaptation-cerebellar-lobules): 2 lesion-mapping studies (n = 19–24) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

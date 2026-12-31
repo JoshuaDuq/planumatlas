@@ -9,15 +9,17 @@ After a brain lesion, a person may recognise an object by touch and show how to 
 
 ## Brain regions associated with tactile anomia
 
-Published studies of patients associate tactile anomia with damage to the mid-posterior corpus callosum, left angular gyrus and left middle temporal gyrus. This page summarises 2 findings from 3 case series and 3 case reports.
+One case series (n = 3) and case reports together describe tactile anomia with damage to the mid-posterior corpus callosum. One further patient had damage to the left angular gyrus and left middle temporal gyrus.
+
+This page summarises 2 findings from 3 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=tactile-anomia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Corpus callosum, mid-posterior | Corpus callosum | Midline | [Left-hand tactile naming after callosal injury](#tactile-anomia-callosal) |
-| Angular gyrus | Parietal | Left | [Difficulty naming objects felt with either hand](#tactile-anomia-left-angular) |
-| Middle temporal gyrus | Temporal | Left | [Difficulty naming objects felt with either hand](#tactile-anomia-left-angular) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Mid-posterior corpus callosum | [Left-hand tactile naming after callosal injury](#tactile-anomia-callosal): 1 case series (n = 3), 2 case reports |
+| Angular gyrus, left | [Difficulty naming objects felt with either hand](#tactile-anomia-left-angular): 1 case report |
+| Middle temporal gyrus, left | [Difficulty naming objects felt with either hand](#tactile-anomia-left-angular): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

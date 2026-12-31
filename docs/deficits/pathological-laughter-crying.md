@@ -9,17 +9,17 @@ A focal brain injury can lead to recurrent, involuntary bouts of laughter, cryin
 
 ## Brain regions associated with pathological laughter and crying
 
-Published studies of patients associate pathological laughter and crying with damage to the left midbrain territory, left rostral division of ventral posterior lateral nucleus of the thalamus and left caudal division of ventral posterior lateral nucleus of the thalamus. This page summarises 5 findings from 8 lesion-mapping studies, 2 case series and 5 case reports.
+The lesion-mapping evidence on pathological laughter and crying is not mapped to a region: [Lesion location in poststroke comparisons](#pathological-laughter-crying-stroke-comparisons) (one lesion-mapping study, n = 508), [Pathological laughter or crying with pontine compression](#pathological-laughter-crying-pontine-compression) (one lesion-mapping study, n = 44; case reports) and [Laughter or crying after pontine stroke](#pathological-laughter-crying-pontine-stroke) (one lesion-mapping study, n = 112). One case series (n = 2) describes damage to the left midbrain territory. One further patient had damage to the left rostral division of ventral posterior lateral nucleus of the thalamus and left caudal division of ventral posterior lateral nucleus of the thalamus.
 
-No region is mapped for [Lesion location in poststroke comparisons](#pathological-laughter-crying-stroke-comparisons), [Pathological laughter or crying with pontine compression](#pathological-laughter-crying-pontine-compression) or [Laughter or crying after pontine stroke](#pathological-laughter-crying-pontine-stroke).
+This page summarises 5 findings from 8 lesion-mapping studies, 2 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=pathological-laughter-crying).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Midbrain territory | Brainstem | Left | [Pathological laughter with left paramedian midbrain infarction](#pathological-laughter-crying-midbrain) |
-| Rostral division of ventral posterior lateral nucleus | Thalamus | Left | [Finger-triggered crying after a thalamic infarct](#pathological-laughter-crying-thalamic-crying) |
-| Caudal division of ventral posterior lateral nucleus | Thalamus | Left | [Finger-triggered crying after a thalamic infarct](#pathological-laughter-crying-thalamic-crying) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Midbrain territory, left | [Pathological laughter with left paramedian midbrain infarction](#pathological-laughter-crying-midbrain): 1 case series (n = 2) |
+| Rostral division of ventral posterior lateral nucleus of the thalamus, left | [Finger-triggered crying after a thalamic infarct](#pathological-laughter-crying-thalamic-crying): 1 case report |
+| Caudal division of ventral posterior lateral nucleus of the thalamus, left | [Finger-triggered crying after a thalamic infarct](#pathological-laughter-crying-thalamic-crying): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

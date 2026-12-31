@@ -42,6 +42,16 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- In the lesion report, a lesion on one side lists deficits reported only after injury to both sides last,
+  with a note. The report states that white-matter injury is not mapped.
+- **Deficits** labels a finding "Bilateral" only when all its patients had injury on both sides. Findings
+  from mixed groups read "Left, right or both".
+- The definitions of hemiparesis, hemianopia, neglect and eleven other deficits state the affected side.
+  Hemiparesis has a finding on weakness opposite a hemispheric or pontine stroke.
+- The search in **Deficits** ignores a side when nothing matches, as in "left hemianopia", and finds
+  quadrantanopia, gaze deviation and Wernicke's aphasia. The French search accepts classical names such
+  as "scissure de Rolando".
+- The colours of an open deficit stay when the chosen atlas has its regions, and return with that atlas.
 - The tracts of the MNI template download about four times less data, so the **Tracts** tab opens faster
   on it. The streamlines are the same.
 - Shortened region definitions and deficit summaries in English and French. Region sheets
@@ -102,6 +112,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
+- A panel that fails to load after an update is no longer requested repeatedly.
+- The squares beside a deficit's findings are empty while its colours are not on the brain.
+- In French, the explanation of the dorsal horn in the spinothalamic pathway matches the English, and the
+  gyrus rectus is no longer confused with a right gyrus.
+- The title of the browser tab is in French when nothing is selected.
 - In Firefox on a Mac, opening a section no longer freezes the page, and a cut brain turns smoothly.
 - Links from a definition to a deep structure, such as the thalamus, keep the cortex and show the
   structure through it.
@@ -112,12 +128,6 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   no longer state roles or effects that their sources do not support.
 - Embedded views show errors in the line under the model.
 - Closing a section in an embedded view shows the whole brain again.
-- A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
-- A panel that fails to load after an update is no longer requested repeatedly.
-- The squares beside a deficit's findings are empty while its colours are not on the brain.
-- In French, the explanation of the dorsal horn in the spinothalamic pathway matches the English, and the
-  gyrus rectus is no longer confused with a right gyrus.
-- The title of the browser tab is in French when nothing is selected.
 - On a phone, **Section** names the uncut brain **Whole**, as screen readers do.
 - On a phone, the colour key of an overlay shows its two scales side by side, and starts collapsed where it
   would leave the brain too little room.

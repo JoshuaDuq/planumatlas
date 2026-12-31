@@ -9,15 +9,15 @@ After acquired brain injury, involuntary repetitions of sounds or syllables, pro
 
 ## Brain regions associated with acquired neurogenic stuttering
 
-Published studies of patients associate acquired neurogenic stuttering with damage to the left putamen. This page summarises 2 findings from 2 lesion-mapping studies, 2 case series and 3 case reports.
+The lesion-mapping evidence on acquired neurogenic stuttering is not mapped to a region: [Distribution of lesions after stroke](#stuttering-cortico-striatal) (one lesion-mapping study, n = 37). One case series (n = 2) and one case report together describe damage to the left putamen.
 
-No region is mapped for [Distribution of lesions after stroke](#stuttering-cortico-striatal).
+This page summarises 2 findings from 2 lesion-mapping studies, 2 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=stuttering).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Putamen | Basal ganglia | Left | [Stuttering after infarcts involving the left putamen](#stuttering-striatal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Putamen, left | [Stuttering after infarcts involving the left putamen](#stuttering-striatal): 1 case series (n = 2), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

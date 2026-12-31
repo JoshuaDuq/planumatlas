@@ -101,8 +101,17 @@ export const en = {
     right: 'Right hemisphere',
     bilateral: 'Bilateral findings',
     either: 'Either side',
+    mixed: 'Left, right or both sides',
+    midline: 'Midline',
   },
-  lateralityShort: { left: 'Left', right: 'Right', bilateral: 'Bilateral', either: 'Either side' },
+  lateralityShort: {
+    left: 'Left',
+    right: 'Right',
+    bilateral: 'Bilateral',
+    either: 'Either side',
+    mixed: 'Left, right or both',
+    midline: 'Midline',
+  },
 };
 
 export const fr: typeof en = {
@@ -201,11 +210,15 @@ export const fr: typeof en = {
     right: 'Hémisphère droit',
     bilateral: 'Constats bilatéraux',
     either: 'L’un ou l’autre côté',
+    mixed: 'À gauche, à droite ou des deux côtés',
+    midline: 'Ligne médiane',
   },
   lateralityShort: {
     left: 'Gauche',
     right: 'Droite',
     bilateral: 'Bilatéral',
     either: 'L’un ou l’autre côté',
+    mixed: 'Gauche, droite ou les deux',
+    midline: 'Ligne médiane',
   },
 };

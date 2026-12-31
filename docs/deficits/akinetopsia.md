@@ -9,17 +9,17 @@ Acquired akinetopsia is a severe reduction or loss of visual motion perception. 
 
 ## Brain regions associated with akinetopsia
 
-Published studies of patients associate akinetopsia with damage to the left and right anterior occipital sulcus, left and right middle occipital gyrus and left and right middle temporal gyrus. This page summarises 2 findings from 2 lesion-mapping studies, 2 case series and 5 case reports.
+The lesion-mapping evidence on akinetopsia is not mapped to a region: [Direction discrimination for moving dots](#akinetopsia-dot-direction) (one lesion-mapping study, n = 92). The mapped evidence is limited to single cases, with damage to the anterior occipital sulcus, middle occipital gyrus and middle temporal gyrus on both sides.
 
-No region is mapped for [Direction discrimination for moving dots](#akinetopsia-dot-direction).
+This page summarises 2 findings from 2 lesion-mapping studies, 2 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=akinetopsia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Anterior occipital sulcus | Occipital | Left and right | [Movement vision in patient L.M.](#akinetopsia-lateral) |
-| Middle occipital gyrus | Occipital | Left and right | [Movement vision in patient L.M.](#akinetopsia-lateral) |
-| Middle temporal gyrus | Temporal | Left and right | [Movement vision in patient L.M.](#akinetopsia-lateral) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Anterior occipital sulcus, left and right | [Movement vision in patient L.M.](#akinetopsia-lateral): 3 case reports |
+| Middle occipital gyrus, left and right | [Movement vision in patient L.M.](#akinetopsia-lateral): 3 case reports |
+| Middle temporal gyrus, left and right | [Movement vision in patient L.M.](#akinetopsia-lateral): 3 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

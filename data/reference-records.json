@@ -16513,6 +16513,29 @@
    "pages": "86-92",
    "corrections": []
   },
+  "pmid:19527495": {
+   "pmid": "19527495",
+   "pmcid": "PMC2707361",
+   "doi": "10.1186/1471-2377-9-25",
+   "doi_source": "pubmed",
+   "title": "Pontine infarction with pure motor hemiparesis or hemiplegia: a prospective study",
+   "authors": [
+    "Ling L",
+    "Zhu L",
+    "Zeng J",
+    "Liao S",
+    "Zhang S",
+    "Yu J",
+    "Yang Z"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Jun 15",
+   "journal": "BMC Neurology",
+   "volume": "9",
+   "issue": "1",
+   "pages": "25",
+   "corrections": []
+  },
   "pmid:19545580": {
    "pmid": "19545580",
    "pmcid": null,
@@ -35928,6 +35951,30 @@
    "pages": "1110-1125",
    "corrections": []
   },
+  "pmid:31323056": {
+   "pmid": "31323056",
+   "pmcid": "PMC6641167",
+   "doi": "10.1371/journal.pone.0219738",
+   "doi_source": "pubmed",
+   "title": "Lesion location impact on functional recovery of the hemiparetic upper limb",
+   "authors": [
+    "Frenkel-Toledo S",
+    "Fridberg G",
+    "Ofir S",
+    "Bartur G",
+    "Lowenthal-Raz J",
+    "Granot O",
+    "Handelzalts S",
+    "Soroker N"
+   ],
+   "year": 2019,
+   "pubdate": "2019",
+   "journal": "PLOS ONE",
+   "volume": "14",
+   "issue": "7",
+   "pages": "e0219738",
+   "corrections": []
+  },
   "pmid:31333412": {
    "pmid": "31333412",
    "pmcid": "PMC6616498",
@@ -43773,6 +43820,26 @@
    "volume": "13",
    "issue": null,
    "pages": "883213",
+   "corrections": []
+  },
+  "pmid:36206326": {
+   "pmid": "36206326",
+   "pmcid": "PMC9921264",
+   "doi": "10.1002/hbm.26105",
+   "doi_source": "pubmed",
+   "title": "Use of multi-perturbation Shapley analysis in lesion studies of functional networks: The case of upper limb paresis",
+   "authors": [
+    "Ofir-Geva S",
+    "Meilijson I",
+    "Frenkel-Toledo S",
+    "Soroker N"
+   ],
+   "year": 2023,
+   "pubdate": "2023 Mar",
+   "journal": "Human Brain Mapping",
+   "volume": "44",
+   "issue": "4",
+   "pages": "1320-1343",
    "corrections": []
   },
   "pmid:36227217": {

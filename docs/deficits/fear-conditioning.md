@@ -9,15 +9,15 @@ After a brain injury, a signal that predicts an unpleasant event may elicit a we
 
 ## Brain regions associated with impaired fear conditioning
 
-Published studies of patients associate impaired fear conditioning with damage to the left or right amygdala. This page summarises 3 findings from 1 lesion-mapping study and 7 case series.
+The lesion-mapping evidence on impaired fear conditioning is not mapped to a region: [Reduced skin-conductance discrimination after bilateral ventromedial frontal injury](#fear-conditioning-ventromedial) (one lesion-mapping study, n = 18). Case series (n = 29–30) describe damage to the amygdala on either side. The finding [Reduced return of an extinguished response in amnesia](#fear-conditioning-hippocampal-reinstatement) (one case series, n = 2) is also not mapped to a region.
 
-No region is mapped for [Reduced skin-conductance discrimination after bilateral ventromedial frontal injury](#fear-conditioning-ventromedial) or [Reduced return of an extinguished response in amnesia](#fear-conditioning-hippocampal-reinstatement).
+This page summarises 3 findings from 1 lesion-mapping study and 7 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=fear-conditioning).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Amygdala | Limbic | Left or right | [Conditioned responses after amygdala-involving temporal resections](#fear-conditioning-amygdala) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Amygdala, left or right | [Conditioned responses after amygdala-involving temporal resections](#fear-conditioning-amygdala): 2 case series (n = 29–30) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

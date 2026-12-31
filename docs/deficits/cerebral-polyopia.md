@@ -9,15 +9,15 @@ After acquired brain injury, a single visible object can appear as two or more i
 
 ## Brain regions associated with cerebral polyopia
 
-Published studies of patients associate cerebral polyopia with damage to the left calcarine sulcus. This page summarises 2 findings from 1 case series and 4 case reports.
+The mapped evidence on cerebral polyopia is a single case, with damage to the left calcarine sulcus. The finding [Image duplication after bilateral occipital infarcts](#cerebral-polyopia-bilateral-occipital) (single cases) is not mapped to a region.
 
-No region is mapped for [Image duplication after bilateral occipital infarcts](#cerebral-polyopia-bilateral-occipital).
+This page summarises 2 findings from 1 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=cerebral-polyopia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Calcarine sulcus | Occipital | Left | [Duplicate images at distance after a left medial occipital infarct](#cerebral-polyopia-left-medial-occipital) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Calcarine sulcus, left | [Duplicate images at distance after a left medial occipital infarct](#cerebral-polyopia-left-medial-occipital): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

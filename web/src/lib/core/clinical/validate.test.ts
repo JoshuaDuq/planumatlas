@@ -210,6 +210,21 @@ const rejections: [string, (f: Fixture) => void, string][] = [
     'hippocampal-amnesia: invalid laterality',
   ],
   [
+    'both_sides_injured on a finding of laterality "left"',
+    (f) => Object.assign(association(f), { laterality: 'left', both_sides_injured: true }),
+    'hippocampal-amnesia: both_sides_injured needs a bilateral finding',
+  ],
+  [
+    'both_sides_injured on a finding of laterality "either"',
+    (f) => Object.assign(association(f), { laterality: 'either', both_sides_injured: true }),
+    'hippocampal-amnesia: both_sides_injured needs a bilateral finding',
+  ],
+  [
+    'both_sides_injured: false, which is left out instead',
+    (f) => Object.assign(association(f), { laterality: 'bilateral', both_sides_injured: false }),
+    'hippocampal-amnesia: both_sides_injured is true or left out',
+  ],
+  [
     'an undrawn site in one language',
     (f) => (association(f).undrawn = { en: 'fornix' }),
     'hippocampal-amnesia: undrawn.fr is required',
@@ -391,6 +406,9 @@ describe('CAT-44 · the clinical records are checked before use', () => {
       association(g).laterality = laterality;
       assert.doesNotThrow(() => create(g));
     }
+    const both = fixture();
+    Object.assign(association(both), { laterality: 'bilateral', both_sides_injured: true });
+    assert.doesNotThrow(() => create(both));
     const spelling = fixture();
     spelling.regions[2].source_name = 'G_and_S_frontomargin';
     association(spelling).mappings = [

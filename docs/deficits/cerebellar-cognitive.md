@@ -9,15 +9,15 @@ Cerebellar injury in adults can disrupt executive functions such as planning, as
 
 ## Brain regions associated with cerebellar cognitive affective syndrome
 
-Published studies of patients associate cerebellar cognitive affective syndrome with damage to the right cerebellar crus II. This page summarises 2 findings from 3 lesion-mapping studies and 7 case series.
+One lesion-mapping study (n = 22) links cerebellar cognitive affective syndrome to damage to the right cerebellar crus II. The finding [Posterior lobe and vermis](#cerebellar-cognitive-posterior) (case series, n = 2–25) is not mapped to a region.
 
-No region is mapped for [Posterior lobe and vermis](#cerebellar-cognitive-posterior).
+This page summarises 2 findings from 3 lesion-mapping studies and 7 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=cerebellar-cognitive).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Crus II | Cerebellum | Right | [Verbal category switching after cerebellar stroke](#cerebellar-cognitive-category-switching) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar crus II, right | [Verbal category switching after cerebellar stroke](#cerebellar-cognitive-category-switching): 1 lesion-mapping study (n = 22) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

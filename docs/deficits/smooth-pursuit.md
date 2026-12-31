@@ -9,17 +9,17 @@ When tracking a moving target, the eyes may lag behind and make quick movements 
 
 ## Brain regions associated with impaired smooth pursuit
 
-Published studies of patients associate impaired smooth pursuit with damage to the cerebellar vermis IX (uvula), cerebellar vermis VIII (pyramis) and right cerebellar lobule X (flocculus). This page summarises 5 findings from 2 lesion-mapping studies, 10 case series and 4 case reports.
+One lesion-mapping study (n = 28) and one case series (n = 19) together link impaired smooth pursuit to damage to the cerebellar vermis IX (uvula) and cerebellar vermis VIII (pyramis). One further patient had damage to the right cerebellar lobule X (flocculus). The findings [Pontine injury and impaired horizontal pursuit](#smooth-pursuit-pontine) (case series, n = 4–17), [Horizontal pursuit after pontomedullary injury](#smooth-pursuit-pontomedullary) (one case series, n = 9) and [Direction-dependent pursuit after cerebral injury](#smooth-pursuit-cerebral) (one case series, n = 47) are not mapped to a region.
 
-No region is mapped for [Pontine injury and impaired horizontal pursuit](#smooth-pursuit-pontine), [Horizontal pursuit after pontomedullary injury](#smooth-pursuit-pontomedullary) or [Direction-dependent pursuit after cerebral injury](#smooth-pursuit-cerebral).
+This page summarises 5 findings from 2 lesion-mapping studies, 10 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=smooth-pursuit).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Vermis IX (uvula) | Cerebellum | Midline | [Posterior vermal injury and reduced pursuit gain](#smooth-pursuit-vermis) |
-| Vermis VIII (pyramis) | Cerebellum | Midline | [Posterior vermal injury and reduced pursuit gain](#smooth-pursuit-vermis) |
-| Lobule X (flocculus) | Cerebellum | Right | [Right floccular infarction and asymmetric tracking](#smooth-pursuit-floccular) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar vermis IX (uvula) | [Posterior vermal injury and reduced pursuit gain](#smooth-pursuit-vermis): 1 lesion-mapping study (n = 28), 1 case series (n = 19) |
+| Cerebellar vermis VIII (pyramis) | [Posterior vermal injury and reduced pursuit gain](#smooth-pursuit-vermis): 1 lesion-mapping study (n = 28), 1 case series (n = 19) |
+| Cerebellar lobule X (flocculus), right | [Right floccular infarction and asymmetric tracking](#smooth-pursuit-floccular): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

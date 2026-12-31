@@ -9,17 +9,19 @@ Acquired pendular nystagmus consists of rhythmic eye oscillations with slow move
 
 ## Brain regions associated with acquired pendular nystagmus
 
-Published studies of patients associate acquired pendular nystagmus with damage to the left and right pons, cerebellar vermis X (nodulus) and left cerebellar dentate (lateral) nucleus. This page summarises 4 findings from 5 case series and 8 case reports.
+Case series (n = 5–34) and one case report together describe acquired pendular nystagmus with damage to the pons on one or both sides. Further single cases had damage to the cerebellar vermis X (nodulus) and left cerebellar dentate (lateral) nucleus. The finding [Pendular nystagmus with demyelinating brainstem lesions](#acquired-pendular-nystagmus-demyelination) (case series, n = 5–10) is not mapped to a region.
 
-For [Acute vertical pendular nystagmus after pontine injury](#acquired-pendular-nystagmus-acute-pons), a reported site (bilateral medial medulla) is not mapped to a region. No region is mapped for [Pendular nystagmus with demyelinating brainstem lesions](#acquired-pendular-nystagmus-demyelination).
+For [Acute vertical pendular nystagmus after pontine injury](#acquired-pendular-nystagmus-acute-pons), a reported site (bilateral medial medulla) is not mapped to a region.
+
+This page summarises 4 findings from 5 case series and 8 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-pendular-nystagmus).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Left and right | [Acute vertical pendular nystagmus after pontine injury](#acquired-pendular-nystagmus-acute-pons); [Delayed pendular nystagmus with palatal tremor after pontine injury](#acquired-pendular-nystagmus-delayed-pons) |
-| Vermis X (nodulus) | Cerebellum | Midline | [Pendular nystagmus after cerebellar injury](#acquired-pendular-nystagmus-cerebellar) |
-| Dentate (lateral) nucleus | Cerebellum | Left | [Pendular nystagmus after cerebellar injury](#acquired-pendular-nystagmus-cerebellar) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, left and right | [Acute vertical pendular nystagmus after pontine injury](#acquired-pendular-nystagmus-acute-pons): 1 case report<br>[Delayed pendular nystagmus with palatal tremor after pontine injury](#acquired-pendular-nystagmus-delayed-pons): 2 case series (n = 5–34), 1 case report |
+| Cerebellar vermis X (nodulus) | [Pendular nystagmus after cerebellar injury](#acquired-pendular-nystagmus-cerebellar): 1 case series (n = 1), 2 case reports |
+| Cerebellar dentate (lateral) nucleus, left | [Pendular nystagmus after cerebellar injury](#acquired-pendular-nystagmus-cerebellar): 1 case series (n = 1), 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -103,10 +105,10 @@ Evidence
 - [Dysarthria](dysarthria.md) (pons)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons)
 - [Locked-in syndrome](locked-in.md) (pons)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons)
 - [Gaze-evoked nystagmus](gaze-evoked-nystagmus.md) (pons)
 - [Volitional facial paresis](volitional-facial-paresis.md) (pons)
 - [Ocular tilt reaction](ocular-tilt-reaction.md) (pons)
-- [Spontaneous upbeat nystagmus](upbeat-nystagmus.md) (pons)
 
 A shared region does not establish that the lesions overlap.
 

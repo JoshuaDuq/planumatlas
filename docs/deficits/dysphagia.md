@@ -9,17 +9,17 @@ Acquired oropharyngeal dysphagia makes it harder to move food or liquid from the
 
 ## Brain regions associated with dysphagia
 
-Published studies of patients associate dysphagia with damage to the left or right long insular gyrus and central insular sulcus, left or right short insular gyri and left or right opercular part of the inferior frontal gyrus. This page summarises 2 findings from 2 lesion-mapping studies and 3 case series.
+One lesion-mapping study (n = 94) links dysphagia to damage to the long insular gyrus and central insular sulcus, short insular gyri and opercular part of the inferior frontal gyrus on either side. The finding [Pharyngeal dysphagia after medullary infarction](#dysphagia-medullary) (case series, n = 23–54) is not mapped to a region.
 
-No region is mapped for [Pharyngeal dysphagia after medullary infarction](#dysphagia-medullary).
+This page summarises 2 findings from 2 lesion-mapping studies and 3 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=dysphagia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Long insular gyrus and central insular sulcus | Insula | Left or right | [Aspiration risk after supratentorial stroke](#dysphagia-insula) |
-| Short insular gyri | Insula | Left or right | [Aspiration risk after supratentorial stroke](#dysphagia-insula) |
-| Opercular part of the inferior frontal gyrus | Frontal | Left or right | [Aspiration risk after supratentorial stroke](#dysphagia-insula) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Long insular gyrus and central insular sulcus, left or right | [Aspiration risk after supratentorial stroke](#dysphagia-insula): 1 lesion-mapping study (n = 94) |
+| Short insular gyri, left or right | [Aspiration risk after supratentorial stroke](#dysphagia-insula): 1 lesion-mapping study (n = 94) |
+| Opercular part of the inferior frontal gyrus, left or right | [Aspiration risk after supratentorial stroke](#dysphagia-insula): 1 lesion-mapping study (n = 94) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

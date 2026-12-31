@@ -9,15 +9,17 @@ Saccadic dysmetria occurs when a rapid eye movement overshoots or undershoots it
 
 ## Brain regions associated with saccadic dysmetria
 
-Published studies of patients associate saccadic dysmetria with damage to the left and right cerebellar fastigial nucleus, cerebellar vermis VIII (pyramis) and cerebellar vermis IX (uvula). This page summarises 2 findings from 1 lesion-mapping study, 5 case series and 2 case reports.
+Case series (n = 2–19) and one case report together describe saccadic dysmetria with damage to the cerebellar vermis VIII (pyramis) and cerebellar vermis IX (uvula), and to the cerebellar fastigial nucleus on both sides.
+
+This page summarises 2 findings from 1 lesion-mapping study, 5 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=saccadic-dysmetria).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Fastigial nucleus | Cerebellum | Left and right | [Horizontal saccadic hypermetria with bilateral fastigial-region injury](#saccadic-dysmetria-fastigial) |
-| Vermis VIII (pyramis) | Cerebellum | Midline | [Outward saccadic hypometria after posterior vermis infarction](#saccadic-dysmetria-posterior-vermis) |
-| Vermis IX (uvula) | Cerebellum | Midline | [Outward saccadic hypometria after posterior vermis infarction](#saccadic-dysmetria-posterior-vermis) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar fastigial nucleus, left and right | [Horizontal saccadic hypermetria with bilateral fastigial-region injury](#saccadic-dysmetria-fastigial): 1 case series (n = 2), 1 case report |
+| Cerebellar vermis VIII (pyramis) | [Outward saccadic hypometria after posterior vermis infarction](#saccadic-dysmetria-posterior-vermis): 1 case series (n = 19) |
+| Cerebellar vermis IX (uvula) | [Outward saccadic hypometria after posterior vermis infarction](#saccadic-dysmetria-posterior-vermis): 1 case series (n = 19) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

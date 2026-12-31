@@ -9,16 +9,18 @@ After brain injury, a person may start collecting large numbers of objects of li
 
 ## Brain regions associated with acquired pathological collecting
 
-Published studies of patients associate acquired pathological collecting with damage to the right transverse frontopolar gyri and sulci and left body of caudate. This page summarises 2 findings from 1 lesion-mapping study, 1 case series and 2 case reports.
+One lesion-mapping study (n = 63) links acquired pathological collecting to damage to the right transverse frontopolar gyri and sulci. One further patient had damage to the left body of caudate.
 
-For [Persistent collecting and medial frontal injury](#acquired-pathological-collecting-frontal), a reported site (right medial prefrontal region extending back to the level of the anterior cingulate) is not mapped to a region. For [Collecting after left caudate and cortical injury](#acquired-pathological-collecting-caudate), a reported site (scattered left cortical infarcts) is not mapped to a region.
+Some reported sites are not mapped to a region: right medial prefrontal region extending back to the level of the anterior cingulate ([Persistent collecting and medial frontal injury](#acquired-pathological-collecting-frontal)); scattered left cortical infarcts ([Collecting after left caudate and cortical injury](#acquired-pathological-collecting-caudate)).
+
+This page summarises 2 findings from 1 lesion-mapping study, 1 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-pathological-collecting).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Transverse frontopolar gyri and sulci | Frontal | Right | [Persistent collecting and medial frontal injury](#acquired-pathological-collecting-frontal) |
-| Body of caudate | Basal ganglia | Left | [Collecting after left caudate and cortical injury](#acquired-pathological-collecting-caudate) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Transverse frontopolar gyri and sulci, right | [Persistent collecting and medial frontal injury](#acquired-pathological-collecting-frontal): 1 lesion-mapping study (n = 63) |
+| Body of caudate, left | [Collecting after left caudate and cortical injury](#acquired-pathological-collecting-caudate): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

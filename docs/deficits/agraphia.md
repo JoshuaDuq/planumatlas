@@ -9,17 +9,19 @@ Acquired dysgraphia can affect retrieval of learned spellings, conversion of sou
 
 ## Brain regions associated with acquired dysgraphia
 
-Published studies of patients associate acquired dysgraphia with damage to the left precentral gyrus, left intraparietal and transverse parietal sulci, left opercular part of the inferior frontal gyrus, left inferior temporal gyrus and left lateral occipitotemporal (fusiform) gyrus. This page summarises 3 findings from 2 lesion-mapping studies, 2 case series and 5 case reports.
+Lesion-mapping studies (n = 27–36) and one case report together link acquired dysgraphia to damage to the left precentral gyrus, left intraparietal and transverse parietal sulci, left opercular part of the inferior frontal gyrus, left inferior temporal gyrus and left lateral occipitotemporal (fusiform) gyrus.
+
+This page summarises 3 findings from 2 lesion-mapping studies, 2 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=agraphia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Precentral gyrus | Frontal | Left | [Spelling unfamiliar sound sequences](#agraphia-phonological-spelling) |
-| Intraparietal and transverse parietal sulci | Parietal | Left | [Maintaining letter sequences](#agraphia-orthographic-memory) |
-| Opercular part of the inferior frontal gyrus | Frontal | Left | [Retrieving learned word spellings](#agraphia-orthographic-long-term) |
-| Inferior temporal gyrus | Temporal | Left | [Retrieving learned word spellings](#agraphia-orthographic-long-term) |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left | [Retrieving learned word spellings](#agraphia-orthographic-long-term) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Precentral gyrus, left | [Spelling unfamiliar sound sequences](#agraphia-phonological-spelling): 1 lesion-mapping study (n = 36), 1 case report |
+| Intraparietal and transverse parietal sulci, left | [Maintaining letter sequences](#agraphia-orthographic-memory): 1 lesion-mapping study (n = 27) |
+| Opercular part of the inferior frontal gyrus, left | [Retrieving learned word spellings](#agraphia-orthographic-long-term): 1 lesion-mapping study (n = 27) |
+| Inferior temporal gyrus, left | [Retrieving learned word spellings](#agraphia-orthographic-long-term): 1 lesion-mapping study (n = 27) |
+| Lateral occipitotemporal (fusiform) gyrus, left | [Retrieving learned word spellings](#agraphia-orthographic-long-term): 1 lesion-mapping study (n = 27) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

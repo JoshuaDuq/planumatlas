@@ -9,16 +9,18 @@ Constructional impairment is an acquired difficulty reproducing the spatial arra
 
 ## Brain regions associated with constructional impairment
 
-Published studies of patients associate constructional impairment with damage to the left and right thalamus, left lingual gyrus, right lateral occipitotemporal (fusiform) gyrus and right angular gyrus. This page summarises 2 findings from 4 lesion-mapping studies.
+Lesion-mapping studies (n = 105–239) link constructional impairment to damage to the left lingual gyrus, right lateral occipitotemporal (fusiform) gyrus and right angular gyrus, and to the thalamus on one or both sides.
+
+This page summarises 2 findings from 4 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=constructional-apraxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Complex figure copying](#constructional-visual-thalamic) |
-| Lingual gyrus | Occipital | Left | [Complex figure copying](#constructional-visual-thalamic) |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Right | [Complex figure copying](#constructional-visual-thalamic) |
-| Angular gyrus | Parietal | Right | [Right parietal lesions and figure copying](#constructional-right-parietal-copying) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Complex figure copying](#constructional-visual-thalamic): 1 lesion-mapping study (n = 239) |
+| Lingual gyrus, left | [Complex figure copying](#constructional-visual-thalamic): 1 lesion-mapping study (n = 239) |
+| Lateral occipitotemporal (fusiform) gyrus, right | [Complex figure copying](#constructional-visual-thalamic): 1 lesion-mapping study (n = 239) |
+| Angular gyrus, right | [Right parietal lesions and figure copying](#constructional-right-parietal-copying): 1 lesion-mapping study (n = 105) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

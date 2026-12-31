@@ -9,16 +9,16 @@ Acquired brain injury can change how a person judges actions that cause harm or 
 
 ## Brain regions associated with altered moral judgement
 
-Published studies of patients associate altered moral judgement with damage to the left and right straight gyrus and left and right hippocampus. This page summarises 4 findings from 1 lesion-mapping study and 10 case series.
+The lesion-mapping evidence on altered moral judgement is not mapped to a region: [Ranking and rating punishment for others’ actions](#moral-third-party-punishment) (one lesion-mapping study, n = 114; one case series, n = 26). Case series (n = 5–18) describe damage to the straight gyrus and hippocampus on both sides.
 
-No region is mapped for [Ranking and rating punishment for others’ actions](#moral-third-party-punishment).
+This page summarises 4 findings from 1 lesion-mapping study and 10 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=moral-judgement).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Straight gyrus | Frontal | Left and right | [Endorsing personal harm in moral dilemmas](#moral-personal-dilemmas); [Judging failed attempts to harm](#moral-attempted-harm) |
-| Hippocampus | Limbic | Left and right | [Less frequent endorsement of harm after bilateral hippocampal injury](#moral-hippocampal-dilemmas) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Straight gyrus, left and right | [Endorsing personal harm in moral dilemmas](#moral-personal-dilemmas): 3 case series (n = 15–18)<br>[Judging failed attempts to harm](#moral-attempted-harm): 2 case series (n = 16–17) |
+| Hippocampus, left and right | [Less frequent endorsement of harm after bilateral hippocampal injury](#moral-hippocampal-dilemmas): 1 case series (n = 5) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

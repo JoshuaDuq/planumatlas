@@ -9,15 +9,15 @@ A cerebellar infarct can cause sudden vertigo and imbalance even when there are 
 
 ## Brain regions associated with acute vertigo from cerebellar stroke
 
-Published studies of patients associate acute vertigo from cerebellar stroke with damage to the cerebellar vermis X (nodulus). This page summarises 2 findings from 2 lesion-mapping studies and 5 case series.
+The lesion-mapping evidence on acute vertigo from cerebellar stroke is not mapped to a region: [Vertigo across cerebellar infarct territories](#vertigo-cerebellar-regional-comparison) (one lesion-mapping study, n = 47; one case series, n = 23). Case series (n = 6–240) describe damage to the cerebellar vermis X (nodulus).
 
-No region is mapped for [Vertigo across cerebellar infarct territories](#vertigo-cerebellar-regional-comparison).
+This page summarises 2 findings from 2 lesion-mapping studies and 5 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=cerebellar-vertigo).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Vermis X (nodulus) | Cerebellum | Midline | [Isolated vertigo mimicking vestibular neuritis](#vertigo-medial-cerebellum) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar vermis X (nodulus) | [Isolated vertigo mimicking vestibular neuritis](#vertigo-medial-cerebellum): 3 case series (n = 6–240) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

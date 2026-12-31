@@ -9,17 +9,17 @@ When looking to one side, the eyes drift back toward the centre and make quick c
 
 ## Brain regions associated with gaze-evoked nystagmus
 
-Published studies of patients associate gaze-evoked nystagmus with damage to the left or right pons, left or right myelencephalon (medulla oblongata) and right cerebellar lobule X (flocculus). This page summarises 4 findings from 3 lesion-mapping studies, 7 case series and 2 case reports.
+One lesion-mapping study (n = 17) links gaze-evoked nystagmus to damage to the pons on either side. One case series (n = 15) describes damage to the myelencephalon (medulla oblongata) on either side. One further patient had damage to the right cerebellar lobule X (flocculus). The finding [Gaze-holding failure after unilateral cerebellar infarction](#gaze-evoked-nystagmus-cerebellar) (lesion-mapping studies, n = 21–47) is not mapped to a region.
 
-No region is mapped for [Gaze-holding failure after unilateral cerebellar infarction](#gaze-evoked-nystagmus-cerebellar).
+This page summarises 4 findings from 3 lesion-mapping studies, 7 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=gaze-evoked-nystagmus).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Left or right | [Gaze-evoked nystagmus accompanying pontine gaze palsy](#gaze-evoked-nystagmus-pontine) |
-| Myelencephalon (medulla oblongata) | Brainstem | Left or right | [Direction-changing nystagmus after lateral medullary infarction](#gaze-evoked-nystagmus-medullary) |
-| Lobule X (flocculus) | Cerebellum | Right | [Right floccular infarction and direction-changing nystagmus](#gaze-evoked-nystagmus-floccular) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, left or right | [Gaze-evoked nystagmus accompanying pontine gaze palsy](#gaze-evoked-nystagmus-pontine): 1 lesion-mapping study (n = 17) |
+| Myelencephalon (medulla oblongata), left or right | [Direction-changing nystagmus after lateral medullary infarction](#gaze-evoked-nystagmus-medullary): 1 case series (n = 15) |
+| Cerebellar lobule X (flocculus), right | [Right floccular infarction and direction-changing nystagmus](#gaze-evoked-nystagmus-floccular): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -104,8 +104,8 @@ Evidence
 - [Dysarthria](dysarthria.md) (pons)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons)
 - [Locked-in syndrome](locked-in.md) (pons)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons)
 - [Acquired pendular nystagmus](acquired-pendular-nystagmus.md) (pons)
-- [Volitional facial paresis](volitional-facial-paresis.md) (pons)
 
 A shared region does not establish that the lesions overlap.
 

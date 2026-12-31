@@ -9,19 +9,21 @@ After a focal brain lesion, a person may have trouble judging the spatial relati
 
 ## Brain regions associated with impaired spatial-relation judgement
 
-Published studies of patients associate impaired spatial-relation judgement with damage to the left or right angular gyrus, left or right supramarginal gyrus, left middle frontal gyrus, right lateral aspect of the superior temporal gyrus and right middle temporal gyrus. This page summarises 2 findings from 4 lesion-mapping studies and 3 case series.
+One lesion-mapping study (n = 34) links impaired spatial-relation judgement to damage to the left middle frontal gyrus, right lateral aspect of the superior temporal gyrus and right middle temporal gyrus, and to the angular gyrus and supramarginal gyrus on either side.
 
-For [Matching categorical spatial relations](#spatial-relations-categorical), a reported site (left posterior inferior frontal cortex and anterior temporal white matter) is not mapped to a region. For [Matching metric distances between objects](#spatial-relations-metric), a reported site (left inferior frontal gyrus) is not mapped to a region.
+Some reported sites are not mapped to a region: left posterior inferior frontal cortex and anterior temporal white matter ([Matching categorical spatial relations](#spatial-relations-categorical)); left inferior frontal gyrus ([Matching metric distances between objects](#spatial-relations-metric)).
+
+This page summarises 2 findings from 4 lesion-mapping studies and 3 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=spatial-relations).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Angular gyrus | Parietal | Left or right | [Matching categorical spatial relations](#spatial-relations-categorical); [Matching metric distances between objects](#spatial-relations-metric) |
-| Supramarginal gyrus | Parietal | Left or right | [Matching categorical spatial relations](#spatial-relations-categorical) |
-| Middle frontal gyrus | Frontal | Left | [Matching categorical spatial relations](#spatial-relations-categorical) |
-| Lateral aspect of the superior temporal gyrus | Temporal | Right | [Matching categorical spatial relations](#spatial-relations-categorical) |
-| Middle temporal gyrus | Temporal | Right | [Matching metric distances between objects](#spatial-relations-metric) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Angular gyrus, left or right | [Matching categorical spatial relations](#spatial-relations-categorical): 1 lesion-mapping study (n = 34)<br>[Matching metric distances between objects](#spatial-relations-metric): 1 lesion-mapping study (n = 34) |
+| Supramarginal gyrus, left or right | [Matching categorical spatial relations](#spatial-relations-categorical): 1 lesion-mapping study (n = 34) |
+| Middle frontal gyrus, left | [Matching categorical spatial relations](#spatial-relations-categorical): 1 lesion-mapping study (n = 34) |
+| Lateral aspect of the superior temporal gyrus, right | [Matching categorical spatial relations](#spatial-relations-categorical): 1 lesion-mapping study (n = 34) |
+| Middle temporal gyrus, right | [Matching metric distances between objects](#spatial-relations-metric): 1 lesion-mapping study (n = 34) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,15 +9,17 @@ After a focal brain lesion, a person may hear melodies, songs or instrumental mu
 
 ## Brain regions associated with acquired musical hallucinations
 
-Published studies of patients associate acquired musical hallucinations with damage to the left putamen. This page summarises 4 findings from 3 case series and 6 case reports.
+The mapped evidence on acquired musical hallucinations is a single case, with damage to the left putamen. The findings [Musical hallucinations after a right auditory radiation infarct](#musical-hallucinations-auditory-radiation) (a single case), [Musical hallucinations with left pontine tegmental lacunes](#musical-hallucinations-left-pontine) (a single case) and [Musical hallucinations with temporal or insular lesions](#musical-hallucinations-temporal-insular) (single cases) are not mapped to a region.
 
-For [Musical hallucinosis after left subcortical haemorrhage](#musical-hallucinations-left-subcortical), a reported site (left external capsule) is not mapped to a region. No region is mapped for [Musical hallucinations after a right auditory radiation infarct](#musical-hallucinations-auditory-radiation), [Musical hallucinations with left pontine tegmental lacunes](#musical-hallucinations-left-pontine) or [Musical hallucinations with temporal or insular lesions](#musical-hallucinations-temporal-insular).
+For [Musical hallucinosis after left subcortical haemorrhage](#musical-hallucinations-left-subcortical), a reported site (left external capsule) is not mapped to a region.
+
+This page summarises 4 findings from 3 case series and 6 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=musical-hallucinations).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Putamen | Basal ganglia | Left | [Musical hallucinosis after left subcortical haemorrhage](#musical-hallucinations-left-subcortical) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Putamen, left | [Musical hallucinosis after left subcortical haemorrhage](#musical-hallucinations-left-subcortical): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

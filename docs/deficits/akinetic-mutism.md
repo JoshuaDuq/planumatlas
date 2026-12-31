@@ -9,17 +9,19 @@ In akinetic mutism, a person is awake but initiates little or no speech or purpo
 
 ## Brain regions associated with akinetic mutism
 
-Published studies of patients associate akinetic mutism with damage to the left and right thalamus, left and right anterior cingulate gyrus and sulcus and left and right globus pallidus. This page summarises 3 findings from 1 lesion-mapping study, 5 case series and 7 case reports.
+One case series (n = 3) describes akinetic mutism with damage to the anterior cingulate gyrus and sulcus on one or both sides. Further single cases had damage to the thalamus and globus pallidus on both sides.
 
 For [Bilateral anterior cingulate injury and loss of initiation](#akinetic-mutism-cingulate), a reported site (adjacent supplementary motor area) is not mapped to a region.
 
+This page summarises 3 findings from 1 lesion-mapping study, 5 case series and 7 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
+
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=akinetic-mutism).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Bilateral paramedian thalamic infarction and loss of initiation](#akinetic-mutism-thalamic) |
-| Anterior cingulate gyrus and sulcus | Cingulate | Left and right | [Bilateral anterior cingulate injury and loss of initiation](#akinetic-mutism-cingulate) |
-| Globus pallidus | Basal ganglia | Left and right | [Bilateral pallidal injury and loss of initiation](#akinetic-mutism-pallidal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Bilateral paramedian thalamic infarction and loss of initiation](#akinetic-mutism-thalamic): 3 case reports |
+| Anterior cingulate gyrus and sulcus, left and right | [Bilateral anterior cingulate injury and loss of initiation](#akinetic-mutism-cingulate): 1 case series (n = 3) |
+| Globus pallidus, left and right | [Bilateral pallidal injury and loss of initiation](#akinetic-mutism-pallidal): 1 case series (n = 1) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

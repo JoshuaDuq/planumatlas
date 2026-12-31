@@ -9,15 +9,15 @@ After brain injury, a person may keep choosing a previously rewarding option aft
 
 ## Brain regions associated with impaired reversal learning
 
-Published studies of patients associate impaired reversal learning with damage to the left and right orbital gyri. This page summarises 3 findings from 2 lesion-mapping studies and 12 case series.
+One lesion-mapping study (n = 20) and case series (n = 22–31) together link impaired reversal learning to damage to the orbital gyri on one or both sides. The findings [Reversal learning after basal ganglia stroke](#reversal-basal-ganglia) (one case series, n = 11) and [Reward reversal after focal cerebellar injury](#reversal-cerebellar) (one case series, n = 8) are not mapped to a region.
 
-No region is mapped for [Reversal learning after basal ganglia stroke](#reversal-basal-ganglia) or [Reward reversal after focal cerebellar injury](#reversal-cerebellar).
+This page summarises 3 findings from 2 lesion-mapping studies and 12 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=reversal-learning).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Orbital gyri | Frontal | Left and right | [Updating choices when rewards reverse](#reversal-orbitofrontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Orbital gyri, left and right | [Updating choices when rewards reverse](#reversal-orbitofrontal): 1 lesion-mapping study (n = 20), 2 case series (n = 22–31) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

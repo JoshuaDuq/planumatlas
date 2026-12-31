@@ -5,20 +5,20 @@ search_title: Personal neglect, brain regions and lesion evidence
 
 # Personal neglect
 
-After brain injury, a person with personal neglect pays less attention to one side of their own body, for example when washing or dressing. Attention to the surrounding space may be impaired or preserved.
+After brain injury, a person with personal neglect pays less attention to one side of their own body, usually opposite the lesion, for example when washing or dressing. Attention to the surrounding space may be impaired or preserved.
 
 ## Brain regions associated with personal neglect
 
-Published studies of patients associate personal neglect with damage to the right transverse temporal gyrus (Heschl) and right thalamus. This page summarises 3 findings from 3 lesion-mapping studies, 1 case series and 1 case report.
+One lesion-mapping study (n = 104) links personal neglect to damage to the right transverse temporal gyrus (Heschl) and right thalamus. The findings [Personal grooming asymmetry and right parietal injury](#personal-neglect-parietal) (one lesion-mapping study, n = 52) and [Body exploration after injury to either hemisphere](#personal-neglect-exploration-laterality) (one case series, n = 243) are not mapped to a region.
 
-No region is mapped for [Personal grooming asymmetry and right parietal injury](#personal-neglect-parietal) or [Body exploration after injury to either hemisphere](#personal-neglect-exploration-laterality).
+This page summarises 3 findings from 3 lesion-mapping studies, 1 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=personal-neglect).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Transverse temporal gyrus (Heschl) | Temporal | Right | [Grooming scores and regional lesion associations](#personal-neglect-medial) |
-| Thalamus | Diencephalon | Right | [Grooming scores and regional lesion associations](#personal-neglect-medial) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Transverse temporal gyrus (Heschl), right | [Grooming scores and regional lesion associations](#personal-neglect-medial): 1 lesion-mapping study (n = 104) |
+| Thalamus, right | [Grooming scores and regional lesion associations](#personal-neglect-medial): 1 lesion-mapping study (n = 104) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,16 +9,18 @@ Callosal apraxia is an acquired difficulty performing learned gestures after inj
 
 ## Brain regions associated with callosal apraxia
 
-Published studies of patients associate callosal apraxia with damage to the anterior corpus callosum, mid-anterior corpus callosum, central corpus callosum and mid-posterior corpus callosum. This page summarises 2 findings from 4 case series and 4 case reports.
+Case series (n = 2–8) and case reports together describe callosal apraxia with damage to the anterior corpus callosum, mid-anterior corpus callosum, central corpus callosum and mid-posterior corpus callosum.
+
+This page summarises 2 findings from 4 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=callosal-apraxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Corpus callosum, anterior | Corpus callosum | Midline | [Left-hand apraxia with anterior or central callosal involvement](#callosal-apraxia-anterior) |
-| Corpus callosum, mid-anterior | Corpus callosum | Midline | [Left-hand apraxia with anterior or central callosal involvement](#callosal-apraxia-anterior) |
-| Corpus callosum, central | Corpus callosum | Midline | [Left-hand apraxia with anterior or central callosal involvement](#callosal-apraxia-anterior) |
-| Corpus callosum, mid-posterior | Corpus callosum | Midline | [Left-hand apraxia after posterior callosal body injury](#callosal-apraxia-posterior-body) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Anterior corpus callosum | [Left-hand apraxia with anterior or central callosal involvement](#callosal-apraxia-anterior): 2 case series (n = 2–8), 1 case report |
+| Mid-anterior corpus callosum | [Left-hand apraxia with anterior or central callosal involvement](#callosal-apraxia-anterior): 2 case series (n = 2–8), 1 case report |
+| Central corpus callosum | [Left-hand apraxia with anterior or central callosal involvement](#callosal-apraxia-anterior): 2 case series (n = 2–8), 1 case report |
+| Mid-posterior corpus callosum | [Left-hand apraxia after posterior callosal body injury](#callosal-apraxia-posterior-body): 1 case series (n = 8), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

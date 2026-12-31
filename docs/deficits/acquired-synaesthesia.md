@@ -9,22 +9,24 @@ In acquired synaesthesia, a stimulus in one sense consistently evokes an additio
 
 ## Brain regions associated with acquired synaesthesia
 
-Published studies of patients associate acquired synaesthesia with damage to the right rostral division of VL of the thalamus, right dorsal subdivision of vlc of the thalamus, right ventral subdivision of vlc of the thalamus, right medial subdivision of vlc (area x) of the thalamus, left anterior nucleus of pulvinar of the thalamus, left medial nucleus of pulvinar of the thalamus, left lateral nucleus of pulvinar of the thalamus, left inferior nucleus of pulvinar of the thalamus, left lateral posterior nucleus of thalamus and left posterior nucleus of thalamus. This page summarises 2 findings from 4 case reports.
+The mapped evidence on acquired synaesthesia is limited to single cases, with damage to the right rostral division of VL of the thalamus, right dorsal subdivision of vlc of the thalamus, right ventral subdivision of vlc of the thalamus, right medial subdivision of vlc (area x) of the thalamus, left pulvinar, left lateral posterior nucleus of thalamus and left posterior nucleus of thalamus.
+
+This page summarises 2 findings from 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-synaesthesia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Rostral division of VL | Thalamus | Right | [Sound-evoked touch after right ventrolateral thalamic infarction](#acquired-synaesthesia-right-ventrolateral-thalamus) |
-| Dorsal subdivision of vlc | Thalamus | Right | [Sound-evoked touch after right ventrolateral thalamic infarction](#acquired-synaesthesia-right-ventrolateral-thalamus) |
-| Ventral subdivision of vlc | Thalamus | Right | [Sound-evoked touch after right ventrolateral thalamic infarction](#acquired-synaesthesia-right-ventrolateral-thalamus) |
-| Medial subdivision of vlc (area x) | Thalamus | Right | [Sound-evoked touch after right ventrolateral thalamic infarction](#acquired-synaesthesia-right-ventrolateral-thalamus) |
-| Anterior nucleus of pulvinar | Thalamus | Left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus) |
-| Medial nucleus of pulvinar | Thalamus | Left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus) |
-| Lateral nucleus of pulvinar | Thalamus | Left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus) |
-| Inferior nucleus of pulvinar | Thalamus | Left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus) |
-| Lateral posterior nucleus of thalamus | Thalamus | Left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus) |
-| Posterior nucleus of thalamus | Thalamus | Left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Rostral division of VL of the thalamus, right | [Sound-evoked touch after right ventrolateral thalamic infarction](#acquired-synaesthesia-right-ventrolateral-thalamus): 1 case report |
+| Dorsal subdivision of vlc of the thalamus, right | [Sound-evoked touch after right ventrolateral thalamic infarction](#acquired-synaesthesia-right-ventrolateral-thalamus): 1 case report |
+| Ventral subdivision of vlc of the thalamus, right | [Sound-evoked touch after right ventrolateral thalamic infarction](#acquired-synaesthesia-right-ventrolateral-thalamus): 1 case report |
+| Medial subdivision of vlc (area x) of the thalamus, right | [Sound-evoked touch after right ventrolateral thalamic infarction](#acquired-synaesthesia-right-ventrolateral-thalamus): 1 case report |
+| Anterior nucleus of pulvinar, left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus): 1 case report |
+| Medial nucleus of pulvinar, left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus): 1 case report |
+| Lateral nucleus of pulvinar, left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus): 1 case report |
+| Inferior nucleus of pulvinar, left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus): 1 case report |
+| Lateral posterior nucleus of thalamus, left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus): 1 case report |
+| Posterior nucleus of thalamus, left | [Multimodal synaesthesia after left posterolateral thalamic haemorrhage](#acquired-synaesthesia-left-posterior-thalamus): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -50,7 +52,7 @@ Evidence
 Nine months after a left posterolateral thalamic haemorrhage, sounds began to evoke colours and tactile sensations in one man. Reading food words evoked tastes. The associations persisted at three-year follow-up. His chord-to-colour and instrument-to-colour consistency scores fell in the synaesthetic range of the test.
 
 Regions
-: Left anterior nucleus of pulvinar of the thalamus, left medial nucleus of pulvinar of the thalamus, left lateral nucleus of pulvinar of the thalamus, left inferior nucleus of pulvinar of the thalamus, left lateral posterior nucleus of thalamus and left posterior nucleus of thalamus. The MRI figure names the left pulvinar and the lateral posterior nucleus. The posterior nucleus is also named in the case discussions. Neither report says which part of the pulvinar was damaged, so its anterior, medial, lateral and inferior nuclei together mark it. The lesion affected portions of these parcels. The reports leave the affected subdivision of the ventral posterolateral nucleus unresolved. Schweizer and colleagues describe possible capsular extension.
+: Left anterior nucleus of pulvinar, left medial nucleus of pulvinar, left lateral nucleus of pulvinar, left inferior nucleus of pulvinar, left lateral posterior nucleus of thalamus and left posterior nucleus of thalamus. The MRI figure names the left pulvinar and the lateral posterior nucleus. The posterior nucleus is also named in the case discussions. Neither report says which part of the pulvinar was damaged, so its anterior, medial, lateral and inferior nuclei together mark it. The lesion affected portions of these parcels. The reports leave the affected subdivision of the ventral posterolateral nucleus unresolved. Schweizer and colleagues describe possible capsular extension.
 
 Study design and limitations
 : This man could voluntarily suppress the experiences. The single case relied on self-report and a consistency battery without matched clinical controls. The haemorrhage extended into the ventricles. No group lesion analysis, correction for multiple comparisons or adjustment for lesion volume was reported. A later study used functional MRI 18 months after stroke to examine emotional responses in the same man and six healthy participants.
@@ -67,8 +69,8 @@ Evidence
 
 ## Deficits mapped to the same regions
 
-- [Acquired stereopsis impairment](stereopsis-impairment.md) (anterior nucleus of pulvinar of the thalamus, medial nucleus of pulvinar of the thalamus, lateral nucleus of pulvinar of the thalamus, inferior nucleus of pulvinar of the thalamus)
-- [Central post-stroke pain](central-pain.md) (anterior nucleus of pulvinar of the thalamus)
+- [Acquired stereopsis impairment](stereopsis-impairment.md) (anterior nucleus of pulvinar, medial nucleus of pulvinar, lateral nucleus of pulvinar, inferior nucleus of pulvinar)
+- [Central post-stroke pain](central-pain.md) (anterior nucleus of pulvinar)
 
 A shared region does not establish that the lesions overlap.
 

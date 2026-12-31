@@ -5,25 +5,25 @@ search_title: Cerebellar ataxia, brain regions and lesion evidence
 
 # Cerebellar ataxia
 
-Cerebellar ataxia impairs coordination of limb movement, gait, balance or speech. It can follow damage to the cerebellum or its connections in the brainstem.
+Cerebellar ataxia impairs coordination of limb movement, gait, balance or speech. It can follow damage to the cerebellum or its connections in the brainstem. Injury to one side of the cerebellum usually affects the limbs on the same side.
 
 ## Brain regions associated with cerebellar ataxia
 
-Published studies of patients associate cerebellar ataxia with damage to the left and right cerebellar dentate nucleus, left and right cerebellar interposed nuclei, left and right cerebellar fastigial nucleus, left and right cerebellar lobules I–IV, left and right cerebellar lobule V, left and right cerebellar lobule VI and cerebellar vermis VI (declive). This page summarises 3 findings from 4 lesion-mapping studies, 1 case series and 3 case reports.
+One lesion-mapping study (n = 21–90) links cerebellar ataxia to damage to the cerebellar vermis VI (declive), and to the cerebellar dentate nucleus, cerebellar interposed nuclei, cerebellar fastigial nucleus, cerebellar lobules I–IV, cerebellar lobule V and cerebellar lobule VI on one or both sides. The finding [Limb ataxia after lateral medullary infarction](#ataxia-medullary) (one lesion-mapping study, n = 41; one case series, n = 7) is not mapped to a region.
 
-No region is mapped for [Limb ataxia after lateral medullary infarction](#ataxia-medullary).
+This page summarises 3 findings from 4 lesion-mapping studies, 1 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=ataxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Cerebellar dentate nucleus | Cerebellum | Left and right | [Limb, posture and gait ataxia from the deep nuclei](#ataxia-nuclei) |
-| Interposed nuclei | Cerebellum | Left and right | [Limb, posture and gait ataxia from the deep nuclei](#ataxia-nuclei) |
-| Fastigial nucleus | Cerebellum | Left and right | [Limb, posture and gait ataxia from the deep nuclei](#ataxia-nuclei) |
-| Lobules I–IV | Cerebellum | Left and right | [Somatotopy of the superior cerebellar cortex](#ataxia-cortex) |
-| Lobule V | Cerebellum | Left and right | [Somatotopy of the superior cerebellar cortex](#ataxia-cortex) |
-| Lobule VI | Cerebellum | Left and right | [Somatotopy of the superior cerebellar cortex](#ataxia-cortex) |
-| Vermis VI (declive) | Cerebellum | Midline | [Somatotopy of the superior cerebellar cortex](#ataxia-cortex) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar dentate nucleus, left and right | [Limb, posture and gait ataxia from the deep nuclei](#ataxia-nuclei): 1 lesion-mapping study (n = 90) |
+| Cerebellar interposed nuclei, left and right | [Limb, posture and gait ataxia from the deep nuclei](#ataxia-nuclei): 1 lesion-mapping study (n = 90) |
+| Cerebellar fastigial nucleus, left and right | [Limb, posture and gait ataxia from the deep nuclei](#ataxia-nuclei): 1 lesion-mapping study (n = 90) |
+| Cerebellar lobules I–IV, left and right | [Somatotopy of the superior cerebellar cortex](#ataxia-cortex): 1 lesion-mapping study (n = 21) |
+| Cerebellar lobule V, left and right | [Somatotopy of the superior cerebellar cortex](#ataxia-cortex): 1 lesion-mapping study (n = 21) |
+| Cerebellar lobule VI, left and right | [Somatotopy of the superior cerebellar cortex](#ataxia-cortex): 1 lesion-mapping study (n = 21) |
+| Cerebellar vermis VI (declive) | [Somatotopy of the superior cerebellar cortex](#ataxia-cortex): 1 lesion-mapping study (n = 21) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

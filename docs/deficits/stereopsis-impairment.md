@@ -9,19 +9,21 @@ After acquired brain injury, a person may have difficulty judging depth from dif
 
 ## Brain regions associated with acquired stereopsis impairment
 
-Published studies of patients associate acquired stereopsis impairment with damage to the left and right angular gyrus, left and right middle occipital gyrus, right supramarginal gyrus, left anterior nucleus of pulvinar of the thalamus, left medial nucleus of pulvinar of the thalamus, left lateral nucleus of pulvinar of the thalamus and left inferior nucleus of pulvinar of the thalamus. This page summarises 3 findings from 6 case series and 3 case reports.
+Case series (n = 2–5) and one case report together describe acquired stereopsis impairment with damage to the right supramarginal gyrus, to the middle occipital gyrus on both sides, and to the angular gyrus on one or both sides. One further patient had damage to the left pulvinar.
+
+This page summarises 3 findings from 6 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=stereopsis-impairment).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Angular gyrus | Parietal | Left and right | [Disparity discrimination after right parietal injury](#stereopsis-impairment-right-inferior-parietal); [Poor binocular stereopsis after bilateral occipitoparietal infarcts](#stereopsis-impairment-bilateral-occipitoparietal) |
-| Middle occipital gyrus | Occipital | Left and right | [Poor binocular stereopsis after bilateral occipitoparietal infarcts](#stereopsis-impairment-bilateral-occipitoparietal) |
-| Supramarginal gyrus | Parietal | Right | [Disparity discrimination after right parietal injury](#stereopsis-impairment-right-inferior-parietal) |
-| Anterior nucleus of pulvinar | Thalamus | Left | [Reduced stereoacuity after a left pulvinar haemorrhage](#stereopsis-impairment-left-pulvinar) |
-| Medial nucleus of pulvinar | Thalamus | Left | [Reduced stereoacuity after a left pulvinar haemorrhage](#stereopsis-impairment-left-pulvinar) |
-| Lateral nucleus of pulvinar | Thalamus | Left | [Reduced stereoacuity after a left pulvinar haemorrhage](#stereopsis-impairment-left-pulvinar) |
-| Inferior nucleus of pulvinar | Thalamus | Left | [Reduced stereoacuity after a left pulvinar haemorrhage](#stereopsis-impairment-left-pulvinar) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Angular gyrus, left and right | [Disparity discrimination after right parietal injury](#stereopsis-impairment-right-inferior-parietal): 1 case series (n = 5)<br>[Poor binocular stereopsis after bilateral occipitoparietal infarcts](#stereopsis-impairment-bilateral-occipitoparietal): 1 case series (n = 2), 1 case report |
+| Middle occipital gyrus, left and right | [Poor binocular stereopsis after bilateral occipitoparietal infarcts](#stereopsis-impairment-bilateral-occipitoparietal): 1 case series (n = 2), 1 case report |
+| Supramarginal gyrus, right | [Disparity discrimination after right parietal injury](#stereopsis-impairment-right-inferior-parietal): 1 case series (n = 5) |
+| Anterior nucleus of pulvinar, left | [Reduced stereoacuity after a left pulvinar haemorrhage](#stereopsis-impairment-left-pulvinar): 1 case report |
+| Medial nucleus of pulvinar, left | [Reduced stereoacuity after a left pulvinar haemorrhage](#stereopsis-impairment-left-pulvinar): 1 case report |
+| Lateral nucleus of pulvinar, left | [Reduced stereoacuity after a left pulvinar haemorrhage](#stereopsis-impairment-left-pulvinar): 1 case report |
+| Inferior nucleus of pulvinar, left | [Reduced stereoacuity after a left pulvinar haemorrhage](#stereopsis-impairment-left-pulvinar): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -47,7 +49,7 @@ Evidence
 After a haemorrhage centred mainly on the left pulvinar, a 52-year-old man’s New Stereo Test threshold improved from 800 seconds of arc at one week to 60 at 15 weeks. Early testing found no ocular misalignment, visual field defect, peripheral visual extinction or significant response-time difference between hemifields.
 
 Regions
-: Left anterior nucleus of pulvinar of the thalamus, left medial nucleus of pulvinar of the thalamus, left lateral nucleus of pulvinar of the thalamus and left inferior nucleus of pulvinar of the thalamus. The left anterior, medial, lateral and inferior pulvinar nuclei together mark the pulvinar, the main site of the posterior thalamic haemorrhage on MRI at seven weeks. The report does not say which part of the pulvinar was damaged. The separate SPECT change does not define additional structural lesions.
+: Left anterior nucleus of pulvinar, left medial nucleus of pulvinar, left lateral nucleus of pulvinar and left inferior nucleus of pulvinar. The left anterior, medial, lateral and inferior pulvinar nuclei together mark the pulvinar, the main site of the posterior thalamic haemorrhage on MRI at seven weeks. The report does not say which part of the pulvinar was damaged. The separate SPECT change does not define additional structural lesions.
 
 Study design and limitations
 : This single case had measurements from one to 15 weeks, without a measured premorbid threshold or a comparison group for corrected or volume-adjusted lesion analysis. Perfusion SPECT at one week showed reduced left temporoparieto-occipital perfusion. Its contribution to the stereoacuity deficit is uncertain.
@@ -83,7 +85,7 @@ Evidence
 
 ## Deficits mapped to the same regions
 
-- [Acquired synaesthesia](acquired-synaesthesia.md) (anterior nucleus of pulvinar of the thalamus, medial nucleus of pulvinar of the thalamus, lateral nucleus of pulvinar of the thalamus, inferior nucleus of pulvinar of the thalamus)
+- [Acquired synaesthesia](acquired-synaesthesia.md) (anterior nucleus of pulvinar, medial nucleus of pulvinar, lateral nucleus of pulvinar, inferior nucleus of pulvinar)
 - [Optic ataxia](optic-ataxia.md) (angular gyrus, supramarginal gyrus)
 - [Visual extinction](visual-extinction.md) (angular gyrus, supramarginal gyrus, middle occipital gyrus)
 - [Impaired spatial-relation judgement](spatial-relations.md) (angular gyrus, supramarginal gyrus)

@@ -9,16 +9,18 @@ Acquired alexithymia is difficulty identifying and describing one’s own feelin
 
 ## Brain regions associated with acquired alexithymia
 
-Published studies of patients associate acquired alexithymia with damage to the left and right short insular gyri, left or right anterior cingulate gyrus and sulcus, left or right middle frontal gyrus and left or right superior frontal gyrus. This page summarises 2 findings from 3 lesion-mapping studies and 3 case series.
+Lesion-mapping studies (n = 67–129) link acquired alexithymia to damage to the anterior cingulate gyrus and sulcus, middle frontal gyrus and superior frontal gyrus on either side, and to the short insular gyri on one or both sides.
+
+This page summarises 2 findings from 3 lesion-mapping studies and 3 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=alexithymia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Short insular gyri | Insula | Left and right | [Emotional self-awareness after anterior insula injury](#alexithymia-anterior-insula) |
-| Anterior cingulate gyrus and sulcus | Cingulate | Left or right | [Alexithymia scores with prefrontal tumours](#alexithymia-prefrontal-tumours) |
-| Middle frontal gyrus | Frontal | Left or right | [Alexithymia scores with prefrontal tumours](#alexithymia-prefrontal-tumours) |
-| Superior frontal gyrus | Frontal | Left or right | [Alexithymia scores with prefrontal tumours](#alexithymia-prefrontal-tumours) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Short insular gyri, left and right | [Emotional self-awareness after anterior insula injury](#alexithymia-anterior-insula): 2 lesion-mapping studies (n = 129) |
+| Anterior cingulate gyrus and sulcus, left or right | [Alexithymia scores with prefrontal tumours](#alexithymia-prefrontal-tumours): 1 lesion-mapping study (n = 67) |
+| Middle frontal gyrus, left or right | [Alexithymia scores with prefrontal tumours](#alexithymia-prefrontal-tumours): 1 lesion-mapping study (n = 67) |
+| Superior frontal gyrus, left or right | [Alexithymia scores with prefrontal tumours](#alexithymia-prefrontal-tumours): 1 lesion-mapping study (n = 67) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

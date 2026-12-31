@@ -9,15 +9,15 @@ After an acquired brain lesion, both eyes have difficulty moving together upward
 
 ## Brain regions associated with vertical gaze palsy
 
-Published studies of patients associate vertical gaze palsy with damage to the left or right midbrain territory. This page summarises 2 findings from 3 case series and 4 case reports.
+One case series (n = 3) and case reports together describe vertical gaze palsy with damage to the midbrain territory on either side. The finding [Thalamic stroke observations and unresolved pathways](#vertical-gaze-palsy-thalamic) (case series, n = 3–342) is not mapped to a region.
 
-No region is mapped for [Thalamic stroke observations and unresolved pathways](#vertical-gaze-palsy-thalamic).
+This page summarises 2 findings from 3 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=vertical-gaze-palsy).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Midbrain territory | Brainstem | Left or right | [Upward and downward gaze palsy with a focal rostral midbrain infarct](#vertical-gaze-palsy-midbrain) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Midbrain territory, left or right | [Upward and downward gaze palsy with a focal rostral midbrain infarct](#vertical-gaze-palsy-midbrain): 1 case series (n = 3), 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

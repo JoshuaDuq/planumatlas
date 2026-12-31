@@ -9,16 +9,18 @@ After a brain lesion in adulthood, a person can lose or have a marked reduction 
 
 ## Brain regions associated with acquired aphantasia
 
-Published studies of patients associate acquired aphantasia with damage to the left lateral occipitotemporal (fusiform) gyrus, right lingual gyrus, left inferior temporal gyrus and left middle temporal gyrus. This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 2 case reports.
+Case series (n = 2–5) describe acquired aphantasia with damage to the left lateral occipitotemporal (fusiform) gyrus, right lingual gyrus, left inferior temporal gyrus and left middle temporal gyrus.
+
+This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=aphantasia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left | [Acquired imagery loss after posterior stroke](#aphantasia-occipitotemporal) |
-| Lingual gyrus | Occipital | Right | [Acquired imagery loss after posterior stroke](#aphantasia-occipitotemporal) |
-| Inferior temporal gyrus | Temporal | Left | [Visual imagery loss after left temporal injury](#aphantasia-lateral-temporal) |
-| Middle temporal gyrus | Temporal | Left | [Visual imagery loss after left temporal injury](#aphantasia-lateral-temporal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral occipitotemporal (fusiform) gyrus, left | [Acquired imagery loss after posterior stroke](#aphantasia-occipitotemporal): 1 case series (n = 5) |
+| Lingual gyrus, right | [Acquired imagery loss after posterior stroke](#aphantasia-occipitotemporal): 1 case series (n = 5) |
+| Inferior temporal gyrus, left | [Visual imagery loss after left temporal injury](#aphantasia-lateral-temporal): 1 case series (n = 2) |
+| Middle temporal gyrus, left | [Visual imagery loss after left temporal injury](#aphantasia-lateral-temporal): 1 case series (n = 2) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

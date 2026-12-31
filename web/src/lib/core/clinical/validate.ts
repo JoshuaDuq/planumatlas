@@ -111,6 +111,15 @@ function validateAssociation(
     ['left', 'right', 'bilateral', 'either'].includes(association.laterality),
     `${context}: invalid laterality`,
   );
+  const { both_sides_injured: bothSides } = association;
+  requireValue(
+    bothSides === undefined || bothSides === true,
+    `${context}: both_sides_injured is true or left out`,
+  );
+  requireValue(
+    !bothSides || association.laterality === 'bilateral',
+    `${context}: both_sides_injured needs a bilateral finding`,
+  );
   requireValue(
     Array.isArray(association.evidence) &&
       association.evidence.some((item) => item.role === 'supporting'),

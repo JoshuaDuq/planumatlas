@@ -9,15 +9,15 @@ After a brain lesion, a person may have difficulty finding the verb for an actio
 
 ## Brain regions associated with impaired action naming
 
-Published studies of patients associate impaired action naming with damage to the left opercular part of the inferior frontal gyrus. This page summarises 2 findings from 5 lesion-mapping studies and 1 case series.
+One lesion-mapping study (n = 40) and one case series (n = 78) together link impaired action naming to damage to the left opercular part of the inferior frontal gyrus. The finding [Action naming after left-hemisphere tumour resection](#action-naming-left-anterior-temporal) (one lesion-mapping study, n = 46) is not mapped to a region.
 
-No region is mapped for [Action naming after left-hemisphere tumour resection](#action-naming-left-anterior-temporal).
+This page summarises 2 findings from 5 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=action-naming).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Opercular part of the inferior frontal gyrus | Frontal | Left | [Action naming after left frontal injury](#action-naming-left-frontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Opercular part of the inferior frontal gyrus, left | [Action naming after left frontal injury](#action-naming-left-frontal): 1 lesion-mapping study (n = 40), 1 case series (n = 78) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

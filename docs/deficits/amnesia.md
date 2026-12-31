@@ -9,16 +9,16 @@ Acquired anterograde amnesia makes it difficult to form lasting memories of new 
 
 ## Brain regions associated with amnesia
 
-Published studies of patients associate amnesia with damage to the left and right CA1 and right diagonal band. This page summarises 6 findings from 7 lesion-mapping studies, 9 case series and 9 case reports.
+The lesion-mapping evidence on amnesia is not mapped to a region: [Recall after thalamic injury](#amnesia-thalamic-free-recall) (lesion-mapping studies, n = 17–40; one case series, n = 7) and [Nonverbal episodic memory after right-sided injury](#amnesia-right-nonverbal-memory) (one lesion-mapping study, n = 105). One case series (n = 3) and one case report together describe damage to CA1 on both sides. Further single cases had damage to the right diagonal band. The findings [Learning and recall after fornix injury](#amnesia-fornix) (one case series, n = 12; one case report) and [Anterior thalamic neuronal loss in Korsakoff amnesia](#amnesia-diencephalic) (one case series, n = 13) are also not mapped to a region.
 
-No region is mapped for [Learning and recall after fornix injury](#amnesia-fornix), [Anterior thalamic neuronal loss in Korsakoff amnesia](#amnesia-diencephalic), [Recall after thalamic injury](#amnesia-thalamic-free-recall) or [Nonverbal episodic memory after right-sided injury](#amnesia-right-nonverbal-memory).
+This page summarises 6 findings from 7 lesion-mapping studies, 9 case series and 9 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=amnesia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| CA1 | Hippocampus | Left and right | [Anterograde amnesia after bilateral CA1 injury](#hippocampal-amnesia) |
-| Diagonal band | Basal forebrain | Right | [Basal-forebrain injury and memory impairment](#amnesia-basal-forebrain) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| CA1, left and right | [Anterograde amnesia after bilateral CA1 injury](#hippocampal-amnesia): 1 case series (n = 3), 1 case report |
+| Diagonal band, right | [Basal-forebrain injury and memory impairment](#amnesia-basal-forebrain): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,15 +9,17 @@ People have persistent difficulty recalling specific events from their lives bef
 
 ## Brain regions associated with focal retrograde amnesia for autobiographical events
 
-Published studies of patients associate focal retrograde amnesia for autobiographical events with damage to the left and right temporal pole, left and right hippocampus and left and right thalamus. This page summarises 3 findings from 5 case series and 5 case reports.
+One case series (n = 2) describes focal retrograde amnesia for autobiographical events with damage to the hippocampus on both sides. Further single cases had damage to the temporal pole and thalamus on both sides.
+
+This page summarises 3 findings from 5 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=focal-retrograde-autobiographical-amnesia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Temporal pole | Temporal | Left and right | [Persistent autobiographical loss after temporopolar injury](#focal-retrograde-autobiographical-amnesia-temporal-poles) |
-| Hippocampus | Limbic | Left and right | [Autobiographical gaps after CASPR2 limbic encephalitis](#focal-retrograde-autobiographical-amnesia-hippocampal-encephalitis) |
-| Thalamus | Diencephalon | Left and right | [Persistent autobiographical memory loss after medial thalamic injury](#focal-retrograde-autobiographical-amnesia-medial-thalamus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Temporal pole, left and right | [Persistent autobiographical loss after temporopolar injury](#focal-retrograde-autobiographical-amnesia-temporal-poles): 2 case reports |
+| Hippocampus, left and right | [Autobiographical gaps after CASPR2 limbic encephalitis](#focal-retrograde-autobiographical-amnesia-hippocampal-encephalitis): 1 case series (n = 2) |
+| Thalamus, left and right | [Persistent autobiographical memory loss after medial thalamic injury](#focal-retrograde-autobiographical-amnesia-medial-thalamus): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

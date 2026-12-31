@@ -9,24 +9,26 @@ Working memory impairment after brain injury makes it hard to hold and manipulat
 
 ## Brain regions associated with working-memory impairment
 
-Published studies of patients associate working-memory impairment with damage to the left or right intraparietal and transverse parietal sulci, left hippocampus, left and right superior parietal lobule, left putamen, right head of caudate, right short insular gyri, right long insular gyrus and central insular sulcus, right triangular part of the inferior frontal gyrus, right middle frontal gyrus and right superior occipital gyrus. This page summarises 6 findings from 8 lesion-mapping studies and 4 case series.
+Lesion-mapping studies (n = 30–165) and one case series (n = 3) together link working-memory impairment to damage to the left hippocampus, left putamen, right head of caudate, right short insular gyri, right long insular gyrus and central insular sulcus, right triangular part of the inferior frontal gyrus, right middle frontal gyrus and right superior occipital gyrus, to the intraparietal and transverse parietal sulci on either side, and to the superior parietal lobule on one or both sides. The finding [Reordering letters and numbers after frontal injury](#working-memory-frontal-manipulation) (one lesion-mapping study, n = 36) is not mapped to a region.
 
-For [Precision of remembered locations and colours](#working-memory-spatial-precision), a reported site (adjacent left entorhinal cortex and amygdala) is not mapped to a region. For [Filtering simultaneous visual distractors](#working-memory-distractor-filtering), a reported site (white matter adjacent to the left putamen) is not mapped to a region. For [Retaining more visual locations without distractors](#working-memory-load-sensitive-retention), a reported site (right frontal white matter and inferior frontal gyrus without a specified subdivision) is not mapped to a region. For [Updating digits and locations in working memory](#working-memory-updating), a reported site (right insula, temporoparietal junction and inferior parietal cortex without a specified subdivision) is not mapped to a region. No region is mapped for [Reordering letters and numbers after frontal injury](#working-memory-frontal-manipulation).
+Some reported sites are not mapped to a region: adjacent left entorhinal cortex and amygdala ([Precision of remembered locations and colours](#working-memory-spatial-precision)); white matter adjacent to the left putamen ([Filtering simultaneous visual distractors](#working-memory-distractor-filtering)); right frontal white matter and inferior frontal gyrus without a specified subdivision ([Retaining more visual locations without distractors](#working-memory-load-sensitive-retention)); right insula, temporoparietal junction and inferior parietal cortex without a specified subdivision ([Updating digits and locations in working memory](#working-memory-updating)).
+
+This page summarises 6 findings from 8 lesion-mapping studies and 4 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=working-memory).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Intraparietal and transverse parietal sulci | Parietal | Left or right | [Precision of remembered locations and colours](#working-memory-spatial-precision) |
-| Hippocampus | Limbic | Left | [Precision of remembered locations and colours](#working-memory-spatial-precision) |
-| Superior parietal lobule | Parietal | Left and right | [Reordering information in working memory](#working-memory-manipulation) |
-| Putamen | Basal ganglia | Left | [Filtering simultaneous visual distractors](#working-memory-distractor-filtering) |
-| Head of caudate | Basal ganglia | Right | [Retaining more visual locations without distractors](#working-memory-load-sensitive-retention) |
-| Short insular gyri | Insula | Right | [Retaining more visual locations without distractors](#working-memory-load-sensitive-retention) |
-| Long insular gyrus and central insular sulcus | Insula | Right | [Retaining more visual locations without distractors](#working-memory-load-sensitive-retention) |
-| Triangular part of the inferior frontal gyrus | Frontal | Right | [Updating digits and locations in working memory](#working-memory-updating) |
-| Middle frontal gyrus | Frontal | Right | [Updating digits and locations in working memory](#working-memory-updating) |
-| Superior occipital gyrus | Occipital | Right | [Updating digits and locations in working memory](#working-memory-updating) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Intraparietal and transverse parietal sulci, left or right | [Precision of remembered locations and colours](#working-memory-spatial-precision): 1 lesion-mapping study (n = 40), 1 case series (n = 3) |
+| Hippocampus, left | [Precision of remembered locations and colours](#working-memory-spatial-precision): 1 lesion-mapping study (n = 40), 1 case series (n = 3) |
+| Superior parietal lobule, left and right | [Reordering information in working memory](#working-memory-manipulation): 1 lesion-mapping study (n = 165) |
+| Putamen, left | [Filtering simultaneous visual distractors](#working-memory-distractor-filtering): 1 lesion-mapping study (n = 30) |
+| Head of caudate, right | [Retaining more visual locations without distractors](#working-memory-load-sensitive-retention): 1 lesion-mapping study (n = 31) |
+| Short insular gyri, right | [Retaining more visual locations without distractors](#working-memory-load-sensitive-retention): 1 lesion-mapping study (n = 31) |
+| Long insular gyrus and central insular sulcus, right | [Retaining more visual locations without distractors](#working-memory-load-sensitive-retention): 1 lesion-mapping study (n = 31) |
+| Triangular part of the inferior frontal gyrus, right | [Updating digits and locations in working memory](#working-memory-updating): 1 lesion-mapping study (n = 90) |
+| Middle frontal gyrus, right | [Updating digits and locations in working memory](#working-memory-updating): 1 lesion-mapping study (n = 90) |
+| Superior occipital gyrus, right | [Updating digits and locations in working memory](#working-memory-updating): 1 lesion-mapping study (n = 90) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

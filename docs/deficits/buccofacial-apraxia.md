@@ -9,15 +9,17 @@ Buccofacial apraxia makes it difficult to perform learned nonspeech movements of
 
 ## Brain regions associated with buccofacial apraxia
 
-Published studies of patients associate buccofacial apraxia with damage to the left precentral gyrus, left short insular gyri and left long insular gyrus and central insular sulcus. This page summarises 2 findings from 3 lesion-mapping studies and 1 case report.
+Lesion-mapping studies (n = 136–137) and one case report together link buccofacial apraxia to damage to the left precentral gyrus, left short insular gyri and left long insular gyrus and central insular sulcus.
+
+This page summarises 2 findings from 3 lesion-mapping studies and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=buccofacial-apraxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Precentral gyrus | Frontal | Left | [Buccofacial gesture deficits after precentral injury](#buccofacial-apraxia-premotor) |
-| Short insular gyri | Insula | Left | [Co-occurring speech and nonspeech oral apraxia](#buccofacial-apraxia-insular) |
-| Long insular gyrus and central insular sulcus | Insula | Left | [Co-occurring speech and nonspeech oral apraxia](#buccofacial-apraxia-insular) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Precentral gyrus, left | [Buccofacial gesture deficits after precentral injury](#buccofacial-apraxia-premotor): 1 lesion-mapping study (n = 136), 1 case report |
+| Short insular gyri, left | [Co-occurring speech and nonspeech oral apraxia](#buccofacial-apraxia-insular): 1 lesion-mapping study (n = 137) |
+| Long insular gyrus and central insular sulcus, left | [Co-occurring speech and nonspeech oral apraxia](#buccofacial-apraxia-insular): 1 lesion-mapping study (n = 137) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

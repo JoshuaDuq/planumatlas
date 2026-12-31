@@ -9,15 +9,15 @@ After brain injury, a person may struggle to produce the sequence of strokes tha
 
 ## Brain regions associated with apraxic agraphia
 
-Published studies of patients associate apraxic agraphia with damage to the left superior parietal lobule. This page summarises 3 findings from 3 case series and 2 case reports.
+One case series (n = 2) and one case report together describe apraxic agraphia with damage to the left superior parietal lobule. The findings [Impaired letter formation after thalamic stroke](#apraxic-agraphia-thalamic) (one case series, n = 3; one case report) and [Forming letters after cerebellar stroke](#apraxic-agraphia-cerebellar) (one case series, n = 3) are not mapped to a region.
 
-No region is mapped for [Impaired letter formation after thalamic stroke](#apraxic-agraphia-thalamic) or [Forming letters after cerebellar stroke](#apraxic-agraphia-cerebellar).
+This page summarises 3 findings from 3 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=apraxic-agraphia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior parietal lobule | Parietal | Left | [Ordering the strokes of handwritten characters](#apraxic-agraphia-parietal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior parietal lobule, left | [Ordering the strokes of handwritten characters](#apraxic-agraphia-parietal): 1 case series (n = 2), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

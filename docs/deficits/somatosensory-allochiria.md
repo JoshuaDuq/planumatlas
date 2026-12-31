@@ -9,14 +9,16 @@ After a brain injury, a touch or pinprick on one side of the body may be felt at
 
 ## Brain regions associated with somatosensory allochiria
 
-Published studies of patients associate somatosensory allochiria with damage to the right putamen and right superior parietal lobule. This page summarises 2 findings from 1 lesion-mapping study, 3 case series and 3 case reports.
+Case series (n = 14–123) describe somatosensory allochiria with damage to the right putamen and right superior parietal lobule.
+
+This page summarises 2 findings from 1 lesion-mapping study, 3 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=somatosensory-allochiria).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Putamen | Basal ganglia | Right | [Opposite-side sensory reports after right putaminal haemorrhage](#somatosensory-allochiria-right-putaminal-haemorrhage) |
-| Superior parietal lobule | Parietal | Right | [Tactile allochiria after right superior parietal infarction](#somatosensory-allochiria-right-superior-parietal-infarct) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Putamen, right | [Opposite-side sensory reports after right putaminal haemorrhage](#somatosensory-allochiria-right-putaminal-haemorrhage): 1 case series (n = 123) |
+| Superior parietal lobule, right | [Tactile allochiria after right superior parietal infarction](#somatosensory-allochiria-right-superior-parietal-infarct): 1 case series (n = 14) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

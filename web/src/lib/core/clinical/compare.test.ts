@@ -139,6 +139,25 @@ test('export preserves one citation per finding use, unmapped rows, limitations 
     csv[1].includes(prose.associations[findings[0].id].limitation.fr.replaceAll('"', '""')),
   );
 
+  // The columns give the two facts apart: the recorded side, and whether every patient had both sides injured.
+  assert.ok(csv[0]!.includes(',laterality,both_sides_injured,'));
+  const [bilateral] = catalog.associations.filter((f) => f.laterality === 'bilateral');
+  const sides = comparisonCsv(
+    {
+      ...catalog,
+      forDeficit: (id) =>
+        id === a ? [{ ...bilateral!, both_sides_injured: true }] : [findings[0]!],
+    },
+    prose,
+    a,
+    b,
+    'en',
+  );
+  assert.ok(
+    sides.includes(`${bilateral!.title.en},bilateral,true,`) || sides.includes('",bilateral,true,'),
+  );
+  assert.ok(sides.includes(`,${findings[0]!.laterality},false,`));
+
   const shared = catalog.reference('nishio-2026');
   const sharedRows = comparisonCsv(catalog, prose, a, 'buccofacial-apraxia', 'en')
     .split('\r\n')

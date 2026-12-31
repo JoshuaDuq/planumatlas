@@ -9,16 +9,18 @@ After brain injury, a person may unintentionally write letters or words as mirro
 
 ## Brain regions associated with acquired mirror writing
 
-Published studies of patients associate acquired mirror writing with damage to the right superior frontal gyrus and right anterior cingulate gyrus and sulcus. This page summarises 2 findings from 2 case series and 7 case reports.
+The mapped evidence on acquired mirror writing is a single case, with damage to the right superior frontal gyrus and right anterior cingulate gyrus and sulcus. The finding [Left-hand mirror writing after left basal ganglia stroke](#acquired-mirror-writing-left-basal-ganglia) (single cases) is not mapped to a region.
 
-For [Left-hand mirror writing after right medial frontal infarction](#acquired-mirror-writing-right-medial-frontal), a reported site (right medial prefrontal cortex) is not mapped to a region. No region is mapped for [Left-hand mirror writing after left basal ganglia stroke](#acquired-mirror-writing-left-basal-ganglia).
+For [Left-hand mirror writing after right medial frontal infarction](#acquired-mirror-writing-right-medial-frontal), a reported site (right medial prefrontal cortex) is not mapped to a region.
+
+This page summarises 2 findings from 2 case series and 7 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-mirror-writing).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior frontal gyrus | Frontal | Right | [Left-hand mirror writing after right medial frontal infarction](#acquired-mirror-writing-right-medial-frontal) |
-| Anterior cingulate gyrus and sulcus | Cingulate | Right | [Left-hand mirror writing after right medial frontal infarction](#acquired-mirror-writing-right-medial-frontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior frontal gyrus, right | [Left-hand mirror writing after right medial frontal infarction](#acquired-mirror-writing-right-medial-frontal): 1 case report |
+| Anterior cingulate gyrus and sulcus, right | [Left-hand mirror writing after right medial frontal infarction](#acquired-mirror-writing-right-medial-frontal): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

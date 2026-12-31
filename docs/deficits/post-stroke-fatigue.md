@@ -9,15 +9,15 @@ After a stroke, ordinary physical or mental activities may leave a person exhaus
 
 ## Brain regions associated with post-stroke fatigue
 
-Published studies of patients associate post-stroke fatigue with damage to the right thalamus. This page summarises 2 findings from 3 lesion-mapping studies.
+One lesion-mapping study (n = 324) links post-stroke fatigue to damage to the right thalamus. The finding [Overall fatigue at three months](#post-stroke-fatigue-white-matter) (one lesion-mapping study, n = 231) is not mapped to a region.
 
-No region is mapped for [Overall fatigue at three months](#post-stroke-fatigue-white-matter).
+This page summarises 2 findings from 3 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-fatigue).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Right | [Fatigue at six months and right thalamic injury](#post-stroke-fatigue-thalamus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, right | [Fatigue at six months and right thalamic injury](#post-stroke-fatigue-thalamus): 1 lesion-mapping study (n = 324) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

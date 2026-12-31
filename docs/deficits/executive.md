@@ -9,16 +9,16 @@ Acquired executive dysfunction can make it difficult to adjust actions or strate
 
 ## Brain regions associated with executive dysfunction
 
-Published studies of patients associate executive dysfunction with damage to the left middle frontal gyrus and left triangular part of the inferior frontal gyrus. This page summarises 4 findings from 9 lesion-mapping studies and 3 case series.
+One lesion-mapping study (n = 115) and one case series (n = 3) together link executive dysfunction to damage to the left middle frontal gyrus and left triangular part of the inferior frontal gyrus. The findings [Switching between sequences](#executive-set-shifting) (lesion-mapping studies, n = 144–2,009), [Persisting with an obsolete sorting rule](#executive-card-sorting) (one lesion-mapping study, n = 328) and [Triggering a stop after a signal](#executive-stop-signal) (one case series, n = 32) are not mapped to a region.
 
-No region is mapped for [Triggering a stop after a signal](#executive-stop-signal), [Switching between sequences](#executive-set-shifting) or [Persisting with an obsolete sorting rule](#executive-card-sorting).
+This page summarises 4 findings from 9 lesion-mapping studies and 3 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=executive).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Middle frontal gyrus | Frontal | Left | [Colour naming under interference](#executive-control) |
-| Triangular part of the inferior frontal gyrus | Frontal | Left | [Colour naming under interference](#executive-control) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Middle frontal gyrus, left | [Colour naming under interference](#executive-control): 1 lesion-mapping study (n = 115), 1 case series (n = 3) |
+| Triangular part of the inferior frontal gyrus, left | [Colour naming under interference](#executive-control): 1 lesion-mapping study (n = 115), 1 case series (n = 3) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

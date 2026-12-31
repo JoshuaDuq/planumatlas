@@ -42,6 +42,7 @@ const associations = [
 const prose = {
   associations: {
     repetition: { mapping_note: { en: 'Approximate.', fr: 'Approximatif.' } },
+    anton: { mapping_note: { en: 'Approximate.', fr: 'Approximatif.' } },
   },
   references: {},
 } as unknown as ClinicalProse;
@@ -78,21 +79,24 @@ async function mount(
     anatomy,
     published = domains,
     readProse = async () => prose,
+    findings = associations,
+    tracts = anatomy ? ['cst-right'] : [],
   }: {
     measured?: LesionMeasurement;
     anatomy?: string;
     published?: typeof domains;
     readProse?: () => Promise<ClinicalProse>;
+    findings?: typeof associations;
+    tracts?: string[];
   } = {},
 ) {
   let settle!: (value: LesionMeasurement) => void;
   // With an anatomy, the lesion crosses one bundle, so its Tracts section counts it.
-  const bundles = anatomy ? ['cst-right'] : [];
   const lesion = {
     show() {},
     setPlacing() {},
     measure: () => new Promise((resolve) => (settle = resolve)),
-    tractBundles: () => bundles,
+    tractBundles: () => tracts,
     showTract: () => new Promise(() => {}),
     clearTract() {},
     measureTracts: () =>
@@ -105,7 +109,7 @@ async function mount(
     store = createLesionStore({
       lesion,
       cortex: { hold: createCortexHold({ opacity: 1, setOpacity() {} }), seeThrough: 0.3 },
-      associations,
+      associations: findings,
       structures: new Map(),
       domains: published,
       deficitGroup: () => 'language-number',
@@ -131,7 +135,7 @@ async function mount(
     bundleName: name,
     functionName: name,
     groupName: name,
-    deficitName: () => (lang === 'fr' ? 'Aphasie' : 'Aphasia'),
+    deficitName: (id: string) => (id === 'aphasia' ? (lang === 'fr' ? 'Aphasie' : 'Aphasia') : id),
     prose: createClinicalProseStore(readProse),
     mode: 'lesion',
     onMode() {},
@@ -202,19 +206,81 @@ describe('a lesion outlined on the scan', () => {
 
 test('the caveat comes before what the lesion reaches, and a deficit’s share is of a cited region', async () => {
   await mount('en');
-  const caveat = paragraph(/predicts no deficit/);
+  const caveat = paragraph(/does not predict deficits/);
   const share = document.querySelector('.lesion-target .network-share')!;
   expect(caveat.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   // Said once: the note on the shares no longer repeats it.
   expect(
     [...document.querySelectorAll('p')].filter((p) =>
-      /predicts no deficit/.test(p.textContent ?? ''),
+      /does not predict deficits/.test(p.textContent ?? ''),
     ),
   ).toHaveLength(1);
   const row = [...document.querySelectorAll('.lesion-target')].find((button) =>
     button.textContent?.includes('Aphasia'),
   )!;
   expect(row.textContent).toContain('1 finding · up to 40% of a cited region inside');
+});
+
+test('a deficit reported only after injury to both sides says so, below the others, in a lesion on one side', async () => {
+  const left = 'destrieux:left:35';
+  const right = 'destrieux:right:35';
+  const findings = [
+    {
+      id: 'anton',
+      deficit: 'visual-anosognosia',
+      laterality: 'bilateral',
+      both_sides_injured: true,
+      title: { en: 'Anton', fr: 'Anton' },
+      mappings: [{ region: left }, { region: right }],
+    },
+    ...(associations as object[]),
+  ] as never;
+  const rows = () =>
+    [...document.querySelectorAll('.lesion-target:has(.lesion-chevron)')].map((row) =>
+      row.textContent!.trim().replace(/\s+/g, ' '),
+    );
+  const both = 'visual-anosognosia 1 finding · up to 80% of a cited region inside';
+  const aphasia = 'Aphasia 1 finding · up to 40% of a cited region inside';
+  await mount('en', true, { findings });
+  expect(rows()).toEqual([aphasia, `${both} Reported after injury to both sides`]);
+  stop();
+  cleanup();
+  const regions = new Map([...measurement.regions, [right, { inside: 50, whole: 100 }]]);
+  await mount('en', true, { findings, measured: { ...measurement, regions } });
+  expect(rows()).toEqual([both, aphasia]);
+});
+
+describe('a lesion in white matter', () => {
+  const note = () => paragraph(/capsular stroke/)?.textContent!.trim();
+  const holding = (
+    tissue: Partial<LesionMeasurement['tissue']>,
+    regions = measurement.regions,
+  ) => ({
+    measured: { ...measurement, regions, tissue: { ...measurement.tissue, ...tissue } },
+    tracts: ['cst-left'],
+  });
+
+  test.each([{ white: 5 }, { brainstem: 5 }])(
+    'says beside the deficits that its own may be missing (%o)',
+    async (tissue) => {
+      await mount('en', true, holding(tissue));
+      expect(note()).toBe(
+        'From findings whose cited regions it reaches. White matter other than the corpus callosum is not mapped, so deficits from its injury, such as hemiparesis after a capsular stroke, may be missing. See Tracts.',
+      );
+      expect(document.querySelectorAll('.lesion-target:has(.lesion-chevron)')).toHaveLength(1);
+    },
+  );
+
+  test('says it where no deficit is listed, and sends no one to tracts an anatomy lacks', async () => {
+    await mount('en', false, { ...holding({ white: 120, cortex: 0 }, new Map()), tracts: [] });
+    expect(document.querySelectorAll('.lesion-target')).toHaveLength(0);
+    expect(note()).toMatch(/^White matter other than .+ may be missing\.$/);
+  });
+
+  test('is not said of a lesion in cortex alone', async () => {
+    await mount('en', true, holding({}));
+    expect(note()).toBeUndefined();
+  });
 });
 
 test('the functions are one list, strongest first, with a bar for the share itself and the rest behind their count', async () => {

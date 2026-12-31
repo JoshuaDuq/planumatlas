@@ -9,16 +9,16 @@ Acquired amusia can make it difficult to recognize melodies or perceive pitch re
 
 ## Brain regions associated with acquired amusia
 
-Published studies of patients associate acquired amusia with damage to the right lateral aspect of the superior temporal gyrus and right transverse temporal gyrus (Heschl). This page summarises 3 findings from 3 lesion-mapping studies, 2 case series and 4 case reports.
+Lesion-mapping studies (n = 77–90) link acquired amusia to damage to the right transverse temporal gyrus (Heschl) and right lateral aspect of the superior temporal gyrus. The finding [Lesion connectivity associated with acquired amusia](#amusia-network) (one lesion-mapping study, n = 121) is not mapped to a region.
 
-No region is mapped for [Lesion connectivity associated with acquired amusia](#amusia-network).
+This page summarises 3 findings from 3 lesion-mapping studies, 2 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=amusia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral aspect of the superior temporal gyrus | Temporal | Right | [Right temporal lesions and music perception after stroke](#amusia-temporal); [Impaired sung pitch after right-hemisphere stroke](#amusia-sung-pitch) |
-| Transverse temporal gyrus (Heschl) | Temporal | Right | [Right temporal lesions and music perception after stroke](#amusia-temporal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral aspect of the superior temporal gyrus, right | [Right temporal lesions and music perception after stroke](#amusia-temporal): 2 lesion-mapping studies (n = 77–90)<br>[Impaired sung pitch after right-hemisphere stroke](#amusia-sung-pitch): 2 case reports |
+| Transverse temporal gyrus (Heschl), right | [Right temporal lesions and music perception after stroke](#amusia-temporal): 2 lesion-mapping studies (n = 77–90) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

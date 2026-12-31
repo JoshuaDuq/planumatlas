@@ -456,12 +456,12 @@ describe('published clinical content: fixed values', () => {
   const [, manifest] = manifests[0];
   const catalog = createClinicalCatalog(data, manifest, {});
 
-  test('CAT-50 · the published records are the revision of 2026-12-24: 6 groups, 222 deficits, 1621 references, 597 associations', () => {
-    assert.equal(catalog.revised, '2026-12-24');
+  test('CAT-50 · the published records are the revision of 2026-12-31: 6 groups, 222 deficits, 1624 references, 598 associations', () => {
+    assert.equal(catalog.revised, '2026-12-31');
     assert.equal(data.groups.length, 6);
     assert.equal(data.deficits.length, 222);
-    assert.equal(data.references.length, 1621);
-    assert.equal(data.associations.length, 597);
+    assert.equal(data.references.length, 1624);
+    assert.equal(data.associations.length, 598);
   });
 
   // The signs that define each syndrome, from the sources cited in docs/features/deficits.md.
@@ -547,7 +547,10 @@ describe('published clinical content: fixed values', () => {
       junction.mappings.map(({ region }) => region),
       [25, 20, 30].flatMap((parcel) => [`destrieux:left:${parcel}`, `destrieux:right:${parcel}`]),
     );
-    assert.equal(catalog.forDeficit('hemiparesis')[0].undrawn?.en, 'corticospinal tract');
+    assert.equal(
+      catalog.forDeficit('hemiparesis')[0].undrawn?.en,
+      'internal capsule and corona radiata',
+    );
     const broca = data.associations.find(({ id }) => id === 'aphasia-production')!;
     assert.ok(broca.mappings.some(({ region }) => region === 'destrieux:left:12'));
   });

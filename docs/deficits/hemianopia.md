@@ -5,21 +5,21 @@ search_title: Homonymous hemianopia, brain regions and lesion evidence
 
 # Homonymous hemianopia
 
-In homonymous hemianopia, vision is lost in all or part of the same half of the visual field in both eyes. The injury lies behind the optic chiasm. Laboratory tests sometimes reveal residual sensitivity in the affected field.
+In homonymous hemianopia, vision is lost in all or part of the same half of the visual field in both eyes. The injury lies behind the optic chiasm, on the side opposite the affected field. Laboratory tests sometimes reveal residual sensitivity in the affected field.
 
 ## Brain regions associated with homonymous hemianopia
 
-Published studies of patients associate homonymous hemianopia with damage to the left and right calcarine sulcus, left and right occipital pole and left or right dorsal lateral geniculate nucleus. This page summarises 4 findings from 4 lesion-mapping studies, 9 case series and 6 case reports.
+One lesion-mapping study (n = 134) and case series (n = 9–771) together link homonymous hemianopia to damage to the calcarine sulcus and occipital pole on one or both sides. Further single cases had damage to the dorsal lateral geniculate nucleus on either side. The findings [Residual detection within a visual field defect](#hemianopia-residual-visual-detection) (one case series, n = 17) and [Formed visual hallucinations in the affected field](#hemianopia-formed-hallucinations) (case series, n = 31–120; case reports) are not mapped to a region.
 
-No region is mapped for [Residual detection within a visual field defect](#hemianopia-residual-visual-detection) or [Formed visual hallucinations in the affected field](#hemianopia-formed-hallucinations).
+This page summarises 4 findings from 4 lesion-mapping studies, 9 case series and 6 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=hemianopia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Calcarine sulcus | Occipital | Left and right | [Visual field loss from retrochiasmal lesions](#hemianopia-occipital) |
-| Occipital pole | Occipital | Left and right | [Visual field loss from retrochiasmal lesions](#hemianopia-occipital) |
-| Dorsal lateral geniculate nucleus | Metathalamus | Left or right | [Visual field loss after lateral geniculate infarction](#hemianopia-lateral-geniculate) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Calcarine sulcus, left and right | [Visual field loss from retrochiasmal lesions](#hemianopia-occipital): 1 lesion-mapping study (n = 134), 3 case series (n = 9–771) |
+| Occipital pole, left and right | [Visual field loss from retrochiasmal lesions](#hemianopia-occipital): 1 lesion-mapping study (n = 134), 3 case series (n = 9–771) |
+| Dorsal lateral geniculate nucleus, left or right | [Visual field loss after lateral geniculate infarction](#hemianopia-lateral-geniculate): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

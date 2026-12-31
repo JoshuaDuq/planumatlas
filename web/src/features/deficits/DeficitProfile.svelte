@@ -8,7 +8,8 @@
   import { untrack } from 'svelte';
   import { visibilityOf } from '../../lib/core/catalog/visibility.ts';
   import { t } from '../../lib/core/i18n/index.ts';
-  import { sharedSide, stageMessage } from '../../lib/core/panels/clinical.ts';
+  import { findingSide, sharedSide, stageMessage } from '../../lib/core/panels/clinical.ts';
+  import { paintKind } from '../../lib/core/state/paint.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import type { CircuitLinks } from './DeficitCircuits.svelte';
@@ -48,9 +49,12 @@
       : null,
   );
   const found = $derived(deficit ? clinical.forDeficit(deficit.id) : []);
+  /** Empty while the brain does not wear the deficit's colours: a masthead choice or a stroke case replaced them. */
   const colours = $derived(
     new Map(
-      deficit ? clinical.paint(deficit.id).findings.map((f) => [f.association.id, f.color]) : [],
+      deficit && paintKind(view.paint) === 'deficit'
+        ? clinical.paint(deficit.id).findings.map((f) => [f.association.id, f.color])
+        : [],
     ),
   );
   /** The findings with no region drawn now, hatched as in the stage key. */
@@ -66,7 +70,7 @@
         .map(({ id }) => id),
     ),
   );
-  const side = $derived(sharedSide(found.map((association) => association.laterality)));
+  const side = $derived(sharedSide(found.map(findingSide)));
 
   /** Counted from what is drawn now, so the meta line stays true as the reader hides, cuts or isolates. */
   const meta = $derived.by(() => {
@@ -92,7 +96,7 @@
       failure: explorer.failure,
       operation: explorer.operation,
       lang,
-      status: side ? `${text.laterality[side as keyof typeof text.laterality]} · ${shown}` : shown,
+      status: side ? `${text.laterality[side]} · ${shown}` : shown,
     });
   });
 </script>

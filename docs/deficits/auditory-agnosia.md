@@ -9,16 +9,16 @@ After acquired brain injury, a person may hear a familiar sound such as a ringin
 
 ## Brain regions associated with nonverbal auditory agnosia
 
-Published studies of patients associate nonverbal auditory agnosia with damage to the left and right lateral aspect of the superior temporal gyrus and right temporal pole. This page summarises 4 findings from 4 lesion-mapping studies, 4 case series and 4 case reports.
+One lesion-mapping study (n = 15) links nonverbal auditory agnosia to damage to the right temporal pole. One case series (n = 7) describes damage to the lateral aspect of the superior temporal gyrus on either side. The finding [Delayed environmental sound recovery after bilateral putaminal haemorrhages](#auditory-agnosia-subcortical-recovery) (single cases) is not mapped to a region.
 
-No region is mapped for [Delayed environmental sound recovery after bilateral putaminal haemorrhages](#auditory-agnosia-subcortical-recovery).
+This page summarises 4 findings from 4 lesion-mapping studies, 4 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=auditory-agnosia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral aspect of the superior temporal gyrus | Temporal | Left and right | [Environmental sound recognition after unilateral injury](#auditory-agnosia-temporoparietal); [Persistent nonverbal impairment with recovered speech comprehension](#auditory-agnosia-selective-left) |
-| Temporal pole | Temporal | Right | [Impaired sound identification after right anterior temporal injury](#auditory-agnosia-anterior-temporal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral aspect of the superior temporal gyrus, left and right | [Environmental sound recognition after unilateral injury](#auditory-agnosia-temporoparietal): 1 case series (n = 7)<br>[Persistent nonverbal impairment with recovered speech comprehension](#auditory-agnosia-selective-left): 1 case report |
+| Temporal pole, right | [Impaired sound identification after right anterior temporal injury](#auditory-agnosia-anterior-temporal): 1 lesion-mapping study (n = 15) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

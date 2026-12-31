@@ -9,15 +9,17 @@ In a rapid stream of letters, identifying one target briefly makes it harder to 
 
 ## Brain regions associated with prolonged attentional blink
 
-Published studies of patients associate prolonged attentional blink with damage to the right supramarginal gyrus. This page summarises 3 findings from 1 lesion-mapping study and 7 case series.
+Case series (n = 3–16) describe prolonged attentional blink with damage to the right supramarginal gyrus. The findings [Prolonged difficulty without spatial neglect](#prolonged-attentional-blink-without-neglect) (case series, n = 8–13) and [Severity and duration after cerebellar injury](#prolonged-attentional-blink-cerebellar) (one case series, n = 10) are not mapped to a region.
 
-For [Detecting a second letter after right hemisphere stroke](#prolonged-attentional-blink-neglect), a reported site (right inferior frontal region) is not mapped to a region. No region is mapped for [Prolonged difficulty without spatial neglect](#prolonged-attentional-blink-without-neglect) or [Severity and duration after cerebellar injury](#prolonged-attentional-blink-cerebellar).
+For [Detecting a second letter after right hemisphere stroke](#prolonged-attentional-blink-neglect), a reported site (right inferior frontal region) is not mapped to a region.
+
+This page summarises 3 findings from 1 lesion-mapping study and 7 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=prolonged-attentional-blink).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Supramarginal gyrus | Parietal | Right | [Detecting a second letter after right hemisphere stroke](#prolonged-attentional-blink-neglect) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Supramarginal gyrus, right | [Detecting a second letter after right hemisphere stroke](#prolonged-attentional-blink-neglect): 2 case series (n = 3–16) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

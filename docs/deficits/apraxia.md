@@ -9,20 +9,20 @@ Acquired limb apraxia impairs skilled gestures more than weakness, sensory loss 
 
 ## Brain regions associated with limb apraxia
 
-Published studies of patients associate limb apraxia with damage to the left supramarginal gyrus, left middle temporal gyrus, left superior parietal lobule, left precuneus, left cuneus and left opercular part of the inferior frontal gyrus. This page summarises 6 findings from 2 meta-analyses, 14 lesion-mapping studies and 1 case series.
+Lesion-mapping studies (n = 38–136) and one meta-analysis together link limb apraxia to damage to the left supramarginal gyrus, left middle temporal gyrus, left superior parietal lobule, left precuneus, left cuneus and left opercular part of the inferior frontal gyrus. The findings [Imitating finger postures](#apraxia-finger) (lesion-mapping studies, n = 44–157) and [Limb apraxia after deep lesions](#apraxia-deep) (one meta-analysis, n = 82; one case series, n = 14) are not mapped to a region.
 
-No region is mapped for [Imitating finger postures](#apraxia-finger) or [Limb apraxia after deep lesions](#apraxia-deep).
+This page summarises 6 findings from 2 meta-analyses, 14 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=apraxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Supramarginal gyrus | Parietal | Left | [Pantomiming tool use after parietal and temporal damage](#apraxia-pantomime-posterior); [Using real tools](#apraxia-tool-use) |
-| Middle temporal gyrus | Temporal | Left | [Pantomiming tool use after parietal and temporal damage](#apraxia-pantomime-posterior) |
-| Superior parietal lobule | Parietal | Left | [Imitating hand postures](#apraxia-hand) |
-| Precuneus | Parietal | Left | [Imitating hand postures](#apraxia-hand) |
-| Cuneus | Occipital | Left | [Imitating hand postures](#apraxia-hand) |
-| Opercular part of the inferior frontal gyrus | Frontal | Left | [Pantomiming tool use after frontal damage](#apraxia-pantomime-frontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Supramarginal gyrus, left | [Pantomiming tool use after parietal and temporal damage](#apraxia-pantomime-posterior): 1 meta-analysis, 2 lesion-mapping studies (n = 71–95)<br>[Using real tools](#apraxia-tool-use): 1 meta-analysis, 2 lesion-mapping studies (n = 38–136) |
+| Middle temporal gyrus, left | [Pantomiming tool use after parietal and temporal damage](#apraxia-pantomime-posterior): 1 meta-analysis, 2 lesion-mapping studies (n = 71–95) |
+| Superior parietal lobule, left | [Imitating hand postures](#apraxia-hand): 2 lesion-mapping studies (n = 44–73) |
+| Precuneus, left | [Imitating hand postures](#apraxia-hand): 2 lesion-mapping studies (n = 44–73) |
+| Cuneus, left | [Imitating hand postures](#apraxia-hand): 2 lesion-mapping studies (n = 44–73) |
+| Opercular part of the inferior frontal gyrus, left | [Pantomiming tool use after frontal damage](#apraxia-pantomime-frontal): 2 lesion-mapping studies (n = 44–131) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -234,6 +234,9 @@ describe('selection', () => {
     world.anatomy.selectRegion(null);
     flushSync();
     expect(document.title).toBe('Planum · Interactive 3D Human Brain Atlas');
+    app.chooseLanguage('fr');
+    flushSync();
+    expect(document.title).toBe('Planum · Atlas 3D interactif du cerveau humain');
   });
 
   test('the inspector’s Hide hands focus to the dissection’s Undo in the list', async () => {

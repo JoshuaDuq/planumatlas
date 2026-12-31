@@ -9,17 +9,19 @@ In palilalia, a speaker involuntarily repeats their own syllables, words or phra
 
 ## Brain regions associated with acquired palilalia
 
-Published studies of patients associate acquired palilalia with damage to the left and right thalamus, left and right midbrain territory and left and right external segment of globus pallidus. This page summarises 5 findings from 3 case series and 9 case reports.
+The case-series evidence on acquired palilalia is not mapped to a region: [Palilalia after strokes involving frontal regions](#palilalia-multifocal-frontal) (one case series, n = 2; single cases). The mapped evidence is limited to single cases, with damage to the thalamus, midbrain territory and external segment of globus pallidus on both sides. The findings [Palilalia with right capsulothalamic ischaemia](#palilalia-right-capsulothalamic-infarct) (a single case) and [Steady-rate palilalia during inflammatory brain disease](#palilalia-inflammatory-encephalopathy) (a single case) are also not mapped to a region.
 
-For [Palilalia after bilateral paramedian infarcts](#palilalia-paramedian-infarcts), a reported site (bilateral subthalamic regions) is not mapped to a region. No region is mapped for [Palilalia with right capsulothalamic ischaemia](#palilalia-right-capsulothalamic-infarct), [Palilalia after strokes involving frontal regions](#palilalia-multifocal-frontal) or [Steady-rate palilalia during inflammatory brain disease](#palilalia-inflammatory-encephalopathy).
+For [Palilalia after bilateral paramedian infarcts](#palilalia-paramedian-infarcts), a reported site (bilateral subthalamic regions) is not mapped to a region.
+
+This page summarises 5 findings from 3 case series and 9 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=palilalia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Palilalia after bilateral paramedian infarcts](#palilalia-paramedian-infarcts) |
-| Midbrain territory | Brainstem | Left and right | [Palilalia after bilateral paramedian infarcts](#palilalia-paramedian-infarcts) |
-| External segment of globus pallidus | Basal ganglia | Left and right | [Palilalia with bilateral pallidal injury](#palilalia-pallidal-injury) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Palilalia after bilateral paramedian infarcts](#palilalia-paramedian-infarcts): 1 case report |
+| Midbrain territory, left and right | [Palilalia after bilateral paramedian infarcts](#palilalia-paramedian-infarcts): 1 case report |
+| External segment of globus pallidus, left and right | [Palilalia with bilateral pallidal injury](#palilalia-pallidal-injury): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

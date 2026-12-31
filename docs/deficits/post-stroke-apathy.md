@@ -9,15 +9,15 @@ After stroke, apathy may reduce interest in familiar activities, emotional expre
 
 ## Brain regions associated with post-stroke apathy
 
-Published studies of patients associate post-stroke apathy with damage to the left and right thalamus. This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 1 case report.
+The lesion-mapping evidence on post-stroke apathy is not mapped to a region: [Apathy and associated impairments at six months](#post-stroke-apathy-mapping) (one lesion-mapping study, n = 325). Case series (n = 6–12) describe damage to the thalamus on one or both sides.
 
-No region is mapped for [Apathy and associated impairments at six months](#post-stroke-apathy-mapping).
+This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-apathy).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Apathy after thalamic infarction](#post-stroke-apathy-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Apathy after thalamic infarction](#post-stroke-apathy-thalamic): 2 case series (n = 6–12) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

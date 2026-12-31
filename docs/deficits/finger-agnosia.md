@@ -9,14 +9,16 @@ After an acquired brain lesion, a person may have difficulty identifying individ
 
 ## Brain regions associated with finger agnosia
 
-Published studies of patients associate finger agnosia with damage to the left superior parietal lobule and left and right angular gyrus. This page summarises 2 findings from 1 case series and 5 case reports.
+One case series (n = 3) describes finger agnosia with damage to the angular gyrus on one or both sides. Further single cases had damage to the left superior parietal lobule.
+
+This page summarises 2 findings from 1 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=finger-agnosia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior parietal lobule | Parietal | Left | [Finger identification after superior parietal injury](#finger-agnosia-parietal-disconnection) |
-| Angular gyrus | Parietal | Left and right | [Identifying a touched finger after angular injury](#finger-agnosia-angular) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior parietal lobule, left | [Finger identification after superior parietal injury](#finger-agnosia-parietal-disconnection): 2 case reports |
+| Angular gyrus, left and right | [Identifying a touched finger after angular injury](#finger-agnosia-angular): 1 case series (n = 3) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

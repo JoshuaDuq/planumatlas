@@ -5,22 +5,22 @@ search_title: Hemichorea and hemiballism, brain regions and lesion evidence
 
 # Hemichorea and hemiballism
 
-Hemichorea causes brief, irregular involuntary movements on one side of the body. Hemiballism consists of large flinging movements, usually at the proximal joints, and can occur with hemichorea after a focal brain lesion.
+Hemichorea causes brief, irregular involuntary movements on one side of the body, usually opposite the brain lesion. Hemiballism consists of large flinging movements, usually at the proximal joints, and can occur with hemichorea after a focal brain lesion.
 
 ## Brain regions associated with hemichorea and hemiballism
 
-Published studies of patients associate hemichorea and hemiballism with damage to the left or right subthalamic nucleus, left caudate nucleus, right putamen and left or right thalamus. This page summarises 4 findings from 1 meta-analysis, 1 lesion-mapping study, 4 case series and 6 case reports.
+The meta-analytic evidence on hemichorea and hemiballism is not mapped to a region: [Hemichorea after cortical stroke with basal ganglia sparing](#hemichorea-cortical) (one meta-analysis, n = 52; one case series, n = 4). One case series (n = 2) and one case report together describe damage to the thalamus on either side. Further single cases had damage to the left caudate nucleus and right putamen, and to the subthalamic nucleus on either side.
 
-No region is mapped for [Hemichorea after cortical stroke with basal ganglia sparing](#hemichorea-cortical).
+This page summarises 4 findings from 1 meta-analysis, 1 lesion-mapping study, 4 case series and 6 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=hemichorea).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Subthalamic nucleus | Basal ganglia | Left or right | [Hemichorea and hemiballism after subthalamic stroke](#hemichorea-subthalamic) |
-| Caudate nucleus | Basal ganglia | Left | [Hemichorea after caudate or putaminal stroke](#hemichorea-striatal) |
-| Putamen | Basal ganglia | Right | [Hemichorea after caudate or putaminal stroke](#hemichorea-striatal) |
-| Thalamus | Diencephalon | Left or right | [Hemichorea and hemiballism after thalamic stroke](#hemichorea-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Subthalamic nucleus, left or right | [Hemichorea and hemiballism after subthalamic stroke](#hemichorea-subthalamic): 3 case reports |
+| Caudate nucleus, left | [Hemichorea after caudate or putaminal stroke](#hemichorea-striatal): 2 case reports |
+| Putamen, right | [Hemichorea after caudate or putaminal stroke](#hemichorea-striatal): 2 case reports |
+| Thalamus, left or right | [Hemichorea and hemiballism after thalamic stroke](#hemichorea-thalamic): 1 case series (n = 2), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

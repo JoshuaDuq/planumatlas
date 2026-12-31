@@ -2,6 +2,7 @@
   import type { ClinicalCatalog } from '../../lib/core/clinical/catalog.ts';
   import type { FindingUse } from '../../lib/core/clinical/compare.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { findingSide } from '../../lib/core/panels/clinical.ts';
   import type { ClinicalProseStore } from '../../lib/state/clinical-prose.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -25,7 +26,7 @@
     use.citation
       ? text[use.citation.role]
       : [
-          use.finding.mappings.length && text.laterality[use.finding.laterality],
+          use.finding.mappings.length && text.laterality[findingSide(use.finding)],
           evidenceBasis(use.finding, clinical.reference, lang),
         ]
           .filter(Boolean)

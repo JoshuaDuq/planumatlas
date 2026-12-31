@@ -9,17 +9,19 @@ Acquired oculomotor apraxia makes it difficult to initiate rapid eye movements, 
 
 ## Brain regions associated with acquired oculomotor apraxia
 
-Published studies of patients associate acquired oculomotor apraxia with damage to the left and right superior part of the precentral sulcus, left and right intraparietal and transverse parietal sulci, left and right middle frontal gyrus, left and right putamen and right caudate nucleus. This page summarises 3 findings from 3 case series and 5 case reports.
+The mapped evidence on acquired oculomotor apraxia is limited to single cases, with damage to the right caudate nucleus, and to the superior part of the precentral sulcus, intraparietal and transverse parietal sulci, middle frontal gyrus and putamen on both sides.
+
+This page summarises 3 findings from 3 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=oculomotor-apraxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior part of the precentral sulcus | Frontal | Left and right | [Voluntary gaze after bilateral frontoparietal infarction](#oculomotor-apraxia-frontoparietal) |
-| Intraparietal and transverse parietal sulci | Parietal | Left and right | [Voluntary gaze after bilateral frontoparietal infarction](#oculomotor-apraxia-frontoparietal) |
-| Middle frontal gyrus | Frontal | Left and right | [Voluntary gaze after bilateral frontal haemorrhages](#oculomotor-apraxia-bifrontal) |
-| Putamen | Basal ganglia | Left and right | [Voluntary gaze after sequential striatal infarcts](#oculomotor-apraxia-striatal) |
-| Caudate nucleus | Basal ganglia | Right | [Voluntary gaze after sequential striatal infarcts](#oculomotor-apraxia-striatal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior part of the precentral sulcus, left and right | [Voluntary gaze after bilateral frontoparietal infarction](#oculomotor-apraxia-frontoparietal): 2 case reports |
+| Intraparietal and transverse parietal sulci, left and right | [Voluntary gaze after bilateral frontoparietal infarction](#oculomotor-apraxia-frontoparietal): 2 case reports |
+| Middle frontal gyrus, left and right | [Voluntary gaze after bilateral frontal haemorrhages](#oculomotor-apraxia-bifrontal): 1 case report |
+| Putamen, left and right | [Voluntary gaze after sequential striatal infarcts](#oculomotor-apraxia-striatal): 1 case report |
+| Caudate nucleus, right | [Voluntary gaze after sequential striatal infarcts](#oculomotor-apraxia-striatal): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

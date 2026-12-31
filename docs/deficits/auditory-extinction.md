@@ -9,16 +9,16 @@ After brain injury, a person hears a sound presented alone but may miss it when 
 
 ## Brain regions associated with auditory extinction
 
-Published studies of patients associate auditory extinction with damage to the posterior corpus callosum and right planum temporale. This page summarises 3 findings from 1 lesion-mapping study, 5 case series and 3 case reports.
+One lesion-mapping study (n = 20) links auditory extinction to damage to the right planum temporale. Case series (n = 5–10) and one case report together describe damage to the posterior corpus callosum. The finding [Extinction of one ear or one side of auditory space](#auditory-extinction-hemispheric-competition) (one case series, n = 15; a single case) is not mapped to a region.
 
-No region is mapped for [Extinction of one ear or one side of auditory space](#auditory-extinction-hemispheric-competition).
+This page summarises 3 findings from 1 lesion-mapping study, 5 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=auditory-extinction).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Corpus callosum, posterior | Corpus callosum | Midline | [Left-ear extinction after posterior callosal injury](#auditory-extinction-posterior-callosal) |
-| Planum temporale | Temporal | Right | [Left-ear and left-space extinction after right stroke](#auditory-extinction-right-temporal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Posterior corpus callosum | [Left-ear extinction after posterior callosal injury](#auditory-extinction-posterior-callosal): 2 case series (n = 5–10), 1 case report |
+| Planum temporale, right | [Left-ear and left-space extinction after right stroke](#auditory-extinction-right-temporal): 1 lesion-mapping study (n = 20) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,18 +9,20 @@ After brain injury, a person may judge short intervals inconsistently or repeate
 
 ## Brain regions associated with impaired interval timing
 
-Published studies of patients associate impaired interval timing with damage to the right opercular part of the inferior frontal gyrus, right precentral gyrus, right long insular gyrus and central insular sulcus and right transverse temporal gyrus (Heschl). This page summarises 4 findings from 4 lesion-mapping studies and 4 case series.
+Lesion-mapping studies (n = 25–33) link impaired interval timing to damage to the right opercular part of the inferior frontal gyrus, right precentral gyrus, right long insular gyrus and central insular sulcus and right transverse temporal gyrus (Heschl). The findings [Less precise visual judgments at two seconds](#interval-timing-middle-frontal) (one lesion-mapping study, n = 25) and [Reproducing intervals after cerebellar injury](#interval-timing-cerebellar-reproduction) (case series, n = 11–21) are not mapped to a region.
 
-For [Underestimated and over-reproduced visual durations](#interval-timing-insular-bias), a reported site (right inferior frontal gyrus) is not mapped to a region. No region is mapped for [Less precise visual judgments at two seconds](#interval-timing-middle-frontal) or [Reproducing intervals after cerebellar injury](#interval-timing-cerebellar-reproduction).
+For [Underestimated and over-reproduced visual durations](#interval-timing-insular-bias), a reported site (right inferior frontal gyrus) is not mapped to a region.
+
+This page summarises 4 findings from 4 lesion-mapping studies and 4 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=interval-timing).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Opercular part of the inferior frontal gyrus | Frontal | Right | [Less precise visual duration judgments](#interval-timing-inferior-frontal) |
-| Precentral gyrus | Frontal | Right | [Less precise visual duration judgments](#interval-timing-inferior-frontal) |
-| Long insular gyrus and central insular sulcus | Insula | Right | [Underestimated and over-reproduced visual durations](#interval-timing-insular-bias) |
-| Transverse temporal gyrus (Heschl) | Temporal | Right | [Underestimated and over-reproduced visual durations](#interval-timing-insular-bias) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Opercular part of the inferior frontal gyrus, right | [Less precise visual duration judgments](#interval-timing-inferior-frontal): 1 lesion-mapping study (n = 25) |
+| Precentral gyrus, right | [Less precise visual duration judgments](#interval-timing-inferior-frontal): 1 lesion-mapping study (n = 25) |
+| Long insular gyrus and central insular sulcus, right | [Underestimated and over-reproduced visual durations](#interval-timing-insular-bias): 1 lesion-mapping study (n = 33) |
+| Transverse temporal gyrus (Heschl), right | [Underestimated and over-reproduced visual durations](#interval-timing-insular-bias): 1 lesion-mapping study (n = 33) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

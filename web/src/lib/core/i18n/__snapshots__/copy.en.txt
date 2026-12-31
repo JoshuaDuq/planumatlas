@@ -319,13 +319,17 @@
    "left": "Left hemisphere",
    "right": "Right hemisphere",
    "bilateral": "Bilateral findings",
-   "either": "Either side"
+   "either": "Either side",
+   "mixed": "Left, right or both sides",
+   "midline": "Midline"
   },
   "lateralityShort": {
    "left": "Left",
    "right": "Right",
    "bilateral": "Bilateral",
-   "either": "Either side"
+   "either": "Either side",
+   "mixed": "Left, right or both",
+   "midline": "Midline"
   }
  },
  "coordinate": {
@@ -1466,11 +1470,11 @@
    "[\"Alpha\"] → \"Selection cleared: Alpha.\"",
    "[\"\"] → \"Selection cleared: .\""
   ],
+  "lesionRemoved": "Simulated lesion removed.",
   "fields": {
    "anatomy": "subject",
    "atlas": "atlas",
    "system": "system",
-  "lesionRemoved": "Simulated lesion removed.",
    "detail": "internal anatomy",
    "region": "selected region",
    "isolate": "isolated region",
@@ -2160,11 +2164,11 @@
   "summary": "Frontal and temporal language areas, group overlap"
  },
  "workspace": {
+  "pageTitle": "Planum · Interactive 3D Human Brain Atlas",
   "modes": {
    "anatomy": "Anatomy",
    "functions": "Functions",
    "deficits": "Deficits",
-  "pageTitle": "Planum · Interactive 3D Human Brain Atlas",
    "circuits": "Circuits",
    "diffusion": "Tracts"
   },
@@ -2599,7 +2603,7 @@
   "deficits": {
    "scope": "Lesion evidence: where damage is linked to a deficit.",
    "shows": "222 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Most also cite studies that qualify the result.",
-   "source": "A curated selection of 1<NNBSP>621 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 67 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.",
+   "source": "A curated selection of 1<NNBSP>624 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 67 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.",
    "caution": "The literature is selected, not systematically reviewed, and the catalogue is not diagnostic or prognostic. Group associations drawn on one reference brain do not predict an individual patient’s deficit. A whole parcel can be drawn where a study implicated part of it. White matter other than the corpus callosum is left uncoloured."
   },
   "circuits": {
@@ -2622,7 +2626,7 @@
   "lesion": {
    "shows": "A sphere of 3 to 30<NNBSP>mm radius placed on the brain or a cut face. The report gives the tissue and regions inside it, ranks the functions and deficit findings whose regions it overlaps, and counts the reconstructed streamlines that pass through it.",
    "source": "Measured in the browser against this subject’s published 1<NNBSP>mm label volumes, the Functions territories, the Deficits findings’ cited regions and this brain’s tracts.",
-   "caution": "It measures overlap on one brain; it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories summarize reported peaks from studies that may include clinical groups. They do not map the effects of lesions."
+   "caution": "It measures overlap on one brain and does not predict deficits. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories summarize reported peaks from studies that may include clinical groups. They do not map the effects of lesions."
   },
   "coordinate": {
    "shows": "A coordinate reported in a named MNI template, placed on this brain and marked with a 5<NNBSP>mm sphere. The report gives each region’s share of the sphere, never a single cortical parcel.",
@@ -4182,7 +4186,7 @@
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha ·  radius · Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \" · Alpha radius · \""
   ],
-  "caveat": "A simulated lesion, not a patient’s. It predicts no deficit.",
+  "caveat": "A simulated lesion, not a patient’s. This report does not predict deficits.",
   "measuring": "Measuring…",
   "failed": "The lesion could not be measured.",
   "volumeCaption": "Volume inside, cm³",
@@ -4268,6 +4272,9 @@
    "[\"Alpha\",\"\"] → \"Alpha · up to  of a cited region inside\"",
    "[\"\",\"Alpha\"] → \" · up to Alpha of a cited region inside\""
   ],
+  "bothSides": "Reported after injury to both sides",
+  "whiteMatter": "White matter other than the corpus callosum is not mapped, so deficits from its injury, such as hemiparesis after a capsular stroke, may be missing.",
+  "seeTracts": "See Tracts.",
   "more": [
    "[\"Alpha\"] → \"Alpha more\"",
    "[\"\"] → \" more\""
@@ -4367,6 +4374,7 @@
    "[\"\"] → \"Answer: .\""
   ],
   "yours": "Your answer",
+  "outside": "Little or none in this section",
   "next": "Next",
   "finish": "Finish",
   "finished": "Round complete",
@@ -4376,7 +4384,6 @@
   "newRound": "New round",
   "another": "Choose a set"
  },
-  "outside": "Little or none in this section",
  "provenance": {
   "subject": "Subject",
   "oneBrain": "Its surface, cuts, MRI and tracts are one person’s, not an average; atlases and group maps are registered onto it, so their borders here are estimates.",

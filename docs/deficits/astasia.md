@@ -9,15 +9,15 @@ Astasia is the inability to stand unsupported despite normal or near-normal limb
 
 ## Brain regions associated with astasia after focal brain injury
 
-Published studies of patients associate astasia after focal brain injury with damage to the left or right thalamus. This page summarises 3 findings from 5 case series and 14 case reports.
+One case series (n = 15) and case reports together describe astasia after focal brain injury with damage to the thalamus on either side. The findings [Standing failure after lateral medullary infarction](#astasia-medullary) (one case series, n = 21; single cases) and [Standing failure after cingulate-region infarction](#astasia-cingulate) (single cases) are not mapped to a region.
 
-No region is mapped for [Standing failure after lateral medullary infarction](#astasia-medullary) or [Standing failure after cingulate-region infarction](#astasia-cingulate).
+This page summarises 3 findings from 5 case series and 14 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=astasia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left or right | [Standing failure after unilateral thalamic injury](#astasia-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left or right | [Standing failure after unilateral thalamic injury](#astasia-thalamic): 1 case series (n = 15), 3 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -10,6 +10,7 @@ import {
   publishedCorrections,
   relatedRegionVisible,
   revealNotice,
+  findingSide,
   sharedSide,
   sideStated,
   stageMessage,
@@ -153,6 +154,23 @@ test('a profile whose findings all share one side states it once; mixed sides st
   assert.equal(sharedSide(['left', 'right']), null);
   assert.equal(sharedSide(['left', 'bilateral', 'left']), null);
   assert.equal(sharedSide([]), null);
+});
+
+test('a finding is called bilateral only where every patient was injured on both sides', () => {
+  const side = (regions: string[], more = {}) =>
+    findingSide({
+      laterality: 'bilateral',
+      mappings: regions.map((region) => ({ region, source_name: '' })),
+      ...more,
+    });
+  assert.equal(side(['destrieux:left:45', 'destrieux:right:45']), 'mixed');
+  assert.equal(side([]), 'mixed');
+  assert.equal(side(['aseg:midline:255', 'aseg:left:3']), 'mixed');
+  assert.equal(side(['aseg:midline:252']), 'midline');
+  // An infarct of the vermis can lie on one side of it.
+  assert.equal(side(['learning:vermis-x']), 'mixed');
+  assert.equal(side(['destrieux:left:45'], { both_sides_injured: true }), 'bilateral');
+  assert.equal(side(['destrieux:left:45'], { laterality: 'either' }), 'either');
 });
 
 test('a reference’s published corrections are listed in the reader’s language with their DOI', () => {

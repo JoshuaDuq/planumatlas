@@ -9,15 +9,15 @@ A manic episode after a brain lesion features abnormally elevated or irritable m
 
 ## Brain regions associated with acquired mania
 
-Published studies of patients associate acquired mania with damage to the right thalamus. This page summarises 2 findings from 1 meta-analysis, 4 lesion-mapping studies, 1 case series and 1 case report.
+One meta-analysis (n = 29), one case series (n = 2) and one case report together link acquired mania to damage to the right thalamus. The finding [Connectivity shared by mania-associated lesions](#mania-connectivity) (one lesion-mapping study, n = 56) is not mapped to a region.
 
-No region is mapped for [Connectivity shared by mania-associated lesions](#mania-connectivity).
+This page summarises 2 findings from 1 meta-analysis, 4 lesion-mapping studies, 1 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-mania).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Right | [Mania after right thalamic vascular injury](#mania-right-thalamus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, right | [Mania after right thalamic vascular injury](#mania-right-thalamus): 1 meta-analysis (n = 29), 1 case series (n = 2), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

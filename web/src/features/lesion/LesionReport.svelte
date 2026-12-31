@@ -130,7 +130,9 @@
   const profile = $derived(lesion.profile);
   const functions = $derived(lesion.functions?.shown ?? []);
   const deficits = $derived(
-    (profile ?? []).flatMap((entry) => entry.deficits).sort((a, b) => b.share - a.share),
+    (profile ?? [])
+      .flatMap((entry) => entry.deficits)
+      .sort((a, b) => Number(a.needsBothSides) - Number(b.needsBothSides) || b.share - a.share),
   );
   // Each row's colour while its kind is on the brain.
   const colours = $derived(
@@ -139,6 +141,12 @@
         ? lesion.paint.rows.map((row) => [row.id, networkCss(row.color)])
         : [],
     ),
+  );
+  /** What the deficits cannot say of a lesion in white matter, which the brainstem holds too. */
+  const whiteNote = $derived(
+    measurement && measurement.tissue.white + (measurement.tissue.brainstem ?? 0) > 0
+      ? [copy.whiteMatter, ...(lesion.bundles.length ? [copy.seeTracts] : [])].join(' ')
+      : '',
   );
   /** Rows of each list shown before the rest fold. */
   const LEADING = 5;
@@ -213,7 +221,7 @@
   <li>
     <button type="button" class="lesion-target" onclick={() => onDeficit(row.deficit)}>
       <span class="lesion-key">
-        {#each row.findings.filter( (finding) => colours.has(finding.association.id) ) as finding (finding.association.id)}
+        {#each findings!.shown.filter(({ association }) => association.deficit === row.deficit && colours.has(association.id)) as finding (finding.association.id)}
           <Swatch colour={colours.get(finding.association.id)!} />
         {/each}
       </span>
@@ -222,6 +230,9 @@
         <span class="lesion-row-volume">
           {copy.deficitReach(count(row.findings.length, 'finding', lang), share(row.share))}
         </span>
+        {#if row.needsBothSides}
+          <span class="lesion-row-volume">{copy.bothSides}</span>
+        {/if}
       </span>
       <span class="lesion-chevron" aria-hidden="true"></span>
     </button>
@@ -327,11 +338,13 @@
     {#if deficits.length}
       {@render results(
         copy.deficitsLabel,
-        copy.deficitsNote,
+        [copy.deficitsNote, whiteNote].filter(Boolean).join('. '),
         deficits,
         deficitRow,
         mode === 'deficits',
       )}
+    {:else if whiteNote}
+      <p class="detail-note">{whiteNote}</p>
     {/if}
     {#if deficitsFirst}{@render functionResults()}{/if}
 
@@ -358,7 +371,9 @@
                     .map((reach) => `${label(reach.region)} ${share(reach.share)}`)
                     .join(', ')} · {copy.cited(grouped(finding.reached.length), finding.cited)}
                 </p>
-                {#if finding.oneSide}
+                {#if finding.needsBothSides}
+                  <p class="detail-note">{copy.bothSides}</p>
+                {:else if finding.oneSide}
                   <p class="detail-note">{copy.oneSide[finding.oneSide]}</p>
                 {/if}
                 <p class="detail-note">{text[finding.association.id].mapping_note[lang]}</p>

@@ -9,20 +9,20 @@ After brain injury, a stimulus detected on its own may go unnoticed when a diffe
 
 ## Brain regions associated with crossmodal extinction
 
-Published studies of patients associate crossmodal extinction with damage to the right cuneus, right lingual gyrus, right anterior nucleus of pulvinar of the thalamus, right medial nucleus of pulvinar of the thalamus, right lateral nucleus of pulvinar of the thalamus and right inferior nucleus of pulvinar of the thalamus. This page summarises 2 findings from 3 case series and 2 case reports.
+One case series (n = 7) and one case report together describe crossmodal extinction with damage to the right cuneus, right lingual gyrus and right pulvinar. The finding [Competition between sounds and touches near the head](#crossmodal-extinction-sound-touch) (one case series, n = 18) is not mapped to a region.
 
-No region is mapped for [Competition between sounds and touches near the head](#crossmodal-extinction-sound-touch).
+This page summarises 2 findings from 3 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=crossmodal-extinction).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Cuneus | Occipital | Right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch) |
-| Lingual gyrus | Occipital | Right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch) |
-| Anterior nucleus of pulvinar | Thalamus | Right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch) |
-| Medial nucleus of pulvinar | Thalamus | Right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch) |
-| Lateral nucleus of pulvinar | Thalamus | Right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch) |
-| Inferior nucleus of pulvinar | Thalamus | Right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cuneus, right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch): 1 case series (n = 7), 1 case report |
+| Lingual gyrus, right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch): 1 case series (n = 7), 1 case report |
+| Anterior nucleus of pulvinar, right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch): 1 case series (n = 7), 1 case report |
+| Medial nucleus of pulvinar, right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch): 1 case series (n = 7), 1 case report |
+| Lateral nucleus of pulvinar, right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch): 1 case series (n = 7), 1 case report |
+| Inferior nucleus of pulvinar, right | [Missing a left touch during a right visual event](#crossmodal-extinction-vision-touch): 1 case series (n = 7), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -34,7 +34,7 @@ The regions are atlas labels that approximate the reported lesion sites. A whole
 At bedside testing after a right posterior cerebral artery infarct, a man detected all ten isolated touches on his left hand. He reported none of 20 when the examiner simultaneously moved a finger just above his right hand. In seven patients with right hemisphere stroke, a visual event at the tip of a rake interfered more with left touch just after they used the rake.
 
 Regions
-: Right cuneus, right lingual gyrus, right anterior nucleus of pulvinar of the thalamus, right medial nucleus of pulvinar of the thalamus, right lateral nucleus of pulvinar of the thalamus and right inferior nucleus of pulvinar of the thalamus. The cuneus, lingual gyrus and four pulvinar nuclei mark parts of the man’s infarct. The report does not specify which part of the pulvinar was damaged. MRI also showed calcarine, fusiform and parahippocampal involvement. No individual site was isolated.
+: Right cuneus, right lingual gyrus, right anterior nucleus of pulvinar, right medial nucleus of pulvinar, right lateral nucleus of pulvinar and right inferior nucleus of pulvinar. The cuneus, lingual gyrus and four pulvinar nuclei mark parts of the man’s infarct. The report does not specify which part of the pulvinar was damaged. MRI also showed calcarine, fusiform and parahippocampal involvement. No individual site was isolated.
 
 Study design and limitations
 : The map comes from one man examined at five weeks who also had left hemianopia and neglect. The CT series selected patients with tactile extinction 5–21 months after stroke and compared conditions within patients. In a separate woman six years after a right middle cerebral artery infarct, turning the head and eyes left while shifting the lights aligned the competing flash with the touched hand. Crossmodal extinction decreased while extinction with two touches persisted. No study tested a corrected or volume-adjusted lesion association.
@@ -66,9 +66,9 @@ Evidence
 
 ## Deficits mapped to the same regions
 
-- [Representational neglect](representational-neglect.md) (anterior nucleus of pulvinar of the thalamus, medial nucleus of pulvinar of the thalamus, lateral nucleus of pulvinar of the thalamus, inferior nucleus of pulvinar of the thalamus)
+- [Representational neglect](representational-neglect.md) (anterior nucleus of pulvinar, medial nucleus of pulvinar, lateral nucleus of pulvinar, inferior nucleus of pulvinar)
 - [Visual agnosia](agnosia.md) (lingual gyrus)
-- [Central post-stroke pain](central-pain.md) (anterior nucleus of pulvinar of the thalamus)
+- [Central post-stroke pain](central-pain.md) (anterior nucleus of pulvinar)
 - [Cerebral achromatopsia](achromatopsia.md) (lingual gyrus)
 - [Topographical disorientation](topographical-disorientation.md) (cuneus)
 - [Simultanagnosia](simultanagnosia.md) (cuneus)

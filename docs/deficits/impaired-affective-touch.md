@@ -9,16 +9,18 @@ After stroke, the pleasantness of a light brush stroke may vary less with stroki
 
 ## Brain regions associated with impaired perception of affective touch
 
-Published studies of patients associate impaired perception of affective touch with damage to the right subcentral gyrus and sulci, right long insular gyrus and central insular sulcus, right short insular gyri and right opercular part of the inferior frontal gyrus. This page summarises 2 findings from 1 lesion-mapping study, 1 case series and 1 case report.
+One lesion-mapping study (n = 35–41) links impaired perception of affective touch to damage to the right subcentral gyrus and sulci, right long insular gyrus and central insular sulcus, right short insular gyri and right opercular part of the inferior frontal gyrus.
+
+This page summarises 2 findings from 1 lesion-mapping study, 1 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=impaired-affective-touch).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Subcentral gyrus and sulci | Central | Right | [Pleasantness of touch on the contralesional forearm](#affective-touch-contralesional); [Pleasantness of touch on the ipsilesional forearm](#affective-touch-ipsilesional) |
-| Long insular gyrus and central insular sulcus | Insula | Right | [Pleasantness of touch on the contralesional forearm](#affective-touch-contralesional) |
-| Short insular gyri | Insula | Right | [Pleasantness of touch on the ipsilesional forearm](#affective-touch-ipsilesional) |
-| Opercular part of the inferior frontal gyrus | Frontal | Right | [Pleasantness of touch on the ipsilesional forearm](#affective-touch-ipsilesional) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Subcentral gyrus and sulci, right | [Pleasantness of touch on the contralesional forearm](#affective-touch-contralesional): 1 lesion-mapping study (n = 35)<br>[Pleasantness of touch on the ipsilesional forearm](#affective-touch-ipsilesional): 1 lesion-mapping study (n = 41) |
+| Long insular gyrus and central insular sulcus, right | [Pleasantness of touch on the contralesional forearm](#affective-touch-contralesional): 1 lesion-mapping study (n = 35) |
+| Short insular gyri, right | [Pleasantness of touch on the ipsilesional forearm](#affective-touch-ipsilesional): 1 lesion-mapping study (n = 41) |
+| Opercular part of the inferior frontal gyrus, right | [Pleasantness of touch on the ipsilesional forearm](#affective-touch-ipsilesional): 1 lesion-mapping study (n = 41) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

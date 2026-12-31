@@ -9,16 +9,18 @@ Phantosmia means smelling something when no corresponding odour is present. It c
 
 ## Brain regions associated with acquired phantosmia
 
-Published studies of patients associate acquired phantosmia with damage to the right long insular gyrus and central insular sulcus and left amygdala. This page summarises 2 findings from 1 lesion-mapping study and 5 case reports.
+The mapped evidence on acquired phantosmia is limited to single cases, with damage to the right long insular gyrus and central insular sulcus and left amygdala.
 
 For [Olfactory auras after a left amygdala haemorrhage](#acquired-phantosmia-left-amygdala-haemorrhage), a reported site (left prepiriform cortex) is not mapped to a region.
 
+This page summarises 2 findings from 1 lesion-mapping study and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
+
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-phantosmia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Long insular gyrus and central insular sulcus | Insula | Right | [Phantom odour at the onset of a posterior insular infarct](#phantosmia-right-posterior-insular-infarct) |
-| Amygdala | Limbic | Left | [Olfactory auras after a left amygdala haemorrhage](#acquired-phantosmia-left-amygdala-haemorrhage) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Long insular gyrus and central insular sulcus, right | [Phantom odour at the onset of a posterior insular infarct](#phantosmia-right-posterior-insular-infarct): 1 case report |
+| Amygdala, left | [Olfactory auras after a left amygdala haemorrhage](#acquired-phantosmia-left-amygdala-haemorrhage): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

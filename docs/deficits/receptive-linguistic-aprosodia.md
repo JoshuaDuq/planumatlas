@@ -9,19 +9,21 @@ After a focal brain injury, a person may have difficulty using changes in pitch,
 
 ## Brain regions associated with receptive linguistic aprosodia
 
-Published studies of patients associate receptive linguistic aprosodia with damage to the right putamen, right globus pallidus, right caudate nucleus, right amygdala and right thalamus. This page summarises 4 findings from 2 lesion-mapping studies and 5 case series.
+One lesion-mapping study (n = 39) links receptive linguistic aprosodia to damage to the right putamen, right globus pallidus, right caudate nucleus, right amygdala and right thalamus. The findings [Identifying statements, questions and commands](#receptive-linguistic-aprosodia-sentence-intonation) (case series, n = 19–22) and [Identifying groups of words from prosodic boundaries](#receptive-linguistic-aprosodia-prosodic-grouping) (one case series, n = 34) are not mapped to a region.
 
-For [Interpreting word stress at three months](#receptive-linguistic-aprosodia-word-stress-3-months), a reported site (right insula) is not mapped to a region. For [Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute), a reported site (right frontal white matter at the cluster centre) is not mapped to a region. No region is mapped for [Identifying statements, questions and commands](#receptive-linguistic-aprosodia-sentence-intonation) or [Identifying groups of words from prosodic boundaries](#receptive-linguistic-aprosodia-prosodic-grouping).
+Some reported sites are not mapped to a region: right insula ([Interpreting word stress at three months](#receptive-linguistic-aprosodia-word-stress-3-months)); right frontal white matter at the cluster centre ([Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute)).
+
+This page summarises 4 findings from 2 lesion-mapping studies and 5 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=receptive-linguistic-aprosodia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Putamen | Basal ganglia | Right | [Interpreting word stress at three months](#receptive-linguistic-aprosodia-word-stress-3-months); [Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute) |
-| Globus pallidus | Basal ganglia | Right | [Interpreting word stress at three months](#receptive-linguistic-aprosodia-word-stress-3-months); [Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute) |
-| Caudate nucleus | Basal ganglia | Right | [Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute) |
-| Amygdala | Limbic | Right | [Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute) |
-| Thalamus | Diencephalon | Right | [Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Putamen, right | [Interpreting word stress at three months](#receptive-linguistic-aprosodia-word-stress-3-months): 1 lesion-mapping study (n = 39)<br>[Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute): 1 lesion-mapping study (n = 39) |
+| Globus pallidus, right | [Interpreting word stress at three months](#receptive-linguistic-aprosodia-word-stress-3-months): 1 lesion-mapping study (n = 39)<br>[Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute): 1 lesion-mapping study (n = 39) |
+| Caudate nucleus, right | [Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute): 1 lesion-mapping study (n = 39) |
+| Amygdala, right | [Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute): 1 lesion-mapping study (n = 39) |
+| Thalamus, right | [Interpreting word stress in the subacute stage](#receptive-linguistic-aprosodia-word-stress-subacute): 1 lesion-mapping study (n = 39) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

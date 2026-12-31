@@ -10,7 +10,7 @@
   import type { ClinicalCatalog } from '../../lib/core/clinical/catalog.ts';
   import type { ClinicalAssociation } from '../../lib/core/clinical/types.ts';
   import { t } from '../../lib/core/i18n/index.ts';
-  import { sideStated } from '../../lib/core/panels/clinical.ts';
+  import { findingSide, sideStated } from '../../lib/core/panels/clinical.ts';
   import type { ClinicalProseStore } from '../../lib/state/clinical-prose.svelte.ts';
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import Swatch from '../../lib/ui/Swatch.svelte';
@@ -32,7 +32,8 @@
   }: {
     association: ClinicalAssociation;
     lang: Language;
-    color: Rgb;
+    /** Null while the deficit's colours are not on the brain. */
+    color: Rgb | null;
     /** None of its regions is drawn in this view. */
     absent: boolean;
     sideOnRow: boolean;
@@ -89,8 +90,8 @@
         open = !open;
       }}
     >
-      <span class="mark" class:absent>
-        <Swatch colour={networkCss(color)} />
+      <span class="mark" class:absent class:unpainted={!color}>
+        <Swatch colour={color ? networkCss(color) : 'none'} />
       </span>
       <h4>{association.title[lang]}</h4>
       <!-- Once open, the regions follow as links; the finding's side and undrawn site stay. -->
@@ -98,7 +99,7 @@
         <span class="line" data-places>
           <span class="visually-hidden">, </span>
           {[
-            sideOnRow && text.lateralityShort[association.laterality],
+            sideOnRow && text.lateralityShort[findingSide(association)],
             !open && (places || text.mappingEmpty),
             association.undrawn && text.undrawn(association.undrawn[lang]),
           ]
@@ -177,6 +178,9 @@
     }
     .mark :global(.network-swatch) {
       margin-top: 0;
+    }
+    .unpainted :global(.network-swatch) {
+      box-shadow: inset 0 0 0 1px var(--text-tertiary);
     }
     /* No region takes this colour: hatched, as in the stage key. */
     .absent :global(.network-swatch) {

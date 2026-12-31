@@ -9,15 +9,15 @@ After a brain lesion, stimulation of the palm can trigger involuntary closure of
 
 ## Brain regions associated with pathological grasping
 
-Published studies of patients associate pathological grasping with damage to the left or right superior frontal gyrus. This page summarises 3 findings from 5 case series.
+One case series (n = 4) describes pathological grasping with damage to the superior frontal gyrus on either side. The findings [Visual groping and magnet reaction after cingulate injury](#grasping-cingulate-groping) (one case series, n = 3) and [Instinctive grasp reaction in the hand on the lesion side](#grasping-ipsilateral-instinctive) (case series, n = 12–100) are not mapped to a region.
 
-No region is mapped for [Visual groping and magnet reaction after cingulate injury](#grasping-cingulate-groping) or [Instinctive grasp reaction in the hand on the lesion side](#grasping-ipsilateral-instinctive).
+This page summarises 3 findings from 5 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=pathological-grasping).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior frontal gyrus | Frontal | Left or right | [Palmar grasp reflex after supplementary motor area injury](#grasping-medial-frontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior frontal gyrus, left or right | [Palmar grasp reflex after supplementary motor area injury](#grasping-medial-frontal): 1 case series (n = 4) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

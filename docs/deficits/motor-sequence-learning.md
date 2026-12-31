@@ -9,15 +9,15 @@ After a stroke, practice may bring little improvement in a repeating sequence of
 
 ## Brain regions associated with impaired motor sequence learning
 
-Published studies of patients associate impaired motor sequence learning with damage to the left or right putamen. This page summarises 3 findings from 8 case series.
+One case series (n = 10) describes impaired motor sequence learning with damage to the putamen on either side. The findings [Repeated visual cues after cerebellar stroke](#motor-sequence-learning-cerebellar) (one case series, n = 14) and [Practising a known sequence with the paretic hand](#motor-sequence-learning-paretic-hand) (one case series, n = 19) are not mapped to a region.
 
-No region is mapped for [Repeated visual cues after cerebellar stroke](#motor-sequence-learning-cerebellar) or [Practising a known sequence with the paretic hand](#motor-sequence-learning-paretic-hand).
+This page summarises 3 findings from 8 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=motor-sequence-learning).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Putamen | Basal ganglia | Left or right | [Being told about the sequence during tracking after basal ganglia stroke](#motor-sequence-learning-putamen) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Putamen, left or right | [Being told about the sequence during tracking after basal ganglia stroke](#motor-sequence-learning-putamen): 1 case series (n = 10) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

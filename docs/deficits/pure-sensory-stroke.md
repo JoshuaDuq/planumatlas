@@ -5,21 +5,21 @@ search_title: Pure sensory stroke, brain regions and lesion evidence
 
 # Pure sensory stroke
 
-A pure sensory stroke causes sudden numbness, tingling or sensory loss, usually on one side, without weakness or other major focal signs. It may affect the face, arm and leg together or just the hand and area around the mouth.
+A pure sensory stroke causes sudden numbness, tingling or sensory loss, usually on the side opposite the lesion, without weakness or other major focal signs. It may affect the face, arm and leg together or just the hand and area around the mouth.
 
 ## Brain regions associated with pure sensory stroke
 
-Published studies of patients associate pure sensory stroke with damage to the left or right thalamus, left or right postcentral gyrus and right ventral posterior medial nucleus of the thalamus. This page summarises 6 findings from 10 case series and 9 case reports.
+Case series (n = 2–2,110) describe pure sensory stroke with damage to the thalamus on either side. Further single cases had damage to the right ventral posterior medial nucleus of the thalamus, and to the postcentral gyrus on either side. The findings [Deep sensory loss after pontine stroke](#pure-sensory-pontine-tegmentum) (case series, n = 2–4; case reports), [Pure sensory stroke after capsular or corona radiata injury](#pure-sensory-capsular-corona) (case series, n = 21–99) and [Pure sensory stroke in the lateral midbrain](#pure-sensory-midbrain) (one case series, n = 48; one case report) are not mapped to a region.
 
-No region is mapped for [Deep sensory loss after pontine stroke](#pure-sensory-pontine-tegmentum), [Pure sensory stroke after capsular or corona radiata injury](#pure-sensory-capsular-corona) or [Pure sensory stroke in the lateral midbrain](#pure-sensory-midbrain).
+This page summarises 6 findings from 10 case series and 9 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=pure-sensory-stroke).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left or right | [Lateral thalamic stroke](#pure-sensory-thalamus) |
-| Postcentral gyrus | Parietal | Left or right | [Sensory loss after postcentral infarction](#pure-sensory-postcentral) |
-| Ventral posterior medial nucleus | Thalamus | Right | [Restricted facial numbness after right thalamic infarction](#pure-sensory-thalamic-vpm) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left or right | [Lateral thalamic stroke](#pure-sensory-thalamus): 4 case series (n = 2–2,110) |
+| Postcentral gyrus, left or right | [Sensory loss after postcentral infarction](#pure-sensory-postcentral): 3 case reports |
+| Ventral posterior medial nucleus of the thalamus, right | [Restricted facial numbness after right thalamic infarction](#pure-sensory-thalamic-vpm): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

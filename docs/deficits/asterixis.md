@@ -9,16 +9,16 @@ Brief, irregular pauses in muscle contraction interrupt a sustained posture, oft
 
 ## Brain regions associated with asterixis
 
-Published studies of patients associate asterixis with damage to the left or right thalamus and left midbrain territory. This page summarises 3 findings from 5 case series and 5 case reports.
+Case series (n = 2–37) and case reports together describe asterixis with damage to the left midbrain territory, and to the thalamus on either side. The finding [Asterixis after frontal stroke](#asterixis-frontal) (one case series, n = 6; one case report) is not mapped to a region.
 
-No region is mapped for [Asterixis after frontal stroke](#asterixis-frontal).
+This page summarises 3 findings from 5 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=asterixis).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left or right | [Asterixis after thalamic stroke](#asterixis-thalamic) |
-| Midbrain territory | Brainstem | Left | [Asterixis after midbrain stroke](#asterixis-midbrain) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left or right | [Asterixis after thalamic stroke](#asterixis-thalamic): 4 case series (n = 2–37), 2 case reports |
+| Midbrain territory, left | [Asterixis after midbrain stroke](#asterixis-midbrain): 1 case series (n = 2), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

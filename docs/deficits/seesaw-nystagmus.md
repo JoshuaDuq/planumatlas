@@ -9,15 +9,17 @@ One eye rises and twists inward as the other falls and twists outward, then the 
 
 ## Brain regions associated with acquired seesaw nystagmus
 
-Published studies of patients associate acquired seesaw nystagmus with damage to the left and right pons. This page summarises 3 findings from 2 case series and 3 case reports.
+One case series (n = 10) describes acquired seesaw nystagmus with damage to the pons on one or both sides. The findings [Unilateral injury at the midbrain–diencephalon junction](#seesaw-nystagmus-thalamomesencephalic) (one case series, n = 3; one case report) and [Pendular seesaw nystagmus with chiasmal compression](#seesaw-nystagmus-chiasmal) (a single case) are not mapped to a region.
 
-For [Seesaw nystagmus accompanying pontine internuclear ophthalmoplegia](#seesaw-nystagmus-pontine), a reported site (medial longitudinal fasciculus and additional left thalamic infarct in one case) is not mapped to a region. No region is mapped for [Unilateral injury at the midbrain–diencephalon junction](#seesaw-nystagmus-thalamomesencephalic) or [Pendular seesaw nystagmus with chiasmal compression](#seesaw-nystagmus-chiasmal).
+For [Seesaw nystagmus accompanying pontine internuclear ophthalmoplegia](#seesaw-nystagmus-pontine), a reported site (medial longitudinal fasciculus and additional left thalamic infarct in one case) is not mapped to a region.
+
+This page summarises 3 findings from 2 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=seesaw-nystagmus).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Left and right | [Seesaw nystagmus accompanying pontine internuclear ophthalmoplegia](#seesaw-nystagmus-pontine) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, left and right | [Seesaw nystagmus accompanying pontine internuclear ophthalmoplegia](#seesaw-nystagmus-pontine): 1 case series (n = 10) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -78,11 +80,11 @@ Evidence
 - [Dysarthria](dysarthria.md) (pons)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons)
 - [Locked-in syndrome](locked-in.md) (pons)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons)
 - [Symptomatic palatal tremor](symptomatic-palatal-tremor.md) (pons)
 - [Gaze-evoked nystagmus](gaze-evoked-nystagmus.md) (pons)
 - [Acquired pendular nystagmus](acquired-pendular-nystagmus.md) (pons)
 - [Volitional facial paresis](volitional-facial-paresis.md) (pons)
-- [Ocular tilt reaction](ocular-tilt-reaction.md) (pons)
 
 A shared region does not establish that the lesions overlap.
 
