@@ -96,8 +96,9 @@
       console.error(error);
     }
   }
+  const donorRegion = $derived(mayHaveDonorTissue(region) ? region : null);
   $effect(() => {
-    if (region && mayHaveDonorTissue(region)) void readIndexes(region);
+    if (donorRegion) void readIndexes(donorRegion);
   });
 
   async function retryIndexes() {

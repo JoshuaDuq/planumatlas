@@ -24,3 +24,14 @@ export function createLazyComponent<T>(read: () => Promise<{ default: T }>) {
 
   return { view, load };
 }
+
+/**
+ * Loads a chunk while `wanted` gives something, and again when that changes. The value is compared, not
+ * what it was read from: a failed import posts a notice, and the new snapshot would ask again for ever.
+ */
+export function loadWhen(wanted: () => unknown, load: () => Promise<unknown>): void {
+  const key = $derived(wanted());
+  $effect(() => {
+    if (key) void load();
+  });
+}

@@ -45,6 +45,7 @@
   import { tractRows } from '../../lib/core/tracts.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { captureInvoker } from '../../lib/ui/focus.ts';
+  import { loadWhen } from '../../lib/ui/lazy-component.svelte.ts';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import RegionDetail from '../inspector/RegionDetail.svelte';
   import HighlightStrip from '../highlights/HighlightStrip.svelte';
@@ -85,17 +86,11 @@
   );
   // A link can open a map with no press of its row: its panel's code then loads here.
   const VisualFieldMap = $derived(visualFieldPanel.component);
-  $effect(() => {
-    if (circuits.map.open) void loadVisualFieldPanel();
-  });
+  loadWhen(() => circuits.map.open, loadVisualFieldPanel);
   const BodyMap = $derived(bodyMapPanel.component);
-  $effect(() => {
-    if (circuits.bodyMap.open) void loadBodyMapPanel();
-  });
+  loadWhen(() => circuits.bodyMap.open, loadBodyMapPanel);
   const LanguageNetwork = $derived(languageNetworkPanel.component);
-  $effect(() => {
-    if (circuits.languageNetwork.open) void loadLanguageNetworkPanel();
-  });
+  loadWhen(() => circuits.languageNetwork.open, loadLanguageNetworkPanel);
 
   const app = getApp();
   const agreementRegion = $derived(current.selectedRegion?.id);
@@ -198,16 +193,16 @@
   // The comparison file is published beside the manifest the engine opened (boot.ts).
   const manifestUrl = $derived(`${ASSET_BASE}models/${manifest.anatomy.id}/manifest.json`);
   const AtlasComparison = $derived(atlasComparison.component);
-  $effect(() => {
-    if (manifest.atlas_comparisons?.length && current.selectedRegion?.kind === 'cortex')
-      void loadAtlasComparison();
-  });
+  loadWhen(
+    () =>
+      manifest.atlas_comparisons?.length &&
+      current.selectedRegion?.kind === 'cortex' &&
+      current.selectedRegion.id,
+    loadAtlasComparison,
+  );
   const FunctionProfile = $derived(functionProfilePanel.component);
   // A link with an atlas selects its function without opening it (links.ts).
-  $effect(() => {
-    if (current.explorer === 'functions' && current.selectedFunction !== null)
-      void loadFunctionProfile();
-  });
+  loadWhen(() => current.explorer === 'functions' && current.selectedFunction, loadFunctionProfile);
   // A function's or deficit's profile above makes the region a smaller second subject.
   const underProfile = $derived(
     (current.explorer === 'functions' && current.selectedFunction !== null) ||
@@ -249,9 +244,7 @@
     return { row, ends };
   });
   const TractProfile = $derived(tractProfilePanel.component);
-  $effect(() => {
-    if (current.explorer === 'diffusion') void loadTractProfile();
-  });
+  loadWhen(() => current.explorer === 'diffusion', loadTractProfile);
   let tractProfile = $state<{ refresh(): void }>();
   $effect(() => engine.on('tractsVisibility', () => tractProfile?.refresh()));
   // A coordinate's networks gather the parcels of the atlas the network layer assigns.

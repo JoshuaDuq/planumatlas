@@ -112,6 +112,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   no longer state roles or effects that their sources do not support.
 - Embedded views show errors in the line under the model.
 - Closing a section in an embedded view shows the whole brain again.
+- A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
+- A panel that fails to load after an update is no longer requested repeatedly.
+- The squares beside a deficit's findings are empty while its colours are not on the brain.
+- In French, the explanation of the dorsal horn in the spinothalamic pathway matches the English, and the
+  gyrus rectus is no longer confused with a right gyrus.
+- The title of the browser tab is in French when nothing is selected.
 - On a phone, **Section** names the uncut brain **Whole**, as screen readers do.
 - On a phone, the colour key of an overlay shows its two scales side by side, and starts collapsed where it
   would leave the brain too little room.
