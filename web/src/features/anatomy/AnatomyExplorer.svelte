@@ -65,6 +65,7 @@
     onElsewhere: (mode: Explorer) => void | Promise<void>;
     /** Three numbers were typed: open Add › Coordinate with them. Absent where none can be placed. */
     onCoordinate?: ((entry: string) => void) | undefined;
+    onPractice?: (() => void) | undefined;
     /** The picker of one internal system, shown while inside the anatomy. */
     systemPicker?: Snippet;
     /** The shown atlas and level, for the region table in About this data; none of a T1's estimates. */
@@ -97,6 +98,7 @@
     elsewhere,
     onElsewhere,
     onCoordinate,
+    onPractice,
     systemPicker,
     table,
   }: Props = $props();
@@ -183,7 +185,7 @@
   />
   <div class="browse" hidden={searching}>
     <div class="tree-head">
-      <TreeHeader {lang} {groups} {expanded} {onExpandedChange}>
+      <TreeHeader {lang} {groups} {expanded} {onExpandedChange} {onPractice}>
         <ChoiceGroup
           class="tree-scope"
           label={copy.scope}

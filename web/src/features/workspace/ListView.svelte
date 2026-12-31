@@ -31,6 +31,8 @@
   import FunctionList from '../functions/FunctionList.svelte';
   import type { FunctionExplorer } from '../functions/functions-explorer.svelte.ts';
   import TractsExplorer from '../tracts/TractsExplorer.svelte';
+  import { loadPracticePanel, practicePanel } from '../practice/practice-panel.svelte.ts';
+  import LocationBar from './LocationBar.svelte';
   import HighlightStrip from '../highlights/HighlightStrip.svelte';
 
   let {
@@ -84,6 +86,31 @@
   }
   // The tree takes a set of its own: the session's is read-only.
   const expanded = $derived(new Set(session.state.expanded));
+
+  const { practice } = $derived(world);
+  const PracticePanel = $derived(practice.open ? practicePanel.component : null);
+  // A map, lesion or case drawn over the brain would hide what a question colours.
+  const practicable = $derived(
+    !scan &&
+      !world.userMap.drawnMaps.length &&
+      !world.lesion.sphere &&
+      !world.strokeCases.chosen.length,
+  );
+  async function openPractice() {
+    try {
+      await loadPracticePanel();
+    } catch (error) {
+      world.commands.fail('practicePanel', error);
+      return;
+    }
+    world.commands.succeeded('practicePanel');
+    practice.show();
+  }
+  async function leavePractice() {
+    await practice.leave();
+    flushSync();
+    document.querySelector<HTMLElement>('.tree-header .practice')?.focus();
+  }
 
   let tree = $state<AnatomyExplorer>();
   let tracts = $state<TractsExplorer>();
@@ -173,15 +200,31 @@
   }
 </script>
 
-<HighlightStrip
-  lang={current.lang}
-  highlights={world.highlights}
-  regions={world.regions}
-  name={(id) => catalog.label(id).name}
-  settings={current}
-/>
+{#if PracticePanel}
+  <PracticePanel deps={world} lang={current.lang} touch={app.media.coarsePointer}>
+    {#snippet bar(leave, position)}
+      <LocationBar
+        lang={current.lang}
+        crumbs={[{ kind: 'list', label: leave }]}
+        backLabel={leave}
+        onBack={leavePractice}
+        onGroup={() => {}}
+      >
+        {#snippet stepper()}<span class="practice-place">{position}</span>{/snippet}
+      </LocationBar>
+    {/snippet}
+  </PracticePanel>
+{:else}
+  <HighlightStrip
+    lang={current.lang}
+    highlights={world.highlights}
+    regions={world.regions}
+    name={(id) => catalog.label(id).name}
+    settings={current}
+  />
+{/if}
 
-<div class="mode anatomy" hidden={current.explorer !== 'anatomy'}>
+<div class="mode anatomy" hidden={current.explorer !== 'anatomy' || PracticePanel !== null}>
   <AnatomyExplorer
     bind:this={tree}
     lang={current.lang}
@@ -211,6 +254,7 @@
     elsewhere={othersOf('anatomy')}
     onElsewhere={(mode) => carry(mode, current.query)}
     onCoordinate={world.coordinates ? onCoordinate : undefined}
+    onPractice={practicable ? openPractice : undefined}
     table={tabled
       ? () => ({
           anatomy: brain,
@@ -297,6 +341,13 @@
 
 <style>
   @layer features {
+    .practice-place {
+      flex: none;
+      padding-inline: var(--space-3) var(--panel-inset);
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      font-variant-numeric: tabular-nums;
+    }
     /* Each list fills the panel under the tabs; its head stays put and its body scrolls. */
     .mode {
       display: flex;

@@ -75,6 +75,8 @@ export interface PaintSources {
   caseDrawn?: boolean;
   /** The reader's highlighted regions, in the order they were added. */
   highlights?: readonly HighlightedRegion[];
+  /** A practice round's own colours, over every other paint; unset between rounds. */
+  practice?: Paint | null | undefined;
 }
 
 /**
@@ -129,6 +131,7 @@ export function comparesMap(
  * Else the reader's highlights, while `highlightStatus` draws them.
  */
 export function paintFor(state: HighlightState, sources: PaintSources): Paint | null {
+  if (sources.practice !== undefined) return sources.practice;
   const highlights = sources.highlights ?? [];
   if (highlights.length && highlightStatus(state, sources) === 'drawn') {
     return highlightPaint(highlights);

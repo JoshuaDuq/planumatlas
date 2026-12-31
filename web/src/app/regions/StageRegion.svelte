@@ -268,6 +268,10 @@
     return { sections, mpr, toggleMri, leaveTractPanel };
   }
   const stage = $derived(world && untrack(() => controllers(world)));
+  // The linked MRI names what is clicked.
+  $effect(() => {
+    if (world?.practice.round) untrack(() => stage!.mpr.close({ instant: true }));
+  });
   $effect.pre(() => {
     const owner = stage;
     if (!owner || tractPanel === null) {
@@ -593,10 +597,15 @@
       lang={current.lang}
       status={current.status}
       {tractReference}
+      practising={world.practice.round !== null}
+      namesHidden={world.practice.round?.asking ?? false}
       selectedId={current.selectedRegion?.id ?? null}
       view={current}
       {sources}
-      onGuide={current.status === 'ready' && app.guideOffered && !tractReference
+      onGuide={current.status === 'ready' &&
+      app.guideOffered &&
+      !tractReference &&
+      !world.practice.open
         ? () => app.ports.startGuide(true)
         : undefined}
       onDeclineGuide={() => app.dismissGuideOffer()}
@@ -607,6 +616,7 @@
       !app.guideOffered &&
       !app.touring &&
       !tractReference &&
+      !world.practice.open &&
       // A scan has the level only because its reader added it.
       model.manifest.anatomy.id !== SCAN_ANATOMY &&
       current.detail !== 'nextbrain' &&
@@ -672,6 +682,7 @@
       status={current.status}
       embedded={app.embed !== null}
       {tractReference}
+      practising={world.practice.round !== null}
       view={current}
       cortexSurface={world.userMap.surface}
       prepared={world.excursions.displayBaseline}
@@ -709,7 +720,7 @@
           stage={app.stage}
           lang={current.lang}
           view={current}
-          {tractReference}
+          tractReference={tractReference || world.practice.round !== null}
           mriOpen={stage.mpr.open}
           onToggleMri={stage.toggleMri}
         />
@@ -729,7 +740,7 @@
     <RegionNames
       engine={world.engine}
       shown={namesDrawn({
-        namesShown: current.namesShown,
+        namesShown: current.namesShown && !world.practice.round,
         exploded: current.exploded,
         tractReference,
         lessonOpen: current.explorer === 'circuits' && Boolean(current.lesson.circuit),
@@ -821,6 +832,7 @@
                 mapsDrawn: mapsDrawn.length,
                 caseDrawn: world.strokeCases.chosen.length > 0,
                 highlights: world.highlights.list,
+                practice: world.practice.round?.paint,
               }),
             },
             {

@@ -14,10 +14,12 @@
     /** Keys of the open groups, as the tree holds them. */
     expanded: ReadonlySet<string>;
     onExpandedChange: (expanded: Set<string>) => void;
+    /** Opens practice in the list's place; absent on an anatomy without it. */
+    onPractice?: (() => void) | undefined;
     children?: Snippet;
   }
 
-  let { lang, groups, expanded, onExpandedChange, children }: Props = $props();
+  let { lang, groups, expanded, onExpandedChange, onPractice, children }: Props = $props();
 
   const copy = $derived(t(lang, 'navigator'));
   const allExpanded = $derived(groups.length > 0 && groups.every(({ key }) => expanded.has(key)));
@@ -25,6 +27,11 @@
 
 <div class="tree-header">
   {@render children?.()}
+  {#if onPractice}
+    <button type="button" class="tree-toggle-all practice" onclick={onPractice}>
+      {copy.practice}
+    </button>
+  {/if}
   <button
     type="button"
     class="tree-toggle-all"

@@ -458,7 +458,8 @@
   onStartOver={() => world?.anatomy.startOver()}
 >
   {#snippet data()}
-    {#if world}
+    <!-- A question's scene is not the reader's to change. -->
+    {#if world && !world.practice.round}
       {@const current = world.view.current}
       {@const { model } = world.engine}
       {@const { anatomy, excursions, commands } = world}

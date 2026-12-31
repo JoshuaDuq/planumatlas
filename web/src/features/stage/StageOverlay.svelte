@@ -29,6 +29,10 @@
     status: SessionState['status'];
     /** The tract reference alone is shown: it has no regions to click. */
     tractReference: boolean;
+    /** A practice round is on the stage: a click answers and opens no region. */
+    practising?: boolean;
+    /** Its question is open: the pointer names nothing. */
+    namesHidden?: boolean;
     selectedId: string | null;
     view: HoverView;
     sources: HoverSources;
@@ -45,6 +49,8 @@
     lang,
     status,
     tractReference,
+    practising = false,
+    namesHidden = false,
     selectedId,
     view,
     sources,
@@ -137,13 +143,13 @@
 <div class="stage-overlay" bind:this={layer} aria-hidden="true">
   <Orientation {engine} {stage} {lang} {ready} />
   <ScaleBar {engine} {stage} {lang} {ready} />
-  <HoverChip {engine} {view} {sources} />
+  {#if !namesHidden}<HoverChip {engine} {view} {sources} />{/if}
 </div>
 <StageHints
   {stage}
   {lang}
   coarsePointer={media.coarsePointer}
-  {tractReference}
+  tractReference={tractReference || practising}
   {onGuide}
   {onDeclineGuide}
   {onDetailTip}

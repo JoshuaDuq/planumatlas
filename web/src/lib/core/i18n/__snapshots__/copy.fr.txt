@@ -932,7 +932,9 @@
    "route": "Impossible d’ouvrir le trajet complet.",
    "provenance": "Impossible d’ouvrir la provenance.",
    "agreement": "Impossible d’afficher l’accord des segmentations sur l’IRM liée.",
-   "networkMaps": "Impossible d’ouvrir la comparaison des cartes de réseaux."
+   "networkMaps": "Impossible d’ouvrir la comparaison des cartes de réseaux.",
+   "practice": "Impossible d’afficher cette question.",
+   "practicePanel": "Impossible d’ouvrir les exercices."
   }
  },
  "footer": {
@@ -1521,6 +1523,7 @@
  "navigator": {
   "title": "Explorateur d’atlas",
   "clearSearch": "Effacer la recherche",
+  "practice": "Exercices",
   "expandAll": "Tout déplier",
   "collapseAll": "Tout replier",
   "downloadTable": "Télécharger le tableau en CSV",
@@ -4287,6 +4290,64 @@
    "ctx_lh_Medial_wall": "Paroi médiale",
    "ctx_rh_Medial_wall": "Paroi médiale"
   }
+ },
+ "practice": {
+  "title": "Exercices",
+  "leave": "Quitter les exercices",
+  "choose": "Situez des structures sur le cerveau et nommez celles qui sont colorées.",
+  "sets": {
+   "deep": {
+    "name": "Structures profondes",
+    "about": "Ganglions de la base, thalamus, système limbique, ventricules"
+   },
+   "cortex": {
+    "name": "Gyrus corticaux",
+    "about": "Atlas de Desikan-Killiany"
+   },
+   "highlights": {
+    "name": "Vos surlignages",
+    "about": "Les régions que vous avez surlignées"
+   }
+  },
+  "short": {
+   "hypothalamus": "Hypothalamus",
+   "amygdala": "Amygdale"
+  },
+  "position": [
+   "[\"Alpha\",\"\"] → \"Alpha sur \"",
+   "[\"\",\"Alpha\"] → \" sur Alpha\""
+  ],
+  "left": [
+   "[\"Alpha\"] → \"Alpha restante\"",
+   "[\"\"] → \" restante\""
+  ],
+  "find": {
+   "mouse": "Cliquez sur le cerveau<NNBSP>:",
+   "touch": "Touchez le cerveau<NNBSP>:"
+  },
+  "name": "Quelle structure est colorée<NNBSP>?",
+  "near": [
+   "[\"Alpha\"] → \"Presque. Ici, c’est<NNBSP>: Alpha. Essayez juste à côté.\"",
+   "[\"\"] → \"Presque. Ici, c’est<NNBSP>: . Essayez juste à côté.\""
+  ],
+  "reveal": "Voir la réponse",
+  "right": "Exact",
+  "wrong": "Pas tout à fait.",
+  "veryClose": "Tout près.",
+  "inBlue": "La réponse est en bleu.",
+  "answerIs": [
+   "[\"Alpha\"] → \"Réponse<NNBSP>: Alpha.\"",
+   "[\"\"] → \"Réponse<NNBSP>: .\""
+  ],
+  "yours": "Votre réponse",
+  "next": "Suivante",
+  "finish": "Terminer",
+  "finished": "Série terminée",
+  "missed": "À revoir",
+  "known": "Situées ou nommées",
+  "again": "Reprendre ces structures",
+  "newRound": "Nouvelle série",
+  "another": "Choisir une série"
  },
  "provenance": {
   "subject": "Sujet",

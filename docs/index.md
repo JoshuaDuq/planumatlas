@@ -52,6 +52,7 @@ This choice has two costs. One brain cannot show how much people differ, and its
 - [Sections and cuts](features/sections-and-cuts.md)
 - [Linked MRI](features/linked-mri.md)
 - [Dissection and display](features/dissection-and-display.md)
+- [Practice](features/practice.md)
 - [Lesion report](features/lesion-report.md)
 - [Published coordinates](features/published-coordinates.md)
 - [Overlays](features/overlays.md)
@@ -145,6 +146,7 @@ The figures of a user's scan need a computer with WebGPU and the path of a FreeS
 features/sections-and-cuts
 features/linked-mri
 features/dissection-and-display
+features/practice
 features/lesion-report
 features/published-coordinates
 features/overlays

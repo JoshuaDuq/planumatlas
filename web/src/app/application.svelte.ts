@@ -2,6 +2,7 @@ import type { StrokeCasesStore } from '../lib/state/stroke-cases.svelte.ts';
 import type { UserMapStore } from '../lib/state/user-map.svelte.ts';
 import type { UserScanStore } from '../lib/state/user-scan.svelte.ts';
 import type { HighlightsStore } from '../lib/state/highlights.svelte.ts';
+import type { PracticeStore } from '../lib/state/practice.svelte.ts';
 import type { FtractStore } from '../lib/state/ftract.svelte.ts';
 import type { CorticalLayersStore } from '../lib/state/cortical-layers.svelte.ts';
 import type { RegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
@@ -84,6 +85,8 @@ export interface World extends AppContext {
   followScan: () => void;
   /** The regions the reader highlighted, in their own colours. */
   highlights: HighlightsStore;
+  /** Practice, and the round it has on the stage. */
+  practice: PracticeStore;
   /** BigBrain's layer cell densities, downloaded when a Julich-Brain area's sheet first asks. */
   corticalLayers: CorticalLayersStore;
   ftract: FtractStore;
