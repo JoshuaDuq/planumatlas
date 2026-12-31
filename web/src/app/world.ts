@@ -384,6 +384,7 @@ export async function composeWorld(
       chooseExplorer: excursions.chooseExplorer,
       frameLandmark: excursions.focusLandmark,
       afterReset: excursions.afterReset,
+      returnPaint: excursions.returnPaint,
       displayBaseline: () => excursions.displayBaseline,
       cortexSurface: userMap,
     });

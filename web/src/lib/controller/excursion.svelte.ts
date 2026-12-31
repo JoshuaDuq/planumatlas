@@ -158,6 +158,8 @@ export function createExcursions(
   // The deficit in front hid the internal anatomy that covers its regions. Leaving it gives that back,
   // unless the reader has shown it since: hidden after that, it is their own choice.
   let hidInternal = false;
+  /** An atlas choice lifted the open paint, not a colour the reader chose over it. */
+  let liftedByAtlas = false;
   engine.on('change', ({ model: { internalVisible } }) => {
     if (internalVisible) hidInternal = false;
   });
@@ -525,18 +527,46 @@ export function createExcursions(
     return true;
   }
 
+  /** Whether the open deficit's colours lie on no cortex, or on this atlas's. */
+  function deficitOn(atlas: string): boolean {
+    const { explorer, selectedDeficit, selectedFinding } = session.state;
+    if (explorer !== 'deficits' || !selectedDeficit) return false;
+    const { colors } = clinical.paint(selectedDeficit, selectedFinding).paint;
+    return [...colors.keys()].every((id) => {
+      const region = model.regions.get(id)!;
+      return region.kind !== 'cortex' || region.atlas === atlas;
+    });
+  }
+
+  /** Whether this atlas holds the areas the open paint colours. */
+  function holdsPaint(atlas: string): boolean {
+    const open = session.state.explorer === 'functions' ? session.state.selectedFunction : null;
+    if (open) return paintAtlas(domains, open, atlas) === atlas;
+    return paintKind(model.state.paint) === 'highlight' || deficitOn(atlas);
+  }
+
+  /** Gives back the colours another atlas lifted, on one that holds them. */
+  function returnPaint(atlas: string) {
+    if (!liftedByAtlas || !holdsPaint(atlas)) return;
+    liftedByAtlas = false;
+    session.showPaint();
+  }
+
   /**
    * The atlas is then the reader's own: closing the excursion no longer replaces it, and the internal
    * anatomy a deficit hid is back at once, as nothing on the stage explains its absence. An atlas the
-   * open function was measured on takes its paint; any other holds none of its areas, so the paint lifts.
+   * open function was measured on takes its paint, as does one holding the cortex the open deficit's
+   * colours cite, or any when they cite none; another would leave them on areas it does not have, so
+   * the paint lifts until such an atlas is chosen again.
    * The reader's highlights stay, as they have no atlas of their own: each is drawn where the new
    * atlas holds it.
    */
   function chooseAtlas(id: string) {
-    const open = session.state.explorer === 'functions' ? session.state.selectedFunction : null;
-    const kind = paintKind(model.state.paint);
-    const kept = open ? paintAtlas(domains, open, id) === id : kind === 'highlight';
-    if (!kept) session.liftPaint();
+    if (holdsPaint(id)) returnPaint(id);
+    else {
+      liftedByAtlas ||= !session.state.paintLifted;
+      session.liftPaint();
+    }
     // A connectivity paint names the areas of the atlas it was asked on; a disorder's lie on Desikan-Killiany.
     if (id !== model.settings.atlas) session.setConnectivitySeed(null);
     if (id !== DISORDER_ATLAS) session.setDisorderShown(null);
@@ -787,6 +817,7 @@ export function createExcursions(
     },
     keepTracts: explorerChoice.keepTracts,
     afterReset: explorerChoice.afterReset,
+    returnPaint,
     /**
      * The display the stage was prepared with, which the reader's changes are counted from and Reset
      * display returns to: the open lesson's, else the defaults; a lesion's drawn bundle sees through
@@ -860,6 +891,7 @@ export function createExcursions(
      * over, or the colour or its cut failed.
      */
     async chooseSurfaceColor(...choice: Parameters<typeof commands.chooseSurfaceColor>) {
+      liftedByAtlas = false;
       session.liftPaint();
       if (!(await commands.chooseSurfaceColor(...choice))) return false;
       if (sections.active) return true;
