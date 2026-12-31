@@ -46,6 +46,37 @@ test('Anatomy finds a structure by the name another tab gives it', () => {
   expect(groups('liquide céphalo-rachidien')).toEqual(['Ventricules et LCR']);
 });
 
+// Each pair is equated by a source: the Académie nationale de médecine's dictionary unless noted.
+test.each([
+  ['sillon de Rolando', 'Sillon central'],
+  ['scissure de Rolando', 'Sillon central'],
+  ['scissure calcarine', 'Sillon calcarin'],
+  ['frontale ascendante', 'Gyrus précentral'], // OQLF
+  ['circonvolution pariétale ascendante', 'Gyrus postcentral'], // OQLF
+  ['pli courbe', 'Gyrus angulaire'],
+  ['circonvolution de Heschl', 'Gyrus temporal transverse'],
+  ['insula de Reil', 'Insula'], // IFAA
+  ['corps de Luys', 'Noyau sous-thalamique'],
+  ['corps genouillé externe', 'Noyau géniculé latéral'],
+  ['corps genouillé interne', 'Noyau géniculé médial dorsal'],
+  ['bandelette optique', 'Tractus optique'],
+  ['avant-mur', 'Claustrum'], // IFAA
+  ['tubercules quadrijumeaux', 'Noyau central du colliculus inférieur'],
+  ['épiphyse', 'Corps pinéal'],
+])('Anatomy finds the structure the classical name « %s » stands for', (classical, name) => {
+  expect(names(classical)).toContain(name);
+});
+
+test('two rows on one structure add up', () => {
+  // « Corps de Luys » reaches both spellings, and both spellings still reach each other.
+  for (const query of ['corps de Luys', 'noyau subthalamique', 'noyau sous-thalamique'])
+    expect(new Set(names(query))).toEqual(
+      new Set([...names('noyau sous-thalamique'), ...names('noyau subthalamique')]),
+    );
+  const LATERAL = ['Noyau géniculé latéral', 'Noyau dorsal du corps géniculé latéral'];
+  expect(new Set(names('corps genouillé externe'))).toEqual(new Set(LATERAL));
+});
+
 test('Deficits finds the same deficits by either name, and says which words matched', () => {
   const data = readRepoYaml<AuthoredClinicalData>('data/neuropsychology.yaml');
   const manifest = manifests.find(([id]) => id === 'cdmd')![1];
