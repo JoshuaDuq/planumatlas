@@ -80,7 +80,7 @@ type Live = {
   legend: Legend | null;
   directionShown: boolean;
   maps?: KeySources['maps'];
-  media: { phone: boolean; coarsePointer: boolean };
+  media: { phone: boolean; sideways?: boolean; coarsePointer: boolean };
   touring?: boolean;
 };
 
@@ -123,7 +123,15 @@ function mount(
   });
   live = reactive;
   handle = {};
-  return render(Fixture, { stage, live, onPaintPick, width, height, handle, ...keys });
+  return render(Fixture, {
+    stage,
+    live: live as Live & { media: { sideways: boolean } },
+    onPaintPick,
+    width,
+    height,
+    handle,
+    ...keys,
+  });
 }
 
 const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -935,5 +943,85 @@ describe('NETM-03 Yeo’s networks’ key', () => {
     cleanup();
     await mount({}, { networkMatrix: false, onPlateAction });
     expect(page.getByRole('button', { name: 'Correlation matrix' }).elements()).toHaveLength(0);
+  });
+});
+
+describe('a folded key beside the dock on an upright phone', () => {
+  const DOCK = { width: 206, height: 54 };
+  const GUTTER = 12;
+  const toggleBox = () => find('.stage-key-toggle').getBoundingClientRect();
+  const beside = () => find('.stage-keys').hasAttribute('data-beside-dock');
+
+  async function mountPhone(
+    overrides: Partial<Live> = {},
+    { width = 390, height = 396, touch = {} as { sideways?: boolean } } = {},
+  ) {
+    mount(
+      { legend: DEFICIT, media: { phone: true, coarsePointer: true, ...touch }, ...overrides },
+      { width, height },
+    );
+    stage.attachHost(find('#viewport'));
+    stage.setDock(DOCK);
+    // The reader's own fold, whatever this stage's default is.
+    for (const button of document.querySelectorAll<HTMLElement>(
+      '.stage-key-toggle[aria-expanded="true"]',
+    ))
+      button.click();
+    await tick();
+  }
+
+  test('it ends the dock’s line, clear of the dock, and takes no band off the framing', async () => {
+    await mountPhone();
+    await eventually(() => expect(beside()).toBe(true));
+    expect(stage.keyInset).toEqual({ top: 0, right: 0 });
+    const key = plate('paint').getBoundingClientRect();
+    const view = find('#viewport').getBoundingClientRect();
+    expect(view.bottom - key.bottom).toBeCloseTo(GUTTER, 0);
+    expect(toggleBox().height).toBe(DOCK.height - 2);
+    expect(view.right - key.right).toBeCloseTo(GUTTER, 0);
+    expect(key.left - view.left).toBeGreaterThanOrEqual(GUTTER + DOCK.width + 8);
+  });
+
+  test('a two-word title wraps between its words and stays inside the plate', async () => {
+    await mountPhone({ legend: { ...DEFICIT, title: 'Hemispatial neglect' } }, { width: 360 });
+    await eventually(() => expect(beside()).toBe(true));
+    const key = plate('paint').getBoundingClientRect();
+    const words = find('#paint-key-title').getBoundingClientRect();
+    expect(words.height).toBeCloseTo(36, 0);
+    expect(words.top).toBeGreaterThanOrEqual(key.top);
+    expect(words.bottom).toBeLessThanOrEqual(key.bottom);
+    expect(toggleBox().height).toBe(DOCK.height - 2);
+  });
+
+  test('opened, it goes back to its band with focus on its toggle, and folded it returns', async () => {
+    await mountPhone();
+    await eventually(() => expect(beside()).toBe(true));
+    toggle('Aphasia').element().focus();
+    await userEvent.keyboard('{Enter}');
+    await eventually(() => expect(stage.keyInset.top + stage.keyInset.right).toBeGreaterThan(0));
+    expect(beside()).toBe(false);
+    expect(document.activeElement).toBe(toggle('Aphasia').element());
+    await userEvent.keyboard('{Enter}');
+    await eventually(() => expect(stage.keyInset).toEqual({ top: 0, right: 0 }));
+    expect(beside()).toBe(true);
+  });
+
+  test('a dock widened by the section bar sends it back to its band', async () => {
+    await mountPhone();
+    await eventually(() => expect(beside()).toBe(true));
+    stage.setDock({ width: 366, height: 120 });
+    await eventually(() => expect(stage.keyInset.top + stage.keyInset.right).toBeGreaterThan(0));
+    expect(beside()).toBe(false);
+  });
+
+  test.each([
+    ['a second key', { directionShown: true }, {}],
+    ['a title that does not fit', {}, { width: 320 }],
+    ['the tour', { touring: true }, {}],
+    ['a side sheet', {}, { touch: { sideways: true } }],
+  ])('with %s it keeps its band', async (_, overrides, size) => {
+    await mountPhone(overrides, size);
+    await eventually(() => expect(stage.keyInset.top + stage.keyInset.right).toBeGreaterThan(0));
+    expect(beside()).toBe(false);
   });
 });

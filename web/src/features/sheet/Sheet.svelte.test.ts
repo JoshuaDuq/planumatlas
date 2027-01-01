@@ -709,7 +709,9 @@ describe('the selection in the grip', () => {
     expect(strip().checkVisibility()).toBe(false);
     expect(clearButton().checkVisibility()).toBe(false);
     const statement = box(document.querySelector('.sheet-disclaimer')!);
-    expect(box(document.querySelector('.sheet-grip-row')!).bottom).toBe(statement.bottom);
+    expect(box(document.querySelector('.sheet-grip-row')!).bottom).toBeGreaterThanOrEqual(
+      statement.bottom,
+    );
   });
 
   test('sideways an open detail also names itself, and the statement takes the row of the name', async () => {
@@ -725,14 +727,13 @@ describe('the selection in the grip', () => {
     expect(statement.top).toBe(box(sheet()).top);
   });
 
-  test('a pointer activation that left focus where it was does not take it, and a raised sheet is not lowered', async () => {
+  test('a pointer activation leaves focus on the handle alone, and a raised sheet is not lowered', async () => {
     const { recorded } = await mount(PHONE, { selection: SELECTION });
-    const anatomy = tab('Anatomy').element() as HTMLElement;
-    anatomy.focus();
+    handle().focus();
     strip().click();
     expect(span()).toBe(halfSpan());
     await vi.waitFor(() => expect(sheet().dataset.view).toBe('detail'));
-    expect(focused()).toBe(anatomy);
+    expect(focused()).toBe(handle());
     await userEvent.click(handle());
     expect(span()).toBe(fullSpan());
     recorded.calls.length = 0;
@@ -1364,6 +1365,91 @@ describe('legacy cases ported, and the notice', () => {
     finger.release(30, 800);
     expect(sheet().dataset.detent).toBe('peek');
     expect(announced()).toBe('');
+  });
+});
+
+describe('one row of navigation over an open detail', () => {
+  const back = () => document.querySelector<HTMLElement>('.detail-back')!;
+  const statement = () => document.querySelector<HTMLElement>('.sheet-disclaimer')!;
+  const bar = () => document.querySelector<HTMLElement>('.sheet-handle-bar')!;
+  const openDetail = async () => {
+    strip().click();
+    await vi.waitFor(() => expect(sheet().dataset.view).toBe('detail'));
+    await rested();
+  };
+
+  test('upright the back row takes the tabs’ place; Back, or the sheet at rest, returns them', async () => {
+    await mount(PHONE, { selection: SELECTION });
+    await openDetail();
+    expect(tablist().checkVisibility()).toBe(false);
+    expect(box(back()).top).toBe(box(document.querySelector('.sheet-grip-row')!).bottom);
+    await userEvent.click(handle());
+    expect(sheet().dataset.detent).toBe('full');
+    expect(tablist().checkVisibility()).toBe(false);
+    await userEvent.click(handle());
+    expect(sheet().dataset.detent).toBe('peek');
+    expect(tablist().checkVisibility()).toBe(true);
+    expect(innerHeight - box(tablist()).bottom).toBeLessThan(3);
+    await userEvent.click(handle());
+    await userEvent.click(back());
+    expect(sheet().dataset.view).toBe('list');
+    expect(tablist().checkVisibility()).toBe(true);
+  });
+
+  test('the handle keeps its line: the statement shares it, and the back button’s target starts under it', async () => {
+    await mount(PHONE, { selection: SELECTION });
+    await openDetail();
+    expect(box(statement()).right).toBeLessThan(box(bar()).left);
+    expect(box(statement()).top).toBeLessThan(box(bar()).bottom);
+    expect(box(handle()).height).toBeGreaterThanOrEqual(24);
+    const row = box(back());
+    expect(row.height).toBeGreaterThanOrEqual(44);
+    for (const y of [row.top + 1, row.top + row.height / 2])
+      expect(document.elementFromPoint(row.left + 20, y)?.closest('button')).toBe(back());
+  });
+
+  test('a statement too long for the handle’s line takes the next one whole', async () => {
+    await mount([320, 640], { lang: 'fr', selection: SELECTION });
+    await openDetail();
+    expect(box(statement()).top).toBeGreaterThanOrEqual(box(bar()).bottom);
+    expect(box(statement()).right).toBeLessThanOrEqual(innerWidth);
+    expect(box(back()).top).toBeGreaterThanOrEqual(box(statement()).bottom);
+  });
+
+  test('focus on a tab that gives way goes to Back; a tab the keyboard is on stays', async () => {
+    await mount(PHONE, { selection: SELECTION });
+    await userEvent.click(tab('Anatomy'));
+    await openDetail();
+    await vi.waitFor(() => expect(focused()).toBe(back()));
+    // At rest the tabs are back; the keyboard reaches the one in front and the sheet rises under it.
+    await userEvent.click(handle());
+    await userEvent.click(handle());
+    expect(sheet().dataset.detent).toBe('peek');
+    const anatomy = tab('Anatomy').element() as HTMLElement;
+    for (let i = 0; i < 6 && focused() !== anatomy; i += 1) await userEvent.keyboard('{Tab}');
+    expect(anatomy.matches(':focus-visible')).toBe(true);
+    handle().click();
+    await rested();
+    expect(sheet().dataset).toMatchObject({ detent: 'half', view: 'detail' });
+    expect(anatomy.checkVisibility()).toBe(true);
+    expect(focused()).toBe(anatomy);
+  });
+
+  test('a notice dismissed there leaves focus on Back', async () => {
+    await mount(PHONE, {
+      selection: SELECTION,
+      notice: { kind: 'info', text: 'Out of sight from this view.' },
+    });
+    await openDetail();
+    await userEvent.click(document.querySelector('.notice-dismiss')!);
+    await vi.waitFor(() => expect(focused()).toBe(back()));
+  });
+
+  test('held sideways the tabs stay over the back row', async () => {
+    await mount(SIDEWAYS, { selection: SELECTION });
+    await openDetail();
+    expect(tablist().checkVisibility()).toBe(true);
+    expect(box(back()).top).toBeGreaterThanOrEqual(box(tablist()).bottom);
   });
 });
 

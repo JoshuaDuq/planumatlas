@@ -58,6 +58,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Back** returns to the previous region after a link in a definition.
 - On a phone, an open colour key takes at most half of the stage and scrolls, and a result chosen
   from a search opens at half height, below the brain.
+- On a phone held upright, the brain is larger above an open region, function or deficit. A collapsed colour
+  key sits beside **Section**, **Display** and **Add**, and the orientation gizmo stays collapsed while the
+  sheet is at half height.
+- On a phone held upright, the **Back** row replaces the tabs while a region, function or deficit is open.
+- On a phone, the heading of a function's list of areas stays visible while the list scrolls.
 - Region definitions give the position, main role or effect of damage where one was missing, name the
   species when the evidence comes from animals, and cite stronger sources.
 - The search in **Circuits** also finds circuits by the heading they are listed under, such as "pain" or

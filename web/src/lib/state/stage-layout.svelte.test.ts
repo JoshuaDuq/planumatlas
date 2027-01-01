@@ -503,6 +503,22 @@ describe('framing', () => {
       expect(at(370, 380, 140)).toBe(false);
     });
 
+    test('over a half-open upright sheet the view button is compact, at rest and on a tablet it is not', () => {
+      const stage = createStageLayout({ media: { phone: true }, storage: null });
+      const host = { width: 390, height: 792 };
+      const at = (visible: number, width = host.width) => {
+        stage.setViewport(rect(width, visible), { width, height: host.height });
+        return stage.compactGizmo;
+      };
+      expect(at(624)).toBe(false);
+      expect(at(396)).toBe(true);
+      expect(at(397)).toBe(false);
+      expect(at(396, 479)).toBe(true);
+      expect(at(396, 480)).toBe(false);
+      stage.sheetFull = true;
+      expect(at(128)).toBe(false);
+    });
+
     test('a closing landscape rail frames for its destination before the letters catch up', () => {
       const stage = createStageLayout({ media: { phone: true }, storage: null });
       const host = { width: 568, height: 268 };

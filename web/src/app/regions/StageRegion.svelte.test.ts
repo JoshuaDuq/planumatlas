@@ -280,7 +280,7 @@ describe('the stage layout', () => {
     expect(document.getElementById('viewport')!.style.getPropertyValue('--vis-right')).toBe('0px');
   });
 
-  test('on an upright phone the top legend and the orientation controls share a row', async () => {
+  test('on an upright phone an open legend shares a row with the orientation controls, a folded one with the dock', async () => {
     await page.viewport(390, 844);
     await boot();
     const viewport = document.getElementById('viewport')!;
@@ -290,8 +290,11 @@ describe('the stage layout', () => {
       hostSize: { width: 390, height: 500 },
     });
     engine.model.setSurfaceColor('lobe');
-    await vi.waitFor(() => expect(app.stage.keyInset.top).toBeGreaterThan(0));
+    await vi.waitFor(() => expect(viewport.querySelector('.stage-key')).not.toBeNull());
     const legend = viewport.querySelector('.stage-key')!;
+    const toggle = legend.querySelector('button')!;
+    if (toggle.getAttribute('aria-expanded') === 'false') await userEvent.click(toggle);
+    await vi.waitFor(() => expect(app.stage.keyInset.top).toBeGreaterThan(0));
     const gizmo = viewport.querySelector('.orientation-gizmo')!;
     const gutter = app.stage.gutter;
     function expectSharedRow() {
@@ -303,11 +306,15 @@ describe('the stage layout', () => {
       expect(gizmoBox.left - legendBox.right).toBeGreaterThanOrEqual(8);
     }
     expectSharedRow();
-    const toggle = legend.querySelector('button')!;
-    const open = toggle.getAttribute('aria-expanded');
     await userEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).not.toBe(open);
-    await vi.waitFor(expectSharedRow);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    await vi.waitFor(() => {
+      const dock = viewport.querySelector('.stage-dock')!.getBoundingClientRect();
+      const box = legend.getBoundingClientRect();
+      expect(box.bottom).toBeCloseTo(dock.bottom, 0);
+      expect(box.left - dock.right).toBeGreaterThanOrEqual(8);
+    });
+    expect(app.stage.keyInset).toEqual({ top: 0, right: 0 });
     expect(document.activeElement).toBe(toggle);
   });
 

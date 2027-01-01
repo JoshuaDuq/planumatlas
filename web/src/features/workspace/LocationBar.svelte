@@ -296,7 +296,7 @@
       .detail-stepper :global(.start-route) {
         padding-inline: var(--space-2);
       }
-      /* The selected tab above already names the mode. Keep its back arrow and show the place. */
+      /* The place needs the room: the back arrow keeps the mode in its name. */
       .mode-back .detail-back-label,
       .mode-back li + li > .chevron {
         display: none;

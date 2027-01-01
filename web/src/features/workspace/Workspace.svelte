@@ -118,8 +118,14 @@
   let backButton = $state<HTMLButtonElement | null>(null);
   let stripButton = $state<HTMLButtonElement | null>(null);
 
-  // The tab in front is where focus goes when the control that had it is gone.
-  $effect(() => registerFocusTarget(FOCUS_TARGETS.activeTab, () => tabs[mode] ?? null));
+  // The tab in front is where focus goes when the control that had it is gone, or the back row where
+  // the phone sheet shows that instead.
+  $effect(() =>
+    registerFocusTarget(FOCUS_TARGETS.activeTab, () => {
+      const tab = tabs[mode];
+      return tab?.checkVisibility() ? tab : backButton;
+    }),
+  );
 
   $effect(() => {
     const target = tabs[tabStop];

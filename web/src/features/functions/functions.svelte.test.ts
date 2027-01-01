@@ -848,6 +848,23 @@ describe('areas', () => {
     expect(details.open).toBe(true);
   });
 
+  test('on a phone the heading over the z column stays in view while the areas scroll', async () => {
+    await page.viewport(390, 844);
+    mount();
+    await open(many().id);
+    const detail = document.querySelector<HTMLElement>('.detail')!;
+    detail.style.cssText = 'height: 300px; overflow-y: auto';
+    const heading = document.querySelector<HTMLElement>('.areas-heading')!;
+    detail.scrollIntoView();
+    const top = detail.getBoundingClientRect().top;
+    detail.scrollTop += area(6).getBoundingClientRect().top - top;
+    expect(heading.getBoundingClientRect().top).toBeCloseTo(top, 0);
+    const z = heading.querySelector('.column-head')!.getBoundingClientRect();
+    expect(document.elementFromPoint(z.left + 1, z.top + z.height / 2)?.closest('h3')).toBe(
+      heading,
+    );
+  });
+
   test('the disclosure closes again on another function', async () => {
     mount();
     await open(many().id);
