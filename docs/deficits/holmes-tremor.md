@@ -9,17 +9,17 @@ Holmes tremor is a slow, large-amplitude acquired tremor observed at rest, while
 
 ## Brain regions associated with Holmes tremor
 
-Published studies of patients associate Holmes tremor with damage to the left and right thalamus, left or right red nucleus and left pons. This page summarises 4 findings from 1 lesion-mapping study, 5 case series and 5 case reports.
+Case series (n = 3–9) and a single case together describe Holmes tremor with damage to the thalamus on one or both sides. Further single cases had damage to the left pons, and to the red nucleus on either side. The finding [Different lesion sites in Holmes tremor](#holmes-tremor-network) (case series, n = 9–1,274) is not mapped to a region.
 
-No region is mapped for [Different lesion sites in Holmes tremor](#holmes-tremor-network).
+This page summarises 4 findings from 1 lesion-mapping study, 5 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=holmes-tremor).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Holmes tremor after thalamic lesions](#holmes-tremor-thalamic-case) |
-| Red nucleus | Brainstem | Left or right | [Tremor after lesions involving the red nucleus](#holmes-tremor-red-nucleus) |
-| Pons | Brainstem | Left | [Tremor after pontine and pontomedullary injury](#holmes-tremor-pontine) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Holmes tremor after thalamic lesions](#holmes-tremor-thalamic-case): 3 case series (n = 1–9) |
+| Red nucleus, left or right | [Tremor after lesions involving the red nucleus](#holmes-tremor-red-nucleus): 1 case series (n = 1), 1 case report |
+| Pons, left | [Tremor after pontine and pontomedullary injury](#holmes-tremor-pontine): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

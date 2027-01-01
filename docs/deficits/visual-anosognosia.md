@@ -9,15 +9,15 @@ In Anton syndrome, a person with severe cerebral visual loss does not recognise 
 
 ## Brain regions associated with visual anosognosia (Anton syndrome)
 
-Published studies of patients associate visual anosognosia (Anton syndrome) with damage to the left and right calcarine sulcus. This page summarises 2 findings from 2 lesion-mapping studies, 1 case series and 4 case reports.
+One lesion-mapping study (n = 32), one case series (n = 4) and one case report together link visual anosognosia (Anton syndrome) to damage to the calcarine sulcus on both sides. The finding [Predicted disconnection beyond visual cortex](#visual-anosognosia-disconnection) (one lesion-mapping study, n = 32) is not mapped to a region.
 
-No region is mapped for [Predicted disconnection beyond visual cortex](#visual-anosognosia-disconnection).
+This page summarises 2 findings from 2 lesion-mapping studies, 1 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=visual-anosognosia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Calcarine sulcus | Occipital | Left and right | [Occipital injury with unawareness of visual loss](#visual-anosognosia-occipital) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Calcarine sulcus, left and right | [Occipital injury with unawareness of visual loss](#visual-anosognosia-occipital): 1 lesion-mapping study (n = 32), 1 case series (n = 4), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

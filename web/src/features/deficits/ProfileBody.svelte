@@ -36,6 +36,7 @@
     lang: Language;
     /** The one side every finding shares, said under the heading; null when they differ. */
     side: string | null;
+    /** Each finding's colour on the brain; empty while the deficit is not painted. */
     colours: ReadonlyMap<string, Rgb>;
     /** The findings with no region drawn in this view. */
     absent: ReadonlySet<string>;
@@ -135,7 +136,7 @@
     <Association
       {association}
       {lang}
-      color={colours.get(association.id)!}
+      color={colours.get(association.id) ?? null}
       absent={absent.has(association.id)}
       sideOnRow={!side}
       bind:open={() => reading === association.id, (open) => void setOpen(association, open)}

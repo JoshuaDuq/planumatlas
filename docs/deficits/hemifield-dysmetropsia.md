@@ -9,16 +9,16 @@ After a focal brain injury, objects in one visual hemifield can appear smaller (
 
 ## Brain regions associated with hemifield dysmetropsia
 
-Published studies of patients associate hemifield dysmetropsia with damage to the right inferior occipital gyrus and sulcus and right middle occipital gyrus. This page summarises 3 findings from 2 case series and 7 case reports.
+The mapped evidence on hemifield dysmetropsia is limited to single cases, with damage to the right inferior occipital gyrus and sulcus and right middle occipital gyrus. The findings [Right hemimicropsia after left posterior injury](#hemifield-dysmetropsia-left-occipital-micropsia) (a single case) and [Left hemimacropsia after right medial temporo-occipital infarction](#hemifield-dysmetropsia-right-occipital-macropsia) (a single case) are not mapped to a region.
 
-No region is mapped for [Right hemimicropsia after left posterior injury](#hemifield-dysmetropsia-left-occipital-micropsia) or [Left hemimacropsia after right medial temporo-occipital infarction](#hemifield-dysmetropsia-right-occipital-macropsia).
+This page summarises 3 findings from 2 case series and 7 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=hemifield-dysmetropsia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Inferior occipital gyrus and sulcus | Occipital | Right | [Left hemimicropsia after right lateral occipital injury](#hemifield-dysmetropsia-right-occipital-micropsia) |
-| Middle occipital gyrus | Occipital | Right | [Left hemimicropsia after right lateral occipital injury](#hemifield-dysmetropsia-right-occipital-micropsia) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Inferior occipital gyrus and sulcus, right | [Left hemimicropsia after right lateral occipital injury](#hemifield-dysmetropsia-right-occipital-micropsia): 1 case series (n = 1), 1 case report |
+| Middle occipital gyrus, right | [Left hemimicropsia after right lateral occipital injury](#hemifield-dysmetropsia-right-occipital-micropsia): 1 case series (n = 1), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -87,6 +87,44 @@ test('marks a bilateral finding the lesion reaches on one side only', () => {
   assert.deepEqual(sides, { both: 'left', 'reached-both': null, left: null });
 });
 
+test('a lesion on one side puts last the findings whose patients were injured on both', () => {
+  const findings = [
+    {
+      ...finding('anton', ['r:left:1', 'r:right:1'], 'bilateral'),
+      both_sides_injured: true as const,
+    },
+    finding('hemianopia', ['r:left:2', 'r:right:2'], 'bilateral'),
+  ];
+  const rows = (right: number) =>
+    rankFindings(
+      findings,
+      inside([
+        ['r:left:1', 80, 100],
+        ['r:left:2', 40, 100],
+        ...(right ? [['r:right:1', right, 100] as [string, number, number]] : []),
+      ]),
+    ).shown.map((row) => [row.association.id, row.needsBothSides]);
+  assert.deepEqual(rows(0), [
+    ['hemianopia', false],
+    ['anton', true],
+  ]);
+  // Under 1% of the largest region inside, the other side is only grazed.
+  assert.deepEqual(rows(0.7), rows(0));
+  assert.deepEqual(rows(40), [
+    ['anton', false],
+    ['hemianopia', false],
+  ]);
+  // Across the midline, but in another region than the finding cites there.
+  const across = rankFindings(
+    findings,
+    inside([
+      ['r:left:1', 80, 100],
+      ['r:right:3', 40, 100],
+    ]),
+  ).shown[0]!;
+  assert.deepEqual([across.oneSide, across.needsBothSides], ['left', true]);
+});
+
 test('a bilateral finding that cites regions on one side only is not marked as missed on the other', () => {
   const { shown } = rankFindings(
     [finding('optic-aphasia', ['r:left:1', 'aseg:midline:251'], 'bilateral')],

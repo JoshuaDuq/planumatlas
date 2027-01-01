@@ -9,15 +9,15 @@ After brain injury, a person may struggle to weigh potential gains against losse
 
 ## Brain regions associated with impaired decision-making
 
-Published studies of patients associate impaired decision-making with damage to the left and right straight gyrus. This page summarises 2 findings from 1 lesion-mapping study and 7 case series.
+One case series (n = 13) describes impaired decision-making with damage to the straight gyrus on both sides. The finding [Adjusting bets when the odds change](#decision-insular-risk-adjustment) (case series, n = 25–45) is not mapped to a region.
 
-No region is mapped for [Adjusting bets when the odds change](#decision-insular-risk-adjustment).
+This page summarises 2 findings from 1 lesion-mapping study and 7 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=decision-making).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Straight gyrus | Frontal | Left and right | [Learning which decks are advantageous](#decision-ventromedial) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Straight gyrus, left and right | [Learning which decks are advantageous](#decision-ventromedial): 1 case series (n = 13) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -22,17 +22,19 @@ Six Desikan-Killiany regions are left out. The pericalcarine cortex, the banks o
 
 ### Questions
 
-Questions alternate between finding a named structure on the brain and naming a coloured one. Deep structures are shown in 3D and on a coronal or sagittal section in turn. A structure that others cover in 3D is always found on a section. A round starts with large structures, and those under 300 mm³ come after the fourth question.
+Questions alternate between finding a named structure on the brain and naming a coloured one. Deep structures are shown in 3D and on a coronal or sagittal section in turn. A structure that others cover in 3D is always found on a section. The two segments of the globus pallidus, the subthalamic nucleus and the substantia nigra are also named on a section, because their neighbours tell them apart better than their shape does.
 
-A naming question offers the structure and three of the nearest others, by the distance between centroids. Six pairs that textbooks can give one name, such as the entorhinal and parahippocampal cortex, are never offered together.
+The first round on deep structures starts with large ones, and those under 300 mm³ come after the fourth question. The first round on cortical gyri starts with two of the precentral, postcentral, superior frontal and superior temporal gyri. While the panel stays open, a new round asks the structures not asked yet before it repeats any.
+
+A naming question offers the structure and three of the nearest others, by the distance between centroids. Six pairs that textbooks can give one name, such as the entorhinal and parahippocampal cortex, are never offered together. When the structure wrongly named has less than a tenth of its surface on one side of the section, a caption says that little or none of it is in the section.
 
 ### Answers
 
-Either side of the brain is correct. A click within 3 mm of the structure on the plane of the screen counts as close and can be tried once more, as does a click on the other member of one of the six pairs. On a touch screen the margin is at least 16 pixels. Clicks on white matter are ignored.
+Either side of the brain is correct. A click within 3 mm of the structure on the plane of the screen counts as close and can be tried once more, as does a click on the other member of one of the six pairs. On a touch screen the margin is at least 16 pixels. A click on white matter counts as close within this margin and is ignored elsewhere.
 
-The correct structure is then shown in blue and a wrong one in raspberry. At the end of the round, blue marks the structures found or named and raspberry those to review. **Practise these again** asks each missed structure the other way round until all are answered.
+The correct structure is then shown in blue and a wrong one in raspberry. At the end of the round, blue marks the structures found or named and raspberry those to review. The cortex is see-through when deep structures are among them. **Practise these again** asks each missed structure the other way round until all are answered.
 
-During a round, the controls that change the anatomy, its colours or the section are put away. The address of the page and **Share this view** keep the view from before the round, which returns on **Leave practice**.
+During a round, the controls that change the anatomy, its colours or the section are put away. The address of the page and **Share this view** keep the view from before the round, which returns on **Leave practice**. On a phone, the tabs are also put away. **Start over** ends the round.
 
 ## Limitations
 

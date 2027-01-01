@@ -9,15 +9,15 @@ After a stroke, people with pusher syndrome use their less affected limbs to pus
 
 ## Brain regions associated with pusher syndrome
 
-Published studies of patients associate pusher syndrome with damage to the left or right thalamus. This page summarises 2 findings from 5 lesion-mapping studies and 1 case series.
+One lesion-mapping study (n = 46) and one case series (n = 40) together link pusher syndrome to damage to the thalamus on either side. The finding [Postural lateropulsion after strokes sparing the thalamus](#lateropulsion-cortical) (lesion-mapping studies, n = 45–100) is not mapped to a region.
 
-No region is mapped for [Postural lateropulsion after strokes sparing the thalamus](#lateropulsion-cortical).
+This page summarises 2 findings from 5 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=lateropulsion).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left or right | [Active pushing after posterior thalamic stroke](#lateropulsion-thalamus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left or right | [Active pushing after posterior thalamic stroke](#lateropulsion-thalamus): 1 lesion-mapping study (n = 46), 1 case series (n = 40) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

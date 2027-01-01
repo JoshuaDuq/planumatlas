@@ -9,16 +9,18 @@ After brain injury, a person may remain convinced that their partner is unfaithf
 
 ## Brain regions associated with delusional jealousy
 
-Published studies of patients associate delusional jealousy with damage to the right amygdala and left and right thalamus. This page summarises 3 findings from 2 case series and 10 case reports.
+One case series (n = 2) and case reports together describe delusional jealousy with damage to the right amygdala. Further single cases had damage to the thalamus on one or both sides. The finding [Frontal lesions in a case series and after orbitofrontal resection](#delusional-jealousy-frontal-lesions) (one case series, n = 8; one case report) is not mapped to a region.
 
-For [Delusional jealousy after right middle cerebral artery infarction](#delusional-jealousy-right-mca), a reported site (right perihippocampal region and insula) is not mapped to a region. No region is mapped for [Frontal lesions in a case series and after orbitofrontal resection](#delusional-jealousy-frontal-lesions).
+For [Delusional jealousy after right middle cerebral artery infarction](#delusional-jealousy-right-mca), a reported site (right perihippocampal region and insula) is not mapped to a region.
+
+This page summarises 3 findings from 2 case series and 10 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=delusional-jealousy).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Amygdala | Limbic | Right | [Delusional jealousy after right middle cerebral artery infarction](#delusional-jealousy-right-mca) |
-| Thalamus | Diencephalon | Left and right | [Delusional jealousy after thalamic infarction](#delusional-jealousy-bilateral-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Amygdala, right | [Delusional jealousy after right middle cerebral artery infarction](#delusional-jealousy-right-mca): 1 case series (n = 2), 2 case reports |
+| Thalamus, left and right | [Delusional jealousy after thalamic infarction](#delusional-jealousy-bilateral-thalamic): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

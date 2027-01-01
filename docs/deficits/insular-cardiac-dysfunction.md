@@ -9,16 +9,16 @@ Heart rhythm, heart rate variability, cardiac biomarkers and ventricular contrac
 
 ## Brain regions associated with cardiac autonomic dysfunction after insular stroke
 
-Published studies of patients associate cardiac autonomic dysfunction after insular stroke with damage to the left and right long insular gyrus and central insular sulcus and left and right short insular gyri. This page summarises 4 findings from 2 meta-analyses, 9 lesion-mapping studies, 5 case series and 1 case report.
+Lesion-mapping studies (n = 56–812) and one case series (n = 103) together link cardiac autonomic dysfunction after insular stroke to damage to the right long insular gyrus and central insular sulcus and right short insular gyri. One case series (n = 116) and one case report together describe damage to the left long insular gyrus and central insular sulcus and left short insular gyri. The finding [Atrial fibrillation first detected after stroke](#cardiac-atrial-fibrillation-detection) (one meta-analysis, n = 2,164) is not mapped to a region.
 
-No region is mapped for [Atrial fibrillation first detected after stroke](#cardiac-atrial-fibrillation-detection).
+This page summarises 4 findings from 2 meta-analyses, 9 lesion-mapping studies, 5 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=insular-cardiac-dysfunction).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Long insular gyrus and central insular sulcus | Insula | Left and right | [Myocardial injury and contraction after right insular stroke](#cardiac-right-insula); [Cardiac events after left insular stroke](#cardiac-left-insula); [Rhythm and repolarisation after right insular stroke](#insular-cardiac-dysfunction-electrical) |
-| Short insular gyri | Insula | Left and right | [Myocardial injury and contraction after right insular stroke](#cardiac-right-insula); [Cardiac events after left insular stroke](#cardiac-left-insula); [Rhythm and repolarisation after right insular stroke](#insular-cardiac-dysfunction-electrical) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Long insular gyrus and central insular sulcus, left and right | [Myocardial injury and contraction after right insular stroke](#cardiac-right-insula): 3 lesion-mapping studies (n = 228–812)<br>[Cardiac events after left insular stroke](#cardiac-left-insula): 1 case series (n = 116), 1 case report<br>[Rhythm and repolarisation after right insular stroke](#insular-cardiac-dysfunction-electrical): 2 lesion-mapping studies (n = 56–697), 1 case series (n = 103) |
+| Short insular gyri, left and right | [Myocardial injury and contraction after right insular stroke](#cardiac-right-insula): 3 lesion-mapping studies (n = 228–812)<br>[Cardiac events after left insular stroke](#cardiac-left-insula): 1 case series (n = 116), 1 case report<br>[Rhythm and repolarisation after right insular stroke](#insular-cardiac-dysfunction-electrical): 2 lesion-mapping studies (n = 56–697), 1 case series (n = 103) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

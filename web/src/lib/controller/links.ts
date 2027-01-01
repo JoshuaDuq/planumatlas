@@ -94,6 +94,8 @@ export interface Departure {
   items: Record<string, string>;
   /** The region that was selected, with its side. */
   region: string | null;
+  /** A simulated lesion was placed. */
+  lesion: boolean;
   /** The display the open circuit or map set. */
   display: (keyof LinkState)[];
   /** The open deficit hid the internal anatomy. */
@@ -488,6 +490,7 @@ export function createLinks({
       region:
         region &&
         `${labelOf(region, lang)?.name ?? region.label}, ${t(lang, 'sides').words[region.hemisphere]}`,
+      lesion: state.lesion != null,
       display: setByLesson(state),
       hidInternal: hooks.hidInternal(),
       turned: state.orbit != null,
@@ -498,8 +501,9 @@ export function createLinks({
   /**
    * Another brain is another set of assets, so this re-enters through the URL rather than
    * mutating the model in place. The reader keeps their atlas, cut, view, panel and language;
-   * selection, dissection, the exact camera and the MRI window belong to the current subject's
-   * parcels and intensities. The page that opens says what did not come along (`Departure`).
+   * selection, dissection, the exact camera, the MRI window and a simulated lesion belong to the
+   * current subject's parcels, intensities and coordinates. The page that opens says what did not come
+   * along (`Departure`).
    */
   function switchAnatomy(id: string, keyboard = false) {
     if (id === view.current.anatomy) return;
@@ -538,6 +542,9 @@ export function createLinks({
       focusKeepsCortex: false,
       strokeCases: null,
       brainstemSection: null,
+      lesion: null,
+      lesionMode: 'lesion',
+      lesionTract: null,
       isolatedRegion: null,
       hiddenRegions: new Set(),
       orbit: null,
@@ -633,8 +640,11 @@ export function createLinks({
     });
   }
 
-  /** What the subject left had and this one lacks, by name, and the selection that went with it. */
-  function sayLeft({ subject, items, region }: Departure, notApplied: readonly string[]) {
+  /** What the subject left had and this one lacks, by name, and the selection and lesion left there. */
+  function sayLeft(
+    { subject, items, region, lesion: placed }: Departure,
+    notApplied: readonly string[],
+  ) {
     const { lang } = session.state;
     const copy = t(lang, 'link');
     const fields: Record<string, string | undefined> = copy.fields;
@@ -670,6 +680,7 @@ export function createLinks({
           ]
         : []),
       ...(region && !model.state.selectedRegion ? [copy.deselected(region)] : []),
+      ...(placed && !lesion.sphere ? [copy.lesionRemoved] : []),
     ].join(' ');
     if (text) session.notify({ kind: 'info', text });
   }

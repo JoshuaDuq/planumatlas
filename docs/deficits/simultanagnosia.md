@@ -9,15 +9,17 @@ Simultanagnosia is an acquired difficulty perceiving several visual elements tog
 
 ## Brain regions associated with simultanagnosia
 
-Published studies of patients associate simultanagnosia with damage to the left and right cuneus, left and right parieto-occipital sulcus and left and right lateral occipitotemporal (fusiform) gyrus. This page summarises 2 findings from 1 lesion-mapping study and 5 case reports.
+One lesion-mapping study (n = 59) and one case report together link simultanagnosia to damage to the cuneus and parieto-occipital sulcus on one or both sides. Further single cases had damage to the lateral occipitotemporal (fusiform) gyrus on both sides.
+
+This page summarises 2 findings from 1 lesion-mapping study and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=simultanagnosia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Cuneus | Occipital | Left and right | [Simultaneous perception after posterior injury](#simultanagnosia-posterior) |
-| Parieto-occipital sulcus | Occipital | Left and right | [Simultaneous perception after posterior injury](#simultanagnosia-posterior) |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left and right | [Recognizing forms in complex displays](#simultanagnosia-ventral) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cuneus, left and right | [Simultaneous perception after posterior injury](#simultanagnosia-posterior): 1 lesion-mapping study (n = 59), 1 case report |
+| Parieto-occipital sulcus, left and right | [Simultaneous perception after posterior injury](#simultanagnosia-posterior): 1 lesion-mapping study (n = 59), 1 case report |
+| Lateral occipitotemporal (fusiform) gyrus, left and right | [Recognizing forms in complex displays](#simultanagnosia-ventral): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

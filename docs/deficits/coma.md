@@ -9,16 +9,16 @@ A person in a coma cannot be awakened. Despite stimulation, the eyes stay closed
 
 ## Brain regions associated with coma
 
-Published studies of patients associate coma with damage to the left and right pontine territory and left and right midbrain territory. This page summarises 3 findings from 4 lesion-mapping studies and 1 case series.
+One lesion-mapping study (n = 47) links coma to damage to the pontine territory and midbrain territory on one or both sides. The findings [Focal dorsolateral pontine injury and coma](#coma-dorsolateral-pons) (one lesion-mapping study, n = 36) and [Brainstem extension in thalamic infarcts with severe loss of arousal](#coma-thalamic-brainstem-extension) (lesion-mapping studies, n = 33–509) are not mapped to a region.
 
-No region is mapped for [Focal dorsolateral pontine injury and coma](#coma-dorsolateral-pons) or [Brainstem extension in thalamic infarcts with severe loss of arousal](#coma-thalamic-brainstem-extension).
+This page summarises 3 findings from 4 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=coma).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pontine territory | Brainstem | Left and right | [Pontine and midbrain tegmentum](#coma-tegmentum) |
-| Midbrain territory | Brainstem | Left and right | [Pontine and midbrain tegmentum](#coma-tegmentum) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pontine territory, left and right | [Pontine and midbrain tegmentum](#coma-tegmentum): 1 lesion-mapping study (n = 47) |
+| Midbrain territory, left and right | [Pontine and midbrain tegmentum](#coma-tegmentum): 1 lesion-mapping study (n = 47) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

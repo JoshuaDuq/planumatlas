@@ -9,17 +9,19 @@ Acquired difficulty distinguishing left from right on one’s own body or on ano
 
 ## Brain regions associated with left–right disorientation
 
-Published studies of patients associate left–right disorientation with damage to the left superior parietal lobule, left angular gyrus, left supramarginal gyrus, right long insular gyrus and central insular sulcus and right short insular gyri. This page summarises 3 findings from 1 lesion-mapping study and 7 case reports.
+One lesion-mapping study (n = 32) links left–right disorientation to damage to the right long insular gyrus and central insular sulcus and right short insular gyri. Further single cases had damage to the left superior parietal lobule, left angular gyrus and left supramarginal gyrus.
+
+This page summarises 3 findings from 1 lesion-mapping study and 7 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=left-right-disorientation).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior parietal lobule | Parietal | Left | [Left–right confusion within a parietal syndrome](#left-right-parietal-disconnection) |
-| Angular gyrus | Parietal | Left | [Left–right errors after angular gyrus injury](#left-right-angular) |
-| Supramarginal gyrus | Parietal | Left | [Left–right errors after angular gyrus injury](#left-right-angular) |
-| Long insular gyrus and central insular sulcus | Insula | Right | [Identifying left and right hands on drawings](#left-right-disorientation-insula) |
-| Short insular gyri | Insula | Right | [Identifying left and right hands on drawings](#left-right-disorientation-insula) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior parietal lobule, left | [Left–right confusion within a parietal syndrome](#left-right-parietal-disconnection): 2 case reports |
+| Angular gyrus, left | [Left–right errors after angular gyrus injury](#left-right-angular): 2 case reports |
+| Supramarginal gyrus, left | [Left–right errors after angular gyrus injury](#left-right-angular): 2 case reports |
+| Long insular gyrus and central insular sulcus, right | [Identifying left and right hands on drawings](#left-right-disorientation-insula): 1 lesion-mapping study (n = 32) |
+| Short insular gyri, right | [Identifying left and right hands on drawings](#left-right-disorientation-insula): 1 lesion-mapping study (n = 32) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

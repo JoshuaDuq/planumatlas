@@ -9,15 +9,15 @@ After a brain injury, a person may copy an examiner’s gestures without being a
 
 ## Brain regions associated with involuntary imitation
 
-Published studies of patients associate involuntary imitation with damage to the right middle frontal gyrus. This page summarises 2 findings from 2 case series and 2 case reports.
+The case-series evidence on involuntary imitation is not mapped to a region: [Copying the examiner without instructions](#imitation-behaviour-frontal-deep) (one case series, n = 78). The mapped evidence is a single case, with damage to the right middle frontal gyrus.
 
-No region is mapped for [Copying the examiner without instructions](#imitation-behaviour-frontal-deep).
+This page summarises 2 findings from 2 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=imitation-behaviour).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Middle frontal gyrus | Frontal | Right | [Imitation despite instructions to stop](#imitation-behaviour-right-middle-frontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Middle frontal gyrus, right | [Imitation despite instructions to stop](#imitation-behaviour-right-middle-frontal): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

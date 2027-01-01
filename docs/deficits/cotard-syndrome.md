@@ -9,16 +9,18 @@ A person may become convinced that they are dead, that they no longer exist or t
 
 ## Brain regions associated with Cotard syndrome
 
-Published studies of patients associate Cotard syndrome with damage to the right thalamus and left and right temporal pole. This page summarises 2 findings from 3 case reports.
+The mapped evidence on Cotard syndrome is limited to single cases, with damage to the right thalamus, and to the temporal pole on both sides.
 
 For [Belief of being dead after a right hemispheric infarct](#cotard-syndrome-right-infarction), a reported site (right frontal, temporal and parietal lobes) is not mapped to a region.
 
+This page summarises 2 findings from 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
+
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=cotard-syndrome).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Right | [Belief of being dead after a right hemispheric infarct](#cotard-syndrome-right-infarction) |
-| Temporal pole | Temporal | Left and right | [Nihilistic delusions in semantic dementia](#cotard-syndrome-semantic-dementia) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, right | [Belief of being dead after a right hemispheric infarct](#cotard-syndrome-right-infarction): 1 case report (n = 1) |
+| Temporal pole, left and right | [Nihilistic delusions in semantic dementia](#cotard-syndrome-semantic-dementia): 1 case report (n = 1) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -1030,6 +1030,50 @@ describe('regions said to be out of sight', () => {
     assert.equal(scene.engine.model.settings.atlas, other.id);
   });
 
+  test('CTRL-35 · a deficit keeps its colours on an atlas that has all of them, and gets them back there', async () => {
+    const scene = createScene();
+    const { chooseAtlas, chooseSurfaceColor, openDeficit } = scene.excursions;
+    const lifted = () => scene.session.state.paintLifted;
+    const cited = (deficit: string) =>
+      scene.clinical.mappedRegions(deficit).map((id) => scene.engine.model.regions.get(id)!);
+
+    // The substantia nigra and pallidum, which every cortical atlas draws alike.
+    assert.ok(cited('parkinsonism').every(({ kind }) => kind === 'structure'));
+    await openDeficit('parkinsonism');
+    await chooseAtlas('hcp-mmp');
+    assert.equal(lifted(), false);
+
+    // Cortex, cited on Destrieux.
+    assert.ok(cited('neglect').some(({ atlas }) => atlas === 'destrieux'));
+    await openDeficit('neglect');
+    await chooseAtlas('hcp-mmp');
+    assert.equal(lifted(), true);
+    await chooseAtlas('julich');
+    assert.equal(lifted(), true);
+    await chooseAtlas('destrieux');
+    assert.equal(lifted(), false);
+    await chooseAtlas('destrieux');
+    assert.equal(lifted(), false);
+
+    // Start over loads the opening atlas without choosing it.
+    await chooseAtlas('hcp-mmp');
+    scene.excursions.returnPaint('julich');
+    assert.equal(lifted(), true);
+    scene.excursions.returnPaint('destrieux');
+    assert.equal(lifted(), false);
+
+    // A colour the reader chose stays, before or after the atlas.
+    await chooseSurfaceColor('tissue');
+    await chooseAtlas('hcp-mmp');
+    await chooseAtlas('destrieux');
+    assert.equal(lifted(), true);
+    await openDeficit('neglect');
+    await chooseAtlas('hcp-mmp');
+    await chooseSurfaceColor('tissue');
+    await chooseAtlas('destrieux');
+    assert.equal(lifted(), true);
+  });
+
   test('STATE-68 · another atlas keeps the reader’s highlights and lifts any other paint', async () => {
     const scene = createScene();
     const atlas = scene.engine.model.settings.atlas;

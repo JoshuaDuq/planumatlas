@@ -95,9 +95,10 @@ test('a territory with an area the label volumes do not size is refused, not shr
 });
 
 test('groups the functions and the deficits it reaches, strongest group first', () => {
-  const finding = (deficit: string, share: number) => ({
+  const finding = (deficit: string, share: number, needsBothSides = false) => ({
     association: { id: `${deficit}-finding`, deficit },
     share,
+    needsBothSides,
   });
   const profile = lesionProfile(
     ['attention-executive', 'language-number', 'perception', 'sensorimotor'],
@@ -117,6 +118,36 @@ test('groups the functions and the deficits it reaches, strongest group first', 
     [
       ['language-number', ['language'], [['aphasia', 2, 0.6]]],
       ['perception', ['auditory'], [['word-deafness', 1, 0.05]]],
+    ],
+  );
+});
+
+test('a deficit reached by both kinds of finding stands for those a lesion on one side matches', () => {
+  const finding = (id: string, deficit: string, share: number, needsBothSides: boolean) => ({
+    association: { id, deficit },
+    share,
+    needsBothSides,
+  });
+  const [group] = lesionProfile(
+    ['perception'],
+    [],
+    [
+      finding('one-sided', 'neglect', 0.1, false),
+      finding('two-sided', 'neglect', 0.9, true),
+      finding('anton', 'visual-anosognosia', 0.4, true),
+    ],
+    () => 'perception',
+  );
+  assert.deepEqual(
+    group!.deficits.map((row) => [
+      row.deficit,
+      row.findings.map(({ association }) => association.id),
+      row.share,
+      row.needsBothSides,
+    ]),
+    [
+      ['neglect', ['one-sided'], 0.1, false],
+      ['visual-anosognosia', ['anton'], 0.4, true],
     ],
   );
 });

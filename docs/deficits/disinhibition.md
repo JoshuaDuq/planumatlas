@@ -9,15 +9,17 @@ After brain injury, an adult may start to act impulsively or make tactless remar
 
 ## Brain regions associated with behavioral disinhibition
 
-Published studies of patients associate behavioral disinhibition with damage to the left and right head of caudate, right orbital gyri and left and right straight gyrus. This page summarises 2 findings from 2 lesion-mapping studies, 2 case series and 1 case report.
+One lesion-mapping study (n = 177) links behavioral disinhibition to damage to the right orbital gyri, and to the straight gyrus on one or both sides. One case series (n = 4) and one case report together describe damage to the head of caudate on one or both sides.
+
+This page summarises 2 findings from 2 lesion-mapping studies, 2 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=disinhibition).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Head of caudate | Basal ganglia | Left and right | [Disinhibition after strokes involving the caudate heads](#disinhibition-caudate-stroke) |
-| Orbital gyri | Frontal | Right | [Caregiver-reported disinhibition after traumatic injury](#disinhibition-orbitofrontal) |
-| Straight gyrus | Frontal | Left and right | [Caregiver-reported disinhibition after traumatic injury](#disinhibition-orbitofrontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Head of caudate, left and right | [Disinhibition after strokes involving the caudate heads](#disinhibition-caudate-stroke): 1 case series (n = 4), 1 case report |
+| Orbital gyri, right | [Caregiver-reported disinhibition after traumatic injury](#disinhibition-orbitofrontal): 1 lesion-mapping study (n = 177) |
+| Straight gyrus, left and right | [Caregiver-reported disinhibition after traumatic injury](#disinhibition-orbitofrontal): 1 lesion-mapping study (n = 177) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

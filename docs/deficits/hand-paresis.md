@@ -5,18 +5,20 @@ search_title: Cortical hand paresis, brain regions and lesion evidence
 
 # Cortical hand paresis
 
-Cortical hand paresis is acquired weakness affecting mainly one hand or its fingers after a cortical lesion. It can resemble a peripheral nerve palsy, and some cortical strokes also impair sensation in the affected hand.
+Cortical hand paresis is acquired weakness affecting mainly the hand or fingers on the side opposite a cortical lesion. It can resemble a peripheral nerve palsy, and some cortical strokes also impair sensation in the affected hand.
 
 ## Brain regions associated with cortical hand paresis
 
-Published studies of patients associate cortical hand paresis with damage to the left postcentral gyrus and left or right precentral gyrus. This page summarises 2 findings from 5 case series and 2 case reports.
+Case series (n = 3–29) and a single case together describe cortical hand paresis with damage to the left postcentral gyrus, and to the precentral gyrus on either side.
+
+This page summarises 2 findings from 5 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=hand-paresis).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Postcentral gyrus | Parietal | Left | [Hand weakness after postcentral infarction](#hand-paresis-postcentral) |
-| Precentral gyrus | Frontal | Left or right | [Precentral hand representation](#hand-paresis-precentral) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Postcentral gyrus, left | [Hand weakness after postcentral infarction](#hand-paresis-postcentral): 2 case series (n = 1–3) |
+| Precentral gyrus, left or right | [Precentral hand representation](#hand-paresis-precentral): 2 case series (n = 19–29) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

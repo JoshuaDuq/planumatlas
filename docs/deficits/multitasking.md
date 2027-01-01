@@ -9,15 +9,15 @@ After a brain injury, a person may struggle to organise several activities, divi
 
 ## Brain regions associated with impaired multitasking
 
-Published studies of patients associate impaired multitasking with damage to the left and right straight gyrus. This page summarises 3 findings from 4 lesion-mapping studies and 5 case series.
+The lesion-mapping evidence on impaired multitasking is not mapped to a region: [Allocating time across subtasks](#multitasking-rostral-prefrontal) (lesion-mapping studies, n = 15–20). One case series (n = 34) describes damage to the straight gyrus on both sides. The finding [Following rules while running errands](#multitasking-posterior-cingulate) (case series, n = 3–25) is also not mapped to a region.
 
-No region is mapped for [Allocating time across subtasks](#multitasking-rostral-prefrontal) or [Following rules while running errands](#multitasking-posterior-cingulate).
+This page summarises 3 findings from 4 lesion-mapping studies and 5 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=multitasking).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Straight gyrus | Frontal | Left and right | [Completing multiple errands](#multitasking-ventromedial-prefrontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Straight gyrus, left and right | [Completing multiple errands](#multitasking-ventromedial-prefrontal): 1 case series (n = 34) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

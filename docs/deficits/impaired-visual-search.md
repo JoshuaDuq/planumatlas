@@ -9,16 +9,16 @@ After a brain injury, a person may be slow to find a target among other objects 
 
 ## Brain regions associated with impaired visual search
 
-Published studies of patients associate impaired visual search with damage to the right angular gyrus and left and right middle occipital gyrus. This page summarises 2 findings from 2 lesion-mapping studies.
+One lesion-mapping study (n = 39) links impaired visual search to damage to the right angular gyrus, and to the middle occipital gyrus on one or both sides. The finding [Disorganised search during cancellation](#impaired-visual-search-cancellation) (one lesion-mapping study, n = 78) is not mapped to a region.
 
-No region is mapped for [Disorganised search during cancellation](#impaired-visual-search-cancellation).
+This page summarises 2 findings from 2 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=impaired-visual-search).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Angular gyrus | Parietal | Right | [Finding a letter among distractors](#impaired-visual-search-targets) |
-| Middle occipital gyrus | Occipital | Left and right | [Finding a letter among distractors](#impaired-visual-search-targets) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Angular gyrus, right | [Finding a letter among distractors](#impaired-visual-search-targets): 1 lesion-mapping study (n = 39) |
+| Middle occipital gyrus, left and right | [Finding a letter among distractors](#impaired-visual-search-targets): 1 lesion-mapping study (n = 39) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

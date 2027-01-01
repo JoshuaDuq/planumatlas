@@ -52,7 +52,8 @@ function answer() {
   } else {
     const wanted = heading().element().textContent!.replace('Click on the brain:', '').trim();
     click(
-      regions().find(({ id, atlas }) => atlas === 'learning' && nameOf(id).startsWith(wanted))!,
+      asked()[0] ??
+        regions().find(({ id, atlas }) => atlas === 'learning' && nameOf(id).startsWith(wanted))!,
     );
   }
   flushSync();
@@ -129,6 +130,210 @@ test('leaving gives the reader their atlas and link back', async () => {
   const region = regions().find(({ atlas, kind }) => atlas === 'destrieux' && kind === 'cortex')!;
   click(region);
   await expect.poll(() => world().view.current.selectedRegion?.id).toBe(region.id);
+});
+
+test('starting over ends the round and keeps the reader’s own view to restore', async () => {
+  await begin(/^Deep structures/);
+  expect(world().view.current.cortexVisible).toBe(false);
+  await button('Planum: start over').click();
+  await expect.element(button('Practice')).toBeVisible();
+  expect(world().practice.round).toBeNull();
+  await button('Restore previous view').click();
+  await expect.element(button('Restore previous view')).not.toBeInTheDocument();
+  expect(world().view.current.cortexVisible).toBe(true);
+});
+
+const whiteMatter = (published.regions as unknown as Region[]).find(
+  ({ kind }) => kind === 'tissue-region',
+)!;
+/** A point on the asked gyrus that the camera sees. */
+function beside(): Vec3 | undefined {
+  const { model, camera } = world().engine;
+  return asked()
+    .map(({ id }) => model.anchorOf(id)!)
+    .find((anchor) => {
+      const seen = model.seenAt(camera.project([anchor]).filter((point) => point !== null))[0];
+      return seen && nameOf(seen.id) === nameOf(asked()[0]!.id);
+    });
+}
+
+test.each([
+  ['a tract’s region', (point: Vec3) => click(whiteMatter, point)],
+  [
+    'unlabelled white matter',
+    (point: Vec3) => {
+      (shell.engine as FakeEngine).emit('whiteMatterPoint', { point } as never);
+      flushSync();
+    },
+  ],
+])('a click on %s counts beside the structure alone', async (_, meet) => {
+  await begin(/^Cortical gyri/);
+  await expect.poll(() => beside()).toBeTruthy();
+  const point = beside()!;
+  meet([point[0], point[1], point[2] + 500]);
+  expect(document.querySelector('.practice .verdict')!.textContent.trim()).toBe('');
+  meet(point);
+  await expect.element(verdict('Close. Try right beside it.')).toBeVisible();
+  meet(point);
+  await expect.element(verdict('Very close.')).toBeVisible();
+});
+
+/** The point `mm` past the edge of the asked gyrus, up the screen from a point on it. */
+function past(point: Vec3, mm: number): Vec3 {
+  const { model, camera } = world().engine;
+  const { up } = camera.view.basis;
+  const at = (distance: number) =>
+    point.map((value, axis) => value + distance * up[axis]!) as never;
+  const names = asked().map(({ id }) => nameOf(id));
+  const on = (distance: number) => {
+    const seen = model.seenAt(camera.project([at(distance)]).filter((spot) => spot !== null))[0];
+    return Boolean(seen) && names.includes(nameOf(seen!.id));
+  };
+  let edge = 0;
+  while (on(edge)) edge += 0.25;
+  return at(edge + mm);
+}
+
+test('white matter counts as close within 3 mm of the edge, and not well past it', async () => {
+  await begin(/^Cortical gyri/);
+  await expect.poll(() => beside()).toBeTruthy();
+  const point = beside()!;
+  click(whiteMatter, past(point, 30));
+  expect(document.querySelector('.practice .verdict')!.textContent.trim()).toBe('');
+  click(whiteMatter, past(point, 2));
+  await expect.element(verdict('Close. Try right beside it.')).toBeVisible();
+});
+
+test('a structure narrower than the margin is met beside the click', async () => {
+  await begin(/^Cortical gyri/);
+  await expect.poll(() => beside()).toBeTruthy();
+  const point = beside()!;
+  const { model, camera } = world().engine;
+  const [clicked] = camera.project([point]);
+  const { millimetres, pixels } = camera.view.scale!;
+  const reach = (3 * pixels) / millimetres;
+  // A patch half the margin wide, right of the click.
+  const [seen] = model.seenAt([clicked!]);
+  vi.spyOn(model, 'seenAt').mockImplementation((points) =>
+    points.map(({ x, y }) => {
+      const [across, down] = [(x - clicked!.x) / reach, (y - clicked!.y) / reach];
+      return across > 0.2 && across < 0.7 && Math.abs(down) < 0.25 ? seen : null;
+    }),
+  );
+  click(whiteMatter, point);
+  await expect.element(verdict('Close. Try right beside it.')).toBeVisible();
+});
+
+test.each([true, false])('a fingertip reaches past 3 mm: touch %s', async (touch) => {
+  await shell.open({ manifest: published as unknown as Manifest });
+  vi.spyOn(shell.app.media, 'coarsePointer', 'get').mockReturnValue(touch);
+  await button('Practice').click();
+  await page.getByRole('button', { name: /^Cortical gyri/ }).click();
+  await expect.poll(() => beside()).toBeTruthy();
+  const point = beside()!;
+  const { model, camera } = world().engine;
+  // Zoomed out until 3 mm is 6 px, with the gyrus 10 to 16 px from the click.
+  vi.spyOn(camera.view, 'scale', 'get').mockReturnValue({ millimetres: 10, pixels: 20 });
+  const [clicked] = camera.project([point]);
+  const [seen] = model.seenAt([clicked!]);
+  vi.spyOn(model, 'seenAt').mockImplementation((points) =>
+    points.map(({ x, y }) => (Math.hypot(x - clicked!.x, y - clicked!.y) > 10 ? seen : null)),
+  );
+  click(whiteMatter, point);
+  if (touch) await expect.element(verdict('Close. Try right beside it.')).toBeVisible();
+  else expect(document.querySelector('.practice .verdict')!.textContent.trim()).toBe('');
+});
+
+test('a second round asks the gyri the first did not', async () => {
+  await begin(/^Cortical gyri/);
+  const names = new Set<string>();
+  const note = () => names.add(nameOf((painted()[0] ?? asked()[0]!.id)!));
+  for (let number = 1; number <= 12; number++) {
+    await expect.element(page.getByText(`${number} of 12`)).toBeVisible();
+    note();
+    answer();
+    await button(number === 12 ? 'Finish' : 'Next').click();
+  }
+  expect(names.size).toBe(12);
+  await button('New round').click();
+  for (let number = 1; number <= 12; number++) {
+    await expect.element(page.getByText(`${number} of 12`)).toBeVisible();
+    note();
+    answer();
+    await button(number === 12 ? 'Finish' : 'Next').click();
+  }
+  expect(names.size).toBe(24);
+});
+
+/** Shows the answer to the first `count` questions. */
+async function skip(count: number) {
+  for (let number = 1; number <= count; number++) {
+    await button('Show answer').click();
+    await button('Next').click();
+    await expect.element(page.getByText(new RegExp(`^${number + 1} of`))).toBeVisible();
+  }
+}
+
+/** Presses a name on offer that is not the coloured structure's. */
+async function misname() {
+  const wanted = nameOf(painted()[0]!);
+  const choices = [...document.querySelectorAll<HTMLButtonElement>('.practice .choices button')];
+  const wrong = choices.find((node) => !wanted.startsWith(node.textContent!.trim()))!;
+  await expect.poll(() => wrong.disabled).toBe(false);
+  wrong.click();
+  flushSync();
+}
+
+test.each([true, false])(
+  'a wrong name says when its structure is outside the section: cut %s',
+  async (cut) => {
+    await begin(/^Deep structures/);
+    await skip(3);
+    const shows = vi.spyOn(world().engine.sections, 'shows').mockReturnValue(cut);
+    await misname();
+    expect(painted()).toContain(shows.mock.lastCall![0]);
+    await expect.element(verdict('Not quite.')).toBeVisible();
+    expect(page.getByText('Little or none in this section').elements()).toHaveLength(cut ? 0 : 1);
+  },
+);
+
+test('a round over gyri and deep structures ends inside a see-through cortex', async () => {
+  await shell.open({ manifest: published as unknown as Manifest });
+  const marked = [15, 28, 29].map((index) => `destrieux:left:${index}`);
+  for (const id of [...marked, 'learning:left:amygdala']) world().highlights.toggle(id);
+  await button('Practice').click();
+  await page.getByRole('button', { name: /The regions you highlighted/ }).click();
+  await expect.element(page.getByText('1 of 8')).toBeVisible();
+  await skip(7);
+  await button('Show answer').click();
+  await button('Finish').click();
+  await expect.element(heading()).toHaveTextContent('Round complete');
+  await expect
+    .poll(() => world().view.current.cortexOpacity)
+    .toBe(published.appearance.see_through_opacity);
+  expect(world().view.current.cortexVisible).toBe(true);
+});
+
+test.each([844, 664])('a phone %i px high shows the answer without scrolling', async (height) => {
+  await begin(/^Cortical gyri/);
+  await page.viewport(390, height);
+  await skip(1);
+  const box = (selector: string) =>
+    document.querySelector(`.practice ${selector}`)!.getBoundingClientRect();
+  await expect.element(page.getByRole('tablist')).not.toBeInTheDocument();
+  if (height === 844) {
+    await expect
+      .poll(() => box('.choices button:last-child').bottom)
+      .toBeLessThanOrEqual(box('.body').bottom);
+  }
+  await misname();
+  await expect.element(verdict('Not quite. Answer:')).toBeVisible();
+  await expect.element(button('Next')).toHaveFocus();
+  expect(box('.verdict').top).toBeGreaterThanOrEqual(box('.body').top);
+  // A line of the definition at least.
+  expect(box('.definition').top + 22).toBeLessThanOrEqual(box('.body').bottom);
+  await button('Leave practice').click();
+  await expect.element(page.getByRole('tablist')).toBeVisible();
 });
 
 test('what changes the scene is put away for a round', async () => {

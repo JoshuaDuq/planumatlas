@@ -9,22 +9,24 @@ After brain injury, a person may produce fewer words than expected for a given l
 
 ## Brain regions associated with reduced verbal fluency
 
-Published studies of patients associate reduced verbal fluency with damage to the left opercular part of the inferior frontal gyrus, left triangular part of the inferior frontal gyrus, left middle frontal gyrus, left inferior temporal gyrus, left lateral occipitotemporal (fusiform) gyrus, left parahippocampal gyrus, left and right superior frontal gyrus and left caudate nucleus. This page summarises 6 findings from 1 meta-analysis, 11 lesion-mapping studies and 6 case series.
+Lesion-mapping studies (n = 48–1,231), one meta-analysis and one case series (n = 47) together link reduced verbal fluency to damage to the left opercular part of the inferior frontal gyrus, left triangular part of the inferior frontal gyrus, left middle frontal gyrus, left inferior temporal gyrus, left lateral occipitotemporal (fusiform) gyrus, left parahippocampal gyrus and left caudate nucleus. Case series (n = 12–17) describe damage to the superior frontal gyrus on one or both sides. The findings [Fewer switches between groups of related words](#fluency-switching) (one lesion-mapping study, n = 337) and [Reduced word generation after isolated cerebellar stroke](#fluency-cerebellar) (case series, n = 25–52) are not mapped to a region.
 
-For [Generating words from a letter](#fluency-letter), a reported site (left insula) is not mapped to a region. No region is mapped for [Fewer switches between groups of related words](#fluency-switching) or [Reduced word generation after isolated cerebellar stroke](#fluency-cerebellar).
+For [Generating words from a letter](#fluency-letter), a reported site (left insula) is not mapped to a region.
+
+This page summarises 6 findings from 1 meta-analysis, 11 lesion-mapping studies and 6 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=verbal-fluency).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Opercular part of the inferior frontal gyrus | Frontal | Left | [Generating words from a letter](#fluency-letter) |
-| Triangular part of the inferior frontal gyrus | Frontal | Left | [Generating words from a letter](#fluency-letter) |
-| Middle frontal gyrus | Frontal | Left | [Generating words from a letter](#fluency-letter) |
-| Inferior temporal gyrus | Temporal | Left | [Generating words from a category](#fluency-category) |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left | [Generating words from a category](#fluency-category) |
-| Parahippocampal gyrus | Limbic | Left | [Generating words from a category](#fluency-category) |
-| Superior frontal gyrus | Frontal | Left and right | [Reduced output across fluency tasks](#fluency-superior-medial) |
-| Caudate nucleus | Basal ganglia | Left | [Reduced letter fluency with left caudate injury](#fluency-caudate) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Opercular part of the inferior frontal gyrus, left | [Generating words from a letter](#fluency-letter): 3 lesion-mapping studies (n = 48–1,231), 1 case series (n = 47) |
+| Triangular part of the inferior frontal gyrus, left | [Generating words from a letter](#fluency-letter): 3 lesion-mapping studies (n = 48–1,231), 1 case series (n = 47) |
+| Middle frontal gyrus, left | [Generating words from a letter](#fluency-letter): 3 lesion-mapping studies (n = 48–1,231), 1 case series (n = 47) |
+| Inferior temporal gyrus, left | [Generating words from a category](#fluency-category): 1 meta-analysis, 3 lesion-mapping studies (n = 48–1,231) |
+| Lateral occipitotemporal (fusiform) gyrus, left | [Generating words from a category](#fluency-category): 1 meta-analysis, 3 lesion-mapping studies (n = 48–1,231) |
+| Parahippocampal gyrus, left | [Generating words from a category](#fluency-category): 1 meta-analysis, 3 lesion-mapping studies (n = 48–1,231) |
+| Superior frontal gyrus, left and right | [Reduced output across fluency tasks](#fluency-superior-medial): 2 case series (n = 12–17) |
+| Caudate nucleus, left | [Reduced letter fluency with left caudate injury](#fluency-caudate): 2 lesion-mapping studies (n = 191–226) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

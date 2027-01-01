@@ -9,15 +9,15 @@ A visible object can appear far from where it is, often in the opposite visual h
 
 ## Brain regions associated with visual allesthesia
 
-Published studies of patients associate visual allesthesia with damage to the right superior parietal lobule. This page summarises 5 findings from 2 case series and 7 case reports.
+The case-series evidence on visual allesthesia is not mapped to a region: [Left targets reported on the right during dual tasks](#visual-allesthesia-contralesional-targets-under-load) (one case series, n = 9). The mapped evidence is a single case, with damage to the right superior parietal lobule. The findings [Transposition into the affected right visual field](#visual-allesthesia-left-optic-radiation) (a single case), [Visual transposition after right occipital haemorrhage](#visual-allesthesia-right-occipital-haemorrhage) (a single case) and [Visual transposition with bilateral posterior lesions](#visual-allesthesia-bilateral-parieto-occipital) (a single case) are also not mapped to a region.
 
-No region is mapped for [Left targets reported on the right during dual tasks](#visual-allesthesia-contralesional-targets-under-load), [Transposition into the affected right visual field](#visual-allesthesia-left-optic-radiation), [Visual transposition after right occipital haemorrhage](#visual-allesthesia-right-occipital-haemorrhage) or [Visual transposition with bilateral posterior lesions](#visual-allesthesia-bilateral-parieto-occipital).
+This page summarises 5 findings from 2 case series and 7 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=visual-allesthesia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior parietal lobule | Parietal | Right | [Visual duplication after right superior parietal haemorrhage](#visual-allesthesia-right-superior-parietal-haemorrhage) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior parietal lobule, right | [Visual duplication after right superior parietal haemorrhage](#visual-allesthesia-right-superior-parietal-haemorrhage): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,15 +9,15 @@ After acquired brain injury, a person may overestimate or underestimate their ab
 
 ## Brain regions associated with impaired language self-awareness
 
-Published studies of patients associate impaired language self-awareness with damage to the left orbital part of the inferior frontal gyrus. This page summarises 2 findings from 1 lesion-mapping study and 2 case series.
+One lesion-mapping study (n = 43) links impaired language self-awareness to damage to the left orbital part of the inferior frontal gyrus. The finding [Communication ratings and awareness measurement](#language-self-awareness-communication) (one case series, n = 53) is not mapped to a region.
 
-No region is mapped for [Communication ratings and awareness measurement](#language-self-awareness-communication).
+This page summarises 2 findings from 1 lesion-mapping study and 2 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=language-self-awareness).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Orbital part of the inferior frontal gyrus | Frontal | Left | [Naming self-appraisal and anterior inferior frontal lesions](#language-self-awareness-naming) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Orbital part of the inferior frontal gyrus, left | [Naming self-appraisal and anterior inferior frontal lesions](#language-self-awareness-naming): 1 lesion-mapping study (n = 43) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

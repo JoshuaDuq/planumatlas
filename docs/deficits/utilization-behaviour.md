@@ -9,18 +9,20 @@ After brain injury, the presence of a familiar object can prompt a person to use
 
 ## Brain regions associated with utilization behaviour
 
-Published studies of patients associate utilization behaviour with damage to the left and right thalamus, right head of caudate, right putamen and left and right superior frontal gyrus. This page summarises 3 findings from 5 case series and 6 case reports.
+One case series (n = 2) and case reports together describe utilization behaviour with damage to the thalamus on one or both sides. Further single cases had damage to the right head of caudate and right putamen, and to the superior frontal gyrus on both sides.
 
 For [Incidental object use after bifrontal infarction](#utilization-behaviour-inferomedial-frontal), a reported site (bilateral inferomedial frontal cortex) is not mapped to a region.
 
+This page summarises 3 findings from 5 case series and 6 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
+
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=utilization-behaviour).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Stimulus-bound object use after thalamic injury](#utilization-behaviour-thalamic) |
-| Head of caudate | Basal ganglia | Right | [Incidental object use after bifrontal infarction](#utilization-behaviour-inferomedial-frontal) |
-| Putamen | Basal ganglia | Right | [Incidental object use after bifrontal infarction](#utilization-behaviour-inferomedial-frontal) |
-| Superior frontal gyrus | Frontal | Left and right | [Object use after bilateral supplementary motor injury](#utilization-behaviour-supplementary-motor) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Stimulus-bound object use after thalamic injury](#utilization-behaviour-thalamic): 1 case series (n = 2), 2 case reports |
+| Head of caudate, right | [Incidental object use after bifrontal infarction](#utilization-behaviour-inferomedial-frontal): 1 case report |
+| Putamen, right | [Incidental object use after bifrontal infarction](#utilization-behaviour-inferomedial-frontal): 1 case report |
+| Superior frontal gyrus, left and right | [Object use after bilateral supplementary motor injury](#utilization-behaviour-supplementary-motor): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

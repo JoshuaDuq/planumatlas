@@ -9,15 +9,15 @@ Soon after surgery near the supplementary motor area, patients may move the oppo
 
 ## Brain regions associated with supplementary motor area syndrome
 
-Published studies of patients associate supplementary motor area syndrome with damage to the left or right superior frontal gyrus. This page summarises 4 findings from 2 lesion-mapping studies, 10 case series and 2 case reports.
+The lesion-mapping evidence on supplementary motor area syndrome is not mapped to a region: [Motor recovery after deeper medial frontal resection](#sma-motor-recovery-cingulate) (one lesion-mapping study, n = 20). Case series (n = 11–23) describe damage to the superior frontal gyrus on either side. The finding [Supplementary motor area syndrome after frontal aslant tract injury](#sma-frontal-aslant) (one case series, n = 2) is also not mapped to a region.
 
-No region is mapped for [Motor recovery after deeper medial frontal resection](#sma-motor-recovery-cingulate) or [Supplementary motor area syndrome after frontal aslant tract injury](#sma-frontal-aslant).
+This page summarises 4 findings from 2 lesion-mapping studies, 10 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=sma-syndrome).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior frontal gyrus | Frontal | Left or right | [Reduced spontaneous movement after resection](#sma-motor); [Reduced spontaneous speech after dominant-side resection](#sma-speech) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior frontal gyrus, left or right | [Reduced spontaneous movement after resection](#sma-motor): 2 case series (n = 11–23)<br>[Reduced spontaneous speech after dominant-side resection](#sma-speech): 1 case series (n = 12) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

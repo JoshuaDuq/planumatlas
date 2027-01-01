@@ -9,15 +9,15 @@ Pure alexia is an acquired impairment of visual word recognition, often with slo
 
 ## Brain regions associated with pure alexia
 
-Published studies of patients associate pure alexia with damage to the left lateral occipitotemporal (fusiform) gyrus. This page summarises 4 findings from 4 lesion-mapping studies, 4 case series and 4 case reports.
+Lesion-mapping studies (n = 12–13) link pure alexia to damage to the left lateral occipitotemporal (fusiform) gyrus. The findings [Reading impairment after posterior inferior longitudinal fasciculus injury](#alexia-posterior-ilf) (one case series, n = 2; one case report) and [Pure alexia after infarction involving the splenium](#alexia-pca-splenial) (one case series, n = 2) are not mapped to a region.
 
-No region is mapped for [Reading impairment after posterior inferior longitudinal fasciculus injury](#alexia-posterior-ilf) or [Pure alexia after infarction involving the splenium](#alexia-pca-splenial).
+This page summarises 4 findings from 4 lesion-mapping studies, 4 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=alexia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left | [Visual word recognition](#alexia-occipitotemporal); [Pure and hemianopic alexia after posterior injury](#alexia-stroke-comparison) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral occipitotemporal (fusiform) gyrus, left | [Visual word recognition](#alexia-occipitotemporal): 2 case reports<br>[Pure and hemianopic alexia after posterior injury](#alexia-stroke-comparison): 2 lesion-mapping studies (n = 12–13) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

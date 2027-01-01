@@ -1,4 +1,4 @@
-revised: '2026-12-24'
+revised: '2026-12-31'
 
 groups:
   - id: attention-executive
@@ -31,6 +31,7 @@ deficits:
         - word comprehension
         - sentence comprehension
         - Broca’s aphasia
+        - Wernicke’s aphasia
         - global aphasia
         - anomic aphasia
         - receptive aphasia
@@ -46,6 +47,7 @@ deficits:
         - compréhension des mots
         - compréhension des phrases
         - aphasie de Broca
+        - aphasie de Wernicke
         - aphasie globale
         - aphasie anomique
         - aphasie réceptive
@@ -71,8 +73,8 @@ deficits:
     domain: {en: Spatial attention, fr: Attention spatiale}
     group: attention-executive
     summary:
-      en: In hemispatial neglect, a person pays less attention to one side of space after a brain injury. They may overlook one side of a scene or the same side of each object in it.
-      fr: Après une lésion cérébrale, la personne prête moins attention à un côté de l’espace. Elle peut négliger une moitié de la scène ou le même côté de chacun des objets qui la composent.
+      en: In hemispatial neglect, a person pays less attention to one side of space after a brain injury, usually the left side after right-hemisphere injury. They may overlook one side of a scene or the same side of each object in it.
+      fr: Après une lésion cérébrale, la personne prête moins attention à un côté de l’espace, le plus souvent le côté gauche après une lésion de l’hémisphère droit. Elle peut négliger une moitié de la scène ou le même côté de chacun des objets qui la composent.
     aliases:
       en: [neglect, inattention, unilateral neglect, visuospatial, visual exploration]
       fr: [héminégligence, négligence unilatérale, négligence spatiale unilatérale, inattention, visuospatial, exploration visuelle]
@@ -126,19 +128,19 @@ deficits:
     domain: {en: Vision, fr: Vision}
     group: perception
     summary:
-      en: In homonymous hemianopia, vision is lost in all or part of the same half of the visual field in both eyes. The injury lies behind the optic chiasm. Laboratory tests sometimes reveal residual sensitivity in the affected field.
-      fr: L’hémianopsie homonyme touche tout ou partie de la même moitié du champ visuel des deux yeux. La lésion se situe derrière le chiasma optique. Les tests de laboratoire révèlent parfois une sensibilité résiduelle dans la zone atteinte.
+      en: In homonymous hemianopia, vision is lost in all or part of the same half of the visual field in both eyes. The injury lies behind the optic chiasm, on the side opposite the affected field. Laboratory tests sometimes reveal residual sensitivity in the affected field.
+      fr: L’hémianopsie homonyme touche tout ou partie de la même moitié du champ visuel des deux yeux. La lésion se situe derrière le chiasma optique, du côté opposé au champ atteint. Les tests de laboratoire révèlent parfois une sensibilité résiduelle dans la zone atteinte.
     aliases:
-      en: [homonymous hemianopsia, homonymous visual field loss]
-      fr: [hémianopie homonyme, hémianopsie latérale homonyme, déficit homonyme du champ visuel]
+      en: [homonymous hemianopsia, homonymous visual field loss, quadrantanopia, quadrantanopsia]
+      fr: [hémianopie homonyme, hémianopsie latérale homonyme, déficit homonyme du champ visuel, quadranopsie, quadrantanopsie]
 
   - id: ataxia
     name: {en: Cerebellar ataxia, fr: Ataxie cérébelleuse}
     domain: {en: Motor coordination, fr: Coordination motrice}
     group: sensorimotor
     summary:
-      en: Cerebellar ataxia impairs coordination of limb movement, gait, balance or speech. It can follow damage to the cerebellum or its connections in the brainstem.
-      fr: L’ataxie cérébelleuse perturbe la coordination des mouvements des membres, la marche, l’équilibre ou la parole. Elle peut faire suite à une lésion du cervelet ou de ses connexions dans le tronc cérébral.
+      en: Cerebellar ataxia impairs coordination of limb movement, gait, balance or speech. It can follow damage to the cerebellum or its connections in the brainstem. Injury to one side of the cerebellum usually affects the limbs on the same side.
+      fr: L’ataxie cérébelleuse perturbe la coordination des mouvements des membres, la marche, l’équilibre ou la parole. Elle peut faire suite à une lésion du cervelet ou de ses connexions dans le tronc cérébral. Une lésion d’un seul côté du cervelet touche le plus souvent les membres du même côté.
     aliases:
       en: [ataxia, cerebellar dysmetria, cerebellar incoordination, cerebellar gait ataxia, cerebellar limb ataxia, Wallenberg syndrome, lateral medullary syndrome]
       fr: [ataxie, dysmétrie cérébelleuse, incoordination cérébelleuse, ataxie cérébelleuse de la marche, ataxie cérébelleuse des membres, syndrome de Wallenberg, syndrome bulbaire latéral]
@@ -258,8 +260,8 @@ deficits:
     domain: {en: Movement, fr: Mouvement}
     group: sensorimotor
     summary:
-      en: Hemichorea causes brief, irregular involuntary movements on one side of the body. Hemiballism consists of large flinging movements, usually at the proximal joints, and can occur with hemichorea after a focal brain lesion.
-      fr: L’hémichorée se manifeste par des mouvements involontaires brefs et irréguliers d’un seul côté du corps. L’hémiballisme se traduit par des mouvements de projection de grande amplitude, surtout aux articulations proximales, et peut s’associer à l’hémichorée après une lésion cérébrale focale.
+      en: Hemichorea causes brief, irregular involuntary movements on one side of the body, usually opposite the brain lesion. Hemiballism consists of large flinging movements, usually at the proximal joints, and can occur with hemichorea after a focal brain lesion.
+      fr: L’hémichorée se manifeste par des mouvements involontaires brefs et irréguliers d’un seul côté du corps, le plus souvent opposé à la lésion cérébrale. L’hémiballisme se traduit par des mouvements de projection de grande amplitude, surtout aux articulations proximales, et peut s’associer à l’hémichorée après une lésion cérébrale focale.
     aliases:
       en: [hemiballismus, hemichorea-hemiballism, hemichorea-ballism, post-stroke hemichorea, post-stroke hemiballism]
       fr: [hémichorée-hémiballisme, hémichorée après AVC, hémiballisme après AVC]
@@ -269,8 +271,8 @@ deficits:
     domain: {en: Movement, fr: Mouvement}
     group: sensorimotor
     summary:
-      en: After a focal brain lesion, sustained or intermittent muscle contractions can produce patterned involuntary movements or abnormal postures. Dystonia may appear soon after the injury or emerge after a delay.
-      fr: Après une lésion cérébrale focale, des contractions musculaires soutenues ou intermittentes peuvent provoquer des mouvements involontaires stéréotypés ou des postures anormales. La dystonie peut apparaître précocement ou après un délai.
+      en: After a focal brain lesion, sustained or intermittent muscle contractions can produce patterned involuntary movements or abnormal postures. Limb dystonia after a basal ganglia or thalamic lesion usually affects the opposite side. Dystonia may appear soon after the injury or emerge after a delay.
+      fr: Après une lésion cérébrale focale, des contractions musculaires soutenues ou intermittentes peuvent provoquer des mouvements involontaires stéréotypés ou des postures anormales. Après une lésion des noyaux gris centraux ou du thalamus, la dystonie des membres touche le plus souvent le côté opposé. Elle peut apparaître précocement ou après un délai.
     aliases:
       en: [acquired dystonia, lesion-induced dystonia, post-stroke dystonia, secondary hemidystonia, secondary cervical dystonia]
       fr: [dystonie acquise, dystonie d’origine lésionnelle, dystonie après AVC, hémidystonie secondaire, dystonie cervicale secondaire]
@@ -306,7 +308,7 @@ deficits:
       fr: Une douleur neuropathique peut apparaître après un AVC touchant les voies somatosensorielles centrales. Elle survient dans une région du corps correspondant à la lésion et peut être spontanée ou déclenchée par une stimulation habituellement indolore.
     aliases:
       en: [CPSP, central poststroke pain, central neuropathic pain after stroke, post-stroke central neuropathic pain, Dejerine–Roussy syndrome, thalamic syndrome, thalamic pain syndrome]
-      fr: [CPSP, douleur centrale après AVC, douleur neuropathique centrale post-AVC, syndrome de Dejerine–Roussy, syndrome thalamique]
+      fr: [CPSP, douleur centrale après AVC, douleur neuropathique centrale post-AVC, syndrome de Dejerine–Roussy, syndrome thalamique, douleur thalamique]
 
   - id: coma
     name: {en: Coma, fr: Coma}
@@ -489,8 +491,8 @@ deficits:
     domain: {en: Voluntary movement, fr: Mouvement volontaire}
     group: sensorimotor
     summary:
-      en: Cortical hand paresis is acquired weakness affecting mainly one hand or its fingers after a cortical lesion. It can resemble a peripheral nerve palsy, and some cortical strokes also impair sensation in the affected hand.
-      fr: La parésie de la main d’origine corticale est une perte de force acquise prédominant dans une main ou ses doigts après une lésion du cortex. Elle peut évoquer une atteinte nerveuse périphérique, et certains AVC corticaux entraînent aussi un déficit sensitif dans la main atteinte.
+      en: Cortical hand paresis is acquired weakness affecting mainly the hand or fingers on the side opposite a cortical lesion. It can resemble a peripheral nerve palsy, and some cortical strokes also impair sensation in the affected hand.
+      fr: La parésie de la main d’origine corticale est une perte de force acquise prédominant dans la main ou les doigts du côté opposé à une lésion du cortex. Elle peut évoquer une atteinte nerveuse périphérique, et certains AVC corticaux entraînent aussi un déficit sensitif dans la main atteinte.
     aliases:
       en: [cortical hand weakness, isolated hand weakness, isolated hand paresis, isolated hand palsy, pseudoperipheral hand palsy]
       fr: [faiblesse de la main d’origine corticale, faiblesse isolée de la main, parésie isolée de la main, paralysie isolée de la main, paralysie pseudo-périphérique de la main]
@@ -676,8 +678,8 @@ deficits:
     domain: {en: Spontaneous limb use, fr: Utilisation spontanée des membres}
     group: sensorimotor
     summary:
-      en: After brain injury, a person with motor neglect spontaneously underuses a limb on one side but moves it better when prompted. Weakness or sensory loss alone cannot explain the difference.
-      fr: Après une lésion cérébrale, la personne atteinte de négligence motrice sous-utilise spontanément un membre d’un côté, mais le mobilise mieux sur demande. Une faiblesse ou un déficit sensitif ne suffisent pas à expliquer cet écart.
+      en: After brain injury, a person with motor neglect spontaneously underuses a limb on one side, usually opposite the lesion, but moves it better when prompted. Weakness or sensory loss alone cannot explain the difference.
+      fr: Après une lésion cérébrale, la personne atteinte de négligence motrice sous-utilise spontanément un membre d’un côté, le plus souvent opposé à la lésion, mais le mobilise mieux sur demande. Une faiblesse ou un déficit sensitif ne suffisent pas à expliquer cet écart.
     aliases:
       en: [motor neglect, motor hemineglect, spontaneous contralesional limb underuse]
       fr: [négligence motrice, héminégligence motrice, sous-utilisation spontanée d’un membre controlatéral]
@@ -753,11 +755,11 @@ deficits:
     domain: {en: Voluntary strength and movement, fr: Force et mouvement volontaires}
     group: sensorimotor
     summary:
-      en: Hemiparesis is weakness on one side of the body. After a stroke, it may affect the arm, leg and lower face to different degrees.
-      fr: L’hémiparésie est une faiblesse d’un côté du corps. Après un AVC, elle peut toucher à des degrés différents le bras, la jambe et la partie inférieure du visage.
+      en: Hemiparesis is weakness on one side of the body, usually opposite the brain lesion. After a stroke, it may affect the arm, leg and lower face to different degrees.
+      fr: L’hémiparésie est une faiblesse d’un côté du corps, le plus souvent opposé à la lésion cérébrale. Après un AVC, elle peut toucher à des degrés différents le bras, la jambe et la partie inférieure du visage.
     aliases:
-      en: [hemiparesis, hemiplegia, post-stroke unilateral weakness, vascular hemiparesis, Dejerine syndrome, medial medullary syndrome, pure motor stroke, pure motor hemiparesis]
-      fr: [hémiparésie, hémiplégie, faiblesse unilatérale après AVC, hémiparésie vasculaire, syndrome de Dejerine, syndrome bulbaire médial, AVC moteur pur, hémiparésie motrice pure]
+      en: [hemiparesis, hemiplegia, post-stroke unilateral weakness, vascular hemiparesis, Dejerine syndrome, medial medullary syndrome, pure motor stroke, pure motor hemiparesis, facial droop, central facial palsy, foot drop]
+      fr: [hémiparésie, hémiplégie, faiblesse unilatérale après AVC, hémiparésie vasculaire, syndrome de Dejerine, syndrome bulbaire médial, AVC moteur pur, hémiparésie motrice pure, affaissement du visage, paralysie faciale centrale, pied tombant]
 
   - id: spasticity
     name: {en: Post-stroke spasticity, fr: Spasticité après AVC}
@@ -1193,8 +1195,8 @@ deficits:
     domain: {en: Attending to and exploring one’s own body, fr: Attention et exploration de son propre corps}
     group: attention-executive
     summary:
-      en: After brain injury, a person with personal neglect pays less attention to one side of their own body, for example when washing or dressing. Attention to the surrounding space may be impaired or preserved.
-      fr: Après une lésion cérébrale, la personne atteinte de négligence personnelle prête moins attention à un côté de son corps, par exemple en faisant sa toilette ou en s’habillant. L’attention portée à l’espace environnant peut être altérée ou préservée.
+      en: After brain injury, a person with personal neglect pays less attention to one side of their own body, usually opposite the lesion, for example when washing or dressing. Attention to the surrounding space may be impaired or preserved.
+      fr: Après une lésion cérébrale, la personne atteinte de négligence personnelle prête moins attention à un côté de son corps, le plus souvent opposé à la lésion, par exemple en faisant sa toilette ou en s’habillant. L’attention portée à l’espace environnant peut être altérée ou préservée.
     aliases:
       en: [personal neglect, body neglect, neglect of personal space, grooming asymmetry, neglect of one side of the body]
       fr: [négligence personnelle, négligence corporelle, négligence de l’espace personnel, asymétrie de toilette, négligence d’un côté du corps]
@@ -1226,11 +1228,11 @@ deficits:
     domain: {en: Moving both eyes together horizontally, fr: Mouvements conjugués horizontaux des yeux}
     group: sensorimotor
     summary:
-      en: After acquired brain injury, both eyes have difficulty looking together to one side or to both sides. The deficit may chiefly affect quick shifts of gaze or also impair tracking and the reflex movements that stabilize gaze when the head turns.
-      fr: Après une lésion cérébrale acquise, les mouvements conjugués des yeux sont limités vers la droite, vers la gauche ou dans les deux directions. L’atteinte peut prédominer sur les saccades ou toucher aussi la poursuite et les mouvements réflexes qui stabilisent le regard quand la tête tourne.
+      en: After acquired brain injury, both eyes have difficulty looking together to one side or to both sides. Gaze is usually impaired away from an injured hemisphere and toward a pontine lesion. The deficit may chiefly affect quick shifts of gaze or also impair tracking and the reflex movements that stabilize gaze when the head turns.
+      fr: Après une lésion cérébrale acquise, les mouvements conjugués des yeux sont limités vers la droite, vers la gauche ou dans les deux directions. Le regard est habituellement limité vers le côté opposé à une lésion hémisphérique et vers le côté d’une lésion du pont. L’atteinte peut prédominer sur les saccades ou toucher aussi la poursuite et les mouvements réflexes qui stabilisent le regard quand la tête tourne.
     aliases:
-      en: [horizontal gaze palsy, horizontal gaze paresis, conjugate horizontal gaze paralysis, pontine gaze palsy, lateral gaze palsy, Foville syndrome]
-      fr: [paralysie du regard horizontal, parésie du regard horizontal, paralysie conjuguée horizontale, paralysie pontique du regard, paralysie du regard latéral, syndrome de Foville]
+      en: [horizontal gaze palsy, horizontal gaze paresis, conjugate horizontal gaze paralysis, pontine gaze palsy, lateral gaze palsy, conjugate eye deviation, gaze deviation, Foville syndrome]
+      fr: [paralysie du regard horizontal, parésie du regard horizontal, paralysie conjuguée horizontale, paralysie pontique du regard, paralysie du regard latéral, déviation conjuguée des yeux, déviation du regard, syndrome de Foville]
 
   - id: vertical-gaze-palsy
     name: {en: Vertical gaze palsy, fr: Paralysie du regard vertical}
@@ -1314,8 +1316,8 @@ deficits:
     domain: {en: Producing spontaneous emotional facial movement, fr: Production de mouvements faciaux émotionnels spontanés}
     group: sensorimotor
     summary:
-      en: After brain injury, the lower face may move less during a spontaneous smile or laugh, even though the person can show the teeth normally on command. The weakness can affect one or both sides.
-      fr: Après une lésion cérébrale, le bas du visage peut moins bouger lors d’un sourire spontané ou d’un rire, alors que la personne peut montrer les dents normalement sur commande. La faiblesse peut toucher un seul côté ou les deux.
+      en: After brain injury, the lower face may move less during a spontaneous smile or laugh, even though the person can show the teeth normally on command. The weakness can affect one side, usually opposite the lesion, or both sides.
+      fr: Après une lésion cérébrale, le bas du visage peut moins bouger lors d’un sourire spontané ou d’un rire, alors que la personne peut montrer les dents normalement sur commande. La faiblesse peut toucher un seul côté, le plus souvent opposé à la lésion, ou les deux.
     aliases:
       en: [emotional facial paresis, emotional facial palsy, mimetic facial weakness, asymmetric spontaneous smile, impaired emotional smile]
       fr: [parésie faciale émotionnelle, paralysie faciale émotionnelle, faiblesse faciale mimétique, sourire spontané asymétrique, déficit du sourire émotionnel]
@@ -1336,11 +1338,11 @@ deficits:
     domain: {en: Lower facial movement on command, fr: Motricité volontaire du bas du visage}
     group: sensorimotor
     summary:
-      en: The lower face is weak or moves asymmetrically on command, while movement is preserved during spontaneous emotional expression. A person may smile asymmetrically on command and symmetrically when laughing.
-      fr: Le bas du visage est faible ou se contracte de façon asymétrique sur commande, alors que ses mouvements restent possibles lors d’une expression émotionnelle spontanée. Le sourire peut être asymétrique sur commande et symétrique lors d’un rire spontané.
+      en: The lower face is weak on command, usually on the side opposite the lesion, while movement is preserved during spontaneous emotional expression. A person may smile asymmetrically on command and symmetrically when laughing.
+      fr: Le bas du visage est faible sur commande, le plus souvent du côté opposé à la lésion, alors que ses mouvements restent possibles lors d’une expression émotionnelle spontanée. Le sourire peut être asymétrique sur commande et symétrique lors d’un rire spontané.
     aliases:
-      en: [volitional facial palsy, voluntary facial paresis, voluntary facial palsy, facial weakness on command with preserved spontaneous smile]
-      fr: [paralysie faciale volontaire, parésie faciale centrale avec sourire spontané préservé, faiblesse du bas du visage sur commande]
+      en: [facial droop, central facial palsy, volitional facial palsy, voluntary facial paresis, voluntary facial palsy, facial weakness on command with preserved spontaneous smile]
+      fr: [affaissement du visage, paralysie faciale centrale, paralysie faciale volontaire, parésie faciale centrale avec sourire spontané préservé, faiblesse du bas du visage sur commande]
 
   - id: post-stroke-urinary-retention
     name: {en: Post-stroke urinary retention, fr: Rétention urinaire après AVC}
@@ -1623,7 +1625,7 @@ deficits:
     group: memory
     summary:
       en: A sudden inability to form new memories often leads to repeated questions. Earlier memories may also be affected, but the person remains alert and knows who they are. The episode resolves within 24 hours and may leave a memory gap.
-      fr: Une difficulté brutale et marquée à former de nouveaux souvenirs entraîne souvent des questions répétées. Des souvenirs antérieurs peuvent aussi devenir inaccessibles. La personne reste éveillée et sait qui elle est. L’épisode se résout en moins de 24 heures et peut laisser une lacune mnésique.
+      fr: Une incapacité brutale à former de nouveaux souvenirs entraîne souvent des questions répétées. Des souvenirs antérieurs peuvent aussi devenir inaccessibles. La personne reste éveillée et sait qui elle est. L’épisode se résout en moins de 24 heures et peut laisser une lacune mnésique.
     aliases:
       en: [TGA, transient amnesia, CA1, diffusion-weighted imaging, sudden memory loss, autobiographical memory]
       fr: [amnésie globale transitoire, amnésie transitoire, CA1, IRM de diffusion, perte de mémoire soudaine, mémoire autobiographique]
@@ -1633,19 +1635,19 @@ deficits:
     domain: {en: Somatic sensation, fr: Sensibilité somatique}
     group: sensorimotor
     summary:
-      en: A pure sensory stroke causes sudden numbness, tingling or sensory loss, usually on one side, without weakness or other major focal signs. It may affect the face, arm and leg together or just the hand and area around the mouth.
-      fr: Un AVC sensitif pur provoque un engourdissement, des fourmillements ou une perte de sensibilité d’apparition brutale, souvent d’un seul côté, sans faiblesse ni autre signe focal majeur. Il peut toucher le visage, le bras et la jambe ensemble ou seulement la main et le pourtour de la bouche.
+      en: A pure sensory stroke causes sudden numbness, tingling or sensory loss, usually on the side opposite the lesion, without weakness or other major focal signs. It may affect the face, arm and leg together or just the hand and area around the mouth.
+      fr: Un AVC sensitif pur provoque un engourdissement, des fourmillements ou une perte de sensibilité d’apparition brutale, le plus souvent du côté opposé à la lésion, sans faiblesse ni autre signe focal majeur. Il peut toucher le visage, le bras et la jambe ensemble ou seulement la main et le pourtour de la bouche.
     aliases:
-      en: [pure hemisensory stroke, pure sensory lacunar syndrome, isolated sensory stroke, cheiro-oral syndrome, cheiro-oral-pedal syndrome]
-      fr: [AVC hémisensitif pur, syndrome lacunaire sensitif pur, AVC sensitif isolé, syndrome chéiro-oral, syndrome chéiro-oro-podal]
+      en: [pure hemisensory stroke, hemisensory loss, pure sensory lacunar syndrome, isolated sensory stroke, cheiro-oral syndrome, cheiro-oral-pedal syndrome]
+      fr: [AVC hémisensitif pur, déficit hémisensitif, hémihypoesthésie, syndrome lacunaire sensitif pur, AVC sensitif isolé, syndrome chéiro-oral, syndrome chéiro-oro-podal]
 
   - id: ataxic-hemiparesis
     name: {en: Ataxic hemiparesis, fr: Hémiparésie ataxique}
     domain: {en: Motor coordination, fr: Coordination motrice}
     group: sensorimotor
     summary:
-      en: Ataxic hemiparesis combines weakness or other pyramidal signs with disproportionate incoordination in the same limbs. It often follows a small deep pontine or hemispheric infarct, and also occurs with lesions in other sites or with haemorrhage.
-      fr: L’hémiparésie ataxique associe une faiblesse ou d’autres signes pyramidaux à une incoordination disproportionnée dans les mêmes membres. Elle survient souvent après un petit infarctus profond du pont ou d’un hémisphère cérébral et peut aussi accompagner des lésions d’autres sièges ou une hémorragie.
+      en: Ataxic hemiparesis combines weakness or other pyramidal signs with disproportionate incoordination in the same limbs, usually on the side opposite the lesion. It often follows a small deep pontine or hemispheric infarct, and also occurs with lesions in other sites or with haemorrhage.
+      fr: L’hémiparésie ataxique associe une faiblesse ou d’autres signes pyramidaux à une incoordination disproportionnée dans les mêmes membres, le plus souvent du côté opposé à la lésion. Elle survient souvent après un petit infarctus profond du pont ou d’un hémisphère cérébral et peut aussi accompagner des lésions d’autres sièges ou une hémorragie.
     aliases:
       en: [homolateral ataxia and crural paresis, ataxia with same-sided hemiparesis, lacunar ataxic hemiparesis]
       fr: [ataxie homolatérale avec parésie crurale, ataxie et hémiparésie du même côté, hémiparésie ataxique lacunaire]
@@ -2129,7 +2131,7 @@ deficits:
     group: social-emotional
     summary:
       en: After a stroke, a person may develop delusions, such as a fixed belief that others mean to harm them, or experience hallucinations that seem real. These symptoms can appear after a delay. They occur in clear consciousness and need to be distinguished from delirium.
-      fr: Après un AVC, une personne peut présenter des idées délirantes, comme la conviction que des gens cherchent à lui nuire, ou des hallucinations qu’elle prend pour la réalité. Ces symptômes apparaissent parfois à distance de l’AVC. Ils surviennent en pleine conscience et sont à distinguer d’un syndrome confusionnel.
+      fr: Après un AVC, une personne peut présenter des idées délirantes, comme la conviction que des gens cherchent à lui nuire, ou des hallucinations qu’elle prend pour la réalité. Ces symptômes apparaissent parfois à distance de l’AVC. Ils surviennent sans trouble de la conscience et sont à distinguer d’un syndrome confusionnel.
     aliases:
       en: [poststroke psychosis, psychosis after stroke, post-stroke delusions, persecutory delusions after stroke]
       fr: [psychose post-AVC, psychose après accident vasculaire cérébral, idées délirantes après AVC, délire de persécution après AVC]
@@ -7756,6 +7758,48 @@ references:
     population:
       en: Two hundred seventy-two adults assessed approximately six months after ischaemic or haemorrhagic stroke. The cohort included unilateral, bilateral and recurrent lesions. Left arm and leg motor items were combined to classify weakness.
       fr: Deux cent soixante-douze adultes évalués environ six mois après un AVC ischémique ou hémorragique. La cohorte comprenait des lésions unilatérales et bilatérales ainsi que des AVC récidivants. Les items moteurs du bras et de la jambe gauches ont été combinés pour définir la présence d’une faiblesse.
+
+  - id: ling-2009
+    title: 'Pontine infarction with pure motor hemiparesis or hemiplegia: a prospective study.'
+    authors: Ling L, Zhu L, Zeng J, Liao S, Zhang S, Yu J, Yang Z
+    year: 2009
+    journal: BMC Neurology
+    doi: 10.1186/1471-2377-9-25
+    pmid: '19527495'
+    method: case-series
+    scope: full-text
+    patients: 50
+    population:
+      en: Fifty of 118 consecutive adults with a first ischaemic stroke, seen within six hours. Each had pure motor hemiparesis or hemiplegia, a negative early CT and an infarct on MRI within 72 hours. The infarct was in the pons in 12 (eight left, three right, one bilateral) and in the internal capsule or corona radiata in 38.
+      fr: Cinquante des 118 adultes consécutifs ayant un premier AVC ischémique et vus dans les six heures. Tous avaient une hémiparésie ou une hémiplégie motrice pure, un scanner précoce négatif et un infarctus à l’IRM dans les 72 heures. L’infarctus se trouvait dans le pont chez 12 patients (huit à gauche, trois à droite, un bilatéral) et dans la capsule interne ou la couronne rayonnante chez 38.
+
+  - id: ofir-geva-2023
+    title: 'Use of multi-perturbation Shapley analysis in lesion studies of functional networks: The case of upper limb paresis.'
+    authors: Ofir-Geva S, Meilijson I, Frenkel-Toledo S, Soroker N
+    year: 2023
+    journal: Human Brain Mapping
+    doi: 10.1002/hbm.26105
+    pmid: '36206326'
+    method: lesion-mapping
+    scope: full-text
+    patients: 107
+    population:
+      en: One hundred seven adults one to three months after a first stroke, 49 with right and 58 with left hemisphere damage analysed separately. Arm movement was scored with the Fugl-Meyer Assessment and lesions were traced on CT in 102 and MRI in five. All were drawn from the cohort of the 2019 voxelwise study.
+      fr: Cent sept adultes évalués un à trois mois après un premier AVC, 49 avec une lésion de l’hémisphère droit et 58 de l’hémisphère gauche, analysés séparément. Le mouvement du bras était coté par l’échelle de Fugl-Meyer et les lésions délimitées au scanner chez 102 patients et à l’IRM chez cinq. Tous provenaient de la cohorte de l’étude par voxel de 2019.
+
+  - id: frenkel-toledo-2019
+    title: Lesion location impact on functional recovery of the hemiparetic upper limb.
+    authors: Frenkel-Toledo S, Fridberg G, Ofir S, Bartur G, Lowenthal-Raz J, Granot O, Handelzalts S, Soroker N
+    year: 2019
+    journal: PLOS ONE
+    doi: 10.1371/journal.pone.0219738
+    pmid: '31323056'
+    method: lesion-mapping
+    scope: full-text
+    patients: 130
+    population:
+      en: One hundred thirty adults within three months of a first stroke, 65 with lesions on each side analysed separately. Another analysis covered 66 patients in the chronic phase, and 49 patients were tested in both phases. Lesions were traced on follow-up CT.
+      fr: Cent trente adultes évalués dans les trois mois suivant un premier AVC, 65 avec une lésion de chaque côté, analysés séparément. Une autre analyse portait sur 66 patients en phase chronique, et 49 patients ont été évalués aux deux phases. Les lésions étaient délimitées sur un scanner de suivi.
 
   - id: frenkel-toledo-2022
     title: Shared and distinct voxel-based lesion-symptom mappings for spasticity and impaired movement in the hemiparetic upper limb.
@@ -21438,7 +21482,7 @@ references:
     patients: 26
     population:
       en: Of 70 Iowa registry patients tested at least three months after meningioma resection, 26 completed the gambling task. Eleven had damage involving a rectus gyrus and 15 had lesions elsewhere. The proportion classified as impaired differed over the whole task, although mean scores did not differ significantly overall.
-      fr: Parmi 70 patients du registre de l’Iowa évalués au moins trois mois après résection d’un méningiome, 26 ont passé la tâche de jeu. Onze avaient une atteinte d’un gyrus droit et 15 une lésion ailleurs. La proportion de patients classés en difficulté différait sur l’ensemble de la tâche, sans différence significative entre les scores moyens globaux.
+      fr: Parmi 70 patients du registre de l’Iowa évalués au moins trois mois après résection d’un méningiome, 26 ont passé la tâche de jeu. Onze avaient une atteinte d’au moins un gyrus rectus et 15 une lésion ailleurs. La proportion de patients classés en difficulté différait sur l’ensemble de la tâche, sans différence significative entre les scores moyens globaux.
 
   - id: weller-2009
     title: The effects of insula damage on decision-making for risky gains and losses.
@@ -24472,6 +24516,7 @@ associations:
     title: {en: Anterograde amnesia after bilateral CA1 injury, fr: Amnésie antérograde après atteinte bilatérale de CA1}
     network: {en: Hippocampal memory system, fr: Système mnésique hippocampique}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Two men developed persistent anterograde amnesia after perioperative ischaemia. In each, autopsy showed extensive loss of pyramidal cells in CA1 on both sides. The first had little evidence of retrograde amnesia over five years. Two other patients with more extensive bilateral hippocampal formation injury lost memories extending back many years.
       fr: Deux hommes ont présenté une amnésie antérograde persistante après une ischémie périopératoire. Dans les deux cas, l’autopsie a montré une perte importante de cellules pyramidales de CA1 des deux côtés. Chez le premier, les signes d’amnésie rétrograde sont restés discrets pendant cinq ans. Deux autres patients dont les lésions bilatérales de la formation hippocampique étaient plus étendues avaient perdu des souvenirs remontant à de nombreuses années.
@@ -25196,6 +25241,7 @@ associations:
     title: {en: Recognizing fear and sadness in faces, fr: Reconnaissance de la peur et de la tristesse sur les visages}
     network: {en: Bilateral temporal lesions involving the amygdalae, fr: Lésions temporales bilatérales avec atteinte des amygdales}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: In a six-choice task, three adults with chronic bilateral anterior temporal injury after herpes simplex encephalitis labelled fear and sadness in photographs of faces less accurately as a group than six healthy controls. A separate adult tested after partial bilateral amygdalotomy had difficulty matching and labelling photographed facial expressions.
       fr: Dans une épreuve à six choix, trois adultes présentant des lésions temporales antérieures bilatérales chroniques après une encéphalite herpétique ont, en moyenne, moins bien reconnu la peur et la tristesse sur des photographies de visages que six témoins sains. Une autre patiente, évaluée après une amygdalotomie bilatérale partielle, avait du mal à apparier et à identifier des expressions faciales photographiées.
@@ -25546,15 +25592,16 @@ associations:
     title: {en: Learning which decks are advantageous, fr: Apprendre à reconnaître les paquets avantageux}
     network: {en: Ventromedial prefrontal cortex, fr: Cortex préfrontal ventromédian}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Thirteen adults with bilateral ventromedial prefrontal injury had lower net scores than 64 healthy controls across three versions of the Iowa Gambling Task after adjustment for age, sex and education. Controls learned to favour advantageous decks within each game. Patients showed no significant improvement across blocks. Ten patients also scored lower than 19 matched controls on each version.
       fr: Treize adultes présentant une lésion préfrontale ventromédiane bilatérale obtenaient des scores nets inférieurs à ceux de 64 témoins sains sur l’ensemble des trois versions de la tâche de jeu de l’Iowa après ajustement sur l’âge, le sexe et la scolarité. Au cours de chaque partie, les témoins apprenaient à privilégier les paquets avantageux. Les patients ne progressaient pas significativement au fil des blocs. Dix patients obtenaient aussi des scores inférieurs à ceux de 19 témoins appariés à chaque version.
     limitation:
       en: Testing occurred at least three months after injury, mostly vascular. Block tests corrected for sphericity. Iowa samples may overlap. Seven early cases were selected for decision difficulties. Mapping implicated mainly left ventromedial cortex after false discovery rate correction. Of 111 scores, 110 appear in the sex breakdown. After meningioma surgery, 11 patients with rectus gyrus injury scored below 15 others on the final block at nominal significance. Overall means did not differ significantly. Lesion-volume adjustment was unreported. With earlier losses, only the dorsolateral group of a 20-patient series differed significantly from controls. Reversal data were reused. After epilepsy surgery, only the temporal group scored below controls on trials 41–100.
-      fr: L’évaluation a eu lieu au moins trois mois après des lésions surtout vasculaires. Les tests par bloc corrigeaient les écarts à la sphéricité. Les séries de l’Iowa peuvent se recouper. Sept cas avaient été retenus pour leurs difficultés de décision. Après contrôle du taux de fausses découvertes, la cartographie impliquait surtout le cortex ventromédian gauche. Sur 111 scores, 110 figurent dans la répartition par sexe. Après résection d’un méningiome, 11 patients avec atteinte du gyrus droit avaient un score inférieur à celui de 15 autres au dernier bloc, au seuil nominal, sans différence significative entre les moyennes globales. Aucun ajustement sur le volume lésionnel n’était indiqué. Dans une série de 20 patients, lorsque les pertes survenaient plus tôt, seul le groupe dorsolatéral différait significativement des témoins. Les données d’inversion étaient réutilisées. Après chirurgie de l’épilepsie, seul le groupe temporal obtenait un score inférieur à celui des témoins aux essais 41 à 100.
+      fr: L’évaluation a eu lieu au moins trois mois après des lésions surtout vasculaires. Les tests par bloc corrigeaient les écarts à la sphéricité. Les séries de l’Iowa peuvent se recouper. Sept cas avaient été retenus pour leurs difficultés de décision. Après contrôle du taux de fausses découvertes, la cartographie impliquait surtout le cortex ventromédian gauche. Sur 111 scores, 110 figurent dans la répartition par sexe. Après résection d’un méningiome, 11 patients avec atteinte du gyrus rectus avaient un score inférieur à celui de 15 autres au dernier bloc, au seuil nominal, sans différence significative entre les moyennes globales. Aucun ajustement sur le volume lésionnel n’était indiqué. Dans une série de 20 patients, lorsque les pertes survenaient plus tôt, seul le groupe dorsolatéral différait significativement des témoins. Les données d’inversion étaient réutilisées. Après chirurgie de l’épilepsie, seul le groupe temporal obtenait un score inférieur à celui des témoins aux essais 41 à 100.
     mapping_note:
       en: The two rectus gyri approximate the medial orbital part of the bilateral lesions. The surgical series used involvement of either rectus gyrus to define its group. Neither study isolated one gyrus.
-      fr: Les deux gyrus droits représentent approximativement la partie orbitaire médiale des lésions bilatérales. La série chirurgicale définissait le groupe par l’atteinte d’au moins un gyrus droit. Aucune étude n’isolait un seul gyrus.
+      fr: Les deux gyrus rectus représentent approximativement la partie orbitaire médiale des lésions bilatérales. La série chirurgicale définissait le groupe par l’atteinte d’au moins un gyrus rectus. Aucune étude n’isolait un seul gyrus.
     mappings:
       - {region: 'destrieux:left:31', source_name: G_rectus}
       - {region: 'destrieux:right:31', source_name: G_rectus}
@@ -25591,6 +25638,7 @@ associations:
     title: {en: Learning and recall after fornix injury, fr: Apprentissage et rappel après atteinte du fornix}
     network: {en: Hippocampal–diencephalic memory pathway, fr: Voie mnésique hippocampo-diencéphalique}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: 'Three of 12 patients after colloid cyst surgery had bilateral fornix interruption on MRI and had difficulty learning and recalling new material. Recognition was relatively better on some tests. In a separate case with an isolated infarct of both anterior fornix columns, delayed recall remained impaired and recognition cues gave inconsistent benefit at nine months.'
       fr: 'Après chirurgie d’un kyste colloïde, trois des 12 patients présentaient une interruption bilatérale du fornix à l’IRM et des difficultés d’apprentissage et de rappel d’informations nouvelles. La reconnaissance était relativement mieux préservée à certaines épreuves. Dans un cas distinct d’infarctus isolé des deux colonnes antérieures du fornix, le rappel différé restait altéré à neuf mois et les indices de reconnaissance n’apportaient qu’une aide inconstante.'
@@ -25929,6 +25977,7 @@ associations:
     title: {en: Loss of initiative after bilateral pallidal injury, fr: Perte d’initiative après atteinte pallidale bilatérale}
     network: {en: Globus pallidus, fr: Globus pallidus}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Three adults with bilateral lesions centred on the globus pallidus after toxic encephalopathy showed marked loss of spontaneous activity. They could still perform complex activities when prompted, a pattern described as psychic akinesia. After acute mountain sickness, another adult with bilateral pallidal MRI abnormalities developed abulia and remained able to speak when addressed.
       fr: Après une encéphalopathie toxique, trois adultes ayant des lésions bilatérales centrées sur le globus pallidus présentaient une diminution marquée de l’activité spontanée. Ils pouvaient encore accomplir des activités complexes lorsqu’on les sollicitait. Ce tableau a été décrit comme une akinésie psychique. Après un mal aigu des montagnes, un autre adulte ayant des anomalies pallidales bilatérales à l’IRM a développé une aboulie et pouvait encore parler lorsqu’on s’adressait à lui.
@@ -26031,6 +26080,7 @@ associations:
     title: {en: Parkinsonism after bilateral pallidal lesions, fr: Syndrome parkinsonien après lésions pallidales bilatérales}
     network: {en: Globus pallidus, fr: Globus pallidus}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: One adult examined three years after severe respiratory acidosis had increased axial tone and slower proximal alternating arm movements, with bilateral pallidal lesions mainly involving the external segments. In a selected five-person post-anoxic series, another adult had bilateral pallidal diffusion restriction after operative hypoxia. Bradykinesia and gait difficulty appeared about two weeks later. At 18 months he had bradykinesia and a shuffling gait.
       fr: Un adulte examiné trois ans après une acidose respiratoire sévère présentait une hypertonie axiale et un ralentissement des mouvements alternatifs proximaux des membres supérieurs, avec des lésions pallidales bilatérales prédominant dans les segments externes. Dans une série sélectionnée de cinq personnes après anoxie, un autre adulte présentait une restriction de diffusion pallidale bilatérale après une hypoxie peropératoire. Une bradykinésie et des troubles de la marche sont apparus environ deux semaines plus tard. À 18 mois, il présentait une bradykinésie et une marche à petits pas.
@@ -26365,6 +26415,7 @@ associations:
     title: {en: Colour discrimination after ventral occipital damage, fr: Discrimination des couleurs après atteinte occipitale ventrale}
     network: {en: Ventral occipitotemporal colour processing, fr: Traitement des couleurs dans le cortex occipitotemporal ventral}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Two adults with bilateral infarcts involving the lingual and fusiform gyri had difficulty sorting hues. One described desaturated colours. The other initially saw in greyscale and regained some colour perception after two months. In a separate case of recurrent haemorrhage affecting both occipitotemporal regions, a woman saw in black and white and identified none of 14 colour plates.
       fr: Deux adultes ayant des infarctus bilatéraux touchant les gyri lingual et fusiforme avaient du mal à classer les teintes. L’une décrivait des couleurs désaturées. L’autre voyait initialement en nuances de gris et a recommencé à percevoir des couleurs après deux mois. Après des hémorragies récidivantes touchant les deux régions occipitotemporales, une autre patiente voyait en noir et blanc et n’identifiait aucune des 14 planches colorées.
@@ -26432,6 +26483,7 @@ associations:
     title: {en: Movement vision in patient L.M., fr: Vision du mouvement chez la patiente L.M.}
     network: {en: Bilateral lateral occipitotemporal cortex, fr: Cortex occipitotemporal latéral bilatéral}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: In peripheral testing, L.M. could distinguish moving from stationary targets. In the central field, she retained some perception of slow motion. She could not perceive motion in depth, and motion perception through hearing and touch was preserved. The deficit persisted at the 1989 follow-up. MRI showed bilateral lesions of the upper parts of the occipital gyri and adjacent middle temporal gyri, centred on the upper banks of the anterior occipital sulcus. A comparison of her structural MRI with published V5 locations placed much or all of the expected V5 territory within the lesions on both sides.
       fr: En périphérie du champ visuel, L.M. distinguait les cibles mobiles des cibles fixes. Au centre, elle conservait une certaine perception des mouvements lents. Elle ne percevait pas le mouvement en profondeur et percevait le mouvement par l’ouïe et le toucher. Le déficit persistait au suivi de 1989. L’IRM montrait des lésions bilatérales de la partie supérieure des gyrus occipitaux et de la partie adjacente des gyrus temporaux moyens, centrées sur les berges supérieures du sillon occipital antérieur. Une comparaison de son IRM anatomique avec les localisations publiées de V5 a situé la majeure partie, voire la totalité, du territoire attendu de V5 dans les lésions des deux hémisphères.
@@ -26924,6 +26976,7 @@ associations:
     title: {en: Recognizing forms in complex displays, fr: Reconnaissance des formes dans des présentations complexes}
     network: {en: Ventral occipitotemporal cortex, fr: Cortex occipitotemporal ventral}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: One adult with bilateral ventral occipital infarcts identified overlapping drawings of familiar objects more slowly than controls, with preserved accuracy. A second adult with bilateral posterior infarcts identified the global letters in plain composite figures and missed them when surrounding distractors were added. Both adults had injury involving the fusiform gyri on both sides.
       fr: Un adulte avec des infarctus occipitaux ventraux bilatéraux identifiait les dessins superposés d’objets familiers plus lentement que les témoins, avec une précision préservée. Une autre adulte avec des infarctus postérieurs bilatéraux identifiait les lettres globales de figures composites simples et ne les reconnaissait plus après ajout de distracteurs autour des figures. Les deux adultes présentaient une atteinte bilatérale des gyrus fusiformes.
@@ -27010,6 +27063,7 @@ associations:
     title: {en: Auditory cortical injury and spoken words, fr: Atteinte corticale auditive et mots entendus}
     network: {en: Temporal auditory speech network, fr: Réseau temporal auditif de la parole}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A patient with bilateral primary auditory cortical infarcts had impaired speech comprehension and repetition but preserved environmental-sound recognition, reading, writing and spontaneous speech. A separate adult with bilateral cerebral infarcts identified 23 of 24 environmental sounds and matched all 40 written words to pictures. The patient matched only 13 of 40 spoken words and repeated none of 30 words.
       fr: Un patient avec infarctus corticaux auditifs primaires bilatéraux présentait une compréhension orale et une répétition altérées, avec reconnaissance des bruits, lecture, écriture et parole spontanée préservées. Un autre adulte présentant des infarctus cérébraux bilatéraux a reconnu 23 des 24 bruits de l’environnement et associé correctement aux images les 40 mots écrits, mais seulement 13 des 40 mots entendus. Il n’a répété aucun des 30 mots.
@@ -27032,6 +27086,7 @@ associations:
     title: {en: Bilateral inferior collicular injury and speech comprehension, fr: Atteinte bilatérale des colliculus inférieurs et compréhension de la parole}
     network: {en: Auditory midbrain, fr: Mésencéphale auditif}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Adults with injury or compression involving both inferior colliculi had marked difficulty understanding speech. Recognition of environmental sounds was relatively preserved where reported. In one case, speech discrimination deteriorated after surgery while pure-tone thresholds remained normal. In another, speech discrimination improved as tumour compression receded after radiotherapy, with essentially unchanged pure-tone thresholds.
       fr: Des adultes présentant une lésion ou une compression des deux colliculus inférieurs avaient une difficulté marquée à comprendre la parole. La reconnaissance des bruits de l’environnement était relativement préservée lorsqu’elle était documentée. Dans un cas, la discrimination de la parole s’est dégradée après l’intervention alors que les seuils tonals sont restés normaux. Dans un autre, elle s’est améliorée avec la diminution de la compression tumorale après radiothérapie, alors que les seuils tonals sont restés pratiquement inchangés.
@@ -27519,7 +27574,7 @@ associations:
       fr: Le chevauchement lésionnel était descriptif. À 3–98 mois de la lésion vasculaire, quatre cas ont été comparés à sept témoins avec imagerie après rupture d’anévrisme. Malgré des tailles lésionnelles comparables, les analyses régionales étaient exploratoires, sans ajustement sur le volume. Six des huit témoins cliniques confondaient aussi les séries. Dans un suivi de huit patients, les troubles ont disparu le plus tôt après atteinte orbitofrontale limitée. Le chevauchement avec l’étude de reconnaissance reste incertain. Le délai médian d’étude des réponses provoquées était de huit jours après l’opération. Seules les comparaisons initiales ont reçu une correction de Bonferroni. L’analyse en réseau reprenait les quatre cas vasculaires. Après correction du risque d’erreur familial, 25 lésions avaient une connectivité orbitofrontale estimée chez des témoins sains plus forte que 135 autres AVC.
     mapping_note:
       en: The rectus gyri approximate medial orbital injury on either or both sides. The basal forebrain spans several structures. Neither exploratory regional tests nor connectivity estimates determine the map.
-      fr: Les gyri droits situent approximativement l’atteinte orbitaire médiale unilatérale ou bilatérale. Le prosencéphale basal regroupe plusieurs structures. Ni les analyses régionales exploratoires ni les estimations de connectivité ne déterminent la carte.
+      fr: Les gyrus rectus situent approximativement l’atteinte orbitaire médiale unilatérale ou bilatérale. Le prosencéphale basal regroupe plusieurs structures. Ni les analyses régionales exploratoires ni les estimations de connectivité ne déterminent la carte.
     mappings:
       - {region: 'destrieux:left:31', source_name: G_rectus}
       - {region: 'destrieux:right:31', source_name: G_rectus}
@@ -27535,6 +27590,7 @@ associations:
     title: {en: Spontaneous confabulation after bilateral mediodorsal injury, fr: Confabulation spontanée après atteinte médiodorsale bilatérale}
     network: {en: Mediodorsal thalamus, fr: Thalamus médiodorsal}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A 77-year-old woman began confabulating spontaneously after a right thalamic infarct. Two years earlier, she had experienced brief confusion without confabulation around the time of a left infarct. MRI localised both lesions to the parvocellular division of the mediodorsal nucleus. Her accounts changed over time and persisted for five years.
       fr: Une femme de 77 ans a commencé à confabuler spontanément après un infarctus thalamique droit. Deux ans auparavant, elle avait présenté un bref épisode de confusion sans confabulation lors d’un infarctus gauche. L’IRM situait les deux lésions dans la partie parvocellulaire du noyau médiodorsal. Ses récits ont varié au fil du temps et persistaient à cinq ans.
@@ -27880,6 +27936,7 @@ associations:
     title: {en: Bilateral auditory cortical injury, fr: Atteinte corticale auditive bilatérale}
     network: {en: Bilateral central auditory pathways, fr: Voies auditives centrales bilatérales}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Two adults developed profound hearing loss after infarcts involving both transverse temporal gyri, despite normal otoacoustic emissions and auditory brainstem responses. One regained some sound detection but repeated no monosyllabic words at three or ten months. A third remained deaf until death 27 months after the second infarct. Autopsy showed bilateral transverse temporal and adjacent cortical damage with preserved brainstem auditory nuclei.
       fr: Deux adultes ont présenté une surdité profonde après des infarctus touchant les deux gyri temporaux transverses, malgré des otoémissions acoustiques et des réponses auditives du tronc cérébral normales. L’un a recommencé à détecter certains sons mais n’a répété aucun mot monosyllabique à trois ou dix mois. Un troisième est resté sourd jusqu’à son décès, 27 mois après le second infarctus. L’autopsie a montré des lésions bilatérales des gyri temporaux transverses et du cortex adjacent, avec préservation des noyaux auditifs du tronc cérébral.
@@ -27905,6 +27962,7 @@ associations:
     title: {en: Severe central hearing loss after bilateral putaminal haemorrhages, fr: Surdité centrale sévère après des hémorragies putaminales bilatérales}
     network: {en: Subcortical auditory pathways, fr: Voies auditives sous-corticales}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Two adults developed severe bilateral hearing loss after a right putaminal haemorrhage following an earlier left putaminal haemorrhage. Otoacoustic emissions and the measured early brainstem auditory responses were preserved. Hearing loss persisted at six months in one case and at about 19 months in the other.
       fr: Deux adultes ont présenté une surdité bilatérale sévère après une hémorragie du putamen droit survenue après une hémorragie du putamen gauche. Les otoémissions acoustiques et les réponses auditives précoces du tronc cérébral mesurées étaient préservées. La surdité persistait à six mois dans un cas et à environ 19 mois dans l’autre.
@@ -27992,6 +28050,7 @@ associations:
     title: {en: Delayed environmental sound recovery after bilateral putaminal haemorrhages, fr: Récupération tardive de la reconnaissance des sons de l’environnement après des hémorragies putaminales bilatérales}
     network: {en: Deep hemispheric auditory pathways, fr: Voies auditives hémisphériques profondes}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: In one adult with sequential left and right putaminal haemorrhages, initial cortical deafness evolved into a general auditory agnosia and then into a difficulty confined to environmental sounds. In another adult with haemorrhages in the reverse order, environmental sound recognition ranged from partial to good at eight months, when speech and music recognition were rated as good.
       fr: Chez une adulte ayant eu des hémorragies putaminales successives à gauche puis à droite, la surdité corticale initiale a évolué vers une agnosie auditive générale, puis vers un trouble limité aux sons de l’environnement. Chez un autre adulte ayant eu des hémorragies dans l’ordre inverse, la reconnaissance de ces sons était jugée partielle à bonne à huit mois, alors que la reconnaissance de la parole et de la musique était jugée bonne.
@@ -28333,6 +28392,7 @@ associations:
     title: {en: Bilateral paramedian thalamic infarction and loss of initiation, fr: Infarctus thalamique paramédian bilatéral et perte d’initiative}
     network: {en: Medial thalamic systems for arousal and initiation, fr: Systèmes thalamiques médiaux de l’éveil et de l’initiative}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Akinetic mutism followed bilateral paramedian thalamic infarction in three adults. One remained mute and akinetic at a year despite a sleep–wake cycle. Another could speak a few words and follow simple commands when prompted but remained dependent months later. The third started speaking again during week three. MRI at two months showed damage centred on intralaminar nuclei with a small rostral midbrain lesion.
       fr: Un mutisme akinétique a suivi un infarctus thalamique paramédian bilatéral chez trois adultes. Le premier restait mutique et akinétique à un an malgré un cycle veille-sommeil. La deuxième pouvait dire quelques mots et exécuter des ordres simples sur sollicitation, mais restait dépendante plusieurs mois plus tard. Le troisième a recommencé à parler la troisième semaine. À deux mois, l’IRM montrait une atteinte centrée sur les noyaux intralaminaires avec une petite lésion mésencéphalique rostrale.
@@ -28357,6 +28417,7 @@ associations:
     title: {en: Bilateral pallidal injury and loss of initiation, fr: Atteinte pallidale bilatérale et perte d’initiative}
     network: {en: Pallidal systems for initiation, fr: Systèmes pallidaux de l’initiative}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: In one case of profound akinesia and mutism with preserved visual tracking, autopsy showed bilateral pallidal injury involving medial and lateral sectors. The patient remained mute and akinetic until death a month after admission.
       fr: Dans un cas d’akinésie et de mutisme profonds avec poursuite visuelle préservée, l’autopsie a révélé une atteinte pallidale bilatérale touchant les secteurs médial et latéral. Le mutisme et l’akinésie persistaient au décès, un mois après l’admission.
@@ -28404,6 +28465,7 @@ associations:
     title: {en: Locked-in syndrome after bilateral cerebral peduncular infarcts, fr: Syndrome d’enfermement après infarctus bilatéral des pédoncules cérébraux}
     network: {en: Descending motor pathways in the midbrain, fr: Voies motrices descendantes du mésencéphale}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Two adults with locked-in syndrome had acute bilateral cerebral peduncular infarcts, both with occipital and one with cerebellar involvement. No pontine infarct was reported. A third patient retained vertical and horizontal eye movements. In another conscious patient with quadriplegia and anarthria, autopsy showed infarction of the lateral two thirds of both cerebral peduncles.
       fr: Deux adultes présentant un syndrome d’enfermement avaient des infarctus aigus des deux pédoncules cérébraux, avec atteinte occipitale chez les deux et cérébelleuse chez l’un. Aucun infarctus pontique n’était signalé. Un troisième patient conservait les mouvements oculaires verticaux et horizontaux. Chez un autre patient conscient, tétraplégique et anarthrique, l’autopsie a montré un infarctus des deux tiers latéraux de chaque pédoncule cérébral.
@@ -28529,6 +28591,34 @@ associations:
     evidence:
       - {reference: campanella-2014-alexithymia, role: supporting}
       - {reference: campanella-2015-alexithymia, role: qualifying}
+
+  - id: hemiparesis-contralateral
+    deficit: hemiparesis
+    title: {en: Weakness opposite a hemispheric or pontine stroke, fr: Faiblesse du côté opposé à un AVC hémisphérique ou pontique}
+    network: {en: Primary motor cortex and corticospinal pathway, fr: Cortex moteur primaire et voie corticospinale}
+    laterality: bilateral
+    finding:
+      en: In 50 adults with a first infarct and weakness of one side, MRI showed the infarct in the internal capsule or corona radiata in 38 and in the pons in 12. The lower face opposite the infarct was also weak in 42. After right-hemisphere stroke, damage to the primary motor cortex contributed to poorer movement of the paretic arm. In a separate series, posterior precentral injury was linked more to hand than to shoulder and elbow deficits.
+      fr: Chez 50 adultes ayant un premier infarctus et une faiblesse d’un côté du corps, l’IRM montrait l’infarctus dans la capsule interne ou la couronne rayonnante chez 38 et dans le pont chez 12. Le bas du visage du côté opposé à l’infarctus était aussi faible chez 42 patients. Après un AVC de l’hémisphère droit, l’atteinte du cortex moteur primaire contribuait à la limitation des mouvements du bras parétique. Dans une autre série, les lésions précentrales postérieures étaient davantage liées aux déficits de la main qu’à ceux de l’épaule et du coude.
+    limitation:
+      en: The 50 patients were selected for a lacunar syndrome, a negative early CT and an infarct at one of these sites, so the proportions do not apply to all strokes. One pontine patient had infarcts on both sides and 22 of the 50 also had sensory signs. The 107-patient analysis controlled the false discovery rate, reported no lesion-volume adjustment and did not implicate the left precentral gyrus. A voxelwise study of 130 patients, including these 107, found no significant effect of precentral damage in the subacute or chronic phase. In its smaller group examined in both phases, sensorimotor cortex damage tended to affect later recovery after left-hemisphere stroke. The 141-patient map reflected right lesions to the left.
+      fr: Les 50 patients étaient sélectionnés pour un syndrome lacunaire, un scanner précoce négatif et un infarctus dans l’un de ces sièges, et les proportions ne s’appliquent donc pas à tous les AVC. Un patient avait des infarctus pontiques des deux côtés et 22 des 50 avaient aussi des signes sensitifs. L’analyse de 107 patients contrôlait le taux de fausses découvertes, ne rapportait pas d’ajustement sur le volume lésionnel et n’impliquait pas le gyrus précentral gauche. Une étude par voxel de 130 patients, dont ces 107, ne trouvait pas d’effet significatif des lésions précentrales en phase subaiguë ou chronique. Dans son groupe plus restreint examiné aux deux phases, les lésions du cortex sensorimoteur tendaient à influencer la récupération ultérieure après un AVC de l’hémisphère gauche. La carte de 141 patients reportait les lésions droites à gauche.
+    undrawn: {en: internal capsule and corona radiata, fr: capsule interne et couronne rayonnante}
+    mapping_note:
+      en: The pons labels and pontine nuclei approximate the pontine infarcts. Both precentral parcels exceed the implicated cortex, and the left one rests on the reflected map. The other implicated cortical and basal ganglia regions are not marked.
+      fr: Les repères du pont et des noyaux pontiques situent approximativement les infarctus pontiques. Les deux parcelles précentrales dépassent le cortex impliqué, et celle de gauche repose sur la carte en miroir. Les autres régions corticales et les noyaux gris centraux impliqués ne sont pas marqués.
+    mappings:
+      - {region: 'destrieux:left:29', source_name: G_precentral}
+      - {region: 'destrieux:right:29', source_name: G_precentral}
+      - {region: 'nextbrain:left:580', source_name: pons}
+      - {region: 'nextbrain:left:414', source_name: pontine_nucleus}
+      - {region: 'nextbrain:right:10580', source_name: pons}
+      - {region: 'nextbrain:right:10414', source_name: pontine_nucleus}
+    evidence:
+      - {reference: ling-2009, role: supporting}
+      - {reference: ofir-geva-2023, role: supporting}
+      - {reference: lin-2023, role: supporting}
+      - {reference: frenkel-toledo-2019, role: qualifying}
 
   - id: hemiparesis-subcortical
     deficit: hemiparesis
@@ -28958,13 +29048,13 @@ associations:
     laterality: bilateral
     finding:
       en: Higher caregiver-rated disinhibition scores were most strongly associated with damage in a cluster centred in the right orbitofrontal region. The corrected map also included both gyri recti, both insulae, the right temporal lobe including the pole, and left frontal and perirolandic regions. A small left cluster included the gyrus rectus, caudate and superior orbitofrontal region.
-      fr: Les scores de désinhibition les plus élevés selon les proches étaient surtout associés à une lésion au sein d’un amas centré sur la région orbitofrontale droite. La carte après correction statistique comprenait aussi les deux gyri droits, les deux insulas, le lobe temporal droit dont son pôle, ainsi que des régions frontales et périrolandiques gauches. Un petit amas gauche intéressait le gyrus droit, le noyau caudé et la région orbitofrontale supérieure.
+      fr: Les scores de désinhibition les plus élevés selon les proches étaient surtout associés à une lésion au sein d’un amas centré sur la région orbitofrontale droite. La carte après correction statistique comprenait aussi les deux gyrus rectus, les deux insulas, le lobe temporal droit dont son pôle, ainsi que des régions frontales et périrolandiques gauches. Un petit amas gauche intéressait le gyrus rectus, le noyau caudé et la région orbitofrontale supérieure.
     limitation:
       en: CT lesion mapping in 177 men assessed 33–39 years after mostly penetrating injuries used a one-sided test with false-discovery-rate correction. Age at injury was unavailable for individual participants. The voxel analysis did not adjust for total volume loss. Veterans with damage in the significant regions had more volume loss than those with damage elsewhere. A separate series of 182 adults with chronic focal lesions, mainly after stroke or surgery, associated a broader informant-rated emotional and social disturbance score most strongly with left ventromedial injury. Its regional analysis adjusted for sex and lesion volume supported that association, and its multivariate map peaked in white matter. Socially inappropriate behaviour was one item of the broader score.
       fr: La cartographie par TDM chez 177 hommes évalués de 33 à 39 ans après un traumatisme le plus souvent pénétrant reposait sur un test unilatéral avec correction du taux de fausses découvertes. L’âge individuel au traumatisme n’était pas précisé. L’analyse par voxel n’était pas ajustée sur la perte de volume totale, qui était plus importante chez les vétérans présentant une lésion dans les régions significatives que chez ceux présentant une lésion ailleurs. Dans une autre série de 182 adultes présentant des lésions focales chroniques, surtout après un AVC ou une intervention chirurgicale, un score plus large de troubles socioémotionnels coté par les proches était surtout associé à une atteinte préfrontale ventromédiane gauche. L’analyse régionale ajustée sur le sexe et le volume lésionnel confortait cette association et le maximum de la carte multivariée se situait dans la substance blanche. Les comportements socialement inappropriés constituaient l’un des items de ce score.
     mapping_note:
       en: The right orbital gyrus and the two gyri recti approximate parts of the corrected frontal clusters. The whole parcels extend beyond the significant voxels. The left rectus landmark comes from a small cluster spanning several structures. The cohort map includes associations on both sides, and the report leaves the contributions of unilateral and bilateral injuries unresolved. The other clusters and the white-matter peak remain textual.
-      fr: Le gyrus orbitaire droit et les deux gyri droits repèrent approximativement une partie des amas frontaux après correction. Les parcelles entières dépassent les voxels significatifs. Le gyrus rectus gauche se rattache à un petit amas qui chevauche plusieurs structures. La carte de la cohorte montre des associations dans les deux hémisphères. L’article laisse indéterminées les contributions respectives des lésions unilatérales et bilatérales. Les autres amas et le pic dans la substance blanche restent décrits dans le texte.
+      fr: Le gyrus orbitaire droit et les deux gyrus rectus repèrent approximativement une partie des amas frontaux après correction. Les parcelles entières dépassent les voxels significatifs. Le gyrus rectus gauche se rattache à un petit amas qui chevauche plusieurs structures. La carte de la cohorte montre des associations dans les deux hémisphères. L’article laisse indéterminées les contributions respectives des lésions unilatérales et bilatérales. Les autres amas et le pic dans la substance blanche restent décrits dans le texte.
     mappings:
       - {region: 'destrieux:right:24', source_name: G_orbital}
       - {region: 'destrieux:left:31', source_name: G_rectus}
@@ -29113,6 +29203,7 @@ associations:
     title: {en: Acquired imagery loss after posterior stroke, fr: Perte acquise d’imagerie après AVC postérieur}
     network: {en: Ventral occipitotemporal cortex, fr: Cortex occipitotemporal ventral}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Thirty-five months after a bilateral posterior cerebral artery stroke, an architect reported almost complete loss of voluntary visual imagery and scored 18 of 80 on the modified Vividness of Visual Imagery Questionnaire. A descriptive comparison with four stroke patients with preserved imagery highlighted small areas in the left posteromedial fusiform gyrus and right superomedial lingual gyrus.
       fr: Trente-cinq mois après un AVC bilatéral dans le territoire des artères cérébrales postérieures, un architecte rapportait une perte presque complète de l’imagerie visuelle volontaire et a obtenu 18 sur 80 au questionnaire modifié de vivacité de l’imagerie visuelle. Une comparaison descriptive avec quatre patients dont l’imagerie était préservée après leur AVC a mis en évidence de petites zones dans le gyrus fusiforme postéromédial gauche et le gyrus lingual supéromédial droit.
@@ -29333,6 +29424,7 @@ associations:
     title: {en: Formed hallucinations with bilateral nigral injury, fr: Hallucinations figurées avec atteinte bilatérale de la substance noire}
     network: {en: Medial substantia nigra in the midbrain, fr: Substance noire médiale du mésencéphale}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: An 83-year-old man with formed visual hallucinations had bilateral infarcts of the medial substantia nigra pars reticulata at autopsy. He also had changes in sleep and mild cognitive symptoms. The hallucinations persisted until death six months later.
       fr: L’autopsie d’un homme de 83 ans avec hallucinations visuelles figurées révélait des infarctus bilatéraux de la partie médiale de la substance noire réticulée. Il présentait aussi des modifications du sommeil et de légers symptômes cognitifs. Les hallucinations ont persisté jusqu’au décès six mois plus tard.
@@ -29375,6 +29467,7 @@ associations:
     title: {en: Image duplication after bilateral occipital infarcts, fr: Multiplication des images après des infarctus occipitaux bilatéraux}
     network: {en: Bilateral occipital lesions, fr: Lésions occipitales bilatérales}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A woman with bilateral occipital infarcts saw several copies of objects below and to the right during near and distance viewing. In experimental trials, targets near her lower right visual field defect elicited copies sooner and more often. A man with bilateral occipital and other infarcts reported vertical doubling with either eye alone and during near vision testing.
       fr: Une femme ayant eu des infarctus occipitaux bilatéraux voyait plusieurs copies des objets en bas et à droite, de près comme de loin. Lors d’épreuves expérimentales, les cibles proches de son déficit du quadrant inférieur droit du champ visuel suscitaient des copies plus tôt et plus souvent. Un homme ayant eu des infarctus occipitaux bilatéraux et d’autres foyers décrivait un dédoublement vertical avec chaque œil seul ainsi que lors de l’examen de la vision de près.
@@ -29446,6 +29539,7 @@ associations:
     title: {en: Visual form agnosia after stroke, fr: Agnosie visuelle des formes après AVC}
     network: {en: Medial ventral occipitotemporal cortex, fr: Cortex occipitotemporal ventral médial}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: After bilateral medial occipitotemporal infarction involving the fusiform and lingual gyri, a man recognised only 3 of 12 real objects by sight. He distinguished irregular shapes on 73% of trials, compared with 97% in nine controls.
       fr: Après un infarctus occipitotemporal médial bilatéral touchant les gyrus fusiformes et linguaux, un homme ne reconnaissait à la vue que 3 objets réels sur 12. Il distinguait les formes irrégulières dans 73 % des essais, contre 97 % chez neuf témoins.
@@ -29565,6 +29659,7 @@ associations:
     title: {en: Oculopalatal tremor after sequential medullary infarcts, fr: Tremblement oculopalatin après des infarctus bulbaires successifs}
     network: {en: Medulla and inferior olives, fr: Bulbe rachidien et olives inférieures}
     laterality: bilateral
+    both_sides_injured: true
     undrawn: {en: both inferior olives, fr: les deux olives inférieures}
     finding:
       en: A 22-year-old woman had a right dorsolateral medullary infarct followed four months later by a left anteromedial medullary infarct. Bilateral palatal tremor and vertical pendular eye oscillations were documented six weeks after the second stroke. Both infarcts appeared to injure part of the inferior olive on their respective sides. Serial MRI showed no olivary hypertrophy over ten years.
@@ -30209,6 +30304,7 @@ associations:
     title: {en: Memory for an item and its context after hippocampal damage, fr: Mémoire d’un élément et de son contexte après atteinte hippocampique}
     network: {en: Medial temporal contributions to item–context memory, fr: Contributions temporales médiales à la mémoire des liens entre éléments et contexte}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Five adults with amnesia and bilateral hippocampal volume loss showed poorer item discrimination than controls with the same study exposure (52.0% versus 80.7%, hits minus false alarms). For correctly recognized words, the patients were also less accurate at identifying whether they had imagined an indoor or outdoor scene (62.7% versus 79.9%).
       fr: Chez cinq adultes amnésiques présentant une perte de volume hippocampique bilatérale, la discrimination des mots était moins bonne que chez les témoins exposés aux mots dans les mêmes conditions (52,0 % contre 80,7 %, réponses correctes moins fausses reconnaissances). Pour les mots correctement reconnus, ils identifiaient aussi moins précisément s’ils avaient imaginé une scène intérieure ou extérieure (62,7 % contre 79,9 %).
@@ -30406,6 +30502,7 @@ associations:
     title: {en: Horizontal saccadic hypermetria with bilateral fastigial-region injury, fr: Hypermétrie des saccades horizontales après atteinte fastigiale bilatérale}
     network: {en: Cerebellar calibration of rapid eye movements, fr: Calibration cérébelleuse des mouvements oculaires rapides}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Two adults with midline lesions involving both fastigial nuclei and the vermis overshot visual targets in both horizontal directions despite well-preserved smooth pursuit. After a deep cerebellar haemorrhage, oedema reached both fastigial nuclei in a third adult. Vermal lobules VI and VII were spared. He overshot horizontal targets on visually guided saccades, antisaccades and memory-guided saccades. In the memory task, corrections restored final accuracy to control levels.
       fr: Deux adultes ayant une lésion médiane des deux noyaux fastigiaux et du vermis dépassaient les cibles visuelles dans les deux directions horizontales, malgré une poursuite oculaire lente bien préservée. Chez un troisième adulte, après une hémorragie cérébelleuse profonde, l’œdème atteignait les deux noyaux fastigiaux. Les lobules vermiens VI et VII étaient épargnés. Le patient présentait une hypermétrie horizontale des saccades visuellement guidées, des antisaccades et des saccades guidées par la mémoire. Dans cette dernière épreuve, les corrections ramenaient la précision finale au niveau des témoins.
@@ -31320,6 +31417,7 @@ associations:
     title: {en: Reduced spontaneous facial movement after bilateral insular infarcts, fr: Réduction des mouvements faciaux spontanés après des infarctus insulaires bilatéraux}
     network: {en: Emotional facial motor control, fr: Contrôle moteur facial émotionnel}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A woman with acute infarcts involving both posterior insulae moved both sides of her lower face less during speech and spontaneous activity. Voluntary facial movements were normal on examination. Her symptoms resolved within days.
       fr: Chez une femme présentant des infarctus aigus touchant la partie postérieure des deux insulas, les deux côtés du bas du visage bougeaient moins spontanément et pendant la parole. Les mouvements faciaux volontaires étaient normaux à l’examen. Les symptômes ont disparu en quelques jours.
@@ -31341,6 +31439,7 @@ associations:
     title: {en: Loss of voluntary oropharyngeal movement after bilateral anterior opercular injury, fr: Perte des mouvements oropharyngés volontaires après une lésion bioperculaire antérieure}
     network: {en: Bilateral anterior frontal opercula, fr: Opercules frontaux antérieurs bilatéraux}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: After infarcts affecting both anterior opercula, adults lost voluntary control of facial, jaw, tongue and throat movements. A man with simultaneous bilateral infarcts could neither protrude his tongue nor swallow on command, yet swallowed, yawned and smiled spontaneously. Two patients with progressive disease and bilateral frontal atrophy also retained spontaneous smiling and yawning.
       fr: Après des infarctus touchant les deux opercules antérieurs, des adultes ont perdu le contrôle volontaire du visage, de la mâchoire, de la langue et du pharynx. Un homme ayant eu deux infarctus simultanés ne pouvait ni tirer la langue ni avaler sur commande, mais avalait, bâillait et souriait spontanément. Deux patients atteints d’une maladie progressive avec atrophie frontale bilatérale conservaient aussi le sourire spontané et le bâillement.
@@ -31367,6 +31466,7 @@ associations:
     title: {en: Loss of voluntary oropharyngeal movement after bilateral deep strokes, fr: Perte des mouvements oropharyngés volontaires après des AVC profonds bilatéraux}
     network: {en: Bilateral deep subcortical lesions, fr: Lésions sous-corticales profondes bilatérales}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: After successive infarcts of the left and right corona radiata, a man could not speak, open his mouth further or protrude his tongue, but could still yawn. Another could yawn and laugh despite being unable to chew or swallow on request. His new infarct lay at the right thalamic–capsular border, opposite an old left corona radiata infarct.
       fr: Après des infarctus successifs des couronnes rayonnantes gauche et droite, un homme ne pouvait plus parler, ouvrir davantage la bouche ni tirer la langue, mais pouvait encore bâiller. Un autre pouvait bâiller et rire malgré l’impossibilité de mâcher ou d’avaler sur commande. Son nouvel infarctus siégeait à la jonction thalamo-capsulaire droite, du côté opposé à un ancien infarctus de la couronne rayonnante gauche.
@@ -31887,6 +31987,7 @@ associations:
     title: {en: Reduced skin-conductance discrimination after bilateral ventromedial frontal injury, fr: Discrimination électrodermale réduite après lésion frontale ventromédiane bilatérale}
     network: {en: Ventromedial prefrontal contributions to threat learning, fr: Contributions préfrontales ventromédianes à l’apprentissage de la menace}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Eight adults with bilateral ventromedial prefrontal injury after aneurysm did not show a skin-conductance difference between a cue paired with an unpleasant stimulus and an unpaired cue. Ten adults with lesions outside prefrontal cortex and ten healthy adults showed this difference. The groups did not significantly differ in unconditioned response amplitude or in their available answers about the pairing after the task.
       fr: Chez huit adultes avec lésion préfrontale ventromédiane bilatérale après anévrisme, la réponse électrodermale ne différait pas entre un signal associé à un stimulus aversif et un signal non associé. Cette différence était présente chez dix adultes avec lésion hors du cortex préfrontal et dix adultes en bonne santé. Les groupes ne différaient pas significativement par l’amplitude de la réponse non conditionnée ni par les réponses disponibles sur l’association après l’épreuve.
@@ -31924,6 +32025,7 @@ associations:
     title: {en: Endorsing personal harm in moral dilemmas, fr: Approbation d’un préjudice dans les dilemmes moraux personnels}
     network: {en: Ventromedial prefrontal cortex, fr: Cortex préfrontal ventromédian}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Six Iowa adults with bilateral ventromedial prefrontal lesions more often endorsed harm to one person in high-conflict personal dilemmas to save others than 12 other-lesion and 12 healthy comparators (corrected p = 0.02 and 0.05, respectively). They all disapproved of harm in the low-conflict personal tasks. In a later Iowa series, nine patients endorsed more high-conflict choices overall, with no significant group interaction by type of harm or by who performed it. In a series of eight Italian adults with bilateral injury, patients endorsed more high-conflict personal choices than controls, and anticipatory skin conductance differed by response, with the increase before endorsement seen in controls and absent in patients.
       fr: Six adultes de l’Iowa avec lésions préfrontales ventromédianes bilatérales approuvaient plus souvent un préjudice envers une personne pour en sauver d’autres dans des dilemmes personnels très conflictuels que douze témoins avec autres lésions et douze témoins en bonne santé (p corrigés = 0,02 et 0,05, respectivement). Tous désapprouvaient le préjudice dans les dilemmes personnels peu conflictuels. Dans une autre série de l’Iowa, neuf patients approuvaient davantage les choix très conflictuels dans l’ensemble, sans interaction significative du groupe avec le type de préjudice ou l’auteur de l’acte. Dans une série de huit adultes italiens avec lésion bilatérale, les patients approuvaient davantage de choix personnels très conflictuels que les témoins. La conductance cutanée anticipatoire variait selon la réponse. La hausse avant l’approbation était observée chez les témoins et absente chez les patients.
@@ -31947,6 +32049,7 @@ associations:
     title: {en: Judging failed attempts to harm, fr: Jugement porté sur une tentative de nuire}
     network: {en: Ventromedial prefrontal cortex, fr: Cortex préfrontal ventromédian}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Nine Iowa adults with bilateral ventromedial prefrontal injury rated unsuccessful attempts to harm more permissible than seven other-lesion and eight healthy comparators (p = 0.001 and 0.00033). The groups did not significantly differ for accidental harm. Eight patients in the first Italian experiment rated unsuccessful attempts more permissible and accidental harm less permissible than either comparator group, after the reported Newman–Keuls tests.
       fr: Neuf adultes de l’Iowa avec lésion préfrontale ventromédiane bilatérale jugeaient les tentatives de nuire restées sans effet plus acceptables que sept témoins avec autres lésions et huit témoins en bonne santé (p = 0,001 et 0,00033). Il n’y avait pas de différence significative entre groupes pour les préjudices accidentels. Dans la première expérience italienne, huit patients jugeaient les tentatives sans effet plus acceptables et les préjudices accidentels moins acceptables que les deux groupes témoins, selon les tests de Newman–Keuls rapportés.
@@ -31969,6 +32072,7 @@ associations:
     title: {en: Less frequent endorsement of harm after bilateral hippocampal injury, fr: Approbation moins fréquente d’un préjudice après atteinte hippocampique bilatérale}
     network: {en: Hippocampal contributions to hypothetical decisions, fr: Contributions hippocampiques aux décisions hypothétiques}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Five men with selective bilateral hippocampal injury after autoimmune limbic encephalitis endorsed harming one person to save several in 33.8% of high-conflict personal dilemmas, compared with 65.0% in 11 matched healthy men (Šidák-adjusted p = 0.0001). The groups did not significantly differ on low-conflict personal, impersonal or nonmoral scenarios.
       fr: Cinq hommes avec atteinte hippocampique bilatérale sélective après encéphalite limbique auto-immune approuvaient le fait de nuire à une personne pour en sauver plusieurs dans 33,8 % des dilemmes personnels très conflictuels, contre 65,0 % chez onze témoins appariés (p = 0,0001 après correction de Šidák). Les groupes ne différaient pas de façon significative pour les scénarios personnels peu conflictuels, impersonnels ou non moraux.
@@ -32552,6 +32656,7 @@ associations:
     title: {en: Voluntary gaze after bilateral frontal haemorrhages, fr: Regard volontaire après des hémorragies frontales bilatérales}
     network: {en: Frontal eye fields, fr: Champs oculomoteurs frontaux}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A 52-year-old man with acute haemorrhage into bilateral frontal melanoma metastases made severely hypometric voluntary saccades and showed no smooth pursuit. Vestibular stimulation produced full eye movements with intact quick phases. Occasional saccades to visual and auditory stimuli were delayed and hypometric. Voluntary initiation partly returned after several days.
       fr: Chez un homme de 52 ans, une hémorragie aiguë dans des métastases frontales bilatérales de mélanome s’accompagnait de saccades volontaires très hypométriques et d’une absence de poursuite oculaire. La stimulation vestibulaire déclenchait des mouvements d’amplitude complète, avec des phases rapides préservées. Les rares saccades en réponse à des stimuli visuels ou auditifs étaient retardées et hypométriques. Le déclenchement volontaire a partiellement récupéré après quelques jours.
@@ -32574,6 +32679,7 @@ associations:
     title: {en: Voluntary gaze after bilateral frontoparietal infarction, fr: Regard volontaire après des infarctus frontopariétaux bilatéraux}
     network: {en: Frontal and parietal eye fields, fr: Champs oculomoteurs frontaux et pariétaux}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Two men developed acquired oculomotor apraxia after bilateral frontoparietal watershed infarcts. One moved his eyes spontaneously and in response to head rotation but could not look at an object on command or follow a moving light. His eye movements recovered by three months. In the other, electro-oculography documented abnormal horizontal and vertical saccades and absent pursuit at one week. Saccades were normal at six weeks, but pursuit was still absent.
       fr: Deux hommes ont présenté une apraxie oculomotrice acquise après des infarctus jonctionnels frontopariétaux bilatéraux. L’un bougeait les yeux spontanément et en réponse à la rotation de la tête, mais ne pouvait regarder un objet sur commande ni suivre un point lumineux mobile. Ses mouvements oculaires se sont normalisés en trois mois. Chez l’autre, l’électro-oculographie a révélé à une semaine des anomalies des saccades et une absence de poursuite dans les plans horizontal et vertical. À six semaines, les saccades étaient normales, mais la poursuite restait absente.
@@ -32598,6 +32704,7 @@ associations:
     title: {en: Voluntary gaze after sequential striatal infarcts, fr: Regard volontaire après des infarctus striataux successifs}
     network: {en: Caudate and putamen, fr: Noyau caudé et putamen}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A 60-year-old man could not shift gaze voluntarily in horizontal or vertical directions after a right caudoputaminal infarct and an older left putaminal infarct. The vestibulo-ocular reflex and occasional involuntary rightward saccades and smooth pursuit were present. He turned his head toward peripheral targets. Rightward saccades and pursuit were nearly normal by three months. Leftward and vertical movements remained impaired.
       fr: Après un infarctus caudoputaminal droit et un infarctus putaminal gauche plus ancien, un homme de 60 ans ne pouvait déplacer volontairement son regard ni à l’horizontale ni à la verticale. Le réflexe vestibulo-oculaire et quelques saccades et mouvements de poursuite involontaires vers la droite étaient présents. Il tournait la tête vers les cibles périphériques. Les saccades et la poursuite vers la droite étaient presque normales à trois mois. Les mouvements vers la gauche et dans le plan vertical restaient altérés.
@@ -33549,6 +33656,7 @@ associations:
     title: {en: Occipital injury with unawareness of visual loss, fr: Lésion occipitale avec méconnaissance de la perte visuelle}
     network: {en: Visual systems and deficit awareness, fr: Systèmes visuels et conscience du déficit}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: In a four-person adult series, visual unawareness accompanied bilateral posterior injury, including sequential haemorrhages or infarcts. A separate man denied impaired vision after a new right parieto-occipital haemorrhage on a background of chronic left posterior injury. A comparison of 16 published cases with reflected visual-field control lesions found more lateral extrastriate, temporal and temporoparietal injury in the Anton cases.
       fr: Dans une série de quatre adultes, la méconnaissance de la perte visuelle accompagnait des lésions postérieures bilatérales, dont des hémorragies ou des infarctus successifs. Un autre patient niait ses difficultés visuelles après une nouvelle hémorragie pariéto-occipitale droite sur des séquelles postérieures gauches. Une comparaison de seize cas publiés avec des lésions de témoins ayant un déficit du champ visuel, reflétées dans l’hémisphère opposé, montrait davantage d’atteintes extrastriées latérales, temporales et temporopariétales dans le syndrome d’Anton.
@@ -33638,13 +33746,13 @@ associations:
     undrawn: {en: medial orbitofrontal cortex on both sides and right anterior orbitofrontal cortex, fr: cortex orbitofrontal médial des deux côtés et cortex orbitofrontal antérieur droit}
     finding:
       en: Compared with 608 control lesions, 40 lesions associated with obsessive-compulsive or related symptoms affected more of the orbitofrontal cortex on both sides, including the gyri recti, and the superior and middle parts of the right temporal pole. The regions identified varied when the authors separated cases by cause or symptom type.
-      fr: Par rapport aux 608 lésions témoins, les 40 lésions associées à des symptômes obsessionnels compulsifs ou apparentés touchaient davantage le cortex orbitofrontal des deux côtés, dont les gyrus droits, ainsi que les parties supérieure et moyenne du pôle temporal droit. Les régions identifiées variaient selon la cause ou le type de symptômes.
+      fr: Par rapport aux 608 lésions témoins, les 40 lésions associées à des symptômes obsessionnels compulsifs ou apparentés touchaient davantage le cortex orbitofrontal des deux côtés, dont les gyrus rectus, ainsi que les parties supérieure et moyenne du pôle temporal droit. Les régions identifiées variaient selon la cause ou le type de symptômes.
     limitation:
       en: Only 40 of 129 cases had usable images, including the right contusion but excluding the left infarct described separately. Scans were obtained in adulthood. Injury could occur at any age. Causes and delays varied. Two patients had related disorders. The stroke and tumour control datasets lacked psychiatric assessments. The analysis adjusted for lesion size and cause. Table S6 used a false discovery rate of 10%. A separate methods passage specified 5%. Some subgroup comparisons were uncorrected.
       fr: Seuls 40 des 129 cas avaient des images exploitables. La contusion droite en faisait partie, l’infarctus gauche décrit séparément en était exclu. L’imagerie était réalisée à l’âge adulte mais la lésion pouvait survenir à tout âge. Les causes et les délais variaient. Deux patients avaient des troubles apparentés. Les données des témoins ayant eu un AVC ou une tumeur ne comportaient pas d’évaluation psychiatrique. L’analyse tenait compte de la taille et de la cause des lésions. Le tableau S6 retenait un taux de fausses découvertes de 10 %. Un autre passage des méthodes indiquait 5 %. Certaines comparaisons entre sous-groupes n’étaient pas corrigées pour les tests multiples.
     mapping_note:
       en: Both gyri recti and the right temporal pole approximate the regions marked significant in Table S6. The temporal parcel exceeds the two subdivisions. No parcel isolates the other orbital sites.
-      fr: Les deux gyrus droits et le pôle temporal droit situent approximativement les régions significatives du tableau S6. La parcelle temporale dépasse les deux subdivisions. Aucune parcelle n’isole les autres sites orbitofrontaux.
+      fr: Les deux gyrus rectus et le pôle temporal droit situent approximativement les régions significatives du tableau S6. La parcelle temporale dépasse les deux subdivisions. Aucune parcelle n’isole les autres sites orbitofrontaux.
     mappings:
       - {region: 'destrieux:left:31', source_name: G_rectus}
       - {region: 'destrieux:right:31', source_name: G_rectus}
@@ -33657,6 +33765,7 @@ associations:
     title: {en: Amygdala involvement with broader cortical injury, fr: Atteinte amygdalienne avec lésions corticales associées}
     network: {en: Bilateral amygdala and temporal-insular regions, fr: Amygdales bilatérales et régions temporales et insulaires}
     laterality: bilateral
+    both_sides_injured: true
     undrawn: {en: bilateral temporal and insular cortex, fr: cortex temporaux et insulaires des deux côtés}
     finding:
       en: The adult case showed oral exploration, pica, difficulty recognising familiar objects, altered emotional and sexual behaviour, and receptive aphasia. MRI showed enhancement in the basolateral portions of both amygdalae and in bilateral temporal and insular cortex, with additional signal changes in the hippocampi and posterior parahippocampal gyri.
@@ -33682,6 +33791,7 @@ associations:
     title: {en: Hippocampal injury after encephalitis and status epilepticus, fr: Atteinte hippocampique après encéphalite et état de mal épileptique}
     network: {en: Bilateral hippocampal regions, fr: Régions hippocampiques bilatérales}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: After recovery from status epilepticus, one adult showed hyperphagia, hypersexuality, excessive visual exploration and severe memory impairment. During status, MRI showed bilateral hippocampal swelling that was most marked in CA1. Follow-up showed bilateral hippocampal atrophy and cognitive impairment persisted at six months.
       fr: Après la résolution de l’état de mal épileptique, un adulte présentait une hyperphagie, une hypersexualité, une exploration visuelle excessive et des troubles mnésiques sévères. Pendant l’état de mal, l’IRM montrait un gonflement des deux hippocampes, prédominant dans CA1. Le suivi montrait une atrophie hippocampique bilatérale et les troubles cognitifs persistaient à six mois.
@@ -33704,6 +33814,7 @@ associations:
     title: {en: Bilateral temporal injury after encephalitis, fr: Atteinte temporale bilatérale après encéphalite}
     network: {en: Bilateral temporal lobes, fr: Lobes temporaux bilatéraux}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: After confirmed herpes simplex encephalitis, one adult developed hyperorality, hyperphagia, excessive visual exploration, hypersexuality and prosopagnosia, with bilateral temporal necrotic scars on follow-up MRI. Another adult with presumed herpes simplex encephalitis had hyperphagia, pica, hypersexuality and reduced emotional reactivity with bilateral frontotemporal MRI changes.
       fr: Après une encéphalite herpétique confirmée, une adulte présentait une hyperoralité, une hyperphagie, une exploration visuelle excessive, une hypersexualité et une prosopagnosie, avec des séquelles nécrotiques temporales bilatérales à l’IRM de suivi. Un autre adulte, après une encéphalite herpétique présumée, présentait une hyperphagie, un pica, une hypersexualité et une réactivité émotionnelle diminuée, avec des anomalies IRM frontotemporales bilatérales.
@@ -34220,6 +34331,7 @@ associations:
     title: {en: Scene rotation with bilateral occipital infarcts, fr: Bascule de la scène avec infarctus occipitaux bilatéraux}
     network: {en: Occipital cortex, fr: Cortex occipital}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: In a six-patient series, one adult with bilateral occipital infarcts saw the right visual field upside down and the left field rotated 45–90° anticlockwise. Another adult with bilateral occipital infarcts saw the entire scene upside down for about 30 minutes after an episode of vertigo.
       fr: Dans une série de six patients, un adulte présentant des infarctus occipitaux bilatéraux voyait le champ visuel droit à l’envers et le champ gauche tourné de 45 à 90° dans le sens antihoraire. Un autre adulte présentant des infarctus occipitaux bilatéraux a vu toute la scène à l’envers pendant environ 30 minutes après un épisode de vertige.
@@ -34268,6 +34380,7 @@ associations:
     title: {en: Completing multiple errands, fr: Mener à bien plusieurs commissions}
     network: {en: Ventromedial prefrontal cortex, fr: Cortex préfrontal ventromédian}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: On the shopping-mall Multiple Errands Test, nine adults with bilateral ventromedial prefrontal injury made more total errors and completed fewer errands without errors than 20 healthy controls and 17 adults with lesions outside the prefrontal cortex.
       fr: À l’épreuve des commissions multiples en centre commercial, neuf adultes avec lésions préfrontales ventromédianes bilatérales ont commis davantage d’erreurs au total et réalisé moins de commissions sans erreur que 20 témoins sains et 17 adultes avec lésions extrapréfrontales.
@@ -34289,6 +34402,7 @@ associations:
     title: {en: Incidental object use after bifrontal infarction, fr: Utilisation incidente d’objets après un infarctus bifrontal}
     network: {en: Inferomedial frontal and right striatal injury, fr: Atteinte frontale inféromédiale et striatale droite}
     laterality: bilateral
+    both_sides_injured: true
     undrawn: {en: bilateral inferomedial frontal cortex, fr: cortex frontal inféromédial bilatéral}
     finding:
       en: After a bilateral inferomedial frontal infarct that also involved the right caudate head and putamen, a 52-year-old man used nearby objects during conversation and cognitive testing without being asked to use them. At his first incidental testing session, 13 of 23 episodes were coherent object use, including writing with a pen or dealing cards.
@@ -34336,6 +34450,7 @@ associations:
     title: {en: Object use after bilateral supplementary motor injury, fr: Utilisation d’objets après lésion bilatérale des aires motrices supplémentaires}
     network: {en: Medial frontal cortex, fr: Cortex frontal médial}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A man showed severe utilization behaviour after a stroke involving both supplementary motor areas. The symmetrical medial frontal lesions spared the lateral premotor cortices, cingulate gyri and corpus callosum.
       fr: Un homme présentait un comportement d’utilisation marqué après un AVC touchant les deux aires motrices supplémentaires. Les lésions frontales médiales symétriques épargnaient les cortex prémoteurs latéraux, les gyri cingulaires et le corps calleux.
@@ -34379,6 +34494,7 @@ associations:
     title: {en: Eyelid-opening apraxia after bilateral paramedian thalamic infarction, fr: Apraxie de l’ouverture des paupières après un infarctus thalamique paramédian bilatéral}
     network: {en: Bilateral paramedian thalamic injury, fr: Atteinte thalamique paramédiane bilatérale}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Two women had difficulty initiating eyelid opening after acute basilar-tip occlusion. MRI showed bilateral paramedian thalamic infarction in both patients and additional midbrain infarction in one. After thrombectomy, that patient was alert and could keep her eyes open after the examiner raised her eyelids.
       fr: Deux femmes avaient du mal à amorcer l’ouverture des paupières après une occlusion aiguë du sommet du tronc basilaire. L’IRM montrait un infarctus thalamique paramédian bilatéral chez les deux patientes et un infarctus mésencéphalique associé chez l’une d’elles. Après la thrombectomie, cette patiente était vigilante et pouvait garder les yeux ouverts après que l’examinateur avait soulevé ses paupières.
@@ -34641,6 +34757,7 @@ associations:
     title: {en: Persistent autobiographical loss after temporopolar injury, fr: Perte persistante de souvenirs autobiographiques après atteinte temporopolaire}
     network: {en: Anterior temporal cortex, fr: Cortex temporal antérieur}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Four years after a severe head injury, a man with damage to both temporal poles scored 0 of 9 for childhood incidents and 0 of 9 for early-adult incidents on the Autobiographical Memory Interview. He scored 6 of 9 for the postinjury period. A second patient with bilateral anterior temporal injury after probable herpes simplex encephalitis also lost personal episodes back to childhood. In both cases, recall of personal facts was less impaired than recall of specific events.
       fr: Quatre ans après un traumatisme crânien grave, un homme présentant une atteinte des deux pôles temporaux a obtenu 0 sur 9 pour les épisodes de l’enfance et 0 sur 9 pour ceux du début de l’âge adulte à l’entretien de mémoire autobiographique. Il a obtenu 6 sur 9 pour la période post-traumatique. Une seconde patiente présentant une atteinte temporale antérieure bilatérale après une encéphalite herpétique probable avait également perdu des souvenirs d’épisodes personnels remontant à l’enfance. Chez les deux patients, le rappel des faits personnels était moins altéré que celui des événements précis.
@@ -34665,6 +34782,7 @@ associations:
     title: {en: Autobiographical gaps after CASPR2 limbic encephalitis, fr: Lacunes autobiographiques après encéphalite limbique à anticorps anti-CASPR2}
     network: {en: Hippocampal regions, fr: Régions hippocampiques}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: Two men with limbic encephalitis attributed to CASPR2 antibodies had bilateral hippocampal MRI hyperintensity, impaired autobiographical event recall and preserved performance on standard new-learning tests. After two years, the first still could not recall events from roughly the year before admission for generalised seizures, although his scores for recent events on the Autobiographical Memory Interview had normalised. The second reported gaps reaching back more than 30 years, which remained at the 13-year follow-up.
       fr: Deux hommes présentant une encéphalite limbique attribuée à des anticorps anti-CASPR2 avaient des hypersignaux hippocampiques bilatéraux à l’IRM, un rappel altéré des événements autobiographiques et des performances préservées aux épreuves usuelles d’apprentissage. À deux ans, le premier ne se rappelait toujours pas les événements survenus pendant environ l’année précédant son hospitalisation pour crises généralisées, bien que ses scores pour les événements récents à l’entretien de mémoire autobiographique se soient normalisés. Le second signalait des lacunes remontant à plus de trente ans, toujours présentes au suivi à treize ans.
@@ -34687,6 +34805,7 @@ associations:
     title: {en: Persistent autobiographical memory loss after medial thalamic injury, fr: Perte persistante de souvenirs autobiographiques après atteinte thalamique médiale}
     network: {en: Medial thalamic regions, fr: Régions thalamiques médiales}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A 33-year-old man lost remote autobiographical memories after an acute right medial thalamic lesion on a background of older bilateral thalamic lesions. He scored 0 of 9 for childhood incidents on the Autobiographical Memory Interview at two assessments, including formal follow-up at 12 months. His everyday new learning remained normal at 18 months. Two other adults had persistent autobiographical recall deficits after bilateral medial or paramedian thalamic infarcts.
       fr: Un homme de 33 ans a perdu des souvenirs autobiographiques anciens après une lésion thalamique médiale droite aiguë, sur un fond de lésions thalamiques bilatérales anciennes. Il a obtenu 0 sur 9 pour les épisodes de l’enfance à l’entretien de mémoire autobiographique lors de deux évaluations, dont le bilan formel à douze mois. L’apprentissage au quotidien restait normal à dix-huit mois. Deux autres adultes présentaient un déficit persistant du rappel autobiographique après des infarctus thalamiques bilatéraux médiaux ou paramédians.
@@ -34862,6 +34981,7 @@ associations:
     title: {en: Palilalia after bilateral paramedian infarcts, fr: Palilalie après des infarctus paramédians bilatéraux}
     network: {en: 'Medial thalamus, subthalamus and midbrain', fr: 'Thalamus médial, région sous-thalamique et mésencéphale'}
     laterality: bilateral
+    both_sides_injured: true
     undrawn: {en: bilateral subthalamic regions, fr: régions sous-thalamiques des deux côtés}
     finding:
       en: Two months after stroke, a 62-year-old man involuntarily repeated syllables, words and occasional phrases in spontaneous speech and replies. His speech became faster and quieter during the repetitions, which were uncommon when he repeated the examiner’s words. MRI showed infarcts affecting the medial thalamus, subthalamus and midbrain on both sides.
@@ -34887,6 +35007,7 @@ associations:
     title: {en: Palilalia with bilateral pallidal injury, fr: Palilalie avec atteinte pallidale bilatérale}
     network: {en: Globus pallidus, fr: Globus pallidus}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: 'At examination three years after severe respiratory acidosis, a man with parkinsonism had palilalia, hypophonia, speech festination and speech freezing. MRI showed symmetric pallidal lesions, described as predominantly involving the external segments.'
       fr: 'Trois ans après une acidose respiratoire sévère, l’examen d’un homme présentant un syndrome parkinsonien relevait une palilalie, une hypophonie, une festination et des blocages de la parole. L’IRM montrait des lésions pallidales symétriques à prédominance externe.'
@@ -34949,6 +35070,7 @@ associations:
     title: {en: Steady-rate palilalia during inflammatory brain disease, fr: Palilalie à débit constant au cours d’une atteinte cérébrale inflammatoire}
     network: {en: Multifocal inflammatory changes and bilateral temporal atrophy, fr: Anomalies inflammatoires multifocales et atrophie temporale bilatérale}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: During a relapse a year after encephalitis, a woman repeated her own words and phrases at a steady rate and loudness. MRI showed confluent white matter lesions in left frontal, parietal and occipital regions extending through the splenium into the right parietal region. The left putamen was also affected. She could be interrupted and did not repeat during counting or recitation from memory.
       fr: Lors d’une rechute un an après une encéphalite, une femme répétait ses propres mots et groupes de mots à débit et à intensité constants. L’IRM montrait des lésions confluentes de la substance blanche frontale, pariétale et occipitale gauche s’étendant par le splénium à la région pariétale droite. Le putamen gauche était aussi atteint. L’examinateur pouvait l’interrompre. Elle ne se répétait ni en comptant ni en récitant de mémoire.
@@ -35653,7 +35775,7 @@ associations:
       fr: Les cinq patients ont été évalués plus de dix ans après un AVC, une anoxie ou un anévrisme. Un patient à la stéréopsie intacte avait aussi une atteinte pariétale postérieure droite, attribuée à une anoxie. Les comparaisons lésionnelles ne comportaient ni correction statistique ni ajustement sur le volume. Dans la série suivante, 18 patients ont été testés, surtout 6 à 9 semaines après l’AVC. Le tableau 1 donne les résultats de stéréopsie de 16 patients. Ailleurs, la stéréopsie était altérée dans huit des 12 cas de lésion extrastriée droite aiguë. Sur 100 cas vasculaires, 12 percevaient mal le relief, dont trois avec lésions gauches. Aucun élément n’y indiquait une origine angulaire ou pariétale postérieure. Onze mois après une hémorragie occipito-pariétale droite, un homme voyait à plat malgré une stéréopsie locale préservée et globale presque normale. La fusion binoculaire était très altérée.
     mapping_note:
       en: The two right gyri mark parts of the extensive unilateral lesion attributed to an aneurysm. Frontal, temporal and postcentral regions were also involved. The series did not isolate either gyrus.
-      fr: Les deux gyri droits repèrent une partie de la lésion unilatérale étendue associée à un anévrisme. Elle touchait aussi les régions frontale, temporale et postcentrale. La série n’isole aucun des deux gyri.
+      fr: Les deux gyrus rectus repèrent une partie de la lésion unilatérale étendue associée à un anévrisme. Elle touchait aussi les régions frontale, temporale et postcentrale. La série n’isole aucun des deux gyri.
     mappings:
       - {region: 'destrieux:right:25', source_name: G_pariet_inf-Angular}
       - {region: 'destrieux:right:26', source_name: G_pariet_inf-Supramar}
@@ -35691,6 +35813,7 @@ associations:
     title: {en: Poor binocular stereopsis after bilateral occipitoparietal infarcts, fr: Stéréopsie réduite après des infarctus occipito-pariétaux bilatéraux}
     network: {en: Bilateral occipitoparietal junction, fr: Jonction occipito-pariétale bilatérale}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A woman with three watershed infarcts affecting both occipitoparietal regions saw only the first two TNO screening images despite normal acuity. In a separate comparison, a man with bilateral posterior parietal injury saw only dots in random-dot stereograms. A man with predominantly ventral occipitotemporal damage detected the figures despite severe difficulty sorting hues.
       fr: Après trois infarctus jonctionnels touchant les deux régions occipito-pariétales, une femme ne voyait que les deux premières images de dépistage du TNO malgré une acuité normale. Dans une autre étude, un homme atteint de lésions pariétales postérieures bilatérales ne voyait que les points des stéréogrammes à points aléatoires. Un autre, aux lésions surtout occipitotemporales ventrales, détectait les figures malgré de grandes difficultés à classer les teintes.
@@ -35865,6 +35988,7 @@ associations:
     title: {en: Vergence deficits after bilateral thalamic infarction, fr: Troubles de la vergence après infarctus thalamique bilatéral}
     network: {en: Thalamic and midbrain control of near fixation, fr: Contrôle thalamique et mésencéphalique de la fixation de près}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A man with bilateral thalamic infarction extending into the rostral medial midbrain had impaired convergence and downgaze palsy, both resolved by five weeks. Another patient had a selective loss of vergence control after bilateral paramedian thalamic infarction. Ten days after admission, his eyes were turned inward at near and at distance, with limited abduction, and neither eye adducted on attempted convergence. MRI showed no midbrain lesion in that patient, whose pupils constricted to light but not on attempted convergence.
       fr: Un homme présentant un infarctus thalamique bilatéral étendu à la partie médiale du mésencéphale rostral avait une convergence perturbée et une paralysie du regard vers le bas, toutes deux résolues à cinq semaines. Chez un autre patient, la commande de la vergence était sélectivement atteinte après un infarctus thalamique paramédian bilatéral. Dix jours après l’admission, ses yeux étaient déviés en dedans de près comme de loin, l’abduction était limitée et aucun des deux yeux ne se portait en adduction lors d’un effort de convergence. L’IRM ne montrait pas de lésion mésencéphalique et les pupilles se contractaient à la lumière, mais pas lors de l’effort de convergence.
@@ -36213,6 +36337,7 @@ associations:
     title: {en: Nihilistic delusions in semantic dementia, fr: Délire de négation au cours d’une démence sémantique}
     network: {en: Anterior temporal lobes, fr: Lobes temporaux antérieurs}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A woman with semantic dementia was convinced she was dying from within and once believed she had died and come back to life. She could no longer identify major organs from their names or pictures. MRI showed bilateral anterior temporal atrophy, more pronounced on the left.
       fr: Une femme atteinte de démence sémantique était persuadée de mourir de l’intérieur. Elle a cru à un moment être morte puis revenue à la vie. Elle ne parvenait plus à identifier les principaux organes à partir de leur nom ou d’une image. L’IRM montrait une atrophie temporale antérieure bilatérale prédominant à gauche.
@@ -36233,6 +36358,7 @@ associations:
     title: {en: Intermittent misidentification of a spouse after head injury, fr: Fausse identification intermittente du conjoint après traumatisme crânien}
     network: {en: Frontal poles and right temporal pole, fr: Pôles frontaux et pôle temporal droit}
     laterality: bilateral
+    both_sides_injured: true
     undrawn: {en: Right dorsolateral prefrontal region, fr: Région préfrontale dorsolatérale droite}
     finding:
       en: Six weeks after severe head injury, a man reported daily episodes in which he believed an impostor had replaced his wife. They seemed to occur when she stood to his left. He did not have this belief when they spoke by telephone. CT showed injury to both frontal poles, the right dorsolateral prefrontal region and the right temporal pole.
@@ -36417,6 +36543,7 @@ associations:
     title: {en: Intermittent fever with hypothalamic injury, fr: Fièvre intermittente et atteinte hypothalamique}
     network: {en: Hypothalamic thermoregulation, fr: Thermorégulation hypothalamique}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A man had intermittent fever during rehabilitation 30 months after an intracerebral and intraventricular haemorrhage. MRI showed hypothalamic injury as well as bilateral medial temporal and basal ganglia lesions. Another man had fever before a chordoid glioma extending into the third ventricle and hypothalamus was diagnosed, and again after subtotal resection.
       fr: Un homme présentait une fièvre intermittente en rééducation 30 mois après une hémorragie intracérébrale et intraventriculaire. L’IRM montrait une atteinte hypothalamique et des lésions bilatérales des régions temporales médiales et des noyaux gris centraux. Un autre homme a présenté une fièvre avant le diagnostic d’un gliome chordoïde s’étendant au troisième ventricule et à l’hypothalamus, puis de nouveau après une résection subtotale.
@@ -36521,6 +36648,7 @@ associations:
     title: {en: Errors within words despite normal cancellation, fr: Erreurs à l’intérieur des mots malgré un barrage normal}
     network: {en: Bilateral parietal and occipital cortex, fr: Cortex pariétal et occipital bilatéral}
     laterality: bilateral
+    both_sides_injured: true
     undrawn: {en: Left inferior parietal lobule and right lateral occipital cortex, fr: Lobule pariétal inférieur gauche et cortex occipital latéral droit}
     finding:
       en: After bilateral infarcts, one man often substituted or omitted letters on the left of horizontal words and pseudowords. Moving the items across the screen hardly changed the pattern. He showed no left neglect on cancellation. MRI showed extensive left parietal and medial occipital injury and smaller right angular and occipital lesions.
@@ -36624,6 +36752,7 @@ associations:
     title: {en: Word recall over a week in limbic encephalitis, fr: Rappel de mots à une semaine dans l’encéphalite limbique}
     network: {en: Medial temporal memory system, fr: Système mnésique temporal médial}
     laterality: bilateral
+    both_sides_injured: true
     undrawn: {en: additional bilateral medial temporal abnormalities, fr: autres anomalies temporales médiales bilatérales}
     finding:
       en: A man with probable paraneoplastic limbic encephalitis and frequent seizures recalled as many words as his brother after two hours. A week later he recalled none of ten words and his brother recalled eight. MRI showed bilateral medial temporal abnormalities including high signal in both amygdalae. A second man had bilateral medial temporal swelling and normal verbal recall at 30 minutes but poor retention at one week.
@@ -37174,6 +37303,7 @@ associations:
     title: {en: Persistent joking after successive right frontal and left caudate injuries, fr: Plaisanteries persistantes après des lésions successives du lobe frontal droit et du noyau caudé gauche}
     network: {en: Right superior frontal gyrus and left caudate head, fr: Gyrus frontal supérieur droit et tête du noyau caudé gauche}
     laterality: bilateral
+    both_sides_injured: true
     finding:
       en: A man with an old right superior frontal lesion began joking constantly around the time of a new infarct in the left caudate head. He laughed at his own jokes. He identified the punchlines of 16 jokes on a test but found none of them funny.
       fr: Un homme porteur d’une ancienne lésion du gyrus frontal supérieur droit s’est mis à plaisanter sans cesse à l’époque d’un nouvel infarctus de la tête du noyau caudé gauche. Il riait de ses propres plaisanteries. Lors d’une épreuve, il a reconnu la chute de 16 histoires drôles sans les trouver amusantes.
@@ -37194,6 +37324,7 @@ associations:
     title: {en: Disregard for others after head injury, fr: Indifférence aux conséquences pour autrui après un traumatisme crânien}
     network: {en: Both orbitofrontal cortices and left temporal lobe, fr: Cortex orbitofrontaux et lobe temporal gauche}
     laterality: bilateral
+    both_sides_injured: true
     undrawn: {en: left temporal injury with suspected amygdala involvement, fr: lésion temporale gauche avec atteinte possible de l’amygdale}
     finding:
       en: A previously nonaggressive man repeatedly assaulted others and showed little remorse after head injury. CT showed bilateral orbitofrontal and left temporal damage. In short stories he identified one of 11 violations of social norms. A patient with severe executive problems but no comparable change in conduct identified all 11.
@@ -37370,7 +37501,7 @@ associations:
       fr: Cinq lésions préfrontales étaient bilatérales et trois droites, de 1,8 à 25,4 ans après un anévrisme de l’artère communicante antérieure. Certaines s’étendaient au prosencéphale basal. Deux lésions temporales médiales ont été présumées. Ce groupe pourrait recouper la série antérieure de patients amnésiques. Dans une autre étude utilisant des mots neutres comme indices, cinq patients évalués 10 à 38 ans après chirurgie d’un méningiome ou hémorragie anévrismale donnaient une proportion de détails propres à l’événement comparable à celle des témoins toutes périodes confondues, futur compris. Seule la deuxième étude corrigeait les tests comportementaux pour les comparaisons multiples. Aucune des deux études ne rapporte de cartographie corrigée ni d’ajustement sur le volume lésionnel.
     mapping_note:
       en: The straight gyri mark the medial orbital region (area 11) within the broader ventromedial injury. The descriptive overlap also involved areas 10 and 32. No individual gyrus was tested separately.
-      fr: Les gyri droits situent la partie orbitaire médiale (aire 11) d’une atteinte ventromédiale plus étendue. Le recouvrement descriptif concernait aussi les aires 10 et 32. Aucun gyrus n’a été testé séparément.
+      fr: Les gyrus rectus situent la partie orbitaire médiale (aire 11) d’une atteinte ventromédiale plus étendue. Le recouvrement descriptif concernait aussi les aires 10 et 32. Aucun gyrus n’a été testé séparément.
     mappings:
       - {region: 'destrieux:left:31', source_name: G_rectus}
       - {region: 'destrieux:right:31', source_name: G_rectus}

@@ -9,15 +9,17 @@ After a brain lesion, a person may have difficulty organising the finger movemen
 
 ## Brain regions associated with tactile apraxia
 
-Published studies of patients associate tactile apraxia with damage to the left superior parietal lobule, left intraparietal and transverse parietal sulci and right postcentral gyrus. This page summarises 2 findings from 1 case series and 2 case reports.
+One case series (n = 2) describes tactile apraxia with damage to the left superior parietal lobule and left intraparietal and transverse parietal sulci. One further patient had damage to the right postcentral gyrus.
+
+This page summarises 2 findings from 1 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=tactile-apraxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior parietal lobule | Parietal | Left | [Right-hand exploration after left parietal infarction](#tactile-apraxia-left-parietal) |
-| Intraparietal and transverse parietal sulci | Parietal | Left | [Right-hand exploration after left parietal infarction](#tactile-apraxia-left-parietal) |
-| Postcentral gyrus | Parietal | Right | [Left-hand exploration with and without postcentral hand area injury](#tactile-apraxia-right-postcentral) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior parietal lobule, left | [Right-hand exploration after left parietal infarction](#tactile-apraxia-left-parietal): 1 case series (n = 2) |
+| Intraparietal and transverse parietal sulci, left | [Right-hand exploration after left parietal infarction](#tactile-apraxia-left-parietal): 1 case series (n = 2) |
+| Postcentral gyrus, right | [Left-hand exploration with and without postcentral hand area injury](#tactile-apraxia-right-postcentral): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

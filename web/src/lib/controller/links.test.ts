@@ -21,7 +21,7 @@ import type {
   SurfaceColor,
 } from '../types/index.ts';
 import { readRepoJson } from '../../../test/repo.ts';
-import type { PlacedCoordinate } from '../state/lesion.svelte.ts';
+import type { LesionMode, PlacedCoordinate } from '../state/lesion.svelte.ts';
 import type { SectionRequest } from '../state/section-request.svelte.ts';
 import { createScene } from './excursion-test-support.ts';
 import { createLinks } from './links.ts';
@@ -83,7 +83,7 @@ function setup(
   // The lesion store as links reads and restores it.
   const lesion = {
     sphere: null as { centre: readonly [number, number, number]; radius: number } | null,
-    mode: 'lesion' as const,
+    mode: 'lesion' as LesionMode,
     selectedTract: null as string | null,
     heldOpacity: null as number | null,
     restore: vi.fn(),
@@ -410,6 +410,36 @@ describe('another subject', () => {
     expect(opened.session.state.notice).toBeNull();
   });
 
+  it.each(['mni152', SCAN_ANATOMY])(
+    'LINK-06 leaves a simulated lesion, whose coordinates are this brain’s, and says so on %s',
+    async (to) => {
+      const from = setup();
+      from.lesion.sphere = { centre: [-46, 14, 16], radius: 12 };
+      from.lesion.mode = 'functions';
+      from.lesion.selectedTract = 'af-left';
+      const { lesion, session } = await choose(from, to);
+      const { state } = decodeState(from.calls[1]![1] as string);
+      expect(Object.keys(state).filter((key) => key.startsWith('lesion'))).toEqual([]);
+      expect(lesion.restore).not.toHaveBeenCalled();
+      expect(session.state.notice).toMatchObject({
+        kind: 'info',
+        text: 'Simulated lesion removed.',
+      });
+    },
+  );
+
+  it('LINK-06 takes a published coordinate along, and speaks of no lesion', async () => {
+    const from = setup();
+    from.lesion.sphere = { centre: [-46, 14, 16], radius: 5 };
+    from.lesion.coordinate = { entered: [-42, 22, 6], space: 'mni152nlin2009casym' };
+    from.links.switchAnatomy('mni152');
+    expect(from.page.history.state).toMatchObject({ lesion: false });
+    expect(decodeState(from.calls[1]![1] as string).state).toMatchObject({
+      coordinate: [-42, 22, 6],
+      coordinateSpace: 'mni152nlin2009casym',
+    });
+  });
+
   it.each([
     { deficit: 'aphasia', on: 'has', internal: false, log: ['forget', 'keep hidden'] },
     { deficit: 'elsewhere', on: 'lacks', internal: true, log: ['forget', 'keep hidden'] },
@@ -490,11 +520,12 @@ describe('another subject', () => {
     });
   });
 
-  it('opens the scan again on its staged lobules, keeping the atlas and the view', () => {
-    const { links, calls } = setup(
+  it('opens the scan again on its staged lobules, keeping the atlas, the view and a lesion', () => {
+    const { links, calls, lesion } = setup(
       { anatomy: 'your-scan', atlas: 'destrieux', detail: 'aseg', view: 'left' },
       'your-scan',
     );
+    lesion.sphere = { centre: [-46, 14, 16], radius: 12 };
     links.showStaged('lobules');
     expect(calls.map(([kind]) => kind)).toEqual(['cancel', 'replace', 'reload']);
     const { state } = decodeState(calls[1]![1] as string);
@@ -503,6 +534,7 @@ describe('another subject', () => {
       atlas: 'destrieux',
       detail: 'subregions',
       view: 'left',
+      lesion: { centre: [-46, 14, 16], radius: 12 },
     });
   });
 

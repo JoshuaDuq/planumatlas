@@ -176,7 +176,7 @@ describe('other tabs', () => {
       .toBe('Post-stroke hemiparesis');
     await expect
       .poll(() => detail().querySelectorAll('article.association summary').length)
-      .toBe(4);
+      .toBe(5);
   });
 
   test('a lesson’s notes stay as the reader left them from landmark to landmark, and while another region is open', async () => {

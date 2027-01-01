@@ -9,16 +9,16 @@ Brain injury can disrupt the regulation of body temperature. Clinicians consider
 
 ## Brain regions associated with central fever
 
-Published studies of patients associate central fever with damage to the left and right pontine territory and left and right hypothalamus (excluding mammillary nuclei). This page summarises 3 findings from 1 lesion-mapping study, 2 case series and 4 case reports.
+The lesion-mapping evidence on central fever is not mapped to a region: [Central and infectious fever after intracerebral haemorrhage](#central-fever-haemorrhage) (one lesion-mapping study, n = 204). The mapped evidence is limited to single cases, with damage to the hypothalamus (excluding mammillary nuclei) on both sides, and to the pontine territory on one or both sides.
 
-No region is mapped for [Central and infectious fever after intracerebral haemorrhage](#central-fever-haemorrhage).
+This page summarises 3 findings from 1 lesion-mapping study, 2 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=central-fever).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pontine territory | Brainstem | Left and right | [Hyperthermia after pontine haemorrhage](#central-fever-pontine-haemorrhage) |
-| Hypothalamus (excluding mammillary nuclei) | Diencephalon | Left and right | [Intermittent fever with hypothalamic injury](#central-fever-hypothalamic-injury) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pontine territory, left and right | [Hyperthermia after pontine haemorrhage](#central-fever-pontine-haemorrhage): 2 case reports |
+| Hypothalamus (excluding mammillary nuclei), left and right | [Intermittent fever with hypothalamic injury](#central-fever-hypothalamic-injury): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

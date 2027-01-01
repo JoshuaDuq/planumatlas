@@ -9,14 +9,16 @@ After a focal brain lesion, changes in pronunciation, rhythm or intonation can m
 
 ## Brain regions associated with neurogenic foreign accent syndrome
 
-Published studies of patients associate neurogenic foreign accent syndrome with damage to the left precentral gyrus and left postcentral gyrus. This page summarises 2 findings from 1 lesion-mapping study and 4 case reports.
+One lesion-mapping study (n = 25) and case reports together link neurogenic foreign accent syndrome to damage to the left precentral gyrus. One further patient had damage to the left postcentral gyrus.
+
+This page summarises 2 findings from 1 lesion-mapping study and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=foreign-accent).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Precentral gyrus | Frontal | Left | [Heterogeneous lesions and a connected speech network](#foreign-accent-precentral) |
-| Postcentral gyrus | Parietal | Left | [Accent change with a somatosensory cortical lesion](#foreign-accent-somatosensory) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Precentral gyrus, left | [Heterogeneous lesions and a connected speech network](#foreign-accent-precentral): 1 lesion-mapping study (n = 25), 2 case reports |
+| Postcentral gyrus, left | [Accent change with a somatosensory cortical lesion](#foreign-accent-somatosensory): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

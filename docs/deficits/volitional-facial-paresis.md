@@ -5,20 +5,22 @@ search_title: Volitional facial paresis, brain regions and lesion evidence
 
 # Volitional facial paresis
 
-The lower face is weak or moves asymmetrically on command, while movement is preserved during spontaneous emotional expression. A person may smile asymmetrically on command and symmetrically when laughing.
+The lower face is weak on command, usually on the side opposite the lesion, while movement is preserved during spontaneous emotional expression. A person may smile asymmetrically on command and symmetrically when laughing.
 
 ## Brain regions associated with volitional facial paresis
 
-Published studies of patients associate volitional facial paresis with damage to the left or right pons, left or right pontine nucleus, right putamen and right precentral gyrus. This page summarises 2 findings from 2 case series and 6 case reports.
+One case series (n = 2) and one case report together describe volitional facial paresis with damage to the right putamen and right precentral gyrus. Further single cases had damage to the pons and pontine nucleus on either side.
+
+This page summarises 2 findings from 2 case series and 6 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=volitional-facial-paresis).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Left or right | [Volitional facial weakness after ventral pontine infarction](#volitional-facial-paresis-pontine) |
-| Pontine nucleus | Brainstem | Left or right | [Volitional facial weakness after ventral pontine infarction](#volitional-facial-paresis-pontine) |
-| Putamen | Basal ganglia | Right | [Volitional facial weakness after right hemispheric stroke](#volitional-facial-paresis-hemispheric) |
-| Precentral gyrus | Frontal | Right | [Volitional facial weakness after right hemispheric stroke](#volitional-facial-paresis-hemispheric) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, left or right | [Volitional facial weakness after ventral pontine infarction](#volitional-facial-paresis-pontine): 3 case reports |
+| Pontine nucleus, left or right | [Volitional facial weakness after ventral pontine infarction](#volitional-facial-paresis-pontine): 3 case reports |
+| Putamen, right | [Volitional facial weakness after right hemispheric stroke](#volitional-facial-paresis-hemispheric): 1 case series (n = 2), 1 case report |
+| Precentral gyrus, right | [Volitional facial weakness after right hemispheric stroke](#volitional-facial-paresis-hemispheric): 1 case series (n = 2), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -65,12 +67,12 @@ Evidence
 
 ## Deficits mapped to the same regions
 
+- [Post-stroke hemiparesis](hemiparesis.md) (pons, pontine nucleus, putamen, precentral gyrus)
 - [Dysarthria](dysarthria.md) (pons, pontine nucleus, precentral gyrus)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons, pontine nucleus, putamen)
 - [Locked-in syndrome](locked-in.md) (pons, pontine nucleus)
 - [Spontaneous upbeat nystagmus](upbeat-nystagmus.md) (pons, pontine nucleus)
 - [Symptomatic palatal tremor](symptomatic-palatal-tremor.md) (pons, pontine nucleus)
-- [Post-stroke hemiparesis](hemiparesis.md) (putamen, precentral gyrus)
 - [Peduncular hallucinosis](peduncular-hallucinosis.md) (pons, pontine nucleus)
 - [Gaze-evoked nystagmus](gaze-evoked-nystagmus.md) (pons)
 

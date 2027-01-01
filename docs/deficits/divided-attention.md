@@ -9,16 +9,18 @@ After a brain injury, a person may have difficulty attending to two tasks at onc
 
 ## Brain regions associated with impaired divided attention
 
-Published studies of patients associate impaired divided attention with damage to the left inferior temporal gyrus and left parahippocampal gyrus. This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 1 case report.
+One lesion-mapping study (n = 32) links impaired divided attention to damage to the left inferior temporal gyrus and left parahippocampal gyrus. The finding [Missed targets after cerebellar injury](#divided-attention-cerebellar) (one case series, n = 18) is not mapped to a region.
 
-For [Listening for repeated tones while looking for a square](#divided-attention-auditory), a reported site (left inferior lateral occipital cortex and forceps major) is not mapped to a region. No region is mapped for [Missed targets after cerebellar injury](#divided-attention-cerebellar).
+For [Listening for repeated tones while looking for a square](#divided-attention-auditory), a reported site (left inferior lateral occipital cortex and forceps major) is not mapped to a region.
+
+This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=divided-attention).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Inferior temporal gyrus | Temporal | Left | [Listening for repeated tones while looking for a square](#divided-attention-auditory) |
-| Parahippocampal gyrus | Limbic | Left | [Listening for repeated tones while looking for a square](#divided-attention-auditory) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Inferior temporal gyrus, left | [Listening for repeated tones while looking for a square](#divided-attention-auditory): 1 lesion-mapping study (n = 32) |
+| Parahippocampal gyrus, left | [Listening for repeated tones while looking for a square](#divided-attention-auditory): 1 lesion-mapping study (n = 32) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

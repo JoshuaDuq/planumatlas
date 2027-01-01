@@ -9,15 +9,17 @@ After a brain lesion, apraxia of speech disrupts the planning and programming of
 
 ## Brain regions associated with apraxia of speech
 
-Published studies of patients associate apraxia of speech with damage to the left short insular gyri, left opercular part of the inferior frontal gyrus and left precentral gyrus. This page summarises 3 findings from 6 lesion-mapping studies and 2 case series.
+Lesion-mapping studies (n = 44–136) and case series (n = 4–7) together link apraxia of speech to damage to the left short insular gyri, left opercular part of the inferior frontal gyrus and left precentral gyrus.
+
+This page summarises 3 findings from 6 lesion-mapping studies and 2 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=speech-apraxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Short insular gyri | Insula | Left | [The precentral gyrus of the insula](#speech-apraxia-insula) |
-| Opercular part of the inferior frontal gyrus | Frontal | Left | [Posterior inferior frontal gyrus in acute stroke](#speech-apraxia-frontal) |
-| Precentral gyrus | Frontal | Left | [Speech apraxia with little or no aphasia](#speech-apraxia-motor) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Short insular gyri, left | [The precentral gyrus of the insula](#speech-apraxia-insula): 2 lesion-mapping studies (n = 44–76), 1 case series (n = 4) |
+| Opercular part of the inferior frontal gyrus, left | [Posterior inferior frontal gyrus in acute stroke](#speech-apraxia-frontal): 2 lesion-mapping studies (n = 50–80) |
+| Precentral gyrus, left | [Speech apraxia with little or no aphasia](#speech-apraxia-motor): 1 lesion-mapping study (n = 136), 1 case series (n = 7) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

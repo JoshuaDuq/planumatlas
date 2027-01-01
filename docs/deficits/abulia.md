@@ -9,16 +9,16 @@ Abulia markedly reduces the initiative to act or speak. A person may still respo
 
 ## Brain regions associated with abulia
 
-Published studies of patients associate abulia with damage to the left and right globus pallidus and left and right head of caudate. This page summarises 4 findings from 8 case series and 2 case reports.
+Case series (n = 2–31) and one case report together describe abulia with damage to the globus pallidus on both sides, and to the head of caudate on one or both sides. The findings [Loss of initiative after thalamic injury](#abulia-thalamic) (one case series, n = 2; one case report) and [Loss of initiative after capsular genu injury](#abulia-capsular-genu) (case series, n = 2–8) are not mapped to a region.
 
-No region is mapped for [Loss of initiative after thalamic injury](#abulia-thalamic) or [Loss of initiative after capsular genu injury](#abulia-capsular-genu).
+This page summarises 4 findings from 8 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=abulia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Globus pallidus | Basal ganglia | Left and right | [Loss of initiative after bilateral pallidal injury](#abulia-pallidal) |
-| Head of caudate | Basal ganglia | Left and right | [Loss of initiative after caudate head injury](#abulia-caudate) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Globus pallidus, left and right | [Loss of initiative after bilateral pallidal injury](#abulia-pallidal): 2 case series (n = 2–3), 1 case report |
+| Head of caudate, left and right | [Loss of initiative after caudate head injury](#abulia-caudate): 1 case series (n = 31) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

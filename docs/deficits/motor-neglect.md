@@ -5,19 +5,19 @@ search_title: Motor neglect, brain regions and lesion evidence
 
 # Motor neglect
 
-After brain injury, a person with motor neglect spontaneously underuses a limb on one side but moves it better when prompted. Weakness or sensory loss alone cannot explain the difference.
+After brain injury, a person with motor neglect spontaneously underuses a limb on one side, usually opposite the lesion, but moves it better when prompted. Weakness or sensory loss alone cannot explain the difference.
 
 ## Brain regions associated with motor neglect
 
-Published studies of patients associate motor neglect with damage to the right putamen. This page summarises 4 findings from 2 lesion-mapping studies, 4 case series and 3 case reports.
+One lesion-mapping study (n = 13) links motor neglect to damage to the right putamen. The findings [Motor neglect and medial motor lesions](#motor-neglect-medial-system) (one lesion-mapping study, n = 11), [Reduced spontaneous movement with preserved motor conduction](#motor-neglect-parietal) (a single case) and [Contralateral motor neglect after thalamic injury](#motor-neglect-thalamic) (a single case) are not mapped to a region.
 
-No region is mapped for [Reduced spontaneous movement with preserved motor conduction](#motor-neglect-parietal), [Motor neglect and medial motor lesions](#motor-neglect-medial-system) or [Contralateral motor neglect after thalamic injury](#motor-neglect-thalamic).
+This page summarises 4 findings from 2 lesion-mapping studies, 4 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=motor-neglect).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Putamen | Basal ganglia | Right | [Competing movement plans after right-hemisphere stroke](#motor-neglect-putamen) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Putamen, right | [Competing movement plans after right-hemisphere stroke](#motor-neglect-putamen): 1 lesion-mapping study (n = 13) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

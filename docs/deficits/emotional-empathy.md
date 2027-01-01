@@ -9,15 +9,15 @@ After brain injury, another person’s distress may evoke a weaker emotional res
 
 ## Brain regions associated with reduced emotional empathy
 
-Published studies of patients associate reduced emotional empathy with damage to the left or right short insular gyri. This page summarises 2 findings from 2 lesion-mapping studies and 3 case series.
+The lesion-mapping evidence on reduced emotional empathy is not mapped to a region: [Self-reported empathy after inferior frontal injury](#emotional-empathy-inferior-frontal) (one lesion-mapping study, n = 30). One case series (n = 12) describes damage to the short insular gyri on either side.
 
-No region is mapped for [Self-reported empathy after inferior frontal injury](#emotional-empathy-inferior-frontal).
+This page summarises 2 findings from 2 lesion-mapping studies and 3 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=emotional-empathy).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Short insular gyri | Insula | Left or right | [Judging another person’s pain](#emotional-empathy-pain-insula) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Short insular gyri, left or right | [Judging another person’s pain](#emotional-empathy-pain-insula): 1 case series (n = 12) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

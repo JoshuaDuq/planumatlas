@@ -9,15 +9,17 @@ A person may recall new information well after half an hour but forget an unusua
 
 ## Brain regions associated with accelerated long-term forgetting
 
-Published studies of patients associate accelerated long-term forgetting with damage to the left and right amygdala. This page summarises 3 findings from 3 case series and 2 case reports.
+The case-series evidence on accelerated long-term forgetting is not mapped to a region: [Verbal retention after temporal lobe surgery](#accelerated-long-term-forgetting-resection) (one case series, n = 30) and [Forgetting object locations after thalamic stroke](#accelerated-long-term-forgetting-thalamus) (one case series, n = 7). The mapped evidence is a single case, with damage to the amygdala on both sides.
 
-For [Word recall over a week in limbic encephalitis](#accelerated-long-term-forgetting-encephalitis), a reported site (additional bilateral medial temporal abnormalities) is not mapped to a region. No region is mapped for [Verbal retention after temporal lobe surgery](#accelerated-long-term-forgetting-resection) or [Forgetting object locations after thalamic stroke](#accelerated-long-term-forgetting-thalamus).
+For [Word recall over a week in limbic encephalitis](#accelerated-long-term-forgetting-encephalitis), a reported site (additional bilateral medial temporal abnormalities) is not mapped to a region.
+
+This page summarises 3 findings from 3 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=accelerated-long-term-forgetting).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Amygdala | Limbic | Left and right | [Word recall over a week in limbic encephalitis](#accelerated-long-term-forgetting-encephalitis) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Amygdala, left and right | [Word recall over a week in limbic encephalitis](#accelerated-long-term-forgetting-encephalitis): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,16 +9,16 @@ Parkinsonism combines slowed movement (bradykinesia) with rigidity or tremor at 
 
 ## Brain regions associated with parkinsonism
 
-Published studies of patients associate parkinsonism with damage to the left and right substantia nigra and left and right globus pallidus. This page summarises 4 findings from 1 lesion-mapping study, 8 case series and 3 case reports.
+Case series (n = 20–23) describe parkinsonism with damage to the substantia nigra on one or both sides. Further single cases had damage to the globus pallidus on both sides. The finding [Parkinsonism after unilateral striatal infarction](#parkinsonism-unilateral-striatal) (one case series, n = 15; a single case) is not mapped to a region.
 
-No region is mapped for [Parkinsonism after unilateral striatal infarction](#parkinsonism-unilateral-striatal).
+This page summarises 4 findings from 1 lesion-mapping study, 8 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=parkinsonism).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Substantia nigra | Brainstem | Left and right | [Nigral cell loss in Parkinson’s disease](#parkinsonism-nigra); [Parkinsonism after nigral stroke](#parkinsonism-nigral-stroke) |
-| Globus pallidus | Basal ganglia | Left and right | [Parkinsonism after bilateral pallidal lesions](#parkinsonism-lentiform) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Substantia nigra, left and right | [Nigral cell loss in Parkinson’s disease](#parkinsonism-nigra): 2 case series (n = 20–23)<br>[Parkinsonism after nigral stroke](#parkinsonism-nigral-stroke): 2 case reports |
+| Globus pallidus, left and right | [Parkinsonism after bilateral pallidal lesions](#parkinsonism-lentiform): 1 case series (n = 1), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

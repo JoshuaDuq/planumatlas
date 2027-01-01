@@ -9,15 +9,15 @@ Hiccups are involuntary inspiratory contractions followed by abrupt closure of t
 
 ## Brain regions associated with hiccups after stroke
 
-Published studies of patients associate hiccups after stroke with damage to the left and right medullary territory. This page summarises 3 findings from 2 lesion-mapping studies, 6 case series and 2 case reports.
+One lesion-mapping study (n = 31) and one case series (n = 51) together link hiccups after stroke to damage to the medullary territory on one or both sides. The findings [Hiccups accompanying supratentorial stroke](#hiccups-supratentorial) (one case series, n = 7; one case report) and [Hiccups after pontine stroke](#hiccups-pontine) (case series, n = 3–9) are not mapped to a region.
 
-No region is mapped for [Hiccups accompanying supratentorial stroke](#hiccups-supratentorial) or [Hiccups after pontine stroke](#hiccups-pontine).
+This page summarises 3 findings from 2 lesion-mapping studies, 6 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-hiccups).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Medullary territory | Brainstem | Left and right | [Hiccups after lateral medullary infarction](#hiccups-medulla) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Medullary territory, left and right | [Hiccups after lateral medullary infarction](#hiccups-medulla): 1 lesion-mapping study (n = 31), 1 case series (n = 51) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

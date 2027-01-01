@@ -9,17 +9,17 @@ After brain injury, a person may have difficulty converting a number from one fo
 
 ## Brain regions associated with impaired number transcoding
 
-Published studies of patients associate impaired number transcoding with damage to the right putamen, right long insular gyrus and central insular sulcus and right short insular gyri. This page summarises 2 findings from 1 meta-analysis and 3 lesion-mapping studies.
+Lesion-mapping studies (n = 22–153) link impaired number transcoding to damage to the right putamen, right long insular gyrus and central insular sulcus and right short insular gyri. The finding [Number conversion after left parietal injury](#number-transcoding-left-parietal) (one meta-analysis, n = 22) is not mapped to a region.
 
-No region is mapped for [Number conversion after left parietal injury](#number-transcoding-left-parietal).
+This page summarises 2 findings from 1 meta-analysis and 3 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=number-transcoding).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Putamen | Basal ganglia | Right | [Errors involving zeros](#number-transcoding-zero-errors) |
-| Long insular gyrus and central insular sulcus | Insula | Right | [Errors involving zeros](#number-transcoding-zero-errors) |
-| Short insular gyri | Insula | Right | [Errors involving zeros](#number-transcoding-zero-errors) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Putamen, right | [Errors involving zeros](#number-transcoding-zero-errors): 2 lesion-mapping studies (n = 22–153) |
+| Long insular gyrus and central insular sulcus, right | [Errors involving zeros](#number-transcoding-zero-errors): 2 lesion-mapping studies (n = 22–153) |
+| Short insular gyri, right | [Errors involving zeros](#number-transcoding-zero-errors): 2 lesion-mapping studies (n = 22–153) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

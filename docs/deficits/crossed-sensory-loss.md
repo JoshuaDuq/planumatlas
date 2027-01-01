@@ -9,15 +9,15 @@ Crossed sensory loss affects one side of the face and the opposite side of the b
 
 ## Brain regions associated with crossed sensory loss
 
-Published studies of patients associate crossed sensory loss with damage to the left and right medullary territory. This page summarises 2 findings from 6 case series and 2 case reports.
+Case series (n = 50–352) describe crossed sensory loss with damage to the medullary territory on one or both sides. The finding [Crossed sensory loss with pontine injury](#crossed-sensory-pontine) (single cases) is not mapped to a region.
 
-No region is mapped for [Crossed sensory loss with pontine injury](#crossed-sensory-pontine).
+This page summarises 2 findings from 6 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=crossed-sensory-loss).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Medullary territory | Brainstem | Left and right | [Face and body sensory loss on opposite sides](#crossed-sensory-lateral-medulla) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Medullary territory, left and right | [Face and body sensory loss on opposite sides](#crossed-sensory-lateral-medulla): 2 case series (n = 50–352) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

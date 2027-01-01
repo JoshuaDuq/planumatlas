@@ -9,15 +9,15 @@ After a stroke, a person may shout insults or try to hit others, sometimes durin
 
 ## Brain regions associated with post-stroke aggression
 
-Published studies of patients associate post-stroke aggression with damage to the left or right lingual gyrus. This page summarises 2 findings from 1 lesion-mapping study and 2 case series.
+The lesion-mapping evidence on post-stroke aggression is not mapped to a region: [Aggressive behaviour after a first ischaemic stroke](#post-stroke-aggression-frontal-parietal) (one lesion-mapping study, n = 380). One case series (n = 30) describes damage to the lingual gyrus on either side.
 
-No region is mapped for [Aggressive behaviour after a first ischaemic stroke](#post-stroke-aggression-frontal-parietal).
+This page summarises 2 findings from 1 lesion-mapping study and 2 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-aggression).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lingual gyrus | Occipital | Left or right | [Aggression during care after posterior cerebral artery infarction](#post-stroke-aggression-occipital) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lingual gyrus, left or right | [Aggression during care after posterior cerebral artery infarction](#post-stroke-aggression-occipital): 1 case series (n = 30) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

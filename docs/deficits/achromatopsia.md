@@ -9,16 +9,16 @@ Acquired loss or impairment of colour perception after brain injury. Colour may 
 
 ## Brain regions associated with cerebral achromatopsia
 
-Published studies of patients associate cerebral achromatopsia with damage to the left and right lingual gyrus and left and right lateral occipitotemporal (fusiform) gyrus. This page summarises 3 findings from 1 meta-analysis, 3 lesion-mapping studies, 4 case series and 4 case reports.
+The lesion-mapping and case-series evidence on cerebral achromatopsia is not mapped to a region: [Colour test results after posterior stroke](#achromatopsia-posterior-stroke) (one lesion-mapping study, n = 63) and [Colour loss confined to part of the visual field](#achromatopsia-unilateral-field) (one case series, n = 2; one case report). The mapped evidence is limited to single cases, with damage to the lingual gyrus and lateral occipitotemporal (fusiform) gyrus on both sides.
 
-No region is mapped for [Colour loss confined to part of the visual field](#achromatopsia-unilateral-field) or [Colour test results after posterior stroke](#achromatopsia-posterior-stroke).
+This page summarises 3 findings from 1 meta-analysis, 3 lesion-mapping studies, 4 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=achromatopsia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lingual gyrus | Occipital | Left and right | [Colour discrimination after ventral occipital damage](#achromatopsia-ventral) |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left and right | [Colour discrimination after ventral occipital damage](#achromatopsia-ventral) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lingual gyrus, left and right | [Colour discrimination after ventral occipital damage](#achromatopsia-ventral): 3 case reports |
+| Lateral occipitotemporal (fusiform) gyrus, left and right | [Colour discrimination after ventral occipital damage](#achromatopsia-ventral): 3 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

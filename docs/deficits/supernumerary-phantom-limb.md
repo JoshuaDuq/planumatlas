@@ -9,16 +9,18 @@ After a brain injury, a person may experience an additional arm or leg alongside
 
 ## Brain regions associated with supernumerary phantom limb
 
-Published studies of patients associate supernumerary phantom limb with damage to the left or right pons, left pontine nucleus, right putamen and left or right thalamus. This page summarises 3 findings from 1 case series and 9 case reports.
+One case series (n = 2) and one case report together describe supernumerary phantom limb with damage to the left pontine nucleus, and to the pons on either side. Further single cases had damage to the right putamen, and to the thalamus on either side.
+
+This page summarises 3 findings from 1 case series and 9 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=supernumerary-phantom-limb).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Left or right | [Extra limb perception after pontine haemorrhage](#supernumerary-phantom-limb-pontine) |
-| Pontine nucleus | Brainstem | Left | [Extra limb perception after pontine haemorrhage](#supernumerary-phantom-limb-pontine) |
-| Putamen | Basal ganglia | Right | [Extra arm perception after haemorrhage involving the right putamen](#supernumerary-phantom-limb-right-putamen) |
-| Thalamus | Diencephalon | Left or right | [Extra limb perception after haemorrhage involving the thalamus](#supernumerary-phantom-limb-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, left or right | [Extra limb perception after pontine haemorrhage](#supernumerary-phantom-limb-pontine): 1 case series (n = 2), 1 case report |
+| Pontine nucleus, left | [Extra limb perception after pontine haemorrhage](#supernumerary-phantom-limb-pontine): 1 case series (n = 2), 1 case report |
+| Putamen, right | [Extra arm perception after haemorrhage involving the right putamen](#supernumerary-phantom-limb-right-putamen): 2 case reports |
+| Thalamus, left or right | [Extra limb perception after haemorrhage involving the thalamus](#supernumerary-phantom-limb-thalamic): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -81,6 +83,7 @@ Evidence
 
 ## Deficits mapped to the same regions
 
+- [Post-stroke hemiparesis](hemiparesis.md) (pons, pontine nucleus, putamen)
 - [Volitional facial paresis](volitional-facial-paresis.md) (pons, pontine nucleus, putamen)
 - [Hemichorea and hemiballism](hemichorea.md) (putamen, thalamus)
 - [Secondary dystonia](dystonia.md) (putamen, thalamus)
@@ -88,7 +91,6 @@ Evidence
 - [Locked-in syndrome](locked-in.md) (pons, pontine nucleus)
 - [Holmes tremor](holmes-tremor.md) (pons, thalamus)
 - [Utilization behaviour](utilization-behaviour.md) (putamen, thalamus)
-- [Apraxia of eyelid opening](eyelid-opening-apraxia.md) (putamen, thalamus)
 
 A shared region does not establish that the lesions overlap.
 

@@ -5,20 +5,22 @@ search_title: Ataxic hemiparesis, brain regions and lesion evidence
 
 # Ataxic hemiparesis
 
-Ataxic hemiparesis combines weakness or other pyramidal signs with disproportionate incoordination in the same limbs. It often follows a small deep pontine or hemispheric infarct, and also occurs with lesions in other sites or with haemorrhage.
+Ataxic hemiparesis combines weakness or other pyramidal signs with disproportionate incoordination in the same limbs, usually on the side opposite the lesion. It often follows a small deep pontine or hemispheric infarct, and also occurs with lesions in other sites or with haemorrhage.
 
 ## Brain regions associated with ataxic hemiparesis
 
-Published studies of patients associate ataxic hemiparesis with damage to the left or right pontine territory and left and right thalamus. This page summarises 2 findings from 1 lesion-mapping study, 4 case series and 1 case report.
+One lesion-mapping study (n = 7) and case series (n = 29–77) together link ataxic hemiparesis to damage to the pontine territory on either side. One case series (n = 5) describes damage to the thalamus on one or both sides.
 
 For [Lesion sites in ataxic hemiparesis](#ataxic-hemiparesis-deep), a reported site (internal capsule and adjacent corona radiata) is not mapped to a region.
 
+This page summarises 2 findings from 1 lesion-mapping study, 4 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
+
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=ataxic-hemiparesis).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pontine territory | Brainstem | Left or right | [Lesion sites in ataxic hemiparesis](#ataxic-hemiparesis-deep) |
-| Thalamus | Diencephalon | Left and right | [Ataxic hemiparesis with or without sensory loss](#ataxic-hemiparesis-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pontine territory, left or right | [Lesion sites in ataxic hemiparesis](#ataxic-hemiparesis-deep): 1 lesion-mapping study (n = 7), 3 case series (n = 29–77) |
+| Thalamus, left and right | [Ataxic hemiparesis with or without sensory loss](#ataxic-hemiparesis-thalamic): 1 case series (n = 5) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

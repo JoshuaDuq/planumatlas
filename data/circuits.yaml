@@ -2073,7 +2073,7 @@ circuits:
   - id: cerebellar
     group: cerebellum
     name: { en: Cerebellar output and crossing, fr: Sortie cérébelleuse et croisement }
-    aliases: { en: [Dentatothalamic tract, Dentatorubrothalamic tract], fr: [] }
+    aliases: { en: [Dentatothalamic tract, Dentatorubrothalamic tract], fr: [Voie dentato-thalamique, Faisceau dentato-rubro-thalamique] }
     summary:
       en: Follow a crossed output branch from the left cerebellum to the right thalamus and primary motor cortex.
       fr: Suivez une voie efférente croisée du cervelet gauche au thalamus et au cortex moteur primaire droits.
@@ -2375,7 +2375,7 @@ circuits:
         role: { en: Spinal relay for incoming sensory signals, fr: Relais spinal des afférences sensitives }
         explanation:
           en: Sensory fibres carrying pain and temperature signals from the left side of the body enter the cord and contact neurons in the left dorsal horn. In macaques, retrograde tracing from the ventral posterior inferior nucleus labelled spinothalamic neurons in both the superficial marginal zone (lamina I) and the deep dorsal horn (lamina V).
-          fr: Les fibres sensitives qui transmettent les signaux de douleur et de température du côté gauche du corps entrent dans la moelle et contactent des neurones de la corne dorsale gauche. Chez le macaque, une étude de la corne dorsale lombaire a localisé dans sa zone marginale superficielle des neurones qui se projettent vers le noyau ventro-postéro-inférieur.
+          fr: Les fibres sensitives qui transmettent les signaux de douleur et de température du côté gauche du corps entrent dans la moelle et contactent des neurones de la corne dorsale gauche. Chez le macaque, le traçage rétrograde depuis le noyau ventro-postéro-inférieur a marqué des neurones spinothalamiques à la fois dans la zone marginale superficielle (lame I) et dans la partie profonde de la corne dorsale (lame V).
         mapping:
           en: The registered PAM50 label outlines the whole dorsal horn at the displayed vertebral levels, from C1 through part of C5. The marginal zone forms a small part of this label.
           fr: L’étiquette recalée de PAM50 représente toute la corne dorsale aux niveaux vertébraux affichés, de C1 jusqu’à une partie de C5. La zone marginale n’en occupe qu’une petite partie.

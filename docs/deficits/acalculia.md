@@ -9,17 +9,17 @@ Acalculia is a loss or decline in previously acquired calculation skills after b
 
 ## Brain regions associated with acalculia
 
-Published studies of patients associate acalculia with damage to the left angular gyrus, left supramarginal gyrus and left intraparietal and transverse parietal sulci. This page summarises 3 findings from 1 meta-analysis and 5 lesion-mapping studies.
+One lesion-mapping study (n = 68) and one meta-analysis (n = 25) together link acalculia to damage to the left angular gyrus, left supramarginal gyrus and left intraparietal and transverse parietal sulci. The finding [Brief calculation screening after left opercular injury](#acalculia-opercular) (one lesion-mapping study, n = 564) is not mapped to a region.
 
-No region is mapped for [Brief calculation screening after left opercular injury](#acalculia-opercular).
+This page summarises 3 findings from 1 meta-analysis and 5 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acalculia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Angular gyrus | Parietal | Left | [Arithmetic after left parietal injury](#acalculia-parietal) |
-| Supramarginal gyrus | Parietal | Left | [Arithmetic after left parietal injury](#acalculia-parietal) |
-| Intraparietal and transverse parietal sulci | Parietal | Left | [Approximate quantity and intraparietal injury](#acalculia-approximation) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Angular gyrus, left | [Arithmetic after left parietal injury](#acalculia-parietal): 1 lesion-mapping study (n = 68) |
+| Supramarginal gyrus, left | [Arithmetic after left parietal injury](#acalculia-parietal): 1 lesion-mapping study (n = 68) |
+| Intraparietal and transverse parietal sulci, left | [Approximate quantity and intraparietal injury](#acalculia-approximation): 1 meta-analysis (n = 25) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

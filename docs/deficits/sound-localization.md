@@ -9,17 +9,17 @@ After a focal brain lesion, a person can misjudge where an audible sound came fr
 
 ## Brain regions associated with impaired sound localization
 
-Published studies of patients associate impaired sound localization with damage to the right angular gyrus, right supramarginal gyrus and right lateral aspect of the superior temporal gyrus. This page summarises 2 findings from 3 lesion-mapping studies and 1 case series.
+One lesion-mapping study (n = 15) links impaired sound localization to damage to the right angular gyrus, right supramarginal gyrus and right lateral aspect of the superior temporal gyrus. The finding [Sound localization and auditory spatial neglect](#sound-localization-auditory-neglect) (one lesion-mapping study, n = 20) is not mapped to a region.
 
-No region is mapped for [Sound localization and auditory spatial neglect](#sound-localization-auditory-neglect).
+This page summarises 2 findings from 3 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=sound-localization).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Angular gyrus | Parietal | Right | [Locating sounds with preserved recognition](#sound-localization-right-network) |
-| Supramarginal gyrus | Parietal | Right | [Locating sounds with preserved recognition](#sound-localization-right-network) |
-| Lateral aspect of the superior temporal gyrus | Temporal | Right | [Locating sounds with preserved recognition](#sound-localization-right-network) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Angular gyrus, right | [Locating sounds with preserved recognition](#sound-localization-right-network): 1 lesion-mapping study (n = 15) |
+| Supramarginal gyrus, right | [Locating sounds with preserved recognition](#sound-localization-right-network): 1 lesion-mapping study (n = 15) |
+| Lateral aspect of the superior temporal gyrus, right | [Locating sounds with preserved recognition](#sound-localization-right-network): 1 lesion-mapping study (n = 15) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

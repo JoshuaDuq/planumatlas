@@ -9,14 +9,16 @@ After focal injury in adulthood, a sudden sound or unexpected touch can trigger 
 
 ## Brain regions associated with acquired pathological startle
 
-Published studies of patients associate acquired pathological startle with damage to the left pontine territory and left medullary territory. This page summarises 2 findings from 5 case series and 4 case reports.
+One case series (n = 2) describes acquired pathological startle with damage to the left medullary territory. Further single cases had damage to the left pontine territory.
+
+This page summarises 2 findings from 5 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-pathological-startle).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pontine territory | Brainstem | Left | [Pathological startle with focal pontine injury](#acquired-pathological-startle-pons) |
-| Medullary territory | Brainstem | Left | [Pathological startle with lateral medullary compression](#acquired-pathological-startle-medulla) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pontine territory, left | [Pathological startle with focal pontine injury](#acquired-pathological-startle-pons): 1 case series (n = 1), 2 case reports |
+| Medullary territory, left | [Pathological startle with lateral medullary compression](#acquired-pathological-startle-medulla): 1 case series (n = 2) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

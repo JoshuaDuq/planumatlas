@@ -4,7 +4,7 @@ search_title: How lesion studies of deficits were mapped to brain regions
 
 # Deficits
 
-We compiled a catalogue of 222 acquired deficits in adults and mapped them to the atlas regions that published studies of patients associate with them (Fig. 1). The catalogue contains 597 findings from 1,621 PubMed-indexed studies. Each finding cites the studies that support it and any that qualify it, and states its limitations and how the reported anatomy was converted to atlas regions. We mapped 388 findings to 185 distinct regions. The other 209 have no region, because their anatomy or evidence did not meet the criteria below. The catalogue is a curated selection of the literature and does not result from a systematic review. Its clinical accuracy has not been validated, and it does not predict the deficit of an individual patient.
+We compiled a catalogue of 222 acquired deficits in adults and mapped them to the atlas regions that published studies of patients associate with them (Fig. 1). The catalogue contains 598 findings from 1,624 PubMed-indexed studies. Each finding cites the studies that support it and any that qualify it, and states its limitations and how the reported anatomy was converted to atlas regions. We mapped 389 findings to 185 distinct regions. The other 209 have no region, because their anatomy or evidence did not meet the criteria below. The catalogue is a curated selection of the literature and does not result from a systematic review. Its clinical accuracy has not been validated, and it does not predict the deficit of an individual patient.
 
 The [deficit catalogue](../deficits/index.md) lists every deficit. The 191 deficits with at least two findings each have a page with the regions, findings and studies.
 
@@ -17,16 +17,16 @@ The [deficit catalogue](../deficits/index.md) lists every deficit. The 191 defic
 
 ## Data
 
-The catalogue is published as [`data/neuropsychology.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/neuropsychology.yaml) (revision 2026-12-24; Table 1). Findings were extracted from the full text of 1,554 studies and from the abstract alone of 67. Each profile has between one and six findings, and 533 of the 597 findings cite at least one qualifying study. Of the 564 group studies that support a finding (lesion mapping, meta-analyses and case series), 558 have a recorded number of patients. The other six do not report one for the analysis concerned.
+The catalogue is published as [`data/neuropsychology.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/neuropsychology.yaml) (revision 2026-12-31; Table 1). Findings were extracted from the full text of 1,557 studies and from the abstract alone of 67. Each profile has between one and six findings, and 534 of the 598 findings cite at least one qualifying study. Of the 567 group studies that support a finding (lesion mapping, meta-analyses and case series), 561 have a recorded number of patients. The other six do not report one for the analysis concerned.
 
 **Table 1 | Contents of the catalogue.**
 
 | Records | Number in each category |
 | :--- | :--- |
-| 1,621 studies, 1970–2026 | Case series 612, case reports 576, lesion–symptom mapping 414, meta-analyses 19 |
+| 1,624 studies, 1970–2026 | Case series 613, case reports 576, lesion–symptom mapping 416, meta-analyses 19 |
 | 222 deficits | Sensorimotor 72; perception and visuospatial abilities 44; language, reading and number 34; attention and executive functions 30; social and emotional functions 27; memory 15 |
-| 597 findings | Bilateral 223, left 138, right 126, either side 110 |
-| 814 assignments of a region to a finding | Destrieux parcels 443, FreeSurfer deep structures 148, NextBrain structures 143, teaching-set structures 80 |
+| 598 findings | Bilateral 224 (59 of them in patients all affected on both sides), left 138, right 126, either side 110 |
+| 820 assignments of a region to a finding | Destrieux parcels 445, FreeSurfer deep structures 148, NextBrain structures 147, teaching-set structures 80 |
 
 ## Method
 
@@ -44,13 +44,13 @@ We assigned the lesion site reported for each finding to regions of the Destrieu
 
 Some findings have fewer regions than the study reports, or none. A result is not mapped if its anatomy has no parcel, its location is unresolved, its statistics are uncorrected or it rests on normative connectivity. White matter is not mapped, except for the segments of the corpus callosum. Regions that a study only reports as connected to the lesion site are not mapped either. For example, the association of personal neglect with the right postcentral and supramarginal cortex did not survive the study's adjustment for lesion volume and is not mapped.
 
-For 65 findings the main site has no region although other sites do, and the profile states the missing site (for arm paresis, the corticospinal tract). A deficit is included only if at least one of its findings has a region.
+For 66 findings the main site has no region although other sites do, and the profile states the missing site (for arm paresis, the corticospinal tract). A deficit is included only if at least one of its findings has a region.
 
-Findings are classified by the side of the injury. Left and right findings rest on injury to that side, or on a lesion map of a mixed cohort that is significant on that side alone, and have regions only there. Either-side findings rest on patients injured on one side only, some on the left and others on the right. Bilateral findings rest on injury to both sides or the midline, or on cohorts that mix these with one-sided injury or leave the side unresolved.
+Findings are classified by the side of the injury. Left and right findings rest on injury to that side, or on a lesion map of a mixed cohort that is significant on that side alone, and have regions only there. Either-side findings rest on patients injured on one side only, some on the left and others on the right. Bilateral findings rest on injury to both sides or the midline, or on cohorts that mix these with one-sided injury or leave the side unresolved. A field of the catalogue marks the bilateral findings whose supporting patients all had injury on both sides, or injury on one side with reduced blood flow on the other. Profiles label only these “Bilateral”. Findings mapped only to midline structures, such as the corpus callosum, are labelled “Midline”, and the others “Left, right or both”, because one-sided injury was enough in some of their patients or the side is not known.
 
 ### Search
 
-A query is compared with the name, domain, synonyms and findings of each deficit. The name of a syndrome finds the deficits that are among its defining signs and have a finding at its lesion site (Table 2). Weber syndrome therefore finds midbrain ptosis but not hemiparesis, which has no midbrain finding.
+A query is compared with the name, domain, synonyms and findings of each deficit. If nothing matches, a side at the start or end of the query is ignored, so “left hemianopia” finds homonymous hemianopia. The name of a syndrome finds the deficits that are among its defining signs and have a finding at its lesion site (Table 2). Weber syndrome therefore finds midbrain ptosis but not hemiparesis, which has no midbrain finding.
 
 **Table 2 | Syndromes found by name.**
 
@@ -73,6 +73,8 @@ A query is compared with the name, domain, synonyms and findings of each deficit
 ## Display
 
 A profile shows the regions of all its findings together. A region cited by several findings has the colour of the first, and a finding without a region is hatched in the key. With more than three findings some colours can be hard to distinguish, and findings can be shown one at a time. When all the regions are cortical and the cerebellum or brainstem covers some of them, the internal anatomy is hidden if this brings more of them into view, or shows all of them and more than twice as much of the least visible. Each finding gives the number of supporting studies of each design with their patients, and the number of qualifying studies. These counts do not grade the evidence.
+
+The colours stay on the brain when another cortical atlas is chosen if the deficit's regions are all subcortical. Otherwise they are removed, because the cited parcels belong to one atlas, and return when that atlas is chosen again. While they are removed, the squares beside the findings are empty.
 
 The sheet of a region lists the deficits mapped to it, those with the most supporting studies first. For a region of another cortical atlas, it lists the deficits of the Destrieux parcels that cover at least 10% of its pial area. The [lesion report](lesion-report.md#method) ranks deficits by the share of their cited regions that a simulated lesion reaches.
 

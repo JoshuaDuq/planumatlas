@@ -9,15 +9,17 @@ A stroke can reduce sensitivity to touch, pressure or pinprick or impair the sen
 
 ## Brain regions associated with somatosensory loss
 
-Published studies of patients associate somatosensory loss with damage to the left or right posterior ramus of the lateral fissure, left or right subcentral gyrus and sulci and left or right postcentral gyrus. This page summarises 2 findings from 2 lesion-mapping studies, 1 case series and 1 case report.
+Lesion-mapping studies (n = 38–101) and one case series (n = 24) together link somatosensory loss to damage to the posterior ramus of the lateral fissure, subcentral gyrus and sulci and postcentral gyrus on either side.
+
+This page summarises 2 findings from 2 lesion-mapping studies, 1 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=somatosensory).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Posterior ramus of the lateral fissure | Lateral fissure | Left or right | [Touch and proprioception of the arm and hand](#somatosensory-operculum) |
-| Subcentral gyrus and sulci | Central | Left or right | [Touch and proprioception of the arm and hand](#somatosensory-operculum) |
-| Postcentral gyrus | Parietal | Left or right | [Touch and discriminative sensation after postcentral injury](#somatosensory-postcentral) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Posterior ramus of the lateral fissure, left or right | [Touch and proprioception of the arm and hand](#somatosensory-operculum): 2 lesion-mapping studies (n = 38–101) |
+| Subcentral gyrus and sulci, left or right | [Touch and proprioception of the arm and hand](#somatosensory-operculum): 2 lesion-mapping studies (n = 38–101) |
+| Postcentral gyrus, left or right | [Touch and discriminative sensation after postcentral injury](#somatosensory-postcentral): 1 lesion-mapping study (n = 101), 1 case series (n = 24) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

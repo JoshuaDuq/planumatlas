@@ -9,16 +9,18 @@ Acquired topographical disorientation makes it difficult to find one’s way in 
 
 ## Brain regions associated with topographical disorientation
 
-Published studies of patients associate topographical disorientation with damage to the left or right posterior-ventral cingulate gyrus, right parahippocampal gyrus, right cuneus and right calcarine sulcus. This page summarises 4 findings from 4 lesion-mapping studies, 5 case series and 2 case reports.
+Lesion-mapping studies (n = 8–14) link topographical disorientation to damage to the right parahippocampal gyrus, right cuneus and right calcarine sulcus. Case series (n = 2–3) describe damage to the posterior-ventral cingulate gyrus on either side.
+
+This page summarises 4 findings from 4 lesion-mapping studies, 5 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=topographical-disorientation).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Posterior-ventral cingulate gyrus | Cingulate | Left or right | [Finding the right direction](#topographical-retrosplenial) |
-| Parahippocampal gyrus | Limbic | Right | [Finding one’s way in familiar surroundings](#topographical-medial-temporal); [Recognising familiar landmarks](#topographical-landmark-recognition) |
-| Cuneus | Occipital | Right | [Learning a new route](#topographical-route-learning) |
-| Calcarine sulcus | Occipital | Right | [Learning a new route](#topographical-route-learning) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Posterior-ventral cingulate gyrus, left or right | [Finding the right direction](#topographical-retrosplenial): 3 case series (n = 2–3) |
+| Parahippocampal gyrus, right | [Finding one’s way in familiar surroundings](#topographical-medial-temporal): 1 lesion-mapping study (n = 14)<br>[Recognising familiar landmarks](#topographical-landmark-recognition): 1 case series (n = 4), 1 case report |
+| Cuneus, right | [Learning a new route](#topographical-route-learning): 1 lesion-mapping study (n = 8) |
+| Calcarine sulcus, right | [Learning a new route](#topographical-route-learning): 1 lesion-mapping study (n = 8) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

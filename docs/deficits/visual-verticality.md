@@ -9,19 +9,21 @@ After a focal brain injury, a person may judge a tilted line to be upright. The 
 
 ## Brain regions associated with impaired visual verticality perception
 
-Published studies of patients associate impaired visual verticality perception with damage to the cerebellar vermis X (nodulus), left and right long insular gyrus and central insular sulcus, right opercular part of the inferior frontal gyrus, left or right ventral posterior inferior nucleus of the thalamus and left short insular gyri. This page summarises 5 findings from 9 lesion-mapping studies, 4 case series and 3 case reports.
+Lesion-mapping studies (n = 13–104) link impaired visual verticality perception to damage to the right opercular part of the inferior frontal gyrus and left short insular gyri, and to the long insular gyrus and central insular sulcus and ventral posterior inferior nucleus of the thalamus on either side. Case series (n = 14–19) and one case report together describe damage to the cerebellar vermis X (nodulus). The finding [Brainstem lesions and tilt direction](#visual-verticality-brainstem) (one lesion-mapping study, n = 79) is not mapped to a region.
 
-For [Cortical lesions and tilted visual vertical](#visual-verticality-cortical), a reported site (parietal operculum (OP2–3)) is not mapped to a region. For [Left insular lesions and contraversive tilt](#visual-verticality-left-insular), a reported site (left opercular area OP3) is not mapped to a region. No region is mapped for [Brainstem lesions and tilt direction](#visual-verticality-brainstem).
+Some reported sites are not mapped to a region: parietal operculum (OP2–3) ([Cortical lesions and tilted visual vertical](#visual-verticality-cortical)); left opercular area OP3 ([Left insular lesions and contraversive tilt](#visual-verticality-left-insular)).
+
+This page summarises 5 findings from 9 lesion-mapping studies, 4 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=visual-verticality).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Vermis X (nodulus) | Cerebellum | Midline | [Visual vertical tilt after cerebellar infarction](#visual-verticality-cerebellar) |
-| Long insular gyrus and central insular sulcus | Insula | Left and right | [Cortical lesions and tilted visual vertical](#visual-verticality-cortical); [Left insular lesions and contraversive tilt](#visual-verticality-left-insular) |
-| Opercular part of the inferior frontal gyrus | Frontal | Right | [Cortical lesions and tilted visual vertical](#visual-verticality-cortical) |
-| Ventral posterior inferior nucleus | Thalamus | Left or right | [Thalamic lesions and tilt direction](#visual-verticality-thalamic) |
-| Short insular gyri | Insula | Left | [Left insular lesions and contraversive tilt](#visual-verticality-left-insular) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar vermis X (nodulus) | [Visual vertical tilt after cerebellar infarction](#visual-verticality-cerebellar): 2 case series (n = 14–19), 1 case report |
+| Long insular gyrus and central insular sulcus, left and right | [Cortical lesions and tilted visual vertical](#visual-verticality-cortical): 1 lesion-mapping study (n = 104)<br>[Left insular lesions and contraversive tilt](#visual-verticality-left-insular): 1 lesion-mapping study (n = 13) |
+| Opercular part of the inferior frontal gyrus, right | [Cortical lesions and tilted visual vertical](#visual-verticality-cortical): 1 lesion-mapping study (n = 104) |
+| Ventral posterior inferior nucleus of the thalamus, left or right | [Thalamic lesions and tilt direction](#visual-verticality-thalamic): 1 lesion-mapping study (n = 74) |
+| Short insular gyri, left | [Left insular lesions and contraversive tilt](#visual-verticality-left-insular): 1 lesion-mapping study (n = 13) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

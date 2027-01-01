@@ -9,16 +9,18 @@ Acquired motor impersistence makes it difficult to sustain a voluntary posture o
 
 ## Brain regions associated with motor impersistence
 
-Published studies of patients associate motor impersistence with damage to the right parvocellular division of VA of the thalamus and right magnocellular division of VA of the thalamus. This page summarises 4 findings from 1 lesion-mapping study, 8 case series and 4 case reports.
+The lesion-mapping and case-series evidence on motor impersistence is not mapped to a region: [Difficulty maintaining directional hand force](#motor-impersistence-directional-force) (one lesion-mapping study, n = 32) and [Failure to sustain simple actions after acute stroke](#motor-impersistence-bedside-maintenance) (case series). The mapped evidence is limited to single cases, with damage to the right parvocellular division of VA of the thalamus and right magnocellular division of VA of the thalamus. The finding [Limb motor impersistence with callosal infarction](#motor-impersistence-callosal-infarction) (a single case) is also not mapped to a region.
 
-For [Motor impersistence after unilateral thalamic stroke](#motor-impersistence-thalamic-stroke), a reported site (left anterior thalamic nuclei) is not mapped to a region. No region is mapped for [Failure to sustain simple actions after acute stroke](#motor-impersistence-bedside-maintenance), [Difficulty maintaining directional hand force](#motor-impersistence-directional-force) or [Limb motor impersistence with callosal infarction](#motor-impersistence-callosal-infarction).
+For [Motor impersistence after unilateral thalamic stroke](#motor-impersistence-thalamic-stroke), a reported site (left anterior thalamic nuclei) is not mapped to a region.
+
+This page summarises 4 findings from 1 lesion-mapping study, 8 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=motor-impersistence).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Parvocellular division of VA | Thalamus | Right | [Motor impersistence after unilateral thalamic stroke](#motor-impersistence-thalamic-stroke) |
-| Magnocellular division of VA | Thalamus | Right | [Motor impersistence after unilateral thalamic stroke](#motor-impersistence-thalamic-stroke) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Parvocellular division of VA of the thalamus, right | [Motor impersistence after unilateral thalamic stroke](#motor-impersistence-thalamic-stroke): 2 case reports |
+| Magnocellular division of VA of the thalamus, right | [Motor impersistence after unilateral thalamic stroke](#motor-impersistence-thalamic-stroke): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

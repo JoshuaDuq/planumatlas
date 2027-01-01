@@ -9,16 +9,18 @@ Acquired visual agnosia is difficulty recognizing familiar objects, faces or oth
 
 ## Brain regions associated with visual agnosia
 
-Published studies of patients associate visual agnosia with damage to the left and right lateral occipitotemporal (fusiform) gyrus, left inferior temporal gyrus, left and right lingual gyrus and right parahippocampal gyrus. This page summarises 4 findings from 3 lesion-mapping studies, 4 case series and 6 case reports.
+One lesion-mapping study (n = 31) links visual agnosia to damage to the right lateral occipitotemporal (fusiform) gyrus and right parahippocampal gyrus. Further single cases had damage to the left inferior temporal gyrus, to the lingual gyrus on both sides, and to the lateral occipitotemporal (fusiform) gyrus on one or both sides.
+
+This page summarises 4 findings from 3 lesion-mapping studies, 4 case series and 6 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=agnosia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left and right | [Facial configuration in prosopagnosia](#agnosia-face); [Visual recognition of objects](#agnosia-object-recognition); [Visual form agnosia after stroke](#agnosia-visual-form); [Face recognition after posterior cerebral artery stroke](#agnosia-face-recognition-stroke) |
-| Inferior temporal gyrus | Temporal | Left | [Visual recognition of objects](#agnosia-object-recognition) |
-| Lingual gyrus | Occipital | Left and right | [Visual form agnosia after stroke](#agnosia-visual-form) |
-| Parahippocampal gyrus | Limbic | Right | [Face recognition after posterior cerebral artery stroke](#agnosia-face-recognition-stroke) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral occipitotemporal (fusiform) gyrus, left and right | [Facial configuration in prosopagnosia](#agnosia-face): 1 case series (n = 4)<br>[Visual recognition of objects](#agnosia-object-recognition): 2 case reports<br>[Visual form agnosia after stroke](#agnosia-visual-form): 1 case report<br>[Face recognition after posterior cerebral artery stroke](#agnosia-face-recognition-stroke): 1 lesion-mapping study (n = 31) |
+| Inferior temporal gyrus, left | [Visual recognition of objects](#agnosia-object-recognition): 2 case reports |
+| Lingual gyrus, left and right | [Visual form agnosia after stroke](#agnosia-visual-form): 1 case report |
+| Parahippocampal gyrus, right | [Face recognition after posterior cerebral artery stroke](#agnosia-face-recognition-stroke): 1 lesion-mapping study (n = 31) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

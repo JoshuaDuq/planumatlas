@@ -95,6 +95,7 @@ function build() {
         chooseExplorer: parts.chooseExplorer,
         frameLandmark: parts.frameLandmark,
         afterReset: () => {},
+        returnPaint,
         displayBaseline: () => DEFAULT_DISPLAY,
         cortexSurface: engine.userMap,
       },
@@ -104,6 +105,7 @@ function build() {
   return parts;
 }
 
+const returnPaint = vi.fn();
 const cameraCalls = () => engine.calls.filter((call) => call.domain === 'camera');
 /** The camera's moves: `clearestView` and `outOfSight` only look. */
 const cameraMethods = () =>
@@ -748,6 +750,7 @@ describe('the display toggles', () => {
     engine.model.setSurfaceColor('tissue');
     await anatomy.startOver();
     expect(engine.model.settings).toMatchObject({ atlas: 'destrieux', surfaceColor: 'atlas' });
+    expect(returnPaint).toHaveBeenCalledExactlyOnceWith('destrieux');
     expect(session.state.notice).toMatchObject({ text: 'Back to the opening picture.' });
   });
 

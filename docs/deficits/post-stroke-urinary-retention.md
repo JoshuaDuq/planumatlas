@@ -9,16 +9,16 @@ After a stroke, a person can become unable to urinate or leave an abnormally lar
 
 ## Brain regions associated with post-stroke urinary retention
 
-Published studies of patients associate post-stroke urinary retention with damage to the left or right medullary territory and right pontine territory. This page summarises 5 findings from 1 lesion-mapping study, 6 case series and 8 case reports.
+One lesion-mapping study (n = 31), one case series (n = 20) and case reports together link post-stroke urinary retention to damage to the medullary territory on either side. Further single cases had damage to the right pontine territory. The findings [Urinary retention after supratentorial stroke](#urinary-retention-supratentorial) (one case series, n = 104; one case report), [Urinary retention after cerebellar stroke](#urinary-retention-cerebellar) (case series, n = 5–6) and [Retention with a probable caudal midbrain infarct](#urinary-retention-caudal-midbrain) (a single case) are not mapped to a region.
 
-No region is mapped for [Urinary retention after supratentorial stroke](#urinary-retention-supratentorial), [Retention with a probable caudal midbrain infarct](#urinary-retention-caudal-midbrain) or [Urinary retention after cerebellar stroke](#urinary-retention-cerebellar).
+This page summarises 5 findings from 1 lesion-mapping study, 6 case series and 8 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-urinary-retention).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Medullary territory | Brainstem | Left or right | [Acute retention with lateral medullary infarction](#urinary-retention-medullary) |
-| Pontine territory | Brainstem | Right | [Acute retention after right pontine stroke](#urinary-retention-pontine) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Medullary territory, left or right | [Acute retention with lateral medullary infarction](#urinary-retention-medullary): 1 lesion-mapping study (n = 31), 1 case series (n = 20), 2 case reports |
+| Pontine territory, right | [Acute retention after right pontine stroke](#urinary-retention-pontine): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

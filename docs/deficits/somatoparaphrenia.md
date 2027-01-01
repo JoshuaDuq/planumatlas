@@ -9,17 +9,17 @@ A person with somatoparaphrenia is convinced that a limb does not belong to them
 
 ## Brain regions associated with somatoparaphrenia
 
-Published studies of patients associate somatoparaphrenia with damage to the right thalamus, right putamen and right globus pallidus. This page summarises 2 findings from 5 lesion-mapping studies, 2 case series and 2 case reports.
+One lesion-mapping study (n = 22) and one case series (n = 5) together link somatoparaphrenia to damage to the right thalamus, right putamen and right globus pallidus. The finding [Right-limb disownership after left posterior stroke](#somatoparaphrenia-left-posterior) (single cases) is not mapped to a region.
 
-No region is mapped for [Right-limb disownership after left posterior stroke](#somatoparaphrenia-left-posterior).
+This page summarises 2 findings from 5 lesion-mapping studies, 2 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=somatoparaphrenia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Right | [Right thalamic and basal ganglia lesion overlap](#somatoparaphrenia-subcortical) |
-| Putamen | Basal ganglia | Right | [Right thalamic and basal ganglia lesion overlap](#somatoparaphrenia-subcortical) |
-| Globus pallidus | Basal ganglia | Right | [Right thalamic and basal ganglia lesion overlap](#somatoparaphrenia-subcortical) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, right | [Right thalamic and basal ganglia lesion overlap](#somatoparaphrenia-subcortical): 1 lesion-mapping study (n = 22), 1 case series (n = 5) |
+| Putamen, right | [Right thalamic and basal ganglia lesion overlap](#somatoparaphrenia-subcortical): 1 lesion-mapping study (n = 22), 1 case series (n = 5) |
+| Globus pallidus, right | [Right thalamic and basal ganglia lesion overlap](#somatoparaphrenia-subcortical): 1 lesion-mapping study (n = 22), 1 case series (n = 5) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,15 +9,17 @@ Adults can experience excessive worry, fear or avoidance after a stroke or traum
 
 ## Brain regions associated with anxiety symptoms after brain injury
 
-Published studies of patients associate anxiety symptoms after brain injury with damage to the left hippocampus, left and right middle temporal gyrus and left thalamus. This page summarises 2 findings from 7 lesion-mapping studies and 1 case series.
+Lesion-mapping studies (n = 26–182) link anxiety symptoms after brain injury to damage to the left hippocampus and left thalamus, and to the middle temporal gyrus on one or both sides.
+
+This page summarises 2 findings from 7 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-anxiety).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Hippocampus | Limbic | Left | [Temporal-limbic lesions and observed anxiety](#acquired-anxiety-temporal-limbic) |
-| Middle temporal gyrus | Temporal | Left and right | [Temporal-limbic lesions and observed anxiety](#acquired-anxiety-temporal-limbic) |
-| Thalamus | Diencephalon | Left | [Anxiety after focal thalamic infarction](#acquired-anxiety-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Hippocampus, left | [Temporal-limbic lesions and observed anxiety](#acquired-anxiety-temporal-limbic): 2 lesion-mapping studies (n = 26–182) |
+| Middle temporal gyrus, left and right | [Temporal-limbic lesions and observed anxiety](#acquired-anxiety-temporal-limbic): 2 lesion-mapping studies (n = 26–182) |
+| Thalamus, left | [Anxiety after focal thalamic infarction](#acquired-anxiety-thalamic): 1 lesion-mapping study (n = 37) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

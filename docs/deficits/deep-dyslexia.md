@@ -9,17 +9,19 @@ After brain injury, a person reading aloud may replace a printed word with anoth
 
 ## Brain regions associated with deep dyslexia
 
-Published studies of patients associate deep dyslexia with damage to the left long insular gyrus and central insular sulcus, left short insular gyri and left temporal pole. This page summarises 2 findings from 1 case series and 2 case reports.
+The mapped evidence on deep dyslexia is limited to single cases, with damage to the left long insular gyrus and central insular sulcus, left short insular gyri and left temporal pole. The finding [Semantic errors after a tumour and biopsy complication](#deep-dyslexia-mixed-lesions) (a single case) is not mapped to a region.
 
-For [Meaning substitutions after extensive left hemisphere infarction](#deep-dyslexia-perisylvian), a reported site (wider left perisylvian injury and corona radiata) is not mapped to a region. No region is mapped for [Semantic errors after a tumour and biopsy complication](#deep-dyslexia-mixed-lesions).
+For [Meaning substitutions after extensive left hemisphere infarction](#deep-dyslexia-perisylvian), a reported site (wider left perisylvian injury and corona radiata) is not mapped to a region.
+
+This page summarises 2 findings from 1 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=deep-dyslexia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Long insular gyrus and central insular sulcus | Insula | Left | [Meaning substitutions after extensive left hemisphere infarction](#deep-dyslexia-perisylvian) |
-| Short insular gyri | Insula | Left | [Meaning substitutions after extensive left hemisphere infarction](#deep-dyslexia-perisylvian) |
-| Temporal pole | Temporal | Left | [Meaning substitutions after extensive left hemisphere infarction](#deep-dyslexia-perisylvian) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Long insular gyrus and central insular sulcus, left | [Meaning substitutions after extensive left hemisphere infarction](#deep-dyslexia-perisylvian): 1 case series (n = 1), 1 case report |
+| Short insular gyri, left | [Meaning substitutions after extensive left hemisphere infarction](#deep-dyslexia-perisylvian): 1 case series (n = 1), 1 case report |
+| Temporal pole, left | [Meaning substitutions after extensive left hemisphere infarction](#deep-dyslexia-perisylvian): 1 case series (n = 1), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

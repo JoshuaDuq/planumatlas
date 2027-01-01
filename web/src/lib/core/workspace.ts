@@ -96,10 +96,10 @@ export function selectionName({ label = '', side, sideWord }: ContextSelection):
 
 /**
  * The tab title names the selection, so bookmarks and history entries of different views differ.
- * With none it is index.html's own title.
+ * With none, the English one is index.html's own title.
  */
-export function documentTitle({ label, sideWord }: ContextSelection): string {
-  if (!label) return 'Planum · Interactive 3D Human Brain Atlas';
+export function documentTitle({ label, sideWord }: ContextSelection, lang: Language): string {
+  if (!label) return t(lang, 'workspace').pageTitle;
   return `${sideWord ? `${label}, ${sideWord}` : label} · Planum`;
 }
 

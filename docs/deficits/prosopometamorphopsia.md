@@ -9,15 +9,15 @@ After a brain lesion, part or all of a face may appear distorted, with features 
 
 ## Brain regions associated with prosopometamorphopsia
 
-Published studies of patients associate prosopometamorphopsia with damage to the right parahippocampal gyrus. This page summarises 2 findings from 2 case series and 6 case reports.
+The mapped evidence on prosopometamorphopsia is a single case, with damage to the right parahippocampal gyrus. The finding [Face distortion after splenial injury](#prosopometamorphopsia-splenial) (single cases) is not mapped to a region.
 
-No region is mapped for [Face distortion after splenial injury](#prosopometamorphopsia-splenial).
+This page summarises 2 findings from 2 case series and 6 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=prosopometamorphopsia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Parahippocampal gyrus | Limbic | Right | [Distortion of the nose and mouth after right temporooccipital infarction](#prosopometamorphopsia-central-features) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Parahippocampal gyrus, right | [Distortion of the nose and mouth after right temporooccipital infarction](#prosopometamorphopsia-central-features): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

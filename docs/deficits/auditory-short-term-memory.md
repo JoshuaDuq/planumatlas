@@ -9,15 +9,17 @@ After acquired brain injury, a person may have difficulty holding a short sequen
 
 ## Brain regions associated with auditory short-term memory impairment
 
-Published studies of patients associate auditory short-term memory impairment with damage to the left lateral aspect of the superior temporal gyrus, left supramarginal gyrus and left putamen. This page summarises 3 findings from 8 lesion-mapping studies.
+Lesion-mapping studies (n = 39–210) link auditory short-term memory impairment to damage to the left lateral aspect of the superior temporal gyrus, left supramarginal gyrus and left putamen.
+
+This page summarises 3 findings from 8 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=auditory-short-term-memory).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral aspect of the superior temporal gyrus | Temporal | Left | [Digit span and posterior temporal integrity](#auditory-short-term-memory-temporal) |
-| Supramarginal gyrus | Parietal | Left | [Short-term retention of digit sequences after parietal injury](#auditory-short-term-memory-parietal) |
-| Putamen | Basal ganglia | Left | [Reduced digit span after left striatal injury](#auditory-short-term-memory-striatal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral aspect of the superior temporal gyrus, left | [Digit span and posterior temporal integrity](#auditory-short-term-memory-temporal): 2 lesion-mapping studies (n = 196–210) |
+| Supramarginal gyrus, left | [Short-term retention of digit sequences after parietal injury](#auditory-short-term-memory-parietal): 1 lesion-mapping study (n = 54) |
+| Putamen, left | [Reduced digit span after left striatal injury](#auditory-short-term-memory-striatal): 1 lesion-mapping study (n = 39) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -5,21 +5,21 @@ search_title: Emotional facial paresis, brain regions and lesion evidence
 
 # Emotional facial paresis
 
-After brain injury, the lower face may move less during a spontaneous smile or laugh, even though the person can show the teeth normally on command. The weakness can affect one or both sides.
+After brain injury, the lower face may move less during a spontaneous smile or laugh, even though the person can show the teeth normally on command. The weakness can affect one side, usually opposite the lesion, or both sides.
 
 ## Brain regions associated with emotional facial paresis
 
-Published studies of patients associate emotional facial paresis with damage to the right pons, left thalamus and left and right long insular gyrus and central insular sulcus. This page summarises 4 findings from 2 case series and 4 case reports.
+One case series (n = 2) describes emotional facial paresis with damage to the left thalamus. Further single cases had damage to the right pons, and to the long insular gyrus and central insular sulcus on both sides. The finding [Emotional facial weakness after striatocapsular infarction](#emotional-facial-paresis-striatocapsular) (a single case) is not mapped to a region.
 
-No region is mapped for [Emotional facial weakness after striatocapsular infarction](#emotional-facial-paresis-striatocapsular).
+This page summarises 4 findings from 2 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=emotional-facial-paresis).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Right | [Emotional facial weakness after dorsolateral pontine infarction](#emotional-facial-paresis-network) |
-| Thalamus | Diencephalon | Left | [Emotional facial weakness after left tuberothalamic infarction](#emotional-facial-paresis-thalamic) |
-| Long insular gyrus and central insular sulcus | Insula | Left and right | [Reduced spontaneous facial movement after bilateral insular infarcts](#emotional-facial-paresis-insular) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, right | [Emotional facial weakness after dorsolateral pontine infarction](#emotional-facial-paresis-network): 1 case report |
+| Thalamus, left | [Emotional facial weakness after left tuberothalamic infarction](#emotional-facial-paresis-thalamic): 1 case series (n = 2) |
+| Long insular gyrus and central insular sulcus, left and right | [Reduced spontaneous facial movement after bilateral insular infarcts](#emotional-facial-paresis-insular): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

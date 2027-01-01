@@ -9,17 +9,17 @@ Recognition can rely on remembering details of an earlier encounter (recollectio
 
 ## Brain regions associated with recollection and familiarity deficits
 
-Published studies of patients associate recollection and familiarity deficits with damage to the left or right hippocampus, left or right amygdala and left parahippocampal gyrus. This page summarises 5 findings from 2 lesion-mapping studies, 8 case series and 7 case reports.
+The lesion-mapping evidence on recollection and familiarity deficits is not mapped to a region: [Recognition memory after medial thalamic stroke](#recognition-thalamic-stroke) (one lesion-mapping study, n = 12; one case report). One case series (n = 10) describes damage to the hippocampus and amygdala on either side. One further patient had damage to the left parahippocampal gyrus. The findings [Recollection and mammillary body atrophy after colloid cyst surgery](#recollection-mammillary) (one case series, n = 18) and [Familiarity after lateral prefrontal injury](#recollection-familiarity-lateral-prefrontal) (case series, n = 9–13) are also not mapped to a region.
 
-No region is mapped for [Recollection and mammillary body atrophy after colloid cyst surgery](#recollection-mammillary), [Recognition memory after medial thalamic stroke](#recognition-thalamic-stroke) or [Familiarity after lateral prefrontal injury](#recollection-familiarity-lateral-prefrontal).
+This page summarises 5 findings from 2 lesion-mapping studies, 8 case series and 7 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=recollection-familiarity).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Hippocampus | Limbic | Left or right | [Recollection after amygdalohippocampotomy](#recollection-hippocampus) |
-| Amygdala | Limbic | Left or right | [Recollection after amygdalohippocampotomy](#recollection-hippocampus) |
-| Parahippocampal gyrus | Limbic | Left | [Familiarity after left anterior temporal resection](#familiarity-perirhinal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Hippocampus, left or right | [Recollection after amygdalohippocampotomy](#recollection-hippocampus): 1 case series (n = 10) |
+| Amygdala, left or right | [Recollection after amygdalohippocampotomy](#recollection-hippocampus): 1 case series (n = 10) |
+| Parahippocampal gyrus, left | [Familiarity after left anterior temporal resection](#familiarity-perirhinal): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

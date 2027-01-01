@@ -9,19 +9,21 @@ Symptomatic palatal tremor consists of involuntary rhythmic movements of the sof
 
 ## Brain regions associated with symptomatic palatal tremor
 
-Published studies of patients associate symptomatic palatal tremor with damage to the left and right pons, right pontine nucleus, left and right midbrain (mesencephalon), left and right cerebellar dentate (lateral) nucleus and left and right myelencephalon (medulla oblongata). This page summarises 4 findings from 1 lesion-mapping study, 3 case series and 15 case reports.
+The mapped evidence on symptomatic palatal tremor is limited to single cases, with damage to the right pontine nucleus, to the myelencephalon (medulla oblongata) on both sides, and to the pons, midbrain (mesencephalon) and cerebellar dentate (lateral) nucleus on one or both sides.
 
 For [Oculopalatal tremor after sequential medullary infarcts](#symptomatic-palatal-tremor-medulla), a reported site (both inferior olives) is not mapped to a region.
 
+This page summarises 4 findings from 1 lesion-mapping study, 3 case series and 15 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
+
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=symptomatic-palatal-tremor).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Left and right | [Palatal tremor after pontine stroke](#symptomatic-palatal-tremor-pons) |
-| Pontine nucleus | Brainstem | Right | [Palatal tremor after pontine stroke](#symptomatic-palatal-tremor-pons) |
-| Midbrain (mesencephalon) | Brainstem | Left and right | [Palatal tremor after a midbrain lesion](#symptomatic-palatal-tremor-midbrain) |
-| Dentate (lateral) nucleus | Cerebellum | Left and right | [Palatal tremor after dentate nucleus injury](#symptomatic-palatal-tremor-dentate) |
-| Myelencephalon (medulla oblongata) | Brainstem | Left and right | [Oculopalatal tremor after sequential medullary infarcts](#symptomatic-palatal-tremor-medulla) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, left and right | [Palatal tremor after pontine stroke](#symptomatic-palatal-tremor-pons): 3 case reports |
+| Pontine nucleus, right | [Palatal tremor after pontine stroke](#symptomatic-palatal-tremor-pons): 3 case reports |
+| Midbrain (mesencephalon), left and right | [Palatal tremor after a midbrain lesion](#symptomatic-palatal-tremor-midbrain): 3 case reports |
+| Cerebellar dentate (lateral) nucleus, left and right | [Palatal tremor after dentate nucleus injury](#symptomatic-palatal-tremor-dentate): 3 case reports |
+| Myelencephalon (medulla oblongata), left and right | [Oculopalatal tremor after sequential medullary infarcts](#symptomatic-palatal-tremor-medulla): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -112,9 +114,9 @@ Evidence
 - [Gaze-evoked nystagmus](gaze-evoked-nystagmus.md) (pons, myelencephalon (medulla oblongata))
 - [Dysarthria](dysarthria.md) (pons, pontine nucleus)
 - [Locked-in syndrome](locked-in.md) (pons, pontine nucleus)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons, pontine nucleus)
 - [Acquired pendular nystagmus](acquired-pendular-nystagmus.md) (pons, cerebellar dentate (lateral) nucleus)
 - [Volitional facial paresis](volitional-facial-paresis.md) (pons, pontine nucleus)
-- [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons)
 
 A shared region does not establish that the lesions overlap.
 

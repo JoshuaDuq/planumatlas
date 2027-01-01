@@ -9,16 +9,18 @@ Neuropathic pain can develop after a stroke affecting central somatosensory path
 
 ## Brain regions associated with central post-stroke pain
 
-Published studies of patients associate central post-stroke pain with damage to the left and right caudal division of ventral posterior lateral nucleus of the thalamus and left and right anterior nucleus of pulvinar of the thalamus. This page summarises 3 findings from 4 lesion-mapping studies, 4 case series and 3 case reports.
+Lesion-mapping studies (n = 20–195) link central post-stroke pain to damage to the caudal division of ventral posterior lateral nucleus of the thalamus and anterior nucleus of pulvinar on one or both sides. The finding [Central pain after lateral medullary infarction](#central-pain-medulla) (one case series, n = 63; one case report) is not mapped to a region.
 
-For [Pain-associated lesions along a nociceptive pathway](#central-pain-pathway), a reported site (white matter lateral to the posterior thalamus) is not mapped to a region. No region is mapped for [Central pain after lateral medullary infarction](#central-pain-medulla).
+For [Pain-associated lesions along a nociceptive pathway](#central-pain-pathway), a reported site (white matter lateral to the posterior thalamus) is not mapped to a region.
+
+This page summarises 3 findings from 4 lesion-mapping studies, 4 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=central-pain).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Caudal division of ventral posterior lateral nucleus | Thalamus | Left and right | [The ventral posterior–pulvinar border](#central-pain-thalamus); [Pain-associated lesions along a nociceptive pathway](#central-pain-pathway) |
-| Anterior nucleus of pulvinar | Thalamus | Left and right | [The ventral posterior–pulvinar border](#central-pain-thalamus); [Pain-associated lesions along a nociceptive pathway](#central-pain-pathway) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Caudal division of ventral posterior lateral nucleus of the thalamus, left and right | [The ventral posterior–pulvinar border](#central-pain-thalamus): 2 lesion-mapping studies (n = 20–43)<br>[Pain-associated lesions along a nociceptive pathway](#central-pain-pathway): 1 lesion-mapping study (n = 195) |
+| Anterior nucleus of pulvinar, left and right | [The ventral posterior–pulvinar border](#central-pain-thalamus): 2 lesion-mapping studies (n = 20–43)<br>[Pain-associated lesions along a nociceptive pathway](#central-pain-pathway): 1 lesion-mapping study (n = 195) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -30,7 +32,7 @@ The regions are atlas labels that approximate the reported lesion sites. A whole
 After thalamic haemorrhage, central pain was associated with damage to the ventral posterolateral nucleus (VPL) or its border with the anterior pulvinar. Nine of ten thalamic lesions in patients with pain overlapped at a similar border. In another 42 patients, anterior pulvinar damage was more frequent with pain (27/31 versus 4/11). VPL involvement alone did not distinguish the groups.
 
 Regions
-: Left or right caudal division of ventral posterior lateral nucleus of the thalamus and left or right anterior nucleus of pulvinar of the thalamus. The caudal VPL and anterior pulvinar approximate the corrected haemorrhage result. Left lesions were mirrored to the right. The 3 mm³ stroke overlap alone would not justify shading these nuclei.
+: Left or right caudal division of ventral posterior lateral nucleus of the thalamus and left or right anterior nucleus of pulvinar. The caudal VPL and anterior pulvinar approximate the corrected haemorrhage result. Left lesions were mirrored to the right. The 3 mm³ stroke overlap alone would not justify shading these nuclei.
 
 Study design and limitations
 : In 43 patients assessed about two months after haemorrhage, the groups had similar lesion volumes. Mapping used permutation-based familywise correction without reported volume adjustment. The stroke study compared ten patients per group 11 months to 16 years after stroke. Painful lesions were larger. Neither this study nor the 42-patient atlas comparison reported volume adjustment or correction across sites. The latter may include a previously reported case involving mainly anterior VPL. The pathway study drew on the 20- and 42-patient studies to define its region of interest and could not isolate one nucleus.
@@ -44,7 +46,7 @@ Evidence
 In two cohorts, a greater fraction of the lesion overlapped a prespecified brainstem-to-cortex region in patients with central post-stroke pain than in stroke comparators. Direct lesion mapping identified ventrocaudal thalamus and adjacent white matter in both cohorts. The combined multivariate lesion map also included posterior insula and motor cortex.
 
 Regions
-: Left and right caudal division of ventral posterior lateral nucleus of the thalamus and left and right anterior nucleus of pulvinar of the thalamus. A reported site (white matter lateral to the posterior thalamus) is not mapped to a region. The caudal VPL and anterior pulvinar approximate the pooled lesion peak. Some lesions were bilateral. Validation and pooled maps were aligned rightward. Sparse brainstem coverage, cortical extensions and uncorrected validation connectivity analyses limit localization.
+: Left and right caudal division of ventral posterior lateral nucleus of the thalamus and left and right anterior nucleus of pulvinar. A reported site (white matter lateral to the posterior thalamus) is not mapped to a region. The caudal VPL and anterior pulvinar approximate the pooled lesion peak. Some lesions were bilateral. Validation and pooled maps were aligned rightward. Sparse brainstem coverage, cortical extensions and uncorrected validation connectivity analyses limit localization.
 
 Study design and limitations
 : The retrospective cohorts included infarcts and haemorrhages. In the first, pain was documented after 16 months on average. A single questionnaire item identified comparators at least three months after stroke. Pain cases were adults. The reported ages of the first cohort’s comparators range from 0 to 75. Validation reused 62 previously studied patients. Cross-validation tested whole maps. Only the overlap sensitivity analysis explicitly adjusted for lesion volume. In a separate cortical series, distressing pain or paraesthesia affected four of six patients with predominant pain and temperature loss after operculo-insular injury and none of 12 with predominant discriminative loss after postcentral injury.
@@ -82,12 +84,12 @@ Evidence
 
 ## Deficits mapped to the same regions
 
-- [Acquired synaesthesia](acquired-synaesthesia.md) (anterior nucleus of pulvinar of the thalamus)
+- [Acquired synaesthesia](acquired-synaesthesia.md) (anterior nucleus of pulvinar)
 - [Micrographia after acquired brain injury](micrographia.md) (caudal division of ventral posterior lateral nucleus of the thalamus)
 - [Pathological laughter and crying](pathological-laughter-crying.md) (caudal division of ventral posterior lateral nucleus of the thalamus)
-- [Acquired stereopsis impairment](stereopsis-impairment.md) (anterior nucleus of pulvinar of the thalamus)
-- [Representational neglect](representational-neglect.md) (anterior nucleus of pulvinar of the thalamus)
-- [Crossmodal extinction](crossmodal-extinction.md) (anterior nucleus of pulvinar of the thalamus)
+- [Acquired stereopsis impairment](stereopsis-impairment.md) (anterior nucleus of pulvinar)
+- [Representational neglect](representational-neglect.md) (anterior nucleus of pulvinar)
+- [Crossmodal extinction](crossmodal-extinction.md) (anterior nucleus of pulvinar)
 
 A shared region does not establish that the lesions overlap.
 

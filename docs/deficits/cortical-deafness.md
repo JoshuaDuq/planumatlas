@@ -9,15 +9,15 @@ Cortical deafness severely reduces conscious detection of speech and other sound
 
 ## Brain regions associated with cortical deafness
 
-Published studies of patients associate cortical deafness with damage to the left and right transverse temporal gyrus (Heschl). This page summarises 2 findings from 2 case series and 7 case reports.
+The mapped evidence on cortical deafness is limited to single cases, with damage to the transverse temporal gyrus (Heschl) on both sides. The finding [Severe central hearing loss after bilateral putaminal haemorrhages](#cortical-deafness-subcortical) (single cases) is not mapped to a region.
 
-No region is mapped for [Severe central hearing loss after bilateral putaminal haemorrhages](#cortical-deafness-subcortical).
+This page summarises 2 findings from 2 case series and 7 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=cortical-deafness).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Transverse temporal gyrus (Heschl) | Temporal | Left and right | [Bilateral auditory cortical injury](#cortical-deafness-bitemporal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Transverse temporal gyrus (Heschl), left and right | [Bilateral auditory cortical injury](#cortical-deafness-bitemporal): 3 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

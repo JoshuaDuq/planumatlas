@@ -48,10 +48,19 @@ const DEEP = new Set([
   'fourth-ventricle',
 ]);
 
-/** The structures a round opens on: large, and in plain sight once the cortex is off. */
-const FIRST = new Set(['caudate', 'putamen', 'thalamus', 'hippocampus', 'ventricles']);
+/** Large structures in plain sight once the cortex is off. */
+const LARGE = ['caudate', 'putamen', 'thalamus', 'hippocampus', 'ventricles'];
+/** What a round opens on; the gyri are the precentral, postcentral, superior frontal and superior temporal. */
+const FIRST = new Set([...LARGE, 'desikan:24', 'desikan:22', 'desikan:28', 'desikan:30']);
 /** In sight in 3D once the cortex is off. The rest are found on a section. */
-const EXPOSED = new Set([...FIRST, 'amygdala', 'claustrum']);
+const EXPOSED = new Set([...LARGE, 'amygdala', 'claustrum']);
+/** Told apart by their neighbours, not by their shape: named on a section too. */
+const NAMED_ON_SECTION = new Set([
+  'pallidum-external',
+  'pallidum-internal',
+  'subthalamic',
+  'substantia-nigra',
+]);
 /** A smaller structure is a sliver on a section: not among the first questions. */
 const SMALL_MM3 = 300;
 
@@ -158,7 +167,7 @@ export function choicesFor(
   return shuffled([item, ...nearest], random);
 }
 
-/** Large structures first, small ones not before the fifth question, the rest in no order. */
+/** Large or familiar structures first, small ones not before the fifth question, the rest in no order. */
 function eased(asked: readonly PracticeItem[], random: () => number): PracticeItem[] {
   const order = shuffled(asked, random);
   const opening = order.filter(([side]) => FIRST.has(unitOf(side!.id))).slice(0, 2);
@@ -170,18 +179,28 @@ function eased(asked: readonly PracticeItem[], random: () => number): PracticeIt
 }
 
 const inSection = (kind: PracticeQuestion['kind'], { id, kind: tissue }: Region, turn: boolean) =>
-  tissue !== 'cortex' && (turn || (kind === 'find' && !EXPOSED.has(unitOf(id))));
+  tissue !== 'cortex' &&
+  (turn || (kind === 'find' ? !EXPOSED.has(unitOf(id)) : NAMED_ON_SECTION.has(unitOf(id))));
 
 /**
  * A round over `asked`: finding and naming in turn, and for structures the 3D view and a section in turn.
- * A short list comes round a second time, each structure asked the other way.
+ * A short list comes round a second time, each structure asked the other way. Structures in `before`,
+ * asked in earlier rounds, come last.
  */
 export function buildRound(
   asked: readonly PracticeItem[],
   pool: readonly PracticeItem[],
   random: () => number,
+  before: ReadonlySet<Region> = new Set(),
 ): PracticeQuestion[] {
-  const order = eased(asked, random);
+  const repeated = (item: PracticeItem) => item.some((side) => before.has(side));
+  const order = [
+    ...eased(
+      asked.filter((item) => !repeated(item)),
+      random,
+    ),
+    ...eased(asked.filter(repeated), random),
+  ];
   return [...order, ...order].slice(0, ROUND_LENGTH).map((item, index) => {
     const turn = index >= order.length ? index - order.length + 1 : index;
     const kind = turn % 2 ? 'name' : 'find';

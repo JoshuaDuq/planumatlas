@@ -9,16 +9,18 @@ An adult who could read musical notation may have difficulty reading it after an
 
 ## Brain regions associated with acquired musical alexia
 
-Published studies of patients associate acquired musical alexia with damage to the left and right angular gyrus and right supramarginal gyrus. This page summarises 4 findings from 10 case reports.
+The mapped evidence on acquired musical alexia is limited to single cases, with damage to the right supramarginal gyrus, and to the angular gyrus on either side. The finding [Impaired pitch reading with preserved auditory recognition](#musical-alexia-left-occipital-pitch) (a single case) is not mapped to a region.
 
-For [Reading notated rhythm in unfamiliar scores](#musical-alexia-left-temporoparietal-rhythm), a reported site (left superior temporal gyrus) is not mapped to a region. No region is mapped for [Impaired pitch reading with preserved auditory recognition](#musical-alexia-left-occipital-pitch).
+For [Reading notated rhythm in unfamiliar scores](#musical-alexia-left-temporoparietal-rhythm), a reported site (left superior temporal gyrus) is not mapped to a region.
+
+This page summarises 4 findings from 10 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=musical-alexia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Angular gyrus | Parietal | Left and right | [Reading familiar orchestral scores](#musical-alexia-left-angular); [Reading notated rhythm in unfamiliar scores](#musical-alexia-left-temporoparietal-rhythm); [Difficulty reading a score after a right parietal infarct](#musical-alexia-right-inferior-parietal) |
-| Supramarginal gyrus | Parietal | Right | [Difficulty reading a score after a right parietal infarct](#musical-alexia-right-inferior-parietal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Angular gyrus, left and right | [Reading familiar orchestral scores](#musical-alexia-left-angular): 1 case report<br>[Reading notated rhythm in unfamiliar scores](#musical-alexia-left-temporoparietal-rhythm): 1 case report<br>[Difficulty reading a score after a right parietal infarct](#musical-alexia-right-inferior-parietal): 1 case report |
+| Supramarginal gyrus, right | [Difficulty reading a score after a right parietal infarct](#musical-alexia-right-inferior-parietal): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

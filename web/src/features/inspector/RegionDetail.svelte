@@ -59,6 +59,7 @@
   import IconButton from '../../lib/ui/IconButton.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { loadWhen } from '../../lib/ui/lazy-component.svelte.ts';
   import { agreementSection, loadAgreementSection } from './agreement-section.svelte.ts';
   import { boundarySection, loadBoundarySection } from './boundary-section.svelte.ts';
   import Constituents from './Constituents.svelte';
@@ -250,9 +251,7 @@
     relatedCircuits,
   }: Props = $props();
 
-  $effect(() => {
-    if (region) void loadRegionDefinitions();
-  });
+  loadWhen(() => region?.id, loadRegionDefinitions);
   // A lesson describes its landmark itself.
   const definition = $derived(
     region && !landmarkSelected ? (regionDefinitions.of?.(region.id) ?? null) : null,
@@ -283,73 +282,49 @@
 
   // Donor tissue is a chunk of its own, fetched with the first region that may have some.
   let DonorSection = $state<typeof import('./DonorSection.svelte').default>();
-  $effect(() => {
-    if (mayHaveDonorTissue(region))
-      void import('./DonorSection.svelte').then((module) => (DonorSection = module.default));
-  });
+  loadWhen(
+    () => mayHaveDonorTissue(region) && region!.id,
+    () => import('./DonorSection.svelte').then((module) => (DonorSection = module.default)),
+  );
 
   const NetworkSection = $derived(networkSection.component);
-  $effect(() => {
-    if (region) void loadNetworkSection();
-  });
+  loadWhen(() => region?.id, loadNetworkSection);
 
   const FtractSection = $derived(ftractSection.component);
-  $effect(() => {
-    if (ftract.available && region?.atlas === 'julich') void loadFtractSection();
-  });
+  loadWhen(() => ftract.available && region?.atlas === 'julich' && region.id, loadFtractSection);
 
   const ReceptorSection = $derived(receptorSection.component);
-  $effect(() => {
-    if (receptors && region) void loadReceptorSection();
-  });
+  loadWhen(() => receptors && region?.id, loadReceptorSection);
 
   const BoundarySection = $derived(boundarySection.component);
-  $effect(() => {
-    if (boundaryCertainty && region) void loadBoundarySection();
-  });
+  loadWhen(() => boundaryCertainty && region?.id, loadBoundarySection);
 
   const AgreementSection = $derived(agreementSection.component);
-  $effect(() => {
-    if (segmentationAgreement && region) void loadAgreementSection();
-  });
+  loadWhen(() => segmentationAgreement && region?.id, loadAgreementSection);
 
   const StimulationSection = $derived(stimulationSection.component);
-  $effect(() => {
-    if (stimulation && region) void loadStimulationSection();
-  });
+  loadWhen(() => stimulation && region?.id, loadStimulationSection);
 
   const ConnectivitySection = $derived(connectivitySection.component);
-  $effect(() => {
-    if (connectivity && region) void loadConnectivitySection();
-  });
+  loadWhen(() => connectivity && region?.id, loadConnectivitySection);
 
   const DisorderSection = $derived(disorderSection.component);
-  $effect(() => {
-    if (disorders && region) void loadDisorderSection();
-  });
+  loadWhen(() => disorders && region?.id, loadDisorderSection);
 
   const CerebellarSection = $derived(cerebellarSection.component);
-  $effect(() => {
-    if (cerebellarFunctions && region) void loadCerebellarSection();
-  });
+  loadWhen(() => cerebellarFunctions && region?.id, loadCerebellarSection);
 
   const LayersSection = $derived(layersSection.component);
-  $effect(() => {
-    if (corticalLayers && region) void loadLayersSection();
-  });
+  loadWhen(() => corticalLayers && region?.id, loadLayersSection);
 
   const StrokeCasesSection = $derived(strokeCasesSection.component);
-  $effect(() => {
-    if (strokeCases?.available) void loadStrokeCasesSection();
-  });
+  loadWhen(() => strokeCases?.available, loadStrokeCasesSection);
 
   const MapCourseSection = $derived(mapCourseSection.component);
-  $effect(() => {
-    const series = userMap?.maps.some(
-      ({ state }) => state.status === 'ready' && state.summary.volumes > 1,
-    );
-    if (series) void loadMapCourseSection();
-  });
+  loadWhen(
+    () => userMap?.maps.some(({ state }) => state.status === 'ready' && state.summary.volumes > 1),
+    loadMapCourseSection,
+  );
 
   let title = $state<HTMLElement>();
   $effect(() => registerFocusTarget(FOCUS_TARGETS.regionTitle, () => title ?? null));

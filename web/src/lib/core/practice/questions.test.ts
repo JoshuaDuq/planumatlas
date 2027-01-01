@@ -110,6 +110,41 @@ test('a structure other parts cover is found on a section, and may be named in 3
   assert.deepEqual([name!.kind, name!.section], ['name', false]);
 });
 
+test.each(['pallidum-external', 'pallidum-internal', 'subthalamic', 'substantia-nigra'])(
+  'the %s is named on a section',
+  (unit) => {
+    const pool = [at(`learning:left:${unit}`, 0), at('b', 1), at('c', 2), at('d', 3)];
+    const round = buildRound([pool[0]!], pool, mulberry32(1));
+    assert.deepEqual(
+      round.map(({ kind, section }) => [kind, section]),
+      [
+        ['find', true],
+        ['name', true],
+      ],
+    );
+  },
+);
+
+test.each(brains)('$anatomy opens a cortical round on two familiar gyri', ({ sources }) => {
+  const familiar = ['precentral', 'postcentral', 'superiorfrontal', 'superiortemporal'];
+  const pool = practiceItems('cortex', sources);
+  for (let seed = 0; seed < 30; seed++) {
+    for (const { item } of buildRound(pool, pool, mulberry32(seed)).slice(0, 2)) {
+      assert.ok(familiar.includes(item[0]!.label.split(' · ')[0]!), item[0]!.label);
+    }
+  }
+});
+
+test('structures of earlier rounds come after those not asked yet', () => {
+  const pool = Array.from({ length: 20 }, (_, index) => at(`s${index}`, index));
+  for (let seed = 0; seed < 30; seed++) {
+    const first = buildRound(pool, pool, mulberry32(seed)).map(({ item }) => item);
+    const second = buildRound(pool, pool, mulberry32(seed + 100), new Set(first.flat()));
+    const repeats = second.map(({ item }) => first.includes(item));
+    assert.deepEqual(repeats, [...Array<boolean>(8).fill(false), ...Array<boolean>(4).fill(true)]);
+  }
+});
+
 test('a missed question comes back the other way', () => {
   const pool = Array.from({ length: 6 }, (_, index) => at(`s${index}`, index));
   for (const question of buildRound(pool, pool, mulberry32(4))) {

@@ -9,18 +9,18 @@ After focal brain injury, a person with optic ataxia reaches inaccurately for ob
 
 ## Brain regions associated with optic ataxia
 
-Published studies of patients associate optic ataxia with damage to the left or right angular gyrus, left or right superior occipital gyrus, left or right precuneus and right supramarginal gyrus. This page summarises 3 findings from 3 lesion-mapping studies and 4 case reports.
+Lesion-mapping studies (n = 52–77) link optic ataxia to damage to the right supramarginal gyrus, and to the angular gyrus, superior occipital gyrus and precuneus on either side. The finding [Peripheral reaching after thalamic stroke](#optic-ataxia-thalamic) (one lesion-mapping study, n = 28) is not mapped to a region.
 
-No region is mapped for [Peripheral reaching after thalamic stroke](#optic-ataxia-thalamic).
+This page summarises 3 findings from 3 lesion-mapping studies and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=optic-ataxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Angular gyrus | Parietal | Left or right | [Visually guided reaching](#optic-ataxia-junction) |
-| Superior occipital gyrus | Occipital | Left or right | [Visually guided reaching](#optic-ataxia-junction) |
-| Precuneus | Parietal | Left or right | [Visually guided reaching](#optic-ataxia-junction) |
-| Supramarginal gyrus | Parietal | Right | [Left-field peripheral reaching after stroke](#optic-ataxia-left-field-misreaching) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Angular gyrus, left or right | [Visually guided reaching](#optic-ataxia-junction): 1 lesion-mapping study (n = 52) |
+| Superior occipital gyrus, left or right | [Visually guided reaching](#optic-ataxia-junction): 1 lesion-mapping study (n = 52) |
+| Precuneus, left or right | [Visually guided reaching](#optic-ataxia-junction): 1 lesion-mapping study (n = 52) |
+| Supramarginal gyrus, right | [Left-field peripheral reaching after stroke](#optic-ataxia-left-field-misreaching): 1 lesion-mapping study (n = 77) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

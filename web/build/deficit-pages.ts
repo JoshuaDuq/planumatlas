@@ -30,10 +30,8 @@ function grouped<T>(items: readonly T[], keyOf: (item: T) => string): Map<string
   for (const item of items) groups.set(keyOf(item), [...(groups.get(keyOf(item)) ?? []), item]);
   return groups;
 }
-const list = (items: readonly string[], word: 'and' | 'or' = 'and') =>
-  new Intl.ListFormat('en-GB', { type: word === 'and' ? 'conjunction' : 'disjunction' }).format(
-    items,
-  );
+const list = (items: readonly string[]) =>
+  new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(items);
 const markdown = (text: string) => text.replace(/[\\`*_[\]{}<>$|~#]/g, '\\$&');
 const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** A name inside a sentence: an abbreviation (CA1) and a person's name keep their capital. */
@@ -58,7 +56,7 @@ function place(region: Region) {
   // "Corpus callosum, anterior" would read as two names in a list.
   phrase = phrase.replace(/^(corpus callosum), (.+)$/, '$2 $1');
   if (location === 'Cerebellum' && !/cerebell/i.test(name)) phrase = `cerebellar ${phrase}`;
-  else if (/^(?:Thalamus|Amygdala)$/.test(location) && !/thalam|amygdal/i.test(name))
+  else if (/^(?:Thalamus|Amygdala)$/.test(location) && !/thalam|pulvinar|amygdal/i.test(name))
     phrase = `${phrase} of the ${location.toLowerCase()}`;
   return { name, location, phrase, side: region.hemisphere };
 }
@@ -99,6 +97,198 @@ const sidesOf = (entry: Place) =>
 /** "right angular gyrus", "left and right putamen", "vermis VI (declive)". */
 const placePhrase = (entry: Place) =>
   entry.side === 'midline' ? entry.phrase : `${sidesOf(entry)} ${entry.phrase}`;
+
+/** The kinds of evidence, strongest first: 0 compares groups, 1 describes a series, 2 is a single case. */
+const tierOf = ({ method }: Study, patients: number | undefined): number =>
+  method === 'lesion-mapping' || method === 'meta-analysis'
+    ? 0
+    : method === 'case-series' && patients !== 1
+      ? 1
+      : 2;
+
+interface Support {
+  study: Study;
+  patients: number | undefined;
+  tier: number;
+}
+
+/** A finding with the studies that support it, and the strongest kind among them. */
+interface Weighed {
+  finding: Finding;
+  tier: number;
+  support: Support[];
+}
+
+function weigh(finding: Finding, studies: ReadonlyMap<string, Study>): Weighed {
+  const support = finding.evidence
+    .filter(({ role }) => role === 'supporting')
+    .map(({ reference, patients: analysed }) => {
+      const study = studies.get(reference)!;
+      const patients = analysed ?? study.patients;
+      return { study, patients, tier: tierOf(study, patients) };
+    });
+  return { finding, tier: Math.min(...support.map(({ tier }) => tier)), support };
+}
+
+const EVIDENCE = {
+  'lesion-mapping': 'lesion-mapping',
+  'meta-analysis': 'meta-analytic',
+  'case-series': 'case-series',
+};
+
+const oneStudy = (support: readonly Support[]) =>
+  new Set(support.map(({ study }) => study.id)).size === 1;
+
+const onePatient = (support: readonly Support[]) =>
+  oneStudy(support) && support.every(({ patients }) => (patients ?? 1) === 1);
+const casesOf = (support: readonly Support[]) =>
+  onePatient(support) ? 'a single case' : 'single cases';
+
+/** "n = 17–105": the smallest and largest group, where every study gives its number of patients. */
+function sizes(support: readonly Support[]): string {
+  const counts = support.flatMap(({ patients }) => patients ?? []);
+  if (counts.length < support.length) return '';
+  const [least, most] = [Math.min(...counts), Math.max(...counts)].map((n) =>
+    n.toLocaleString('en'),
+  );
+  return `n = ${least === most ? least : `${least}–${most}`}`;
+}
+
+/** Every design among the studies, each with its own patients: "one case series", "n = 50". */
+function designsOf(support: readonly Support[]): { name: string; size: string }[] {
+  const groups = (['lesion-mapping', 'meta-analysis', 'case-series'] as const).flatMap((design) => {
+    const alike = support.filter(({ study, tier }) => tier < 2 && study.method === design);
+    if (!alike.length) return [];
+    const name = oneStudy(alike) ? `one ${copy.designs[design][0]}` : copy.designs[design][1];
+    return { name, size: sizes(alike) };
+  });
+  const cases = support.filter(({ tier }) => tier === 2);
+  if (!cases.length) return groups;
+  const [report, reports] = copy.designs['case-report'];
+  const name = cases.some(({ study }) => study.method !== 'case-report')
+    ? casesOf(cases)
+    : oneStudy(cases)
+      ? `one ${report}`
+      : reports;
+  return [...groups, { name, size: '' }];
+}
+
+const PULVINAR = /^(?:anterior|medial|lateral|inferior) nucleus of pulvinar$/;
+/** The four nuclei of the pulvinar, listed together, are the pulvinar the study names. */
+function wholePulvinar(places: readonly Place[]): readonly Place[] {
+  const nuclei = places.filter(({ phrase }) => PULVINAR.test(phrase));
+  if (nuclei.length < 4) return places;
+  return places.flatMap((entry) => {
+    if (entry === nuclei[0]) return { ...entry, phrase: 'pulvinar' };
+    return nuclei.includes(entry) ? [] : entry;
+  });
+}
+
+/**
+ * The injured regions, by side. "Both sides" only where every patient had both: a finding classed as
+ * bilateral can also gather patients injured on one side.
+ */
+function injuries(places: readonly Place[]): string {
+  const sided: string[] = [];
+  const either: string[] = [];
+  const mixed: string[] = [];
+  const both: string[] = [];
+  for (const { side, sides: drawn, phrase, findings } of wholePulvinar(places)) {
+    if (side === 'midline') sided.push(phrase);
+    else if (drawn.length === 1) sided.push(`${sides[drawn[0]!]} ${phrase}`);
+    else if (findings.every(({ both_sides_injured }) => both_sides_injured)) both.push(phrase);
+    else if (findings.some(({ laterality }) => laterality === 'bilateral')) mixed.push(phrase);
+    else either.push(phrase);
+  }
+  const the = (names: readonly string[]) =>
+    `${/^CA\d/.test(names[0]!) ? '' : 'the '}${list(names)}`;
+  const parts = [
+    ...(sided.length ? [the(sided)] : []),
+    ...(either.length ? [`${the(either)} on either side`] : []),
+    ...(both.length ? [`${the(both)} on both sides`] : []),
+    ...(mixed.length ? [`${the(mixed)} on one or both sides`] : []),
+  ];
+  const last = parts.pop()!;
+  return parts.length ? `${parts.join(', to ')}, and to ${last}` : last;
+}
+
+/**
+ * The page's first answer. The catalogue maps findings to regions, not studies, so a sentence names
+ * every design behind its findings. Findings on single cases alone have a sentence of their own.
+ */
+function answerFor(
+  name: string,
+  findings: readonly Finding[],
+  regions: ReadonlyMap<string, Region>,
+  studies: ReadonlyMap<string, Study>,
+): string {
+  const weighed = findings.map((finding) => weigh(finding, studies));
+  const shown = weighed.filter(({ finding }) => finding.mappings.length);
+  const unmapped = weighed
+    .filter(({ finding }) => !finding.mappings.length)
+    .sort((a, b) => a.tier - b.tier);
+  const item = ({ finding, tier, support }: Weighed) => {
+    const designs = designsOf(support).map(({ name, size }) => name + (size && `, ${size}`));
+    return `[${markdown(finding.title.en)}](#${finding.id}) (${tier < 2 ? designs.join('; ') : casesOf(support)})`;
+  };
+
+  // A kind of study that no region shows is said first.
+  const best = Math.min(...shown.map(({ tier }) => tier));
+  const first = unmapped.filter(({ tier }) => tier < best);
+  const last = unmapped.filter(({ tier }) => tier >= best);
+
+  const sentences: string[] = [];
+  if (first.length) {
+    const kinds = Object.entries(EVIDENCE).flatMap(([design, kind]) =>
+      first.some(({ support }) =>
+        support.some(({ study, tier }) => tier < best && study.method === design),
+      )
+        ? kind
+        : [],
+    );
+    sentences.push(
+      `The ${list(kinds)} evidence on ${name} is not mapped to a region: ${list(first.map(item))}.`,
+    );
+  }
+  const placed = new Set<string>();
+  for (const tier of [0, 1, 2]) {
+    // A finding whose regions were all named above adds nothing here.
+    const mapped = shown.filter(
+      (entry) =>
+        entry.tier === tier && entry.finding.mappings.some(({ region }) => !placed.has(region)),
+    );
+    if (!mapped.length) continue;
+    const furtherRegions = placed.size > 0;
+    for (const { finding } of mapped) for (const { region } of finding.mappings) placed.add(region);
+
+    const support = mapped.flatMap((entry) => entry.support);
+    const designs = designsOf(support);
+    const named = list(designs.map(({ name, size }) => name + (size && ` (${size})`)));
+    const who = capitalised(named) + (designs.length > 1 ? ' together' : '');
+    const s = designs.length === 1 && oneStudy(support) ? 's' : '';
+    const drawn = mapped.map(({ finding }) => finding);
+    const where = `damage to ${injuries(placesOf(drawn, regions))}`;
+    const later = sentences.length > 0;
+    if (tier === 0) sentences.push(`${who} link${s} ${name} to ${where}.`);
+    else if (tier === 1)
+      sentences.push(`${who} describe${s} ${later ? '' : `${name} with `}${where}.`);
+    else if (furtherRegions)
+      sentences.push(
+        `${onePatient(support) ? 'One further patient' : 'Further single cases'} had ${where}.`,
+      );
+    else
+      sentences.push(
+        `The mapped evidence${later ? '' : ` on ${name}`} is ` +
+          `${onePatient(support) ? 'a single case' : 'limited to single cases'}, with ${where}.`,
+      );
+  }
+  if (last.length)
+    sentences.push(
+      `The finding${last.length > 1 ? 's' : ''} ${list(last.map(item))} ` +
+        `${last.length > 1 ? 'are' : 'is'} ${first.length ? 'also ' : ''}not mapped to a region.`,
+    );
+  return sentences.join(' ');
+}
 
 const RELATED = 8;
 
@@ -169,30 +359,33 @@ export function deficitPages({ data, regions }: ReturnType<typeof readCatalogue>
     const link = (id: string) => `[${markdown(short.get(id)!)}](${doiLink(studies.get(id)!.doi)})`;
     const target = ({ id, title }: Finding) => `[${markdown(title.en)}](#${id})`;
 
-    const unmapped = findings.filter(({ mappings, undrawn }) => !mappings.length && !undrawn);
     const designs = (Object.keys(copy.designs) as Study['method'][]).flatMap((design) => {
       const alike = cited.filter(({ method }) => method === design).length;
       return alike ? `${alike} ${copy.designs[design][alike === 1 ? 0 : 1]}` : [];
     });
 
-    const answer =
-      `Published studies of patients associate ${name} with damage to the ` +
-      `${list(places.map(placePhrase))}. ` +
-      `This page summarises ${findings.length} findings from ${list(designs)}.`;
-    const notMapped = [
-      ...findings.flatMap((finding) =>
-        finding.undrawn
-          ? `For ${target(finding)}, a reported site (${undrawnSite(finding.undrawn)}) is not ` +
-            'mapped to a region.'
-          : [],
-      ),
-      ...(unmapped.length ? [`No region is mapped for ${list(unmapped.map(target), 'or')}.`] : []),
-    ].join(' ');
+    const sites = findings.flatMap((finding) => (finding.undrawn ? [finding] : []));
+    const siteOf = ({ undrawn }: Finding) => undrawnSite(undrawn!);
+    const undrawn =
+      sites.length === 1
+        ? `For ${target(sites[0]!)}, a reported site (${siteOf(sites[0]!)}) is not mapped to a region.`
+        : sites.length
+          ? 'Some reported sites are not mapped to a region: ' +
+            `${sites.map((finding) => `${siteOf(finding)} (${target(finding)})`).join('; ')}.`
+          : '';
+    const source =
+      `This page summarises ${findings.length} findings from ${list(designs)} in the ` +
+      '[deficit catalogue](index.md), a selection of published studies. It does not predict the ' +
+      'deficit of an individual patient.';
 
+    const basis = (finding: Finding) =>
+      evidenceBasis(finding, (id) => studies.get(id)!, 'en').replace(/(?<=\d)\s(?=\d)/g, ',');
+    const supportOf = (finding: Finding) =>
+      basis({ ...finding, evidence: finding.evidence.filter(({ role }) => role === 'supporting') });
     const rows = places.map(
       (entry) =>
-        `| ${markdown(entry.name)} | ${markdown(entry.location)} | ` +
-        `${capitalised(sidesOf(entry))} | ${entry.findings.map(target).join('; ')} |`,
+        `| ${markdown(capitalised(entry.phrase))}${entry.side === 'midline' ? '' : `, ${sidesOf(entry)}`} | ` +
+        `${entry.findings.map((finding) => `${target(finding)}: ${supportOf(finding)}`).join('<br>')} |`,
     );
 
     const sections = findings.map((finding) => {
@@ -207,7 +400,7 @@ export function deficitPages({ data, regions }: ReturnType<typeof readCatalogue>
         markdown(finding.mapping_note.en),
       ].join(' ');
       const evidence = [
-        `${evidenceBasis(finding, (id) => studies.get(id)!, 'en').replace(/(?<=\d)\s(?=\d)/g, ',')}.`,
+        `${basis(finding)}.`,
         `Supported by ${list(by('supporting'))}.`,
         ...(by('qualifying').length ? [`Qualified by ${list(by('qualifying'))}.`] : []),
       ].join(' ');
@@ -248,13 +441,15 @@ export function deficitPages({ data, regions }: ReturnType<typeof readCatalogue>
       '',
       `## Brain regions associated with ${markdown(name)}`,
       '',
-      answer,
+      answerFor(name, findings, regions, studies),
       '',
-      ...(notMapped ? [notMapped, ''] : []),
+      ...(undrawn.length ? [undrawn, ''] : []),
+      source,
+      '',
       `[Show the regions on the 3D brain](${viewerLink(deficit)}).`,
       '',
-      '| Region | Location | Side | Findings |',
-      '| :--- | :--- | :--- | :--- |',
+      '| Region | Findings and supporting studies |',
+      '| :--- | :--- |',
       ...rows,
       '',
       'The regions are atlas labels that approximate the reported lesion sites. A whole region is ' +

@@ -9,16 +9,16 @@ After a focal brain injury, a person may give implausibly high or low estimates 
 
 ## Brain regions associated with impaired cognitive estimation
 
-Published studies of patients associate impaired cognitive estimation with damage to the right temporal pole and right orbital part of the inferior frontal gyrus. This page summarises 2 findings from 1 lesion-mapping study and 2 case series.
+One lesion-mapping study (n = 55) links impaired cognitive estimation to damage to the right temporal pole and right orbital part of the inferior frontal gyrus. The finding [Implausible estimates after frontal lesions](#estimation-frontal) (one case series, n = 53) is not mapped to a region.
 
-No region is mapped for [Implausible estimates after frontal lesions](#estimation-frontal).
+This page summarises 2 findings from 1 lesion-mapping study and 2 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=cognitive-estimation).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Temporal pole | Temporal | Right | [Right temporal and frontal estimation associations](#estimation-right-temporal-frontal) |
-| Orbital part of the inferior frontal gyrus | Frontal | Right | [Right temporal and frontal estimation associations](#estimation-right-temporal-frontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Temporal pole, right | [Right temporal and frontal estimation associations](#estimation-right-temporal-frontal): 1 lesion-mapping study (n = 55) |
+| Orbital part of the inferior frontal gyrus, right | [Right temporal and frontal estimation associations](#estimation-right-temporal-frontal): 1 lesion-mapping study (n = 55) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

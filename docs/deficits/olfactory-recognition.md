@@ -9,15 +9,17 @@ After focal brain injury, a person may have difficulty identifying familiar odou
 
 ## Brain regions associated with olfactory recognition impairment
 
-Published studies of patients associate olfactory recognition impairment with damage to the left or right orbital gyri. This page summarises 3 findings from 7 case series.
+One case series (n = 120) describes olfactory recognition impairment with damage to the orbital gyri on either side. The findings [Odour recognition after orbitofrontal injury](#olfactory-memory-right-orbital) (one case series, n = 13) and [Remembering previously presented odours after temporal injury](#olfactory-memory-temporal) (case series, n = 5–27) are not mapped to a region.
 
-For [Identifying familiar smells](#olfactory-identification-orbital), a reported site (temporal excisions) is not mapped to a region. No region is mapped for [Odour recognition after orbitofrontal injury](#olfactory-memory-right-orbital) or [Remembering previously presented odours after temporal injury](#olfactory-memory-temporal).
+For [Identifying familiar smells](#olfactory-identification-orbital), a reported site (temporal excisions) is not mapped to a region.
+
+This page summarises 3 findings from 7 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=olfactory-recognition).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Orbital gyri | Frontal | Left or right | [Identifying familiar smells](#olfactory-identification-orbital) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Orbital gyri, left or right | [Identifying familiar smells](#olfactory-identification-orbital): 1 case series (n = 120) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

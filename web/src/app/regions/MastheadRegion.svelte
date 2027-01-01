@@ -61,6 +61,12 @@
     ),
   );
 
+  /** The view it restores is the reader's own, so a practice round gives that back first. */
+  async function startOver() {
+    if (world?.practice.open) await world.practice.leave();
+    await world?.anatomy.startOver();
+  }
+
   /** The address of the view on screen, written now rather than after the link writer's delay. */
   function currentLink() {
     if (world && !world.link.held) world.links.write();
@@ -455,7 +461,7 @@
   }}
   onGuide={() => guide()}
   onShortcuts={(event) => void showShortcuts(isKeyboardActivation(event))}
-  onStartOver={() => world?.anatomy.startOver()}
+  onStartOver={() => void startOver()}
 >
   {#snippet data()}
     <!-- A question's scene is not the reader's to change. -->

@@ -9,18 +9,20 @@ A person detects a visual target presented alone but repeatedly misses it when a
 
 ## Brain regions associated with visual extinction
 
-Published studies of patients associate visual extinction with damage to the right angular gyrus, right supramarginal gyrus, right lateral aspect of the superior temporal gyrus, right middle occipital gyrus, right middle temporal gyrus and right superior parietal lobule. This page summarises 2 findings from 2 lesion-mapping studies and 2 case series.
+Lesion-mapping studies (n = 47–108) link visual extinction to damage to the right angular gyrus, right supramarginal gyrus, right lateral aspect of the superior temporal gyrus, right middle occipital gyrus, right middle temporal gyrus and right superior parietal lobule.
+
+This page summarises 2 findings from 2 lesion-mapping studies and 2 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=visual-extinction).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Angular gyrus | Parietal | Right | [Competing visual targets after right stroke](#extinction-temporoparietal) |
-| Supramarginal gyrus | Parietal | Right | [Competing visual targets after right stroke](#extinction-temporoparietal) |
-| Lateral aspect of the superior temporal gyrus | Temporal | Right | [Competing visual targets after right stroke](#extinction-temporoparietal) |
-| Middle occipital gyrus | Occipital | Right | [Competing visual targets after right stroke](#extinction-temporoparietal) |
-| Middle temporal gyrus | Temporal | Right | [Competing visual targets after right stroke](#extinction-temporoparietal) |
-| Superior parietal lobule | Parietal | Right | [Visual extinction after right superior parietal injury](#extinction-superior-parietal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Angular gyrus, right | [Competing visual targets after right stroke](#extinction-temporoparietal): 1 lesion-mapping study (n = 108) |
+| Supramarginal gyrus, right | [Competing visual targets after right stroke](#extinction-temporoparietal): 1 lesion-mapping study (n = 108) |
+| Lateral aspect of the superior temporal gyrus, right | [Competing visual targets after right stroke](#extinction-temporoparietal): 1 lesion-mapping study (n = 108) |
+| Middle occipital gyrus, right | [Competing visual targets after right stroke](#extinction-temporoparietal): 1 lesion-mapping study (n = 108) |
+| Middle temporal gyrus, right | [Competing visual targets after right stroke](#extinction-temporoparietal): 1 lesion-mapping study (n = 108) |
+| Superior parietal lobule, right | [Visual extinction after right superior parietal injury](#extinction-superior-parietal): 1 lesion-mapping study (n = 47) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

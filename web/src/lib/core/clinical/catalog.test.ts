@@ -99,6 +99,67 @@ test('deficit search supports translated names, domains, synonyms and accents', 
   assert.deepEqual(catalog.search('-', 'en'), [], 'a hyphen alone is not an empty search');
 });
 
+test('a query that finds nothing is retried without the side a sign is written with', () => {
+  const data = fixture();
+  data.deficits.push(
+    {
+      ...data.deficits[0],
+      id: 'hemianopia',
+      name: { en: 'Hemianopia', fr: 'Hémianopsie' },
+      domain: { en: 'Vision', fr: 'Vision' },
+      aliases: { en: ['visual field loss'], fr: [] },
+    },
+    {
+      ...data.deficits[0],
+      id: 'disorientation',
+      name: { en: 'Left–right disorientation', fr: 'Désorientation droite–gauche' },
+      domain: { en: 'Space', fr: 'Espace' },
+      aliases: { en: [], fr: [] },
+    },
+  );
+  for (const id of ['hemianopia', 'disorientation'])
+    data.associations.push({ ...data.associations[0], id: `${id}-finding`, deficit: id });
+  const catalog = create(data);
+  const found = (query: string, lang: 'en' | 'fr' = 'en') =>
+    catalog.grouped(query, lang).flatMap(({ deficits }) => deficits.map(({ id }) => id));
+  assert.deepEqual(found('left hemianopia'), ['hemianopia']);
+  assert.deepEqual(found('Hemianopia right'), ['hemianopia']);
+  assert.deepEqual(found('hémianopsie gauche', 'fr'), ['hemianopia']);
+  assert.deepEqual(found('hémianopsie droite', 'fr'), ['hemianopia']);
+  assert.deepEqual(found('left visual field loss'), ['hemianopia']);
+  assert.deepEqual(catalog.searchContext('hemianopia', 'left visual field loss', 'en'), {
+    source: 'keyword',
+    text: 'visual field loss',
+  });
+  // A side that is part of a name is searched as typed, alone or not.
+  assert.deepEqual(found('left-right disorientation'), ['disorientation']);
+  assert.deepEqual(found('left right'), ['disorientation']);
+  assert.deepEqual(found('left'), ['disorientation']);
+  assert.deepEqual(found('left unlisted'), []);
+  assert.equal(catalog.nearest('left hemianopai', 'en'), 'Hemianopia');
+});
+
+test('an exact name leads the groups, also once its side is set aside', () => {
+  const data = fixture();
+  data.groups.push({ id: 'vision', name: { en: 'Vision', fr: 'Vision' } });
+  data.deficits[0].aliases.en.push('memory after hemianopia');
+  data.deficits.push({
+    ...data.deficits[0],
+    id: 'hemianopia',
+    name: { en: 'Hemianopia', fr: 'Hémianopsie' },
+    group: 'vision',
+    aliases: { en: [], fr: [] },
+  });
+  data.associations.push({ ...data.associations[0], id: 'field', deficit: 'hemianopia' });
+  const catalog = create(data);
+  for (const query of ['hemianopia', 'left hemianopia'])
+    assert.deepEqual(
+      catalog.grouped(query, 'en').map(({ group }) => group.id),
+      ['vision', 'memory'],
+      query,
+    );
+});
+
 test('both exploration routes resolve the same cited association', () => {
   const catalog = create(fixture());
   const [association] = catalog.forDeficit('amnesia');

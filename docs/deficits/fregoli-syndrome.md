@@ -9,15 +9,15 @@ A person becomes convinced that someone with a different appearance is a familia
 
 ## Brain regions associated with Fregoli syndrome
 
-Published studies of patients associate Fregoli syndrome with damage to the right short insular gyri. This page summarises 2 findings from 1 meta-analysis and 2 lesion-mapping studies.
+One lesion-mapping study (n = 34) links Fregoli syndrome to damage to the right short insular gyri. The finding [Broader delusional-misidentification connectivity](#fregoli-connectivity) (one lesion-mapping study, n = 17) is not mapped to a region.
 
-No region is mapped for [Broader delusional-misidentification connectivity](#fregoli-connectivity).
+This page summarises 2 findings from 1 meta-analysis and 2 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=fregoli-syndrome).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Short insular gyri | Insula | Right | [Fregoli syndrome in right-stroke rehabilitation](#fregoli-right-insula) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Short insular gyri, right | [Fregoli syndrome in right-stroke rehabilitation](#fregoli-right-insula): 1 lesion-mapping study (n = 34) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

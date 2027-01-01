@@ -9,15 +9,15 @@ Restless legs syndrome can begin after a stroke. The urge to move the legs appea
 
 ## Brain regions associated with restless legs syndrome after stroke
 
-Published studies of patients associate restless legs syndrome after stroke with damage to the left or right pontine territory. This page summarises 2 findings from 11 case series.
+Case series (n = 5–376) describe restless legs syndrome after stroke with damage to the pontine territory on either side. The finding [Restless legs after supratentorial stroke](#restless-legs-supratentorial) (case series, n = 137–376) is not mapped to a region.
 
-No region is mapped for [Restless legs after supratentorial stroke](#restless-legs-supratentorial).
+This page summarises 2 findings from 11 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-restless-legs).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pontine territory | Brainstem | Left or right | [Restless legs after pontine stroke](#restless-legs-subcortical) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pontine territory, left or right | [Restless legs after pontine stroke](#restless-legs-subcortical): 5 case series (n = 5–376) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,16 +9,16 @@ After brain injury, a person feels a touch on one side but may miss it when both
 
 ## Brain regions associated with tactile extinction
 
-Published studies of patients associate tactile extinction with damage to the right lateral aspect of the superior temporal gyrus and right putamen. This page summarises 2 findings from 4 lesion-mapping studies and 3 case series.
+One lesion-mapping study (n = 454) links tactile extinction to damage to the right lateral aspect of the superior temporal gyrus and right putamen. The finding [Left tactile extinction after injury to the right rostral parietal operculum](#tactile-extinction-opercular) (one lesion-mapping study, n = 46; a single case) is not mapped to a region.
 
-No region is mapped for [Left tactile extinction after injury to the right rostral parietal operculum](#tactile-extinction-opercular).
+This page summarises 2 findings from 4 lesion-mapping studies and 3 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=tactile-extinction).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral aspect of the superior temporal gyrus | Temporal | Right | [Left-hand tactile extinction after right temporal and striatal injury](#tactile-extinction-temporal-striatal) |
-| Putamen | Basal ganglia | Right | [Left-hand tactile extinction after right temporal and striatal injury](#tactile-extinction-temporal-striatal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral aspect of the superior temporal gyrus, right | [Left-hand tactile extinction after right temporal and striatal injury](#tactile-extinction-temporal-striatal): 1 lesion-mapping study (n = 454) |
+| Putamen, right | [Left-hand tactile extinction after right temporal and striatal injury](#tactile-extinction-temporal-striatal): 1 lesion-mapping study (n = 454) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

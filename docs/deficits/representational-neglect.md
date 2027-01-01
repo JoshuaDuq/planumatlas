@@ -9,20 +9,20 @@ When describing a familiar place from memory, a person may leave out details on 
 
 ## Brain regions associated with representational neglect
 
-Published studies of patients associate representational neglect with damage to the right magnocellular (medial) division of MD of the thalamus, right parvocellular (central) division of MD of the thalamus, right anterior nucleus of pulvinar of the thalamus, right medial nucleus of pulvinar of the thalamus, right lateral nucleus of pulvinar of the thalamus and right inferior nucleus of pulvinar of the thalamus. This page summarises 2 findings from 2 lesion-mapping studies, 1 case series and 1 case report.
+The lesion-mapping evidence on representational neglect is not mapped to a region: [Omitting the left side of familiar places recalled from memory](#representational-neglect-places) (one lesion-mapping study, n = 40). The mapped evidence is a single case, with damage to the right magnocellular (medial) division of MD of the thalamus, right parvocellular (central) division of MD of the thalamus and right pulvinar.
 
-No region is mapped for [Omitting the left side of familiar places recalled from memory](#representational-neglect-places).
+This page summarises 2 findings from 2 lesion-mapping studies, 1 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=representational-neglect).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Magnocellular (medial) division of MD | Thalamus | Right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus) |
-| Parvocellular (central) division of MD | Thalamus | Right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus) |
-| Anterior nucleus of pulvinar | Thalamus | Right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus) |
-| Medial nucleus of pulvinar | Thalamus | Right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus) |
-| Lateral nucleus of pulvinar | Thalamus | Right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus) |
-| Inferior nucleus of pulvinar | Thalamus | Right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Magnocellular (medial) division of MD of the thalamus, right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus): 1 case report |
+| Parvocellular (central) division of MD of the thalamus, right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus): 1 case report |
+| Anterior nucleus of pulvinar, right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus): 1 case report |
+| Medial nucleus of pulvinar, right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus): 1 case report |
+| Lateral nucleus of pulvinar, right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus): 1 case report |
+| Inferior nucleus of pulvinar, right | [Viewpoint-dependent omissions after right thalamic infarction](#representational-neglect-thalamus): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -34,7 +34,7 @@ The regions are atlas labels that approximate the reported lesion sites. A whole
 A man with a right thalamic infarct omitted details to his imagined left when describing or drawing a familiar square from specified viewpoints. Without a prescribed viewpoint he described and drew the square as a map without omissions. He missed no targets on visual cancellation.
 
 Regions
-: Right magnocellular (medial) division of MD of the thalamus, right parvocellular (central) division of MD of the thalamus, right anterior nucleus of pulvinar of the thalamus, right medial nucleus of pulvinar of the thalamus, right lateral nucleus of pulvinar of the thalamus and right inferior nucleus of pulvinar of the thalamus. MRI showed injury to the mediodorsal nucleus extending into the pulvinar. The report names no subdivision of either, so both mediodorsal divisions and the four pulvinar nuclei together mark them.
+: Right magnocellular (medial) division of MD of the thalamus, right parvocellular (central) division of MD of the thalamus, right anterior nucleus of pulvinar, right medial nucleus of pulvinar, right lateral nucleus of pulvinar and right inferior nucleus of pulvinar. MRI showed injury to the mediodorsal nucleus extending into the pulvinar. The report names no subdivision of either, so both mediodorsal divisions and the four pulvinar nuclei together mark them.
 
 Study design and limitations
 : Testing began on hospital day five. This single case cannot distinguish effects of the infarct from remote cortical dysfunction. In a separate two-patient series, left omissions on the imagined square persisted as perceptual neglect cleared within a week. That patient also had splenial, temporal and occipital infarcts alongside inferolateral thalamic damage. The other patient had a capsular infarct and neglected the imagined body but showed no significant neglect of the square. Exact imagery test dates were unclear. Neither report included a corrected or volume-adjusted lesion comparison.
@@ -65,8 +65,8 @@ Evidence
 
 ## Deficits mapped to the same regions
 
-- [Crossmodal extinction](crossmodal-extinction.md) (anterior nucleus of pulvinar of the thalamus, medial nucleus of pulvinar of the thalamus, lateral nucleus of pulvinar of the thalamus, inferior nucleus of pulvinar of the thalamus)
-- [Central post-stroke pain](central-pain.md) (anterior nucleus of pulvinar of the thalamus)
+- [Crossmodal extinction](crossmodal-extinction.md) (anterior nucleus of pulvinar, medial nucleus of pulvinar, lateral nucleus of pulvinar, inferior nucleus of pulvinar)
+- [Central post-stroke pain](central-pain.md) (anterior nucleus of pulvinar)
 - [Spontaneous confabulation](confabulation.md) (parvocellular (central) division of MD of the thalamus)
 - [Source-memory impairment](source-memory.md) (parvocellular (central) division of MD of the thalamus)
 

@@ -56,10 +56,18 @@ export function functionReach(
   return reach.sort((a, b) => b.share - a.share);
 }
 
+export interface DeficitReach<R> {
+  deficit: string;
+  /** Without the findings that need injury on both sides, unless the lesion reaches it by those alone. */
+  findings: R[];
+  share: number;
+  needsBothSides: boolean;
+}
+
 export interface ProfileGroup<F, R> {
   group: string;
   functions: F[];
-  deficits: { deficit: string; findings: R[]; share: number }[];
+  deficits: DeficitReach<R>[];
   /** The largest share any of its functions or cited regions has inside the lesion. */
   strength: number;
 }
@@ -70,7 +78,7 @@ export interface ProfileGroup<F, R> {
  */
 export function lesionProfile<
   F extends { group: string; share: number },
-  R extends { association: { deficit: string }; share: number },
+  R extends { association: { deficit: string }; share: number; needsBothSides: boolean },
 >(
   groups: readonly string[],
   functions: readonly F[],
@@ -86,11 +94,16 @@ export function lesionProfile<
         deficits.set(deficit, [...(deficits.get(deficit) ?? []), finding]);
       }
       const listed = functions.filter((row) => row.group === group);
-      const rows = [...deficits].map(([deficit, cited]) => ({
-        deficit,
-        findings: cited,
-        share: Math.max(...cited.map((finding) => finding.share)),
-      }));
+      const rows = [...deficits].map(([deficit, cited]) => {
+        const matching = cited.filter((finding) => !finding.needsBothSides);
+        const counted = matching.length ? matching : cited;
+        return {
+          deficit,
+          findings: counted,
+          share: Math.max(...counted.map((finding) => finding.share)),
+          needsBothSides: !matching.length,
+        };
+      });
       const strength = Math.max(
         0,
         ...listed.map((row) => row.share),

@@ -9,16 +9,16 @@ In locked-in syndrome, consciousness is preserved despite profound paralysis and
 
 ## Brain regions associated with locked-in syndrome
 
-Published studies of patients associate locked-in syndrome with damage to the left and right pons and left and right pontine nucleus. This page summarises 2 findings from 5 case series and 4 case reports.
+Case series (n = 2–7) and one case report together describe locked-in syndrome with damage to the pons and pontine nucleus on one or both sides. The finding [Locked-in syndrome after bilateral cerebral peduncular infarcts](#locked-in-mesencephalic) (one case series, n = 2; case reports) is not mapped to a region.
 
-No region is mapped for [Locked-in syndrome after bilateral cerebral peduncular infarcts](#locked-in-mesencephalic).
+This page summarises 2 findings from 5 case series and 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=locked-in).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pons | Brainstem | Left and right | [Ventral pontine injury with preserved consciousness](#locked-in-pontine) |
-| Pontine nucleus | Brainstem | Left and right | [Ventral pontine injury with preserved consciousness](#locked-in-pontine) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pons, left and right | [Ventral pontine injury with preserved consciousness](#locked-in-pontine): 2 case series (n = 2–7), 1 case report |
+| Pontine nucleus, left and right | [Ventral pontine injury with preserved consciousness](#locked-in-pontine): 2 case series (n = 2–7), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -67,13 +67,13 @@ Evidence
 ## Deficits mapped to the same regions
 
 - [Dysarthria](dysarthria.md) (pons, pontine nucleus)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons, pontine nucleus)
 - [Volitional facial paresis](volitional-facial-paresis.md) (pons, pontine nucleus)
 - [Spontaneous upbeat nystagmus](upbeat-nystagmus.md) (pons, pontine nucleus)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons, pontine nucleus)
 - [Symptomatic palatal tremor](symptomatic-palatal-tremor.md) (pons, pontine nucleus)
 - [Peduncular hallucinosis](peduncular-hallucinosis.md) (pons, pontine nucleus)
 - [Gaze-evoked nystagmus](gaze-evoked-nystagmus.md) (pons)
-- [Acquired pendular nystagmus](acquired-pendular-nystagmus.md) (pons)
 
 A shared region does not establish that the lesions overlap.
 

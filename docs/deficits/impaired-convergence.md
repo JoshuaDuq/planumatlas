@@ -9,16 +9,16 @@ When a target comes closer, the eyes do not turn inwards together as they should
 
 ## Brain regions associated with impaired ocular convergence
 
-Published studies of patients associate impaired ocular convergence with damage to the left and right thalamus and left and right midbrain territory. This page summarises 3 findings from 1 lesion-mapping study, 3 case series and 3 case reports.
+The lesion-mapping and case-series evidence on impaired ocular convergence is not mapped to a region: [Limited localising value of bedside convergence tests](#impaired-convergence-bedside) (one lesion-mapping study, n = 305) and [Slow and fast vergence after pontine injury](#impaired-convergence-pons) (case series, n = 2). The mapped evidence is a single case, with damage to the thalamus and midbrain territory on both sides.
 
-No region is mapped for [Slow and fast vergence after pontine injury](#impaired-convergence-pons) or [Limited localising value of bedside convergence tests](#impaired-convergence-bedside).
+This page summarises 3 findings from 1 lesion-mapping study, 3 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=impaired-convergence).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Vergence deficits after bilateral thalamic infarction](#impaired-convergence-thalamus) |
-| Midbrain territory | Brainstem | Left and right | [Vergence deficits after bilateral thalamic infarction](#impaired-convergence-thalamus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Vergence deficits after bilateral thalamic infarction](#impaired-convergence-thalamus): 1 case report |
+| Midbrain territory, left and right | [Vergence deficits after bilateral thalamic infarction](#impaired-convergence-thalamus): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

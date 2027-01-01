@@ -109,6 +109,10 @@ export function mappedRegionIds(associations: readonly Mapped[]): string[] {
   ];
 }
 
+/** A sign is often written with its side, which no deficit's name holds: "left hemianopia", "hémianopsie gauche". */
+const withoutSide = (query: string) =>
+  query.trim().replace(/^(?:left|right|gauche|droite?)\s+|\s+(?:left|right|gauche|droite?)$/gi, '');
+
 export type ClinicalCatalog = ReturnType<typeof createClinicalCatalog>;
 
 /** Whether a search key holds the words, or a structure's other French names in them. */
@@ -177,19 +181,27 @@ export function createClinicalCatalog(
 
   const mapped = new Map([...byDeficit].map(([id, list]) => [id, mappedRegionIds(list)]));
 
-  function search(query: string, lang: Language): ClinicalDeficit[] {
-    const index = required(searchIndexes, lang, 'language');
-    const term = normalizeName(query);
-    const finds = matcher(query);
-    return index.rows
-      .filter((entry) => entry.terms.some(({ key }) => finds(key)))
+  /** The deficits a query finds, and the words that found them: its side is set aside when the whole finds none. */
+  function find(query: string, lang: Language): { words: string; deficits: ClinicalDeficit[] } {
+    const { rows } = required(searchIndexes, lang, 'language');
+    const matches = (words: string) => {
+      const finds = matcher(words);
+      return rows.filter((entry) => entry.terms.some(({ key }) => finds(key)));
+    };
+    const whole = matches(query);
+    const words = whole.length ? query : withoutSide(query);
+    const term = normalizeName(words);
+    const deficits = (whole.length ? whole : matches(words))
       .sort(
         (a, b) =>
           Number(b.name === term) - Number(a.name === term) ||
           a.deficit.name[lang].localeCompare(b.deficit.name[lang], lang),
       )
       .map((entry) => entry.deficit);
+    return { words, deficits };
   }
+
+  const search = (query: string, lang: Language) => find(query, lang).deficits;
 
   return {
     revised: data.revised,
@@ -224,26 +236,31 @@ export function createClinicalCatalog(
     searchContext(id: string, query: string, lang: Language) {
       const index = required(searchIndexes, lang, 'language');
       const { terms } = required(index.byId, id, 'deficit');
-      const finds = matcher(query);
-      return terms.find(({ key }) => finds(key))?.context ?? null;
+      const hit = (words: string) => {
+        const finds = matcher(words);
+        return terms.find(({ key }) => finds(key));
+      };
+      return (hit(query) ?? hit(withoutSide(query)))?.context ?? null;
     },
     grouped(query: string, lang: Language) {
-      const matches = search(query, lang);
+      const { words, deficits: matches } = find(query, lang);
       const sections = groupDeficits([...groups.values()], matches);
       // Search ranks an exact name first. Keep it first after grouping, with its own heading
       // and neighbours. Browsing and partial matches retain the authored group order.
       const first = matches[0];
-      if (first && normalizeName(first.name[lang]) === normalizeName(query)) {
+      if (first && normalizeName(first.name[lang]) === normalizeName(words)) {
         const index = sections.findIndex(({ group }) => group.id === first.group);
         if (index > 0) sections.unshift(...sections.splice(index, 1));
       }
       return sections;
     },
     /** The deficit name or alias a query that matched nothing most likely misspells. */
-    nearest: (query: string, lang: Language) =>
-      nearest(
-        query,
-        [...deficits.values()].flatMap((deficit) => [deficit.name[lang], ...deficit.aliases[lang]]),
-      ),
+    nearest(query: string, lang: Language) {
+      const names = [...deficits.values()].flatMap((deficit) => [
+        deficit.name[lang],
+        ...deficit.aliases[lang],
+      ]);
+      return nearest(query, names) ?? nearest(withoutSide(query), names);
+    },
   };
 }

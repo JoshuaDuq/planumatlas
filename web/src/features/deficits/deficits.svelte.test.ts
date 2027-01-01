@@ -1,5 +1,6 @@
 // The Deficits panels in Chromium: the list and its search, the profile, the region hand-offs, Restore
 // and the related list, over the real catalogs.
+import { FINDING_COLORS } from '../../lib/core/clinical/catalog.ts';
 import { flushSync } from 'svelte';
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import authored from '../../../../data/neuropsychology.yaml';
@@ -385,16 +386,34 @@ describe('opening a deficit', () => {
   });
 
   test('a finding whose regions another level draws has a hatched swatch until that level is shown', async () => {
-    const { view } = await mount();
+    const { view, explorer } = await mount();
     await row('holmes-tremor').click();
     const swatch = () =>
       document.querySelector<HTMLElement>(
         '[data-association="holmes-tremor-pontine"] .network-swatch',
       )!;
     await expect.poll(swatch).not.toBeNull();
+    explorer.deps.excursions.pickPaint(null);
     expect(getComputedStyle(swatch()).backgroundImage).toContain('repeating-linear-gradient');
     view.detail = 'nextbrain';
     await expect.poll(() => getComputedStyle(swatch()).backgroundImage).toBe('none');
+  });
+
+  test('the squares are empty while the brain does not wear the deficit’s colours', async () => {
+    const { view, explorer } = await mount();
+    await row('aphasia').click();
+    await expect.poll(() => document.querySelectorAll('.association').length).toBeGreaterThan(1);
+    const fills = () =>
+      [...document.querySelectorAll('.association .network-swatch')].map(
+        (swatch) => getComputedStyle(swatch).backgroundColor,
+      );
+    explorer.deps.excursions.pickPaint(null);
+    await expect.poll(() => fills()[0]).toBe(`rgb(${FINDING_COLORS[0]!.join(', ')})`);
+    view.paint = null;
+    await expect.poll(() => new Set(fills())).toEqual(new Set(['rgba(0, 0, 0, 0)']));
+    expect(
+      getComputedStyle(document.querySelector('.association .network-swatch')!).boxShadow,
+    ).not.toBe('none');
   });
 
   test('the heading takes focus once the profile for that deficit is in the page', async () => {
@@ -544,10 +563,12 @@ describe('opening a deficit', () => {
         .trim();
     expect(places()).toBe('Either side · Angular gyrus, Superior occipital gyrus, Precuneus');
     await row('hemiparesis').click();
-    await expect.poll(places).toMatch(/^Bilateral · .+ · Not drawn: corticospinal tract$/);
+    await expect
+      .poll(places)
+      .toMatch(/^Left, right or both · .+ · Not drawn: internal capsule and corona radiata$/);
     finding(0).click();
     flushSync();
-    expect(places()).toBe('Bilateral · Not drawn: corticospinal tract');
+    expect(places()).toBe('Left, right or both · Not drawn: internal capsule and corona radiata');
   });
 
   test('the clinical caveat stands under the profile title, before its findings', async () => {
@@ -1008,10 +1029,10 @@ describe('the meta line', () => {
     await row('aphasia').click();
     const node = meta();
     await expect.poll(() => node.textContent).toMatch(/^Left hemisphere/);
-    await row('akinetopsia').click();
-    await expect.poll(() => node.textContent).toMatch(/^Bilateral findings/);
+    await row('dystonia').click();
+    await expect.poll(() => node.textContent).toMatch(/^Either side/);
     view.lang = 'fr';
-    await expect.poll(() => node.textContent).toMatch(/^Constats bilatéraux/);
+    await expect.poll(() => node.textContent).toMatch(/^L’un ou l’autre côté/);
     expect(meta()).toBe(node);
     expect(node.isConnected).toBe(true);
   });

@@ -9,15 +9,15 @@ An injury of the central vestibular system can cause involuntary rhythmic eye mo
 
 ## Brain regions associated with central positional nystagmus
 
-Published studies of patients associate central positional nystagmus with damage to the cerebellar vermis X (nodulus). This page summarises 2 findings from 7 case series and 1 case report.
+Case series (n = 6–8) describe central positional nystagmus with damage to the cerebellar vermis X (nodulus). The finding [Positional nystagmus after inferior cerebellar peduncle infarction](#central-positional-nystagmus-inferior-peduncle) (case series, n = 4–6) is not mapped to a region.
 
-No region is mapped for [Positional nystagmus after inferior cerebellar peduncle infarction](#central-positional-nystagmus-inferior-peduncle).
+This page summarises 2 findings from 7 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=central-positional-nystagmus).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Vermis X (nodulus) | Cerebellum | Midline | [Positional nystagmus after nodular infarction](#central-positional-nystagmus-nodulus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar vermis X (nodulus) | [Positional nystagmus after nodular infarction](#central-positional-nystagmus-nodulus): 2 case series (n = 6–8) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -8,7 +8,7 @@ import type {
   Region,
   SurfaceColor,
 } from '../../types/index.ts';
-import type { ClinicalReference, Translated } from '../clinical/types.ts';
+import type { ClinicalAssociation, ClinicalReference, Translated } from '../clinical/types.ts';
 import { failureNotice } from '../i18n/errors.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
 
@@ -58,11 +58,24 @@ export function publishedCorrections(
   }));
 }
 
+/**
+ * The side a finding is labelled with. `bilateral` covers injury to both sides, the midline, and
+ * cohorts of mixed or unstated sides, which the label tells apart.
+ */
+export function findingSide({
+  laterality,
+  both_sides_injured,
+  mappings,
+}: Pick<ClinicalAssociation, 'laterality' | 'both_sides_injured' | 'mappings'>) {
+  if (laterality !== 'bilateral' || both_sides_injured) return laterality;
+  const midline =
+    mappings.length > 0 && mappings.every(({ region }) => region.includes(':midline'));
+  return midline ? 'midline' : 'mixed';
+}
+
 /** The one side every association in a profile shares, said once under its title; null when they differ. */
-export function sharedSide(lateralities: readonly string[]): string | null {
-  return lateralities.length > 0 && lateralities.every((side) => side === lateralities[0])
-    ? lateralities[0]
-    : null;
+export function sharedSide<S extends string>(sides: readonly S[]): S | null {
+  return sides.length > 0 && sides.every((side) => side === sides[0]) ? sides[0]! : null;
 }
 
 /** Links under an association name their side only when the association's own side does not already. */

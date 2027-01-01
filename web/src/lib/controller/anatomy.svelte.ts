@@ -84,6 +84,7 @@ export function createAnatomyCommands(
     chooseExplorer,
     frameLandmark,
     afterReset,
+    returnPaint,
     displayBaseline,
     cortexSurface,
   }: {
@@ -96,6 +97,8 @@ export function createAnatomyCommands(
     frameLandmark: (options: MoveOptions) => boolean;
     /** What the open tab keeps of its own display once a reset has given the opening one. */
     afterReset: () => void;
+    /** Gives back the colours another atlas lifted (`excursions.returnPaint`). */
+    returnPaint: (atlas: string) => void;
     /** The display Reset display returns to (`excursions.displayBaseline`). */
     displayBaseline: () => PreparedDisplay;
     /** The surface the cortex is drawn on, which Overlay also sets; no view prepares any but the pial. */
@@ -857,6 +860,7 @@ export function createAnatomyCommands(
     session.setQuery('');
     void sections.setMode('off');
     model.reset();
+    returnPaint(atlas);
     const surface = cortexSurface.surface;
     cortexSurface.setSurface('pial');
     afterReset();

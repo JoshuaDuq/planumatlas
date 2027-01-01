@@ -9,19 +9,21 @@ Aphasia is an acquired language disorder. It can affect understanding, speaking,
 
 ## Brain regions associated with aphasia
 
-Published studies of patients associate aphasia with damage to the left middle temporal gyrus, left lateral aspect of the superior temporal gyrus, left precentral gyrus, left short insular gyri, left opercular part of the inferior frontal gyrus, left postcentral gyrus and left supramarginal gyrus. This page summarises 6 findings from 2 meta-analyses and 11 lesion-mapping studies.
+Lesion-mapping studies (n = 64–159) and one meta-analysis together link aphasia to damage to the left middle temporal gyrus, left lateral aspect of the superior temporal gyrus, left precentral gyrus, left short insular gyri, left opercular part of the inferior frontal gyrus, left postcentral gyrus and left supramarginal gyrus.
+
+This page summarises 6 findings from 2 meta-analyses and 11 lesion-mapping studies in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=aphasia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Middle temporal gyrus | Temporal | Left | [Word and sentence comprehension](#aphasia-comprehension); [Naming pictures](#aphasia-naming); [Semantic errors in naming](#aphasia-semantic) |
-| Lateral aspect of the superior temporal gyrus | Temporal | Left | [Repeating words and sentences](#aphasia-repetition); [Fluency of spoken language and Broca’s aphasia](#aphasia-production) |
-| Precentral gyrus | Frontal | Left | [Fluency of spoken language and Broca’s aphasia](#aphasia-production); [Phonological errors in naming](#aphasia-phonological) |
-| Short insular gyri | Insula | Left | [Fluency of spoken language and Broca’s aphasia](#aphasia-production) |
-| Opercular part of the inferior frontal gyrus | Frontal | Left | [Fluency of spoken language and Broca’s aphasia](#aphasia-production) |
-| Postcentral gyrus | Parietal | Left | [Phonological errors in naming](#aphasia-phonological) |
-| Supramarginal gyrus | Parietal | Left | [Phonological errors in naming](#aphasia-phonological) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Middle temporal gyrus, left | [Word and sentence comprehension](#aphasia-comprehension): 2 lesion-mapping studies (n = 64–131)<br>[Naming pictures](#aphasia-naming): 1 lesion-mapping study (n = 96)<br>[Semantic errors in naming](#aphasia-semantic): 1 lesion-mapping study (n = 64) |
+| Lateral aspect of the superior temporal gyrus, left | [Repeating words and sentences](#aphasia-repetition): 1 meta-analysis, 1 lesion-mapping study (n = 159)<br>[Fluency of spoken language and Broca’s aphasia](#aphasia-production): 1 meta-analysis, 1 lesion-mapping study (n = 70) |
+| Precentral gyrus, left | [Fluency of spoken language and Broca’s aphasia](#aphasia-production): 1 meta-analysis, 1 lesion-mapping study (n = 70)<br>[Phonological errors in naming](#aphasia-phonological): 1 lesion-mapping study (n = 106) |
+| Short insular gyri, left | [Fluency of spoken language and Broca’s aphasia](#aphasia-production): 1 meta-analysis, 1 lesion-mapping study (n = 70) |
+| Opercular part of the inferior frontal gyrus, left | [Fluency of spoken language and Broca’s aphasia](#aphasia-production): 1 meta-analysis, 1 lesion-mapping study (n = 70) |
+| Postcentral gyrus, left | [Phonological errors in naming](#aphasia-phonological): 1 lesion-mapping study (n = 106) |
+| Supramarginal gyrus, left | [Phonological errors in naming](#aphasia-phonological): 1 lesion-mapping study (n = 106) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

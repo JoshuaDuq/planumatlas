@@ -9,16 +9,16 @@ Initiating voluntary eyelid opening is difficult, especially after closing the e
 
 ## Brain regions associated with apraxia of eyelid opening
 
-Published studies of patients associate apraxia of eyelid opening with damage to the left and right thalamus and right putamen. This page summarises 3 findings from 1 lesion-mapping study, 2 case series and 7 case reports.
+The case-series evidence on apraxia of eyelid opening is not mapped to a region: [Eyelid-opening apraxia after right anterior-circulation infarction](#eyelid-opening-apraxia-right-anterior-circulation) (case series, n = 2–98). The mapped evidence is limited to single cases, with damage to the right putamen, and to the thalamus on both sides.
 
-No region is mapped for [Eyelid-opening apraxia after right anterior-circulation infarction](#eyelid-opening-apraxia-right-anterior-circulation).
+This page summarises 3 findings from 1 lesion-mapping study, 2 case series and 7 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=eyelid-opening-apraxia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left and right | [Eyelid-opening apraxia after bilateral paramedian thalamic infarction](#eyelid-opening-apraxia-paramedian-thalamic) |
-| Putamen | Basal ganglia | Right | [Impaired eyelid opening after right putaminal haemorrhage](#eyelid-opening-apraxia-right-putamen) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left and right | [Eyelid-opening apraxia after bilateral paramedian thalamic infarction](#eyelid-opening-apraxia-paramedian-thalamic): 2 case reports |
+| Putamen, right | [Impaired eyelid opening after right putaminal haemorrhage](#eyelid-opening-apraxia-right-putamen): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -173,7 +173,7 @@
   });
 
   $effect(() => {
-    document.title = documentTitle(selection);
+    document.title = documentTitle(selection, lang);
   });
 
   // The view is a new object on every selection; only the tab and the atlas matter here.

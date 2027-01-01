@@ -9,17 +9,17 @@ After a focal brain lesion, a person may see vivid, formed images of people, ani
 
 ## Brain regions associated with peduncular hallucinosis
 
-Published studies of patients associate peduncular hallucinosis with damage to the right thalamus, right pons and right pontine nucleus. This page summarises 3 findings from 2 lesion-mapping studies, 1 case series and 9 case reports.
+The mapped evidence on peduncular hallucinosis is limited to single cases, with damage to the right thalamus, right pons and right pontine nucleus. The finding [Formed hallucinations with bilateral nigral injury](#peduncular-hallucinosis-midbrain) (a single case) is not mapped to a region.
 
-No region is mapped for [Formed hallucinations with bilateral nigral injury](#peduncular-hallucinosis-midbrain).
+This page summarises 3 findings from 2 lesion-mapping studies, 1 case series and 9 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=peduncular-hallucinosis).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Right | [Formed hallucinations after right thalamic infarction](#peduncular-hallucinosis-thalamic) |
-| Pons | Brainstem | Right | [Formed hallucinations after right pontine haemorrhage](#peduncular-hallucinosis-pontine) |
-| Pontine nucleus | Brainstem | Right | [Formed hallucinations after right pontine haemorrhage](#peduncular-hallucinosis-pontine) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, right | [Formed hallucinations after right thalamic infarction](#peduncular-hallucinosis-thalamic): 2 case reports |
+| Pons, right | [Formed hallucinations after right pontine haemorrhage](#peduncular-hallucinosis-pontine): 2 case reports |
+| Pontine nucleus, right | [Formed hallucinations after right pontine haemorrhage](#peduncular-hallucinosis-pontine): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -87,11 +87,11 @@ Evidence
 - [Dysarthria](dysarthria.md) (pons, pontine nucleus)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (thalamus, pons)
 - [Locked-in syndrome](locked-in.md) (pons, pontine nucleus)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons, pontine nucleus)
 - [Symptomatic palatal tremor](symptomatic-palatal-tremor.md) (pons, pontine nucleus)
 - [Volitional facial paresis](volitional-facial-paresis.md) (pons, pontine nucleus)
 - [Spontaneous upbeat nystagmus](upbeat-nystagmus.md) (pons, pontine nucleus)
 - [Pusher syndrome](lateropulsion.md) (thalamus)
-- [Hemichorea and hemiballism](hemichorea.md) (thalamus)
 
 A shared region does not establish that the lesions overlap.
 

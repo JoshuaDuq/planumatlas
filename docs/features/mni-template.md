@@ -72,7 +72,7 @@ The template has no diffusion scan. Its HCP1065 bundles are in ICBM 2009a coordi
 
 ## Display
 
-**Subject** switches between CDMD and the template. Four of the 43 circuits are missing on the template because they have a landmark in the spinal cord: corticospinal descent, the spinothalamic pathway, ventral spinocerebellar input and rubrospinal descent. The tracts have no fractional anisotropy map and no tract profile.
+**Subject** switches between CDMD and the template. A [simulated lesion](lesion-report.md) is removed on a switch, because its position is given in the coordinates of one brain. Four of the 43 circuits are missing on the template because they have a landmark in the spinal cord: corticospinal descent, the spinothalamic pathway, ventral spinocerebellar input and rubrospinal descent. The tracts have no fractional anisotropy map and no tract profile.
 
 As on CDMD, structures under 100 mm³ take no values from registered maps. The sheets of these structures do not list the labels near them, because the [registration accuracy](registration-landing.md) at this scale was not measured on the template.
 

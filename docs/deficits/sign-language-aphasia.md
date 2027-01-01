@@ -9,18 +9,18 @@ After a focal brain injury, a sign language user may have difficulty understandi
 
 ## Brain regions associated with sign language aphasia
 
-Published studies of patients associate sign language aphasia with damage to the left and right lateral aspect of the superior temporal gyrus, left and right supramarginal gyrus, left angular gyrus and right middle temporal gyrus. This page summarises 6 findings from 1 lesion-mapping study, 4 case series and 10 case reports.
+One case series (n = 19) describes sign language aphasia with damage to the left lateral aspect of the superior temporal gyrus. Further single cases had damage to the left angular gyrus, right lateral aspect of the superior temporal gyrus and right middle temporal gyrus, and to the supramarginal gyrus on either side. The findings [Spatial relations in signing after right-sided injury](#sign-aphasia-right-spatial) (case series, n = 10–21), [Impaired sign retrieval with relatively preserved gesture](#sign-aphasia-left-sign-production) (single cases) and [Understanding or producing signs after left occipital injury](#sign-aphasia-left-occipital) (single cases) are not mapped to a region.
 
-No region is mapped for [Spatial relations in signing after right-sided injury](#sign-aphasia-right-spatial), [Impaired sign retrieval with relatively preserved gesture](#sign-aphasia-left-sign-production) or [Understanding or producing signs after left occipital injury](#sign-aphasia-left-occipital).
+This page summarises 6 findings from 1 lesion-mapping study, 4 case series and 10 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=sign-language-aphasia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral aspect of the superior temporal gyrus | Temporal | Left and right | [Understanding signed sentences after left temporal injury](#sign-aphasia-left-temporal); [Aphasia after a right-sided infarct in a left-handed signer](#sign-aphasia-right-atypical) |
-| Supramarginal gyrus | Parietal | Left and right | [Fluent signing with paraphasias after a left parietal infarct](#sign-aphasia-left-inferior-parietal); [Aphasia after a right-sided infarct in a left-handed signer](#sign-aphasia-right-atypical) |
-| Angular gyrus | Parietal | Left | [Fluent signing with paraphasias after a left parietal infarct](#sign-aphasia-left-inferior-parietal) |
-| Middle temporal gyrus | Temporal | Right | [Aphasia after a right-sided infarct in a left-handed signer](#sign-aphasia-right-atypical) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral aspect of the superior temporal gyrus, left and right | [Understanding signed sentences after left temporal injury](#sign-aphasia-left-temporal): 1 case series (n = 19)<br>[Aphasia after a right-sided infarct in a left-handed signer](#sign-aphasia-right-atypical): 1 case report |
+| Supramarginal gyrus, left and right | [Fluent signing with paraphasias after a left parietal infarct](#sign-aphasia-left-inferior-parietal): 1 case report<br>[Aphasia after a right-sided infarct in a left-handed signer](#sign-aphasia-right-atypical): 1 case report |
+| Angular gyrus, left | [Fluent signing with paraphasias after a left parietal infarct](#sign-aphasia-left-inferior-parietal): 1 case report |
+| Middle temporal gyrus, right | [Aphasia after a right-sided infarct in a left-handed signer](#sign-aphasia-right-atypical): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

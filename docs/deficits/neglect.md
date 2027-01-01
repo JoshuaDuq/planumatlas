@@ -5,27 +5,29 @@ search_title: Hemispatial neglect, brain regions and lesion evidence
 
 # Hemispatial neglect
 
-In hemispatial neglect, a person pays less attention to one side of space after a brain injury. They may overlook one side of a scene or the same side of each object in it.
+In hemispatial neglect, a person pays less attention to one side of space after a brain injury, usually the left side after right-hemisphere injury. They may overlook one side of a scene or the same side of each object in it.
 
 ## Brain regions associated with hemispatial neglect
 
-Published studies of patients associate hemispatial neglect with damage to the right angular gyrus, right supramarginal gyrus, right middle frontal gyrus, right precentral gyrus, right postcentral gyrus, right lateral aspect of the superior temporal gyrus, right subcentral gyrus and sulci, left lateral occipitotemporal (fusiform) gyrus and right middle temporal gyrus. This page summarises 6 findings from 1 meta-analysis, 10 lesion-mapping studies and 2 case series.
+Lesion-mapping studies (n = 27–480) and one meta-analysis (n = 524–1,043) together link hemispatial neglect to damage to the right angular gyrus, right supramarginal gyrus, right middle frontal gyrus, right precentral gyrus, right postcentral gyrus, right lateral aspect of the superior temporal gyrus, right subcentral gyrus and sulci, left lateral occipitotemporal (fusiform) gyrus and right middle temporal gyrus. The finding [Neglect after basal ganglia and thalamic lesions](#neglect-subcortical) (one lesion-mapping study, n = 32) is not mapped to a region.
 
-For [Right-sided omissions during visual cancellation](#neglect-right-egocentric), a reported site (region near the boundary between the left amygdala and inferior putamen) is not mapped to a region. No region is mapped for [Neglect after basal ganglia and thalamic lesions](#neglect-subcortical).
+For [Right-sided omissions during visual cancellation](#neglect-right-egocentric), a reported site (region near the boundary between the left amygdala and inferior putamen) is not mapped to a region.
+
+This page summarises 6 findings from 1 meta-analysis, 10 lesion-mapping studies and 2 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=neglect).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Angular gyrus | Parietal | Right | [Perceptual and visuospatial neglect](#neglect-perceptual); [Neglect of one side of each object](#neglect-allocentric) |
-| Supramarginal gyrus | Parietal | Right | [Perceptual and visuospatial neglect](#neglect-perceptual); [Neglect of one side of space](#neglect-egocentric); [Neglect of one side of each object](#neglect-allocentric) |
-| Middle frontal gyrus | Frontal | Right | [Exploratory and visuomotor neglect](#neglect-exploratory) |
-| Precentral gyrus | Frontal | Right | [Neglect of one side of space](#neglect-egocentric) |
-| Postcentral gyrus | Parietal | Right | [Neglect of one side of space](#neglect-egocentric) |
-| Lateral aspect of the superior temporal gyrus | Temporal | Right | [Neglect of one side of space](#neglect-egocentric) |
-| Subcentral gyrus and sulci | Central | Right | [Neglect of one side of space](#neglect-egocentric) |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left | [Right-sided omissions during visual cancellation](#neglect-right-egocentric) |
-| Middle temporal gyrus | Temporal | Right | [Neglect of one side of each object](#neglect-allocentric) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Angular gyrus, right | [Perceptual and visuospatial neglect](#neglect-perceptual): 2 lesion-mapping studies (n = 27–80)<br>[Neglect of one side of each object](#neglect-allocentric): 1 meta-analysis (n = 524), 1 lesion-mapping study (n = 480) |
+| Supramarginal gyrus, right | [Perceptual and visuospatial neglect](#neglect-perceptual): 2 lesion-mapping studies (n = 27–80)<br>[Neglect of one side of space](#neglect-egocentric): 1 meta-analysis (n = 1,043), 1 lesion-mapping study (n = 480)<br>[Neglect of one side of each object](#neglect-allocentric): 1 meta-analysis (n = 524), 1 lesion-mapping study (n = 480) |
+| Middle frontal gyrus, right | [Exploratory and visuomotor neglect](#neglect-exploratory): 2 lesion-mapping studies (n = 27–80) |
+| Precentral gyrus, right | [Neglect of one side of space](#neglect-egocentric): 1 meta-analysis (n = 1,043), 1 lesion-mapping study (n = 480) |
+| Postcentral gyrus, right | [Neglect of one side of space](#neglect-egocentric): 1 meta-analysis (n = 1,043), 1 lesion-mapping study (n = 480) |
+| Lateral aspect of the superior temporal gyrus, right | [Neglect of one side of space](#neglect-egocentric): 1 meta-analysis (n = 1,043), 1 lesion-mapping study (n = 480) |
+| Subcentral gyrus and sulci, right | [Neglect of one side of space](#neglect-egocentric): 1 meta-analysis (n = 1,043), 1 lesion-mapping study (n = 480) |
+| Lateral occipitotemporal (fusiform) gyrus, left | [Right-sided omissions during visual cancellation](#neglect-right-egocentric): 2 lesion-mapping studies (n = 446–480) |
+| Middle temporal gyrus, right | [Neglect of one side of each object](#neglect-allocentric): 1 meta-analysis (n = 524), 1 lesion-mapping study (n = 480) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

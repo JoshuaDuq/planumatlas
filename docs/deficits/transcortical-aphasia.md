@@ -9,16 +9,16 @@ A person can repeat words or phrases relatively well despite difficulty speaking
 
 ## Brain regions associated with transcortical aphasia
 
-Published studies of patients associate transcortical aphasia with damage to the left triangular part of the inferior frontal gyrus and left superior parietal lobule. This page summarises 2 findings from 3 case series.
+One case series (n = 4) describes transcortical aphasia with damage to the left triangular part of the inferior frontal gyrus and left superior parietal lobule. The finding [Evolution towards motor or sensory forms](#transcortical-aphasia-border-zones) (one case series, n = 8) is not mapped to a region.
 
-No region is mapped for [Evolution towards motor or sensory forms](#transcortical-aphasia-border-zones).
+This page summarises 2 findings from 3 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=transcortical-aphasia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Triangular part of the inferior frontal gyrus | Frontal | Left | [Preserved repetition in the mixed form](#transcortical-aphasia-mixed) |
-| Superior parietal lobule | Parietal | Left | [Preserved repetition in the mixed form](#transcortical-aphasia-mixed) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Triangular part of the inferior frontal gyrus, left | [Preserved repetition in the mixed form](#transcortical-aphasia-mixed): 1 case series (n = 4) |
+| Superior parietal lobule, left | [Preserved repetition in the mixed form](#transcortical-aphasia-mixed): 1 case series (n = 4) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

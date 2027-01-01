@@ -9,16 +9,16 @@ Some people find everyday sensory stimuli harder to tolerate after a stroke. The
 
 ## Brain regions associated with post-stroke sensory hypersensitivity
 
-Published studies of patients associate post-stroke sensory hypersensitivity with damage to the left thalamus and left putamen. This page summarises 2 findings from 1 lesion-mapping study and 2 case series.
+One lesion-mapping study (n = 103) links post-stroke sensory hypersensitivity to damage to the left thalamus and left putamen. The finding [Hyperacusis after an insular stroke](#post-stroke-sensory-hypersensitivity-hyperacusis) (one case series, n = 2) is not mapped to a region.
 
-No region is mapped for [Hyperacusis after an insular stroke](#post-stroke-sensory-hypersensitivity-hyperacusis).
+This page summarises 2 findings from 1 lesion-mapping study and 2 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-sensory-hypersensitivity).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left | [Self-reported sensory hypersensitivity after stroke](#sensory-hypersensitivity-left-thalamostriatal) |
-| Putamen | Basal ganglia | Left | [Self-reported sensory hypersensitivity after stroke](#sensory-hypersensitivity-left-thalamostriatal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left | [Self-reported sensory hypersensitivity after stroke](#sensory-hypersensitivity-left-thalamostriatal): 1 lesion-mapping study (n = 103) |
+| Putamen, left | [Self-reported sensory hypersensitivity after stroke](#sensory-hypersensitivity-left-thalamostriatal): 1 lesion-mapping study (n = 103) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

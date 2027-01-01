@@ -9,15 +9,15 @@ In parosmia, which can follow brain injury, a familiar odour smells different an
 
 ## Brain regions associated with acquired parosmia
 
-Published studies of patients associate acquired parosmia with damage to the left short insular gyri. This page summarises 2 findings from 3 case series and 2 case reports.
+The case-series evidence on acquired parosmia is not mapped to a region: [Odour distortion after head trauma](#acquired-parosmia-post-traumatic) (case series, n = 2–25). The mapped evidence is a single case, with damage to the left short insular gyri.
 
-No region is mapped for [Odour distortion after head trauma](#acquired-parosmia-post-traumatic).
+This page summarises 2 findings from 3 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-parosmia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Short insular gyri | Insula | Left | [Odour distortion with an anterior insular lesion](#acquired-parosmia-anterior-insula) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Short insular gyri, left | [Odour distortion with an anterior insular lesion](#acquired-parosmia-anterior-insula): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

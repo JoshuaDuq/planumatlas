@@ -9,17 +9,19 @@ The surrounding visual scene suddenly appears rotated and may turn completely up
 
 ## Brain regions associated with room tilt illusion
 
-Published studies of patients associate room tilt illusion with damage to the cerebellar vermis X (nodulus), left cerebellar lobule X (flocculus) and left and right pontine territory. This page summarises 3 findings from 3 case series and 6 case reports.
+One case series (n = 2) and one case report together describe room tilt illusion with damage to the cerebellar vermis X (nodulus) and left cerebellar lobule X (flocculus). Further single cases had damage to the pontine territory on one or both sides. The finding [Scene rotation with bilateral occipital infarcts](#room-tilt-illusion-occipital-infarction) (one case series, n = 2) is not mapped to a region.
 
-For [Scene rotation with pontine and cerebellar injury](#room-tilt-illusion-pontocerebellar), a reported site (left cerebellar lesions of unspecified lobular extent) is not mapped to a region. No region is mapped for [Scene rotation with bilateral occipital infarcts](#room-tilt-illusion-occipital-infarction).
+For [Scene rotation with pontine and cerebellar injury](#room-tilt-illusion-pontocerebellar), a reported site (left cerebellar lesions of unspecified lobular extent) is not mapped to a region.
+
+This page summarises 3 findings from 3 case series and 6 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=room-tilt-illusion).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Vermis X (nodulus) | Cerebellum | Midline | [Rotation of the visual scene after cerebellar infarction](#room-tilt-illusion-cerebellar) |
-| Lobule X (flocculus) | Cerebellum | Left | [Rotation of the visual scene after cerebellar infarction](#room-tilt-illusion-cerebellar) |
-| Pontine territory | Brainstem | Left and right | [Scene rotation with pontine and cerebellar injury](#room-tilt-illusion-pontocerebellar) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar vermis X (nodulus) | [Rotation of the visual scene after cerebellar infarction](#room-tilt-illusion-cerebellar): 1 case series (n = 2), 1 case report |
+| Cerebellar lobule X (flocculus), left | [Rotation of the visual scene after cerebellar infarction](#room-tilt-illusion-cerebellar): 1 case series (n = 2), 1 case report |
+| Pontine territory, left and right | [Scene rotation with pontine and cerebellar injury](#room-tilt-illusion-pontocerebellar): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

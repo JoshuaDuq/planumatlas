@@ -9,22 +9,24 @@ After brain injury, expressive aprosodia makes it hard to convey emotion through
 
 ## Brain regions associated with expressive aprosodia
 
-Published studies of patients associate expressive aprosodia with damage to the right superior frontal gyrus, right anterior cingulate gyrus and sulcus, right opercular part of the inferior frontal gyrus, right triangular part of the inferior frontal gyrus, right short insular gyri, right caudate nucleus, left and right putamen and right globus pallidus. This page summarises 3 findings from 2 lesion-mapping studies, 1 case series and 2 case reports.
+One lesion-mapping study (n = 673) links expressive aprosodia to damage to the right opercular part of the inferior frontal gyrus, right triangular part of the inferior frontal gyrus, right short insular gyri, right caudate nucleus and right globus pallidus, and to the putamen on one or both sides. One further patient had damage to the right superior frontal gyrus and right anterior cingulate gyrus and sulcus. The finding [Acoustic features of emotional speech after acute stroke](#aprosodia-frontal-parietal) (one lesion-mapping study, n = 41) is not mapped to a region.
 
-For [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal), a reported site (deep right frontal white matter near the internal capsule) is not mapped to a region. No region is mapped for [Acoustic features of emotional speech after acute stroke](#aprosodia-frontal-parietal).
+For [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal), a reported site (deep right frontal white matter near the internal capsule) is not mapped to a region.
+
+This page summarises 3 findings from 2 lesion-mapping studies, 1 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=aprosodia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior frontal gyrus | Frontal | Right | [Emotional intonation after medial frontal stroke](#aprosodia-medial-frontal) |
-| Anterior cingulate gyrus and sulcus | Cingulate | Right | [Emotional intonation after medial frontal stroke](#aprosodia-medial-frontal) |
-| Opercular part of the inferior frontal gyrus | Frontal | Right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal) |
-| Triangular part of the inferior frontal gyrus | Frontal | Right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal) |
-| Short insular gyri | Insula | Right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal) |
-| Caudate nucleus | Basal ganglia | Right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal) |
-| Putamen | Basal ganglia | Left and right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal) |
-| Globus pallidus | Basal ganglia | Right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior frontal gyrus, right | [Emotional intonation after medial frontal stroke](#aprosodia-medial-frontal): 1 case report |
+| Anterior cingulate gyrus and sulcus, right | [Emotional intonation after medial frontal stroke](#aprosodia-medial-frontal): 1 case report |
+| Opercular part of the inferior frontal gyrus, right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal): 1 lesion-mapping study (n = 673) |
+| Triangular part of the inferior frontal gyrus, right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal): 1 lesion-mapping study (n = 673) |
+| Short insular gyri, right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal): 1 lesion-mapping study (n = 673) |
+| Caudate nucleus, right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal): 1 lesion-mapping study (n = 673) |
+| Putamen, left and right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal): 1 lesion-mapping study (n = 673) |
+| Globus pallidus, right | [Chronic impairment of emotional speech expression](#aprosodia-chronic-frontoinsular-striatal): 1 lesion-mapping study (n = 673) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

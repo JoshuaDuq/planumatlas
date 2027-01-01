@@ -5,19 +5,19 @@ search_title: Horizontal gaze palsy, brain regions and lesion evidence
 
 # Horizontal gaze palsy
 
-After acquired brain injury, both eyes have difficulty looking together to one side or to both sides. The deficit may chiefly affect quick shifts of gaze or also impair tracking and the reflex movements that stabilize gaze when the head turns.
+After acquired brain injury, both eyes have difficulty looking together to one side or to both sides. Gaze is usually impaired away from an injured hemisphere and toward a pontine lesion. The deficit may chiefly affect quick shifts of gaze or also impair tracking and the reflex movements that stabilize gaze when the head turns.
 
 ## Brain regions associated with horizontal gaze palsy
 
-Published studies of patients associate horizontal gaze palsy with damage to the left and right pontine territory. This page summarises 2 findings from 3 lesion-mapping studies, 2 case series and 2 case reports.
+Lesion-mapping studies (n = 16–17) and one case series (n = 3) together link horizontal gaze palsy to damage to the pontine territory on one or both sides. The finding [Supranuclear horizontal gaze paresis after hemispheric stroke](#horizontal-gaze-palsy-supranuclear) (one case series, n = 52; one case report) is not mapped to a region.
 
-No region is mapped for [Supranuclear horizontal gaze paresis after hemispheric stroke](#horizontal-gaze-palsy-supranuclear).
+This page summarises 2 findings from 3 lesion-mapping studies, 2 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=horizontal-gaze-palsy).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Pontine territory | Brainstem | Left and right | [Conjugate horizontal gaze limitation with dorsal pontine lesions](#horizontal-gaze-palsy-pontine) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Pontine territory, left and right | [Conjugate horizontal gaze limitation with dorsal pontine lesions](#horizontal-gaze-palsy-pontine): 2 lesion-mapping studies (n = 16–17), 1 case series (n = 3) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

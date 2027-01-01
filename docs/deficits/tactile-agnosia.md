@@ -9,17 +9,19 @@ Difficulty recognizing familiar objects by touch after an acquired brain lesion.
 
 ## Brain regions associated with tactile agnosia
 
-Published studies of patients associate tactile agnosia with damage to the left and right postcentral gyrus, left superior parietal lobule, left intraparietal and transverse parietal sulci, left postcentral sulcus and right supramarginal gyrus. This page summarises 3 findings from 2 lesion-mapping studies, 1 case series and 3 case reports.
+One lesion-mapping study (n = 29) links tactile agnosia to damage to the right supramarginal gyrus. One case series (n = 3) describes damage to the left postcentral gyrus, left superior parietal lobule, left intraparietal and transverse parietal sulci and left postcentral sulcus. Further single cases had damage to the right postcentral gyrus.
+
+This page summarises 3 findings from 2 lesion-mapping studies, 1 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=tactile-agnosia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Postcentral gyrus | Parietal | Left and right | [Texture and shape recognition by touch](#tactile-agnosia-parietal); [Left-hand tactile recognition after right postcentral injury](#tactile-agnosia-right-postcentral) |
-| Superior parietal lobule | Parietal | Left | [Texture and shape recognition by touch](#tactile-agnosia-parietal) |
-| Intraparietal and transverse parietal sulci | Parietal | Left | [Texture and shape recognition by touch](#tactile-agnosia-parietal) |
-| Postcentral sulcus | Parietal | Left | [Texture and shape recognition by touch](#tactile-agnosia-parietal) |
-| Supramarginal gyrus | Parietal | Right | [Persistent tactile object-recognition loss after stroke](#tactile-agnosia-persistence) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Postcentral gyrus, left and right | [Texture and shape recognition by touch](#tactile-agnosia-parietal): 1 case series (n = 3)<br>[Left-hand tactile recognition after right postcentral injury](#tactile-agnosia-right-postcentral): 2 case reports |
+| Superior parietal lobule, left | [Texture and shape recognition by touch](#tactile-agnosia-parietal): 1 case series (n = 3) |
+| Intraparietal and transverse parietal sulci, left | [Texture and shape recognition by touch](#tactile-agnosia-parietal): 1 case series (n = 3) |
+| Postcentral sulcus, left | [Texture and shape recognition by touch](#tactile-agnosia-parietal): 1 case series (n = 3) |
+| Supramarginal gyrus, right | [Persistent tactile object-recognition loss after stroke](#tactile-agnosia-persistence): 1 lesion-mapping study (n = 29) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -9,19 +9,21 @@ After brain injury, a reader may repeatedly omit or replace letters on one side 
 
 ## Brain regions associated with neglect dyslexia
 
-Published studies of patients associate neglect dyslexia with damage to the left superior parietal lobule, left precuneus, left cuneus, right angular gyrus and right superior occipital gyrus. This page summarises 2 findings from 3 lesion-mapping studies and 1 case report.
+The lesion-mapping evidence on neglect dyslexia is not mapped to a region: [Misreading the left half of a word](#neglect-dyslexia-within-word) (lesion-mapping studies, n = 37–92). The mapped evidence is a single case, with damage to the left superior parietal lobule, left precuneus, left cuneus, right angular gyrus and right superior occipital gyrus.
 
-For [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts), a reported site (left inferior parietal lobule and right lateral occipital cortex) is not mapped to a region. No region is mapped for [Misreading the left half of a word](#neglect-dyslexia-within-word).
+For [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts), a reported site (left inferior parietal lobule and right lateral occipital cortex) is not mapped to a region.
+
+This page summarises 2 findings from 3 lesion-mapping studies and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=neglect-dyslexia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Superior parietal lobule | Parietal | Left | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts) |
-| Precuneus | Parietal | Left | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts) |
-| Cuneus | Occipital | Left | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts) |
-| Angular gyrus | Parietal | Right | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts) |
-| Superior occipital gyrus | Occipital | Right | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Superior parietal lobule, left | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts): 1 case report |
+| Precuneus, left | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts): 1 case report |
+| Cuneus, left | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts): 1 case report |
+| Angular gyrus, right | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts): 1 case report |
+| Superior occipital gyrus, right | [Errors within words despite normal cancellation](#neglect-dyslexia-bilateral-infarcts): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

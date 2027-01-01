@@ -9,17 +9,19 @@ After acquired brain injury, learning or recall can be disproportionately impair
 
 ## Brain regions associated with material-specific memory impairment
 
-Published studies of patients associate material-specific memory impairment with damage to the left and right hippocampus, left inferior temporal gyrus and left lateral occipitotemporal (fusiform) gyrus. This page summarises 5 findings from 2 meta-analyses, 4 lesion-mapping studies, 5 case series and 2 case reports.
+One lesion-mapping study (n = 74) links material-specific memory impairment to damage to the left hippocampus, left inferior temporal gyrus and left lateral occipitotemporal (fusiform) gyrus. One case series (n = 14) describes damage to the hippocampus on either side. The findings [Verbal memory after temporal surgery](#verbal-memory-left-temporal-surgery) (one lesion-mapping study, n = 32; one meta-analysis, n = 1,664), [Verbal and figural memory after posterior cerebral artery infarction](#material-specific-memory-pca-stroke) (one lesion-mapping study, n = 81) and [Visual or verbal memory after mediodorsal thalamic injury](#material-specific-memory-mediodorsal-thalamus) (one case series, n = 2) are not mapped to a region.
 
-For [Verbal and visual learning after left temporal resection](#material-specific-memory-left-resection-extent), a reported site (left upper temporal white matter) is not mapped to a region. No region is mapped for [Verbal memory after temporal surgery](#verbal-memory-left-temporal-surgery), [Visual or verbal memory after mediodorsal thalamic injury](#material-specific-memory-mediodorsal-thalamus) or [Verbal and figural memory after posterior cerebral artery infarction](#material-specific-memory-pca-stroke).
+For [Verbal and visual learning after left temporal resection](#material-specific-memory-left-resection-extent), a reported site (left upper temporal white matter) is not mapped to a region.
+
+This page summarises 5 findings from 2 meta-analyses, 4 lesion-mapping studies, 5 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=material-specific-memory).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Hippocampus | Limbic | Left and right | [Remembering where objects were](#spatial-memory-right-hippocampus); [Verbal and visual learning after left temporal resection](#material-specific-memory-left-resection-extent) |
-| Inferior temporal gyrus | Temporal | Left | [Verbal and visual learning after left temporal resection](#material-specific-memory-left-resection-extent) |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left | [Verbal and visual learning after left temporal resection](#material-specific-memory-left-resection-extent) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Hippocampus, left and right | [Remembering where objects were](#spatial-memory-right-hippocampus): 1 case series (n = 14)<br>[Verbal and visual learning after left temporal resection](#material-specific-memory-left-resection-extent): 1 lesion-mapping study (n = 74) |
+| Inferior temporal gyrus, left | [Verbal and visual learning after left temporal resection](#material-specific-memory-left-resection-extent): 1 lesion-mapping study (n = 74) |
+| Lateral occipitotemporal (fusiform) gyrus, left | [Verbal and visual learning after left temporal resection](#material-specific-memory-left-resection-extent): 1 lesion-mapping study (n = 74) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

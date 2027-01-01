@@ -9,15 +9,15 @@ After a stroke, a person may develop delusions, such as a fixed belief that othe
 
 ## Brain regions associated with post-stroke psychosis
 
-Published studies of patients associate post-stroke psychosis with damage to the right caudate nucleus. This page summarises 2 findings from 3 case series.
+One case series (n = 8) describes post-stroke psychosis with damage to the right caudate nucleus. The finding [Persistent persecutory delusions after right frontal stroke](#post-stroke-psychosis-frontal) (one case series, n = 12) is not mapped to a region.
 
-No region is mapped for [Persistent persecutory delusions after right frontal stroke](#post-stroke-psychosis-frontal).
+This page summarises 2 findings from 3 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-psychosis).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Caudate nucleus | Basal ganglia | Right | [Delusions after right caudate infarction](#post-stroke-psychosis-caudate) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Caudate nucleus, right | [Delusions after right caudate infarction](#post-stroke-psychosis-caudate): 1 case series (n = 8) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

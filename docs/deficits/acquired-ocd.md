@@ -9,16 +9,18 @@ New obsessions or compulsions can appear after a focal brain injury in adulthood
 
 ## Brain regions associated with acquired obsessive-compulsive symptoms
 
-Published studies of patients associate acquired obsessive-compulsive symptoms with damage to the left and right straight gyrus and right temporal pole. This page summarises 3 findings from 1 lesion-mapping study and 3 case reports.
+One lesion-mapping study (n = 40) links acquired obsessive-compulsive symptoms to damage to the right temporal pole, and to the straight gyrus on one or both sides. The finding [Normative connectivity shared by OCD-associated lesions](#acquired-ocd-connectivity) (one lesion-mapping study, n = 40) is not mapped to a region.
 
-For [Checking rituals with a left medial orbitofrontal infarct](#acquired-ocd-orbitofrontal), a reported site (left medial orbital gyrus) is not mapped to a region. For [Lesion distribution across published cases](#acquired-ocd-lesion-distribution), a reported site (medial orbitofrontal cortex on both sides and right anterior orbitofrontal cortex) is not mapped to a region. No region is mapped for [Normative connectivity shared by OCD-associated lesions](#acquired-ocd-connectivity).
+Some reported sites are not mapped to a region: left medial orbital gyrus ([Checking rituals with a left medial orbitofrontal infarct](#acquired-ocd-orbitofrontal)); medial orbitofrontal cortex on both sides and right anterior orbitofrontal cortex ([Lesion distribution across published cases](#acquired-ocd-lesion-distribution)).
+
+This page summarises 3 findings from 1 lesion-mapping study and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-ocd).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Straight gyrus | Frontal | Left and right | [Checking rituals with a left medial orbitofrontal infarct](#acquired-ocd-orbitofrontal); [Lesion distribution across published cases](#acquired-ocd-lesion-distribution) |
-| Temporal pole | Temporal | Right | [Lesion distribution across published cases](#acquired-ocd-lesion-distribution) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Straight gyrus, left and right | [Checking rituals with a left medial orbitofrontal infarct](#acquired-ocd-orbitofrontal): 1 case report<br>[Lesion distribution across published cases](#acquired-ocd-lesion-distribution): 1 lesion-mapping study (n = 40) |
+| Temporal pole, right | [Lesion distribution across published cases](#acquired-ocd-lesion-distribution): 1 lesion-mapping study (n = 40) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

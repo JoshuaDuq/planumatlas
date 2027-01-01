@@ -9,24 +9,26 @@ Handwriting becomes abnormally small after brain injury, either from the start o
 
 ## Brain regions associated with micrographia after acquired brain injury
 
-Published studies of patients associate micrographia after acquired brain injury with damage to the left globus pallidus, left putamen, right midbrain (mesencephalon), right substantia nigra, left rostral division of ventral posterior lateral nucleus of the thalamus, left caudal division of ventral posterior lateral nucleus of the thalamus, left rostral division of VL of the thalamus, left dorsal subdivision of vlc of the thalamus, left ventral subdivision of vlc of the thalamus and left medial subdivision of vlc (area x) of the thalamus. This page summarises 4 findings from 3 case series and 9 case reports.
+Case series (n = 2–4) and case reports together describe micrographia after acquired brain injury with damage to the left globus pallidus, left putamen, left rostral division of ventral posterior lateral nucleus of the thalamus, left caudal division of ventral posterior lateral nucleus of the thalamus, left rostral division of VL of the thalamus, left dorsal subdivision of vlc of the thalamus, left ventral subdivision of vlc of the thalamus and left medial subdivision of vlc (area x) of the thalamus. One further patient had damage to the right midbrain (mesencephalon) and right substantia nigra. The finding [Progressive micrographia after a left subcortical infarct](#micrographia-corona-radiata) (single cases) is not mapped to a region.
 
-For [Progressive micrographia after a right midbrain infarct](#micrographia-midbrain), a reported site (right medial midbrain tegmentum and cerebral peduncle) is not mapped to a region. No region is mapped for [Progressive micrographia after a left subcortical infarct](#micrographia-corona-radiata).
+For [Progressive micrographia after a right midbrain infarct](#micrographia-midbrain), a reported site (right medial midbrain tegmentum and cerebral peduncle) is not mapped to a region.
+
+This page summarises 4 findings from 3 case series and 9 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=micrographia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Globus pallidus | Basal ganglia | Left | [Small handwriting after lenticular injury](#micrographia-pallidal) |
-| Putamen | Basal ganglia | Left | [Small handwriting after lenticular injury](#micrographia-pallidal) |
-| Midbrain (mesencephalon) | Brainstem | Right | [Progressive micrographia after a right midbrain infarct](#micrographia-midbrain) |
-| Substantia nigra | Brainstem | Right | [Progressive micrographia after a right midbrain infarct](#micrographia-midbrain) |
-| Rostral division of ventral posterior lateral nucleus | Thalamus | Left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic) |
-| Caudal division of ventral posterior lateral nucleus | Thalamus | Left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic) |
-| Rostral division of VL | Thalamus | Left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic) |
-| Dorsal subdivision of vlc | Thalamus | Left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic) |
-| Ventral subdivision of vlc | Thalamus | Left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic) |
-| Medial subdivision of vlc (area x) | Thalamus | Left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Globus pallidus, left | [Small handwriting after lenticular injury](#micrographia-pallidal): 1 case series (n = 4), 2 case reports |
+| Putamen, left | [Small handwriting after lenticular injury](#micrographia-pallidal): 1 case series (n = 4), 2 case reports |
+| Midbrain (mesencephalon), right | [Progressive micrographia after a right midbrain infarct](#micrographia-midbrain): 1 case report |
+| Substantia nigra, right | [Progressive micrographia after a right midbrain infarct](#micrographia-midbrain): 1 case report |
+| Rostral division of ventral posterior lateral nucleus of the thalamus, left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic): 1 case series (n = 2) |
+| Caudal division of ventral posterior lateral nucleus of the thalamus, left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic): 1 case series (n = 2) |
+| Rostral division of VL of the thalamus, left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic): 1 case series (n = 2) |
+| Dorsal subdivision of vlc of the thalamus, left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic): 1 case series (n = 2) |
+| Ventral subdivision of vlc of the thalamus, left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic): 1 case series (n = 2) |
+| Medial subdivision of vlc (area x) of the thalamus, left | [Progressively smaller characters after left thalamic injury](#micrographia-thalamic): 1 case series (n = 2) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

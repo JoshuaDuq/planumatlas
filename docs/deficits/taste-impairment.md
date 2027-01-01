@@ -9,17 +9,19 @@ An acquired brain lesion can alter perceived taste intensity, impair discriminat
 
 ## Brain regions associated with central taste impairment
 
-Published studies of patients associate central taste impairment with damage to the left or right short insular gyri, left long insular gyrus and central insular sulcus and left ventral posterior medial nucleus of the thalamus. This page summarises 3 findings from 1 lesion-mapping study, 8 case series and 5 case reports.
+Case series (n = 9–14) describe central taste impairment with damage to the left long insular gyrus and central insular sulcus, and to the short insular gyri on either side. Further single cases had damage to the left ventral posterior medial nucleus of the thalamus. The finding [Taste loss after pontine tegmental injury](#taste-pontine-tegmentum) (one case series, n = 3; one case report) is not mapped to a region.
 
-For [Bilateral taste identification difficulty after unilateral thalamic stroke](#taste-thalamic-infarct), a reported site (right paramedian thalamic focus) is not mapped to a region. No region is mapped for [Taste loss after pontine tegmental injury](#taste-pontine-tegmentum).
+For [Bilateral taste identification difficulty after unilateral thalamic stroke](#taste-thalamic-infarct), a reported site (right paramedian thalamic focus) is not mapped to a region.
+
+This page summarises 3 findings from 1 lesion-mapping study, 8 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=taste-impairment).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Short insular gyri | Insula | Left or right | [Taste intensity and identification](#taste-insular) |
-| Long insular gyrus and central insular sulcus | Insula | Left | [Taste intensity and identification](#taste-insular) |
-| Ventral posterior medial nucleus | Thalamus | Left | [Bilateral taste identification difficulty after unilateral thalamic stroke](#taste-thalamic-infarct) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Short insular gyri, left or right | [Taste intensity and identification](#taste-insular): 2 case series (n = 9–14) |
+| Long insular gyrus and central insular sulcus, left | [Taste intensity and identification](#taste-insular): 2 case series (n = 9–14) |
+| Ventral posterior medial nucleus of the thalamus, left | [Bilateral taste identification difficulty after unilateral thalamic stroke](#taste-thalamic-infarct): 2 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

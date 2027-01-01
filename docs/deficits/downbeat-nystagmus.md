@@ -9,17 +9,17 @@ Even when looking straight ahead, the eyes drift slowly upwards and make quick c
 
 ## Brain regions associated with spontaneous downbeat nystagmus
 
-Published studies of patients associate spontaneous downbeat nystagmus with damage to the left cerebellar lobule X (flocculus), left myelencephalon (medulla oblongata) and left pons. This page summarises 3 findings from 3 case series and 2 case reports.
+The case-series evidence on spontaneous downbeat nystagmus is not mapped to a region: [Spontaneous downbeat nystagmus in posterior circulation stroke](#downbeat-nystagmus-posterior-circulation) (one case series, n = 2). The mapped evidence is a single case, with damage to the left cerebellar lobule X (flocculus), left myelencephalon (medulla oblongata) and left pons. The finding [Persistent downbeat nystagmus with medullary ischaemia](#downbeat-nystagmus-medulla) (a single case) is also not mapped to a region.
 
-No region is mapped for [Spontaneous downbeat nystagmus in posterior circulation stroke](#downbeat-nystagmus-posterior-circulation) or [Persistent downbeat nystagmus with medullary ischaemia](#downbeat-nystagmus-medulla).
+This page summarises 3 findings from 3 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=downbeat-nystagmus).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lobule X (flocculus) | Cerebellum | Left | [Mixed spontaneous nystagmus after left floccular and brainstem infarction](#downbeat-nystagmus-flocculus-brainstem) |
-| Myelencephalon (medulla oblongata) | Brainstem | Left | [Mixed spontaneous nystagmus after left floccular and brainstem infarction](#downbeat-nystagmus-flocculus-brainstem) |
-| Pons | Brainstem | Left | [Mixed spontaneous nystagmus after left floccular and brainstem infarction](#downbeat-nystagmus-flocculus-brainstem) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Cerebellar lobule X (flocculus), left | [Mixed spontaneous nystagmus after left floccular and brainstem infarction](#downbeat-nystagmus-flocculus-brainstem): 1 case series (n = 1) |
+| Myelencephalon (medulla oblongata), left | [Mixed spontaneous nystagmus after left floccular and brainstem infarction](#downbeat-nystagmus-flocculus-brainstem): 1 case series (n = 1) |
+| Pons, left | [Mixed spontaneous nystagmus after left floccular and brainstem infarction](#downbeat-nystagmus-flocculus-brainstem): 1 case series (n = 1) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
@@ -84,7 +84,7 @@ Evidence
 - [Dysarthria](dysarthria.md) (pons)
 - [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons)
 - [Locked-in syndrome](locked-in.md) (pons)
-- [Holmes tremor](holmes-tremor.md) (pons)
+- [Post-stroke hemiparesis](hemiparesis.md) (pons)
 
 A shared region does not establish that the lesions overlap.
 

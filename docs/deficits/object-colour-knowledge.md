@@ -9,16 +9,16 @@ After brain injury, a person may have trouble recalling the usual colours of fam
 
 ## Brain regions associated with object-colour knowledge impairment
 
-Published studies of patients associate object-colour knowledge impairment with damage to the left lateral occipitotemporal (fusiform) gyrus and left lingual gyrus. This page summarises 2 findings from 3 lesion-mapping studies, 1 case series and 3 case reports.
+The lesion-mapping evidence on object-colour knowledge impairment is not mapped to a region: [White matter connections and object colours](#object-colour-knowledge-connections) (lesion-mapping studies, n = 33–79). The mapped evidence is limited to single cases, with damage to the left lateral occipitotemporal (fusiform) gyrus and left lingual gyrus.
 
-No region is mapped for [White matter connections and object colours](#object-colour-knowledge-connections).
+This page summarises 2 findings from 3 lesion-mapping studies, 1 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=object-colour-knowledge).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral occipitotemporal (fusiform) gyrus | Temporal | Left | [Knowing an object’s typical colour](#object-colour-knowledge-temporal) |
-| Lingual gyrus | Occipital | Left | [Knowing an object’s typical colour](#object-colour-knowledge-temporal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral occipitotemporal (fusiform) gyrus, left | [Knowing an object’s typical colour](#object-colour-knowledge-temporal): 1 case series (n = 1), 1 case report |
+| Lingual gyrus, left | [Knowing an object’s typical colour](#object-colour-knowledge-temporal): 1 case series (n = 1), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

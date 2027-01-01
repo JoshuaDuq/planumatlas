@@ -9,16 +9,16 @@ Some smokers stop within a day of a focal brain injury and report little difficu
 
 ## Brain regions associated with disrupted smoking addiction
 
-Published studies of patients associate disrupted smoking addiction with damage to the left and right long insular gyrus and central insular sulcus and left and right short insular gyri. This page summarises 2 findings from 1 lesion-mapping study and 11 case series.
+Case series (n = 69–156) describe disrupted smoking addiction with damage to the long insular gyrus and central insular sulcus and short insular gyri on one or both sides. The finding [Disrupted smoking dependence after dorsal striatal injury](#smoking-dorsal-striatum) (case series, n = 26–31) is not mapped to a region.
 
-No region is mapped for [Disrupted smoking dependence after dorsal striatal injury](#smoking-dorsal-striatum).
+This page summarises 2 findings from 1 lesion-mapping study and 11 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=smoking-addiction-disruption).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Long insular gyrus and central insular sulcus | Insula | Left and right | [Reduced urge to smoke after insular injury](#smoking-insula) |
-| Short insular gyri | Insula | Left and right | [Reduced urge to smoke after insular injury](#smoking-insula) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Long insular gyrus and central insular sulcus, left and right | [Reduced urge to smoke after insular injury](#smoking-insula): 2 case series (n = 69–156) |
+| Short insular gyri, left and right | [Reduced urge to smoke after insular injury](#smoking-insula): 2 case series (n = 69–156) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

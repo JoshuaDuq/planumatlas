@@ -9,16 +9,18 @@ After brain injury or the onset of a degenerative disease, a person may repeated
 
 ## Brain regions associated with acquired antisocial behaviour
 
-Published studies of patients associate acquired antisocial behaviour with damage to the left and right orbital gyri and left and right temporal pole. This page summarises 3 findings from 2 lesion-mapping studies, 2 case series and 1 case report.
+One lesion-mapping study (n = 87) links acquired antisocial behaviour to damage to the temporal pole on one or both sides. Further single cases had damage to the orbital gyri on both sides. The finding [Personality changes after unilateral ventromedial injury](#acquired-antisocial-behaviour-ventromedial) (one case series, n = 6) is not mapped to a region.
 
-For [Disregard for others after head injury](#acquired-antisocial-behaviour-orbitofrontal), a reported site (left temporal injury with suspected amygdala involvement) is not mapped to a region. No region is mapped for [Personality changes after unilateral ventromedial injury](#acquired-antisocial-behaviour-ventromedial).
+For [Disregard for others after head injury](#acquired-antisocial-behaviour-orbitofrontal), a reported site (left temporal injury with suspected amygdala involvement) is not mapped to a region.
+
+This page summarises 3 findings from 2 lesion-mapping studies, 2 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=acquired-antisocial-behaviour).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Orbital gyri | Frontal | Left and right | [Disregard for others after head injury](#acquired-antisocial-behaviour-orbitofrontal) |
-| Temporal pole | Temporal | Left and right | [Temporal cortical thickness and recorded offences in frontotemporal dementia](#acquired-antisocial-behaviour-temporal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Orbital gyri, left and right | [Disregard for others after head injury](#acquired-antisocial-behaviour-orbitofrontal): 1 case report (n = 2) |
+| Temporal pole, left and right | [Temporal cortical thickness and recorded offences in frontotemporal dementia](#acquired-antisocial-behaviour-temporal): 1 lesion-mapping study (n = 87) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

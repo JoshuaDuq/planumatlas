@@ -9,14 +9,16 @@ After brain injury, a person may have difficulty imagining a specific event that
 
 ## Brain regions associated with impaired episodic future thinking
 
-Published studies of patients associate impaired episodic future thinking with damage to the left and right hippocampus and left and right straight gyrus. This page summarises 2 findings from 4 case series.
+Case series (n = 6–16) describe impaired episodic future thinking with damage to the hippocampus and straight gyrus on one or both sides.
+
+This page summarises 2 findings from 4 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=episodic-future-thinking).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Hippocampus | Limbic | Left and right | [Details of imagined future events after hippocampal injury](#episodic-future-thinking-hippocampus) |
-| Straight gyrus | Frontal | Left and right | [Imagining events for oneself or another person](#episodic-future-thinking-ventromedial) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Hippocampus, left and right | [Details of imagined future events after hippocampal injury](#episodic-future-thinking-hippocampus): 2 case series (n = 6–8) |
+| Straight gyrus, left and right | [Imagining events for oneself or another person](#episodic-future-thinking-ventromedial): 1 case series (n = 16) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

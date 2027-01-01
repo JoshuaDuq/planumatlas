@@ -9,15 +9,15 @@ After brain injury, loss of voluntary control of the face, jaw, tongue and throa
 
 ## Brain regions associated with Foix–Chavany–Marie syndrome
 
-Published studies of patients associate Foix–Chavany–Marie syndrome with damage to the left and right opercular part of the inferior frontal gyrus. This page summarises 2 findings from 2 case series and 7 case reports.
+The mapped evidence on Foix–Chavany–Marie syndrome is limited to single cases, with damage to the opercular part of the inferior frontal gyrus on both sides. The finding [Loss of voluntary oropharyngeal movement after bilateral deep strokes](#anterior-opercular-syndrome-bilateral-subcortical) (single cases) is not mapped to a region.
 
-No region is mapped for [Loss of voluntary oropharyngeal movement after bilateral deep strokes](#anterior-opercular-syndrome-bilateral-subcortical).
+This page summarises 2 findings from 2 case series and 7 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=anterior-opercular-syndrome).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Opercular part of the inferior frontal gyrus | Frontal | Left and right | [Loss of voluntary oropharyngeal movement after bilateral anterior opercular injury](#anterior-opercular-syndrome-bilateral-opercula) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Opercular part of the inferior frontal gyrus, left and right | [Loss of voluntary oropharyngeal movement after bilateral anterior opercular injury](#anterior-opercular-syndrome-bilateral-opercula): 1 case series (n = 1), 3 case reports |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

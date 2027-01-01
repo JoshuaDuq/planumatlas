@@ -92,7 +92,7 @@ test('the closed row names the two deficits with the most supporting studies and
   expect(counts[0]).toBeGreaterThan(counts.at(-1)!);
 });
 
-test('hemiparesis rests on case studies and aphasia on group studies in the precentral gyrus', async () => {
+test('hemiparesis rests mostly on case studies and aphasia on group studies in the precentral gyrus', async () => {
   mount(PRECENTRAL);
   await userEvent.click(summary());
   const figures = (name: string) => {
@@ -103,7 +103,7 @@ test('hemiparesis rests on case studies and aphasia on group studies in the prec
       (figure) => figure.textContent!.match(/\d+/)![0],
     );
   };
-  expect(figures('Post-stroke hemiparesis')).toEqual(['0', '5']);
+  expect(figures('Post-stroke hemiparesis')).toEqual(['2', '6']);
   expect(figures('Aphasia')).toEqual(['3', '0']);
 });
 

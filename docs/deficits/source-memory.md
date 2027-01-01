@@ -9,16 +9,16 @@ After brain injury, a person may remember information but forget who provided it
 
 ## Brain regions associated with source-memory impairment
 
-Published studies of patients associate source-memory impairment with damage to the left or right middle frontal gyrus and right parvocellular (central) division of MD of the thalamus. This page summarises 5 findings from 10 case series and 2 case reports.
+Case series (n = 7–9) describe source-memory impairment with damage to the middle frontal gyrus on either side. One further patient had damage to the right parvocellular (central) division of MD of the thalamus. The findings [Context retrieval by task and frontal site](#source-memory-context-stability) (one case series, n = 18), [Memory for an item and its context after hippocampal damage](#source-memory-hippocampal) (one case series, n = 5) and [Memory for temporal context after frontal injury](#source-memory-temporal-context-frontal) (one case series, n = 7) are not mapped to a region.
 
-No region is mapped for [Context retrieval by task and frontal site](#source-memory-context-stability), [Memory for an item and its context after hippocampal damage](#source-memory-hippocampal) or [Memory for temporal context after frontal injury](#source-memory-temporal-context-frontal).
+This page summarises 5 findings from 10 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=source-memory).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Middle frontal gyrus | Frontal | Left or right | [Remembering a word’s source after lateral frontal injury](#source-memory-lateral-frontal) |
-| Parvocellular (central) division of MD | Thalamus | Right | [Temporal order memory for faces after thalamic infarction](#source-memory-temporal-order-thalamus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Middle frontal gyrus, left or right | [Remembering a word’s source after lateral frontal injury](#source-memory-lateral-frontal): 2 case series (n = 7–9) |
+| Parvocellular (central) division of MD of the thalamus, right | [Temporal order memory for faces after thalamic infarction](#source-memory-temporal-order-thalamus): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

@@ -66,7 +66,11 @@
 
   const verdict = $derived.by(() => {
     if (!question) return '';
-    if (!answer) return practice.near ? copy.near(nameOf(practice.near.id)) : '';
+    if (!answer) {
+      if (!practice.near) return '';
+      const { met } = practice.near;
+      return copy.near(met && nameOf(met.id));
+    }
     if (answer.verdict === 'right') return copy.right;
     const lead = { wrong: copy.wrong, near: copy.veryClose, shown: '' }[answer.verdict];
     const where = question.kind === 'find' ? copy.inBlue : copy.answerIs(itemName(question.item));
@@ -92,7 +96,12 @@
 
 <section class="practice" aria-label={copy.title}>
   {@render bar(copy.leave, place)}
-  <div class="body scroll-fade" bind:this={body}>
+  <div
+    class="body scroll-fade"
+    class:answered={answer !== null}
+    class:naming={question?.kind === 'name'}
+    bind:this={body}
+  >
     {#if question}
       <h2 tabindex="-1" bind:this={heading}>
         {#if question.kind === 'find'}
@@ -114,7 +123,12 @@
               onclick={() => practice.name(choice)}
             >
               {#if colour}<Swatch colour={css(colour)} />{/if}
-              <span>{itemName(choice)}</span>
+              <span class="offered">
+                {itemName(choice)}
+                {#if colour === MISTAKEN && answer?.outside}
+                  <span class="caption">{copy.outside}</span>
+                {/if}
+              </span>
             </button>
           {/each}
         </div>
@@ -230,6 +244,10 @@
       text-align: left;
       overflow-wrap: anywhere;
     }
+    .offered {
+      flex: 1;
+      min-width: 0;
+    }
     .choices button:disabled {
       cursor: default;
       opacity: 1;
@@ -307,8 +325,70 @@
       transform: scale(var(--press-scale));
     }
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
+      /* The question and the brain share the screen: Leave practice is the way to the other tabs. */
+      :global(#workspace-panel:has(.practice .foot) .workspace-tabs) {
+        display: none;
+      }
+      .body {
+        padding-block: var(--space-2);
+      }
+      .naming h2 {
+        font-size: var(--text-title);
+        line-height: var(--lh-ui);
+      }
       .choices {
         grid-template-columns: 1fr 1fr;
+        margin-top: var(--space-2);
+      }
+      .choices button {
+        padding-block: var(--space-1);
+        align-items: center;
+      }
+      .verdict[data-shown='true'],
+      .definition {
+        margin-top: var(--space-2);
+      }
+      .answered .ask {
+        display: none;
+      }
+      /* A naming answer: the verdict, the names it is about, then the definition. */
+      .naming.answered {
+        display: flex;
+        flex-direction: column;
+      }
+      .naming.answered h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .naming.answered .verdict[data-shown='true'] {
+        margin-top: 0;
+      }
+      .naming.answered .choices {
+        order: 1;
+        flex: none;
+        align-items: start;
+      }
+      .naming.answered .definition {
+        order: 2;
+      }
+      .choices button[data-answered='true'] {
+        min-height: 0;
+        padding: 0;
+        align-items: baseline;
+        box-shadow: none;
+      }
+      .choices button[data-marked='false'][data-answered='true'] {
+        display: none;
+      }
+      @media (orientation: portrait) {
+        /* Over the panel's own space for the home indicator. */
+        .foot {
+          margin-bottom: calc(-1 * max(var(--space-4), env(safe-area-inset-bottom)));
+          padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+        }
       }
     }
     @media (hover: hover) and (pointer: fine) {

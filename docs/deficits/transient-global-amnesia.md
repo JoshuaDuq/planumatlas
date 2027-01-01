@@ -9,15 +9,15 @@ A sudden inability to form new memories often leads to repeated questions. Earli
 
 ## Brain regions associated with transient global amnesia
 
-Published studies of patients associate transient global amnesia with damage to the left and right hippocampus. This page summarises 2 findings from 1 meta-analysis, 8 case series and 1 case report.
+One meta-analysis and case series (n = 20–41) together link transient global amnesia to damage to the hippocampus on one or both sides. The finding [Difficulty recalling personal events during the episode](#tga-autobiographical) (one case series, n = 16) is not mapped to a region.
 
-No region is mapped for [Difficulty recalling personal events during the episode](#tga-autobiographical).
+This page summarises 2 findings from 1 meta-analysis, 8 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=transient-global-amnesia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Hippocampus | Limbic | Left and right | [Punctate hippocampal foci on diffusion MRI](#tga-hippocampal-ca1) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Hippocampus, left and right | [Punctate hippocampal foci on diffusion MRI](#tga-hippocampal-ca1): 1 meta-analysis, 4 case series (n = 20–41) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

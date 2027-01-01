@@ -9,18 +9,20 @@ After a brain injury, a person may find it harder to work out a rule or solve an
 
 ## Brain regions associated with reduced fluid intelligence
 
-Published studies of patients associate reduced fluid intelligence with damage to the left transverse frontopolar gyri and sulci, right middle frontal gyrus, right opercular part of the inferior frontal gyrus and right precentral gyrus. This page summarises 3 findings from 8 lesion-mapping studies and 1 case series.
+Lesion-mapping studies (n = 176–241) link reduced fluid intelligence to damage to the left transverse frontopolar gyri and sulci, right middle frontal gyrus, right opercular part of the inferior frontal gyrus and right precentral gyrus. The finding [Novel problem solving and multiple-demand cortex](#fluid-multiple-demand) (one lesion-mapping study, n = 80) is not mapped to a region.
 
-For [Lower matrix reasoning scores after right frontal injury](#fluid-matrix-reasoning-right-frontal), a reported site (right superior corona radiata and external capsule) is not mapped to a region. For [General ability across Wechsler subtests](#fluid-general-left), a reported site (left frontoparietal white matter) is not mapped to a region. No region is mapped for [Novel problem solving and multiple-demand cortex](#fluid-multiple-demand).
+Some reported sites are not mapped to a region: right superior corona radiata and external capsule ([Lower matrix reasoning scores after right frontal injury](#fluid-matrix-reasoning-right-frontal)); left frontoparietal white matter ([General ability across Wechsler subtests](#fluid-general-left)).
+
+This page summarises 3 findings from 8 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=fluid-intelligence).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Transverse frontopolar gyri and sulci | Frontal | Left | [General ability across Wechsler subtests](#fluid-general-left) |
-| Middle frontal gyrus | Frontal | Right | [Lower matrix reasoning scores after right frontal injury](#fluid-matrix-reasoning-right-frontal) |
-| Opercular part of the inferior frontal gyrus | Frontal | Right | [Lower matrix reasoning scores after right frontal injury](#fluid-matrix-reasoning-right-frontal) |
-| Precentral gyrus | Frontal | Right | [Lower matrix reasoning scores after right frontal injury](#fluid-matrix-reasoning-right-frontal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Transverse frontopolar gyri and sulci, left | [General ability across Wechsler subtests](#fluid-general-left): 2 lesion-mapping studies (n = 182–241) |
+| Middle frontal gyrus, right | [Lower matrix reasoning scores after right frontal injury](#fluid-matrix-reasoning-right-frontal): 1 lesion-mapping study (n = 176) |
+| Opercular part of the inferior frontal gyrus, right | [Lower matrix reasoning scores after right frontal injury](#fluid-matrix-reasoning-right-frontal): 1 lesion-mapping study (n = 176) |
+| Precentral gyrus, right | [Lower matrix reasoning scores after right frontal injury](#fluid-matrix-reasoning-right-frontal): 1 lesion-mapping study (n = 176) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

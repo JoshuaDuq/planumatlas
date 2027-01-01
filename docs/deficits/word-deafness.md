@@ -9,15 +9,15 @@ Pure word deafness is an acquired difficulty understanding and repeating heard s
 
 ## Brain regions associated with pure word deafness
 
-Published studies of patients associate pure word deafness with damage to the left and right transverse temporal gyrus (Heschl). This page summarises 3 findings from 2 lesion-mapping studies and 9 case reports.
+One lesion-mapping study (n = 73) and one case report together link pure word deafness to damage to the left transverse temporal gyrus (Heschl). Further single cases had damage to the transverse temporal gyrus (Heschl) on both sides. The finding [Bilateral inferior collicular injury and speech comprehension](#word-deafness-inferior-colliculi) (single cases) is not mapped to a region.
 
-No region is mapped for [Bilateral inferior collicular injury and speech comprehension](#word-deafness-inferior-colliculi).
+This page summarises 3 findings from 2 lesion-mapping studies and 9 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=word-deafness).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Transverse temporal gyrus (Heschl) | Temporal | Left and right | [Auditory cortical injury and spoken words](#word-deafness-auditory); [Phoneme discrimination after left stroke](#word-deafness-phoneme-discrimination) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Transverse temporal gyrus (Heschl), left and right | [Auditory cortical injury and spoken words](#word-deafness-auditory): 2 case reports<br>[Phoneme discrimination after left stroke](#word-deafness-phoneme-discrimination): 1 lesion-mapping study (n = 73), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

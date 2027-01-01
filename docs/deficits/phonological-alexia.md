@@ -9,16 +9,16 @@ Phonological alexia is an acquired reading disorder. Reading unfamiliar but pron
 
 ## Brain regions associated with phonological alexia
 
-Published studies of patients associate phonological alexia with damage to the left precentral gyrus and left supramarginal gyrus. This page summarises 3 findings from 4 lesion-mapping studies, 2 case series and 1 case report.
+Lesion-mapping studies (n = 30–64) and one case report together link phonological alexia to damage to the left precentral gyrus and left supramarginal gyrus. The finding [General reading accuracy and sensory–motor integration](#phonological-alexia-general-reading) (one lesion-mapping study, n = 30) is not mapped to a region.
 
-No region is mapped for [General reading accuracy and sensory–motor integration](#phonological-alexia-general-reading).
+This page summarises 3 findings from 4 lesion-mapping studies, 2 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=phonological-alexia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Precentral gyrus | Frontal | Left | [Reading novel letter strings and motor phonology](#phonological-alexia-sublexical) |
-| Supramarginal gyrus | Parietal | Left | [Supramarginal lesions and pseudoword reading](#phonological-alexia-supramarginal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Precentral gyrus, left | [Reading novel letter strings and motor phonology](#phonological-alexia-sublexical): 1 lesion-mapping study (n = 30), 1 case report |
+| Supramarginal gyrus, left | [Supramarginal lesions and pseudoword reading](#phonological-alexia-supramarginal): 1 lesion-mapping study (n = 64) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

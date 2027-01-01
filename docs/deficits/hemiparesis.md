@@ -5,26 +5,44 @@ search_title: Post-stroke hemiparesis, brain regions and lesion evidence
 
 # Post-stroke hemiparesis
 
-Hemiparesis is weakness on one side of the body. After a stroke, it may affect the arm, leg and lower face to different degrees.
+Hemiparesis is weakness on one side of the body, usually opposite the brain lesion. After a stroke, it may affect the arm, leg and lower face to different degrees.
 
 ## Brain regions associated with post-stroke hemiparesis
 
-Published studies of patients associate post-stroke hemiparesis with damage to the left or right precentral gyrus, left paracentral lobule and sulcus, left and right putamen and left and right globus pallidus. This page summarises 4 findings from 5 lesion-mapping studies, 9 case series and 5 case reports.
+Lesion-mapping studies (n = 41–272) and one case series (n = 50) together link post-stroke hemiparesis to damage to the precentral gyrus, pons, pontine nucleus, putamen and globus pallidus on one or both sides. One case series (n = 2) and case reports together describe damage to the left paracentral lobule and sulcus, and to the precentral gyrus on either side. The findings [Limb weakness after medullary infarction](#hemiparesis-medullary) (case series, n = 86–352) and [Weakness on the side of a supratentorial infarct](#hemiparesis-ipsilateral-supratentorial) (case series, n = 4–10) are not mapped to a region.
 
-For [Voluntary arm movement after hemispheric stroke](#hemiparesis-subcortical), a reported site (corticospinal tract) is not mapped to a region. No region is mapped for [Limb weakness after medullary infarction](#hemiparesis-medullary) or [Weakness on the side of a supratentorial infarct](#hemiparesis-ipsilateral-supratentorial).
+Some reported sites are not mapped to a region: internal capsule and corona radiata ([Weakness opposite a hemispheric or pontine stroke](#hemiparesis-contralateral)); corticospinal tract ([Voluntary arm movement after hemispheric stroke](#hemiparesis-subcortical)).
+
+This page summarises 5 findings from 7 lesion-mapping studies, 10 case series and 5 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=hemiparesis).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Precentral gyrus | Frontal | Left or right | [Isolated leg weakness after cortical infarction](#hemiparesis-isolated-leg) |
-| Paracentral lobule and sulcus | Central | Left | [Isolated leg weakness after cortical infarction](#hemiparesis-isolated-leg) |
-| Putamen | Basal ganglia | Left and right | [Voluntary arm movement after hemispheric stroke](#hemiparesis-subcortical) |
-| Globus pallidus | Basal ganglia | Left and right | [Voluntary arm movement after hemispheric stroke](#hemiparesis-subcortical) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Precentral gyrus, left and right | [Weakness opposite a hemispheric or pontine stroke](#hemiparesis-contralateral): 2 lesion-mapping studies (n = 107–141), 1 case series (n = 50)<br>[Isolated leg weakness after cortical infarction](#hemiparesis-isolated-leg): 1 case series (n = 2), 4 case reports |
+| Paracentral lobule and sulcus, left | [Isolated leg weakness after cortical infarction](#hemiparesis-isolated-leg): 1 case series (n = 2), 4 case reports |
+| Pons, left and right | [Weakness opposite a hemispheric or pontine stroke](#hemiparesis-contralateral): 2 lesion-mapping studies (n = 107–141), 1 case series (n = 50) |
+| Pontine nucleus, left and right | [Weakness opposite a hemispheric or pontine stroke](#hemiparesis-contralateral): 2 lesion-mapping studies (n = 107–141), 1 case series (n = 50) |
+| Putamen, left and right | [Voluntary arm movement after hemispheric stroke](#hemiparesis-subcortical): 3 lesion-mapping studies (n = 41–272) |
+| Globus pallidus, left and right | [Voluntary arm movement after hemispheric stroke](#hemiparesis-subcortical): 3 lesion-mapping studies (n = 41–272) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
 ## Findings
+
+(hemiparesis-contralateral)=
+### Weakness opposite a hemispheric or pontine stroke
+
+In 50 adults with a first infarct and weakness of one side, MRI showed the infarct in the internal capsule or corona radiata in 38 and in the pons in 12. The lower face opposite the infarct was also weak in 42. After right-hemisphere stroke, damage to the primary motor cortex contributed to poorer movement of the paretic arm. In a separate series, posterior precentral injury was linked more to hand than to shoulder and elbow deficits.
+
+Regions
+: Left and right precentral gyrus, left and right pons and left and right pontine nucleus. A reported site (internal capsule and corona radiata) is not mapped to a region. The pons labels and pontine nuclei approximate the pontine infarcts. Both precentral parcels exceed the implicated cortex, and the left one rests on the reflected map. The other implicated cortical and basal ganglia regions are not marked.
+
+Study design and limitations
+: The 50 patients were selected for a lacunar syndrome, a negative early CT and an infarct at one of these sites, so the proportions do not apply to all strokes. One pontine patient had infarcts on both sides and 22 of the 50 also had sensory signs. The 107-patient analysis controlled the false discovery rate, reported no lesion-volume adjustment and did not implicate the left precentral gyrus. A voxelwise study of 130 patients, including these 107, found no significant effect of precentral damage in the subacute or chronic phase. In its smaller group examined in both phases, sensorimotor cortex damage tended to affect later recovery after left-hemisphere stroke. The 141-patient map reflected right lesions to the left.
+
+Evidence
+: 2 lesion-mapping studies (n = 107–141), 1 case series (n = 50), qualified by 1. Supported by [Ling et al. 2009](https://doi.org/10.1186/1471-2377-9-25), [Ofir-Geva et al. 2023](https://doi.org/10.1002/hbm.26105) and [Lin et al. 2023](https://doi.org/10.1212/WNL.0000000000207417). Qualified by [Frenkel-Toledo et al. 2019](https://doi.org/10.1371/journal.pone.0219738).
 
 (hemiparesis-subcortical)=
 ### Voluntary arm movement after hemispheric stroke
@@ -84,11 +102,14 @@ Evidence
 
 ## Studies
 
+- **Ling et al. 2009.** Ling L, Zhu L, Zeng J, Liao S, Zhang S, Yu J, Yang Z (2009). [Pontine infarction with pure motor hemiparesis or hemiplegia: a prospective study](https://doi.org/10.1186/1471-2377-9-25). *BMC Neurology*. [PubMed 19527495](https://pubmed.ncbi.nlm.nih.gov/19527495/). Case series. Fifty of 118 consecutive adults with a first ischaemic stroke, seen within six hours. Each had pure motor hemiparesis or hemiplegia, a negative early CT and an infarct on MRI within 72 hours. The infarct was in the pons in 12 (eight left, three right, one bilateral) and in the internal capsule or corona radiata in 38.
+- **Ofir-Geva et al. 2023.** Ofir-Geva S, Meilijson I, Frenkel-Toledo S, Soroker N (2023). [Use of multi-perturbation Shapley analysis in lesion studies of functional networks: The case of upper limb paresis](https://doi.org/10.1002/hbm.26105). *Human Brain Mapping*. [PubMed 36206326](https://pubmed.ncbi.nlm.nih.gov/36206326/). Lesion–symptom mapping. One hundred seven adults one to three months after a first stroke, 49 with right and 58 with left hemisphere damage analysed separately. Arm movement was scored with the Fugl-Meyer Assessment and lesions were traced on CT in 102 and MRI in five. All were drawn from the cohort of the 2019 voxelwise study.
+- **Lin et al. 2023.** Lin DJ, Hardstone R, DiCarlo JA, Mckiernan S, Snider SB, Jacobs H, Erler KS, Rishe K, et al. (2023). [Distinguishing Distinct Neural Systems for Proximal vs Distal Upper Extremity Motor Control After Acute Stroke](https://doi.org/10.1212/WNL.0000000000207417). *Neurology*. [PubMed 37268437](https://pubmed.ncbi.nlm.nih.gov/37268437/). Lesion–symptom mapping. Prospective single-centre study of 141 adults with unilateral arm weakness assessed within a week of infarction or intracerebral haemorrhage. Lesions were traced on MRI or CT and right-sided lesions reflected to the left. Six patients also had small contralateral lesions excluded from the maps.
+- **Frenkel-Toledo et al. 2019.** Frenkel-Toledo S, Fridberg G, Ofir S, Bartur G, Lowenthal-Raz J, Granot O, Handelzalts S, Soroker N (2019). [Lesion location impact on functional recovery of the hemiparetic upper limb](https://doi.org/10.1371/journal.pone.0219738). *PLOS ONE*. [PubMed 31323056](https://pubmed.ncbi.nlm.nih.gov/31323056/). Lesion–symptom mapping. One hundred thirty adults within three months of a first stroke, 65 with lesions on each side analysed separately. Another analysis covered 66 patients in the chronic phase, and 49 patients were tested in both phases. Lesions were traced on follow-up CT.
 - **Frenkel-Toledo et al. 2022.** Frenkel-Toledo S, Levin MF, Berman S, Liebermann DG, Baniña MC, Solomon JM, Ofir-Geva S, Soroker N (2022). [Shared and distinct voxel-based lesion-symptom mappings for spasticity and impaired movement in the hemiparetic upper limb](https://doi.org/10.1038/s41598-022-14359-8). *Scientific Reports*. [PubMed 35715476](https://pubmed.ncbi.nlm.nih.gov/35715476/). Lesion–symptom mapping. Forty-one adults aged 38–77 with arm paresis and elbow-flexor spasticity after a first stroke involving the middle cerebral artery territory, assessed 0.6–5.9 months after stroke. The cohort included 31 ischaemic strokes, nine haemorrhagic strokes and one infarct with haemorrhagic transformation. The analysis mirrored right-sided lesions.
 - **Karnath & Rennig 2017.** Karnath HO, Rennig J (2017). [Investigating structure and function in the healthy human brain: validity of acute versus chronic lesion-symptom mapping](https://doi.org/10.1007/s00429-016-1325-7). *Brain Structure and Function*. [PubMed 27807627](https://pubmed.ncbi.nlm.nih.gov/27807627/). Lesion–symptom mapping. Sixty adults with a first unilateral stroke, including 52 infarcts and eight haemorrhages. Acute and chronic assessments covered 23 with persistent arm paresis, 18 who recovered and 19 without paresis.
 - **Toba et al. 2025.** Toba MN, Malherbe C, Zavaglia M, Arnoux A, Barbay M, Hilgetag CC, Godefroy O (2025). [Analysis of clinical anatomical correlates of motor deficits in stroke by multivariate lesion inference based on game theory](https://doi.org/10.3389/fnins.2025.1409107). *Frontiers in Neuroscience*. [PubMed 40313538](https://pubmed.ncbi.nlm.nih.gov/40313538/). Lesion–symptom mapping. Two hundred seventy-two adults assessed approximately six months after ischaemic or haemorrhagic stroke. The cohort included unilateral, bilateral and recurrent lesions. Left arm and leg motor items were combined to classify weakness.
 - **Schwarz et al. 2025.** Schwarz A, Holl CK, Brinkman L, Stehman AJ, Cardoso Ferreira I, Soleimani N, Farahmand E, Settle M, et al. (2025). [Disconnection syndromes and injury to neural systems after ischemic stroke](https://doi.org/10.3389/fstro.2025.1643570). *Frontiers in stroke*. [PubMed 41660493](https://pubmed.ncbi.nlm.nih.gov/41660493/). Lesion–symptom mapping. Fifty-five of 60 adults with usable acute lesion MRI after ischaemic stroke. Motor examination of the arm took place about ten days after infarction.
-- **Lin et al. 2023.** Lin DJ, Hardstone R, DiCarlo JA, Mckiernan S, Snider SB, Jacobs H, Erler KS, Rishe K, et al. (2023). [Distinguishing Distinct Neural Systems for Proximal vs Distal Upper Extremity Motor Control After Acute Stroke](https://doi.org/10.1212/WNL.0000000000207417). *Neurology*. [PubMed 37268437](https://pubmed.ncbi.nlm.nih.gov/37268437/). Lesion–symptom mapping. Prospective single-centre study of 141 adults with unilateral arm weakness assessed within a week of infarction or intracerebral haemorrhage. Lesions were traced on MRI or CT and right-sided lesions reflected to the left. Six patients also had small contralateral lesions excluded from the maps.
 - **Kim & Han 2009.** Kim JS, Han YS (2009). [Medial medullary infarction: clinical, imaging, and outcome study in 86 consecutive patients](https://doi.org/10.1161/STROKEAHA.109.559864). *Stroke*. [PubMed 19628797](https://pubmed.ncbi.nlm.nih.gov/19628797/). Case series. Eighty-six consecutive adults aged 34–87 with MRI-confirmed acute medial medullary infarction, 74 unilateral and 12 bilateral. Follow-up assessed persistent sensory symptoms in the available participants. The chronic sensory assessment reached 59 surviving participants.
 - **Zhao et al. 2026.** Zhao L, Gu Y, Liu H, Tang G, Lei C, Jin A, Deng Q, Xue R, et al. (2026). [Association between anatomical subtypes of medullary infarction and clinical outcome: a multicenter cohort study](https://doi.org/10.3389/fneur.2026.1770888). *Frontiers in neurology*. [PubMed 41952853](https://pubmed.ncbi.nlm.nih.gov/41952853/). Case series. Retrospective cohort of 352 adults with acute medullary infarction confirmed by diffusion MRI, admitted within seven days to three Chinese centres. There were 105 medial and 247 lateral infarctions.
 - **Uemura et al. 2016.** Uemura M, Naritomi H, Uno H, Umesaki A, Miyashita K, Toyoda K, Minematsu K, Nagatsuka K (2016). [Ipsilateral hemiparesis in lateral medullary infarction: Clinical investigation of the lesion location on magnetic resonance imaging](https://doi.org/10.1016/j.jns.2016.04.006). *Journal of the neurological sciences*. [PubMed 27206871](https://pubmed.ncbi.nlm.nih.gov/27206871/). Case series. Thirty-two patients aged 34–84 with acute lateral medullary infarction. Seven had ipsilateral hemiparesis and 25 formed the comparison group.
@@ -106,14 +127,14 @@ Evidence
 
 ## Deficits mapped to the same regions
 
+- [Dysarthria](dysarthria.md) (precentral gyrus, pons, pontine nucleus)
+- [Volitional facial paresis](volitional-facial-paresis.md) (precentral gyrus, pons, pontine nucleus, putamen)
+- [Supernumerary phantom limb](supernumerary-phantom-limb.md) (pons, pontine nucleus, putamen)
+- [Locked-in syndrome](locked-in.md) (pons, pontine nucleus)
+- [Spontaneous upbeat nystagmus](upbeat-nystagmus.md) (pons, pontine nucleus)
 - [Expressive aprosodia](aprosodia.md) (putamen, globus pallidus)
-- [Post-stroke depressive symptoms](post-stroke-depressive-symptoms.md) (putamen, globus pallidus, precentral gyrus)
-- [Impaired emotion recognition](emotion-recognition.md) (putamen, globus pallidus)
-- [Secondary dystonia](dystonia.md) (putamen)
-- [Abulia](abulia.md) (globus pallidus)
-- [Parkinsonism](parkinsonism.md) (globus pallidus)
-- [Dysarthria](dysarthria.md) (precentral gyrus)
-- [Cortical hand paresis](hand-paresis.md) (precentral gyrus)
+- [Symptomatic palatal tremor](symptomatic-palatal-tremor.md) (pons, pontine nucleus)
+- [Post-stroke depressive symptoms](post-stroke-depressive-symptoms.md) (precentral gyrus, putamen, globus pallidus)
 
 A shared region does not establish that the lesions overlap.
 

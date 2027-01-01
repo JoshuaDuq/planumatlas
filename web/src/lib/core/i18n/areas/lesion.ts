@@ -3,7 +3,7 @@ export const en = {
   title: 'Lesion',
   sides: { left: 'Left hemisphere', right: 'Right hemisphere', both: 'Both hemispheres' },
   meta: (side: string, radius: string, volume: string) => `${side} · ${radius} radius · ${volume}`,
-  caveat: 'A simulated lesion, not a patient’s. It predicts no deficit.',
+  caveat: 'A simulated lesion, not a patient’s. This report does not predict deficits.',
   measuring: 'Measuring…',
   failed: 'The lesion could not be measured.',
   volumeCaption: 'Volume inside, cm³',
@@ -67,6 +67,10 @@ export const en = {
   // `share` is the most of any one cited region inside the lesion, not a chance of the deficit.
   deficitReach: (findings: string, share: string) =>
     `${findings} · up to ${share} of a cited region inside`,
+  bothSides: 'Reported after injury to both sides',
+  whiteMatter:
+    'White matter other than the corpus callosum is not mapped, so deficits from its injury, such as hemiparesis after a capsular stroke, may be missing.',
+  seeTracts: 'See Tracts.',
   more: (count: string) => `${count} more`,
   slightFunctions: (count: string) =>
     `${count} ${count === '1' ? 'function' : 'functions'} under 1%`,
@@ -94,7 +98,7 @@ export const fr: typeof en = {
   },
   meta: (side: string, radius: string, volume: string) =>
     `${side} · rayon de ${radius} · ${volume}`,
-  caveat: 'Une lésion simulée, pas celle d’un patient. Elle ne prédit aucun déficit.',
+  caveat: 'Une lésion simulée, pas celle d’un patient. Ce rapport ne prédit pas les déficits.',
   measuring: 'Mesure en cours…',
   failed: 'La lésion n’a pas pu être mesurée.',
   volumeCaption: 'Volume compris, cm³',
@@ -157,6 +161,10 @@ export const fr: typeof en = {
   deficitsNote: 'D’après les constats dont elle atteint les régions citées',
   deficitReach: (findings: string, share: string) =>
     `${findings} · jusqu’à ${share} d’une région citée dans la lésion`,
+  bothSides: 'Décrit après une lésion des deux côtés',
+  whiteMatter:
+    'Hormis le corps calleux, la substance blanche n’est pas cartographiée\u202f: les déficits dus à sa lésion, comme l’hémiparésie après un AVC capsulaire, peuvent manquer.',
+  seeTracts: 'Voir Faisceaux.',
   more: (count: string) => `${count} de plus`,
   slightFunctions: (count: string) =>
     `${count} ${count === '1' ? 'fonction' : 'fonctions'} sous 1\u202f%`,

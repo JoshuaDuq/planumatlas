@@ -9,15 +9,17 @@ After a stroke, a person may have difficulty in one or more cognitive domains, s
 
 ## Brain regions associated with post-stroke cognitive impairment
 
-Published studies of patients associate post-stroke cognitive impairment with damage to the left thalamus. This page summarises 2 findings from 6 lesion-mapping studies and 1 case series.
+Lesion-mapping studies (n = 267–2,950) link post-stroke cognitive impairment to damage to the left thalamus. The finding [Left angular gyrus and global cognitive scores](#cognitive-impairment-left-angular) (one lesion-mapping study, n = 410) is not mapped to a region.
 
-For [Left thalamic infarcts and cognitive impairment](#cognitive-impairment-left-thalamus), a reported site (left frontotemporal and right parietal regions) is not mapped to a region. No region is mapped for [Left angular gyrus and global cognitive scores](#cognitive-impairment-left-angular).
+For [Left thalamic infarcts and cognitive impairment](#cognitive-impairment-left-thalamus), a reported site (left frontotemporal and right parietal regions) is not mapped to a region.
+
+This page summarises 2 findings from 6 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=post-stroke-cognitive-impairment).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Left | [Left thalamic infarcts and cognitive impairment](#cognitive-impairment-left-thalamus) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, left | [Left thalamic infarcts and cognitive impairment](#cognitive-impairment-left-thalamus): 2 lesion-mapping studies (n = 267–2,950) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

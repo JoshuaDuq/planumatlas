@@ -4,7 +4,7 @@ search_title: Brain regions and tracts inside a simulated lesion
 
 # Lesion report
 
-A lesion report lists the tissue, regions, functions, deficit findings and tracts inside a sphere placed on the brain. The sphere, of 3 to 30 mm radius, is measured against the subject's label volumes, on a grid of 1 mm (0.8 mm for NextBrain). Functions and deficits are ranked by how much of their regions lies inside, and the reconstructed streamlines that enter the sphere can be counted. For a 15 mm sphere, the measured volume was within 0.1% of the geometric volume, and the tissue, region and streamline counts equalled an independent measurement of the same files. The report describes overlap on one brain and predicts no deficit.
+A lesion report lists the tissue, regions, functions, deficit findings and tracts inside a sphere placed on the brain. The sphere, of 3 to 30 mm radius, is measured against the subject's label volumes, on a grid of 1 mm (0.8 mm for NextBrain). Functions and deficits are ranked by how much of their regions lies inside, and the reconstructed streamlines that enter the sphere can be counted. For a 15 mm sphere, the measured volume was within 0.1% of the geometric volume, and the tissue, region and streamline counts equalled an independent measurement of the same files. The report describes overlap on one brain and does not predict deficits.
 
 ```{figure} figures/lesion-report-1-light.webp
 :alt: Five panels. a, a tissue-coloured brain seen from the left with a dashed ring and centre dot over the posterior end of the lateral sulcus and white patches of cortex inside the ring. b, a coronal cut coloured by region with the same ring over the left hemisphere. c, the report panel listing the lesion's size and centre, then five functions with bars and percentages, then the first three deficits. d, the view of a with gyri painted in six colours and a key of six functions. e, the same with a key of six deficit findings.
@@ -45,7 +45,9 @@ where $L$ is the set of regions the sphere overlaps and $T_f$ the function's ter
 
 ### Deficit findings
 
-A finding is listed when the sphere overlaps at least one region it cites, and its share is the largest share among those regions. A deficit takes the largest share of its findings. A bilateral finding whose regions are overlapped in one hemisphere only is marked. Findings under 1% are listed separately.
+A finding is listed when the sphere overlaps at least one region it cites, and its share is the largest share among those regions. A deficit takes the largest share of its findings, and deficits are listed by share. Many findings cite the same parcel and therefore have equal shares. The order among them carries no meaning.
+
+Some findings rest only on patients affected on both sides ([mapping to regions](deficits.md#mapping-to-regions)). When the sphere overlaps the regions such a finding cites in one hemisphere only, a deficit it reaches only through such findings is listed after the others, with the statement that it was reported after injury to both sides. For any other bilateral finding with regions in both hemispheres, the finding's details state which side the sphere overlaps. Findings under 1% are listed separately.
 
 ### Streamlines
 
@@ -80,7 +82,9 @@ The tissue classes sum to 14,147 mm³, within 0.1% of the sphere's volume (14,13
 
 A sphere has none of the vascular, white-matter or network shape of a real lesion, and its report is not a prediction for a patient. Functions and deficits are group associations mapped onto a reference anatomy. Function territories summarise peaks reported across studies and do not map the effects of lesions. A share refers to the function's own territory, which makes high shares more likely for small territories than for large ones, such as those of language or motor function.
 
-Of the 597 findings, 221 can never be listed: 209 cite no region, among them those on fornix injury and mammillary body atrophy, and 12 cite only cerebellar lobules, which have no label volume.
+White matter is not mapped to findings, except for the corpus callosum. A small lesion of the internal capsule can therefore list no deficit, although capsular strokes cause hemiparesis. The report states this next to its deficits when the sphere contains white matter or brainstem, and the streamline counts show which bundles it enters.
+
+Of the 598 findings, 221 can never be listed: 209 cite no region, among them those on fornix injury and mammillary body atrophy, and 12 cite only cerebellar lobules, which have no label volume.
 
 Streamline counts come from one diffusion scan, or from an average of 1,065 other people on the template. They are not axon counts and do not measure disconnection. The reconstructed corticospinal bundle reaches mostly the leg area of the motor cortex, so a lesion of the hand or face area crosses few of its streamlines or none ([tracts](tracts.md#limitations)). A streamline assigned to two bundles is counted in each ([shared streamlines](tracts.md#cdmd-bundles)), so counts cannot be added between bundles. The whole SLF and SLF I–III are separate reconstructions of overlapping tracts, and their counts cannot be added either.
 

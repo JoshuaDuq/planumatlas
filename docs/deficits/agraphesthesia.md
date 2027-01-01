@@ -9,15 +9,17 @@ After a brain lesion, a person may feel a fingertip moving across the palm yet h
 
 ## Brain regions associated with agraphesthesia
 
-Published studies of patients associate agraphesthesia with damage to the left and right postcentral gyrus, left superior parietal lobule and left supramarginal gyrus. This page summarises 2 findings from 4 case reports.
+The mapped evidence on agraphesthesia is limited to single cases, with damage to the left superior parietal lobule and left supramarginal gyrus, and to the postcentral gyrus on either side.
+
+This page summarises 2 findings from 4 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=agraphesthesia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Postcentral gyrus | Parietal | Left and right | [Difficulty identifying symbols traced on both palms](#agraphesthesia-left-parietal); [Left palm errors after a right postcentral infarct](#agraphesthesia-right-postcentral) |
-| Superior parietal lobule | Parietal | Left | [Difficulty identifying symbols traced on both palms](#agraphesthesia-left-parietal) |
-| Supramarginal gyrus | Parietal | Left | [Difficulty identifying symbols traced on both palms](#agraphesthesia-left-parietal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Postcentral gyrus, left and right | [Difficulty identifying symbols traced on both palms](#agraphesthesia-left-parietal): 1 case report<br>[Left palm errors after a right postcentral infarct](#agraphesthesia-right-postcentral): 1 case report |
+| Superior parietal lobule, left | [Difficulty identifying symbols traced on both palms](#agraphesthesia-left-parietal): 1 case report |
+| Supramarginal gyrus, left | [Difficulty identifying symbols traced on both palms](#agraphesthesia-left-parietal): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

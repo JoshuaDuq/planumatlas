@@ -9,14 +9,16 @@ Surface alexia is an acquired reading disorder. Irregular words are harder to re
 
 ## Brain regions associated with surface alexia
 
-Published studies of patients associate surface alexia with damage to the left middle temporal gyrus and left temporal pole. This page summarises 2 findings from 5 lesion-mapping studies and 1 case series.
+Lesion-mapping studies (n = 45–51) link surface alexia to damage to the left middle temporal gyrus and left temporal pole.
+
+This page summarises 2 findings from 5 lesion-mapping studies and 1 case series in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=surface-alexia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Middle temporal gyrus | Temporal | Left | [Regularization errors after posterior temporal injury](#surface-alexia-regularization) |
-| Temporal pole | Temporal | Left | [Exception-word reading and anterior temporal atrophy](#surface-alexia-anterior-temporal-atrophy) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Middle temporal gyrus, left | [Regularization errors after posterior temporal injury](#surface-alexia-regularization): 1 lesion-mapping study (n = 45) |
+| Temporal pole, left | [Exception-word reading and anterior temporal atrophy](#surface-alexia-anterior-temporal-atrophy): 1 lesion-mapping study (n = 51) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

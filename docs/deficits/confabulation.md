@@ -9,16 +9,18 @@ After acquired brain injury, a person may spontaneously present inaccurate memor
 
 ## Brain regions associated with spontaneous confabulation
 
-Published studies of patients associate spontaneous confabulation with damage to the left and right straight gyrus and left and right parvocellular (central) division of MD of the thalamus. This page summarises 2 findings from 2 lesion-mapping studies, 4 case series and 3 case reports.
+Case series (n = 11–18) describe spontaneous confabulation with damage to the straight gyrus on one or both sides. One further patient had damage to the parvocellular (central) division of MD of the thalamus on both sides.
 
 For [Memories mistaken for current reality](#confabulation-anterior-limbic), a reported site (basal forebrain) is not mapped to a region.
 
+This page summarises 2 findings from 2 lesion-mapping studies, 4 case series and 3 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
+
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=confabulation).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Straight gyrus | Frontal | Left and right | [Memories mistaken for current reality](#confabulation-anterior-limbic) |
-| Parvocellular (central) division of MD | Thalamus | Left and right | [Spontaneous confabulation after bilateral mediodorsal injury](#confabulation-mediodorsal-thalamic) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Straight gyrus, left and right | [Memories mistaken for current reality](#confabulation-anterior-limbic): 2 case series (n = 11–18) |
+| Parvocellular (central) division of MD of the thalamus, left and right | [Spontaneous confabulation after bilateral mediodorsal injury](#confabulation-mediodorsal-thalamic): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

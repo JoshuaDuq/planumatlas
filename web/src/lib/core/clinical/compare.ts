@@ -119,6 +119,7 @@ export function comparisonCsv(
             finding_id: finding.id,
             title: finding.title[lang],
             laterality: finding.laterality,
+            both_sides_injured: finding.both_sides_injured ?? false,
             reported_finding: text.finding[lang],
             interpretation: text.limitation[lang],
             finding_region_ids: regions.join('|'),

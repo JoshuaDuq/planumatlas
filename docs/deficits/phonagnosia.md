@@ -9,14 +9,16 @@ Difficulty recognizing people by their voices after brain injury. Recognition of
 
 ## Brain regions associated with acquired phonagnosia
 
-Published studies of patients associate acquired phonagnosia with damage to the right lateral aspect of the superior temporal gyrus and right temporal pole. This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 2 case reports.
+The mapped evidence on acquired phonagnosia is limited to single cases, with damage to the right lateral aspect of the superior temporal gyrus and right temporal pole.
+
+This page summarises 2 findings from 1 lesion-mapping study, 2 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=phonagnosia).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Lateral aspect of the superior temporal gyrus | Temporal | Right | [Discriminating and recognizing voices](#phonagnosia-posterior-temporal) |
-| Temporal pole | Temporal | Right | [Selective impairment of familiar-voice recognition](#phonagnosia-familiar-voices) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Lateral aspect of the superior temporal gyrus, right | [Discriminating and recognizing voices](#phonagnosia-posterior-temporal): 1 case series (n = 1) |
+| Temporal pole, right | [Selective impairment of familiar-voice recognition](#phonagnosia-familiar-voices): 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

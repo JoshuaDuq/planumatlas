@@ -9,17 +9,19 @@ After a brain injury, a person may have difficulty identifying emotions from fac
 
 ## Brain regions associated with impaired emotion recognition
 
-Published studies of patients associate impaired emotion recognition with damage to the left and right amygdala, right putamen, right lateral aspect of the superior temporal gyrus, right middle temporal gyrus and right globus pallidus. This page summarises 3 findings from 7 lesion-mapping studies, 4 case series and 1 case report.
+Lesion-mapping studies (n = 39–110) link impaired emotion recognition to damage to the right putamen, right lateral aspect of the superior temporal gyrus, right middle temporal gyrus and right globus pallidus. One case series (n = 3) and one case report together describe damage to the amygdala on both sides.
+
+This page summarises 3 findings from 7 lesion-mapping studies, 4 case series and 1 case report in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=emotion-recognition).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Amygdala | Limbic | Left and right | [Recognizing fear and sadness in faces](#emotion-amygdala) |
-| Putamen | Basal ganglia | Right | [Labelling emotions in photographs of faces](#emotion-facial-frontotemporal); [Recognizing emotion in the voice](#emotion-prosody) |
-| Lateral aspect of the superior temporal gyrus | Temporal | Right | [Labelling emotions in photographs of faces](#emotion-facial-frontotemporal) |
-| Middle temporal gyrus | Temporal | Right | [Labelling emotions in photographs of faces](#emotion-facial-frontotemporal) |
-| Globus pallidus | Basal ganglia | Right | [Recognizing emotion in the voice](#emotion-prosody) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Amygdala, left and right | [Recognizing fear and sadness in faces](#emotion-amygdala): 1 case series (n = 3), 1 case report |
+| Putamen, right | [Labelling emotions in photographs of faces](#emotion-facial-frontotemporal): 1 lesion-mapping study (n = 110)<br>[Recognizing emotion in the voice](#emotion-prosody): 1 lesion-mapping study (n = 39) |
+| Lateral aspect of the superior temporal gyrus, right | [Labelling emotions in photographs of faces](#emotion-facial-frontotemporal): 1 lesion-mapping study (n = 110) |
+| Middle temporal gyrus, right | [Labelling emotions in photographs of faces](#emotion-facial-frontotemporal): 1 lesion-mapping study (n = 110) |
+| Globus pallidus, right | [Recognizing emotion in the voice](#emotion-prosody): 1 lesion-mapping study (n = 39) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

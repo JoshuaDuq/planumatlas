@@ -9,16 +9,16 @@ In alien hand syndrome, a hand acts outside voluntary control after brain injury
 
 ## Brain regions associated with alien hand syndrome
 
-Published studies of patients associate alien hand syndrome with damage to the right thalamus and mid-posterior corpus callosum. This page summarises 4 findings from 1 lesion-mapping study, 6 case series and 8 case reports.
+The lesion-mapping evidence on alien hand syndrome is not mapped to a region: [Lesion connectivity with the precuneus](#alien-hand-precuneus-network) (one lesion-mapping study, n = 50). Case series (n = 8–9) and case reports together describe damage to the right thalamus and mid-posterior corpus callosum. The finding [Uncontrolled hand actions after medial frontal injury](#alien-hand-frontal-grasping) (one case series, n = 6; case reports) is also not mapped to a region.
 
-No region is mapped for [Uncontrolled hand actions after medial frontal injury](#alien-hand-frontal-grasping) or [Lesion connectivity with the precuneus](#alien-hand-precuneus-network).
+This page summarises 4 findings from 1 lesion-mapping study, 6 case series and 8 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=alien-hand).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Thalamus | Diencephalon | Right | [Posterior alien hand after right thalamic injury](#alien-hand-posterior-thalamic) |
-| Corpus callosum, mid-posterior | Corpus callosum | Midline | [Callosal intermanual conflict](#alien-hand-callosal) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Thalamus, right | [Posterior alien hand after right thalamic injury](#alien-hand-posterior-thalamic): 1 case series (n = 9), 2 case reports |
+| Mid-posterior corpus callosum | [Callosal intermanual conflict](#alien-hand-callosal): 1 case series (n = 8), 1 case report |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 

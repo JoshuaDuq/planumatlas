@@ -9,15 +9,15 @@ Difficulty remembering to carry out a plan at the right time or when a particula
 
 ## Brain regions associated with prospective memory impairment
 
-Published studies of patients associate prospective memory impairment with damage to the right transverse frontopolar gyri and sulci. This page summarises 3 findings from 1 lesion-mapping study, 5 case series and 2 case reports.
+One lesion-mapping study (n = 45) links prospective memory impairment to damage to the right transverse frontopolar gyri and sulci. The findings [Remembering intentions after thalamic stroke](#prospective-memory-thalamic) (case series, n = 2–18) and [Detecting the cue for an intended action](#prospective-memory-cue-detection) (a single case) are not mapped to a region.
 
-No region is mapped for [Detecting the cue for an intended action](#prospective-memory-cue-detection) or [Remembering intentions after thalamic stroke](#prospective-memory-thalamic).
+This page summarises 3 findings from 1 lesion-mapping study, 5 case series and 2 case reports in the [deficit catalogue](index.md), a selection of published studies. It does not predict the deficit of an individual patient.
 
 [Show the regions on the 3D brain](https://planumatlas.com/#lang=en&tab=deficits&deficit=prospective-memory).
 
-| Region | Location | Side | Findings |
-| :--- | :--- | :--- | :--- |
-| Transverse frontopolar gyri and sulci | Frontal | Right | [Remembering to act at a particular time](#prospective-memory-time-based) |
+| Region | Findings and supporting studies |
+| :--- | :--- |
+| Transverse frontopolar gyri and sulci, right | [Remembering to act at a particular time](#prospective-memory-time-based): 1 lesion-mapping study (n = 45) |
 
 The regions are atlas labels that approximate the reported lesion sites. A whole region is listed where a study implicated only part of it.
 
