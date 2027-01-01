@@ -741,8 +741,14 @@
       .content > .section:first-child {
         margin-top: var(--space-2);
       }
+      /* The heading names the figures' column, so it stays over a list longer than the sheet. */
       .areas-heading {
-        margin-bottom: var(--space-1);
+        position: sticky;
+        z-index: 1;
+        top: 0;
+        margin-bottom: 0;
+        padding-block: var(--space-1);
+        background: var(--surface-base);
       }
     }
     @media (pointer: coarse) {

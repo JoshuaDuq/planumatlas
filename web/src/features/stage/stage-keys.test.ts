@@ -6,6 +6,7 @@ import type { Legend } from '../../lib/core/state/paint.ts';
 import type { Region, Rgb } from '../../lib/types/index.ts';
 import {
   defaultOpen,
+  fitsBesideDock,
   highlightCaption,
   keyBand,
   keyedSurface,
@@ -474,6 +475,31 @@ describe('NVLT-32 the height of a map’s key', () => {
     const note = 'NeuroVault’s display range, not a significance threshold.';
     expect(upright(map(2, note))).toBe(42 + 38 + 2 * 18 + 8);
     expect(upright(map(2, note), 320)).toBe(42 + 2 * 38 + 3 * 18 + 8);
+  });
+});
+
+describe('fitsBesideDock', () => {
+  // 390 - 2 x 16 gutters - 206 dock - 8 gap - 40 edges leaves a title 104 px; 54 - 10 leaves two 18 px lines.
+  const dock = { width: 206, height: 54 };
+  const edges = { width: 40, height: 10 };
+  const fits = (words: number[], width = 390, tall = dock) =>
+    fitsBesideDock({ words, space: 4, line: 18, edges }, width, tall, 16);
+
+  test('a title fits on one line or two, broken between words', () => {
+    expect(fits([50, 50])).toBe(true);
+    expect(fits([60, 60])).toBe(true);
+    expect(fits([104, 104])).toBe(true);
+  });
+
+  test('a third line or a word wider than the room does not fit', () => {
+    expect(fits([60, 60, 60])).toBe(false);
+    expect(fits([105])).toBe(false);
+    expect(fits([104], 389)).toBe(false);
+  });
+
+  test('nothing fits beside a dock that is not measured, or one the section bar has widened', () => {
+    expect(fits([10], 390, { width: 206, height: 0 })).toBe(false);
+    expect(fits([10], 390, { width: 358, height: 54 })).toBe(false);
   });
 });
 

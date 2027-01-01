@@ -1,4 +1,5 @@
 import type { FramingClearance, MoveOptions, Rect, Size } from '../engine/api.ts';
+import { UPRIGHT_DETENTS } from '../core/detents.ts';
 import { ANATOMY_ASPECT, FRAME_FILL } from '../engine/render/camera-views.ts';
 import { clearCorner, clearFraming } from '../engine/render/effective-viewport.ts';
 import type { Media } from './media.svelte.ts';
@@ -14,6 +15,9 @@ export type ChromeMode = 'wide' | 'tight' | 'stacked';
 
 /** Both margins plus the least gap allowed between the dock and the scale bar. */
 const CHROME_GUTTERS_PX = 48;
+
+/** An upright stage at least this wide keeps its gizmo beside the anatomy when the sheet is half open. */
+const OPEN_GIZMO_WIDTH_PX = 480;
 
 /** Space kept between a marking and the anatomy, so its halo never sits on tissue. */
 const MARKING_GAP_PX = 8;
@@ -92,6 +96,7 @@ export function createStageLayout({
 
   // On a short stage narrower than a single tool popover the compass would leave
   // almost no anatomy; in landscape, a key's column narrows the stage too. Its disclosure fits in the top orientation marking's band.
+  // Over a half-open upright sheet the open gizmo would take the anatomy's height, so it folds there too.
   // A full sheet hides both. Keep the regular toolbar laid out behind it so the
   // next frame can measure its glyphs before the sheet starts closing.
   const compactGizmo = $derived(
@@ -99,8 +104,11 @@ export function createStageLayout({
       media.phone &&
       !sheetFull &&
       visibleRect &&
-      visibleRect.width - (visibleRect.width > visibleRect.height ? keyInset.right : 0) < 272 &&
-      visibleRect.height < 390,
+      ((visibleRect.width - (visibleRect.width > visibleRect.height ? keyInset.right : 0) < 272 &&
+        visibleRect.height < 390) ||
+        (hostSize!.width < OPEN_GIZMO_WIDTH_PX &&
+          hostSize!.height > hostSize!.width &&
+          visibleRect.height <= Math.ceil(hostSize!.height * (1 - UPRIGHT_DETENTS.half)))),
     ),
   );
 
@@ -258,6 +266,7 @@ export function createStageLayout({
   function writeDock() {
     if (!host) return;
     if (dock.height) host.style.setProperty('--dock-height', `${dock.height}px`);
+    host.style.setProperty('--dock-width', `${dock.width}px`);
     host.dataset.dockTall = String(dockTall);
   }
 

@@ -524,6 +524,36 @@ export function defaultOpen(
   );
 }
 
+/** A folded title as its plate sets it: each word's width, a space's, a line's height and the plate's own edges. */
+export interface KeyTitle {
+  words: readonly number[];
+  space: number;
+  line: number;
+  edges: { width: number; height: number };
+}
+
+/**
+ * Whether a folded key fits beside the dock on a stage `width` pixels wide, its title wrapped between
+ * whole words within the dock's height. There it takes no band off the framing.
+ */
+export function fitsBesideDock(
+  { words, space, line, edges }: KeyTitle,
+  width: number,
+  dock: { width: number; height: number },
+  gutter: number,
+): boolean {
+  const room = width - 2 * gutter - dock.width - KEY_GAP_PX - edges.width;
+  if (!dock.height || words.some((word) => word > room)) return false;
+  let lines = 1;
+  let used = 0;
+  for (const word of words) {
+    const next = used ? used + space + word : word;
+    if (next > room) lines += 1;
+    used = next > room ? word : next;
+  }
+  return lines * line + edges.height <= dock.height;
+}
+
 /**
  * The band the keys take off the framing rectangle: the top strip down
  * to the keys' foot or the right column, whichever leaves the anatomy the larger square, above the

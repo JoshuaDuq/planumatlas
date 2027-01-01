@@ -28,7 +28,7 @@
       legend: Legend | null;
       directionShown: boolean;
       maps?: KeySources['maps'];
-      media: Pick<Media, 'phone' | 'coarsePointer'>;
+      media: Pick<Media, 'phone' | 'sideways' | 'coarsePointer'>;
       touring?: boolean;
     };
     onPaintPick?: (id: string | null) => void;

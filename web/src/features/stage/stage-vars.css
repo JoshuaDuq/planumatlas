@@ -97,6 +97,20 @@
     }
   }
 
+  /* A folded key on an upright phone ends the dock's line, as tall as the dock (`fitsBesideDock`). */
+  #viewport:not([data-sheet-full='true']) .stage-keys[data-beside-dock] {
+    top: auto;
+    bottom: calc(var(--vis-bottom) + var(--stage-gutter));
+    max-width: calc(
+      100% - var(--vis-left) - var(--vis-right) - 2 * var(--stage-gutter) - var(--dock-width) -
+        var(--space-2)
+    );
+    max-height: none;
+  }
+  .stage-keys[data-beside-dock] :is(.stage-key-head, .stage-key-toggle) {
+    min-height: calc(var(--dock-height) - 2px);
+  }
+
   /* Controls on the stage read the overlay palette through the panel's token names. */
   .stage-dock,
   .stage-keys,

@@ -301,6 +301,7 @@
     // Written before the span is reported: the framing that follows reads it as it runs.
     stage.sheetFull = next === 'full';
     settleTo(heights()[next], { quick, velocity });
+    keepTabFocus(active);
     if (notify) onDetent(next);
     if (say && changed) announce(copy.detent[next]);
   }
@@ -464,6 +465,19 @@
     await tick();
     requestFocus(FOCUS_TARGETS.activeTab);
   }
+
+  /** Where the back row takes the tabs' place, a focus left on the tab it hid moves to that row. */
+  function keepTabFocus(active: Element | null) {
+    if (active?.closest('[role="tab"]') && root.contains(active) && !active.checkVisibility())
+      requestFocus(FOCUS_TARGETS.activeTab, { preventScroll: true });
+  }
+
+  // Read before the view changes: the browser drops focus from a hidden tab at the next layout.
+  $effect.pre(() => {
+    void view;
+    const active = document.activeElement;
+    void tick().then(() => keepTabFocus(active));
+  });
 
   // Tabbing past a field or restoring focus after Back should not move the sheet.
   function onSearch(event: Event) {
@@ -696,7 +710,8 @@
        * What stands on the sheet's edge moves with it: with the finger while dragged, as the stage's own
        * rectangle does, and frame by frame while it springs, offset by how far it still has to go.
        */
-      :global(#viewport :is(.stage-dock, .orientation)) {
+      :global(#viewport :is(.stage-dock, .orientation)),
+      :global(#viewport .stage-keys[data-beside-dock]) {
         margin-bottom: var(--sheet-lag, 0px);
       }
 
@@ -956,6 +971,37 @@
         grid-column: 1 / -1;
         grid-row: 2;
         padding: 0 var(--panel-inset) var(--space-2);
+      }
+
+      /*
+       * Upright, an open detail has one row of navigation: its back row stands in for the tabs, and the
+       * statement shares the handle's line, or takes the next one where it would reach the bar. The tabs
+       * stay while the keyboard is on them.
+       */
+      @media not ((max-height: 480px) and (orientation: landscape)) {
+        #sheet[data-view='detail'][data-panel='shown']
+          :global(.workspace-tabs:not(:has(:focus-visible))) {
+          display: none;
+        }
+        #sheet[data-view='detail'][data-panel='shown'] .sheet-grip-row {
+          display: flex;
+          flex-flow: row-reverse wrap;
+        }
+        #sheet[data-view='detail'][data-panel='shown'] .sheet-grip-row::before {
+          content: '';
+          flex: 0 0 calc(50% + 18px + var(--space-2));
+          height: 32px;
+        }
+        #sheet[data-view='detail'][data-panel='shown'] .sheet-handle {
+          --handle-row: 32px;
+          height: 100%;
+        }
+        #sheet[data-view='detail'][data-panel='shown'] .sheet-disclaimer {
+          flex: 1 0 auto;
+          align-self: center;
+          max-width: 100%;
+          padding: 0 0 0 var(--panel-inset);
+        }
       }
 
       /* The labels run from the sheet's column to its right edge, so the first stands under the words above it. */

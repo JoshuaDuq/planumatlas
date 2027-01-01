@@ -42,7 +42,7 @@
 
   let { engine, stage, live, handle, width, height }: Props = $props();
 
-  const media = { phone: false, coarsePointer: false };
+  const media = { phone: false, sideways: false, coarsePointer: false };
   const sources: HoverSources = {
     regions: new Map(),
     cabNp: null,

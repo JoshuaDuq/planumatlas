@@ -30,18 +30,19 @@
     KEY_GAP_PX,
     KEY_NOTE_MIN_WIDTH_PX,
     defaultOpen,
+    fitsBesideDock,
     keyBand,
     keyHeight,
     keyPlates,
     singleColumn,
     swatchColor,
   } from './stage-keys.ts';
-  import type { ColoredNetworks, KeyPlate, KeyRow, KeySources } from './stage-keys.ts';
+  import type { ColoredNetworks, KeyPlate, KeyRow, KeySources, KeyTitle } from './stage-keys.ts';
   import './stage-vars.css';
 
   interface Props {
     stage: StageLayout;
-    media: Pick<Media, 'phone' | 'coarsePointer'>;
+    media: Pick<Media, 'phone' | 'sideways' | 'coarsePointer'>;
     /** The guided tour is running: on a phone its card takes the room an open key would. */
     touring?: boolean;
     lang: Language;
@@ -231,6 +232,49 @@
     });
   });
 
+  // An upright phone seats a folded key beside the dock, so its title takes no room from the anatomy.
+  let title = $state.raw<KeyTitle | null>(null);
+  const besideDock = $derived(
+    media.phone &&
+      !media.sideways &&
+      !touring &&
+      !stage.sheetFull &&
+      plates.length === 1 &&
+      !isOpen(plates[0]!) &&
+      title !== null &&
+      stage.visibleRect !== null &&
+      fitsBesideDock(title, stage.visibleRect.width, stage.dock, stage.gutter),
+  );
+
+  const ruler = document.createElement('canvas').getContext('2d')!;
+  /** The title's words in the plate's own type: widths that do not depend on where the plate sits. */
+  function measureTitle(): KeyTitle | null {
+    const toggle = host?.querySelector<HTMLElement>('.stage-key-toggle');
+    if (!toggle) return null;
+    const style = getComputedStyle(toggle);
+    ruler.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const px = (value: string) => parseFloat(value) || 0;
+    const chevron = toggle.querySelector<HTMLElement>('.stage-tool-chevron')!;
+    return {
+      words: toggle.innerText
+        .trim()
+        .split(/\s+/)
+        .map((word) => Math.ceil(ruler.measureText(word).width)),
+      space: ruler.measureText(' ').width,
+      line: px(style.lineHeight),
+      edges: {
+        width:
+          px(style.paddingLeft) + px(style.paddingRight) + px(style.gap) + chevron.offsetWidth + 2,
+        height: px(style.paddingTop) + px(style.paddingBottom) + 2,
+      },
+    };
+  }
+  $effect(() => {
+    void plates;
+    void stage.fontEpoch;
+    if (media.phone) title = measureTitle();
+  });
+
   /** The plates as drawn, with each one's fold: what the snapshot draws (G6) reads, without scraping. */
   export function model(): (KeyPlate & { open: boolean })[] {
     return plates.map((plate) => ({ ...plate, open: isOpen(plate) }));
@@ -291,7 +335,9 @@
       // Beside an open popover's band, the room left is what the keys weigh their band in.
       const visible = stage.visibleRect;
       const room = visible && { width: visible.width - stage.plateBand, height: visible.height };
-      const band = keyBand(size, room, stage.gutter, stage.dock.height + stage.gutter);
+      const band = besideDock
+        ? { top: 0, right: 0 }
+        : keyBand(size, room, stage.gutter, stage.dock.height + stage.gutter);
       const { keyInset, keySize } = stage;
       if (
         band.top !== keyInset.top ||
@@ -425,7 +471,10 @@
   id="stage-keys"
   class="stage-keys"
   hidden={compact}
-  data-unfitted={plates.length && !stage.keyInset.top && !stage.keyInset.right ? '' : undefined}
+  data-beside-dock={besideDock ? '' : undefined}
+  data-unfitted={plates.length && !besideDock && !stage.keyInset.top && !stage.keyInset.right
+    ? ''
+    : undefined}
   bind:this={host}
   {@attach fitting}
 >
