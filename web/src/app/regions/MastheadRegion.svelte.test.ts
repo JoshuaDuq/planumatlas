@@ -137,6 +137,20 @@ describe('LINK-06 another subject chosen in the lists', () => {
   });
 });
 
+describe('the mark after a failed start', () => {
+  test('opens the default subject, without the link that failed', async () => {
+    const reopen = vi.fn();
+    await shell.open({ hash: '#anatomy=mni152&lang=en', start: false, reopen });
+    const home = page.getByRole('button', { name: 'Planum: start over', exact: true });
+    await expect.element(home).toBeDisabled();
+    shell.app.fail(new Error('offline'), { text: 'This anatomy could not be opened.' });
+    await expect.element(home).toBeEnabled();
+    await userEvent.click(home);
+    expect(reopen).toHaveBeenCalledOnce();
+    expect(location.hash).toBe('');
+  });
+});
+
 describe('what the masthead region holds', () => {
   test('the one banner is #masthead; the data bar sits between the brand and the buttons', async () => {
     await shell.open();

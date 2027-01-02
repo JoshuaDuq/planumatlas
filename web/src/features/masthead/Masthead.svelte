@@ -29,6 +29,8 @@
     singleKeys: boolean;
     /** The anatomy is on screen (status `ready` or `switching`). */
     ready: boolean;
+    /** The anatomy did not open: the mark is then the way to the page without its link. */
+    failed?: boolean;
     /** The stage has measured the rectangle used by saved and copied images. */
     snapshotReady?: boolean;
     savingImage?: boolean;
@@ -66,6 +68,7 @@
     themeChoice,
     singleKeys,
     ready,
+    failed = false,
     snapshotReady = true,
     savingImage = false,
     fullscreen,
@@ -206,7 +209,7 @@
       class="home"
       aria-label={header.home}
       data-tooltip={header.startOver}
-      disabled={!ready}
+      disabled={!ready && !failed}
       onclick={onStartOver}
     ></button>
   </div>

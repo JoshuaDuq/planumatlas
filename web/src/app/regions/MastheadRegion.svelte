@@ -63,6 +63,12 @@
 
   /** The view it restores is the reader's own, so a practice round gives that back first. */
   async function startOver() {
+    if (status === 'error') {
+      // A subject that is not stored cannot open offline; the default one can.
+      history.replaceState(null, '', location.pathname + location.search);
+      app.reopen();
+      return;
+    }
     if (world?.practice.open) await world.practice.leave();
     await world?.anatomy.startOver();
   }
@@ -440,6 +446,7 @@
   themeChoice={app.theme.choice}
   {singleKeys}
   ready={modelUsable(status)}
+  failed={status === 'error'}
   {snapshotReady}
   {savingImage}
   fullscreen={isFullscreen()}
