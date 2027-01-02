@@ -196,6 +196,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   in several parts, as by bgzip. It called such a file truncated or damaged.
 - With a scan open, changing the subject while tracts load no longer puts the address of the previous subject
   back.
+- The manifest of each brain, linked from **Sources**, lists the current SHA-256 checksums of the donor and
+  brainstem section files.
 
 ## [0.2.0] - 2026-12-26
 
