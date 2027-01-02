@@ -1643,6 +1643,18 @@ describe('on a phone', () => {
     await expect.element(slider('Axial position')).toHaveFocus();
   });
 
+  test('the MRI stays open when the window widens into the dock and narrows again', async () => {
+    await opened();
+    await page.viewport(1280, 900);
+    await expect.poll(dock).not.toBeNull();
+    await frame();
+    await frame();
+    expect(mpr.open).toBe(true);
+    expect(dock()).not.toBeNull();
+    await page.viewport(390, 844);
+    await expect.poll(() => dialog()?.open).toBe(true);
+  });
+
   test('has no horizontal scroll, and the targets are 44 px on a coarse pointer', async () => {
     await opened();
     expect(dialog().scrollWidth).toBeLessThanOrEqual(dialog().clientWidth);

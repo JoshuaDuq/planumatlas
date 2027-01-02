@@ -888,7 +888,13 @@
 
 {#if modal}
   <Dialog
-    bind:open={mpr.open}
+    bind:open={
+      () => mpr.open,
+      (open) => {
+        // Docked instead once the window widens, the views stay open.
+        if (modal) mpr.open = open;
+      }
+    }
     bind:instant={mpr.instant}
     variant="imaging"
     {fallbackFocus}
