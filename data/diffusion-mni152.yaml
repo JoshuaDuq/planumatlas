@@ -78,6 +78,7 @@ bundles:
     file: mni152-hcp1065/cst.right.trk.gz
     name: { en: Corticospinal tract · right, fr: Faisceau corticospinal · droit }
     class: projection
+    past_midline_mm: 1.3
     initial: true
     sources: [projection/CST_R]
   # The atlas divides the cingulum into frontal-parietal, frontal-parahippocampal,
@@ -91,6 +92,7 @@ bundles:
     file: mni152-hcp1065/cg.right.trk.gz
     name: { en: Cingulum · right, fr: Cingulum · droit }
     class: association
+    past_midline_mm: 0.5
     sources: [association/C_FP_R, association/C_FPH_R, association/C_PH_R, association/C_PHP_R, association/C_PO_R]
   - id: uf-left
     file: mni152-hcp1065/uf.left.trk.gz

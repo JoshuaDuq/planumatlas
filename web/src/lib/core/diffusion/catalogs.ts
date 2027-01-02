@@ -21,6 +21,8 @@ export interface TractBundle {
   /** A numbered segment's anatomical part (TractSeg's CC_1–CC_7). */
   segment?: Translated;
   initial?: boolean;
+  /** How far a bundle of one side passes x = 0 (surface RAS) onto the other, in mm; absent where it does not. */
+  past_midline_mm?: number;
   /** The atlas files an averaged bundle is made of (scripts/prepare_diffusion_mni152.py). */
   sources?: readonly string[];
 }

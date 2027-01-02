@@ -1,6 +1,7 @@
 import type { Box3, Matrix4, Object3D, Plane } from 'three';
 import { readDiffusionAsset } from '../../core/assets/diffusion-assets.ts';
 import { tractCatalog } from '../../core/diffusion/catalogs.ts';
+import type { LesionBundle } from '../../core/lesion/tracts.ts';
 import type { EngineEvents, EngineTracts, LesionSphere, TractCrossing, Vec3 } from '../api.ts';
 import { rasToWorld, worldToRas } from '../slices/coordinates.ts';
 import { createNativeTractViewer } from './native-viewer.ts';
@@ -28,7 +29,7 @@ export interface Tracts extends EngineTracts {
   readonly bounds: Box3;
   /** The anatomy's own bundles and the lesion count over them; null when the tracts are another subject's. */
   readonly own: {
-    readonly bundles: readonly { id: string }[];
+    readonly bundles: readonly LesionBundle[];
     crossing(
       sphere: LesionSphere,
       ids: readonly string[],

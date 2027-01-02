@@ -65,6 +65,8 @@ export function scanTractCatalog(
         file: `${SCAN_ANATOMY}/${SCAN_TRACT_FILES}${file}`,
         name,
         class: fibreClass,
+        // Not measured: a lesion counts both sides, whose files are at hand.
+        past_midline_mm: Infinity,
         ...(segment && { segment }),
         ...(index === 0 && { initial: true }),
       };

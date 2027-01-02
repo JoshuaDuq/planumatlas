@@ -51,7 +51,7 @@ Some findings rest only on patients affected on both sides ([mapping to regions]
 
 ### Streamlines
 
-We count the bundles of each hemisphere the sphere extends into and the bundles that cross the midline (the seven callosal segments and the middle cerebellar peduncle). A streamline is counted once when at least one of its points lies within $r$ of the centre. A segment that crosses the sphere between two outside points is not counted.
+We count the bundles of each hemisphere the sphere extends into and the bundles that cross the midline (the seven callosal segments and the middle cerebellar peduncle). Some streamlines of a lateral bundle pass the midline, by up to 13.4 mm on CDMD (left cingulum) and 1.3 mm on the template (right corticospinal tract). A bundle is therefore also counted when the sphere lies on the other side but within the distance that bundle reaches. On a [user's scan](your-scan.md#tractseg-and-nextbrain-folders) the bundles of both sides are always counted. A streamline is counted once when at least one of its points lies within $r$ of the centre. A segment that crosses the sphere between two outside points is not counted.
 
 The whole superior longitudinal fasciculus (SLF) is counted beside TractSeg's SLF I–III because these do not cover it: 19% of the points of the left SLF, and 11% of the right, lie more than 5 mm from any SLF I–III streamline. On the MNI template only the atlas's 22 lateral bundles are counted.
 

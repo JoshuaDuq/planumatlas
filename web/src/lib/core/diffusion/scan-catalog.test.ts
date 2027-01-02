@@ -58,6 +58,7 @@ test('a scan’s tract list is its own catalog, named as the published bundles a
       file: 'your-scan/tracts/cst.right.trk',
       name: named('cst-right').name,
       class: 'projection',
+      past_midline_mm: Infinity,
       initial: true,
     },
     {
@@ -65,6 +66,7 @@ test('a scan’s tract list is its own catalog, named as the published bundles a
       file: 'your-scan/tracts/callosum.7.trk',
       name: named('callosum-7').name,
       class: 'commissural',
+      past_midline_mm: Infinity,
       segment: named('callosum-7').segment,
     },
   ]);
