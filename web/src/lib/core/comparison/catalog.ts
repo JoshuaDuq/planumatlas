@@ -1,5 +1,6 @@
 import type { Language, Region } from '../../types/index.ts';
 import { labelOf } from '../catalog/labels.ts';
+import { readoutOf } from '../coordinates/readout.ts';
 import { encodeCsv } from '../csv.ts';
 import { DICE_SOURCE, measureMatch } from './match.ts';
 
@@ -349,6 +350,7 @@ export function createComparisonCatalog(data: ComparisonData, manifest: Comparis
       }
       const total = totals.get(regionId)!;
       const match = selected && measureMatch(this.comparisonFor(regionId)!, data.pairs, selected);
+      const drawnScale = readoutOf(manifest.coordinate_spaces).scale;
       const source = {
         ...provenance,
         source_atlas: region.atlas,
@@ -384,6 +386,7 @@ export function createComparisonCatalog(data: ComparisonData, manifest: Comparis
               dice: match.dice,
               dice_source: DICE_SOURCE,
             }),
+            drawn_scale: drawnScale,
           };
         }),
       );

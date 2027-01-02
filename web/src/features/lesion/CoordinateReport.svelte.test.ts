@@ -245,6 +245,8 @@ test('on the MNI template a landing in its own space or SPM12 is a location on a
     expect.arrayContaining([
       'landing_mni152nlin2009casym_mm,,,,"-44, 4.7, 26.3"',
       'landing_surface_ras_mm,,,,"-40, 20, 7"',
+      // 0.9 and its cube: the sphere is measured on the drawn brain.
+      "size_note,,,,Radius and volume at the drawn size: 0.90 and 0.73 of the template's own",
     ]),
   );
   cleanup();
@@ -363,6 +365,7 @@ test('the CSV leads with how it was placed, then every atlas’s shares of the s
       'share_of_sphere,arterial,arterial:left:mca,arterial:left:mca,0.7',
     ]),
   );
+  expect(lines.some((line) => line.startsWith('size_note'))).toBe(false);
   const firstShare = lines.findIndex((line) => line.startsWith('share_of_sphere'));
   expect(lines.slice(0, firstShare).every((line) => !line.startsWith('share_of_sphere'))).toBe(
     true,
