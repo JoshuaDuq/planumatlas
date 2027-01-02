@@ -42,6 +42,15 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The region table gives the brain, its source, and the source and licence of each label. A table of HCP-MMP
+  areas includes the HCP acknowledgement.
+- The region table names the network map its largest network comes from, and gives the 17-network name of each
+  Schaefer parcel.
+- The streamline lengths table names its brain, tract catalogue, source and licence. The file is named after
+  the catalogue.
+- The file name of a coordinate table includes the template.
+- **References for this view** cites the template of a published coordinate or an overlay, and Julich-Brain
+  while its probabilities are listed.
 - In the lesion report, a lesion on one side lists deficits reported only after injury to both sides last,
   with a note. The report states that white-matter injury is not mapped.
 - **Deficits** labels a finding "Bilateral" only when all its patients had injury on both sides. Findings
@@ -112,6 +121,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- The caption of a saved image names only the atlas and the internal anatomy drawn. It also states an exploded
+  view, hidden parts and the PAM50 spinal cord.
+- CSV tables exported on the MNI template state the scale at which the template is drawn, in `drawn_scale` or,
+  for a coordinate, `size_note`.
 - A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
 - A change of **Subject** names an overlay read from a file that it removes, and keeps the colour that was
   under the overlay.

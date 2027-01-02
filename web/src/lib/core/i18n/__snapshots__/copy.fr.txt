@@ -938,7 +938,8 @@
    "agreement": "Impossible d’afficher l’accord des segmentations sur l’IRM liée.",
    "networkMaps": "Impossible d’ouvrir la comparaison des cartes de réseaux.",
    "practice": "Impossible d’afficher cette question.",
-   "practicePanel": "Impossible d’ouvrir les exercices."
+   "practicePanel": "Impossible d’ouvrir les exercices.",
+   "regionTable": "Impossible de télécharger le tableau des régions."
   }
  },
  "footer": {
@@ -4456,7 +4457,9 @@
    "strokeCases": "Cas d’AVC",
    "visualField": "Carte du champ visuel",
    "bodyMap": "Carte du corps",
-   "languageNetwork": "Réseau du langage"
+   "languageNetwork": "Réseau du langage",
+   "coordinate": "Coordonnée",
+   "overlay": "Superposition"
   },
   "acknowledgement": "Remerciements",
   "copyReferences": "Copier en texte",
@@ -5382,6 +5385,9 @@
    "[\"Alpha\"] → \"Ouvrir «<NBSP>Alpha<NBSP>» sur le cerveau\"",
    "[\"\"] → \"Ouvrir «<NBSP><NBSP>» sur le cerveau\""
   ]
+ },
+ "snapshot": {
+  "cord": "Moelle épinière<NNBSP>: gabarit PAM50"
  },
  "stroke-case-types": {
   "byType": "Atteinte au moins à moitié, par type d’aphasie",

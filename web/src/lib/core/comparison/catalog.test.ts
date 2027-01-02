@@ -965,6 +965,19 @@ test('CAT-57 · overlaps of equal area are listed by target id, whatever order t
   );
 });
 
+test('the CSV and the match CSV give the scale the brain is drawn at: 0.9 on the MNI template, 1 on a person', () => {
+  const { data, manifest } = fixture();
+  const { coordinate_spaces } = readModel<Manifest>('mni152/manifest.json');
+  const scales = (catalog: ReturnType<typeof create>, selected?: string[]) =>
+    csvRecords(catalog.exportCsv(ids.d1, 'en', selected)).map((row) => row.drawn_scale);
+  const person = create({ data, manifest });
+  const template = create({ data, manifest: { ...manifest, coordinate_spaces } });
+  for (const selected of [undefined, [ids.h2]]) {
+    assert.deepEqual(scales(person, selected), ['1', '1', '1']);
+    assert.deepEqual(scales(template, selected), ['0.9', '0.9', '0.9']);
+  }
+});
+
 test('CAT-59 · the CSV has the provenance columns, then the region columns, in a fixed order, one CRLF line per row', () => {
   const catalog = create(fixture());
   const csv = catalog.exportCsv(ids.d1);
@@ -1001,6 +1014,7 @@ test('CAT-59 · the CSV has the provenance columns, then the region columns, in 
       'area_mm2',
       'fraction',
       'mesh_id',
+      'drawn_scale',
       'planum_version',
       'planum_commit',
     ].join(','),

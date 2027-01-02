@@ -1,7 +1,7 @@
 import type { Language, TractBundle as LoadedBundle } from '../types/index.ts';
 import { csvCell, planumBuild } from './csv.ts';
 import { TRACT_CLASSES } from './diffusion/catalogs.ts';
-import type { TractBundle, TractClass } from './diffusion/catalogs.ts';
+import type { TractBundle, TractCatalog, TractClass } from './diffusion/catalogs.ts';
 import { decimal, percent, withUnit } from './format.ts';
 import { spellings } from './spellings.ts';
 
@@ -179,7 +179,9 @@ export function settingsReadout(opacity: number, minimum: number, lang: Language
   return `${percent(opacity, lang)} · ≥${withUnit(decimal(minimum, 0, lang), 'mm', lang)}`;
 }
 
-export const LENGTHS_CSV_FILENAME = 'planum-streamline-lengths.csv';
+/** Named by its catalog: each brain has tracts of its own. */
+export const lengthsCsvFilename = ({ id }: TractCatalog): string =>
+  `planum-streamline-lengths-${id}.csv`;
 export const LENGTHS_CSV_TYPE = 'text/csv;charset=utf-8';
 
 /**
@@ -191,10 +193,11 @@ export function buildLengthsCsv(
   bundles: readonly LoadedBundle[],
   minimum: number,
   drawnScale: number,
+  catalog: TractCatalog,
 ): string {
   const build = planumBuild();
   const rows = [
-    `bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale,${Object.keys(build).join(',')}`,
+    `bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale,anatomy,catalog,source,source_licence,${Object.keys(build).join(',')}`,
   ];
   for (const bundle of bundles) {
     const shown = bundle.visible ? bundle.shown : 0;
@@ -206,6 +209,7 @@ export function buildLengthsCsv(
         minimum,
         ...[bundle.mean, bundle.min, bundle.max].map((value) => (shown ? value : '')),
         drawnScale,
+        ...[catalog.anatomy, catalog.id, catalog.source, catalog.license].map(csvCell),
         ...Object.values(build),
       ].join(','),
     );

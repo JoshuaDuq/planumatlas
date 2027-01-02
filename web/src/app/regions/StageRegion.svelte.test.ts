@@ -634,6 +634,23 @@ describe('the dock and the keys', () => {
     expect(typeof openFunction.mock.calls[0]![0]).toBe('string');
   });
 
+  test('the snapshot names no atlas with the cortex hidden, no level with the internal anatomy hidden, and the exploded view', async () => {
+    await boot();
+    const capture = async () => {
+      flushSync();
+      await (region as never as { saveImage(): Promise<void> }).saveImage();
+      return vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1];
+    };
+    const { atlas, detail } = app.world!.view.current;
+    expect(await capture()).toMatchObject({ atlas, detail, exploded: false, removed: 0 });
+    engine.model.setExploded(true);
+    engine.model.setCortexVisible(false);
+    expect(await capture()).toMatchObject({ atlas: null, detail, exploded: true });
+    engine.model.setCortexVisible(true);
+    engine.model.setInternalVisible(false);
+    expect(await capture()).toMatchObject({ atlas, detail: null });
+  });
+
   test('a tract snapshot omits the hidden palette until a region keeps it visible', async () => {
     await boot();
     engine.model.setSurfaceColor('network');

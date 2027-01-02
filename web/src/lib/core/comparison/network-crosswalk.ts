@@ -7,6 +7,7 @@ import {
   type CabNpPartition,
 } from '../catalog/networks.ts';
 import type { Networks17Shares } from '../catalog/networks-17.ts';
+import { readoutOf } from '../coordinates/readout.ts';
 import { encodeCsv } from '../csv.ts';
 import { comparisonDeclaration, createComparisonCatalog, type ComparisonData } from './catalog.ts';
 import { DICE_SOURCE } from './match.ts';
@@ -221,6 +222,7 @@ export function networkCsv(m: Manifest, matrix: Crosswalk, credit: string) {
   const file = pairFiles(m)!;
   const citations = networkSources(m).join(' ');
   const cab = matrix.from === 'cab' || matrix.to === 'cab';
+  const drawnScale = readoutOf(m.coordinate_spaces).scale;
   return encodeCsv(
     matrix.cells.map((c) => ({
       anatomy: m.anatomy.id,
@@ -245,6 +247,7 @@ export function networkCsv(m: Manifest, matrix: Crosswalk, credit: string) {
       cab_terms: cab ? String(m.cab_np!.license) : '',
       cab_license_file: cab ? String(m.cab_np!.license_file) : '',
       hcp_acknowledgement: credit,
+      drawn_scale: drawnScale,
     })),
   );
 }

@@ -335,7 +335,7 @@
     }
     // Read once the code is in, so the caption names the frame the save captures.
     return snapshot.saveSnapshot(
-      ...snapshotScene(),
+      ...snapshotScene(snapshot),
       {
         fail: commands.fail,
         notify(notice) {
@@ -353,11 +353,13 @@
   /** The masthead's Copy image: the same PNG at the default size. A failure is the clipboard's to say. */
   export async function imagePng(): Promise<Blob> {
     const snapshot = await snapshotCode();
-    return snapshot.snapshotPng(...snapshotScene(), { scale: DEFAULT_SCALE });
+    return snapshot.snapshotPng(...snapshotScene(snapshot), { scale: DEFAULT_SCALE });
   }
 
   /** The stage a snapshot is taken of, and what its caption says, as they stand now. */
-  function snapshotScene(): [SnapshotStage, SnapshotSubject] {
+  function snapshotScene({
+    drawnFacts,
+  }: Awaited<ReturnType<typeof snapshotCode>>): [SnapshotStage, SnapshotSubject] {
     const { engine, view: store } = world!;
     const view = store.current;
     const { manifest } = engine.model;
@@ -371,13 +373,15 @@
         lang: view.lang,
         anatomy: manifest.anatomy,
         drawnScale: nativeSpace(manifest.coordinate_spaces)?.scale,
-        atlas: view.atlas,
         // The tract reference and the circuit maps draw their own colours, not the masthead's.
-        surfaceColor: reference || circuitMap ? 'tissue' : keyedSurface(view),
+        ...drawnFacts(
+          manifest.regions,
+          engine.model.state,
+          reference || circuitMap ? 'tissue' : keyedSurface(view),
+        ),
         circuitMap,
         // A cut draws the pial surface, whatever is chosen.
         cortexSurface: cut || !view.cortexVisible ? 'pial' : world!.userMap.surface,
-        detail: view.detail,
         offersDetail: manifest.detail_levels.length > 1,
         view: view.view as ViewName,
         reference: reference ? tractCatalog(view.referenceAnatomy).name[view.lang] : null,

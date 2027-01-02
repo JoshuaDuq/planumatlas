@@ -143,7 +143,7 @@ To embed the map, add `embed=1` and write each `&` as `&amp;`:
 
 **Save image (PNG)** draws the visible stage again at 2 or 3 image pixels per screen pixel. Side panels are not included. The caption, orientation letters, labels, colour keys and scale bar are drawn over the rendered image, which is not resampled.
 
-The caption describes the view. Besides the lines in Fig. 1, it lists an open circuit and its landmarks, displayed tracts, a published coordinate with its template, the centre and radius of a simulated lesion, the selected region, and the title and scale of a user's map. Highlights are marked as the user's own and not data.
+The caption describes the view. It names the atlas only while its cortex is drawn, and the level of internal anatomy only while its structures are. With the cortex hidden, a colouring of the cortex alone reads **Tissue**, the colour of the structures that remain. The line of the view or section adds **Exploded view**, in which the distances between pieces are not anatomical, the number of hidden parts, and the spinal cord, which is the PAM50 template and not the subject's own. Besides the lines in Fig. 1, the caption lists an open circuit and its landmarks, displayed tracts, a published coordinate with its template, the centre and radius of a simulated lesion, the selected region, and the title and scale of a user's map. Highlights are marked as the user's own and not data.
 
 ### Scale bar
 
@@ -155,7 +155,7 @@ The length of the bar is the longest in the series 0.1, 0.2, 0.5, 1, 2, 5, … 1
 
 ## Display
 
-**Provenance** › **References for this view** lists the works behind the displayed brain, atlas, colouring, internal anatomy, tracts and maps, and behind the open function, deficit, circuit or disorder. The list can be copied as text or downloaded for a reference manager (`.bib`, `.ris`). It also cites Planum with its DOI, version, commit and the date of access. The sources given within the sheet of a region are not included.
+**Provenance** › **References for this view** lists the works behind the displayed brain, atlas, colouring, internal anatomy, tracts and maps, and behind the open function, deficit, circuit or disorder. A published coordinate and an overlay are cited by the template in which they are read, and a coordinate also by Julich-Brain while the report lists its probabilities. For an overlay from NeuroVault, the study behind the image is not listed. The list can be copied as text or downloaded for a reference manager (`.bib`, `.ris`). It also cites Planum with its DOI, version, commit and the date of access. The sources given within the sheet of a region are not included.
 
 ## Limitations
 

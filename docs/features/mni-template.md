@@ -21,7 +21,7 @@ The template is the 1 mm T1-weighted volume of TemplateFlow (`tpl-MNI152NLin2009
 
 ### Size
 
-The template's brain has a volume of 1,548 cm³, against a mean of 1,133 cm³ over the 26 CDMD adults. We multiplied its voxel size by 0.90, the cube root of the ratio of these volumes (0.901) to two decimal places, and left the voxel values unchanged. `scripts/reconstruct_subject.py` makes this image from the TemplateFlow file. On the template, lengths, areas and volumes are therefore given at the reduced size, which is 0.9, 0.81 and 0.73 of the original.
+The template's brain has a volume of 1,548 cm³, against a mean of 1,133 cm³ over the 26 CDMD adults. We multiplied its voxel size by 0.90, the cube root of the ratio of these volumes (0.901) to two decimal places, and left the voxel values unchanged. `scripts/reconstruct_subject.py` makes this image from the TemplateFlow file. On the template, lengths, areas and volumes are therefore given at the reduced size, which is 0.9, 0.81 and 0.73 of the original. Exported tables with lengths, areas or volumes state this in a `drawn_scale` column (0.9 on the template, 1 on a person's brain) or in a `size_note`.
 
 ### Reconstruction and segmentation
 

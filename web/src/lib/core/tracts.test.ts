@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { onTestFinished, test, vi } from 'vitest';
 import { readRepoJson, readRepoYaml } from '../../../test/repo.ts';
 import type { TractBundle as LoadedBundle } from '../types/index.ts';
-import { TRACT_CATALOGS } from './diffusion/catalogs.ts';
+import { TRACT_CATALOGS, loadTractCatalog, tractCatalog } from './diffusion/catalogs.ts';
 import type { TractCatalog, TractClass } from './diffusion/catalogs.ts';
 import { t } from './i18n/index.ts';
 import {
   buildLengthsCsv,
-  LENGTHS_CSV_FILENAME,
+  lengthsCsvFilename,
   LENGTHS_CSV_TYPE,
   foldForSearch,
   lengthSummary,
@@ -244,6 +244,9 @@ function stubBuild() {
   return `${readRepoJson<{ version: string }>('web/package.json').version},${commit}`;
 }
 
+/** `data/diffusion-cdmd.yaml`'s anatomy, id, source and licence. */
+const CDMD_SOURCE = 'cdmd,cdmd-sub-013,https://doi.org/10.6084/m9.figshare.c.5315474.v1,CC0-1.0';
+
 test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', () => {
   const build = stubBuild();
   const csv = buildLengthsCsv(
@@ -255,15 +258,16 @@ test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', 
     ],
     40,
     1,
+    TRACT_CATALOGS[0]!,
   );
   assert.equal(
     csv,
     [
-      'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale,planum_version,planum_commit',
-      `Arcuate · left,1234,1000,40,142.25,75,239.5,1,${build}`,
-      `'=SUM(A1),1234,1000,40,142.25,75,239.5,1,${build}`,
-      `'+x,1234,1000,40,142.25,75,239.5,1,${build}`,
-      `"He said ""hi"", left",1234,0,40,,,,1,${build}`,
+      'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale,anatomy,catalog,source,source_licence,planum_version,planum_commit',
+      `Arcuate · left,1234,1000,40,142.25,75,239.5,1,${CDMD_SOURCE},${build}`,
+      `'=SUM(A1),1234,1000,40,142.25,75,239.5,1,${CDMD_SOURCE},${build}`,
+      `'+x,1234,1000,40,142.25,75,239.5,1,${CDMD_SOURCE},${build}`,
+      `"He said ""hi"", left",1234,0,40,,,,1,${CDMD_SOURCE},${build}`,
       '',
     ].join('\n'),
   );
@@ -273,12 +277,17 @@ test('the lengths CSV quotes names, guards formulas and blanks hidden bundles', 
 
 test('a bundle with no length left after the filter exports blank metrics', () => {
   const build = stubBuild();
-  const csv = buildLengthsCsv([loaded({ shown: 0, mean: null, min: null, max: null })], 250, 1);
-  assert.equal(csv.split('\n')[1], `Arcuate · left,1234,0,250,,,,1,${build}`);
+  const csv = buildLengthsCsv(
+    [loaded({ shown: 0, mean: null, min: null, max: null })],
+    250,
+    1,
+    TRACT_CATALOGS[0]!,
+  );
+  assert.equal(csv.split('\n')[1], `Arcuate · left,1234,0,250,,,,1,${CDMD_SOURCE},${build}`);
 });
 
 test('on the template the lengths CSV states the drawn scale its lengths are measured at', () => {
-  const [header, row] = buildLengthsCsv([loaded({})], 40, 0.9).split('\n');
+  const [header, row] = buildLengthsCsv([loaded({})], 40, 0.9, TRACT_CATALOGS[0]!).split('\n');
   assert.equal(row!.split(',')[header!.split(',').indexOf('drawn_scale')], '0.9');
 });
 
@@ -338,9 +347,26 @@ test('TRACT-15: a zero opacity and a 250 mm filter read in both languages', () =
   assert.equal(settingsReadout(0, 250, 'fr'), '0\u202f% \u00b7 \u2265250\u202fmm');
 });
 
-test('TRACT-19: the download is named planum-streamline-lengths.csv and typed text/csv', () => {
-  assert.equal(LENGTHS_CSV_FILENAME, 'planum-streamline-lengths.csv');
+test('TRACT-19: the download is named by its catalog, so each brain’s file has its own name, and typed text/csv', async () => {
+  await loadTractCatalog('mni152');
+  const names = ['cdmd', 'mni152'].map((anatomy) => lengthsCsvFilename(tractCatalog(anatomy)));
+  assert.deepEqual(names, [
+    'planum-streamline-lengths-cdmd-sub-013.csv',
+    'planum-streamline-lengths-mni152-hcp1065.csv',
+  ]);
   assert.equal(LENGTHS_CSV_TYPE, 'text/csv;charset=utf-8');
+});
+
+test('the lengths CSV names the template’s own atlas and its licence on the template', async () => {
+  await loadTractCatalog('mni152');
+  const [header, row] = buildLengthsCsv([loaded({})], 40, 0.9, tractCatalog('mni152')).split('\n');
+  const cells = row!.split(',');
+  assert.deepEqual(
+    ['anatomy', 'catalog', 'source', 'source_licence'].map(
+      (name) => cells[header!.split(',').indexOf(name)],
+    ),
+    ['mni152', 'mni152-hcp1065', 'https://doi.org/10.1038/s41467-022-32595-4', 'CC-BY-SA-4.0'],
+  );
 });
 
 test('TRACT-19: a CSV of the 35 catalog bundles has a header, 35 rows in catalog order and a final newline', () => {
@@ -349,6 +375,7 @@ test('TRACT-19: a CSV of the 35 catalog bundles has a header, 35 rows in catalog
     bundles.map((b) => loaded({ id: b.id, name: b.name.en })),
     1,
     1,
+    TRACT_CATALOGS[0]!,
   ).split('\n');
   assert.equal(lines.length, 37);
   assert.equal(lines[36], '');

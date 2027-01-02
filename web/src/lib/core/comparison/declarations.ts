@@ -4,6 +4,7 @@ import type { Manifest } from '../../types/index.ts';
 export type ComparisonManifest = Pick<Manifest, 'regions' | 'anatomy' | 'atlases'> & {
   atlas_comparison?: Manifest['atlas_comparison'];
   atlas_comparisons?: Manifest['atlas_comparisons'];
+  coordinate_spaces?: Manifest['coordinate_spaces'];
 };
 
 /** Each declaration identifies an independently measured pair on the same pial surface. */
