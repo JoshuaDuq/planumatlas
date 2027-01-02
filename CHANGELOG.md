@@ -183,6 +183,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A section plane chosen while an atlas loads is kept when the hemisphere or another display setting changes
   in the meantime.
 - Dragging the brain while the camera moves to a region no longer keeps the zoom limits of the previous view.
+- **Research data** stays closed on the next region after the reader closes it. An open section inside it,
+  such as **Receptor densities**, opened it again.
 
 ## [0.2.0] - 2026-12-26
 

@@ -52,7 +52,8 @@ async function shown(
     mm3,
     lang = 'en',
     read = spaces,
-  }: { mm3?: number; lang?: Language; read?: CoordinateSpaces } = {},
+    within = document.body,
+  }: { mm3?: number; lang?: Language; read?: CoordinateSpaces; within?: HTMLElement } = {},
 ) {
   const engines = createFakeUserMap(true, undefined, (id) => courses[id] ?? null);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
@@ -62,14 +63,17 @@ async function shown(
   engines.maps[slot]!.settle({ ...summary, volumes });
   await reading;
   map.setStatistic('z');
-  await render(MapCourseSection, {
-    region: { id: region, segmentation_volume_mm3: mm3 } as Region,
-    lang,
-    maps,
-    spaces: read,
-    label: (id: string) => ({ name: id === 'v1' ? 'V1' : id }),
+  const view = await render(MapCourseSection, {
+    target: within,
+    props: {
+      region: { id: region, segmentation_volume_mm3: mm3 } as Region,
+      lang,
+      maps,
+      spaces: read,
+      label: (id: string) => ({ name: id === 'v1' ? 'V1' : id }),
+    },
   });
-  return map;
+  return Object.assign(map, { rerender: view.rerender });
 }
 
 test('the plot is a slider over the volumes: it says each mean and draws the volume chosen', async () => {
@@ -139,6 +143,19 @@ test('a structure under 100 mm³ has no course of a registered map, and says why
   await shown('v1', 4, 0, { mm3: 99.9, read: spacesOf({}) });
   await expect.element(page.getByRole('slider')).toBeInTheDocument();
   await expect.element(page.getByText(en.small('100\u202fmm³'))).not.toBeInTheDocument();
+});
+
+test('the series opens the row that holds it once; closed by the reader, the row stays closed on other regions', async () => {
+  const row = document.body.appendChild(document.createElement('details'));
+  const { rerender } = await shown('v1', 4, 0, { within: row });
+  expect(row.open).toBe(true);
+  row.open = false;
+  for (const region of [null, { id: 'silent' } as Region]) {
+    await rerender({ region });
+    expect(row.open).toBe(false);
+  }
+  expect(row.querySelector('details')!.open).toBe(true);
+  row.remove();
 });
 
 test('a single map has no course', async () => {
