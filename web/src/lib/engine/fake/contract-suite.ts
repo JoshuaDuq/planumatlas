@@ -1439,6 +1439,26 @@ export function defineEngineContract(
         assert.throws(() => model.select(cutOnly.id), /not visible/);
       });
 
+      it('shows the whole brain again when the cut that showed the isolated region closes', async () => {
+        const { model, sections } = world().engine;
+        const cutOnly = model.manifest.regions.find(
+          (region) =>
+            region.kind === 'tissue-region' &&
+            region.atlas === 'arterial' &&
+            region.hemisphere === 'left',
+        )!;
+        const whole = model.state.visibleMeshCount;
+        await sections.setMode('axial');
+        await sections.setSurfaceColor('territory');
+        model.select(cutOnly.id);
+        model.isolate();
+        model.setCortexOpacity(0.5);
+        assert.equal(model.settings.isolatedRegion, cutOnly.id, 'it stays isolated on the cut');
+        await sections.setMode('off');
+        assert.equal(model.settings.isolatedRegion, null);
+        assert.equal(model.state.visibleMeshCount, whole);
+      });
+
       it('refuses a colour whose atlas is not on screen', async () => {
         const { engine } = world();
         const { cabNp } = engine.model;

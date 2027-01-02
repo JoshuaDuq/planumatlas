@@ -355,8 +355,8 @@ describe('an embedded link', () => {
       secondsPerVolume: null,
       cortexCovered: 1,
     };
-    /** The frame opened on image 3155, whose record names `template`, drawn once the engine is settled. */
-    async function drawn(view: string, template = 'GenericMNI') {
+    /** The frame opened on `maps` of image 3155, whose record names `template`, drawn once the engine is settled. */
+    async function drawn(view: string, template = 'GenericMNI', maps = ['3155']) {
       const site = globalThis.fetch;
       vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
         const url = String(input);
@@ -371,17 +371,18 @@ describe('an embedded link', () => {
           not_mni: false,
         });
       });
-      open(`${view}&neurovault=3155&embed=1`);
+      open(`${view}&neurovault=${maps.join()}&embed=1`);
       const engine = createFakeEngine({ manifest, domains: domains as never });
       const started = startApp(store, async () => engine);
       store.embed!.invite();
       await started;
-      const [slot] = engine.userMap.maps;
-      await expect.poll(() => slot!.loading).toBe(true);
       const region = 'destrieux:left:30';
-      slot!.reach = new Map([[region, 1.2]]);
-      slot!.settle(summary);
-      await expect.poll(() => store.world!.userMap.drawn).toBe(true);
+      for (const slot of engine.userMap.maps.slice(0, maps.length)) {
+        await expect.poll(() => slot.loading).toBe(true);
+        slot.reach = new Map([[region, 1.2]]);
+        slot.settle(summary);
+      }
+      await expect.poll(() => store.world!.userMap.drawnMaps.length).toBe(maps.length);
       flushSync();
     }
     const source = () => target.querySelector('.embed-sources');
@@ -422,6 +423,31 @@ describe('an embedded link', () => {
           target.querySelector('.embed-statement')!.getBoundingClientRect().top + 0.5,
         );
       }
+    });
+
+    test('NVLT-30 an image shown twice is linked once, marked if the template of either map is a guess', async () => {
+      await drawn('atlas=destrieux&lang=en', 'MNI152NLin2009cAsym', ['3155:2', '3155:4']);
+      expect(target.querySelectorAll('.embed-sources a')).toHaveLength(1);
+      expect(source()!.textContent).not.toMatch(/template/);
+      const { userMap } = store.world!;
+      const slots = (store.world!.engine as ReturnType<typeof createFakeEngine>).userMap.maps;
+      const stated = userMap.maps[0]!.space!;
+      const read = async (index: number, space: string) => {
+        userMap.maps[index]!.setSpace(space);
+        await expect.poll(() => slots[index]!.loading).toBe(true);
+        slots[index]!.settle(summary);
+        await expect.poll(() => userMap.drawnMaps.length).toBe(2);
+        flushSync();
+      };
+      const marked = () => {
+        expect(target.querySelectorAll('.embed-sources a')).toHaveLength(1);
+        expect(source()!.textContent).toMatch(/\(template not stated\)\s*$/);
+      };
+      await read(0, 'unstated');
+      marked();
+      await read(1, 'unstated');
+      await read(0, stated);
+      marked();
     });
 
     test('NVLT-29 its title, range and what the cortex shows of it are announced', async () => {

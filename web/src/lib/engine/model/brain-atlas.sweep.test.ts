@@ -285,6 +285,19 @@ test('ATLAS-13 changing the atlas drops the selection and the isolation', async 
   model.dispose();
 });
 
+test('closing the cut ends the isolation of a region only the cut shows', async () => {
+  const { model } = await opened();
+  const whole = model.state.visibleMeshCount;
+  model.setCutState({ atlas: 'n', active: true });
+  model.select('n-left');
+  model.isolate();
+  assert.equal(model.settings.isolatedRegion, 'n-left');
+  model.setCutState({ atlas: null, active: false });
+  assert.equal(model.settings.isolatedRegion, null);
+  assert.equal(model.state.visibleMeshCount, whole, 'the whole brain is back');
+  model.dispose();
+});
+
 test('ATLAS-22 each refused command names its fault and changes nothing', async () => {
   const { model, events } = await opened();
   const refusals: [() => unknown, RegExp][] = [

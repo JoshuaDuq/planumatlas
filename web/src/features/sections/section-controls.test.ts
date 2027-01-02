@@ -25,6 +25,7 @@ function deferred<T = void>() {
 let engine: FakeEngine;
 let setView: ReturnType<typeof vi.fn<(view: string) => boolean>>;
 let openLinkedMri: ReturnType<typeof vi.fn<SectionControlsDeps['openLinkedMri']>>;
+let onClosed: ReturnType<typeof vi.fn<SectionControlsDeps['onClosed']>>;
 let cut: ReturnType<typeof vi.fn<(plane: CutMode, current: () => boolean) => Promise<boolean>>>;
 
 function build() {
@@ -34,6 +35,7 @@ function build() {
     engineState,
     commands: { begin: () => () => true, cut },
     session: { setView },
+    onClosed,
     openLinkedMri,
   });
 }
@@ -42,6 +44,7 @@ beforeEach(() => {
   engine = createFakeEngine({ manifest: published });
   setView = vi.fn(() => true);
   openLinkedMri = vi.fn(async () => {});
+  onClosed = vi.fn(async () => {});
   cut = vi.fn(async (plane: CutMode) => {
     await engine.sections.setMode(plane);
     return true;
@@ -153,6 +156,31 @@ test('Close goes back to the whole brain and forgets a plane being prepared', as
   expect(controls.pending).toBe(false);
   expect(controls.state.mode).toBe('off');
   expect(controls.current).toBeNull();
+  expect(onClosed).toHaveBeenCalledOnce();
+});
+
+test('a cut closed while it was prepared does not say that its download failed', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const controls = build();
+  const preparing = deferred<boolean>();
+  cut.mockImplementationOnce(() => preparing.promise);
+  const choosing = controls.choose('coronal');
+  await controls.close();
+  const lost = new Error('offline');
+  preparing.reject(lost);
+  await choosing;
+  expect(controls.state.mode).toBe('off');
+  expect(controls.failure).toBeNull();
+  expect(logged).toHaveBeenCalledWith(lost);
+});
+
+test('a plane chosen while the cut closes keeps the scene that follows a close from replacing it', async () => {
+  const controls = build();
+  await controls.choose('axial');
+  const closing = controls.close();
+  await Promise.all([closing, controls.choose('coronal')]);
+  expect(controls.state.mode).toBe('coronal');
+  expect(onClosed).not.toHaveBeenCalled();
 });
 
 test('the slider builds one cut at a time and skips to the newest value', async () => {

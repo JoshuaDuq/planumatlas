@@ -323,6 +323,13 @@ function readme(
 ) {
   const subject = statistics.cortex === 'subject';
   const registered = subject || statistics.registration !== null;
+  const maskFile =
+    statistics.lesion?.from === 'file'
+      ? 'the lesion’s mask file, here and in provenance.json; '
+      : '';
+  const tractSegFolder = tracts
+    ? `the TractSeg folder, in ${SCAN_TRACT_FILES}provenance.json; `
+    : '';
   const lines = [
     subject ? 'Planum, your FreeSurfer subject' : 'Planum, your scan',
     '',
@@ -488,20 +495,12 @@ function readme(
     );
   lines.push(
     '',
-    ...(subject
-      ? [
-          'Of the folder’s files, the archive leaves out what FreeSurfer writes of how, where and by whom',
-          'each was made: a volume’s command lines and paths, a transform’s comments, a surface’s creation',
-          'line and the FreeSurfer extension of the SynthMorph warp. Their grids and values are the',
-          'folder’s. What still names something: the subject, here, in provenance.json and in each row of',
-          'the CSV; the browser and its GPU adapter, in provenance.json; an annotation’s colour table,',
-          'the file FreeSurfer read it from; and a label file’s first line, the subject where FreeSurfer',
-          'wrote one.',
-        ]
-      : [
-          'What names something: the source file, here and in provenance.json; and the browser and its',
-          'GPU adapter, in provenance.json.',
-        ]),
+    ...wrapped(
+      subject
+        ? 'Of the folder’s files, the archive leaves out what FreeSurfer writes of how, where and by whom each was made: a volume’s command lines and paths, a transform’s comments, a surface’s creation line and the FreeSurfer extension of the SynthMorph warp. Their grids and values are the folder’s. ' +
+            `What still names something: the subject, here, in provenance.json and in each row of the CSV; ${tractSegFolder}the browser and its GPU adapter, in provenance.json; an annotation’s colour table, the file FreeSurfer read it from; and a label file’s first line, the subject where FreeSurfer wrote one.`
+        : `What names something: the source file, here and in provenance.json; ${maskFile}${tractSegFolder}and the browser and its GPU adapter, in provenance.json.`,
+    ),
     '',
     `${subject ? 'Read' : 'Estimated'} in a browser by a research method. Not for diagnosis, treatment or any clinical decision.`,
     ...(subject ? [] : [...wrapped(statisticsEn.unoutlined), ...wrapped(statisticsEn.asymmetry)]),

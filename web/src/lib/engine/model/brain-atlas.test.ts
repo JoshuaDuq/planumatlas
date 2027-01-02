@@ -1269,6 +1269,28 @@ test('the visual-field map turns the right cortex half a turn behind the left po
   atlas.dispose();
 });
 
+test('a cut over the visual-field map is drawn on the anatomy in place, and the pair returns with no cut', async () => {
+  const { atlas } = fixture(null, null, null, {}, {});
+  await atlas.initialize('a');
+  const box = () => new Box3().setFromObject(meshOf(atlas, 'a-right')!);
+  const before = box();
+  atlas.showVisualField({ dot: { x: 2, y: 0, radius: 1 } });
+  const paired = box();
+  atlas.setCutState({ atlas: null, active: true });
+  assert.equal(atlas.medialPair, false);
+  assert.ok(box().equals(before), 'the cut meets the right hemisphere where it lies');
+  assert.equal(atlas.visualFieldDrawn, true, 'the cortex keeps the map');
+  atlas.setCutState({ atlas: null, active: false });
+  assert.ok(box().equals(paired));
+  atlas.setCutState({ atlas: null, active: true });
+  atlas.showVisualField({ dot: { x: 3, y: 0, radius: 1 } });
+  assert.ok(box().equals(before), 'the dot moved under the cut pairs nothing');
+  atlas.showVisualField(null);
+  atlas.setCutState({ atlas: null, active: false });
+  assert.ok(box().equals(before));
+  atlas.dispose();
+});
+
 test('the visual-field map opened from the exploded view keeps the gap measured on the anatomy at rest', async () => {
   const { atlas } = fixture(null, null, null, {}, {});
   await atlas.initialize('a');

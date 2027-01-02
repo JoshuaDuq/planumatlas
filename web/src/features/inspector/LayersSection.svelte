@@ -13,6 +13,7 @@
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
+  import ReportFailure from '../lesion/ReportFailure.svelte';
 
   let {
     region,
@@ -35,7 +36,7 @@
     if (area && store) untrack(() => store.load());
   });
   const cells = $derived(region ? cellsOf(layers?.data ?? null, region.id) : null);
-  const failed = $derived(area && layers?.state.status === 'error');
+  const failed = $derived(area && layers?.state.status === 'error' ? layers.state : null);
 </script>
 
 {#if cells || failed}
@@ -70,11 +71,13 @@
             </span>{@render iconGraphic('external-link')}
           </a>
         </div>
-      {:else}
-        <p class="detail-note">{copy.failed}</p>
-        <button type="button" class="layers-retry" onclick={() => layers!.retry()}>
-          {copy.retry}
-        </button>
+      {:else if failed}
+        <ReportFailure
+          error={failed.error}
+          message={copy.failed}
+          {lang}
+          retry={() => layers!.retry()}
+        />
       {/if}
     </Disclosure>
   </div>
@@ -106,37 +109,6 @@
       color: var(--text-secondary);
       font-weight: 600;
       vertical-align: bottom;
-    }
-    /* The tonal command of the sheet, as connectivity's Paint. */
-    .layers-retry {
-      min-height: var(--control-height);
-      margin-top: var(--space-3);
-      padding: var(--space-1) var(--space-3);
-      border: 1px solid transparent;
-      border-radius: var(--radius-control);
-      background: var(--surface-tonal);
-      color: var(--accent);
-      font-size: var(--text-ui);
-      font-weight: 500;
-      line-height: var(--lh-ui);
-      cursor: pointer;
-      transition:
-        background-color var(--ui-transition) var(--ease-ui),
-        transform var(--press-transition) var(--ease-ui);
-    }
-    .layers-retry:active:not(:focus-visible) {
-      transform: scale(var(--press-scale));
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .layers-retry:hover {
-        background: var(--surface-tonal-hover);
-        color: var(--accent-hover);
-      }
-    }
-    @media (pointer: coarse) {
-      .layers-retry {
-        min-height: 44px;
-      }
     }
   }
 </style>

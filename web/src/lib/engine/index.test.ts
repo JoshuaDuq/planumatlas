@@ -597,6 +597,40 @@ describe('the engine facade', () => {
     assert.equal(stage.model!.disposed, true);
   });
 
+  it('places a lesion over the visual-field map, whose readings wait until it is placed', async () => {
+    const engine = await boot();
+    const readings: unknown[] = [];
+    const points: unknown[] = [];
+    engine.on('visualFieldPoint', (event) => readings.push(event));
+    engine.on('lesionPoint', (event) => points.push(event));
+    engine.visualField.show({ dot: null });
+    engine.visualField.setProbing(true);
+    const click = () => {
+      for (const type of ['pointerdown', 'pointerup']) {
+        engine.canvas.dispatchEvent(
+          Object.assign(new Event(type), {
+            isPrimary: true,
+            pointerId: 1,
+            pointerType: 'mouse',
+            button: 0,
+            clientX: 400,
+            clientY: 300,
+          }),
+        );
+      }
+    };
+    click();
+    assert.equal(readings.length, 1);
+    engine.lesion.setPlacing(true);
+    click();
+    assert.equal(points.length, 1);
+    assert.equal(readings.length, 1);
+    engine.lesion.setPlacing(false);
+    click();
+    assert.equal(readings.length, 2);
+    engine.dispose();
+  });
+
   it('leaves the exploded view alone when a lesion tract lands after it was cleared', async () => {
     const engine = await boot();
     const [bundle] = tractCatalog('cdmd').bundles;

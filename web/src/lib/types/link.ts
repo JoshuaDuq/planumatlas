@@ -72,7 +72,8 @@ export interface LinkState {
   paintFrom: number | null;
   selectedDeficit: string | null;
   circuit: string | null;
-  circuitStep: number;
+  /** The landmark's id, or its number from one in a link made before links named it. */
+  circuitStep: string | null;
   /** The circuit's whole route is shown, ahead of the step it keeps for the way back in. */
   circuitRoute: boolean;
   /** An interactive map open in the Circuits tab in place of a lesson, and its dot in degrees. */

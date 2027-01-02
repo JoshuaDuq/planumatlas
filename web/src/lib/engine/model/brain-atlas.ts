@@ -40,7 +40,12 @@ import type { FunctionalConnectivity } from '../../core/catalog/functional-conne
 import { validateDisorderEffects } from '../../core/catalog/disorder-effects.ts';
 import type { DisorderEffects } from '../../core/catalog/disorder-effects.ts';
 import type { StimulationResponses } from '../../core/catalog/stimulation-responses.ts';
-import { belongsToDetail, defaultDetailOf, visibilityOf } from '../../core/catalog/visibility.ts';
+import {
+  belongsToDetail,
+  defaultDetailOf,
+  isolationShown,
+  visibilityOf,
+} from '../../core/catalog/visibility.ts';
 import { createDissection } from '../../core/state/dissection.ts';
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
 import type { CircuitMapKind, VisualFieldUniforms } from '../render/materials.ts';
@@ -188,6 +193,7 @@ export class BrainAtlas extends EventTarget {
   // lets `settings` be the whole display state, so visibility reads one place.
   private cutAtlasId: string | null = null;
   private cutActive = false;
+  private visualFieldOn = false;
   private internalSystem: string | null = null;
   private internalConstituents = new Set<string>();
   private hemisphere: Hemisphere = 'both';
@@ -519,6 +525,7 @@ export class BrainAtlas extends EventTarget {
     this.cutActive = active;
     // A cut is drawn where the anatomy lies, so it opens on the brain assembled.
     if (active) this.placement.assemble();
+    this.pairHemispheres();
     this.update();
   }
 
@@ -567,6 +574,8 @@ export class BrainAtlas extends EventTarget {
   }
 
   update(): void {
+    // A region drawn only on a cut goes with it: its isolation would leave nothing to see.
+    if (this.isolatedId && !isolationShown(this.regions, this.settings)) this.isolatedId = null;
     // A selection the new settings no longer show is dropped before anything is drawn around it.
     const selected = this.selectedId ? this.regions.get(this.selectedId)! : null;
     const dropped = selected !== null && !this.canSelect(selected);
@@ -900,8 +909,8 @@ export class BrainAtlas extends EventTarget {
 
   /**
    * Draw the predicted retinotopy over the cortex, with the dot or without; null gives the cortex its
-   * colours back. While it is drawn the hemispheres are a medial pair (`medialPair`). Throws without
-   * retinotopy or for a bad dot.
+   * colours back. While it is drawn without a cut the hemispheres are a medial pair (`medialPair`).
+   * Throws without retinotopy or for a bad dot.
    */
   showVisualField(map: { dot: VisualFieldDot | null } | null): void {
     const uniforms = this.visualField;
@@ -912,10 +921,21 @@ export class BrainAtlas extends EventTarget {
     }
     uniforms.visualMix.value = map ? 1 : 0;
     uniforms.visualProbe.value.set(dot?.x ?? 0, dot?.y ?? 0, dot ? dot.radius : -1);
-    if (Boolean(map) !== this.placement.medialPair) {
-      this.placement.setMedialPair(Boolean(map));
-      this.update();
-    }
+    this.visualFieldOn = Boolean(map);
+    if (this.pairHemispheres()) this.update();
+  }
+
+  /** Pairs the hemispheres for the visual-field map, but under no cut; true when that changed. */
+  private pairHemispheres(): boolean {
+    const paired = this.visualFieldOn && !this.cutActive;
+    if (paired === this.placement.medialPair) return false;
+    this.placement.setMedialPair(paired);
+    return true;
+  }
+
+  /** The visual-field map colours the cortex, with or without a cut. */
+  get visualFieldDrawn(): boolean {
+    return this.visualFieldOn;
   }
 
   /** See `Placement.medialPair`. */

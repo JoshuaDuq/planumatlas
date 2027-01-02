@@ -442,11 +442,6 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     const showVisualField = (map: typeof visualMap) => {
       atlas.showVisualField(map);
       visualMap = map;
-      // The pair stands side by side only seen from near level; above or below, the half-turned
-      // hemisphere's anterior and posterior would reach the top and bottom edges reversed.
-      const level = atlas.medialPair ? Math.PI / 4 : 0;
-      scene.controls.minPolarAngle = level;
-      scene.controls.maxPolarAngle = Math.PI - level;
       stage.invalidate();
       scene.invalidate();
     };
@@ -490,8 +485,9 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       },
       onFocusPoint: stage.focusWorldPoint,
       placing: () => (lesion.placing || probing) && !reference.active,
+      // A lesion the reader is placing comes before the map, which reads every click while it is open.
       onPlace: (hit) =>
-        probing
+        probing && !lesion.placing
           ? events.emit('visualFieldPoint', {
               reading: atlas.visualFieldAt(hit),
               visualArea: atlas.visualAreaAt(hit),
@@ -507,8 +503,15 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       const { surfaceColor, exploded } = atlas.settings;
       atlas.group.visible = !referenceOnly;
       sections.group.visible = !referenceOnly && sections.active;
-      lesionLayer.visible = !referenceOnly && !exploded;
-      tractsLayer.visible = referenceOnly || !exploded;
+      // The sphere and the streamlines lie where the anatomy does.
+      const moved = exploded || atlas.medialPair;
+      lesionLayer.visible = !referenceOnly && !moved;
+      tractsLayer.visible = referenceOnly || !moved;
+      // The pair stands side by side only seen from near level; above or below, the half-turned
+      // hemisphere's anterior and posterior would reach the top and bottom edges reversed.
+      const level = atlas.medialPair ? Math.PI / 4 : 0;
+      scene.controls.minPolarAngle = level;
+      scene.controls.maxPolarAngle = Math.PI - level;
       if (anatomy === tracts.anatomy) tracts.setClippingPlanes(atlas.clippingPlanes);
       const scanned = surfaceColor === 'mri' && !referenceOnly;
       scene.setMriAppearance(scanned);

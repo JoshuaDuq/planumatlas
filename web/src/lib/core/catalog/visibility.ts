@@ -156,3 +156,12 @@ export function visibilityOf(region: Region, settings: VisibilitySettings): Visi
   }
   return { visible: true, reason: null };
 }
+
+/** Whether the isolation leaves anything on screen: its region, or the structures that draw it. */
+export function isolationShown(
+  regions: ReadonlyMap<string, Region>,
+  settings: VisibilitySettings,
+): boolean {
+  const shown = (region: Region) => visibilityOf(region, settings).visible;
+  return shown(regions.get(settings.isolatedRegion!)!) || [...regions.values()].some(shown);
+}

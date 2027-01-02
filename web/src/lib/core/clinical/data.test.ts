@@ -18,6 +18,17 @@ test('every published deficit has a colour for each of its findings', () => {
   }
 });
 
+test('a French mapping note names the gyrus rectus only where the finding maps it', () => {
+  const notes = data.associations.filter((a) => a.mapping_note?.fr.includes('gyrus rectus'));
+  assert.ok(notes.length > 0);
+  for (const { id, mappings } of notes) {
+    assert.ok(
+      mappings.some(({ source_name }) => source_name === 'G_rectus'),
+      id,
+    );
+  }
+});
+
 describe('published clinical content resolves to the actual atlas and cited evidence', () => {
   for (const [anatomy, manifest] of manifests) {
     test(anatomy, () => checkAnatomy(createClinicalCatalog(data, manifest, {})));

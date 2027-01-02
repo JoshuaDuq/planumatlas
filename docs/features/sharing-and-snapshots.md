@@ -58,7 +58,7 @@ Table 1 lists the parameters for writing a link by hand. Region identifiers have
 | `tab` | Panel | `anatomy`, `functions`, `deficits`, `circuits`, `diffusion` (**Tracts**) |
 | `function`, `deficit` | Function or deficit | Identifier, with the matching `tab` |
 | `zmin` | **Display threshold** of the function | Above 3 and up to 100, in steps of 0.5 |
-| `circuit`, `step`, `route` | Circuit, landmark (from 1), whole route | Identifier, number, switch; with `tab=circuits` |
+| `circuit`, `step`, `route` | Circuit, landmark, whole route | Identifier, identifier, switch; with `tab=circuits`. A number in `step` is the landmark's place in the tour, from 1 |
 | `map`, `dot` | Map of the **Circuits** tab; dot of the visual field map | `visual-field`, `body-map`, `language-network`; `x,y,radius` in degrees from fixation |
 | `tracts`, `keeptracts` | Displayed bundles; display on other tabs | Identifiers separated by commas; switch. `tracts` needs `tab=diffusion` or `keeptracts=1` |
 | `lesion` | [Simulated lesion](lesion-report.md) | `x,y,z,radius`; radius 3–30 |

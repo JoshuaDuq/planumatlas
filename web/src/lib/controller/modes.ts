@@ -57,6 +57,12 @@ export function createExplorerChoice({
     get tractsHeld() {
       return beforeTractsOpacity !== null;
     },
+    /** The reader's own opacity behind the one Tracts set; any other is the reader's already. */
+    readerOpacity(opacity: number): number {
+      return beforeTractsOpacity !== null && opacity === engine.tracts.defaultOpacity
+        ? beforeTractsOpacity
+        : opacity;
+    },
     /**
      * A reset gives the opening display, and under the tracts that is the see-through cortex over
      * them, with the reset's opaque cortex the one to give back.

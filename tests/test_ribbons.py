@@ -78,3 +78,8 @@ def test_exported_labels_round_trip_through_validation(tmp_path):
     assert len(labels) == report["vertex_count"]
     assert labels.max() < len(record["region_ids"])
     assert record["region_ids"][labels[0]].startswith(f"{atlas['id']}:left:")
+    ids = record["region_ids"]
+    half = sum(":left:" in region_id for region_id in ids)
+    for wrong in (ids[half:] + ids[:half], ids[1:] + ids[:1], [ids[0]] * len(ids)):
+        with pytest.raises(ValueError, match="region_ids differ from the annotations' labels"):
+            validate_ribbon_labels(config, atlas, {**record, "region_ids": wrong})

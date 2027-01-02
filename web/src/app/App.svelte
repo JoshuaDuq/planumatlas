@@ -130,12 +130,13 @@
     return { notice, names: [...stageNames, ...picked, subject] };
   });
 
-  /** Where the maps on the stage come from, which no notice replaces. */
-  const sources = $derived(
-    (app.world?.userMap.drawnMaps ?? []).flatMap(({ image, space }) =>
-      image === null ? [] : [{ image, unstated: space === UNSTATED }],
-    ),
-  );
+  /** Where the maps on the stage come from, which no notice replaces: an image both slots hold, once. */
+  const sources = $derived.by(() => {
+    const unstated = new Map<number, boolean>();
+    for (const { image, space } of app.world?.userMap.drawnMaps ?? [])
+      if (image !== null) unstated.set(image, unstated.get(image) || space === UNSTATED);
+    return [...unstated].map(([image, unstated]) => ({ image, unstated }));
+  });
 
   // Asked once, as the masthead does.
   const fullscreenAvailable = document.fullscreenEnabled;
