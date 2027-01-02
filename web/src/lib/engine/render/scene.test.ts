@@ -1283,6 +1283,42 @@ describe('scene motion', () => {
     stage.dispose();
   });
 
+  it('SCENE-08 a slide whose cuts take longer than 150 ms keeps the reduced ratio until the last has landed', async () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    const { stage, settledRatio } = resting();
+    const step = () => {
+      let land!: () => void;
+      const drawn = stage.slide(new Promise<void>((resolve) => (land = resolve)));
+      return () => (land(), drawn);
+    };
+    composerRatios = [];
+    await step()();
+    frame(10);
+    const land = step();
+    frame(200);
+    frame(300);
+    await land();
+    frame(310);
+    assert.equal(composerRatios.length, 2);
+    assert.ok(composerRatios.every((ratio) => ratio < settledRatio));
+    composerRatios = [];
+    frame(461);
+    assert.deepEqual(composerRatios, [settledRatio]);
+    stage.dispose();
+  });
+
+  it('SCENE-08 a slide whose cut fails still comes to rest at full resolution', async () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    const { stage, settledRatio } = resting();
+    await stage.slide(Promise.resolve());
+    frame(10);
+    await assert.rejects(stage.slide(Promise.reject(new Error('cut failed'))));
+    composerRatios = [];
+    frame(161);
+    assert.deepEqual(composerRatios, [settledRatio]);
+    stage.dispose();
+  });
+
   /** A phone of display density 3 whose one-pixel read back takes the GPU `gpu.ms` of the clock. */
   function phoneAtRest() {
     vi.stubGlobal('devicePixelRatio', 3);

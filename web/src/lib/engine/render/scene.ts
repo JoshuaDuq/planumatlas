@@ -103,6 +103,8 @@ export interface EngineScene {
   invalidate(): void;
   /** Draw as a moving camera does, at the motion resolution until SETTLE_MS pass without a call. */
   markMotion(): void;
+  /** Draw a step of a slide as motion once it lands, without coming to rest while it is built. */
+  slide(step: Promise<void>): Promise<void>;
   /** Compile the outline programs before a pointer reaches a region, off this thread. */
   warmOutlines(root: Object3D): Promise<void>;
   /** Compile the programs `root`'s materials need now, off the frame that first draws them. */
@@ -168,6 +170,7 @@ export function createScene(
   let lastMotion = -Infinity;
   let lastDrawn = -Infinity;
   let showingMotion = false;
+  let stepsBuilding = 0;
   let fading: { overlay: HTMLCanvasElement; animation: Animation } | null = null;
   const invalidate = () => {
     dirty = true;
@@ -177,6 +180,16 @@ export function createScene(
     lastMotion = performance.now();
     invalidate();
   };
+
+  async function slide(step: Promise<void>) {
+    stepsBuilding += 1;
+    try {
+      await step;
+      cameraMoved();
+    } finally {
+      stepsBuilding -= 1;
+    }
+  }
 
   const motion = createCameraMotion(camera, renderer.domElement, {
     get hostSize() {
@@ -296,7 +309,9 @@ export function createScene(
     motion.step(now);
     // Solid cuts interleave winding masks and caps in a defined render order.
     renderer.sortObjects = true;
-    const inMotion = performance.now() - lastMotion < SETTLE_MS;
+    // A cut slower than SETTLE_MS would otherwise be drawn at both resolutions in turn.
+    const inMotion =
+      performance.now() - lastMotion < SETTLE_MS || (showingMotion && stepsBuilding > 0);
     // The camera has come to rest on a reduced frame: redraw it at full resolution.
     if (!inMotion && showingMotion) dirty = true;
     if (!dirty && !motion.animating && !inMotion) {
@@ -375,6 +390,7 @@ export function createScene(
     moveTo: motion.moveTo,
     invalidate,
     markMotion: cameraMoved,
+    slide,
     compile: (root) => rendering.compile(root),
     requirePrograms: (root) => requirePrograms(renderer, root),
     warmOutlines: (root) =>

@@ -12,11 +12,7 @@ function link(display: object | null, published: object | null) {
     state: { crosshair: [0, 0, 0] },
     frame: centeredFrame('axial', [0, 0, 0]),
   };
-  return createEngineSections(
-    stub as never,
-    async () => {},
-    () => {},
-  ).mriWindowLink();
+  return createEngineSections(stub as never, async () => {}, {} as never).mriWindowLink();
 }
 
 const PUBLISHED = { window_center: 94, window_width: 188 };
@@ -105,11 +101,10 @@ describe('a slide', () => {
   it('uses motion rendering during an MRI drag only when a 3D cut is visible', () => {
     const draws: string[] = [];
     const stub = { active: false, setCrosshair: () => draws.push('moved') };
-    const sections = createEngineSections(
-      stub as never,
-      async () => {},
-      () => draws.push('motion'),
-    );
+    const sections = createEngineSections(stub as never, async () => {}, {
+      markMotion: () => draws.push('motion'),
+      slide: (step) => step,
+    });
     sections.setCrosshair([0, 0, 1], true);
     stub.active = true;
     sections.setCrosshair([0, 0, 2], true);
@@ -125,11 +120,10 @@ describe('a slide', () => {
       setOffset: () => void order.push('offset set'),
       setAngles: () => void order.push('angles set'),
     };
-    const sections = createEngineSections(
-      stub as never,
-      async () => {},
-      () => order.push('moving'),
-    );
+    const sections = createEngineSections(stub as never, async () => {}, {
+      markMotion: () => order.push('moving'),
+      slide: (step) => step.then(() => void order.push('moving')),
+    });
     await sections.setOffsetReady(4);
     await sections.setAnglesReady(30, 20);
     sections.setOffset(5);

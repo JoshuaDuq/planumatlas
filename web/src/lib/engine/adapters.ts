@@ -14,6 +14,7 @@ import type {
   VolumeSample,
 } from './api.ts';
 import type { BrainAtlas } from './model/brain-atlas.ts';
+import type { EngineScene } from './render/scene.ts';
 import type { BrainSections } from './slices/sections.ts';
 import { stagedFrame } from './slices/coordinates.ts';
 import { cutShows } from './slices/cut-shows.ts';
@@ -156,13 +157,13 @@ export function createEngineModel(
 
 /**
  * `BrainSections` as the contract's sections: the cut's own frame and pixels in tuples, a fresh
- * snapshot of its state on every read, and the reads the panels make on its fields. `markMotion` draws a
+ * snapshot of its state on every read, and the reads the panels make on its fields. `motion` draws a
  * slide as the camera moving: at the motion resolution, and in full once it rests.
  */
 export function createEngineSections(
   sections: BrainSections,
   prefetch: () => Promise<void>,
-  markMotion: () => void,
+  motion: Pick<EngineScene, 'markMotion' | 'slide'>,
 ): EngineSections {
   const snapshot = (): SectionsState => ({
     ...sections.state,
@@ -235,12 +236,12 @@ export function createEngineSections(
     setMode: (mode) => sections.setMode(mode),
     setCrosshair: (point, dragging) => {
       sections.setCrosshair(point);
-      if (dragging && sections.active) markMotion();
+      if (dragging && sections.active) motion.markMotion();
     },
     setOffset: (offset) => sections.setOffset(offset),
-    setOffsetReady: (offset) => sections.setOffsetReady(offset).then(markMotion),
+    setOffsetReady: (offset) => motion.slide(sections.setOffsetReady(offset)),
     setAngles: (tilt, azimuth) => sections.setAngles(tilt, azimuth),
-    setAnglesReady: (tilt, azimuth) => sections.setAnglesReady(tilt, azimuth).then(markMotion),
+    setAnglesReady: (tilt, azimuth) => motion.slide(sections.setAnglesReady(tilt, azimuth)),
     setDisplay: (options) => sections.setDisplay(options),
     setAgreement: (code) => sections.setAgreement(code),
     setWindow: (center, width) => sections.setWindow(center, width),
