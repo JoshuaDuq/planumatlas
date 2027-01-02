@@ -123,6 +123,7 @@ test('the region table names its columns once, in a fixed order', () => {
     'label_sources',
     'label_licence',
     'hcp_acknowledgement',
+    'network_partition',
     'planum_version',
     'planum_commit',
   ]);
@@ -199,6 +200,7 @@ test('an area’s row carries its measurements at full precision and its largest
       'https://doi.org/10.1016/j.neuroimage.2010.06.010',
       'CC0 1.0',
       '',
+      '"Yeo et al. 2011, 7 networks"',
       readRepoJson<{ version: string }>('web/package.json').version,
       commit,
     ].join(','),
@@ -402,4 +404,40 @@ test('a lobule of the reader’s scan is CerebNet’s, by its paper and its mode
   );
   assert.equal(row!['label_sources'], 'https://doi.org/10.1016/j.neuroimage.2022.119703');
   assert.equal(row!['label_licence'], 'CC BY 4.0 for the model');
+});
+
+test('the largest network’s partition is named: Yeo’s seven on the cortex, Choi’s map of them in the striatum', () => {
+  for (const manifest of Object.values(published)) {
+    const rows = named(regionTableCsv({ ...scope, manifest, detail: 'aseg' }));
+    const sevens = new Set(manifest.networks!['networks'] as string[]);
+    for (const row of rows) {
+      const region = manifest.regions.find(({ id }) => id === row['id'])!;
+      const expected = region.networks?.length
+        ? 'Yeo et al. 2011, 7 networks'
+        : region.striatal_networks?.length
+          ? 'Choi et al. 2012, the 7 networks in the striatum'
+          : '';
+      assert.equal(row['network_partition'], expected, region.id);
+      if (row['largest_network']) assert.ok(sevens.has(row['largest_network']), region.id);
+    }
+    assert.ok(rows.some((row) => row['network_partition']!.startsWith('Choi')));
+  }
+});
+
+test('a Schaefer table adds each parcel’s network of the 17, which its name follows; no other table has the column', () => {
+  for (const [id, manifest] of Object.entries(published)) {
+    const shares = readModel<{ regions: Record<string, [string, number][]> }>(
+      `${id}/networks-17.json`,
+    ).regions;
+    const rows = named(regionTableCsv({ ...scope, manifest, atlas: 'schaefer' }));
+    const parcels = rows.filter((row) => row['atlas'] === 'schaefer');
+    assert.equal(parcels.length, 400);
+    // The published shares give each parcel whole to one network.
+    for (const row of parcels)
+      assert.equal(row['network_17'], shares[row['id']!]![0]![0], row['id']);
+    assert.equal(parcels[0]!['largest_network'], 'Vis');
+    assert.equal(parcels[0]!['network_17'], 'DorsAttnA');
+    for (const row of rows.slice(400)) assert.equal(row['network_17'], '');
+  }
+  assert.ok(!records(regionTableCsv(scope))[0]!.includes('network_17'));
 });

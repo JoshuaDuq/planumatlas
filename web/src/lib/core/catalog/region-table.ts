@@ -6,6 +6,7 @@ import { HIPPOCAMPAL_PROJECTIONS } from './hippocampal-projection.ts';
 import { anatomySource, labelLicence, labelSources } from './label-sources.ts';
 import { labelOf } from './labels.ts';
 import { regionVolume } from './region-volume.ts';
+import { schaeferNetwork17 } from './schaefer-labels.ts';
 import { belongsToDetail } from './visibility.ts';
 
 /** What the table covers: one surface atlas and one internal-anatomy level of one brain. */
@@ -43,7 +44,7 @@ const sources = (manifest: Manifest, region: Region) =>
 
 function row(
   region: Region,
-  { manifest, detail, acknowledgement }: RegionTableScope,
+  { manifest, atlas, detail, acknowledgement }: RegionTableScope,
   readout: Readout,
 ) {
   const anatomy = manifest.anatomy.id;
@@ -56,7 +57,9 @@ function row(
   const anchor = required(region.anchor_ras_mm, 'anchor', region);
   // Cortical and striatal network shares are published separately, each largest first.
   const projected = HIPPOCAMPAL_PROJECTIONS.has(region.id);
-  const network = projected ? undefined : (region.networks?.[0] ?? region.striatal_networks?.[0]);
+  const cortical = projected ? undefined : region.networks?.[0];
+  const striatal = region.striatal_networks?.[0];
+  const network = cortical ?? striatal;
   const territory = projected ? undefined : region.territories?.[0];
   return {
     id: region.id,
@@ -92,6 +95,17 @@ function row(
     label_sources: sources(manifest, region).join(' '),
     label_licence: labelLicence(manifest, region),
     hcp_acknowledgement: region.atlas === 'hcp-mmp' ? acknowledgement : '',
+    network_partition: cortical
+      ? 'Yeo et al. 2011, 7 networks'
+      : striatal
+        ? 'Choi et al. 2012, the 7 networks in the striatum'
+        : '',
+    // A parcel's name follows the 17 networks, its group and shares the 7.
+    ...(atlas === 'schaefer' && {
+      network_17: cortex
+        ? required(schaeferNetwork17(region) ?? undefined, '17-network name', region)
+        : '',
+    }),
   };
 }
 
