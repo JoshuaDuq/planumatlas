@@ -1,14 +1,93 @@
 {
   "status": "complete",
-  "trial": "Throwaway. Run on Rorqual (job 27317774), 8 threads, not on the pinned macOS build.",
+  "subject": "MNI152NLin2009cAsym",
+  "source": "https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009",
   "input": "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz",
   "input_sha256": "cdfcac3b4ffb2d784011fa6793dba16d6ac1b257278f422150af4fc9ba84d48b",
   "freesurfer_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45",
+  "platform": "Linux x86_64, Rorqual cluster (Digital Research Alliance of Canada), job 27317774",
+  "threads": 8,
+  "commands": [
+    {
+      "environment": {
+        "FS_V8_XOPTS": "0"
+      },
+      "command": [
+        "recon-all",
+        "-sd",
+        "$SUBJECTS_DIR",
+        "-s",
+        "mni152",
+        "-i",
+        "data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz",
+        "-motioncor",
+        "-openmp",
+        "8"
+      ]
+    },
+    {
+      "command": [
+        "mri_synthstrip",
+        "--threads",
+        "8",
+        "-i",
+        "$SUBJECTS_DIR/mni152/mri/orig.mgz",
+        "-o",
+        "$SUBJECTS_DIR/mni152/mri/synthstrip.mgz"
+      ]
+    },
+    {
+      "command": [
+        "recon-all",
+        "-sd",
+        "$SUBJECTS_DIR",
+        "-s",
+        "mni152",
+        "-all",
+        "-openmp",
+        "8"
+      ]
+    }
+  ],
+  "runtime": {
+    "$FREESURFER_HOME/bin/recon-all": "55410a0dc005237f99a1a35fb5d41c4e1994b3ae189ca9232a59b87034f86415"
+  },
+  "synthstrip_runtime": "FreeSurfer's own mri_synthstrip, on the CPU.",
+  "completed_at": "2026-11-20T18:25:17-05:00",
+  "exit_code": 0,
+  "runtime_hours": 0.879,
+  "output_sha256": {
+    "mri/orig.mgz": "9f9f85bd63b2b634ce5df8e9ab5a8d803afd6b99dafe69c17e6f41232c47a161",
+    "mri/aseg.mgz": "b2c39d118c4a20cafa466ecb11d0be9b39c0901c95b3e9c1f5f271730ff2c4d1",
+    "mri/aparc.a2009s+aseg.mgz": "95d62750c4f7e12ac682fe3c70f1acc94eb27d5b8e1fc98b298cfff645d98c4a",
+    "mri/ribbon.mgz": "d0a67859011dab5e262f1d01493364cdd615982b03770f406afa4437f7fe30a1",
+    "mri/brain.mgz": "9c208630c3af0b57906ef3acdca1a5146426b9640fda7d7150a9ab592e3040b7",
+    "mri/wmparc.mgz": "d3d436e0e10caa070e7ed76914923b4f1fa37abc00464ed68f04f009d05d6d55",
+    "scripts/build-stamp.txt": "8a1600fb20972b7518249f8f714a6fed51b1d1f21e17430f60f85c0eea48e277",
+    "stats/aseg.stats": "2fbbf7ab95dcea78101d1accdb30a4a310d7748f7c401148216f42e7d4fcb702",
+    "surf/lh.pial": "6983030f00fe8af6a3b938018d10112378e473f52b34a76d194a1f03e6627c1b",
+    "surf/lh.white": "cee15294c605afc08a2debdb17c9400999788bbe68a283e394142aa8e5a6af26",
+    "surf/lh.sulc": "49952df46f40b6ff1c42c6b700dba096d476d502f3c7f23eab76ba791c10949f",
+    "surf/lh.sphere.reg": "3d0e9ea35d4b189724827121640da3ab2e4fd0f1263d435d1ddc533113df4358",
+    "label/lh.cortex.label": "da773445437d3eb522515cec5e78f3819a89b5cf0cd2f9e148d33bd50c5e394e",
+    "label/lh.aparc.a2009s.annot": "ec1f4c028b5dcb8e96da5d44c1e6b030fc6796093c44fd440373975d7eeffae4",
+    "label/lh.aparc.annot": "d316efcdc59f836f609163252916231a31c19719efe42c30c9d418f817feb298",
+    "surf/rh.pial": "ab603ed90e63d51708bcfbe2f1bc8ac97e94e2632edfd599b890a7de178e7c33",
+    "surf/rh.white": "c50b2e28cd005b0967250d06b98fc1349af72cfdec885665166d6e236841586a",
+    "surf/rh.sulc": "161be483e2b80123c61b1b38e86b112637c316c7308ad6e67aafa8b54d18c29e",
+    "surf/rh.sphere.reg": "cc6ebe5993059e60286575a59b6581c788b8aeb1abbbb14e958456d3ca238f51",
+    "label/rh.cortex.label": "08402ea1e3ecbfdb49b649f9919dcac3af5f5e69e61ef1f9e7641247989095f4",
+    "label/rh.aparc.a2009s.annot": "1503d056142a8a02a5128addad8764c6893ed200b2228bb63c54619b495a2cd4",
+    "label/rh.aparc.annot": "c531dcea741b2d718d3f65485711f0ea873a6e55572e16b5c7d74568302bd297"
+  },
+  "log": {
+    "path": "tpl_recon_27317774.out",
+    "sha256": "ac506de44021a3ec29f73a5ea03c221691ba98d908637d05e651fea5dac74c37"
+  },
   "raw_import": {
     "voxel_values": "exact",
     "maximum_affine_error_mm": 0.0
   },
-  "limitations": [],
   "scanner_ras_to_surface_ras": [
     [
       1.0,
@@ -35,5 +114,6 @@
       1.0
     ]
   ],
-  "coordinate_method": "Exact FreeSurfer orig.mgz header transform; no anatomical registration."
+  "coordinate_method": "Exact FreeSurfer orig.mgz header transform; no anatomical registration.",
+  "limitations": []
 }

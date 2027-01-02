@@ -37,6 +37,7 @@ from brain_model.sources import (
     sha256,
     tree_sha256,
 )
+from scripts.atlas_registration import check_freesurfer_build, declared_build
 
 CACHE = ROOT / "data/cache"
 RUNTIME = Path(__file__).resolve().parent / "freesurfer"
@@ -94,9 +95,7 @@ WORKAROUNDS = {
 
 
 def verify_runtime(config, freesurfer):
-    stamp = (freesurfer / "build-stamp.txt").read_text(encoding="utf-8").strip()
-    if stamp != config["freesurfer_build"]:
-        raise SystemExit(f"Expected FreeSurfer {config['freesurfer_build']}, found {stamp}.")
+    check_freesurfer_build(freesurfer, config)
     if sha256(SUPERSYNTH["path"]) != SUPERSYNTH["sha256"]:
         raise SystemExit(f"SuperSynth model checksum mismatch: {SUPERSYNTH['path']}")
     if tree_sha256(ATLAS["path"]) != ATLAS["tree_sha256"]:
@@ -113,7 +112,7 @@ def claim_runs(config, work):
         "crop_margin_voxels": CROP_MARGIN_VOXELS,
         "supersynth_sha256": SUPERSYNTH["sha256"],
         "atlas_tree_sha256": ATLAS["tree_sha256"],
-        "freesurfer_build": config["freesurfer_build"],
+        "freesurfer_build": declared_build(config),
         "patched_runtime_sha256": {
             name: sha256(RUNTIME / name) for name in ("run_patched.py", "conv3d_slices.py")
         },

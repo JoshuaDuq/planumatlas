@@ -14,11 +14,13 @@ from brain_model.layers import networks
 from brain_model.sources import (
     ROOT,
     SUBJECT_ANNOTATIONS,
+    declares,
     read_config,
     sha256,
     write_json,
 )
 from brain_model.surfaces.registration import resample_surface_labels
+from scripts.atlas_registration import check_freesurfer_build
 
 PROCEDURE = (
     "scripts/prepare_subject.py: forward nearest-neighbour sphere.reg transfer"
@@ -41,10 +43,17 @@ SUBJECT_FILES = [
         for hemisphere in ("lh", "rh")
         for directory, name in [
             ("surf", "pial"), ("surf", "white"), ("surf", "sulc"),
-            ("surf", "sphere.reg"),
+            ("surf", "sphere.reg"), ("label", "cortex.label"),
             *(("label", f"{annotation}.annot") for annotation in SUBJECT_ANNOTATIONS),
         ]
     ),
+]
+# What the cortical_thickness layer reads as well.
+THICKNESS_FILES = [
+    name
+    for hemisphere in ("lh", "rh")
+    for name in (f"surf/{hemisphere}.thickness",
+                 *(f"stats/{hemisphere}.{annotation}.stats" for annotation in SUBJECT_ANNOTATIONS))
 ]
 
 # Published annotations that live in the projection source's label directory
@@ -56,11 +65,24 @@ PROJECTED_ANNOTATIONS = [
 ]
 
 
+def subject_files(config):
+    return [*SUBJECT_FILES, *(THICKNESS_FILES if declares(config, "cortical_thickness") else [])]
+
+
+def corrected_outputs(anatomy):
+    """The files scripts/correct_destrieux.py rewrites after the run, which only data/sources.json pins."""
+    correction = anatomy.get("destrieux_correction")
+    return {f"label/{correction['hemisphere']}.aparc.a2009s.annot", "mri/aparc.a2009s+aseg.mgz"} if correction else set()
+
+
 def record_source(provenance, path, rerecord=False, **metadata):
     relative = path.relative_to(ROOT).as_posix()
     digest = sha256(path)
     recorded = [s for s in provenance["sources"] if s["path"] == relative]
-    if not rerecord and any(source["sha256"] != digest for source in recorded):
+    if recorded and not rerecord:
+        # An unchanged file keeps its entry, which may describe a later step.
+        if all(source["sha256"] == digest for source in recorded):
+            return
         raise ValueError(
             f"{relative} differs from its recorded checksum; pass --rerecord to "
             "replace the record"
@@ -76,10 +98,8 @@ def record_reconstruction(config, provenance, rerecord=False):
     settings = anatomy["reconstruction"]
     directory = config["source_directory"]
     report_path = directory / settings["provenance"]
-    marker = directory / settings["completion_marker"]
-    paths = [directory / name for name in SUBJECT_FILES]
-    required = [*paths, report_path, marker]
-    missing = [str(path) for path in required if not path.is_file()]
+    paths = {name: directory / name for name in subject_files(config)}
+    missing = [str(path) for path in [*paths.values(), report_path] if not path.is_file()]
     if missing:
         raise ValueError(f"{anatomy['id']} reconstruction is incomplete: {missing}")
     report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -90,26 +110,24 @@ def record_reconstruction(config, provenance, rerecord=False):
         raise ValueError(f"{settings['input']}: reconstruction input checksum changed")
     if report["input_sha256"] != settings["input_sha256"]:
         raise ValueError("Reconstruction report input checksum differs from configuration")
-    stamp = (directory / "scripts/build-stamp.txt").read_text(encoding="utf-8").strip()
-    if stamp != config["freesurfer_build"] or report["freesurfer_build"] != stamp:
-        raise ValueError("Reconstruction FreeSurfer build differs from configuration")
+    if report["freesurfer_build"] != check_freesurfer_build(directory / "scripts", config):
+        raise ValueError("Reconstruction report FreeSurfer build differs from the build stamp")
     # The report is written when recon-all finishes, so it describes the run's
     # outputs; files that no longer match it are not that run's outputs. One it
     # predates is declared, and then only data/sources.json pins it.
-    unreported = set(settings.get("unreported_outputs", []))
-    if set(report["output_sha256"]) != set(SUBJECT_FILES) - unreported:
+    reported = report["output_sha256"]
+    unlisted = set(paths) - set(reported)
+    if set(reported) - set(paths) or unlisted - set(settings.get("unreported_outputs", [])):
         raise ValueError("Reconstruction report does not list exactly the required outputs")
     changed = [
-        name for name, path in zip(SUBJECT_FILES, paths)
-        if name not in unreported and sha256(path) != report["output_sha256"][name]
+        name for name in reported
+        if name not in corrected_outputs(anatomy) and sha256(paths[name]) != reported[name]
     ]
-    if sha256(marker) != report["completion_marker_sha256"]:
-        changed.append(settings["completion_marker"])
     if changed:
         raise ValueError(f"Reconstruction outputs differ from {report_path.name}: {changed}")
     record_source(provenance, input_path, rerecord, anatomy=anatomy["id"],
                   url=anatomy["source_url"])
-    for path in [*paths, report_path]:
+    for path in [*paths.values(), report_path]:
         record_source(
             provenance, path, rerecord, anatomy=anatomy["id"],
             derived_from=[settings["input"]],

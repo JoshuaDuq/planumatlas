@@ -116,6 +116,21 @@ def test_preserves_every_voxel_and_records_tkregister_affine(tmp_path):
     assert record["order"] == "F"
 
 
+@pytest.mark.parametrize("system", [3, 19, 255])
+def test_a_volume_has_the_same_bytes_whichever_python_compressed_it(tmp_path, monkeypatch, system):
+    # The tenth byte of the header: 3 and 19 from zlib on Linux and macOS, 255 from Python 3.13.
+    original = gzip.compress
+
+    def compress(*arguments, **options):
+        packed = original(*arguments, **options)
+        return packed[:9] + bytes([system]) + packed[10:]
+
+    monkeypatch.setattr(gzip, "compress", compress)
+    encode_volume(nib.MGHImage(np.ones((3, 4, 5), np.uint8), np.eye(4)), tmp_path / "mri.bin.gz", np.dtype("uint8"))
+    published = (ROOT / "public/models/cdmd/mri.volume").read_bytes()
+    assert (tmp_path / "mri.bin.gz").read_bytes()[:10] == published[:10]
+
+
 def test_segmentation_cannot_be_silently_truncated(tmp_path):
     image = nib.MGHImage(np.array([[[1.5]]], dtype=np.float32), np.eye(4))
     with pytest.raises(ValueError, match="lossless"):

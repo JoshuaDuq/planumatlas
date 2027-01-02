@@ -187,15 +187,24 @@ Code
 : [`scripts/cdmd_pilot.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/cdmd_pilot.py) (tractography, recognition), [`scripts/tractseg_cdmd.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/tractseg_cdmd.py) (TractSeg, FA), [`scripts/prepare_diffusion_cdmd.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_diffusion_cdmd.py) and [`scripts/prepare_diffusion_mni152.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_diffusion_mni152.py) (published bundles), [`scripts/prepare_diffusion_space.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_diffusion_space.py) (scanner to surface), [`scripts/prepare_diffusion_outline.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_diffusion_outline.py) (brain outline), `brain_model/layers/tract_ends.py` (cortical endpoints), `web/src/lib/engine/diffusion/` and `web/src/features/tracts/` (display)
 
 Configuration
-: [`data/diffusion-cdmd.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/diffusion-cdmd.yaml), [`data/diffusion-mni152.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/diffusion-mni152.yaml), `config/tract-ends.yaml`; `provenance.json` of [CDMD](https://github.com/JoshuaDuq/planumatlas/blob/main/public/diffusion/cdmd-sub-013/provenance.json) and [the template](https://github.com/JoshuaDuq/planumatlas/blob/main/public/diffusion/mni152-hcp1065/provenance.json)
+: [`data/diffusion-cdmd.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/diffusion-cdmd.yaml), [`data/diffusion-mni152.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/diffusion-mni152.yaml), `config/tract-ends.yaml`; checksums of the CDMD source files ([`data/diffusion-cdmd-source.sha256`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/diffusion-cdmd-source.sha256)) and packages used for tracking and recognition ([`data/diffusion-cdmd-requirements.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/diffusion-cdmd-requirements.txt)); `provenance.json` of [CDMD](https://github.com/JoshuaDuq/planumatlas/blob/main/public/diffusion/cdmd-sub-013/provenance.json) and [the template](https://github.com/JoshuaDuq/planumatlas/blob/main/public/diffusion/mni152-hcp1065/provenance.json)
 
 Tests
-: [`tests/test_prepare_diffusion_cdmd.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_prepare_diffusion_cdmd.py), [`tests/test_prepare_diffusion_mni152.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_prepare_diffusion_mni152.py), `tests/test_transforms.py`, `tests/test_tract_ends.py`, `web/src/lib/engine/diffusion/*.test.ts`
+: `tests/test_cdmd_pilot.py`, [`tests/test_prepare_diffusion_cdmd.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_prepare_diffusion_cdmd.py), [`tests/test_prepare_diffusion_mni152.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_prepare_diffusion_mni152.py), `tests/test_transforms.py`, `tests/test_tract_ends.py`, `web/src/lib/engine/diffusion/*.test.ts`
+
+The CDMD tracts are made in a work directory, `CDMD_PILOT_WORK`, whose `source/` folder holds the files of `sub_013` as the dataset distributes them:
+
+- `sub_013/anat/`: the T1 and its brain mask;
+- `sub_013/dwi/`: the diffusion volumes, b-values, gradient directions, diffusion times, brain mask and segmentation;
+- `derivatives/coregistration/sub_013/`: the transforms between the diffusion scan and the T1;
+- `derivatives/freesurfer/sub_013/`: the dataset's FreeSurfer segmentation.
+
+Each stage first compares these files with their recorded checksums and stops if one differs. We ran tracking and recognition on a cluster with the recorded packages, and the other stages on a workstation with the versions in the command below. DIPY downloads the HCP842 atlas to `dipy_home/` and verifies it.
 
 ```bash
 export CDMD_PILOT_WORK=/path/to/cdmd-pilot
 # stages in order: frames, tissue, response, fit, track, bundles
-uv run --with dipy==1.12.1 --with cvxpy --with joblib python scripts/cdmd_pilot.py frames
+uv run --with dipy==1.12.1 --with cvxpy==1.9.3 --with joblib==1.6.0 python scripts/cdmd_pilot.py frames
 uv run python scripts/tractseg_cdmd.py $CDMD_PILOT_WORK
 uv run python scripts/prepare_diffusion_cdmd.py $CDMD_PILOT_WORK
 uv run python scripts/prepare_diffusion_mni152.py

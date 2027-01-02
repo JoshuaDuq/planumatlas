@@ -8,7 +8,6 @@ few points for the viewer's test (web/src/lib/core/coordinates/julich-probabilit
 """
 
 import argparse
-import gzip
 import json
 import sys
 import urllib.parse
@@ -22,6 +21,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from brain_model.labels.volumes import compress
 from brain_model.layers import julich_probabilities as layer
 from brain_model.sources import (
     ROOT,
@@ -127,7 +127,7 @@ def main():
     encoded, checks, sampled = layer.measure(definition, maps, read_map, read_mpm, POINTS)
     print(f"checks: {checks}")
     payload = encoded.pop("payload")
-    compressed = gzip.compress(payload, compresslevel=9, mtime=0)
+    compressed = compress(payload)
     directory = layer.shared_directory(read_config("cdmd"))
     directory.mkdir(parents=True, exist_ok=True)
     (directory / layer.FIELD).write_bytes(compressed)

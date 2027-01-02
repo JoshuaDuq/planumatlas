@@ -7,8 +7,8 @@ __pycache__/
 .DS_Store
 data/cache/
 data/nextbrain/
-# CDMD sub_013's recon-all tree stays in data/cache/freesurfer-subjects; its
-# completion marker and log stay local too.
+# The recon-all trees stay in data/cache/freesurfer-subjects; their completion
+# markers and logs name a user and a computer, and stay local too.
 data/cdmd/scripts/*
 !data/cdmd/scripts/build-stamp.txt
 data/mni152/scripts/*
