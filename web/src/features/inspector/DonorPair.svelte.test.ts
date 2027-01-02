@@ -128,6 +128,22 @@ test('forced colours keep the ink of the plate’s letters on their dark halo', 
   await expectInkKept(marks);
 });
 
+test('a compared coronal section says it is seen from behind', async () => {
+  const screen = await render(DonorWindow, {
+    lang: 'en',
+    plate: PLATE,
+    code: 385,
+    name: 'Red nucleus',
+    picture: await createImageBitmap(new ImageData(720, 720)),
+    field: PLATE.field_mm,
+    outlines: true,
+    ruler: false,
+  });
+  expect(screen.container.querySelector('figcaption')!.textContent).toContain(
+    'Coronal section from behind',
+  );
+});
+
 test('the section is drawn again after the graphics process restarts', async () => {
   const pixels = new ImageData(720, 720);
   pixels.data.fill(255);

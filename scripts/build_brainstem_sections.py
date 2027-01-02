@@ -8,8 +8,10 @@ literature puts its structures.
    hold every structure of the level on stained tissue and agree with a neighbouring section.
 2. Order. The structures' centroids must stand as the level's `order` says. The donor that passes
    the most levels gives them all.
-3. Plate. The high-resolution section (about 7.9 µm), anterior up, with an outline per structure of
-   the level. The outlines are drawn from the 0.1 mm label maps that steps 1 and 2 read: the
+3. Others. On those sections, the other structures the level names in `also` are held to the same
+   thresholds and to relations of their own.
+4. Plate. The high-resolution section (about 7.9 µm), anterior up, with an outline per structure. The
+   outlines are drawn from the 0.1 mm label maps that steps 1 to 3 read: the
    high-resolution label maps of some sections sit up to 4 mm off their own tissue.
 
 Outputs: public/histology/nextbrain-brainstem/{index.json, <level>.json, <level>.webp} and
@@ -47,10 +49,14 @@ def read_definition(path=DEFINITION):
         listed = {*level["anchors"], *level["needs"]}
         if not listed <= set(structures):
             raise ValueError(f"{level['id']}: unknown structure {sorted(listed - set(structures))}")
-        for first, relation, second, _ in level["order"]:
-            others = second if relation == "between" else [second]
-            if relation not in (*RELATIONS, "between") or not {first, *others} <= listed:
-                raise ValueError(f"{level['id']}: {first} {relation} {second}")
+        also = {first for first, *_ in level.setdefault("also", [])}
+        for relations, known in ((level["order"], listed), (level["also"], set(structures))):
+            for first, relation, second, _ in relations:
+                beside = second if relation == "between" else [second]
+                if relation not in (*RELATIONS, "between") or not {first, *beside} <= known:
+                    raise ValueError(f"{level['id']}: {first} {relation} {second}")
+        if also & listed:
+            raise ValueError(f"{level['id']}: {sorted(also & listed)} already belong to the level")
     ids = {level["id"] for level in definition["levels"]}
     if not set(definition["regions"].values()) <= ids:
         raise ValueError(f"Unknown level in regions: {sorted(set(definition['regions'].values()) - ids)}")
@@ -139,6 +145,35 @@ def choose(case, commit, side, definition):
                     "failed": failures(level["order"], at, definition["order"]["margin_mm"])}
                 break
     return chosen
+
+
+def others(level, labels, tissue, beside, at, definition):
+    """The section's other structures that pass every check, and why each of the rest does not."""
+    selection, drawn, refused = definition["selection"], [], {}
+    for name in at:
+        if name in (*level["anchors"], *level["needs"]):
+            continue
+        codes = definition["structures"][name]
+        mask = np.isin(labels, codes)
+        area = float((mask & tissue).sum()) * donor_sections.LOW_RES_MM ** 2
+        share = (mask & tissue).sum() / mask.sum()
+        agreement = donor_sections.neighbour_agreement(labels, beside, codes, selection)
+        relations = [relation for relation in level["also"] if relation[0] == name]
+        reasons = []
+        if area < selection["min_area_mm2"]:
+            reasons.append(f"{area:.2f} mm²")
+        if share < selection["min_on_tissue"]:
+            reasons.append(f"on tissue {share:.2f}")
+        if agreement < selection["min_neighbour_agreement"]:
+            reasons.append(f"neighbour agreement {agreement:.2f}")
+        if not relations:
+            reasons.append("no relation in the source")
+        reasons += failures(relations, at, definition["order"]["margin_mm"])
+        if reasons:
+            refused[name] = ", ".join(reasons)
+        else:
+            drawn.append(name)
+    return drawn, refused
 
 
 def choose_all(definition):
@@ -247,14 +282,22 @@ def build_level(level, found, case, donor, definition):
     image = Image.open(donor_sections.raw(case, commit, f"{high}/slices_LFB/slice_{section:02d}.webp")).convert("RGB")
     matrix = np.loadtxt(donor_sections.raw(case, commit, f"{high}/matrix.txt"))
     mm, D = donor_sections.display_frame(matrix, donor_sections.mri_affine(case, commit), "axial")
-    across = np.linalg.inv(matrix) @ np.loadtxt(low / "matrix.txt")
+    low_matrix = np.loadtxt(low / "matrix.txt")
+    across = np.linalg.inv(matrix) @ low_matrix
 
     def to_high(points):
         full = np.column_stack([points, np.full(len(points), section), np.ones(len(points))])
         return (full @ across.T)[:, :2]
 
-    listed = {name: definition["structures"][name] for name in (*level["anchors"], *level["needs"])}
-    picture, drawn, field, evidence = plate(image, tissue_low, labels, listed, to_high, mm, D, config)
+    maps = [low / f"slices_labels_npz/slice_{number:02d}.npz" for number in (section - 1, section + 1)]
+    beside = [np.load(path)["data"] for path in maps if path.exists()]
+    at = centroids(labels, definition["structures"],
+                   *donor_sections.display_frame(low_matrix, donor_sections.mri_affine(case, commit), "axial"),
+                   donor["side"])
+    also, refused = others(level, labels, tissue_low, beside, at, definition)
+    shown = {name: definition["structures"][name] for name in (*level["anchors"], *level["needs"], *also)}
+    picture, drawn, field, evidence = plate(image, tissue_low, labels, shown, to_high, mm, D, config)
+    evidence["not_drawn"].update(refused)
     if lost := set(level["anchors"]) & set(evidence["not_drawn"]):
         raise ValueError(f"{level['id']}: {', '.join(f'{name} {evidence['not_drawn'][name]}' for name in sorted(lost))}")
     # Numbered as they are read: from the front of the brainstem to the back.

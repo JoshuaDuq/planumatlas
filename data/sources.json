@@ -2992,7 +2992,7 @@
     },
     {
       "path": "data/brainstem-sections.json",
-      "sha256": "a8fb6adbea8de5147540d4666c5e8aed8af2def1a6cc51527ebf5a7c31cef0fa",
+      "sha256": "bfe5be9f746ec188d09a117f15c6f089a2914ad3ff06e4711416c66a05d3e871",
       "derived_from": [
         {
           "url": "https://github.com/UCL/BrainAtlas-P41-16/tree/9c29e15e2eef6db902296f53de636d57fc5aa6a1"

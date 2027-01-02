@@ -35,6 +35,37 @@ export interface BrainstemLevel {
   structures: BrainstemStructure[];
 }
 
+/** The smallest structure whose outline holds a picture point; a hole in an outline is outside it. */
+export function structureAt(
+  structures: readonly BrainstemStructure[],
+  x: number,
+  y: number,
+): string | null {
+  let found: string | null = null;
+  let smallest = Infinity;
+  for (const { id, outline } of structures) {
+    let inside = false;
+    let area = 0;
+    for (const contour of outline.split('M').slice(1)) {
+      const points = contour
+        .replace('Z', '')
+        .split('L')
+        .map((point) => point.split(',').map(Number) as [number, number]);
+      let [fromX, fromY] = points.at(-1)!;
+      for (const [toX, toY] of points) {
+        // A hole runs the other way around, so its area is taken off.
+        area += (fromX * toY - toX * fromY) / 2;
+        if (fromY > y !== toY > y && x < fromX + ((y - fromY) / (toY - fromY)) * (toX - fromX)) {
+          inside = !inside;
+        }
+        [fromX, fromY] = [toX, toY];
+      }
+    }
+    if (inside && Math.abs(area) < smallest) [found, smallest] = [id, Math.abs(area)];
+  }
+  return found;
+}
+
 /** A region as the index names it, without its side. */
 export function brainstemKey(region: Region): string {
   const code = donorCode(region);

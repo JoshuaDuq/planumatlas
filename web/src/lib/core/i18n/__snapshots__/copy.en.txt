@@ -2988,7 +2988,7 @@
   "outlineJoined": "The outline joins that donor’s own labels for this region’s parts, drawn on this section.",
   "stain": "Luxol fast blue (myelin)",
   "plane": {
-   "coronal": "Coronal section",
+   "coronal": "Coronal section from behind",
    "axial": "Axial section",
    "sagittal": "Sagittal section"
   },
@@ -3029,6 +3029,8 @@
    "periaqueductal_gray": "Periaqueductal grey",
    "substantia_nigra": "Substantia nigra",
    "crus_cerebri": "Crus cerebri",
+   "inferior_colliculus": "Inferior colliculus central nucleus",
+   "scp_decussation": "Decussation of the superior cerebellar peduncles",
    "medial_lemniscus": "Medial lemniscus",
    "mlf": "Medial longitudinal fasciculus",
    "mesencephalic_trigeminal": "Mesencephalic trigeminal nucleus",

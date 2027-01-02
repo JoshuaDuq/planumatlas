@@ -188,7 +188,7 @@
     new Map(
       onSections?.results
         .filter(({ exact }) => exact || !openable)
-        .map((result) => [`section:${result.structure}`, result]),
+        .map((result) => [`section:${result.structure ?? result.level}`, result]),
     ),
   );
   /** And the structures of the tree whose definition has them. */

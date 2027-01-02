@@ -2,7 +2,7 @@
   A donor section on its black slide: the picture, the outlines the caller draws over it, the
   orientation letters, a scale bar and the zoom. It opens on the whole field; the buttons or a pinch
   zoom up to 4×, and a drag moves the zoomed view. The buttons zoom on `target` until the reader has
-  moved the view. The picture is an image and takes no focus: from a zoom button, the arrow keys move
+  moved the view, and again once it changes. The picture is an image and takes no focus: from a zoom button, the arrow keys move
   the zoomed view, so a button at its limit is `aria-disabled` and keeps its place in the Tab order.
 -->
 <script lang="ts">
@@ -21,6 +21,8 @@
     picture,
     plate,
     target,
+    name = null,
+    onpress,
     outlines,
   }: {
     lang: Language;
@@ -28,14 +30,20 @@
     label: string;
     picture: ImageBitmap;
     plate: { pixels: number; field_mm: number; up: 'S' | 'A'; right: 'R' | 'A' };
-    /** The picture pixel the zoom buttons zoom on. */
-    target: { x: number; y: number };
+    /** The picture pixel the zoom buttons zoom on; without one, the centre of the view. */
+    target: { x: number; y: number } | null;
+    /** A name written under or over a picture pixel, inside the frame. */
+    name?: { text: string; x: number; y: number } | null;
+    /** A click or a tap, at a picture pixel. */
+    onpress?: (x: number, y: number) => void;
     /** What is drawn over the picture, in its pixels, given how many of them one CSS pixel covers. */
     outlines: Snippet<[number]>;
   } = $props();
 
   const OPPOSITE = { R: 'L', A: 'P' } as const;
   const MAX_ZOOM = 4;
+  /** How far a pointer moves, in CSS pixels, before it drags: a finger is never quite still. */
+  const DRAG_START = 4;
   /** The share of the shown field an arrow key moves the view by, right and down. */
   const PAN_KEYS: Record<string, readonly [number, number]> = {
     ArrowLeft: [-0.25, 0],
@@ -56,6 +64,11 @@
   /** Whether a drag, a pinch or an arrow key has moved the view since it last showed the whole plate. */
   let moved = false;
   const pointers = new Map<number, { x: number; y: number }>();
+  /** Whether the pointers now down have dragged or pinched, and so press nothing. */
+  let dragged = false;
+  $effect(() => {
+    if (target) moved = false;
+  });
 
   /** The square of plate pixels in view. */
   const view = $derived({
@@ -65,6 +78,13 @@
   });
   const shownMm = $derived(plate.field_mm / zoom);
   const barMm = $derived(scaleBarMm(shownMm));
+  /** Where the name stands, in shares of the frame, or null while its pixel is out of view. */
+  const named = $derived.by(() => {
+    if (!name) return null;
+    const x = (name.x - view.x) / view.width;
+    const y = (name.y - view.y) / view.width;
+    return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { text: name.text, x, y } : null;
+  });
 
   // The canvas matches the frame's device pixels, so the browser never resamples the drawn view.
   $effect(() => {
@@ -110,9 +130,9 @@
     setView(next, x + (centre.x - x) * kept, y + (centre.y - y) * kept);
   }
 
-  /** A zoom button's step: on the label, or on the view's centre once the reader has moved the view. */
+  /** A zoom button's step: on the target, or on the view's centre once the reader has moved the view. */
   function zoomStep(factor: number) {
-    if (moved) zoomBy(factor);
+    if (moved || !target) zoomBy(factor);
     else setView(zoom * factor, target.x, target.y);
   }
 
@@ -133,6 +153,7 @@
   }
 
   function onpointerdown(event: PointerEvent) {
+    dragged = pointers.size > 0;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     frame!.setPointerCapture(event.pointerId);
   }
@@ -142,6 +163,8 @@
     const last = pointers.get(event.pointerId);
     if (!last) return;
     const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1];
+    dragged ||= Math.hypot(event.clientX - last.x, event.clientY - last.y) >= DRAG_START;
+    if (!dragged) return;
     moved = zoom > 1;
     if (other) {
       const before = Math.hypot(last.x - other.x, last.y - other.y);
@@ -158,7 +181,10 @@
   }
 
   function onpointerend(event: PointerEvent) {
-    pointers.delete(event.pointerId);
+    const pressed = pointers.delete(event.pointerId) && !dragged && event.type === 'pointerup';
+    if (!pressed || event.button !== 0) return;
+    const { x, y } = platePoint(event.clientX, event.clientY);
+    onpress?.(x, y);
   }
 
   // A trackpad pinch arrives as a wheel event with ctrlKey; a plain wheel scrolls the panel.
@@ -198,6 +224,17 @@
         {withUnit(decimal(barMm, barMm < 1 ? 1 : 0, lang), 'mm', lang)}
       </span>
       <span class="rule" style:width="{(barMm / shownMm) * 100}%"></span>
+      {#if named}
+        <!-- Shifted left by its own share of the width, it never leaves the frame. -->
+        <span
+          class={['name', named.y > 0.7 && 'above']}
+          style:left="{named.x * 100}%"
+          style:top="min({named.y * 100}%, 100% - 3rem)"
+          style:--shift="{-named.x * 100}%"
+        >
+          {named.text}
+        </span>
+      {/if}
       <span class="edge" data-edge="top">{marks[plate.up]}</span>
       <span class="edge" data-edge="right">{marks[plate.right]}</span>
       <span class="edge" data-edge="left">{marks[OPPOSITE[plate.right]]}</span>
@@ -270,6 +307,17 @@
     }
     .plate-marks > span {
       position: absolute;
+    }
+    .name {
+      max-width: 100%;
+      padding: 0 var(--space-1);
+      letter-spacing: 0;
+      white-space: nowrap;
+      translate: var(--shift) 7px;
+    }
+    /* Over its pixel, and over the zoom and the scale bar. */
+    .name.above {
+      translate: var(--shift) calc(-100% - 7px);
     }
     [data-edge='top'] {
       top: 2px;

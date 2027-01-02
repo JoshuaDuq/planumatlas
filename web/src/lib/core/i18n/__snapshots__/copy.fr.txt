@@ -2988,7 +2988,7 @@
   "outlineJoined": "Le contour réunit les étiquettes de ce donneur pour les parties de cette région, tracées sur cette coupe.",
   "stain": "Luxol fast blue (myéline)",
   "plane": {
-   "coronal": "Coupe coronale",
+   "coronal": "Coupe coronale, vue de derrière",
    "axial": "Coupe axiale",
    "sagittal": "Coupe sagittale"
   },
@@ -3027,8 +3027,10 @@
    "red_nucleus": "Noyau rouge",
    "superior_colliculus": "Colliculus supérieur",
    "periaqueductal_gray": "Substance grise périaqueducale",
-   "substantia_nigra": "Substantia nigra",
+   "substantia_nigra": "Substance noire",
    "crus_cerebri": "Pied du pédoncule cérébral",
+   "inferior_colliculus": "Noyau central du colliculus inférieur",
+   "scp_decussation": "Décussation des pédoncules cérébelleux supérieurs",
    "medial_lemniscus": "Lemnisque médial",
    "mlf": "Faisceau longitudinal médial",
    "mesencephalic_trigeminal": "Noyau mésencéphalique du trijumeau",
@@ -3047,7 +3049,7 @@
    "inferior_vestibular": "Noyau vestibulaire inférieur",
    "ventral_cochlear": "Noyau cochléaire ventral",
    "inferior_cerebellar_peduncle": "Pédoncule cérébelleux inférieur",
-   "inferior_olive": "Noyau olivaire inférieur principal",
+   "inferior_olive": "Olive inférieure, noyau principal",
    "hypoglossal": "Noyau hypoglosse",
    "dorsal_vagal": "Noyau moteur dorsal du vague",
    "solitary": "Noyau solitaire",
@@ -3057,6 +3059,10 @@
    "external_cuneate": "Noyau cunéiforme externe"
   },
   "otherNames": {
+   "substantia_nigra": [
+    "Substantia nigra",
+    "Locus niger"
+   ],
    "crus_cerebri": [
     "Crus cérébral"
    ],
@@ -3064,6 +3070,7 @@
     "Noyau cochléaire antérieur"
    ],
    "inferior_olive": [
+    "Noyau olivaire inférieur principal",
     "Olive bulbaire"
    ],
    "solitary": [

@@ -6,6 +6,7 @@ import {
   brainstemLevelOf,
   parseBrainstemIndex,
   parseBrainstemLevel,
+  structureAt,
   type BrainstemLevel,
 } from './brainstem-sections.ts';
 import { mayHaveDonorTissue } from './donor-region.ts';
@@ -66,6 +67,29 @@ test('a malformed index or level is refused', () => {
     { ...LEVEL, structures: [{ ...LEVEL.structures[0], at: [2, 1441] }] },
   ])
     expect(() => parseBrainstemLevel(broken, 'medulla')).toThrow('medulla is malformed');
+});
+
+test('the smallest structure that holds a point is the one there, and a hole belongs to none', () => {
+  const square = (from: number, to: number) =>
+    `M${from},${from}L${to},${from}L${to},${to}L${from},${to}Z`;
+  const structures = [
+    { id: 'small', outline: square(10, 20), at: [15, 15] },
+    { id: 'large', outline: square(0, 100) + square(40, 60), at: [30, 30] },
+  ] as BrainstemLevel['structures'];
+  for (const listed of [structures, structures.toReversed()]) {
+    expect(structureAt(listed, 15, 15)).toBe('small');
+    expect(structureAt(listed, 30, 30)).toBe('large');
+    expect(structureAt(listed, 50, 50)).toBeNull();
+    expect(structureAt(listed, 120, 15)).toBeNull();
+  }
+});
+
+test('the number of every published structure stands on that structure', () => {
+  for (const id of parseBrainstemIndex(published('index.json')).levels)
+    for (const structure of parseBrainstemLevel(published(`${id}.json`), id).structures)
+      expect(structureAt([structure], structure.at[0] + 0.5, structure.at[1] + 0.5)).toBe(
+        structure.id,
+      );
 });
 
 test('every published level and structure is named in both languages', () => {
