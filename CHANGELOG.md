@@ -170,6 +170,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   laptop at 300% zoom.
 - A section opened over the **Visual field map** shows both hemispheres in their anatomical position, with the
   correct side letters. Closing it restores the view of the map.
+- The lesion report gives the whole volume of a simulated lesion near the surface of the brain. A sphere of
+  30 mm radius over the left temporal lobe read 75 cm³ instead of 113 cm³. The tissue around a coordinate at
+  the surface is corrected in the same way.
 - **Statistics…** on a T1 scan warns when the top or bottom of the brain may lie outside the 256 mm that are
   segmented, and when a background left at 0 in a standardised scan may be read as tissue.
 - A scan on which CerebNet fails for part of the cerebellum opens without lobules and says so. That part was

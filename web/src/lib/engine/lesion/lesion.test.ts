@@ -102,8 +102,9 @@ test('reads each region from its own atlas volume, and the aseg from the tissue 
       ['wmparc:left:3001', 2],
     ]),
   );
-  assert.deepEqual(measured.tissue, { cortex: 1, white: 0, deep: 1, fluid: 0, outside: 1 });
-  assert.equal(measured.volume, 3);
+  // Seven points lie within 1 mm of the centre, four of them beside the one row of voxels.
+  assert.deepEqual(measured.tissue, { cortex: 1, white: 0, deep: 1, fluid: 0, outside: 5 });
+  assert.equal(measured.volume, 7);
 });
 
 test('names the tissue at the centre, and the tissue class of each region it reaches', async () => {

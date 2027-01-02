@@ -33,7 +33,7 @@ The published anatomies are `sub_013` of the MGH Connectome Diffusion Microstruc
 
 A voxel belongs to the sphere when its centre lies within the radius $r$ of the centre $\mathbf{c}$, in surface RAS (right, anterior, superior) millimetres. For each region we report the volume inside, $V_\text{inside}$, and the share $V_\text{inside}/V_\text{whole}$ of the region's total volume in the same label grid.
 
-Tissue classes come from the labels of `aparc.a2009s+aseg`: cortex, white matter (with the corpus callosum and white-matter hypointensities), cerebrospinal fluid, brainstem, cerebellar cortex and deep grey matter, which contains the remaining labelled structures. On a scan with an [outlined lesion](lesions-in-a-scan.md), the lesion is a further class. Unlabelled voxels are counted as outside the brain. Arterial territories are the exception to the share above: each is reported as a fraction of the lesion volume that lies in any territory.
+Tissue classes come from the labels of `aparc.a2009s+aseg`: cortex, white matter (with the corpus callosum and white-matter hypointensities), cerebrospinal fluid, brainstem, cerebellar cortex and deep grey matter, which contains the remaining labelled structures. On a scan with an [outlined lesion](lesions-in-a-scan.md), the lesion is a further class. Unlabelled voxels, and the part of the sphere beyond the label grid, are counted as outside the brain. Arterial territories are the exception to the share above: each is reported as a fraction of the lesion volume that lies in any territory.
 
 ### Functions
 

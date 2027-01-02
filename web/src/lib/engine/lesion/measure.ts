@@ -22,11 +22,17 @@ function requireRadius(radius: number): void {
   }
 }
 
-/** The stored values of the voxels whose centres lie within the sphere, with how many of each. */
-export function voxelsInSphere(volume: Volume, { centre, radius }: Sphere): Map<number, number> {
+/**
+ * The stored values of the voxels whose centres lie within the sphere, with how many of each, and how
+ * many more the sphere would hold if the grid, which is cropped to the brain, went on.
+ */
+function latticeInSphere(
+  volume: Volume,
+  { centre, radius }: Sphere,
+): { counts: Map<number, number>; beyond: number } {
   requireRadius(radius);
   const toRas = new Matrix4().fromArray(volume.inverse).invert();
-  const [nx, ny] = volume.shape;
+  const [nx, ny, nz] = volume.shape;
   // The sphere's bounding box in voxel indices: its eight corners through the inverse affine.
   const low = [Infinity, Infinity, Infinity];
   const high = [-Infinity, -Infinity, -Infinity];
@@ -39,8 +45,9 @@ export function voxelsInSphere(volume: Volume, { centre, radius }: Sphere): Map<
       high[axis] = Math.max(high[axis]!, voxel[axis]!);
     }
   }
-  const from = low.map((value) => Math.max(0, Math.ceil(value)));
-  const to = high.map((value, axis) => Math.min(volume.shape[axis]! - 1, Math.floor(value)));
+  const from = low.map(Math.ceil);
+  const to = high.map(Math.floor);
+  let beyond = 0;
   const counts = new Map<number, number>();
   const point = new Vector3();
   const r2 = radius * radius;
@@ -52,11 +59,19 @@ export function voxelsInSphere(volume: Volume, { centre, radius }: Sphere): Map<
           dy = point.y - centre[1],
           dz = point.z - centre[2];
         if (dx * dx + dy * dy + dz * dz > r2) continue;
+        if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) {
+          beyond++;
+          continue;
+        }
         const value = volume.data[x + nx * (y + ny * z)]!;
         counts.set(value, (counts.get(value) ?? 0) + 1);
       }
-  return counts;
+  return { counts, beyond };
 }
+
+/** The stored values of the voxels whose centres lie within the sphere, with how many of each. */
+export const voxelsInSphere = (volume: Volume, sphere: Sphere): Map<number, number> =>
+  latticeInSphere(volume, sphere).counts;
 
 /** How many voxels hold each stored value, the values in the order the volume first stores them. */
 export function labelTotals(volume: Volume): Map<number, number> {
@@ -151,15 +166,16 @@ export function tissueAt(
   return { tissue: tissueClass(label), region: label.region_id };
 }
 
-/** The mm³ of each tissue inside the sphere, on a volume of FreeSurfer labels. */
+/** The mm³ of each tissue inside the sphere, on a volume of FreeSurfer labels; beyond its grid is outside. */
 export function tissueInSphere(
   volume: Volume,
   labels: readonly MeasuredLabel[],
   sphere: Sphere,
 ): LesionTissue {
   const voxel = voxelMm3(volume);
-  const tissue: LesionTissue = { cortex: 0, white: 0, deep: 0, fluid: 0, outside: 0 };
-  for (const [value, count] of voxelsInSphere(volume, sphere)) {
+  const { counts, beyond } = latticeInSphere(volume, sphere);
+  const tissue: LesionTissue = { cortex: 0, white: 0, deep: 0, fluid: 0, outside: beyond * voxel };
+  for (const [value, count] of counts) {
     const key = tissueClass(labelOf(labels, value));
     tissue[key] = (tissue[key] ?? 0) + count * voxel;
   }
