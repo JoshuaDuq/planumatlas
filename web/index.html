@@ -101,6 +101,38 @@
         document.querySelector('meta[name="theme-color"]').setAttribute('content', surfaces[theme]);
       })();
     </script>
+    <!--
+      A startup script that does not arrive leaves no app to say so. The browser reports it on the
+      module's own element, whichever of its imports was lost; the event does not bubble.
+    -->
+    <script>
+      addEventListener(
+        'error',
+        function (event) {
+          var source = event.target;
+          if (source.tagName !== 'SCRIPT' || source.type !== 'module') return;
+          if (new URL(source.src).origin !== origin || document.getElementById('start-failure'))
+            return;
+          var french = document.documentElement.lang === 'fr';
+          var alert = document.createElement('div');
+          alert.id = 'start-failure';
+          alert.setAttribute('role', 'alert');
+          var text = document.createElement('p');
+          text.textContent = french
+            ? 'Planum n’a pas pu être téléchargé. Vérifiez la connexion et rechargez.'
+            : 'Planum could not be downloaded. Check the connection and reload.';
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = french ? 'Recharger' : 'Reload';
+          button.onclick = function () {
+            location.reload();
+          };
+          alert.append(text, button);
+          document.getElementById('app').append(alert);
+        },
+        true,
+      );
+    </script>
   </head>
   <body>
     <!--

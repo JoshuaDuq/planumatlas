@@ -159,4 +159,25 @@
     margin: 0 0 1rem;
     color: var(--danger);
   }
+  /* The head script's message, in the place of an app that did not arrive. */
+  #start-failure {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    gap: 1rem;
+    place-content: center;
+    justify-items: center;
+    padding: 1.5rem;
+    color: var(--text-primary);
+    font: 400 1rem/1.6 var(--font-ui);
+    text-align: center;
+  }
+  #start-failure button {
+    min-height: var(--control-height);
+    padding: 0 1rem;
+    border-radius: var(--radius-control);
+    background: var(--primary-fill);
+    color: var(--primary-ink);
+    cursor: pointer;
+  }
 }
