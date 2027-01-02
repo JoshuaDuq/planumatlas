@@ -64,13 +64,21 @@ test('the phone: the sheet tells the stage, focus survives the resize, the focus
   await expect(summary).toBeFocused();
   expect(await app.hash()).toContain('destrieux:left:38');
 
-  // At 320 px the page does not scroll sideways and the last tab shows.
+  // At 320 px the page does not scroll sideways. The back row stands in for the tabs over an open
+  // region, and the last tab shows once back in the list.
+  const overflow = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  const lastTab = page.getByRole('tab', { name: 'Tracts', exact: true });
   await page.setViewportSize({ width: 320, height: 640 });
-  await expect(page.getByRole('tab', { name: 'Tracts', exact: true })).toBeVisible();
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
+  const back = page.getByRole('button', { name: 'Back to Anatomy' });
+  await expect(back).toBeVisible();
+  await expect(lastTab).toBeHidden();
+  expect(await overflow()).toBe(0);
+  await back.click();
+  await expect(lastTab).toBeVisible();
+  expect(await overflow()).toBe(0);
 
   // Back to a desktop: the sheet is gone, so the stage is no longer covered.
   await page.setViewportSize({ width: 1280, height: 800 });
