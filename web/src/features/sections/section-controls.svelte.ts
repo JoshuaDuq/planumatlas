@@ -151,7 +151,9 @@ export function createSectionControls({
       }
       face();
     } catch (error) {
-      report(error);
+      // The reader closed this cut or chose another plane: its failure is not theirs to read.
+      if (choice === choices) report(error);
+      else console.error(error);
     } finally {
       // Also after a failure, so the bar says why instead of preparing for ever; and only for the latest
       // choice, so an overtaken one cannot end a newer plane's preparation.

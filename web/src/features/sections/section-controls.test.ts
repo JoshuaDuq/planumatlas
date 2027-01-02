@@ -159,6 +159,21 @@ test('Close goes back to the whole brain and forgets a plane being prepared', as
   expect(onClosed).toHaveBeenCalledOnce();
 });
 
+test('a cut closed while it was prepared does not say that its download failed', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const controls = build();
+  const preparing = deferred<boolean>();
+  cut.mockImplementationOnce(() => preparing.promise);
+  const choosing = controls.choose('coronal');
+  await controls.close();
+  const lost = new Error('offline');
+  preparing.reject(lost);
+  await choosing;
+  expect(controls.state.mode).toBe('off');
+  expect(controls.failure).toBeNull();
+  expect(logged).toHaveBeenCalledWith(lost);
+});
+
 test('a plane chosen while the cut closes keeps the scene that follows a close from replacing it', async () => {
   const controls = build();
   await controls.choose('axial');
