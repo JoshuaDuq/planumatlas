@@ -96,6 +96,8 @@ export interface Departure {
   region: string | null;
   /** A simulated lesion was placed. */
   lesion: boolean;
+  /** The reader's own maps, by title: a link cannot carry their files. */
+  overlays: string[];
   /** The display the open circuit or map set. */
   display: (keyof LinkState)[];
   /** The open deficit hid the internal anatomy. */
@@ -171,7 +173,10 @@ export interface LinksOptions {
   /** The reader's highlights, which the link carries and a link replaces. */
   highlights: Pick<HighlightsStore, 'list' | 'status' | 'replace'>;
   /** The overlays, of which the link carries the NeuroVault images. */
-  userMap: Pick<UserMapStore, 'available' | 'linked' | 'heldColor' | 'place' | 'removeLinked'>;
+  userMap: Pick<
+    UserMapStore,
+    'available' | 'linked' | 'listed' | 'heldColor' | 'place' | 'removeLinked' | 'setSurface'
+  >;
   /** The anatomy's published coordinate spaces, or null when it publishes none. */
   coordinates: Pick<Coordinates, 'metadata' | 'map'> | null;
   /** The writer from `createLink`: hold, release, schedule and cancel. */
@@ -411,10 +416,7 @@ export function createLinks({
         strokeCases.heldOpacity ??
         (circuit && current.lesson.route ? hooks.routeOpacity() : null) ??
         current.cortexOpacity,
-      surfaceColor:
-        strokeCases.heldColor ??
-        (neurovault.length ? userMap.heldColor : null) ??
-        current.surfaceColor,
+      surfaceColor: strokeCases.heldColor ?? userMap.heldColor ?? current.surfaceColor,
       // A coordinate's sphere travels as the coordinate; its landing is the field's to find again.
       lesion:
         lesion.sphere && !lesion.coordinate
@@ -491,6 +493,9 @@ export function createLinks({
         region &&
         `${labelOf(region, lang)?.name ?? region.label}, ${t(lang, 'sides').words[region.hemisphere]}`,
       lesion: state.lesion != null,
+      overlays: userMap.listed
+        .filter(({ image, state }) => image === null && state.status === 'ready')
+        .map(({ title }) => title),
       display: setByLesson(state),
       hidInternal: hooks.hidInternal(),
       turned: state.orbit != null,
@@ -640,9 +645,10 @@ export function createLinks({
     });
   }
 
-  /** What the subject left had and this one lacks, by name, and the selection and lesion left there. */
+  /** What the subject left had and this one lacks, by name, and the selection, lesion and maps left there. */
   function sayLeft(
-    { subject, items, region, lesion: placed }: Departure,
+    // A page from before a deploy wrote no `overlays`.
+    { subject, items, region, lesion: placed, overlays = [] }: Departure,
     notApplied: readonly string[],
   ) {
     const { lang } = session.state;
@@ -681,6 +687,7 @@ export function createLinks({
         : []),
       ...(region && !model.state.selectedRegion ? [copy.deselected(region)] : []),
       ...(placed && !lesion.sphere ? [copy.lesionRemoved] : []),
+      ...(overlays.length ? [copy.overlayRemoved(listed(overlays, lang))] : []),
     ].join(' ');
     if (text) session.notify({ kind: 'info', text });
   }
@@ -742,6 +749,10 @@ export function createLinks({
       hooks.keepTracts(valid.keepTracts ?? false);
       // A link is a whole scene: one without names takes them off.
       session.setNamesShown(valid.namesShown ?? false);
+      // Nor does a link carry these paints or the surface; they would cover the scene it names.
+      session.setConnectivitySeed(null);
+      session.setDisorderShown(null);
+      userMap.setSurface('pial');
       hooks.chooseExplorer(valid.explorer ?? 'anatomy');
       if (valid.selectedRegion) session.leaveTract();
       session.setFunction(valid.selectedFunction ?? null);

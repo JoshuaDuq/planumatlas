@@ -113,6 +113,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 ### Fixed
 
 - A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
+- A change of **Subject** names an overlay read from a file that it removes, and keeps the colour that was
+  under the overlay.
+- A link opened in a tab where disorder effects or connectivity are painted shows the colour it names, on the
+  pial surface.
 - **Practice** hides tracts kept on other tabs during a round. It is not offered once an overlay, a simulated
   lesion or a stroke case is drawn while a set is being chosen.
 - When a script of the page cannot be downloaded, a message with **Reload** replaces the empty page.

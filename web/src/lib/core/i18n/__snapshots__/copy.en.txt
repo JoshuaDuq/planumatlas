@@ -1471,6 +1471,10 @@
    "[\"\"] → \"Selection cleared: .\""
   ],
   "lesionRemoved": "Simulated lesion removed.",
+  "overlayRemoved": [
+   "[\"Alpha\"] → \"Overlay removed: Alpha. Choose the file again to draw it on this subject.\"",
+   "[\"\"] → \"Overlay removed: . Choose the file again to draw it on this subject.\""
+  ],
   "fields": {
    "anatomy": "subject",
    "atlas": "atlas",

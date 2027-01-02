@@ -205,6 +205,24 @@ function setup(
   };
 }
 
+const summary = {
+  shape: [97, 115, 97] as [number, number, number],
+  voxelMm: [2, 2, 2] as [number, number, number],
+  range: [-5, 8] as [number, number],
+  binary: false,
+  intent: 5,
+  description: '',
+  volumes: 1,
+  secondsPerVolume: null,
+  cortexCovered: 1,
+};
+
+/** Settle the map a slot's engine is asked for. */
+async function settle({ engine }: ReturnType<typeof setup>, slot: number) {
+  await expect.poll(() => engine.userMap.maps[slot]!.loading).toBe(true);
+  engine.userMap.maps[slot]!.settle(summary);
+}
+
 describe('writing the link', () => {
   it('LINK-02 names the language as well, in French too', () => {
     const { links, calls } = setup({ lang: 'fr' });
@@ -427,6 +445,38 @@ describe('another subject', () => {
       });
     },
   );
+
+  describe('with the reader’s own map drawn', () => {
+    /** The individual's brain in its networks' colours, under a map read from a file. */
+    async function mapped(to: string, lang: 'en' | 'fr' = 'en') {
+      const from = setup();
+      from.session.setLang(lang);
+      await from.engine.sections.setSurfaceColor('network');
+      const own = from.userMap.add(new File([new Uint8Array(4)], 'mine.nii'));
+      await settle(from, 0);
+      await own;
+      const [map] = from.userMap.maps;
+      map!.setSettings({ ...map!.settings, threshold: 3 });
+      expect(from.engine.model.settings.surfaceColor).toBe('tissue');
+      return choose(from, to);
+    }
+
+    it('LINK-06 names the map left behind, and opens on the colour it covered', async () => {
+      const { engine, session } = await mapped('mni152');
+      expect(engine.model.settings.surfaceColor).toBe('network');
+      expect(session.state.notice).toMatchObject({
+        kind: 'info',
+        text: 'Overlay removed: mine. Choose the file again to draw it on this subject.',
+      });
+    });
+
+    it('LINK-06 names it in French', async () => {
+      const { session } = await mapped('mni152', 'fr');
+      expect(session.state.notice?.text).toBe(
+        'Superposition retirée\u202f: mine. Rechoisissez le fichier pour l’afficher sur ce sujet.',
+      );
+    });
+  });
 
   it('LINK-06 takes a published coordinate along, and speaks of no lesion', async () => {
     const from = setup();
@@ -1278,6 +1328,26 @@ describe('a file a link needs that does not download', () => {
 });
 
 describe('what a link leaves unnamed', () => {
+  it.each([
+    ['disorder effects', 'setDisorderShown', 'disorderShown'],
+    ['a region’s connectivity', 'setConnectivitySeed', 'connectivitySeed'],
+  ] as const)(
+    'LINK-11 takes %s off the cortex, so the link’s colour shows',
+    async (_, set, shown) => {
+      const { links, session } = setup();
+      session[set]('destrieux:left:29');
+      await links.restore(decodeState('colors=network'), {});
+      expect(session.state[shown]).toBeNull();
+    },
+  );
+
+  it('LINK-11 draws the cortex on its pial surface again', async () => {
+    const { links, userMap } = setup();
+    userMap.setSurface('white');
+    await links.restore(decodeState('colors=network'), {});
+    expect(userMap.surface).toBe('pial');
+  });
+
   it('LINK-11 puts everything it does not name back to the defaults', async () => {
     const { restore, engine, session, lesson } = restorer();
     await engine.model.setAtlas('hcp-mmp');
@@ -1565,9 +1635,11 @@ describe('a link written on a whole route', () => {
       userMap: {
         available: false,
         linked: [],
+        listed: [],
         heldColor: null,
         place: () => [],
         removeLinked() {},
+        setSurface() {},
       },
       coordinates: null,
       link: createLinkWriter(() => {}),
@@ -1733,17 +1805,6 @@ describe('NeuroVault images in the link', () => {
     } as unknown as CoordinateSpaces,
     map: async () => null,
   };
-  const summary = {
-    shape: [97, 115, 97] as [number, number, number],
-    voxelMm: [2, 2, 2] as [number, number, number],
-    range: [-5, 8] as [number, number],
-    binary: false,
-    intent: 5,
-    description: '',
-    volumes: 1,
-    secondsPerVolume: null,
-    cortexCovered: 1,
-  };
   /** neurovault.org, answering every image; while `down`, its answers carry no CORS header. */
   function neurovault() {
     const site = { down: false, fileGone: false, name: 'lh.nii.gz' };
@@ -1769,11 +1830,6 @@ describe('NeuroVault images in the link', () => {
     const answers = neurovault();
     return Object.assign(setup({}, undefined, { coordinates: spaces, hooks }), { answers });
   };
-  /** Settle the map a slot's engine is asked for. */
-  async function settle({ engine }: ReturnType<typeof setup>, slot: number) {
-    await expect.poll(() => engine.userMap.maps[slot]!.loading).toBe(true);
-    engine.userMap.maps[slot]!.settle(summary);
-  }
   afterEach(() => vi.unstubAllGlobals());
 
   it('NVLT-13 opens a link’s image without holding up the scene, keeping it in the link meanwhile', async () => {

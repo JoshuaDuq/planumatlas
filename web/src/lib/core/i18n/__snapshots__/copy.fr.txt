@@ -1471,6 +1471,10 @@
    "[\"\"] → \"Sélection effacée<NNBSP>: .\""
   ],
   "lesionRemoved": "Lésion simulée retirée.",
+  "overlayRemoved": [
+   "[\"Alpha\"] → \"Superposition retirée<NNBSP>: Alpha. Rechoisissez le fichier pour l’afficher sur ce sujet.\"",
+   "[\"\"] → \"Superposition retirée<NNBSP>: . Rechoisissez le fichier pour l’afficher sur ce sujet.\""
+  ],
   "fields": {
    "anatomy": "sujet",
    "atlas": "atlas",

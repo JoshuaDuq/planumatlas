@@ -78,9 +78,11 @@ function build({ announce }: { announce: boolean }) {
         userMap: {
           available: false,
           linked: [],
+          listed: [],
           heldColor: null,
           place: () => [],
           removeLinked() {},
+          setSurface() {},
         },
         coordinates: null,
         link: createLink({ engine, view, lesion, strokeCases, write: () => {} }),
