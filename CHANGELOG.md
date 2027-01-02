@@ -175,6 +175,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   as a third axis.
 - A file opened in **Overlay** after a NeuroVault image is replaced or removed is no longer read in the
   template of that image.
+- The README of a scan archive lists the lesion mask file and the TractSeg folder among the names it holds.
 
 ## [0.2.0] - 2026-12-26
 
