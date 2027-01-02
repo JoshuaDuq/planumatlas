@@ -413,7 +413,19 @@ def test_an_output_the_report_predates_is_recorded_only_when_declared(tmp_path, 
         prepare.obtain_subject(config, {"sources": []})
 
 
-@pytest.mark.parametrize("anatomy", ["cdmd"])
+@pytest.mark.parametrize("linux", [True, False])
+def test_a_reconstruction_is_prepared_with_the_build_its_anatomy_declares(tmp_path, monkeypatch, linux):
+    prepare, config = reconstructed(tmp_path, monkeypatch)
+    config["freesurfer_build"] = "macOS-build"
+    config["anatomy"]["reconstruction"]["freesurfer_build"] = "FreeSurfer-test" if linux else "other-build"
+    if linux:
+        prepare.obtain_subject(config, {"sources": []})
+    else:
+        with pytest.raises(SystemExit, match="Expected FreeSurfer other-build, found FreeSurfer-test"):
+            prepare.obtain_subject(config, {"sources": []})
+
+
+@pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
 def test_the_committed_reconstructions_prepare_without_changing_their_record(anatomy):
     from brain_model.sources import read_config
 

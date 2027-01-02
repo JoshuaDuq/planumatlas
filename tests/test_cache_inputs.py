@@ -64,7 +64,7 @@ def test_nextbrain_outputs_of_another_scan_or_option_are_not_reused(tmp_path, mo
     for settings, key, value in (
         (options, "smooth_grad_sigma", options["smooth_grad_sigma"] + 1),
         (options, "smooth_warp_sigma", options["smooth_warp_sigma"] + 1),
-        (config, "freesurfer_build", "another"),
+        (config["anatomy"]["reconstruction"], "freesurfer_build", "another"),
     ):
         with monkeypatch.context() as changed:
             changed.setitem(settings, key, value)

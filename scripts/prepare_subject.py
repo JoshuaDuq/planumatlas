@@ -20,6 +20,7 @@ from brain_model.sources import (
     write_json,
 )
 from brain_model.surfaces.registration import resample_surface_labels
+from scripts.atlas_registration import check_freesurfer_build
 
 PROCEDURE = (
     "scripts/prepare_subject.py: forward nearest-neighbour sphere.reg transfer"
@@ -109,9 +110,8 @@ def record_reconstruction(config, provenance, rerecord=False):
         raise ValueError(f"{settings['input']}: reconstruction input checksum changed")
     if report["input_sha256"] != settings["input_sha256"]:
         raise ValueError("Reconstruction report input checksum differs from configuration")
-    stamp = (directory / "scripts/build-stamp.txt").read_text(encoding="utf-8").strip()
-    if stamp != config["freesurfer_build"] or report["freesurfer_build"] != stamp:
-        raise ValueError("Reconstruction FreeSurfer build differs from configuration")
+    if report["freesurfer_build"] != check_freesurfer_build(directory / "scripts", config):
+        raise ValueError("Reconstruction report FreeSurfer build differs from the build stamp")
     # The report is written when recon-all finishes, so it describes the run's
     # outputs; files that no longer match it are not that run's outputs. One it
     # predates is declared, and then only data/sources.json pins it.

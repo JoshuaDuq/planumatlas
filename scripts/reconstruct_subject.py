@@ -25,8 +25,11 @@ import nibabel as nib
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from brain_model.layers.coordinate_spaces import read_definition, template_space
 from brain_model.sources import ROOT, read_config, sha256, write_json
 from prepare_subject import subject_files
+from scripts.atlas_registration import check_freesurfer_build
+from scripts.register_coordinate_spaces import fetch
 
 # Coarse aseg regions the structures layer exports when the segmentation has them.
 OPTIONAL_ASEG = {31: "left choroid plexus", 63: "right choroid plexus", 85: "optic chiasm"}
@@ -95,6 +98,23 @@ def fetch_input(settings):
     partial.rename(path)
 
 
+def scale_template(config):
+    """The template's pinned T1 at the anatomy's scale: its voxels, and its affine times the scale."""
+    path = ROOT / config["anatomy"]["reconstruction"]["input"]
+    reference = template_space(config)
+    space = next(space for space in read_definition()["spaces"] if space["id"] == reference["space"])
+    template = nib.load(fetch(space, "t1")[0])
+    affine = np.diag([*[reference["scale"]] * 3, 1]) @ template.affine
+    scaled = nib.Nifti1Image(np.asanyarray(template.dataobj), affine, template.header)
+    # Code 2, aligned: scaled, the grid is no longer MNI space's (code 4).
+    scaled.set_sform(affine, 2)
+    scaled.set_qform(affine, 2)
+    partial = path.with_name(f"part-{path.name}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    nib.save(scaled, partial)
+    partial.rename(path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--anatomy", required=True)
@@ -104,13 +124,14 @@ def main():
     config = read_config(args.anatomy)
     anatomy, settings = config["anatomy"], config["anatomy"]["reconstruction"]
     input_path = ROOT / settings["input"]
+    stamp = check_freesurfer_build(args.freesurfer, config)
     if not input_path.exists():
-        fetch_input(settings)
+        if "input_download" in settings:
+            fetch_input(settings)
+        else:
+            scale_template(config)
     if sha256(input_path) != settings["input_sha256"]:
         raise SystemExit(f"{settings['input']} does not match its pinned checksum")
-    stamp = (args.freesurfer / "build-stamp.txt").read_text(encoding="utf-8").strip()
-    if stamp != config["freesurfer_build"]:
-        raise SystemExit(f"Expected FreeSurfer {config['freesurfer_build']}, found {stamp}")
 
     subject, threads = anatomy["id"], str(settings["threads"])
     tree = SUBJECTS / subject

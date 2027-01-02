@@ -143,11 +143,12 @@ anatomies:
     # No stroke_cases: the ARC mean brain's left pallidum lands at Dice 0.645, under the 0.70 floor.
     layers: [networks, networks_17, nextbrain, cerebellar_lobules, white_matter, neurosynth_terms, arterial_territories, cerebellar_functions, coordinate_spaces, striatal_networks, arousal_nuclei, network_matrix, body_map, language_network, atlas_borders, julich_probabilities]
     reconstruction:
+      # The template's T1 (config/coordinate-spaces.yaml) at `template_space.scale`.
       input: data/mni152/input/tpl-MNI152NLin2009cAsym_res-01_T1w_scale-0.90.nii.gz
       input_sha256: cdfcac3b4ffb2d784011fa6793dba16d6ac1b257278f422150af4fc9ba84d48b
       # Reconstructed on Rorqual, not with the pinned macOS install (data/mni152/reconstruction.json).
       freesurfer_build: freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45
-      threads: 4
+      threads: 8
       provenance: reconstruction.json
     # FreeSurfer's classifier put a whole gyral crown in the right superior frontal sulcus
     # (scripts/correct_destrieux.py, docs/features/mni-template.md).
