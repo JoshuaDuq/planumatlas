@@ -166,6 +166,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   The sheet and the colour key say that no thickness is given within 10 mm of it.
 - The colour key leaves the brain more room in a short, wide window, as on a phone held sideways or a
   laptop at 300% zoom.
+- A section opened over the **Visual field map** shows both hemispheres in their anatomical position, with the
+  correct side letters. Closing it restores the view of the map.
 - Closing a section in which a region was isolated shows the whole brain. The view was empty.
 
 ## [0.2.0] - 2026-12-26
