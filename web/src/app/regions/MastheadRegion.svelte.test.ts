@@ -681,6 +681,23 @@ describe('References for this view', () => {
     await expect.poll(() => onScreen().tracts).toBeNull();
   });
 
+  test('SHARE-4 the tracts an exploded brain hides are cited while the Linked MRI draws them', async () => {
+    await shell.open();
+    const { engine, excursions } = shell.app.world!;
+    const source = tractCatalog(engine.tracts.anatomy).source;
+    const mriOpen = vi.spyOn(shell.app.ports, 'mriOpen').mockReturnValue(true);
+    excursions.chooseExplorer('diffusion');
+    await openProvenance();
+    await expect.poll(() => onScreen().tracts?.source).toBe(source);
+    engine.model.setExploded(true);
+    await expect.poll(() => engine.tracts.streamlinesVisible).toBe(false);
+    expect(onScreen().tracts?.source).toBe(source);
+    mriOpen.mockReturnValue(false);
+    engine.model.setExploded(false);
+    engine.model.setExploded(true);
+    await expect.poll(() => onScreen().tracts).toBeNull();
+  });
+
   test('SHARE-4 a lesion’s bundle, or a tour landmark’s, is cited alone', async () => {
     await shell.open({
       tractBundles: tractCatalog('cdmd').bundles.map(({ id, name, initial }) => ({

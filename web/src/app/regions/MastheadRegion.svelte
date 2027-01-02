@@ -361,7 +361,9 @@
     const read = () => {
       const { tracts } = engine;
       const shown = tracts.snapshot().filter(({ visible }) => visible);
-      drawnTracts = tracts.streamlinesVisible
+      const drawn =
+        tracts.streamlinesVisible || (app.ports.mriOpen() && tracts.streamlinesOnPlanes);
+      drawnTracts = drawn
         ? { catalog: tractCatalog(tracts.anatomy), shown: shown.map(({ id }) => id) }
         : null;
     };

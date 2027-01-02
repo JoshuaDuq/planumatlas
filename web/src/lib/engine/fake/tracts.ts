@@ -119,6 +119,9 @@ export function createFakeTracts({
     get streamlinesVisible() {
       return streamlinesShown() && (referenceActive || !displaced());
     },
+    get streamlinesOnPlanes() {
+      return anatomy === tractAnatomy && streamlinesShown();
+    },
     defaultOpacity,
     hasFa: anatomy === tractAnatomy,
     snapshot: () => [...loaded.keys()].map(summary),

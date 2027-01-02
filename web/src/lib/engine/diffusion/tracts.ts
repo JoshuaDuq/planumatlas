@@ -232,6 +232,9 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
     get streamlinesVisible() {
       return layerShown && engine.group.visible && engine.anyVisible;
     },
+    get streamlinesOnPlanes() {
+      return matchingAnatomy && engine.group.visible && engine.anyVisible;
+    },
     get bounds() {
       return engine.bounds;
     },

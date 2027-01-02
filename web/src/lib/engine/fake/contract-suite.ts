@@ -1934,8 +1934,9 @@ export function defineEngineContract(
 
       it('says no streamline or lesion is drawn while the brain is exploded or paired for the visual-field map', async () => {
         const { engine } = world();
-        const { model, tracts, lesion, visualField } = engine;
+        const { model, tracts, lesion, visualField, sections } = engine;
         if (model.manifest.anatomy.id !== tracts.anatomy) return;
+        await sections.load();
         await tracts.setActive(true);
         tracts.setOverlay(true);
         const drawn = () => [tracts.streamlinesVisible, lesion.drawn];
@@ -1943,14 +1944,23 @@ export function defineEngineContract(
         const visibility = collect(engine, 'tractsVisibility');
         model.setExploded(true);
         assert.deepEqual(drawn(), [false, false], 'exploded');
+        assert.equal(tracts.streamlinesOnPlanes, true, 'the linked MRI keeps them');
+        model.setHemisphere('left');
+        model.setHemisphere('both');
+        assert.equal(visibility.length, 1, 'one event per change, none for another display');
         model.setExploded(false);
         assert.deepEqual(drawn(), [true, true], 'assembled');
         visualField.show({ dot: null });
         assert.deepEqual(drawn(), [false, false], 'the map');
+        await sections.setMode('coronal');
+        assert.deepEqual(drawn(), [true, true], 'a cut over the map');
+        await sections.setMode('off');
+        assert.deepEqual(drawn(), [false, false], 'the cut closed');
         visualField.show(null);
         assert.deepEqual(drawn(), [true, true], 'the map closed');
-        assert.equal(visibility.length, 4);
+        assert.equal(visibility.length, 6);
         tracts.setOverlay(false);
+        assert.equal(tracts.streamlinesOnPlanes, false);
       });
 
       it('lays the streamlines it draws on a plane through them, and nothing it does not draw', async () => {

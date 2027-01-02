@@ -647,6 +647,21 @@ describe('the engine facade', () => {
     engine.dispose();
   });
 
+  it('draws the tract reference alone beside an exploded brain, and no lesion with it', async () => {
+    const engine = await boot();
+    await engine.tracts.setActive(true);
+    engine.tracts.setOverlay(true);
+    const drawn = () => [engine.tracts.streamlinesVisible, engine.lesion.drawn];
+    assert.deepEqual(drawn(), [true, true]);
+    engine.present({ lang: 'en', referenceOnly: true });
+    assert.deepEqual(drawn(), [true, false]);
+    engine.model.setExploded(true);
+    assert.deepEqual(drawn(), [true, false]);
+    engine.present({ lang: 'en', referenceOnly: false });
+    assert.deepEqual(drawn(), [false, false]);
+    engine.dispose();
+  });
+
   it('leaves the exploded view alone when a lesion tract lands after it was cleared', async () => {
     const engine = await boot();
     const [bundle] = tractCatalog('cdmd').bundles;
