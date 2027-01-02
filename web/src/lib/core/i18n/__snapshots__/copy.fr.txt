@@ -3251,7 +3251,6 @@
   ],
   "note": "Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales. Les densités sont reportées sur le cerveau affiché d’après le nom de l’aire et sont les mêmes des deux côtés.",
   "failed": "Les densités cellulaires n’ont pas pu être téléchargées.",
-  "retry": "Réessayer",
   "cellData": "Cellules (EBRAINS)"
  },
  "statistics": {
@@ -4845,7 +4844,6 @@
   "clear": "Effacer la mesure",
   "outside": "Choisissez un point dans la planche.",
   "waiting": "Chargement de la coupe…",
-  "retry": "Réessayer",
   "back": "Retour",
   "frame": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha · donneur  · Alpha\"",

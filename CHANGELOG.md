@@ -190,6 +190,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   visit.
 - The line under an embedded view keeps updating when both overlays show the same NeuroVault image. It links
   the image once.
+- **Cell density by layer** and the comparison of donor sections offer **Reload** when a new version of the
+  site has replaced their file. **Retry** could not work.
 
 ## [0.2.0] - 2026-12-26
 

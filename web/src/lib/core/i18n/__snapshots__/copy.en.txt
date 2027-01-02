@@ -3276,7 +3276,6 @@
   ],
   "note": "The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells. The densities reach the brain shown here by the name of the area, and are the same on both sides.",
   "failed": "The cell densities could not be downloaded.",
-  "retry": "Retry",
   "cellData": "Cells (EBRAINS)"
  },
  "statistics": {
@@ -4870,7 +4869,6 @@
   "clear": "Clear ruler",
   "outside": "Choose a point inside the plate.",
   "waiting": "Loading donor section…",
-  "retry": "Try again",
   "back": "Back",
   "frame": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha · donor  · Alpha\"",

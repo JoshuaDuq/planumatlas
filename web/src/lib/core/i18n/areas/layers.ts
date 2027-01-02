@@ -10,7 +10,6 @@ export const en = {
     `Mean over ${count} image patches of ${area} in BigBrain, the post-mortem brain of a 65-year-old man, ± one standard deviation. The layers were drawn by hand.`,
   note: 'The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells. The densities reach the brain shown here by the name of the area, and are the same on both sides.',
   failed: 'The cell densities could not be downloaded.',
-  retry: 'Retry',
   cellData: 'Cells (EBRAINS)',
 };
 
@@ -25,6 +24,5 @@ export const fr: typeof en = {
     `Moyenne sur ${count} images de ${area} dans BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort, ± un écart-type. Les couches ont été tracées à la main.`,
   note: 'Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales. Les densités sont reportées sur le cerveau affiché d’après le nom de l’aire et sont les mêmes des deux côtés.',
   failed: 'Les densités cellulaires n’ont pas pu être téléchargées.',
-  retry: 'Réessayer',
   cellData: 'Cellules (EBRAINS)',
 };
