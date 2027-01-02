@@ -1670,35 +1670,6 @@
    "[\"Alpha\",\"\",\"Alpha\"] → \"volume Alpha sur  à Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \"volume  sur Alpha\""
   ],
-  "course": "Carte dans le temps",
-  "courseIntro": [
-   "[\"Alpha\"] → \"La moyenne des points non nuls de Alpha dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.\"",
-   "[\"\"] → \"La moyenne des points non nuls de  dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.\""
-  ],
-  "courseCounts": [
-   "[\"Alpha\",\"\"] → \"La moyenne porte sur les Alpha des  millimètres entiers de la région où ce volume a une valeur.\"",
-   "[\"\",\"Alpha\"] → \"La moyenne porte sur les  des Alpha millimètres entiers de la région où ce volume a une valeur.\""
-  ],
-  "courseLoading": "Lecture des volumes de la région…",
-  "courseFailed": "Le décours de la région n’a pas pu être lu.",
-  "courseNone": "Cette région n’a pas de solide sur la scène où lire la carte.",
-  "courseEmpty": "La carte n’a aucune valeur dans cette région.",
-  "courseLabel": [
-   "[\"Alpha\",\"\"] → \"Alpha dans  au fil du temps\"",
-   "[\"\",\"Alpha\"] → \" dans Alpha au fil du temps\""
-  ],
-  "courseValue": [
-   "[\"Alpha\",\"\"] → \"Alpha<NNBSP>: \"",
-   "[\"\",\"Alpha\"] → \"<NNBSP>: Alpha\""
-  ],
-  "courseNoValue": "aucune valeur",
-  "courseTime": "Temps",
-  "courseValues": "Valeurs",
-  "courseMean": [
-   "[\"Alpha\"] → \"Alpha moyen\"",
-   "[\"\"] → \" moyenne\""
-  ],
-  "courseValued": "Millimètres avec une valeur",
   "statistic": "Statistique",
   "captionOver": [
    "[\"Alpha\"] → \"affichée par-dessus Alpha\"",
@@ -4109,6 +4080,37 @@
    "[\"Alpha\",\"\"] → \"Le nom du fichier indique l’espace Alpha. La carte est lue comme .\"",
    "[\"\",\"Alpha\"] → \"Le nom du fichier indique l’espace . La carte est lue comme Alpha.\""
   ]
+ },
+ "mapCourse": {
+  "course": "Carte dans le temps",
+  "courseIntro": [
+   "[\"Alpha\"] → \"La moyenne des points non nuls de Alpha dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.\"",
+   "[\"\"] → \"La moyenne des points non nuls de  dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.\""
+  ],
+  "courseCounts": [
+   "[\"Alpha\",\"\"] → \"La moyenne porte sur les Alpha des  millimètres entiers de la région où ce volume a une valeur.\"",
+   "[\"\",\"Alpha\"] → \"La moyenne porte sur les  des Alpha millimètres entiers de la région où ce volume a une valeur.\""
+  ],
+  "courseLoading": "Lecture des volumes de la région…",
+  "courseFailed": "Le décours de la région n’a pas pu être lu.",
+  "courseNone": "Cette région n’a pas de solide sur la scène où lire la carte.",
+  "courseEmpty": "La carte n’a aucune valeur dans cette région.",
+  "courseLabel": [
+   "[\"Alpha\",\"\"] → \"Alpha dans  au fil du temps\"",
+   "[\"\",\"Alpha\"] → \" dans Alpha au fil du temps\""
+  ],
+  "courseValue": [
+   "[\"Alpha\",\"\"] → \"Alpha<NNBSP>: \"",
+   "[\"\",\"Alpha\"] → \"<NNBSP>: Alpha\""
+  ],
+  "courseNoValue": "aucune valeur",
+  "courseTime": "Temps",
+  "courseValues": "Valeurs",
+  "courseMean": [
+   "[\"Alpha\"] → \"Alpha moyen\"",
+   "[\"\"] → \" moyenne\""
+  ],
+  "courseValued": "Millimètres avec une valeur"
  },
  "comparison": {
   "heading": [

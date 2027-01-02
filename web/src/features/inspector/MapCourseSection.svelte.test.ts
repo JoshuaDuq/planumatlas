@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import * as mapCourse from '../../lib/core/i18n/areas/mapCourse.ts';
 import * as overlayTable from '../../lib/core/i18n/areas/overlayTable.ts';
-import { t } from '../../lib/core/i18n/index.ts';
 import type { MapCourse } from '../../lib/core/user-map/course.ts';
 import type { MapSummary } from '../../lib/core/user-map/display.ts';
 import { createFakeUserMap } from '../../lib/engine/fake/user-map.ts';
@@ -10,7 +10,7 @@ import { createUserMapStore } from '../../lib/state/user-map.svelte.ts';
 import type { CoordinateSpaces, Language, Region } from '../../lib/types/index.ts';
 import MapCourseSection from './MapCourseSection.svelte';
 
-const copy = t('en', 'overlay');
+const copy = mapCourse.en;
 const summary: MapSummary = {
   shape: [97, 115, 97],
   voxelMm: [2, 2, 2],

@@ -1670,35 +1670,6 @@
    "[\"Alpha\",\"\",\"Alpha\"] → \"volume Alpha of  at Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \"volume  of Alpha\""
   ],
-  "course": "Map over time",
-  "courseIntro": [
-   "[\"Alpha\"] → \"The mean of the non-zero points of Alpha in this region at each volume, before the threshold. Choose a point to draw that volume.\"",
-   "[\"\"] → \"The mean of the non-zero points of  in this region at each volume, before the threshold. Choose a point to draw that volume.\""
-  ],
-  "courseCounts": [
-   "[\"Alpha\",\"\"] → \"The mean is over the Alpha of the region’s  whole millimetres where this volume has a value.\"",
-   "[\"\",\"Alpha\"] → \"The mean is over the  of the region’s Alpha whole millimetres where this volume has a value.\""
-  ],
-  "courseLoading": "Reading the region’s volumes…",
-  "courseFailed": "The region’s course could not be read.",
-  "courseNone": "This region has no solid on the stage to read the map in.",
-  "courseEmpty": "The map has no value in this region.",
-  "courseLabel": [
-   "[\"Alpha\",\"\"] → \"Alpha in  over time\"",
-   "[\"\",\"Alpha\"] → \" in Alpha over time\""
-  ],
-  "courseValue": [
-   "[\"Alpha\",\"\"] → \"Alpha: \"",
-   "[\"\",\"Alpha\"] → \": Alpha\""
-  ],
-  "courseNoValue": "no value",
-  "courseTime": "Time",
-  "courseValues": "Values",
-  "courseMean": [
-   "[\"Alpha\"] → \"Mean Alpha\"",
-   "[\"\"] → \"Mean \""
-  ],
-  "courseValued": "Millimetres with a value",
   "statistic": "Statistic",
   "captionOver": [
    "[\"Alpha\"] → \"drawn over Alpha\"",
@@ -4134,6 +4105,37 @@
    "[\"Alpha\",\"\"] → \"The file’s name gives the space Alpha. The map is read as .\"",
    "[\"\",\"Alpha\"] → \"The file’s name gives the space . The map is read as Alpha.\""
   ]
+ },
+ "mapCourse": {
+  "course": "Map over time",
+  "courseIntro": [
+   "[\"Alpha\"] → \"The mean of the non-zero points of Alpha in this region at each volume, before the threshold. Choose a point to draw that volume.\"",
+   "[\"\"] → \"The mean of the non-zero points of  in this region at each volume, before the threshold. Choose a point to draw that volume.\""
+  ],
+  "courseCounts": [
+   "[\"Alpha\",\"\"] → \"The mean is over the Alpha of the region’s  whole millimetres where this volume has a value.\"",
+   "[\"\",\"Alpha\"] → \"The mean is over the  of the region’s Alpha whole millimetres where this volume has a value.\""
+  ],
+  "courseLoading": "Reading the region’s volumes…",
+  "courseFailed": "The region’s course could not be read.",
+  "courseNone": "This region has no solid on the stage to read the map in.",
+  "courseEmpty": "The map has no value in this region.",
+  "courseLabel": [
+   "[\"Alpha\",\"\"] → \"Alpha in  over time\"",
+   "[\"\",\"Alpha\"] → \" in Alpha over time\""
+  ],
+  "courseValue": [
+   "[\"Alpha\",\"\"] → \"Alpha: \"",
+   "[\"\",\"Alpha\"] → \": Alpha\""
+  ],
+  "courseNoValue": "no value",
+  "courseTime": "Time",
+  "courseValues": "Values",
+  "courseMean": [
+   "[\"Alpha\"] → \"Mean Alpha\"",
+   "[\"\"] → \"Mean \""
+  ],
+  "courseValued": "Millimetres with a value"
  },
  "comparison": {
   "heading": [
