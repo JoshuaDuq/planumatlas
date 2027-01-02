@@ -35,7 +35,10 @@ describe('the service worker', () => {
     const fetched: string[] = [];
     const fetchOptions: (RequestInit | undefined)[] = [];
     const fetchedRequests: Request[] = [];
-    const responses = new Map<string, { status: number; body: string; redirected?: boolean }>();
+    const responses = new Map<
+      string,
+      { status: number; body: string; redirected?: boolean; type?: string }
+    >();
 
     const cacheFor = (name: string) => {
       if (!storage.has(name)) storage.set(name, new Map());
@@ -89,7 +92,10 @@ describe('the service worker', () => {
       if (url instanceof Request) fetchedRequests.push(url);
       const path = new URL(address, ORIGIN).pathname.replace('/neuroatlas/', '');
       const made = responses.get(path) ?? { status: 200, body: bodyOf(path) };
-      const response = new Response(made.body, { status: made.status });
+      const response = new Response(made.body, {
+        status: made.status,
+        ...(made.type && { headers: { 'Content-Type': made.type } }),
+      });
       if (made.redirected) Object.defineProperty(response, 'redirected', { value: true });
       return response;
     };
@@ -354,6 +360,7 @@ describe('the service worker', () => {
 
     it('are this deploy’s page, revalidated, and every build file', async () => {
       const worker = await bootWorker();
+      worker.responses.set('', { status: 200, body: '<!doctype html>', type: 'text/html' });
       await worker.install();
       expect(builtFiles(worker).sort()).toEqual([
         '/neuroatlas/assets/index-abc.js',
@@ -391,6 +398,29 @@ describe('the service worker', () => {
         '/neuroatlas/assets/three-def.js answered 404',
       );
       expect(worker.storage.has('planum-page')).toBe(false);
+    });
+
+    it('fail the install on a page sent in a build file’s place', async () => {
+      const worker = await bootWorker();
+      worker.responses.set('assets/three-def.js', {
+        status: 200,
+        body: '<!doctype html>',
+        type: 'text/html',
+      });
+      await expect(worker.install()).rejects.toThrow('/neuroatlas/assets/three-def.js');
+      expect(builtFiles(worker)).not.toContain('/neuroatlas/assets/three-def.js');
+      expect(worker.storage.has('planum-page')).toBe(false);
+    });
+
+    it('replace a page an earlier worker stored as a build file', async () => {
+      const worker = await bootWorker();
+      const key = '/neuroatlas/assets/index-abc.js';
+      const page = new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } });
+      worker.storage.set('planum-assets', new Map([[key, page]]));
+      await worker.install();
+      expect(await worker.storage.get('planum-assets')!.get(key)!.text()).toBe(
+        bodyOf('assets/index-abc.js'),
+      );
     });
 
     it('stamp a build file stored earlier again, so pruning keeps the current build', async () => {
@@ -532,11 +562,25 @@ describe('the service worker', () => {
       for (const made of [
         { status: 404, body: 'gone' },
         { status: 206, body: 'half' },
+        // A captive portal's sign-in page, or a host's page for every address.
+        { status: 200, body: '<!doctype html>', type: 'text/html; charset=utf-8' },
       ]) {
         worker.responses.set(chunk, made);
         expect((await worker.request(`${ORIGIN}/neuroatlas/${chunk}`))!.status).toBe(made.status);
         expect(builtFiles(worker)).toEqual([]);
       }
+    });
+
+    it('stored as a page by an earlier worker are fetched again and replaced', async () => {
+      const worker = await bootWorker();
+      const key = `/neuroatlas/${chunk}`;
+      const page = new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } });
+      worker.storage.set('planum-assets', new Map([[key, page]]));
+      const answer = await worker.request(`${ORIGIN}${key}`);
+      expect(await answer!.text()).toBe(bodyOf(chunk));
+      worker.self.online = false;
+      const offline = await worker.request(`${ORIGIN}${key}`);
+      expect(await offline!.text()).toBe(bodyOf(chunk));
     });
 
     it('of three builds are kept, the last stored first, trimmed at each page load', async () => {

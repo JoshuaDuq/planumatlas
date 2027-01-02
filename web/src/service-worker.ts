@@ -85,6 +85,13 @@ function isBuildAsset(url: URL): boolean {
 /** Whether a response is whole and final, so it may be stored. */
 const whole = (response: Response) => response.status === 200 && !response.redirected;
 
+/**
+ * Whether a response is a page. No build file is one: under such a name it is a captive portal's
+ * sign-in page or a host's page for every address, sent with status 200.
+ */
+const isPage = (response: Response) =>
+  (response.headers.get('Content-Type') ?? '').startsWith('text/html');
+
 /** A copy of a response to store, stamped with when it was stored. */
 function stamped(response: Response): Response {
   const headers = new Headers(response.headers);
@@ -107,10 +114,12 @@ async function lookUp(name: string, key: string): Promise<{ cache?: Cache; store
 /** A build file from storage, else from the network, stored when it arrives whole. */
 async function buildAsset(event: FetchEvent, key: string): Promise<Response> {
   const { cache, stored } = await lookUp(ASSETS, key);
-  if (stored) return stored;
+  if (stored && !isPage(stored)) return stored;
   // Its name is its content's hash, so the HTTP cache cannot hold other bytes under it.
   const response = await fetch(event.request);
-  if (cache && whole(response)) event.waitUntil(cache.put(key, stamped(response.clone())));
+  if (cache && whole(response) && !isPage(response)) {
+    event.waitUntil(cache.put(key, stamped(response.clone())));
+  }
   return response;
 }
 
@@ -124,8 +133,10 @@ async function storeShell(): Promise<void> {
   await Promise.all(
     PUBLISHED.shell.map(async (path) => {
       const key = `${PUBLISHED.base}${path}`;
-      const response = (await cache.match(key)) ?? (await fetch(key));
+      const stored = await cache.match(key);
+      const response = stored && !isPage(stored) ? stored : await fetch(key);
       if (!whole(response)) throw new Error(`${key} answered ${response.status}`);
+      if (isPage(response)) throw new Error(`${key} answered with a page`);
       await cache.put(key, stamped(response));
     }),
   );
