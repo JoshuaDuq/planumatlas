@@ -182,6 +182,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   the section moved again.
 - A section plane chosen while an atlas loads is kept when the hemisphere or another display setting changes
   in the meantime.
+- Dragging the brain while the camera moves to a region no longer keeps the zoom limits of the previous view.
 
 ## [0.2.0] - 2026-12-26
 

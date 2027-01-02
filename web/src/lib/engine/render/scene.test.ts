@@ -849,6 +849,30 @@ describe('scene motion', () => {
     stage.dispose();
   });
 
+  // A limit the camera was left beyond, null here, is widened to where it was left.
+  it.each([
+    { limits: [0.008, 9], expected: [0.008, 9] },
+    { limits: [8, 9], expected: [null, 9] },
+    { limits: [0.008, 0.01], expected: [0.008, null] },
+  ] as const)(
+    'a grab during a move to limits $limits takes them, and moves nothing',
+    ({ limits: [minDistance, maxDistance], expected }) => {
+      const { stage } = resting();
+      stage.moveTo({ ...turned(1), minDistance, maxDistance });
+      frame(90);
+      const drawn = stage.camera.position.clone();
+      const distance = drawn.distanceTo(stage.controls.target);
+      press(400);
+      frame(400);
+      assert.ok(stage.camera.position.distanceTo(drawn) < 1e-12);
+      const held = [stage.controls.minDistance, stage.controls.maxDistance];
+      expected.forEach((limit, end) =>
+        assert.ok(Math.abs(held[end]! - (limit ?? distance)) < 1e-12),
+      );
+      stage.dispose();
+    },
+  );
+
   it('SCENE-40 a move cut short back to its start announces where the camera is left, and only then', () => {
     const { stage } = resting();
     let announced: Vector3 | null = null;
