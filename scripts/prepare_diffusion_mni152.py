@@ -29,6 +29,7 @@ import yaml
 from nibabel.streamlines.trk import get_affine_rasmm_to_trackvis
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from brain_model.labels.volumes import compress
 from brain_model.layers.coordinate_spaces import template_space
 from brain_model.sources import ROOT, read_config, sha256, write_json
 from prepare_diffusion_cdmd import (
@@ -173,7 +174,7 @@ def main():
                 shutil.copyfileobj(raw, stream)
             vertices = VERTICES / published.name.replace(".trk.gz", ".tract.gz")
             vertices.parent.mkdir(exist_ok=True)
-            vertices.write_bytes(gzip.compress(vertex_layout(kept, scale, step, plain.read_bytes()), 9, mtime=0))
+            vertices.write_bytes(compress(vertex_layout(kept, scale, step, plain.read_bytes())))
             white_points = int(points_in(np.concatenate(lines), white, inside_affine).sum())
             all_points = sum(map(len, lines))
             in_white += white_points

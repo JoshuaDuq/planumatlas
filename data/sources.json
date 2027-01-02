@@ -151,7 +151,7 @@
       "anatomy": "fsaverage",
       "optional": true,
       "derived_from": "https://github.com/compneurobilbao/nextbrain-mni-atlas",
-      "procedure": "scripts/warp_nextbrain.py: ANTs SyN registration of the MNI152NLin6Asym T1 to fsaverage orig.mgz, then genericLabel resampling of the label volume",
+      "procedure": "scripts/warp_nextbrain.py: ANTs SyN registration of the MNI152NLin6Asym T1 to fsaverage orig.mgz, then genericLabel resampling of the label volume. Commit fbdb154d7 removed the script: git show fbdb154d7^:scripts/warp_nextbrain.py",
       "citation": "https://doi.org/10.1038/s41586-025-09708-2"
     },
     {
@@ -160,7 +160,7 @@
       "anatomy": "fsaverage",
       "optional": true,
       "derived_from": "https://github.com/compneurobilbao/nextbrain-mni-atlas",
-      "procedure": "scripts/warp_nextbrain.py: ANTs SyN registration of the MNI152NLin6Asym T1 to fsaverage orig.mgz, then genericLabel resampling of the label volume",
+      "procedure": "scripts/warp_nextbrain.py: ANTs SyN registration of the MNI152NLin6Asym T1 to fsaverage orig.mgz, then genericLabel resampling of the label volume. Commit fbdb154d7 removed the script: git show fbdb154d7^:scripts/warp_nextbrain.py",
       "citation": "https://doi.org/10.1038/s41586-025-09708-2"
     },
     {

@@ -130,6 +130,13 @@ def resample_nearest(data, source_to_surface, target_to_surface, target_shape):
     return values.transpose(np.argsort(order)), shift
 
 
+def compress(payload):
+    """The same gzip file under every Python: zlib names its platform in the tenth byte, Python 3.13 writes 255."""
+    packed = bytearray(gzip.compress(payload, compresslevel=9, mtime=0))
+    packed[9] = 0x13
+    return bytes(packed)
+
+
 def encode_array(data, affine, spacing, path, dtype):
     if data.ndim != 3 or not np.isfinite(data).all():
         raise ValueError("Expected a finite three-dimensional source volume.")
@@ -141,7 +148,7 @@ def encode_array(data, affine, spacing, path, dtype):
         raise ValueError("Cannot perform lossless volume encoding: fractional values.")
     payload = encoded.tobytes(order="F")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
+    path.write_bytes(compress(payload))
     return {
         "file": path.name,
         "shape": list(map(int, data.shape)),

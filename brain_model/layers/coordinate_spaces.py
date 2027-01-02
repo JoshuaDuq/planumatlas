@@ -11,6 +11,7 @@ import yaml
 from scipy.spatial import cKDTree
 
 from ..labels.nextbrain import scanner_to_surface
+from ..labels.volumes import compress
 from ..sources import ROOT, declares, sha256
 from .registration import dice
 
@@ -236,9 +237,7 @@ def field_payload(field):
 
 def export_field(config, space):
     field, _ = load_field(config, space)
-    (config["output_directory"] / published_name(space)).write_bytes(
-        gzip.compress(field_payload(field), compresslevel=9, mtime=0)
-    )
+    (config["output_directory"] / published_name(space)).write_bytes(compress(field_payload(field)))
     return field_record(config, space)
 
 

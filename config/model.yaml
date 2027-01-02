@@ -399,7 +399,7 @@ atlases:
 # `directory`, `volume` and `procedure` come from the selected anatomy;
 # everything else here describes the published atlas itself. fsaverage keeps
 # the 1 mm MNI152 warp it was built with, by scripts/warp_nextbrain.py (removed
-# in 967fed9); it is not published.
+# in fbdb154); it is not published.
 nextbrain:
   label: NextBrain histological atlas
   citation: https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244
