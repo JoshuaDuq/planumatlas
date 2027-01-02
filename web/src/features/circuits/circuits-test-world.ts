@@ -154,6 +154,7 @@ export function createWorld({
       mri,
       lesion: { sphere: null, selectedTract: null, clearTract() {}, heldOpacity: null },
       strokeCases: { chosen: [], show() {}, clear() {}, heldOpacity: null, heldColor: null },
+      userMap: { heldColor: null, holdsColor: false },
       panels: {
         openFunction: () => undefined,
         openDeficit: () => undefined,

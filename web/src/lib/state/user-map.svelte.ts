@@ -183,6 +183,10 @@ export function createUserMapStore({
     get heldColor(): SurfaceColor | null {
       return display.color === 'tissue' ? heldColor : null;
     },
+    /** A map put the tissue colour in place of another, whatever colour the reader chose since. */
+    get holdsColor(): boolean {
+      return heldColor !== null;
+    },
     /** The surface the cortex is drawn on, map or not (Overlay and Display both set it); a cut draws the pial. */
     get surface() {
       return surface;

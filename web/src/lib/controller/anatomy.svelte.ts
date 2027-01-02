@@ -15,7 +15,6 @@ import {
 } from '../core/state/internal-mode.ts';
 import type { InternalEntry } from '../core/state/internal-mode.ts';
 import type { CortexSurface } from '../core/user-map/display.ts';
-import type { ReaderState } from '../core/state/reader-state.ts';
 import { publishesSpinalCord, requiredAtlas } from '../core/state/scene-commands.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import type { CameraSnapshot, MoveOptions } from '../engine/api.ts';
@@ -30,7 +29,7 @@ import type {
 import { FOCUS_TARGETS, requestFocus, rescueFocus } from '../ui/focus.ts';
 import type { AppContext } from './context.ts';
 import type { PreparedDisplay } from '../state/display-state.ts';
-import type { SceneReader } from './lesson.ts';
+import type { HeldScene, SceneReader } from './lesson.ts';
 import type { UserMapStore } from '../state/user-map.svelte.ts';
 
 /** What choosing a region does to the interface around the stage. */
@@ -124,7 +123,7 @@ export function createAnatomyCommands(
   // offers Restore while it is selected.
   // A reset's surface goes with its scene, which links (and so the scene) do not carry.
   let beforeReveal = $state.raw<{
-    scene: ReaderState;
+    scene: HeldScene;
     region: string | null;
     surface?: CortexSurface;
   } | null>(null);
@@ -136,7 +135,7 @@ export function createAnatomyCommands(
   interface FollowedLink {
     from: string;
     to: string;
-    scene: ReaderState;
+    scene: HeldScene;
     alone: Hemisphere | null;
     place: ReadingPlace | null;
   }
@@ -236,7 +235,7 @@ export function createAnatomyCommands(
    * back to `scene`. Its Restore is the location bar's while the region is in front, so the notice does
    * not offer it a second time.
    */
-  function showNamed(id: string, scene: ReaderState, before = settingsNow()) {
+  function showNamed(id: string, scene: HeldScene, before = settingsNow()) {
     const after = settingsNow();
     const cutMoved = focusSelection({ named: true });
     const said = revealNotice(session.state.lang, before, after, { cutMoved });
