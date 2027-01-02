@@ -701,6 +701,27 @@ describe('a cut over the visual field map', () => {
   });
 });
 
+describe('a map left open in Circuits', () => {
+  test('closing a cut from another tab leaves the scene as it is', async () => {
+    await boot();
+    app.session.setExplorer('circuits');
+    app.world!.lesson.openMap('visual-field', { x: 2, y: 2, radius: 1 });
+    app.session.setExplorer('anatomy');
+    engine.model.setHemisphere('left');
+    await userEvent.click(page.getByRole('button', { name: 'Section', exact: true }));
+    await userEvent.click(page.getByRole('button', { name: 'Coronal', exact: true }));
+    await vi.waitFor(() => expect(engine.sections.active).toBe(true));
+    await userEvent.click(
+      page.getByRole('button', { name: 'Close section and show the whole brain' }),
+    );
+    await vi.waitFor(() => expect(engine.sections.active).toBe(false));
+    // A click ends after anything the close set going.
+    await userEvent.click(page.getByRole('button', { name: 'Section', exact: true }));
+    expect(engine.model.settings.hemisphere).toBe('left');
+    expect(engine.calls.filter((call) => call.method === 'frameLandmark')).toEqual([]);
+  });
+});
+
 describe('the lobe key', () => {
   test('a camera preset, a selection or a moved cut walks no region for it; a hidden region, the language or the atlas does', async () => {
     await boot();

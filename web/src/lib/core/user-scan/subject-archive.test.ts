@@ -130,6 +130,20 @@ describe('the anatomy of a subject', () => {
     );
   });
 
+  it('names the TractSeg folder among what names something, of a subject with tracts alone', async () => {
+    const readme = async (held: typeof files) =>
+      new TextDecoder()
+        .decode(readZip((await scanExport(held, new Date(2026, 11, 8))).bytes)[0]!.bytes)
+        .replace(/\s+/g, ' ');
+    const named = 'the TractSeg folder, in tracts/provenance.json; the browser';
+    expect(await readme(files)).not.toContain(named);
+    const withTracts = new Map([
+      ...files,
+      ['tracts/provenance.json', new TextEncoder().encode('{}').buffer],
+    ]);
+    expect(await readme(withTracts)).toContain(named);
+  });
+
   it('reads its archive back as the same anatomy, every measure and MNI152 with it, and names the file an archive lacks', async () => {
     // The folder with every file of the quality measures, and a vertex of its right cortex label
     // under Desikan-Killiany's `unknown`, which aparc.stats' MeanThickness counts, as on AOMIC.

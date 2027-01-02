@@ -967,6 +967,9 @@ export function defineEngineContract(
             .sort(),
           ['left', 'right'].flatMap((side) => names.map((name) => `${side} ${name}`)).sort(),
         );
+        await world().engine.sections.setMode('axial');
+        assert.ok(visualField.areaNames().length > 0, 'a cut keeps the map and its names');
+        await world().engine.sections.setMode('off');
         await visualField.showAreas(false);
         assert.deepEqual(visualField.areaNames(), [], 'the areas turned off');
         visualField.show(null);
