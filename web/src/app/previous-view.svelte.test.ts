@@ -197,7 +197,8 @@ const summary: MapSummary = {
 async function drawMap(world: World) {
   const added = world.userMap.add(new File([new Uint8Array(4)], 'mine.nii'));
   const { slot } = world.userMap.listed[0]!;
-  await expect.poll(() => engine.userMap.maps[slot]!.loading).toBe(true);
+  // The first map fetches the code that reads it.
+  await expect.poll(() => engine.userMap.maps[slot]!.loading, { timeout: 10_000 }).toBe(true);
   engine.userMap.maps[slot]!.settle(summary);
   await added;
   const map = world.userMap.maps[slot]!;
