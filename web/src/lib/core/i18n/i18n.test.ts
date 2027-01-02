@@ -137,6 +137,7 @@ test('every area file is composed into both languages, once', () => {
   // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay popover's and region table's
   // with the Overlay tool. The lesion report's, the atlas overlap's, the provenance sheet's, the shortcuts dialog's, the receptor and disorder sections' and the scan's tissue names load with what shows them.
   // Each comparison or finder dialog's wording loads with the dialog.
+  // A saved image's caption loads with the snapshot's code.
   // What a scan's lesion is loads with the region definitions.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
@@ -192,6 +193,7 @@ test('every area file is composed into both languages, once', () => {
           'practice',
           'receptor-comparison',
           'sign-trace',
+          'snapshot',
           'stroke-case-types',
           'strokeCasesPanel',
           'territory-browser',

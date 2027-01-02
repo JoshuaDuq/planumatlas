@@ -143,7 +143,7 @@ To embed the map, add `embed=1` and write each `&` as `&amp;`:
 
 **Save image (PNG)** draws the visible stage again at 2 or 3 image pixels per screen pixel. Side panels are not included. The caption, orientation letters, labels, colour keys and scale bar are drawn over the rendered image, which is not resampled.
 
-The caption describes the view. Besides the lines in Fig. 1, it lists an open circuit and its landmarks, displayed tracts, a published coordinate with its template, the centre and radius of a simulated lesion, the selected region, and the title and scale of a user's map. Highlights are marked as the user's own and not data.
+The caption describes the view. It names the atlas only while its cortex is drawn, and the level of internal anatomy only while its structures are. With the cortex hidden, a colouring of the cortex alone reads **Tissue**, the colour of the structures that remain. The line of the view or section adds **Exploded view**, in which the distances between pieces are not anatomical, the number of hidden parts, and the spinal cord, which is the PAM50 template and not the subject's own. Besides the lines in Fig. 1, the caption lists an open circuit and its landmarks, displayed tracts, a published coordinate with its template, the centre and radius of a simulated lesion, the selected region, and the title and scale of a user's map. Highlights are marked as the user's own and not data.
 
 ### Scale bar
 

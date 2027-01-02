@@ -3,6 +3,10 @@
 // naming subject, labels, colouring and view or section.
 import { tick } from 'svelte';
 import { decimal, millimetres } from '../../lib/core/format.ts';
+import { isCorticalSurface, visibilityOf } from '../../lib/core/catalog/visibility.ts';
+import type { VisibilitySettings } from '../../lib/core/catalog/visibility.ts';
+import { isLesion } from '../../lib/core/catalog/structure-groups.ts';
+import * as copy from '../../lib/core/i18n/areas/snapshot.ts';
 import { codeOf } from '../../lib/core/i18n/errors.ts';
 import {
   atlasSwitchLabel,
@@ -19,7 +23,15 @@ import type { SceneCommands } from '../../lib/core/state/scene-commands.ts';
 import type { CortexSurface } from '../../lib/core/user-map/display.ts';
 import type { Engine, EngineCamera, Rect, SnapshotOptions } from '../../lib/engine/api.ts';
 import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
-import type { CutMode, Language, Notice, SurfaceColor, ViewName } from '../../lib/types/index.ts';
+import type {
+  CutMode,
+  DisplaySettings,
+  Language,
+  Notice,
+  Region,
+  SurfaceColor,
+  ViewName,
+} from '../../lib/types/index.ts';
 import { downloadBlob } from '../../lib/ui/download.ts';
 import { highlightCaption } from '../stage/stage-keys.ts';
 import { leaderEnd, placeLabels } from '../stage/stage-labels.ts';
@@ -53,18 +65,74 @@ export interface SnapshotSection {
   azimuth: number;
 }
 
-export interface CaptionFacts {
+/** What of the anatomy the frame draws. */
+export interface DrawnFacts {
+  /** The surface atlas, or null while none of its cortex is drawn: a cut colours none of it then either. */
+  atlas: string | null;
+  /** The level of internal anatomy, or null while none of it is drawn. */
+  detail: string | null;
+  /** No surface palette when the tracts leave every region grey. */
+  surfaceColor: SurfaceColor | undefined;
+  exploded: boolean;
+  /** How many regions the reader has hidden that the view would otherwise draw. */
+  removed: number;
+  /** The PAM50 cord, a template beside the subject's brain. */
+  cord: boolean;
+}
+
+/** The colourings of the cortex alone; on a cut, Yeo's networks take in the striatum. */
+const CORTICAL_COLOURS: ReadonlySet<SurfaceColor | undefined> = new Set([
+  'network',
+  'network-17',
+  'cab-np',
+  'lobe',
+  'thickness',
+  'sulc',
+]);
+
+/** What the settings leave on screen, by the rule that draws it. */
+export function drawnFacts(
+  regions: Iterable<Region>,
+  settings: VisibilitySettings & Pick<DisplaySettings, 'exploded'>,
+  surfaceColor: SurfaceColor | undefined,
+): DrawnFacts {
+  let cortex = false;
+  let internal = false;
+  let cord = false;
+  let removed = 0;
+  for (const region of regions) {
+    const { visible, reason } = visibilityOf(region, settings);
+    if (reason === 'removed' && !settings.isolatedRegion) removed += 1;
+    if (!visible) continue;
+    if (region.atlas === settings.atlas) cortex ||= isCorticalSurface(region);
+    else if (region.atlas === 'pam50') cord = true;
+    else if (region.atlas === settings.detail || region.kind === 'structure') {
+      internal ||= region.supplemental !== true && !isLesion(region);
+    }
+  }
+  const plain =
+    !cortex &&
+    CORTICAL_COLOURS.has(surfaceColor) &&
+    !(surfaceColor === 'network' && settings.cutActive);
+  return {
+    atlas: cortex ? settings.atlas : null,
+    detail: internal ? settings.detail : null,
+    surfaceColor: plain ? 'tissue' : surfaceColor,
+    exploded: settings.exploded,
+    removed,
+    cord,
+  };
+}
+
+export interface CaptionFacts extends Partial<DrawnFacts> {
   subject?: string;
   /** The size the brain is drawn at, where it is not its own (the MNI template). */
   drawnScale?: number | undefined;
-  atlas?: string | null;
-  surfaceColor?: SurfaceColor;
   /** A painted map takes its name from the visible key. */
   paintTitle?: string;
   circuitMap?: CircuitMap;
   /** The surface the cortex is drawn on, named where it is not the pial. */
   cortexSurface?: CortexSurface;
-  detail?: string | null;
   reference?: string | null;
   view?: ViewName | null;
   section?: SnapshotSection | null;
@@ -94,6 +162,9 @@ export function snapshotCaption(
     circuitMap,
     cortexSurface = 'pial',
     detail,
+    exploded,
+    removed,
+    cord,
     reference,
     view,
     section,
@@ -150,6 +221,17 @@ export function snapshotCaption(
     lines.push(line);
   } else if (view) {
     lines.push([fact(t(lang, 'viewport').namedView(t(lang, 'views')[view]))]);
+  }
+  if (!reference) {
+    const changes = [
+      exploded && t(lang, 'display').explode,
+      removed && t(lang, 'dissection').hiddenCount(removed),
+      cord && (lang === 'fr' ? copy.fr : copy.en).cord,
+    ]
+      .filter((text) => typeof text === 'string')
+      .map((text) => fact(text));
+    if (section || view) lines.at(-1)!.push(...changes);
+    else lines.push(changes);
   }
   for (const { title, details } of shown) {
     lines.push([fact(title, { strong: true }), ...details.map((detail) => fact(detail))]);
@@ -628,18 +710,14 @@ export interface SnapshotStage {
 }
 
 /** What the caption says, as the session holds it. */
-export interface SnapshotSubject {
+export interface SnapshotSubject extends DrawnFacts {
   lang: Language;
   /** The manifest's anatomy entry, which names the subject. */
   anatomy: Parameters<typeof subjectName>[0];
   /** The size the brain is drawn at, where it is not its own. */
   drawnScale?: number | undefined;
-  atlas: string | null;
-  /** No surface palette when the tracts leave every region grey. */
-  surfaceColor: SurfaceColor | undefined;
   circuitMap?: CircuitMap;
   cortexSurface: CortexSurface;
-  detail: string | null;
   /** The masthead offers an internal anatomy choice (more than one detail level). */
   offersDetail: boolean;
   view: ViewName | null;
@@ -673,6 +751,9 @@ export function snapshotPlan(
     circuitMap: subject.circuitMap,
     cortexSurface: subject.cortexSurface,
     detail: subject.offersDetail ? subject.detail : null,
+    exploded: subject.exploded,
+    removed: subject.removed,
+    cord: subject.cord,
     reference,
     view: engine.camera.viewHeld ? subject.view : null,
     section: reference ? null : subject.section,

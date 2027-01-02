@@ -30,6 +30,7 @@ import * as scan from './areas/scan.ts';
 import * as scanBatch from './areas/scanBatch.ts';
 import * as serial from './areas/serial.ts';
 import * as shortcuts from './areas/shortcuts.ts';
+import * as snapshot from './areas/snapshot.ts';
 import * as statistics from './areas/statistics.ts';
 import * as template from './areas/template.ts';
 import * as bilateralEffects from './areas/bilateral-effects.ts';
@@ -110,6 +111,7 @@ const TABLES = {
     peaks: peaks.en,
     'receptor-comparison': receptorComparison.en,
     'sign-trace': signTrace.en,
+    snapshot: snapshot.en,
     'stroke-case-types': strokeCaseTypes.en,
     strokeCasesPanel: strokeCasesPanel.en,
     'territory-browser': territoryBrowser.en,
@@ -166,6 +168,7 @@ const TABLES = {
     peaks: peaks.fr,
     'receptor-comparison': receptorComparison.fr,
     'sign-trace': signTrace.fr,
+    snapshot: snapshot.fr,
     'stroke-case-types': strokeCaseTypes.fr,
     strokeCasesPanel: strokeCasesPanel.fr,
     'territory-browser': territoryBrowser.fr,

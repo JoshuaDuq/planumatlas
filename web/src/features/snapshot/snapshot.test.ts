@@ -1,9 +1,18 @@
 // The caption, how it packs and shortens, and the bottom line.
 import { expect, test } from 'vitest';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
+import { readModel } from '../../lib/core/catalog/test-support.ts';
 import { SURFACE_COLORS, VIEW_NAMES } from '../../lib/types/constants.ts';
+import type { Manifest, SurfaceColor } from '../../lib/types/index.ts';
 import type { LabelMark } from './markings.ts';
-import { SEPARATOR, ellipsize, packFacts, settleLabels, snapshotCaption } from './snapshot.ts';
+import {
+  SEPARATOR,
+  drawnFacts,
+  ellipsize,
+  packFacts,
+  settleLabels,
+  snapshotCaption,
+} from './snapshot.ts';
 import type { CaptionLine } from './snapshot.ts';
 
 const words = (lines: CaptionLine[]) =>
@@ -471,5 +480,113 @@ test('SNAP-22 the reader’s highlights take a line of their own, titled in bold
   expect(lines.at(-1)![1]![0]!.strong).toBeUndefined();
   expect(words(snapshotCaption('en', { reference: 'HCP842 tracts', highlights }))).toEqual([
     'HCP842 tracts',
+  ]);
+});
+
+const { regions } = readModel<Manifest>('cdmd/manifest.json');
+const drawn = (changes: Partial<Parameters<typeof drawnFacts>[1]> = {}, colour?: SurfaceColor) =>
+  drawnFacts(
+    regions,
+    {
+      atlas: 'destrieux',
+      detail: 'nextbrain',
+      internalSystem: null,
+      internalConstituents: new Set(),
+      cutAtlas: 'nextbrain',
+      cutActive: false,
+      hemisphere: 'both',
+      cortexVisible: true,
+      cortexOpacity: 1,
+      internalVisible: true,
+      spinalCordVisible: false,
+      surfaceColor: colour ?? 'atlas',
+      hiddenRegions: new Set(),
+      isolatedRegion: null,
+      exploded: false,
+      ...changes,
+    },
+    colour ?? 'atlas',
+  );
+
+test('SNAP-24 the caption names the atlas only while cortex is drawn, cut or not, and the level only while a structure is', () => {
+  expect(drawn()).toEqual({
+    atlas: 'destrieux',
+    detail: 'nextbrain',
+    surfaceColor: 'atlas',
+    exploded: false,
+    removed: 0,
+    cord: false,
+  });
+  for (const hidden of [{ cortexVisible: false }, { cortexOpacity: 0 }]) {
+    for (const cut of [{}, { cutActive: true }]) {
+      expect(drawn({ ...hidden, ...cut }).atlas, JSON.stringify({ ...hidden, ...cut })).toBeNull();
+      expect(drawn({ ...hidden, ...cut }).detail).toBe('nextbrain');
+    }
+  }
+  expect(drawn({ internalVisible: false })).toMatchObject({ atlas: 'destrieux', detail: null });
+  const thalamus = regions.find(({ id }) => id === 'aseg:left:10')!.id;
+  expect(drawn({ detail: 'aseg', isolatedRegion: thalamus })).toMatchObject({
+    atlas: null,
+    detail: 'aseg',
+  });
+  expect(drawn({ isolatedRegion: 'destrieux:left:14' })).toMatchObject({
+    atlas: 'destrieux',
+    detail: null,
+  });
+});
+
+test('SNAP-25 a colouring of the cortex alone is not named while the cortex is hidden: the structures show tissue', () => {
+  const hidden = { cortexVisible: false };
+  for (const colour of ['network', 'network-17', 'cab-np', 'lobe', 'thickness', 'sulc'] as const) {
+    expect(drawn(hidden, colour).surfaceColor, colour).toBe('tissue');
+    expect(drawn({}, colour).surfaceColor, colour).toBe(colour);
+  }
+  // A cut draws the striatum's networks beside Yeo's 7.
+  expect(drawn({ ...hidden, cutActive: true }, 'network').surfaceColor).toBe('network');
+  expect(drawn({ ...hidden, cutActive: true }, 'network-17').surfaceColor).toBe('tissue');
+  // Each of these colours a structure or a cut through one.
+  for (const colour of [
+    'atlas',
+    'lobe-regions',
+    'mri',
+    'tissue',
+    'territory',
+    'striatal',
+    'cerebellar',
+  ] as const) {
+    expect(drawn(hidden, colour).surfaceColor, colour).toBe(colour);
+  }
+});
+
+test('SNAP-26 the facts count the regions the reader has hidden that the view would draw, and say when the cord is drawn', () => {
+  const hiddenRegions = new Set(['destrieux:left:14', 'destrieux:left:15', 'hcp-mmp:left:1']);
+  expect(drawn({ hiddenRegions }).removed).toBe(2);
+  expect(drawn({ hiddenRegions, cortexVisible: false }).removed).toBe(0);
+  expect(drawn({ hiddenRegions, isolatedRegion: 'destrieux:left:13' }).removed).toBe(0);
+  expect(drawn({ spinalCordVisible: true }).cord).toBe(true);
+  expect(drawn({ spinalCordVisible: true, internalVisible: false }).cord).toBe(false);
+  expect(drawn({ exploded: true }).exploded).toBe(true);
+});
+
+test('SNAP-27 the view or section line says what changes the picture: exploded, parts hidden, the template cord', () => {
+  const facts = { ...FACTS, exploded: true, removed: 3, cord: true };
+  const line = (lang: 'en' | 'fr', more: object) =>
+    words(snapshotCaption(lang, { ...facts, ...more })).at(-1);
+  expect(line('en', { view: 'left' })).toBe(
+    'Left view · Exploded view · 3 parts hidden · Spinal cord: PAM50 template',
+  );
+  expect(line('fr', { view: 'left' })).toBe(
+    'Vue gauche · Vue éclatée · 3 parties masquées · Moelle épinière\u202f: gabarit PAM50',
+  );
+  const section = { plane: 'axial', offset: 4, tilt: 0, azimuth: 0 } as const;
+  expect(line('en', { section, exploded: false, cord: false, removed: 1 })).toBe(
+    'Axial section · +4.0\u202fmm surface\u00a0RAS · 1 part hidden',
+  );
+  expect(line('en', { view: null })).toBe(
+    'Exploded view · 3 parts hidden · Spinal cord: PAM50 template',
+  );
+  expect(words(snapshotCaption('en', { ...facts, view: 'left', reference: 'Tracts' }))).toEqual([
+    'Tracts',
+    'Left view',
   ]);
 });
