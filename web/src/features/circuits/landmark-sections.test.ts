@@ -42,11 +42,7 @@ function engine(plane: MprPlane = 'axial', reverse = false, volumes: unknown = n
     volumes,
     state: { mode: plane, reverse, crosshair: [14, 27, -12], overlay: true },
   };
-  return createEngineSections(
-    sections as unknown as BrainSections,
-    async () => {},
-    () => {},
-  );
+  return createEngineSections(sections as unknown as BrainSections, async () => {}, {} as never);
 }
 function close(a: number, b: number) {
   assert.ok(Math.abs(a - b) < 1e-9, a + ' vs ' + b);

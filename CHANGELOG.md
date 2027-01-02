@@ -133,6 +133,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   view, hidden parts and the PAM50 spinal cord.
 - CSV tables exported on the MNI template state the scale at which the template is drawn, in `drawn_scale` or,
   for a coordinate, `size_note`.
+- On Android phones and tablets, the position and angle sliders of a section follow the finger. On slower
+  devices, the slider and the cut jumped back and forth, and the brain alternated between sharp and blurred.
 - A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
 - A change of **Subject** names an overlay read from a file that it removes, and keeps the colour that was
   under the overlay.
