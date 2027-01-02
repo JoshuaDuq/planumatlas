@@ -1031,14 +1031,14 @@
    "[\"\",\"Alpha\"] → \"Méta-analyse Neurosynth de Alpha utilisant le terme «<NBSP><NBSP>».\""
   ],
   "areas": [
-   "[0,1,\"Alpha\"] → \"0 aires HCP-MMP et 1 structure à z<NBSP>≥<NBSP>Alpha\"",
+   "[0,1,\"Alpha\"] → \"0 aire HCP-MMP et 1 structure à z<NBSP>≥<NBSP>Alpha\"",
    "[1,2,\"\"] → \"1 aire HCP-MMP et 2 structures à z<NBSP>≥<NBSP>\"",
    "[2,183,\"Alpha\"] → \"2 aires HCP-MMP et 183 structures à z<NBSP>≥<NBSP>Alpha\"",
    "[183,12345,\"\"] → \"183 aires HCP-MMP et 12345 structures à z<NBSP>≥<NBSP>\"",
    "[12345,0,\"Alpha\"] → \"12345 aires HCP-MMP à z<NBSP>≥<NBSP>Alpha\""
   ],
   "areasShort": [
-   "[0,1] → \"0 aires, 1 structure\"",
+   "[0,1] → \"0 aire, 1 structure\"",
    "[1,2] → \"1 aire, 2 structures\"",
    "[2,183] → \"2 aires, 183 structures\"",
    "[183,12345] → \"183 aires, 12345 structures\"",
