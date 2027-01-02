@@ -1,20 +1,20 @@
-import type { CoordinateSpaces, Region } from '../../types/index.ts';
+import type { Manifest, Region } from '../../types/index.ts';
 import { atlasEstimate, NEXTBRAIN_LEVEL, SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { readoutOf, type Readout } from '../coordinates/readout.ts';
 import { encodeCsv } from '../csv.ts';
 import { HIPPOCAMPAL_PROJECTIONS } from './hippocampal-projection.ts';
+import { anatomySource, labelLicence, labelSources } from './label-sources.ts';
 import { labelOf } from './labels.ts';
 import { regionVolume } from './region-volume.ts';
 import { belongsToDetail } from './visibility.ts';
 
 /** What the table covers: one surface atlas and one internal-anatomy level of one brain. */
 export interface RegionTableScope {
-  anatomy: string;
+  manifest: Manifest;
   atlas: string;
   detail: string;
-  regions: readonly Region[];
-  /** The manifest's `coordinate_spaces`: on the MNI template a position is given in its millimetres too. */
-  spaces?: CoordinateSpaces | undefined;
+  /** The wording the HCP data use terms require, which an HCP-MMP table carries. */
+  acknowledgement: string;
 }
 
 const required = <T>(value: T | undefined, field: string, region: Region): T => {
@@ -23,8 +23,8 @@ const required = <T>(value: T | undefined, field: string, region: Region): T => 
 };
 
 /** The areas of the atlas, then the structures of the level, in manifest order; unlabelled surface is no region. */
-const tabled = ({ atlas, detail, regions }: RegionTableScope) =>
-  regions.filter(
+const tabled = ({ manifest, atlas, detail }: RegionTableScope) =>
+  manifest.regions.filter(
     (region) =>
       (region.kind === 'cortex' && region.atlas === atlas) ||
       (region.kind === 'structure' && belongsToDetail(region, detail)),
@@ -36,7 +36,17 @@ const position = (name: string, [x, y, z]: readonly number[]) => ({
   [`${name}_z_mm`]: z,
 });
 
-function row(region: Region, { anatomy, detail }: RegionTableScope, readout: Readout) {
+/** A supplemental layer's rows cite the layer's own works. */
+const sources = (manifest: Manifest, region: Region) =>
+  (manifest.supplemental_layers?.find(({ id }) => id === region.atlas)?.citations as
+    string[] | undefined) ?? labelSources(manifest, region);
+
+function row(
+  region: Region,
+  { manifest, detail, acknowledgement }: RegionTableScope,
+  readout: Readout,
+) {
+  const anatomy = manifest.anatomy.id;
   const { mni, scale, point } = readout;
   const en = labelOf(region, 'en')!;
   const fr = labelOf(region, 'fr')!;
@@ -77,16 +87,24 @@ function row(region: Region, { anatomy, detail }: RegionTableScope, readout: Rea
     largest_territory_share: territory?.fraction ?? '',
     ...(anatomy === SCAN_ANATOMY &&
       detail === NEXTBRAIN_LEVEL && { position_basis: estimated ? 'atlas_estimate' : '' }),
+    anatomy,
+    anatomy_source: anatomy === SCAN_ANATOMY ? '' : anatomySource(manifest),
+    label_sources: sources(manifest, region).join(' '),
+    label_licence: labelLicence(manifest, region),
+    hcp_acknowledgement: region.atlas === 'hcp-mmp' ? acknowledgement : '',
   };
 }
 
 /** One row per region of the shown atlas and internal-anatomy level, at the manifest's full precision. */
 export function regionTableCsv(scope: RegionTableScope): string {
-  const readout = readoutOf(scope.spaces);
+  if (scope.atlas === 'hcp-mmp' && !scope.acknowledgement.trim()) {
+    throw new Error('Missing HCP acknowledgement.');
+  }
+  const readout = readoutOf(scope.manifest.coordinate_spaces);
   const rows = tabled(scope).map((region) => row(region, scope, readout));
   if (!rows.length) throw new Error(`No regions in ${scope.atlas} or ${scope.detail}.`);
   return encodeCsv(rows);
 }
 
-export const regionTableFilename = ({ anatomy, atlas, detail }: RegionTableScope) =>
-  `planum-regions-${anatomy}-${atlas}-${detail}.csv`;
+export const regionTableFilename = ({ manifest, atlas, detail }: RegionTableScope) =>
+  `planum-regions-${manifest.anatomy.id}-${atlas}-${detail}.csv`;

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { anatomySource } from '../../lib/core/catalog/label-sources.ts';
 import { test } from 'vitest';
 import { readModel } from '../../lib/core/catalog/test-support.ts';
 import type { Manifest } from '../../lib/types/index.ts';
@@ -10,7 +11,6 @@ import {
   filterTerritories,
   shareText,
   territoriesCsv,
-  anatomySource,
 } from './territory-regions.ts';
 
 const cdmd = readModel<Manifest>('cdmd/manifest.json');

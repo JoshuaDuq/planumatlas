@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, test, vi } from 'vitest';
-import { readRepoJson } from '../../../../test/repo.ts';
+import { readRepoJson, repoRoot } from '../../../../test/repo.ts';
 import { regionTableCsv, regionTableFilename, type RegionTableScope } from './region-table.ts';
-import type { Manifest } from '../../types/index.ts';
+import type { Manifest, Region } from '../../types/index.ts';
 import { asRegion, readModel } from './test-support.ts';
 
 const commit = '0123456789abcdef0123456789abcdef01234567';
@@ -59,11 +61,29 @@ const left = [
   asRegion({ id: 'aseg:left:11', kind: 'structure', atlas: 'aseg' }),
   asRegion({ id: 'arterial:left:1', kind: 'tissue-region', atlas: 'arterial' }),
 ];
+const published = {
+  cdmd: readModel<Manifest>('cdmd/manifest.json'),
+  mni152: readModel<Manifest>('mni152/manifest.json'),
+};
+/** A published brain's manifest holding these regions alone. */
+const brain = (regions: Region[], id: keyof typeof published = 'cdmd'): Manifest => ({
+  ...published[id],
+  regions,
+});
+const yourScan = (regions: Region[]): Manifest => {
+  const { coordinate_spaces: _, ...rest } = published.cdmd;
+  const { source_url: __, ...anatomy } = rest.anatomy;
+  return { ...rest, anatomy: { ...anatomy, id: 'your-scan' }, regions };
+};
 const scope: RegionTableScope = {
-  anatomy: 'cdmd',
+  manifest: brain([...left, area, unit, cord]),
   atlas: 'destrieux',
   detail: 'learning',
-  regions: [...left, area, unit, cord],
+  acknowledgement: '',
+};
+const named = (csv: string) => {
+  const [header, ...rows] = records(csv);
+  return rows.map((row) => Object.fromEntries(header!.map((key, index) => [key, row[index]!])));
 };
 
 /** RFC 4180 records: quoted cells may hold commas and doubled quotes. */
@@ -98,33 +118,34 @@ test('the region table names its columns once, in a fixed order', () => {
     'largest_network_share',
     'largest_territory',
     'largest_territory_share',
+    'anatomy',
+    'anatomy_source',
+    'label_sources',
+    'label_licence',
+    'hcp_acknowledgement',
     'planum_version',
     'planum_commit',
   ]);
 });
 
 test('on the MNI template positions are given in its millimetres too, and sizes say they are drawn', () => {
-  const table = (anatomy: string) => {
-    const { regions, coordinate_spaces } = readModel<Manifest>(`${anatomy}/manifest.json`);
-    const amygdala = regions.filter((region) => region.id === 'learning:left:amygdala');
-    const [header, row] = records(
-      regionTableCsv({ ...scope, regions: amygdala, spaces: coordinate_spaces }),
-    );
-    return Object.fromEntries(header.map((key, index) => [key, row[index]]));
+  const table = (anatomy: 'cdmd' | 'mni152') => {
+    const amygdala = published[anatomy].regions.filter(({ id }) => id === 'learning:left:amygdala');
+    return named(regionTableCsv({ ...scope, manifest: brain(amygdala, anatomy) }))[0]!;
   };
-  const named = table('mni152');
+  const template = table('mni152');
   const at = (name: string) =>
-    ['x', 'y', 'z'].map((axis) => Number(named[`${name}_${axis}_mm`]).toFixed(1));
+    ['x', 'y', 'z'].map((axis) => Number(template[`${name}_${axis}_mm`]).toFixed(1));
   assert.deepEqual(at('centroid_surface_ras'), ['-21.9', '11.3', '-34.2']);
   assert.deepEqual(at('centroid_mni152nlin2009casym'), ['-23.9', '-4.9', '-19.5']);
   for (const [axis, shift] of [-0.45, 15.75, -16.65].entries()) {
     const [mni, ras] = ['mni152nlin2009casym', 'surface_ras'].map((space) =>
-      Number(named[`anchor_${space}_${'xyz'[axis]}_mm`]),
+      Number(template[`anchor_${space}_${'xyz'[axis]}_mm`]),
     );
     assert.ok(Math.abs(0.9 * mni! + shift - ras!) < 1e-4, `${mni} ${ras}`);
   }
   assert.equal(
-    named['size_note'],
+    template['size_note'],
     "Area and volume at the drawn size: 0.81 and 0.73 of the template's own",
   );
   // A person's table has neither.
@@ -133,7 +154,9 @@ test('on the MNI template positions are given in its millimetres too, and sizes 
 
 test('a structure drawn whole has no drawn volume: its solid is not its label’s', () => {
   const whole = { ...unit, whole_shape: { method: 'supersynth' } } as unknown as typeof unit;
-  const [header, plain, drawnWhole] = records(regionTableCsv({ ...scope, regions: [unit, whole] }));
+  const [header, plain, drawnWhole] = records(
+    regionTableCsv({ ...scope, manifest: brain([unit, whole]) }),
+  );
   const column = header!.indexOf('drawn_volume_mm3');
   assert.equal(plain![column], '2967.8721326742184');
   assert.equal(drawnWhole![column], '');
@@ -171,6 +194,11 @@ test('an area’s row carries its measurements at full precision and its largest
       '0.5298988040478381',
       'mca-frontal',
       '0.9981600735970562',
+      'cdmd',
+      'https://doi.org/10.6084/m9.figshare.c.5315474.v1',
+      'https://doi.org/10.1016/j.neuroimage.2010.06.010',
+      'CC0 1.0',
+      '',
       readRepoJson<{ version: string }>('web/package.json').version,
       commit,
     ].join(','),
@@ -185,10 +213,9 @@ test('an area projected over the hippocampus gives no surface area, network or t
     source_name: 'CA2 (Hippocampus)',
   };
   const [head, row] = regionTableCsv({
-    anatomy: 'cdmd',
+    ...scope,
+    manifest: brain([projected]),
     atlas: 'julich',
-    detail: 'learning',
-    regions: [projected],
   })
     .trim()
     .split(/\r?\n/)
@@ -233,31 +260,32 @@ test('a NextBrain region of the reader’s scan is marked as an estimate and has
     also_drawn_in: ['nextbrain'],
     segmentation_volume_mm3: 6432,
   });
-  const table = { ...scope, detail: 'nextbrain', regions: [nucleus, ventricle] };
-  const [header, row, borrowed] = records(regionTableCsv({ ...table, anatomy: 'your-scan' }));
+  const table = (manifest: Manifest) => regionTableCsv({ ...scope, detail: 'nextbrain', manifest });
+  const [header, row, borrowed] = records(table(yourScan([nucleus, ventricle])));
   assert.equal(row[header.indexOf('id')], 'nextbrain:left:215');
   assert.equal(row[header.indexOf('volume_mm3')], '');
   assert.equal(row[header.indexOf('position_basis')], 'atlas_estimate');
   assert.equal(borrowed[header.indexOf('volume_mm3')], '6432');
   assert.equal(borrowed[header.indexOf('position_basis')], '');
-  assert.throws(() => regionTableCsv(table), /has no volume/);
+  assert.throws(() => table(brain([nucleus, ventricle])), /has no volume/);
   // A published table keeps its columns.
-  const [columns] = records(regionTableCsv({ ...table, regions: [ventricle] }));
+  const [columns] = records(table(brain([ventricle])));
   assert.ok(!columns.includes('position_basis'));
 });
 
 test('a NextBrain structure gives its own volume beside the volume drawn', () => {
-  const regions = [{ ...unit, posterior_volume_mm3: 3010.25 }];
-  const [header, row] = records(regionTableCsv({ ...scope, regions }));
+  const manifest = brain([{ ...unit, posterior_volume_mm3: 3010.25 }]);
+  const [header, row] = records(regionTableCsv({ ...scope, manifest }));
   assert.equal(row[header.indexOf('volume_mm3')], '3010.25');
   assert.equal(row[header.indexOf('drawn_volume_mm3')], '2967.8721326742184');
 });
 
 test('the CSV includes a measured striatal network and its full-precision share', () => {
   // CDMD aseg label 11 contains 1,559 voxels of Choi network 6 out of 3,185.
-  const { regions } = readModel<Manifest>('cdmd/manifest.json');
-  const caudate = regions.find((region) => region.id === 'aseg:left:11')!;
-  const [header, row] = records(regionTableCsv({ ...scope, detail: 'aseg', regions: [caudate] }));
+  const caudate = published.cdmd.regions.find((region) => region.id === 'aseg:left:11')!;
+  const [header, row] = records(
+    regionTableCsv({ ...scope, detail: 'aseg', manifest: brain([caudate]) }),
+  );
   assert.equal(row[header.indexOf('largest_network')], 'Cont');
   assert.equal(row[header.indexOf('largest_network_share')], String(1559 / 3185));
 });
@@ -271,11 +299,107 @@ test('a cell holding a comma or a quote is quoted, its quotes doubled', () => {
 test('a region without its centroid fails rather than writing an empty cell', () => {
   assert.throws(
     () =>
-      regionTableCsv({ ...scope, regions: [asRegion({ ...area, centroid_ras_mm: undefined })] }),
+      regionTableCsv({
+        ...scope,
+        manifest: brain([asRegion({ ...area, centroid_ras_mm: undefined })]),
+      }),
     /destrieux:left:1 has no centroid/,
   );
 });
 
 test('the file is named by brain, atlas and level', () => {
   assert.equal(regionTableFilename(scope), 'planum-regions-cdmd-destrieux-learning.csv');
+});
+
+/** The licence references.md gives the files of its row that starts with `files`. */
+const recorded = (files: string) => {
+  const row = readFileSync(join(repoRoot, 'docs/reference/references.md'), 'utf8')
+    .split('\n')
+    .find((line) => line.startsWith(`| ${files}`))!;
+  return row.split('|')[3]!.trim();
+};
+
+test('each row names its brain, the works behind its label and the label’s recorded licence', () => {
+  const table = (id: keyof typeof published, atlas: string, detail: string) =>
+    named(
+      regionTableCsv({
+        manifest: published[id],
+        atlas,
+        detail,
+        acknowledgement: atlas === 'hcp-mmp' ? 'Data were provided by the HCP.' : '',
+      }),
+    );
+  const licences = (rows: Record<string, string>[], prefix: string) => [
+    ...new Set(rows.filter(({ id }) => id!.startsWith(prefix)).map((row) => row['label_licence'])),
+  ];
+  const cdmd = table('cdmd', 'julich', 'learning');
+  assert.deepEqual([...new Set(cdmd.map((row) => row['anatomy']))], ['cdmd']);
+  assert.deepEqual(licences(cdmd, 'julich:'), [recorded('`cortex-julich.glb`')]);
+  assert.deepEqual(licences(cdmd, 'pam50:'), [recorded('`spinal-cord.glb`')]);
+  assert.deepEqual(licences(cdmd, 'aan:'), [recorded('`arousal-nuclei.glb`')]);
+  const row = (rows: Record<string, string>[], id: string) => rows.find((one) => one['id'] === id)!;
+  assert.equal(
+    row(cdmd, 'julich:left:1')['label_sources'],
+    'https://doi.org/10.1126/science.abb4588',
+  );
+  // The manifest's own citations of the cord.
+  assert.equal(
+    cdmd.find(({ id }) => id!.startsWith('pam50:'))!['label_sources'],
+    (
+      published.cdmd.supplemental_layers!.find(({ id }) => id === 'pam50')!.citations as string[]
+    ).join(' '),
+  );
+  // A teaching unit takes its constituent segmentation's.
+  for (const region of published.cdmd.regions.filter(({ atlas }) => atlas === 'learning')) {
+    const expected = {
+      aseg: recorded('`cdmd` assets'),
+      nextbrain: recorded('NextBrain-derived files'),
+      cerebnet: 'CC BY 4.0 for the model',
+    }[region.source_atlas as 'aseg'];
+    assert.equal(row(cdmd, region.id)['label_licence'], expected, region.id);
+  }
+  const hcp = table('cdmd', 'hcp-mmp', 'aseg');
+  assert.deepEqual(licences(hcp, 'hcp-mmp:'), [recorded('HCP-MMP-derived files')]);
+  assert.deepEqual(licences(hcp, 'aseg:'), [recorded('`cdmd` assets')]);
+  for (const { id, hcp_acknowledgement: credit } of hcp) {
+    assert.equal(credit, id!.startsWith('hcp-mmp:') ? 'Data were provided by the HCP.' : '', id);
+  }
+  const schaefer = table('mni152', 'schaefer', 'nextbrain');
+  assert.deepEqual(licences(schaefer, 'schaefer:'), [recorded('`cortex-schaefer.glb`')]);
+  assert.equal(schaefer[0]!['anatomy'], 'mni152');
+  // The template by its paper, as every other table of it does.
+  assert.equal(schaefer[0]!['anatomy_source'], 'https://doi.org/10.1016/S1053-8119(09)70884-5');
+  // No licence is recorded for FreeSurfer's labels of the template.
+  assert.deepEqual(licences(table('mni152', 'destrieux', 'aseg'), ''), [
+    '',
+    'FreeSurfer Software License',
+  ]);
+});
+
+test('the reader’s own scan has no published source, and FreeSurfer’s labels of it no licence', () => {
+  const [row] = named(regionTableCsv({ ...scope, manifest: yourScan([area]) }));
+  assert.equal(row!['anatomy'], 'your-scan');
+  assert.equal(row!['anatomy_source'], '');
+  assert.equal(row!['label_licence'], '');
+});
+
+test('an HCP-MMP table is refused without the acknowledgement its terms require', () => {
+  assert.throws(
+    () => regionTableCsv({ ...scope, manifest: published.cdmd, atlas: 'hcp-mmp' }),
+    /acknowledgement/,
+  );
+});
+
+test('a lobule of the reader’s scan is CerebNet’s, by its paper and its model’s licence', () => {
+  const lobule = asRegion({
+    ...unit,
+    id: 'subregions:left:601',
+    source_name: 'Left_I_IV',
+    atlas: 'subregions',
+  });
+  const [row] = named(
+    regionTableCsv({ ...scope, detail: 'subregions', manifest: yourScan([lobule]) }),
+  );
+  assert.equal(row!['label_sources'], 'https://doi.org/10.1016/j.neuroimage.2022.119703');
+  assert.equal(row!['label_licence'], 'CC BY 4.0 for the model');
 });

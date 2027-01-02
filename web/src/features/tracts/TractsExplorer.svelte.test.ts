@@ -1153,7 +1153,7 @@ describe('settings', () => {
       saved = { name: this.download, href: this.href };
     });
     await page.getByRole('button', { name: 'Export lengths CSV' }).click();
-    expect(saved).toMatchObject({ name: 'planum-streamline-lengths.csv' });
+    expect(saved).toMatchObject({ name: 'planum-streamline-lengths-cdmd-sub-013.csv' });
     expect(saved!.href).toMatch(/^blob:/);
     expect(region.textContent).toBe('Lengths CSV exported.');
     click.mockRestore();

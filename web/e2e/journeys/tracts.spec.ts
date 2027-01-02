@@ -26,7 +26,7 @@ test('the first check of a bundle downloads and draws it, the lengths CSV downlo
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export lengths CSV' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('planum-streamline-lengths.csv');
+  expect(file.suggestedFilename()).toBe('planum-streamline-lengths-cdmd-sub-013.csv');
   const [header, firstRow] = (await readFile((await file.path())!, 'utf8')).split('\n');
   expect(header).toBe(
     'bundle,total_streamlines,enabled_streamlines,minimum_length_mm,mean_length_mm,min_length_mm,max_length_mm,drawn_scale,planum_version,planum_commit',

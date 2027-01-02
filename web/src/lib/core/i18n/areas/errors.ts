@@ -49,6 +49,7 @@ export const en = {
     networkMaps: 'Could not open the network map comparison.',
     practice: 'Could not show this question.',
     practicePanel: 'Could not open practice.',
+    regionTable: 'Could not download the region table.',
   },
 };
 
@@ -103,5 +104,6 @@ export const fr: typeof en = {
     networkMaps: 'Impossible d’ouvrir la comparaison des cartes de réseaux.',
     practice: 'Impossible d’afficher cette question.',
     practicePanel: 'Impossible d’ouvrir les exercices.',
+    regionTable: 'Impossible de télécharger le tableau des régions.',
   },
 };

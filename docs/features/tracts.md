@@ -103,7 +103,7 @@ Streamlines are drawn inside a see-through cortex and coloured by their local or
 
 $$\mathbf{c}_i = \frac{\lvert \mathbf{p}_{i+1} - \mathbf{p}_{i-1} \rvert}{\lVert \mathbf{p}_{i+1} - \mathbf{p}_{i-1} \rVert},$$
 
-with left–right in red, anterior–posterior in green and superior–inferior in blue. The absolute values discard the direction of travel, which diffusion MRI does not measure. Lengths, on screen and in the exported table, are those of the drawn streamlines, and on the template therefore 0.9 of the template's own.
+with left–right in red, anterior–posterior in green and superior–inferior in blue. The absolute values discard the direction of travel, which diffusion MRI does not measure. Lengths, on screen and in the exported table, are those of the drawn streamlines, and on the template therefore 0.9 of the template's own. The exported table names the brain, the tract catalogue, its source and its licence, and the file is named after the catalogue.
 
 The profile of a bundle gives its streamline count and lengths and, on CDMD, the cortical regions near its ends and the streamlines it shares with other bundles. **Find tracts by cortical region** compares the bundles by the share of their ends near up to three regions. These shares use every streamline of a bundle, whatever minimum length is set for the drawing. On a cut and in [linked MRI](linked-mri.md), the streamlines within 2 mm of the plane are drawn. On an anatomy without tracts of its own, CDMD's are shown in an outline of CDMD's brain and are not placed on that anatomy.
 

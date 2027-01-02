@@ -22,12 +22,12 @@
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import {
-    LENGTHS_CSV_FILENAME,
     LENGTHS_CSV_TYPE,
     MINIMUM_LENGTH,
     buildLengthsCsv,
     bundleName,
     foldForSearch,
+    lengthsCsvFilename,
     settingsReadout,
     tractGroups,
     tractRows,
@@ -483,8 +483,8 @@
 
   function exportCsv() {
     downloadText(
-      buildLengthsCsv(tracts.snapshot(), minimum, drawnScale),
-      LENGTHS_CSV_FILENAME,
+      buildLengthsCsv(tracts.snapshot(), minimum, drawnScale, catalog),
+      lengthsCsvFilename(catalog),
       LENGTHS_CSV_TYPE,
     );
     announce(text.exported);
