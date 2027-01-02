@@ -176,6 +176,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A file opened in **Overlay** after a NeuroVault image is replaced or removed is no longer read in the
   template of that image.
 - The README of a scan archive lists the lesion mask file and the TractSeg folder among the names it holds.
+- A link to a landmark of a circuit names the landmark instead of its number, so it opens the same one when
+  the tour changes. Links with a number still open.
 
 ## [0.2.0] - 2026-12-26
 

@@ -304,9 +304,9 @@ describe('another subject', () => {
     id: 'corticospinal',
     name: { en: 'Corticospinal tract', fr: 'Faisceau corticospinal' },
     steps: [
-      { region: 'aseg:left:17', view: 'anterior' },
-      { region: 'destrieux:right:29', view: 'right' },
-      { region: 'pam50:left:gracile-fasciculus', view: 'posterior' },
+      { id: 'hippocampus', region: 'aseg:left:17', view: 'anterior' },
+      { id: 'cortex', region: 'destrieux:right:29', view: 'right' },
+      { id: 'cord', region: 'pam50:left:gracile-fasciculus', view: 'posterior' },
     ],
   };
   const withTract = { all: [TRACT], get: () => TRACT };
@@ -973,9 +973,9 @@ describe('the scene as a link carries it', () => {
 const LANGUAGE_CIRCUIT = {
   id: 'language',
   steps: [
-    { region: 'destrieux:left:1' },
-    { region: 'destrieux:left:2' },
-    { region: 'destrieux:left:3' },
+    { id: 'first', region: 'destrieux:left:1' },
+    { id: 'second', region: 'destrieux:left:2' },
+    { id: 'third', region: 'destrieux:left:3' },
   ],
 };
 const circuits = {
@@ -1038,7 +1038,7 @@ describe('the scene as a link writes it', () => {
     });
     await engine.sections.setMode('coronal');
     engine.sections.setOffset(12.34);
-    expect(links.linkState()).toMatchObject({ circuit: 'language', circuitStep: 2 });
+    expect(links.linkState()).toMatchObject({ circuit: 'language', circuitStep: 'third' });
     links.write();
     expect(calls[0]![1]).toMatch(/cut=coronal&pos=12\.3/);
   });
@@ -1047,7 +1047,7 @@ describe('the scene as a link writes it', () => {
     const open = {
       selectedFunction: 'working-memory',
       selectedDeficit: 'aphasia',
-      lesson: { circuit: 'vision', step: 3 },
+      lesson: { circuit: 'language', step: 2 },
     };
     const named = (explorer: string) => {
       const { links, calls } = restorer({ ...open, explorer });
@@ -1063,7 +1063,7 @@ describe('the scene as a link writes it', () => {
     expect(named('diffusion')).toEqual({});
     expect(named('functions')).toEqual({ selectedFunction: 'working-memory' });
     expect(named('deficits')).toEqual({ selectedDeficit: 'aphasia' });
-    expect(named('circuits')).toEqual({ circuit: 'vision', circuitStep: 3 });
+    expect(named('circuits')).toEqual({ circuit: 'language', circuitStep: 'third' });
   });
 
   it('writes the whole route on screen, with the cortex opacity the reader had before it', () => {
@@ -1076,14 +1076,14 @@ describe('the scene as a link writes it', () => {
       { hooks: { routeOpacity: () => 0.8 } },
     );
     const { state } = decodeState(encodeState(links.linkState()));
-    expect(state).toMatchObject({ circuit: 'language', circuitStep: 1, circuitRoute: true });
+    expect(state).toMatchObject({ circuit: 'language', circuitStep: 'second', circuitRoute: true });
     expect(state.cortexOpacity).toBe(0.8);
   });
 
-  it('LINK-03 writes step 0 and no cut fields without a lesson or a cut', () => {
+  it('LINK-03 writes no landmark and no cut fields without a lesson or a cut', () => {
     const { links } = restorer({ lesson: { circuit: null, step: 5 } });
     const state = links.linkState();
-    expect(state).toMatchObject({ circuit: null, circuitStep: 0 });
+    expect(state).toMatchObject({ circuit: null, circuitStep: null });
     expect(state).not.toHaveProperty('cut');
   });
 });

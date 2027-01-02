@@ -286,7 +286,9 @@ export function createLinks({
     regions: model.regions,
     gatherers: gatherersAt(model.regions, 'nextbrain'),
     deficits: new Set(clinical.search('', 'en').map((deficit) => deficit.id)),
-    circuits: new Map(circuits.all.map((circuit) => [circuit.id, circuit.steps.length])),
+    circuits: new Map(
+      circuits.all.map((circuit) => [circuit.id, circuit.steps.map(({ id }) => id)]),
+    ),
     maps: new Set([
       ...(model.manifest.retinotopy ? ['visual-field'] : []),
       ...(model.manifest.body_map ? ['body-map'] : []),
@@ -401,7 +403,7 @@ export function createLinks({
       selectedDeficit: explorer === 'deficits' ? current.selectedDeficit : null,
       ...cutState(),
       circuit,
-      circuitStep: circuit ? current.lesson.step : 0,
+      circuitStep: circuit ? circuits.get(circuit).steps[current.lesson.step]!.id : null,
       circuitRoute: circuit ? current.lesson.route : false,
       circuitMap: map,
       mapDot: map ? current.lesson.dot! : null,
@@ -462,7 +464,7 @@ export function createLinks({
       set.internalVisible = false;
     } else if (circuit) {
       const { steps } = circuits.get(circuit);
-      const landmark = circuitRoute ? null : steps[circuitStep!]!;
+      const landmark = circuitRoute ? null : steps.find(({ id }) => id === circuitStep)!;
       if (landmark) {
         const { hemisphere, kind } = model.regions.get(landmark.region)!;
         set.view = landmark.view;
@@ -753,7 +755,8 @@ export function createLinks({
       if (left?.hidInternal) hooks.keepInternalHidden();
       if (valid.circuit) {
         lesson.start(valid.circuit);
-        lesson.go(valid.circuitStep ?? 0);
+        const { steps } = circuits.get(valid.circuit);
+        if (valid.circuitStep) lesson.go(steps.findIndex(({ id }) => id === valid.circuitStep));
       } else if (valid.circuitMap) {
         // The link carries the map's own scene; the map comes back over it, on its dot.
         if (valid.circuitMap === 'visual-field') {

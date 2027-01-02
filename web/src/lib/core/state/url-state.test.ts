@@ -56,7 +56,7 @@ test('a default view produces a bare URL carrying only the atlas', () => {
       explorer: 'anatomy',
       selectedDeficit: null,
       circuit: null,
-      circuitStep: 0,
+      circuitStep: null,
       orbit: null,
       mriWindow: null,
     }),
@@ -142,7 +142,7 @@ test('an invalid field is named and left out, and the valid ones beside it still
     tab: ['tracts', ''],
     deficit: [''],
     circuit: [''],
-    step: ['0', '1.5', 'x'],
+    step: [''],
     cam: ['1,2,3', '1,2,3,4,5,x', '0,0,200000,0,0,0', '1,2,3,4,5,6,0,0,0'],
     mri: ['90', '300,100', '90,0'],
   };
@@ -316,16 +316,15 @@ test('an absent language is omitted so startup can use the saved preference', ()
   }
 });
 
-test('the panel tab, open deficit and lesson step survive a link; the first step is the default', () => {
+test('the panel tab, the open deficit and the landmark survive a link', () => {
   const state: Partial<LinkInput> = {
     explorer: 'circuits',
     selectedDeficit: 'aphasia',
     circuit: 'visual',
-    circuitStep: 2,
+    circuitStep: 'tract',
   };
-  assert.equal(encodeState(state), 'tab=circuits&deficit=aphasia&circuit=visual&step=3');
+  assert.equal(encodeState(state), 'tab=circuits&deficit=aphasia&circuit=visual&step=tract');
   assert.deepEqual(decoded(encodeState(state)), state);
-  assert.equal(encodeState({ circuit: 'visual', circuitStep: 0 }), 'circuit=visual');
 });
 
 test('the exact camera travels in tenths of a millimetre, its up vector only when it has its own', () => {
@@ -438,7 +437,7 @@ test('STATE-02 every field has one parameter, written in a fixed order after the
     selectedFunction: 'language',
     selectedDeficit: 'aphasia',
     circuit: 'visual',
-    circuitStep: 1,
+    circuitStep: 'tract',
     circuitRoute: true,
     circuitMap: 'visual-field',
     mapDot: { x: 2, y: 1, radius: 1 },
@@ -511,7 +510,7 @@ test('STATE-02 every field has one parameter, written in a fixed order after the
   );
   assert.equal(
     written,
-    'hidden=a,b&anatomy=cdmd&atlas=destrieux&system=limbic&detail=aseg&region=r&isolate=i&focus=1&keepcortex=1&view=left&cam=1,2,3,4,5,6&cut=axial&pos=5&rev=1&tilt=40&az=50&hemi=left&cortex=0&internal=0&cord=1&colors=cab-np&borders=julich&opacity=0.5&explode=1&mri=1,2&tab=functions&function=language&deficit=aphasia&circuit=visual&step=2&route=1&map=visual-field&dot=2,1,1&lang=fr&lesion=1,2,3,4&lesionmode=functions&lesiontract=t&coord=-42,22.5,6&space=unstated&cases=M2295,M2294&brainstem=open-medulla:dorsal_vagal&tracts=af-left,slf-left&keeptracts=1&names=1&mark=r:blue&neurovault=10426:3.1&embed=1',
+    'hidden=a,b&anatomy=cdmd&atlas=destrieux&system=limbic&detail=aseg&region=r&isolate=i&focus=1&keepcortex=1&view=left&cam=1,2,3,4,5,6&cut=axial&pos=5&rev=1&tilt=40&az=50&hemi=left&cortex=0&internal=0&cord=1&colors=cab-np&borders=julich&opacity=0.5&explode=1&mri=1,2&tab=functions&function=language&deficit=aphasia&circuit=visual&step=tract&route=1&map=visual-field&dot=2,1,1&lang=fr&lesion=1,2,3,4&lesionmode=functions&lesiontract=t&coord=-42,22.5,6&space=unstated&cases=M2295,M2294&brainstem=open-medulla:dorsal_vagal&tracts=af-left,slf-left&keeptracts=1&names=1&mark=r:blue&neurovault=10426:3.1&embed=1',
   );
   assert.deepEqual(PARAMS, {
     anatomy: 'anatomy',
