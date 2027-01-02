@@ -5,10 +5,10 @@ on:
     branches: [main]
   # Called by the deploy workflow, which publishes nothing unless this passes.
   workflow_call:
-  # Runs everything, including the end-to-end tests that pull requests skip.
+  # Runs everything, including the end-to-end tests that most pull requests skip.
   workflow_dispatch:
-  # The same, nightly on main: e2e is not a gate for pull requests or the deploy, so this is where
-  # it runs unasked. 03:17 UTC, off the hour, when GitHub delays fewer scheduled runs.
+  # The same, nightly on main: e2e is not a gate for the deploy, so a push to main is covered here.
+  # 03:17 UTC, off the hour, when GitHub delays fewer scheduled runs.
   schedule:
     - cron: '17 3 * * *'
 
@@ -37,6 +37,7 @@ jobs:
       validate: ${{ steps.base.outputs.full == 'true' || steps.filter.outputs.validate == 'true' }}
       web: ${{ steps.base.outputs.full == 'true' || steps.filter.outputs.web == 'true' }}
       feedback: ${{ steps.base.outputs.full == 'true' || steps.filter.outputs.feedback == 'true' }}
+      journeys: ${{ steps.base.outputs.full == 'true' || steps.filter.outputs.journeys == 'true' }}
     steps:
       # Commits and trees only: enough to list changed paths without the 400 MB of assets.
       - name: Checkout repository history
@@ -105,6 +106,10 @@ jobs:
               - .github/workflows/tests.yml
               # The Node version every web and Worker job runs on.
               - .nvmrc
+            # The interface and its journeys, which take about 18 minutes: not for a data change alone.
+            journeys:
+              - web/**
+              - .github/workflows/tests.yml
             # The Worker, its tsconfig included, and web/'s lockfile, which pins the TypeScript and
             # Node types it is checked with.
             feedback:
@@ -329,13 +334,13 @@ jobs:
 
   # The journeys on the built Svelte preview (web/e2e/journeys), one runner per Playwright project
   # (web/playwright.config.ts): every journey in Chromium, and the phone smoke (boot, pick, cut,
-  # sheet) in WebKit on an iPhone. It runs when started by hand (Actions → Tests → Run workflow) and
-  # nightly, never on pull requests or pushes.
+  # sheet) in WebKit on an iPhone. It runs on pull requests that change the interface, when started
+  # by hand (Actions → Tests → Run workflow) and nightly, never on pushes.
   web-e2e:
     needs: changes
-    # e2e is not a gate for pull requests or the deploy. A called workflow sees its caller's event
-    # and name, so a hand-started deploy must not run it.
-    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.workflow == 'Tests' && needs.changes.outputs.web == 'true'
+    # e2e is not a gate for the deploy. A called workflow sees its caller's event and name, so a
+    # hand-started deploy must not run it.
+    if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.workflow == 'Tests' && needs.changes.outputs.journeys == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     container:
