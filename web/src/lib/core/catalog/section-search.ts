@@ -1,6 +1,7 @@
 /**
- * The brainstem structures outlined on the donor sections, found by name. Most have no region of
- * their own: a result is the section, and the region whose Donor tissue shows it.
+ * The brainstem structures outlined on the donor sections, and the levels of the sections, found by
+ * name. Most have no region of their own: a result is the section, and the region whose Donor tissue
+ * shows it.
  */
 import type { Language, Region } from '../../types/index.ts';
 import * as copy from '../i18n/areas/brainstem-sections.ts';
@@ -77,33 +78,44 @@ function asked(query: string): string[] {
 }
 
 export interface SectionResult<R> {
-  structure: string;
+  /** Null for a level found by its own name. */
+  structure: string | null;
   level: string;
   label: string;
   /** The words are the whole label, not a part of it or another name. */
   exact: boolean;
-  /** Where it is outlined, in words. */
+  /** Where a structure is outlined, in words; for a level, that it is one. */
   place: string;
   /** The region whose Donor tissue shows the section. */
   row: R;
 }
 
-/** The outlined structures whose label has the words asked for, in any order, or whose other name begins with them. */
+/**
+ * The outlined structures whose label has the words asked for, in any order, or whose other name
+ * begins with them; then the levels so named that none of those structures opens.
+ */
 export default function sectionsNamed<R extends { region: Region; visible: boolean }>(
   rows: readonly R[],
   query: string,
   lang: Language,
 ): { heading: string; results: SectionResult<R>[] } {
-  const { structures, levels, otherNames, inSearch } = lang === 'fr' ? copy.fr : copy.en;
+  const {
+    structures,
+    levels,
+    level: levelWord,
+    otherNames,
+    inSearch,
+  } = lang === 'fr' ? copy.fr : copy.en;
   const needles = asked(query);
   if (!needles.length) return { heading: inSearch, results: [] };
   const phrase = needles.join(' ');
-  const results = Object.entries(STRUCTURE_LEVELS).flatMap(([structure, level]) => {
-    const label = structures[structure]!;
+  const result = (structure: string | null, level: string): SectionResult<R>[] => {
+    const label = structure ? structures[structure]! : levels[level]!;
     const own = words(label);
+    const other = structure ? otherNames[structure] : undefined;
     if (
       !needles.every((needle) => own.some((word) => word.startsWith(needle))) &&
-      !otherNames[structure]?.some((name) => words(name).join(' ').startsWith(phrase))
+      !other?.some((name) => words(name).join(' ').startsWith(phrase))
     ) {
       return [];
     }
@@ -112,7 +124,12 @@ export default function sectionsNamed<R extends { region: Region; visible: boole
     );
     const row = held.find(({ visible }) => visible) ?? held[0];
     const exact = own.join(' ') === phrase;
-    return row ? [{ structure, level, label, exact, place: levels[level]!, row }] : [];
-  });
-  return { heading: inSearch, results };
+    const place = structure ? levels[level]! : levelWord;
+    return row ? [{ structure, level, label, exact, place, row }] : [];
+  };
+  const outlined = Object.entries(STRUCTURE_LEVELS).flatMap(([id, level]) => result(id, level));
+  const named = Object.keys(LEVEL_REGIONS)
+    .filter((level) => !outlined.some((found) => found.level === level))
+    .flatMap((level) => result(null, level));
+  return { heading: inSearch, results: [...outlined, ...named] };
 }

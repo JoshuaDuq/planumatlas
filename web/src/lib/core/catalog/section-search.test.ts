@@ -104,6 +104,32 @@ test('a structure is found by its label or another name, in the reader’s langu
   assert.deepEqual(structures('hypoglosse'), []);
 });
 
+test('a level is found by its name and opens with no structure marked', () => {
+  const named = (query: string, lang: Language = 'en') =>
+    find(query, lang).map(({ level, structure, label, exact }) => [level, structure, label, exact]);
+  assert.deepEqual(named('open medulla'), [['open-medulla', null, 'Open medulla', true]]);
+  assert.deepEqual(named('pontomedullary junction'), [
+    ['pontomedullary', null, 'Pontomedullary junction', true],
+  ]);
+  assert.deepEqual(named('bulbe ouvert', 'fr'), [
+    ['open-medulla', null, 'Bulbe rachidien ouvert', false],
+  ]);
+  assert.deepEqual(named('jonction pontomédullaire', 'fr'), [
+    ['pontomedullary', null, 'Jonction pontomédullaire', true],
+  ]);
+  assert.deepEqual(
+    find('pons').map(({ level }) => level),
+    ['rostral-pons', 'trigeminal', 'abducens-facial'],
+  );
+  assert.equal(find('open medulla')[0]!.place, 'Brainstem level');
+  assert.equal(brainstemKey(find('open medulla')[0]!.row.region), 'learning:medulla');
+});
+
+test('a level named after the structures found is not listed beside them', () => {
+  assert.deepEqual(structures('facial nucleus'), ['facial']);
+  assert.deepEqual(structures('abducens'), ['abducens']);
+});
+
 test('a nerve or a tract is not found as its nucleus', () => {
   assert.deepEqual(structures('hypoglossal nerve'), []);
   assert.deepEqual(structures('nerf hypoglosse', 'fr'), []);
