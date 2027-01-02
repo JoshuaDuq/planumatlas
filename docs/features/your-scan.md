@@ -148,7 +148,8 @@ An open scan replaces the published anatomy as the subject, with the same atlase
 
 - the median intensity of white matter is less than 1.15 times that of the cortex;
 - a voxel side exceeds 1.5 mm;
-- the labels reach the edge of the scan;
+- the labels reach the edge of the scan, or come within 10 mm of the edge of the 256 mm grid where the scan continues beyond it;
+- the intensities are offset from zero, and some voxels hold no value or more than a fifth hold zero, so the background may be scaled as tissue;
 - a caudate label lies mostly in CSF;
 - a lesion was outlined;
 - more than 15% of a hemisphere's pial surface has no cortical label;
@@ -314,7 +315,7 @@ Each of these options failed criteria set before the test, on the same three sub
 
 **Lesions.** In [two scans with a tumour](lesions-in-a-scan.md#two-scans-with-a-tumour), the lesion was labelled as normal tissue or left unlabelled, without a warning. The [limits of the outline of a stroke](lesions-in-a-scan.md#limitations) are given separately.
 
-**T1 estimates.** Structure volumes are voxel counts and differed from the partial-volume-corrected values of `aseg.stats` by a median of 7.2–11.8% in three scans. Surface error is largest in the insula, where the 95th percentile of the distance to FreeSurfer's surface reached 3.85 mm in one scan (0.28–0.81 mm in the other lobes). No intracranial volume is available to normalise them, and no value is compared with a normative range. A head placed off centre in a field of view larger than 256 mm can lose cortex without triggering the edge caution. In one such copy, 15–17% less cortex was labelled.
+**T1 estimates.** Structure volumes are voxel counts and differed from the partial-volume-corrected values of `aseg.stats` by a median of 7.2–11.8% in three scans. Surface error is largest in the insula, where the 95th percentile of the distance to FreeSurfer's surface reached 3.85 mm in one scan (0.28–0.81 mm in the other lobes). No intracranial volume is available to normalise them, and no value is compared with a normative range. A head placed off centre in a field of view larger than 256 mm can lose cortex. In one such copy, 15–17% less cortex was labelled.
 
 **Registered data.** The registration checks compare a scan with two test scans and do not establish that individual folds correspond. Atlas borders, group maps and region tables are group data aligned by folding. They do not show an individual's areas, networks, language dominance or motor map.
 

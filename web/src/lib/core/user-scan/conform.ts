@@ -111,6 +111,9 @@ export const WHITE_MATTER_BYTE = 144;
  */
 export const FLOOR_SHARE = 0.01;
 
+/** The share of a scan's voxels at exactly 0 that is a background and no tissue crossing 0. */
+const ZERO_SHARE = 0.2;
+
 /**
  * The value `FLOOR_SHARE` of the scan's values lie below, NaN left out: one voxel's value, so a
  * scan offset by a constant has its floor offset by the same constant. Selected exactly on the
@@ -152,8 +155,9 @@ export function scanFloor(scan: Float32Array): number {
  * value counting as 0. Otherwise the floor is no signal, so a scan offset by a constant reads as the
  * scan. A scan whose white matter is not brighter than its floor is refused (`input`).
  *
- * `zero` is the value read as no signal. `backgroundHidden`: the floor is no signal and some voxels
- * hold no value. Where those are the background, the floor is the dimmest tissue's.
+ * `zero` is the value read as no signal. `backgroundHidden`: the floor is no signal, and some voxels
+ * hold no value or over `ZERO_SHARE` hold 0. Where those are the background, the floor is the dimmest
+ * tissue's, and a background of 0 reads above it.
  */
 export function scanBytes(
   scan: Float32Array,
@@ -180,7 +184,9 @@ export function scanBytes(
     return {
       bytes: toBytes(lowered(floor), white),
       zero: floor,
-      backgroundHidden: scan.some((v) => v !== v),
+      backgroundHidden:
+        scan.some((v) => v !== v) ||
+        scan.reduce((zeros, v) => zeros + Number(v === 0), 0) > ZERO_SHARE * scan.length,
     };
   return {
     bytes: toBytes(minimum > 0 ? lowered(minimum) : values, white),
