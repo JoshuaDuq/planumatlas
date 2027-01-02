@@ -115,10 +115,15 @@ test('the red nucleus shows a donor section that says first it is another person
     'Not this brain. Donor 3 of NextBrain’s five, a right hemisphere studied after death. The outline is that donor’s own label, drawn on this section.',
   );
   expect(marks(screen.container)).toEqual(['5 mm', 'S', 'R', 'L']);
+  // The donor's right is on the right of the picture.
+  expect(caption).toContain('Luxol fast blue (myelin) · Coronal section from behind');
   expect(screen.container.textContent).toContain('UCL BrainAtlas P58‑16, block 32, slice 30');
 
   await screen.rerender({ lang: 'fr' });
   expect(screen.container.querySelector('figcaption')!.textContent).toContain('Pas ce cerveau.');
+  expect(screen.container.querySelector('figcaption')!.textContent).toContain(
+    'Coupe coronale, vue de derrière',
+  );
   expect(marks(screen.container).slice(1)).toEqual(['S', 'D', 'G']);
 });
 
