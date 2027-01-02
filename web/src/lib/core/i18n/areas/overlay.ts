@@ -62,7 +62,7 @@ export const en = {
     surface:
       'This file holds values on the cortical surface (CIFTI, GIFTI or FreeSurfer), and Overlay reads volumes. If the analysis also saved this map as a volume, open that NIfTI file.',
     mgz: 'This is a FreeSurfer volume (MGH or MGZ). Convert it to NIfTI with mri_convert to open it here.',
-    gzip: 'This .gz file could not be decompressed; it may be truncated or damaged.',
+    gzip: 'This .gz file could not be decompressed. It may be truncated, damaged or compressed in several parts, as by bgzip. In the last case, decompress it and open it again.',
     fileSize: (size: number, limit: number) =>
       `This file is ${grouped(size)} bytes, over the limit of ${grouped(limit)}.`,
     declared: (size: number, limit: number) =>
@@ -181,7 +181,7 @@ export const fr: typeof en = {
     surface:
       'Ce fichier contient des valeurs sur la surface du cortex (CIFTI, GIFTI ou FreeSurfer), et Superposition lit des volumes. Si l’analyse a aussi enregistré cette carte sous forme de volume, ouvrez ce fichier NIfTI.',
     mgz: 'Ceci est un volume FreeSurfer (MGH ou MGZ). Convertissez-le en NIfTI avec mri_convert pour l’ouvrir ici.',
-    gzip: 'Ce fichier .gz n’a pas pu être décompressé ; il est peut-être tronqué ou endommagé.',
+    gzip: 'Ce fichier .gz n’a pas pu être décompressé. Il est peut-être tronqué, endommagé ou compressé en plusieurs parties, comme par bgzip. Dans ce dernier cas, décompressez-le et ouvrez-le de nouveau.',
     fileSize: (size: number, limit: number) =>
       `Ce fichier fait ${grouped(size)} octets, au-delà de la limite de ${grouped(limit)}.`,
     declared: (size: number, limit: number) =>

@@ -192,6 +192,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   the image once.
 - **Cell density by layer** and the comparison of donor sections offer **Reload** when a new version of the
   site has replaced their file. **Retry** could not work.
+- The message for a `.nii.gz` or `.mgz` file that cannot be decompressed says what to do with one compressed
+  in several parts, as by bgzip. It called such a file truncated or damaged.
 
 ## [0.2.0] - 2026-12-26
 
