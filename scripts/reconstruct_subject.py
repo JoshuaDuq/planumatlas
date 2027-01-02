@@ -5,8 +5,8 @@ sliced-convolution runtime (scripts/freesurfer/run_patched.py) so it fits in
 memory, and recon-all -all finishes from there. The recon-all tree stays in
 data/cache/freesurfer-subjects: recon-all links fsaverage into its subjects
 directory, and run with `-sd data` it replaced data/fsaverage. Only the files
-scripts/prepare_subject.py pins, the completion marker and the log are copied
-to the anatomy's directory, beside the reconstruction.json describing the run.
+scripts/prepare_subject.py pins and the log are copied to the anatomy's
+directory, beside the reconstruction.json describing the run.
 """
 
 import argparse
@@ -26,7 +26,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from brain_model.sources import ROOT, read_config, sha256, write_json
-from prepare_subject import SUBJECT_FILES
+from prepare_subject import subject_files
 
 # Coarse aseg regions the structures layer exports when the segmentation has them.
 OPTIONAL_ASEG = {31: "left choroid plexus", 63: "right choroid plexus", 85: "optic chiasm"}
@@ -152,8 +152,7 @@ def main():
         raise SystemExit("recon-all's imported volume is not the input T1")
 
     directory = config["source_directory"]
-    marker = settings["completion_marker"]
-    for name in [*SUBJECT_FILES, marker]:
+    for name in subject_files(config):
         (directory / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(tree / name, directory / name)
     (directory / LOG).parent.mkdir(parents=True, exist_ok=True)
@@ -164,7 +163,7 @@ def main():
 
 def write_record(config, commands, stamp, hours, affine_error, freesurfer):
     anatomy, settings = config["anatomy"], config["anatomy"]["reconstruction"]
-    directory, marker = config["source_directory"], settings["completion_marker"]
+    directory = config["source_directory"]
     orig = nib.load(directory / "mri/orig.mgz")
     present = set(np.unique(np.asarray(nib.load(directory / "mri/aseg.mgz").dataobj)).tolist())
     absent = [f"{name} ({label})" for label, name in OPTIONAL_ASEG.items() if label not in present]
@@ -194,8 +193,7 @@ def write_record(config, commands, stamp, hours, affine_error, freesurfer):
         "completed_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "exit_code": 0,
         "runtime_hours": round(hours, 3),
-        "output_sha256": {name: sha256(directory / name) for name in SUBJECT_FILES},
-        "completion_marker_sha256": sha256(directory / marker),
+        "output_sha256": {name: sha256(directory / name) for name in subject_files(config)},
         "log": {"path": LOG, "sha256": sha256(directory / LOG)},
         "raw_import": {"voxel_values": "exact", "maximum_affine_error_mm": affine_error},
     })
