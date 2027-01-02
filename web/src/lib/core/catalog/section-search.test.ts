@@ -130,6 +130,23 @@ test('a level named after the structures found is not listed beside them', () =>
   assert.deepEqual(structures('abducens'), ['abducens']);
 });
 
+test('the substantia nigra and the inferior olive have in French the names of the rest of the atlas', () => {
+  assert.deepEqual(
+    find('substance noire', 'fr').map(({ label }) => label),
+    ['Substance noire'],
+  );
+  for (const query of ['substantia nigra', 'locus niger']) {
+    assert.deepEqual(structures(query, 'fr'), ['substantia_nigra'], query);
+  }
+  for (const query of ['olive inférieure', 'noyau olivaire inférieur principal']) {
+    assert.deepEqual(
+      find(query, 'fr').map(({ label }) => label),
+      ['Olive inférieure, noyau principal'],
+      query,
+    );
+  }
+});
+
 test('a nerve or a tract is not found as its nucleus', () => {
   assert.deepEqual(structures('hypoglossal nerve'), []);
   assert.deepEqual(structures('nerf hypoglosse', 'fr'), []);
