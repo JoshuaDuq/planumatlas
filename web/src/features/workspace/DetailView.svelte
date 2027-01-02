@@ -14,12 +14,12 @@
   import { partsSystem } from '../../lib/core/catalog/parts.ts';
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
   import type { Region, Rgb } from '../../lib/types/index.ts';
-  import CircuitNotes from '../circuits/CircuitNotes.svelte';
   import CircuitProfile from '../circuits/CircuitProfile.svelte';
   import CircuitStatus from '../circuits/CircuitStatus.svelte';
   import type { CircuitExplorer } from '../circuits/circuits-explorer.svelte.ts';
   import RelatedCircuits from '../circuits/RelatedCircuits.svelte';
   import { bodyMapPanel, loadBodyMapPanel } from '../circuits/body-map-panel.svelte.ts';
+  import { circuitNotesPanel, loadCircuitNotes } from '../circuits/circuit-notes-panel.svelte.ts';
   import { loadVisualFieldPanel, visualFieldPanel } from '../circuits/visual-field-panel.svelte.ts';
   import {
     languageNetworkPanel,
@@ -87,6 +87,8 @@
   // A link can open a map with no press of its row: its panel's code then loads here.
   const VisualFieldMap = $derived(visualFieldPanel.component);
   loadWhen(() => circuits.map.open, loadVisualFieldPanel);
+  const CircuitNotes = $derived(circuitNotesPanel.component);
+  loadWhen(() => current.explorer === 'circuits', loadCircuitNotes);
   const BodyMap = $derived(bodyMapPanel.component);
   loadWhen(() => circuits.bodyMap.open, loadBodyMapPanel);
   const LanguageNetwork = $derived(languageNetworkPanel.component);
@@ -398,7 +400,7 @@
       {/if}
     {:else if circuits.route}
       <!-- The whole route selects nothing: its landmarks and the lesson's notes follow it. -->
-      <CircuitNotes model={circuits} {deficitName} />
+      {#if CircuitNotes}<CircuitNotes model={circuits} {deficitName} />{/if}
     {:else if lesionShown}
       {#await reportCode() then { CoordinateReport, LesionReport }}
         {#if lesion.coordinate}
@@ -540,7 +542,7 @@
         {/snippet}
         {#snippet relatedCircuits()}
           <!-- The lesson's notes come before the lessons through the region; never both at once. -->
-          <CircuitNotes model={circuits} {deficitName} />
+          {#if CircuitNotes}<CircuitNotes model={circuits} {deficitName} />{/if}
           <RelatedCircuits model={circuits} overlaps={world.regionOverlaps.data} />
         {/snippet}
       </RegionDetail>
