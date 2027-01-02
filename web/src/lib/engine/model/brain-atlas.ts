@@ -40,7 +40,12 @@ import type { FunctionalConnectivity } from '../../core/catalog/functional-conne
 import { validateDisorderEffects } from '../../core/catalog/disorder-effects.ts';
 import type { DisorderEffects } from '../../core/catalog/disorder-effects.ts';
 import type { StimulationResponses } from '../../core/catalog/stimulation-responses.ts';
-import { belongsToDetail, defaultDetailOf, visibilityOf } from '../../core/catalog/visibility.ts';
+import {
+  belongsToDetail,
+  defaultDetailOf,
+  isolationShown,
+  visibilityOf,
+} from '../../core/catalog/visibility.ts';
 import { createDissection } from '../../core/state/dissection.ts';
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
 import type { CircuitMapKind, VisualFieldUniforms } from '../render/materials.ts';
@@ -569,6 +574,8 @@ export class BrainAtlas extends EventTarget {
   update(): void {
     // A selection the new settings no longer show is dropped before anything is drawn around it.
     const selected = this.selectedId ? this.regions.get(this.selectedId)! : null;
+    // A region drawn only on a cut goes with it: its isolation would leave nothing to see.
+    if (this.isolatedId && !isolationShown(this.regions, this.settings)) this.isolatedId = null;
     const dropped = selected !== null && !this.canSelect(selected);
     if (dropped) {
       this.selectedId = null;
