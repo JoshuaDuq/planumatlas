@@ -1051,6 +1051,15 @@ def validate_published_files(config, manifest):
     return sorted(present)
 
 
+def validate_provenance(manifest, provenance):
+    """The published source files and checksums are those of data/sources.json for this anatomy."""
+    if manifest["provenance"] != provenance:
+        raise ValueError(
+            "The manifest's provenance differs from data/sources.json; rebuild it with "
+            "brain_model.build, whole or with --only"
+        )
+
+
 def layer_reports(check):
     """Validates each published layer once: those named, in that order, or with none named, the rest."""
     pending = {
@@ -1089,6 +1098,7 @@ def main():
         nextbrain_source = nextbrain.load(config)
     manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text(encoding="utf-8"))
+    validate_provenance(manifest, provenance)
     layers = validate_layers(config, manifest, tissues)
     files = validate_published_files(config, manifest)
     validate_manifest(config, manifest, nextbrain_source)
