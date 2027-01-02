@@ -1,4 +1,4 @@
-import { Box3, Plane, SRGBColorSpace, Vector3 } from 'three';
+import { Plane, SRGBColorSpace, Vector3 } from 'three';
 import type { BufferGeometry, Mesh, MeshStandardMaterial, Raycaster } from 'three';
 import type {
   CutMode,
@@ -34,9 +34,10 @@ import type {
   Highlight,
   VolumeMetadata,
 } from '../tissues/gpu-sections.ts';
-import { centeredFrame, clippingPlane, rasToWorld, worldToRas } from './coordinates.ts';
+import { anatomyBounds, projectBounds } from './bounds.ts';
+import type { Bounds } from './bounds.ts';
+import { centeredFrame, clippingPlane } from './coordinates.ts';
 import type { Frame, Ras } from './coordinates.ts';
-import { worldBounds } from './region-at.ts';
 import { sampleSlice, windowSlice } from './sampling.ts';
 import type { SliceMap, SlicePaint, SliceSamples, SliceSelection } from './sampling.ts';
 import { loadVolume } from './volume.ts';
@@ -46,7 +47,6 @@ import type { SurfaceColor } from '../../types/index.ts';
 const MODES: readonly CutMode[] = ['off', 'sagittal', 'coronal', 'axial', 'oblique'];
 const OFFSET_AXIS = { sagittal: 0, coronal: 1, axial: 2, off: 2 } as const;
 
-type Bounds = [[number, number, number], [number, number, number]];
 type SectionsStatus = 'idle' | 'loading' | 'ready' | 'error';
 type SectionsErrorCode = 'asset-fetch' | 'asset-updated' | 'cut-failed';
 
@@ -115,22 +115,6 @@ function boxOf(volume: Volume): { min: Ras; max: Ras } {
   const box = volume.labelledBox();
   if (!box) throw new Error('A linked volume has no voxel above zero.');
   return box;
-}
-
-function projectBounds(bounds: Bounds, normal: Vector3): [number, number] {
-  const [min, max] = bounds;
-  const corners = [
-    [min[0], min[1], min[2]],
-    [min[0], min[1], max[2]],
-    [min[0], max[1], min[2]],
-    [min[0], max[1], max[2]],
-    [max[0], min[1], min[2]],
-    [max[0], min[1], max[2]],
-    [max[0], max[1], min[2]],
-    [max[0], max[1], max[2]],
-  ] as const;
-  const projections = corners.map(([x, y, z]) => x * normal.x + y * normal.y + z * normal.z);
-  return [Math.min(...projections), Math.max(...projections)];
 }
 
 /** A short name for a long text, FNV-1a: what a key needs of a whole palette. */
@@ -349,30 +333,10 @@ export class BrainSections extends EventTarget {
     return [low[axis], high[axis]];
   }
 
-  /** The brain's box, with the shown cord's, in whole millimetres; null while no surface is loaded. */
-  private get anatomyBounds(): Bounds | null {
-    const layers = this.model.manifest.supplemental_layers ?? [];
-    const cord = this.model.state.spinalCordVisible && layers.find(({ id }) => id === 'pam50');
-    const box = new Box3();
-    for (const [id, { meshes }] of this.model.layers) {
-      if (layers.some((layer) => layer.id === id)) continue;
-      for (const mesh of meshes) box.union(worldBounds(mesh));
-    }
-    if (box.isEmpty()) return null;
-    if (cord) {
-      for (const corner of cord.bounds_ras_mm ?? []) box.expandByPoint(rasToWorld(corner as Ras));
-    }
-    // The z axis turns over between the two frames, so each end is read from both corners.
-    const [a, b] = [worldToRas(box.min), worldToRas(box.max)];
-    const end = (pick: (...values: number[]) => number, round: (value: number) => number) =>
-      a.map((value, axis) => round(pick(value, b[axis]!))) as [number, number, number];
-    return [end(Math.min, Math.floor), end(Math.max, Math.ceil)];
-  }
-
   /** The part of `offsetRange` where the plane meets the anatomy, which the position slider travels. */
   get anatomyRange(): [number, number] {
     const range = this.offsetRange;
-    const bounds = this.anatomyBounds;
+    const bounds = anatomyBounds(this.model);
     if (!bounds) return range;
     const [low, high] = projectBounds(bounds, this.frame.normal);
     return [Math.max(range[0], Math.floor(low)), Math.min(range[1], Math.ceil(high))];
