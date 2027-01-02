@@ -722,6 +722,31 @@ describe('NeuroVault images', () => {
     expect(maps.maps[0]!.title).toBe('other');
   });
 
+  test('a file read in the slot an image held is not in the image’s template; one added beside it is', async () => {
+    for (const space of [null, 'spm12']) {
+      for (const leave of ['over', 'removed', 'beside']) {
+        neurovault();
+        const { engines, maps } = setup();
+        const store = maps.maps[0]!;
+        const opened = store.open(image(3155, { space }));
+        await loading(engines.maps[0]!);
+        engines.maps[0]!.settle(summary);
+        await opened;
+        if (leave === 'removed') store.remove();
+        const slot = leave === 'beside' ? 1 : 0;
+        const mine = leave === 'beside' ? maps.add(file('mine.nii')) : store.open(file('mine.nii'));
+        await loading(engines.maps[slot]!);
+        engines.maps[slot]!.settle(summary);
+        await mine;
+        const expected = leave === 'beside' ? (space ?? 'mni152nlin2009casym') : 'unstated';
+        expect([maps.maps[slot]!.space, engines.maps[slot]!.loaded], leave).toEqual([
+          expected,
+          expected,
+        ]);
+      }
+    }
+  });
+
   test('NVLT-10 · a failed image stays in the link, and opens when it is asked for again', async () => {
     const site = neurovault();
     site.refuse = true;
