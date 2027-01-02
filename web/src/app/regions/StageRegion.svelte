@@ -189,7 +189,8 @@
   let matrixInstant = $state(false);
 
   /** What the stage's controls reach, built once for the world they run in. */
-  function controllers({ engine, engineState, session, commands, anatomy, excursions }: World) {
+  function controllers(scene: World) {
+    const { engine, engineState, session, commands, anatomy, excursions } = scene;
     let sheetMriError: boolean | AbortSignal = false;
     let previousViewerError: Error | undefined;
     function clearSheetMriError() {
@@ -202,6 +203,10 @@
       engineState,
       commands,
       session,
+      // The map pairs the hemispheres again, which the cut's view does not frame.
+      onClosed: async () => {
+        if (visualFieldMapOpen(scene.view.current)) await excursions.showMapScene();
+      },
       openLinkedMri: async (options) => {
         const opener = document.activeElement;
         try {

@@ -23,6 +23,7 @@
   import Switch from '../../lib/ui/Switch.svelte';
   import IconButton from '../../lib/ui/IconButton.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
+  import ReportFailure from '../lesion/ReportFailure.svelte';
   import ExternalLink from '../info/ExternalLink.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
   import DonorWindow from './DonorWindow.svelte';
@@ -59,7 +60,7 @@
   let outlines = $state(true);
   let ruler = $state(false);
   let pending = $state.raw<PlateChoice | null>(null);
-  let failed = $state(false);
+  let failed = $state.raw<{ error: unknown } | null>(null);
   let pair = $state.raw<{ plate: DonorPlate; picture: ImageBitmap; code: number } | null>(null);
   let generation = 0;
   const choices = $derived(directory ? plateChoices(regions, directory, lang) : []);
@@ -68,31 +69,35 @@
   const options = $derived(matchingPlates(choices, code, query, same, lang));
   const field = $derived(pair ? commonField(plate, pair.plate, step) : plate.field_mm);
 
-  $effect(() => {
-    if (!open) return;
-    // Closing the dialog forgets a failed read, so opening it again retries.
+  function readIndex() {
     const token = generation;
+    failed = null;
     void donorDirectory().then(
       (d) => (directory = d),
       (error: unknown) => {
         if (token !== generation) return;
-        failed = true;
+        failed = { error };
         console.error(error);
       },
     );
+  }
+  $effect(() => {
+    if (!open) return;
+    readIndex();
+    // Closing the dialog forgets a failed read, so opening it again retries.
     return () => {
       generation++;
       pair?.picture.close();
       pair = null;
       pending = null;
-      failed = false;
+      failed = null;
     };
   });
 
   async function pick(item: PlateChoice) {
     const token = ++generation;
     pending = item;
-    failed = false;
+    failed = null;
     try {
       const result = await readDonorPlate(item.code);
       if (token !== generation || !open) {
@@ -114,7 +119,7 @@
       ruler = false;
     } catch (error) {
       if (token !== generation) return;
-      failed = true;
+      failed = { error };
       console.error(error);
     }
     await tick();
@@ -125,7 +130,7 @@
     pair?.picture.close();
     pair = null;
     pending = null;
-    failed = false;
+    failed = null;
     query = '';
     await tick();
     search?.focus();
@@ -136,12 +141,17 @@
   }
 </script>
 
+{#snippet failure(error: unknown, retry: () => void)}
+  <ReportFailure {error} message={donor.failed} {lang} {retry} returnFocusId={title?.id} />
+{/snippet}
+
 <div class="pair">
   <Dialog bind:open bind:instant isolateKeys closeLabel={t(lang, 'footer').close}>
     {#snippet heading(id)}<h2 {id} tabindex="-1" bind:this={title}>{donor.compare}</h2>{/snippet}
     {#if open}
       <div class="content">
-        {#if !directory && failed}<p role="alert">{donor.failed}</p>
+        {#if !directory && failed}
+          {@render failure(failed.error, readIndex)}
         {:else if !directory}<p role="status">{copy.waiting}</p>
         {:else if !first || first.donor !== plate.donor || picture.width !== plate.pixels || picture.height !== plate.pixels}
           <p role="alert">{donor.failed}</p>
@@ -247,8 +257,7 @@
           {#if pending}
             <p>{pending.name}</p>
             {#if failed}
-              <p role="alert">{donor.failed}</p>
-              <button type="button" onclick={() => void pick(pending!)}>{copy.retry}</button>
+              {@render failure(failed.error, () => void pick(pending!))}
             {:else}
               <p role="status">{copy.waiting}</p>
             {/if}

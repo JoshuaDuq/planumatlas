@@ -283,6 +283,18 @@ def test_generated_reconstruction_records_its_input_and_required_outputs(tmp_pat
     assert records["data/snail/mri/brain.mgz"]["derived_from"] == ["input.nii.gz"]
 
 
+def test_a_reconstruction_is_held_to_the_build_its_anatomy_declares(tmp_path, monkeypatch):
+    prepare, config = reconstructed(tmp_path, monkeypatch)
+    settings = config["anatomy"]["reconstruction"]
+    # Reconstructed elsewhere: the anatomy's own build stands in for the one of this machine.
+    config["freesurfer_build"] = "FreeSurfer-here"
+    settings["freesurfer_build"] = "FreeSurfer-test"
+    prepare.obtain_subject(config, {"sources": []})
+    del settings["freesurfer_build"]
+    with pytest.raises(ValueError, match="FreeSurfer build differs"):
+        prepare.obtain_subject(config, {"sources": []})
+
+
 @pytest.mark.parametrize("missing", ["reconstruction.json", "scripts/recon-all.done", "mri/brain.mgz"])
 def test_incomplete_reconstruction_is_not_recorded(tmp_path, monkeypatch, missing):
     prepare, config = reconstructed(tmp_path, monkeypatch)

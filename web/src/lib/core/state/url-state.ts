@@ -97,7 +97,7 @@ export const DEFAULTS: Defaults = {
   paintFrom: null,
   selectedDeficit: null,
   circuit: null,
-  circuitStep: 0,
+  circuitStep: null,
   circuitRoute: false,
   circuitMap: null,
   mapDot: null,
@@ -331,12 +331,6 @@ const coordinate: Reader<NonNullable<LinkState['coordinate']>> = (value) => {
   return list as NonNullable<LinkState['coordinate']>;
 };
 
-/** Circuit steps are counted from one in the link, as the stepper shows them. */
-const circuitStep: Reader<number> = (value) => {
-  const number = numberOf(value);
-  return Number.isInteger(number) && number >= 1 ? number - 1 : undefined;
-};
-
 /**
  * The map's dot as `x,y,radius` in degrees from fixation, x to the right and y up, inside the
  * visual field's 90°. A clicked receptive field sets the radius too, so it may lie outside the
@@ -429,7 +423,7 @@ const FIELDS: Field[] = [
   }),
   field('selectedDeficit', 'deficit', nonempty),
   field('circuit', 'circuit', nonempty),
-  field('circuitStep', 'step', circuitStep, (value) => String(value + 1)),
+  field('circuitStep', 'step', nonempty),
   field('circuitRoute', 'route', flag, writeFlag),
   field('circuitMap', 'map', nonempty),
   field('mapDot', 'dot', mapDot, writeMapDot),

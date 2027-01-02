@@ -168,6 +168,38 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   The sheet and the colour key say that no thickness is given within 10 mm of it.
 - The colour key leaves the brain more room in a short, wide window, as on a phone held sideways or a
   laptop at 300% zoom.
+- A section opened over the **Visual field map** shows both hemispheres in their anatomical position, with the
+  correct side letters. Closing it restores the view of the map.
+- Closing a section in which a region was isolated shows the whole brain. The view was empty.
+- A link copied in **Tracts**, or with the tracts kept on other tabs, keeps the cortex opacity from before the
+  tracts. The cortex stayed transparent after leaving **Tracts**.
+- **Coordinate** refuses two values separated by a semicolon, such as `−42,5 ; 22`. It read the decimal comma
+  as a third axis.
+- A file opened in **Overlay** after a NeuroVault image is replaced or removed is no longer read in the
+  template of that image.
+- The README of a scan archive lists the lesion mask file and the TractSeg folder among the names it holds.
+- A link to a landmark of a circuit names the landmark instead of its number, so it opens the same one when
+  the tour changes. Links with a number still open.
+- Dragging a section while an atlas loads fills every cut structure. Those of the new atlas stayed open until
+  the section moved again.
+- A section plane chosen while an atlas loads is kept when the hemisphere or another display setting changes
+  in the meantime.
+- Dragging the brain while the camera moves to a region no longer keeps the zoom limits of the previous view.
+- **Research data** stays closed on the next region after the reader closes it. An open section inside it,
+  such as **Receptor densities**, opened it again.
+- A section closed before it has loaded no longer shows a message when its download fails.
+- A table or comparison window left open when a link opens another view no longer opens by itself on the next
+  visit.
+- The line under an embedded view keeps updating when both overlays show the same NeuroVault image. It links
+  the image once.
+- **Cell density by layer** and the comparison of donor sections offer **Reload** when a new version of the
+  site has replaced their file. **Retry** could not work.
+- The message for a `.nii.gz` or `.mgz` file that cannot be decompressed says what to do with one compressed
+  in several parts, as by bgzip. It called such a file truncated or damaged.
+- With a scan open, changing the subject while tracts load no longer puts the address of the previous subject
+  back.
+- The manifest of each brain, linked from **Sources**, lists the current SHA-256 checksums of the donor and
+  brainstem section files.
 
 ## [0.2.0] - 2026-12-26
 

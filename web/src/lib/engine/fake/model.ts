@@ -14,7 +14,12 @@ import type { FunctionalRegions } from '../../core/catalog/functional-regions.ts
 import type { CabNpPartition } from '../../core/catalog/networks.ts';
 import type { NeuropsychDomains } from '../../core/catalog/neuropsych-domains.ts';
 import type { SegmentationAgreement } from '../../core/catalog/segmentation-agreement.ts';
-import { belongsToDetail, defaultDetailOf, visibilityOf } from '../../core/catalog/visibility.ts';
+import {
+  belongsToDetail,
+  defaultDetailOf,
+  isolationShown,
+  visibilityOf,
+} from '../../core/catalog/visibility.ts';
 import { labelOf } from '../../core/catalog/labels.ts';
 import { FAMILY_ATLAS, familyColor } from '../../core/catalog/lobe-families.ts';
 import { groupsByLobe, lobeColor } from '../../core/catalog/lobes.ts';
@@ -168,6 +173,7 @@ export function createFakeModel({
 
   /** A selection the new settings no longer show is dropped, as `update` does. */
   function update() {
+    if (values.isolatedRegion && !isolationShown(regions, settings())) values.isolatedRegion = null;
     const region = selectedId ? regions.get(selectedId) : undefined;
     if (region && !canSelect(region)) {
       selectedId = null;

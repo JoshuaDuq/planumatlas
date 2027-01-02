@@ -9,6 +9,7 @@
   import { untrack } from 'svelte';
   import { readIn } from '../../lib/core/coordinates/spaces.ts';
   import { grouped, withUnit } from '../../lib/core/format.ts';
+  import * as courseWords from '../../lib/core/i18n/areas/mapCourse.ts';
   import * as tableWords from '../../lib/core/i18n/areas/overlayTable.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { MapCourse } from '../../lib/core/user-map/course.ts';
@@ -49,7 +50,17 @@
   let width = $state(0);
   let hover = $state<number | null>(null);
 
-  const copy = $derived(t(lang, 'overlay'));
+  // The section opens the row that holds it the first time it is drawn; from then on the row is the reader's.
+  let section = $state<HTMLElement>();
+  let revealed = false;
+  $effect(() => {
+    if (!section || revealed) return;
+    revealed = true;
+    const holder = section.parentElement!.closest('details');
+    if (holder) holder.open = true;
+  });
+
+  const copy = $derived(lang === 'fr' ? courseWords.fr : courseWords.en);
   const map = $derived(
     maps.maps.find(({ state }) => state.status === 'ready' && state.summary.volumes > 1) ??
       maps.maps[0]!,
@@ -155,7 +166,7 @@
 </script>
 
 {#if series && region}
-  <div class="evidence-section">
+  <div class="evidence-section" bind:this={section}>
     <Disclosure variant="section" summary={copy.course} bind:open>
       {#if withheld}
         <p class="detail-note">
@@ -231,7 +242,7 @@
           <table class="values">
             <thead>
               <tr>
-                <th scope="col">{copy.volume}</th>
+                <th scope="col">{t(lang, 'overlay').volume}</th>
                 {#if series.summary.secondsPerVolume !== null}<th scope="col">
                     {copy.courseTime}
                   </th>{/if}

@@ -111,6 +111,7 @@ async function mount(
         engineState,
         commands: { begin: () => () => true, cut },
         session: { setView: () => true },
+        onClosed: async () => {},
         openLinkedMri,
       });
     }),

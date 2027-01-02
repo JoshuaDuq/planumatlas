@@ -19,6 +19,8 @@ export function parseCoordinate(text: string): Coordinate | null {
   if (fields.at(-1) === '' && fields.length !== 3) fields.pop();
   // A blank axis must not turn a decimal comma into another separator.
   if (fields.includes('')) return null;
+  // With two fields, a decimal comma would be read as the separator of a third.
+  if (fields.length !== 1 && fields.length !== 3) return null;
   const tokens = fields.length === 3 ? fields : plain.split(/[\s,;]+/).filter(Boolean);
   if (tokens.length !== 3 || !tokens.every((token) => NUMBER.test(token))) return null;
   return tokens.map(Number) as Coordinate;

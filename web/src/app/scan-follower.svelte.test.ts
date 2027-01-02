@@ -131,6 +131,21 @@ test('registered atlases open the scan again at once, with the view as it is', a
   expect(state.detail).toBe(app.world!.view.current.detail);
 });
 
+test('an app left for another subject no longer writes the address', async () => {
+  const { app } = await boot('cdmd');
+  const other = await boot('your-scan');
+  const links = [other.app, app].map(({ world }) => world!.link);
+  vi.useFakeTimers();
+  try {
+    app.dispose();
+    for (const link of links) link.schedule(0);
+    vi.runAllTimers();
+    expect(decodeState(location.hash).state.anatomy).toBe('your-scan');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test('staged lobules open the scan again on their level', async () => {
   const { reopened, follower } = await boot('your-scan');
   follower.registered('lobules');

@@ -91,7 +91,9 @@ def record_reconstruction(config, provenance, rerecord=False):
     if report["input_sha256"] != settings["input_sha256"]:
         raise ValueError("Reconstruction report input checksum differs from configuration")
     stamp = (directory / "scripts/build-stamp.txt").read_text(encoding="utf-8").strip()
-    if stamp != config["freesurfer_build"] or report["freesurfer_build"] != stamp:
+    # An anatomy reconstructed elsewhere declares that build.
+    if (stamp != settings.get("freesurfer_build", config["freesurfer_build"])
+            or report["freesurfer_build"] != stamp):
         raise ValueError("Reconstruction FreeSurfer build differs from configuration")
     # The report is written when recon-all finishes, so it describes the run's
     # outputs; files that no longer match it are not that run's outputs. One it

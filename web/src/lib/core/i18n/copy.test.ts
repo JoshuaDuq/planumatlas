@@ -25,6 +25,7 @@ import * as practice from './areas/practice.ts';
 import * as provenance from './areas/provenance.ts';
 import * as receptors from './areas/receptors.ts';
 import * as disordersPanel from './areas/disordersPanel.ts';
+import * as mapCourse from './areas/mapCourse.ts';
 import * as overlayTable from './areas/overlayTable.ts';
 import * as scan from './areas/scan.ts';
 import * as scanBatch from './areas/scanBatch.ts';
@@ -86,6 +87,7 @@ const TABLES = {
     neurovault: neurovault.en,
     overlayPopover: overlayPopover.en,
     overlayTable: overlayTable.en,
+    mapCourse: mapCourse.en,
     comparison: comparison.en,
     lesion: lesion.en,
     lesionRegion: lesionRegion.en,
@@ -142,6 +144,7 @@ const TABLES = {
     neurovault: neurovault.fr,
     overlayPopover: overlayPopover.fr,
     overlayTable: overlayTable.fr,
+    mapCourse: mapCourse.fr,
     comparison: comparison.fr,
     lesion: lesion.fr,
     lesionRegion: lesionRegion.fr,

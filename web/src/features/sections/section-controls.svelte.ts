@@ -53,6 +53,8 @@ export interface SectionControlsDeps {
   engineState: { readonly sections: SectionsState };
   commands: Pick<SceneCommands, 'begin' | 'cut'>;
   session: Pick<SessionStore, 'setView'>;
+  /** The reader closed the cut and nothing replaced it. */
+  onClosed: () => Promise<void>;
   /** Loads the scan, then opens the Linked MRI dialog. */
   openLinkedMri: (options: { instant: boolean; signal?: AbortSignal }) => Promise<unknown>;
 }
@@ -62,6 +64,7 @@ export function createSectionControls({
   engineState,
   commands,
   session,
+  onClosed,
   openLinkedMri,
 }: SectionControlsDeps) {
   const { sections, model, camera } = engine;
@@ -148,7 +151,9 @@ export function createSectionControls({
       }
       face();
     } catch (error) {
-      report(error);
+      // The reader closed this cut or chose another plane: its failure is not theirs to read.
+      if (choice === choices) report(error);
+      else console.error(error);
     } finally {
       // Also after a failure, so the bar says why instead of preparing for ever; and only for the latest
       // choice, so an overtaken one cannot end a newer plane's preparation.
@@ -262,10 +267,11 @@ export function createSectionControls({
     /** The bar's Close: the whole brain again. The caller has already moved focus to the Section tool. */
     async close() {
       act();
-      choices++;
+      const choice = ++choices;
       pendingPlane = null;
       try {
         await sections.setMode('off');
+        if (choice === choices) await onClosed();
       } catch (error) {
         report(error);
       }

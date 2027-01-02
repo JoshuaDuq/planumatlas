@@ -143,11 +143,11 @@ export const fr: typeof en = {
   term: (term: string, studies: string) =>
     `Méta-analyse Neurosynth de ${studies} utilisant le terme «\u00a0${term}\u00a0».`,
   areas: (areas: number, structures: number, threshold: string, atlas = 'HCP-MMP') =>
-    `${areas} ${areas === 1 ? 'aire' : 'aires'} ${atlas}` +
+    `${areas} ${areas < 2 ? 'aire' : 'aires'} ${atlas}` +
     (structures ? ` et ${structures} ${structures === 1 ? 'structure' : 'structures'}` : '') +
     ` à z\u00a0≥\u00a0${threshold}`,
   areasShort: (areas: number, structures: number) =>
-    `${areas} ${areas === 1 ? 'aire' : 'aires'}` +
+    `${areas} ${areas < 2 ? 'aire' : 'aires'}` +
     (structures ? `, ${structures} ${structures === 1 ? 'structure' : 'structures'}` : ''),
   none: (threshold: string, atlas = 'HCP-MMP') =>
     `Aucune aire ${atlas} ni structure n’atteint z\u00a0${threshold}.`,
