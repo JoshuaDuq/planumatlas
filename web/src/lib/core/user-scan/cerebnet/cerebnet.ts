@@ -5,6 +5,7 @@
 // keeps them; the 128³ box is C order, as numpy's.
 import { GRID } from '../anatomy.ts';
 import { targetToSource, type Grid } from '../conform.ts';
+import { DeviceFailure } from '../network.ts';
 
 const N = 256;
 /** The box CerebNet labels, voxels per side. */
@@ -255,6 +256,9 @@ export async function cerebellarLobules(
       await network.release();
     }
   }
+  // A batch that is no number would read as background in its slices alone.
+  if (!sum.every(Number.isFinite))
+    throw new DeviceFailure('CerebNet gave values that are no number');
   return lobuleCodes(sum, corner);
 }
 

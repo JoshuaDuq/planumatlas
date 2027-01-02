@@ -172,6 +172,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   correct side letters. Closing it restores the view of the map.
 - **Statistics…** on a T1 scan warns when the top or bottom of the brain may lie outside the 256 mm that are
   segmented, and when a background left at 0 in a standardised scan may be read as tissue.
+- A scan on which CerebNet fails for part of the cerebellum opens without lobules and says so. That part was
+  left unlabelled without a message.
 - Closing a section in which a region was isolated shows the whole brain. The view was empty.
 - A link copied in **Tracts**, or with the tracts kept on other tabs, keeps the cortex opacity from before the
   tracts. The cortex stayed transparent after leaving **Tracts**.
