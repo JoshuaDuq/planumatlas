@@ -56,12 +56,14 @@ async function opened(
   table?: (threshold: number) => Cluster[],
   published: CoordinateSpaces = spaces,
   regionTables?: () => Promise<MapRegionTable>,
+  scan?: string,
 ) {
   const engines = createFakeUserMap(true, table, undefined, undefined, regionTables);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
   await render(OverlayPopover, {
     map: maps,
     spaces: published,
+    scan,
     lang: 'fr',
     onPlace() {},
     onFound() {},
@@ -537,12 +539,21 @@ test('a header that names scanner or Talairach coordinates is said beside the te
       .not.toBeInTheDocument();
     cleanup();
   }
-  // Scanner coordinates are what a scan's own space asks for.
+  // Scanner coordinates are what a scan's own space asks for; a template's are not.
   await loadTemplateCopy(SCAN_ANATOMY);
-  await opened({ ...summary, xform: 1 }, undefined, folder);
-  await expect
-    .element(page.getByText('L’en-tête du fichier', { exact: false }))
-    .not.toBeInTheDocument();
+  for (const xform of [1, 2, 5]) {
+    await opened({ ...summary, xform }, undefined, folder);
+    await expect
+      .element(page.getByText('L’en-tête du fichier', { exact: false }))
+      .not.toBeInTheDocument();
+    cleanup();
+  }
+  const { onScan } = overlayTable.fr;
+  for (const [xform, named] of Object.entries(onScan.header)) {
+    await opened({ ...summary, xform: Number(xform) }, undefined, folder);
+    await expect.element(page.getByText(onScan.headerSays(named))).toBeVisible();
+    cleanup();
+  }
 });
 
 const templates = {
@@ -648,6 +659,55 @@ test('a BIDS name that gives another space than the map is read in is said, in p
   await expect
     .element(page.getByText('Le nom du fichier', { exact: false }))
     .not.toBeInTheDocument();
+  await chosen(own, 'sub-01_space-MNI152NLin6Asym_stat-z_statmap.nii.gz');
+  await expect
+    .element(page.getByText(overlayTable.fr.onScan.nameSays('MNI152NLin6Asym')))
+    .toBeVisible();
+});
+
+test('the cluster table of a series on a scan gives the volume shown, the smallest cluster listed and the scan', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const peak = { id: 1, sign: 1, voxels: 10, sizeMm3: 80, peaks: [{ mm: [1, 2, 3], value: 6 }] };
+  const map = await opened(
+    { ...summary, volumes: 3 },
+    () => [peak as Cluster],
+    folder,
+    undefined,
+    'sub-01_T1w.nii.gz',
+  );
+  const saved: { name: string; text: Promise<string> }[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push({ name: this.download, text: fetch(this.href).then((file) => file.text()) });
+  });
+  map.setSettings({ ...map.settings, threshold: 3 });
+  map.setMinVoxels(4);
+  map.setVolume(1);
+  await expect.poll(() => map.clusters).toMatchObject({ status: 'ready', volume: 1, minVoxels: 4 });
+  await userEvent.click(page.getByRole('button', { name: fr.download }));
+  await expect.poll(() => saved.length).toBe(1);
+  expect(saved[0]!.name).toBe('planum-clusters-zstat1-volume-2.csv');
+  const [header, row] = withoutBuild(await saved[0]!.text).split('\r\n');
+  const columns = Object.fromEntries(
+    header!.split(',').map((key, at) => [key, row!.split(',')[at]]),
+  );
+  expect(columns).toMatchObject({
+    threshold: '3',
+    min_cluster_voxels: '4',
+    volume: '2',
+    scan: 'sub-01_T1w.nii.gz',
+    space: 'scanner',
+    read_as: 'scanner',
+  });
+  cleanup();
+
+  const single = await opened(summary, () => [peak as Cluster]);
+  single.setSettings({ ...single.settings, threshold: 3 });
+  await userEvent.click(page.getByRole('button', { name: fr.download }));
+  await expect.poll(() => saved.length).toBe(2);
+  expect(saved[1]!.name).toBe('planum-clusters-zstat1.csv');
+  expect(withoutBuild(await saved[1]!.text).split('\r\n')[1]).toContain(',80,10,3,0,,unstated,');
 });
 
 test('OVERLAY-2 · an empty table names the filter that emptied it, and offers no peak to choose', async () => {

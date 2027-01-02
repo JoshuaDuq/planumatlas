@@ -189,6 +189,7 @@ test('the reported range and peak both clear the threshold that drew the cluster
       lang: 'en',
       onPlace() {},
       onFound() {},
+      scan: null,
       askThreshold: false,
     },
   });
@@ -209,6 +210,7 @@ test('reopening a valid narrow scale restores both editable limits', () => {
       lang: 'en',
       onPlace() {},
       onFound() {},
+      scan: null,
       askThreshold: false,
     },
   });

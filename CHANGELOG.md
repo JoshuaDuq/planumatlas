@@ -107,6 +107,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The title given to an overlay replaces the file name in saved images and tables, and both tables have a
   `title` column.
 - **Overlay** identifies CIFTI, GIFTI and FreeSurfer files and says what to open instead.
+- The cluster table of an overlay gives the minimum cluster size and, for a series, the number of the volume,
+  which is also in the file name. Both overlay tables give the name of the scan's file on **Your scan**.
+- On a scan, **Overlay** reports a map whose header or file name gives a group template, since the map is read
+  in the scan's own space.
 - The option to keep a scan in the browser states that the MRI is stored.
 - The WebGL 2 message mentions graphics acceleration.
 

@@ -4079,7 +4079,21 @@
   "nameSays": [
    "[\"Alpha\",\"\"] → \"Le nom du fichier indique l’espace Alpha. La carte est lue comme .\"",
    "[\"\",\"Alpha\"] → \"Le nom du fichier indique l’espace . La carte est lue comme Alpha.\""
-  ]
+  ],
+  "onScan": {
+   "header": {
+    "3": "des coordonnées de Talairach",
+    "4": "des coordonnées MNI152"
+   },
+   "headerSays": [
+    "[\"Alpha\"] → \"L’en-tête du fichier indique Alpha. La carte est lue dans l’espace de l’IRM et peut donc être mal placée.\"",
+    "[\"\"] → \"L’en-tête du fichier indique . La carte est lue dans l’espace de l’IRM et peut donc être mal placée.\""
+   ],
+   "nameSays": [
+    "[\"Alpha\"] → \"Le nom du fichier indique l’espace Alpha. La carte est lue dans l’espace de l’IRM et peut donc être mal placée.\"",
+    "[\"\"] → \"Le nom du fichier indique l’espace . La carte est lue dans l’espace de l’IRM et peut donc être mal placée.\""
+   ]
+  }
  },
  "mapCourse": {
   "course": "Carte dans le temps",

@@ -4104,7 +4104,21 @@
   "nameSays": [
    "[\"Alpha\",\"\"] → \"The file’s name gives the space Alpha. The map is read as .\"",
    "[\"\",\"Alpha\"] → \"The file’s name gives the space . The map is read as Alpha.\""
-  ]
+  ],
+  "onScan": {
+   "header": {
+    "3": "Talairach coordinates",
+    "4": "MNI152 coordinates"
+   },
+   "headerSays": [
+    "[\"Alpha\"] → \"The file’s header gives Alpha. The map is read in this scan’s own space, so it may be misplaced.\"",
+    "[\"\"] → \"The file’s header gives . The map is read in this scan’s own space, so it may be misplaced.\""
+   ],
+   "nameSays": [
+    "[\"Alpha\"] → \"The file’s name gives the space Alpha. The map is read in this scan’s own space, so it may be misplaced.\"",
+    "[\"\"] → \"The file’s name gives the space . The map is read in this scan’s own space, so it may be misplaced.\""
+   ]
+  }
  },
  "mapCourse": {
   "course": "Map over time",

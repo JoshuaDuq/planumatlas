@@ -29,17 +29,20 @@ export function regionCsv(
     statistic,
     secondsPerVolume,
     registered,
+    scan,
   }: {
     title: string;
     /** The map's file or its NeuroVault number, empty where the reader's title stands for the file. */
     file: string;
-    /** The space chosen for the map, `unstated` where the reader named no template. */
+    /** The space chosen for the map: `unstated` where the reader named no template, `scanner` for the scan's own. */
     space: string;
     /** The space its coordinates were read in. */
     readAs: string;
     statistic: string | null;
     secondsPerVolume: number | null;
     registered: boolean;
+    /** The file of the reader's scan the map is on; null on a published brain. */
+    scan: string | null;
   },
 ): string {
   if (!regions.length || points.length !== regions.length) {
@@ -64,6 +67,7 @@ export function regionCsv(
       const where = {
         withheld: small ? `under ${SMALL_MM3} mm3, registered map` : '',
         anatomy,
+        ...(scan !== null && { scan }),
         statistic: statistic ?? '',
         space,
         read_as: readAs,

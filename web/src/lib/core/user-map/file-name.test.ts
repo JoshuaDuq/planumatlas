@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { entity, holdsPValues, otherSpace } from './file-name.ts';
+import { entity, holdsPValues, otherSpace, templateSpace } from './file-name.ts';
 
 test('a BIDS entity is read as an entity, never from part of another word', () => {
   const name = 'sub-01_task-rest_space-MNI152NLin2009cAsym_res-2_stat-z_statmap.nii.gz';
@@ -31,6 +31,25 @@ test('a name gives another space only where it is not the one the file is read i
   // BIDS's name for the space of SPM12's templates.
   expect(otherSpace(named('IXI549Space'), spm)).toBeNull();
   expect(otherSpace(named('IXI549Space'), mni)).toBe('IXI549Space');
+});
+
+test('a group template in a file’s name is told from a person’s own space', () => {
+  const named = (space: string) => templateSpace(`sub-01_space-${space}_stat-z.nii.gz`);
+  for (const template of [
+    'MNI152NLin2009cAsym',
+    'MNI305',
+    'ICBM152Lin',
+    'IXI549Space',
+    'NIHPD',
+    'OASIS30Atropos',
+    'UNCInfant1V22',
+    'Talairach',
+    'fsaverage',
+  ])
+    expect(named(template), template).toBe(template);
+  for (const own of ['T1w', 'individual', 'orig', 'scanner', 'fsnative'])
+    expect(named(own), own).toBeNull();
+  expect(templateSpace('zstat1.nii.gz')).toBeNull();
 });
 
 test('p values are told by the NIfTI-1 intent code or the stat entity; log p and 1 − p are not p values', () => {
