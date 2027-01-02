@@ -133,6 +133,8 @@ export interface LinkHooks {
   holdRoute(circuit: Circuit): void;
   /** The reader's own cortex opacity, while the whole route on screen sees through it. */
   routeOpacity(): number | null;
+  /** The reader's own cortex opacity behind the see-through one Tracts set; any other comes back as it is. */
+  readerOpacity(opacity: number): number;
   /** Open the tree branch that holds a region. */
   revealInTree(id: string): void;
   /** Show the workspace's detail, without raising a phone's sheet over the camera. */
@@ -405,12 +407,13 @@ export function createLinks({
       mapDot: map ? current.lesson.dot! : null,
       orbit: camera.orbitLink(),
       mriWindow: sections.mriWindowLink(),
-      // The see-through cortex the drawn streamlines, stroke cases or route asked for comes back with them.
-      cortexOpacity:
+      // The see-through cortex the tracts, stroke cases or route asked for comes back with them.
+      cortexOpacity: hooks.readerOpacity(
         lesion.heldOpacity ??
-        strokeCases.heldOpacity ??
-        (circuit && current.lesson.route ? hooks.routeOpacity() : null) ??
-        current.cortexOpacity,
+          strokeCases.heldOpacity ??
+          (circuit && current.lesson.route ? hooks.routeOpacity() : null) ??
+          current.cortexOpacity,
+      ),
       surfaceColor:
         strokeCases.heldColor ??
         (neurovault.length ? userMap.heldColor : null) ??

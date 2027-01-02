@@ -815,6 +815,7 @@ export function createExcursions(
     get tractsHeld() {
       return explorerChoice.tractsHeld;
     },
+    readerOpacity: explorerChoice.readerOpacity,
     keepTracts: explorerChoice.keepTracts,
     afterReset: explorerChoice.afterReset,
     returnPaint,

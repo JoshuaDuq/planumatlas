@@ -169,6 +169,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A section opened over the **Visual field map** shows both hemispheres in their anatomical position, with the
   correct side letters. Closing it restores the view of the map.
 - Closing a section in which a region was isolated shows the whole brain. The view was empty.
+- A link copied in **Tracts**, or with the tracts kept on other tabs, keeps the cortex opacity from before the
+  tracts. The cortex stayed transparent after leaving **Tracts**.
 
 ## [0.2.0] - 2026-12-26
 

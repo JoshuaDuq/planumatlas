@@ -426,6 +426,7 @@ export async function composeWorld(
         openLandmark: excursions.openLandmark,
         holdRoute: excursions.holdRoute,
         routeOpacity: () => excursions.routeOpacity,
+        readerOpacity: excursions.readerOpacity,
         revealInTree(id) {
           const group = catalog.groups.find((entry) =>
             entry.rows.some((row) => row.region.id === id),

@@ -170,6 +170,7 @@ function setup(
       openLandmark: async () => true,
       holdRoute() {},
       routeOpacity: () => null,
+      readerOpacity: (opacity) => opacity,
       revealInTree() {},
       showDetail() {},
       openFunction() {},
@@ -1531,78 +1532,79 @@ describe('the visual-field map', () => {
   });
 });
 
-describe('a link written on a whole route', () => {
-  /** Links over the lessons and excursions the app wires them to. */
-  function routeScene() {
-    const scene = createScene();
-    const { excursions } = scene;
-    const links = createLinks({
-      engine: scene.engine,
-      session: scene.session,
-      lesson: scene.lesson,
-      view: scene.view,
-      lesion: {
-        sphere: null,
-        mode: 'lesion',
-        selectedTract: null,
-        heldOpacity: null,
-        restore: vi.fn(),
-        remove: vi.fn(),
-        coordinate: null,
-        placeCoordinate: vi.fn(),
-      },
-      donorSections: { shown: null, ask() {}, published: async () => true },
-      strokeCases: {
-        available: false,
-        chosen: [],
-        heldOpacity: null,
-        heldColor: null,
-        show: vi.fn(),
-        clear: vi.fn(),
-        known: vi.fn(),
-      },
-      highlights: { list: [], status: 'drawn', replace: vi.fn() },
-      userMap: {
-        available: false,
-        linked: [],
-        heldColor: null,
-        place: () => [],
-        removeLinked() {},
-      },
-      coordinates: null,
-      link: createLinkWriter(() => {}),
-      commands: scene.commands,
-      clinical: scene.clinical,
-      circuits: scene.circuits,
-      hooks: {
-        chooseExplorer: excursions.chooseExplorer,
-        tractsExcursionOpen: () => excursions.tractsHeld,
-        keepTracts: excursions.keepTracts,
-        forgetScenes: excursions.forget,
-        hidInternal: () => excursions.hidInternal,
-        keepInternalHidden: excursions.keepInternalHidden,
-        frameDeficit: excursions.frameDeficit,
-        rememberLessonScene: () => excursions.holdBeforeLesson(),
-        openLandmark: excursions.openLandmark,
-        holdRoute: excursions.holdRoute,
-        routeOpacity: () => excursions.routeOpacity,
-        revealInTree() {},
-        showDetail() {},
-        openFunction() {},
-        openDeficit() {},
-        showTracts: async () => {},
-        sayMap() {},
-      },
-      defaultAnatomy: 'cdmd',
-      followLanguage: (lang) => lang,
-      page: { history: { replaceState() {} }, location: { pathname: '/', search: '' } } as never,
-      reopen() {},
-    });
-    return { ...scene, links };
-  }
+/** Links over the lessons and excursions the app wires them to. */
+function wiredScene() {
+  const scene = createScene();
+  const { excursions } = scene;
+  const links = createLinks({
+    engine: scene.engine,
+    session: scene.session,
+    lesson: scene.lesson,
+    view: scene.view,
+    lesion: {
+      sphere: null,
+      mode: 'lesion',
+      selectedTract: null,
+      heldOpacity: null,
+      restore: vi.fn(),
+      remove: vi.fn(),
+      coordinate: null,
+      placeCoordinate: vi.fn(),
+    },
+    donorSections: { shown: null, ask() {}, published: async () => true },
+    strokeCases: {
+      available: false,
+      chosen: [],
+      heldOpacity: null,
+      heldColor: null,
+      show: vi.fn(),
+      clear: vi.fn(),
+      known: vi.fn(),
+    },
+    highlights: { list: [], status: 'drawn', replace: vi.fn() },
+    userMap: {
+      available: false,
+      linked: [],
+      heldColor: null,
+      place: () => [],
+      removeLinked() {},
+    },
+    coordinates: null,
+    link: createLinkWriter(() => {}),
+    commands: scene.commands,
+    clinical: scene.clinical,
+    circuits: scene.circuits,
+    hooks: {
+      chooseExplorer: excursions.chooseExplorer,
+      tractsExcursionOpen: () => excursions.tractsHeld,
+      keepTracts: excursions.keepTracts,
+      forgetScenes: excursions.forget,
+      hidInternal: () => excursions.hidInternal,
+      keepInternalHidden: excursions.keepInternalHidden,
+      frameDeficit: excursions.frameDeficit,
+      rememberLessonScene: () => excursions.holdBeforeLesson(),
+      openLandmark: excursions.openLandmark,
+      holdRoute: excursions.holdRoute,
+      routeOpacity: () => excursions.routeOpacity,
+      readerOpacity: excursions.readerOpacity,
+      revealInTree() {},
+      showDetail() {},
+      openFunction() {},
+      openDeficit() {},
+      showTracts: async () => {},
+      sayMap() {},
+    },
+    defaultAnatomy: 'cdmd',
+    followLanguage: (lang) => lang,
+    page: { history: { replaceState() {} }, location: { pathname: '/', search: '' } } as never,
+    reopen() {},
+  });
+  return { ...scene, links };
+}
 
+describe('a link written on a whole route', () => {
   it('reopens as written: the route, the region picked on it, the camera and the reader’s own opacity', async () => {
-    const { links, excursions, engine, circuits, lesson } = routeScene();
+    const { links, excursions, engine, circuits, lesson } = wiredScene();
     const circuit = circuits.all[0]!;
     engine.model.setCortexOpacity(0.6);
     excursions.chooseExplorer('circuits');
@@ -1632,7 +1634,7 @@ describe('a link written on a whole route', () => {
   });
 
   it('opening another lesson on its picked landmark drops the display the open lesson set', async () => {
-    const { links, excursions, circuits } = routeScene();
+    const { links, excursions, circuits } = wiredScene();
     const [first, second] = circuits.all;
     excursions.chooseExplorer('circuits');
     await excursions.openCircuit(second!.id);
@@ -1650,6 +1652,48 @@ describe('a link written on a whole route', () => {
     expect(await links.restore(decodeState(written), {})).toEqual([]);
     // The link's scene stands as a fresh load of it does, counted from the defaults.
     expect(excursions.displayBaseline).toEqual(DEFAULT_DISPLAY);
+  });
+});
+
+describe('a link written over the tracts', () => {
+  const written = (scene: ReturnType<typeof wiredScene>) =>
+    decodeState(encodeState(scene.links.linkState()));
+
+  it('on Tracts, and with the tracts kept on another tab, carries the opacity the cortex had before them', async () => {
+    for (const before of [1, 0.64]) {
+      for (const kept of [false, true]) {
+        const first = wiredScene();
+        first.engine.model.setCortexOpacity(before);
+        first.excursions.chooseExplorer('diffusion');
+        if (kept) {
+          first.excursions.keepTracts(true);
+          first.excursions.chooseExplorer('anatomy');
+        }
+        const shown = first.engine.model.settings.cortexOpacity;
+        const reopened = wiredScene();
+        expect(await reopened.links.restore(written(first), {})).toEqual([]);
+        expect(reopened.engine.model.settings.cortexOpacity).toBe(shown);
+        reopened.excursions.keepTracts(false);
+        reopened.excursions.chooseExplorer('anatomy');
+        expect(reopened.engine.model.settings.cortexOpacity).toBe(before);
+      }
+    }
+  });
+
+  it('carries the opacity the reader chose over them', () => {
+    const scene = wiredScene();
+    scene.excursions.chooseExplorer('diffusion');
+    scene.engine.model.setCortexOpacity(0.4);
+    expect(written(scene).state.cortexOpacity).toBe(0.4);
+  });
+
+  it('on a whole route opened over kept tracts, carries the opacity from before both', async () => {
+    const scene = wiredScene();
+    scene.excursions.chooseExplorer('diffusion');
+    scene.excursions.keepTracts(true);
+    scene.excursions.chooseExplorer('circuits');
+    await scene.excursions.openCircuit(scene.circuits.all[0]!.id);
+    expect(scene.links.linkState()).toMatchObject({ circuitRoute: true, cortexOpacity: 1 });
   });
 });
 
