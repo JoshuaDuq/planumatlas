@@ -4304,6 +4304,7 @@
   "title": "Exercices",
   "leave": "Quitter les exercices",
   "choose": "Situez des structures sur le cerveau et nommez celles qui sont colorées.",
+  "unavailable": "Les exercices ne sont pas disponibles tant qu’une carte, une lésion simulée ou un cas d’AVC est affiché sur le cerveau.",
   "sets": {
    "deep": {
     "name": "Structures profondes",

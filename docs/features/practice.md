@@ -34,7 +34,7 @@ Either side of the brain is correct. A click within 3 mm of the structure on the
 
 The correct structure is then shown in blue and a wrong one in raspberry. At the end of the round, blue marks the structures found or named and raspberry those to review. The cortex is see-through when deep structures are among them. **Practise these again** asks each missed structure the other way round until all are answered.
 
-During a round, the controls that change the anatomy, its colours or the section are put away. The address of the page and **Share this view** keep the view from before the round, which returns on **Leave practice**. On a phone, the tabs are also put away. **Start over** ends the round.
+During a round, the controls that change the anatomy, its colours or the section are put away, and tracts kept on other tabs are hidden. The address of the page and **Share this view** keep the view from before the round, which returns with the tracts on **Leave practice**. On a phone, the tabs are also put away. **Start over** ends the round.
 
 ## Limitations
 

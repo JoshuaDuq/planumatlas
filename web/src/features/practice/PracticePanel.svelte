@@ -25,12 +25,15 @@
     deps,
     lang,
     touch,
+    available,
     bar,
   }: {
     deps: PracticeDeps;
     lang: Language;
     /** A finger rather than a mouse. */
     touch: boolean;
+    /** Nothing drawn over the brain would hide what a question colours. */
+    available: boolean;
     /** The way out, named, and the place in the round. */
     bar: Snippet<[leave: string, position: string]>;
   } = $props();
@@ -150,16 +153,18 @@
       {@render names(known, copy.known, TARGET)}
     {:else}
       <h2 tabindex="-1" bind:this={heading}>{copy.title}</h2>
-      <p class="intro">{copy.choose}</p>
-      <div class="sets">
-        {#each practice.sets as set (set)}
-          <DrillRow
-            name={copy.sets[set].name}
-            secondary={copy.sets[set].about}
-            onclick={() => void practice.choose(set)}
-          />
-        {/each}
-      </div>
+      <p class="intro">{available ? copy.choose : copy.unavailable}</p>
+      {#if available}
+        <div class="sets">
+          {#each practice.sets as set (set)}
+            <DrillRow
+              name={copy.sets[set].name}
+              secondary={copy.sets[set].about}
+              onclick={() => void practice.choose(set)}
+            />
+          {/each}
+        </div>
+      {/if}
     {/if}
   </div>
   {#if question}

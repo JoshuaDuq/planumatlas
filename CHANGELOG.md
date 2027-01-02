@@ -113,6 +113,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 ### Fixed
 
 - A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
+- **Practice** hides tracts kept on other tabs during a round. It is not offered once an overlay, a simulated
+  lesion or a stroke case is drawn while a set is being chosen.
 - When a script of the page cannot be downloaded, a message with **Reload** replaces the empty page.
 - **Reload** and **Retry** keep the brains stored for offline use.
 - A sign-in page of a public network is no longer stored in place of a file of the viewer.

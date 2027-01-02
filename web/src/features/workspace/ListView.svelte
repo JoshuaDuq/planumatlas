@@ -201,7 +201,12 @@
 </script>
 
 {#if PracticePanel}
-  <PracticePanel deps={world} lang={current.lang} touch={app.media.coarsePointer}>
+  <PracticePanel
+    deps={world}
+    lang={current.lang}
+    touch={app.media.coarsePointer}
+    available={practicable}
+  >
     {#snippet bar(leave, position)}
       <LocationBar
         lang={current.lang}

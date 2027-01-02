@@ -4329,6 +4329,7 @@
   "title": "Practice",
   "leave": "Leave practice",
   "choose": "Find structures on the brain and name the coloured ones.",
+  "unavailable": "Practice is not available while a map, a simulated lesion or a stroke case is drawn on the brain.",
   "sets": {
    "deep": {
     "name": "Deep structures",
