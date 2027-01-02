@@ -155,7 +155,7 @@ The length of the bar is the longest in the series 0.1, 0.2, 0.5, 1, 2, 5, … 1
 
 ## Display
 
-**Provenance** › **References for this view** lists the works behind the displayed brain, atlas, colouring, internal anatomy, tracts and maps, and behind the open function, deficit, circuit or disorder. The list can be copied as text or downloaded for a reference manager (`.bib`, `.ris`). It also cites Planum with its DOI, version, commit and the date of access. The sources given within the sheet of a region are not included.
+**Provenance** › **References for this view** lists the works behind the displayed brain, atlas, colouring, internal anatomy, tracts and maps, and behind the open function, deficit, circuit or disorder. A published coordinate and an overlay are cited by the template in which they are read, and a coordinate also by Julich-Brain while the report lists its probabilities. For an overlay from NeuroVault, the study behind the image is not listed. The list can be copied as text or downloaded for a reference manager (`.bib`, `.ris`). It also cites Planum with its DOI, version, commit and the date of access. The sources given within the sheet of a region are not included.
 
 ## Limitations
 

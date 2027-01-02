@@ -382,7 +382,7 @@
 
   /** What on screen the provenance sheet's reference list cites. */
   function onScreen(current: View): OnScreen {
-    const { circuits, clinical, engine, engineState, lesion, strokeCases } = world!;
+    const { circuits, clinical, engine, engineState, lesion, strokeCases, userMap } = world!;
     const deficit =
       current.explorer === 'deficits' && current.selectedDeficit
         ? clinical
@@ -420,6 +420,12 @@
       visualFieldMap: visualFieldMapOpen(current),
       bodyMap: bodyMapOpen(current),
       languageNetwork: languageNetworkOpen(current),
+      coordinate: lesion.coordinate && {
+        space: lesion.coordinate.space,
+        // DetailView gives a selected region the report's place.
+        reported: current.explorer === 'anatomy' && !current.selectedRegion,
+      },
+      overlays: userMap.drawnMaps.map(({ space }) => space),
     };
   }
 

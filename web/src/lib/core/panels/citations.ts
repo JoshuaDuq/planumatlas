@@ -1,5 +1,6 @@
 import type { CutMode, Explorer, Manifest, Paint, SurfaceColor } from '../../types/index.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
+import { readIn } from '../coordinates/spaces.ts';
 import type { Disorder } from '../catalog/disorder-effects.ts';
 import type { TractCatalog } from '../diffusion/catalogs.ts';
 import type { CircuitReference } from '../learning/catalog.ts';
@@ -62,6 +63,8 @@ export const BEHIND = [
   'visualField',
   'bodyMap',
   'languageNetwork',
+  'coordinate',
+  'overlay',
 ] as const;
 export type Behind = (typeof BEHIND)[number];
 
@@ -101,6 +104,10 @@ export interface OnScreen {
   visualFieldMap: boolean;
   bodyMap: boolean;
   languageNetwork: boolean;
+  /** The placed coordinate's chosen space, and whether its report is open; null without one. */
+  coordinate: { space: string; reported: boolean } | null;
+  /** The chosen space of each of the reader's maps drawn. */
+  overlays: readonly string[];
 }
 
 export interface ViewCitations {
@@ -312,6 +319,22 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
   }
   if (view.bodyMap) add('bodyMap', manifest.body_map?.citations ?? []);
   if (view.languageNetwork) add('languageNetwork', manifest.language_network?.citations ?? []);
+  // A scan's own space has no work to cite.
+  const template = (space: string) => readIn(manifest.coordinate_spaces!, space);
+  if (view.coordinate) {
+    const { id, doi } = template(view.coordinate.space);
+    add('coordinate', [doi]);
+    if (view.coordinate.reported && id === manifest.julich_probabilities?.space) {
+      add('coordinate', [
+        manifest.atlases?.find((atlas) => atlas.id === 'julich')?.citation,
+        ATLAS_DATA['julich'],
+      ]);
+    }
+  }
+  add(
+    'overlay',
+    view.overlays.map((space) => template(space).doi),
+  );
   const hcp =
     view.tracts?.id === HCP_TRACTS ||
     view.atlas === 'hcp-mmp' ||

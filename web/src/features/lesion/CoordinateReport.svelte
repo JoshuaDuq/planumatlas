@@ -259,7 +259,7 @@
     );
     downloadText(
       csv,
-      `planum-coordinate-${anatomy}-${coordinate.entered.join('_')}.csv`,
+      `planum-coordinate-${anatomy}-${own ? space.id : coordinate.space}-${coordinate.entered.join('_')}.csv`,
       'text/csv;charset=utf-8',
     );
   }
