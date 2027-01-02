@@ -62,5 +62,5 @@ test('open a function and Restore, open a deficit, then search and step a circui
   await page.getByRole('button', { name: 'Next landmark' }).click();
   await expect(stepper).toContainText('2 of 4', { timeout: 60_000 });
   await expect.poll(() => app.hash()).toMatch(/(^|&)circuit=vision(&|$)/);
-  await expect.poll(() => app.hash()).toMatch(/(^|&)step=2(&|$)/);
+  await expect.poll(() => app.hash()).toMatch(/(^|&)step=tract(&|$)/);
 });
