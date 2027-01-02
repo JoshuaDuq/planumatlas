@@ -171,6 +171,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Closing a section in which a region was isolated shows the whole brain. The view was empty.
 - A link copied in **Tracts**, or with the tracts kept on other tabs, keeps the cortex opacity from before the
   tracts. The cortex stayed transparent after leaving **Tracts**.
+- **Coordinate** refuses two values separated by a semicolon, such as `−42,5 ; 22`. It read the decimal comma
+  as a third axis.
 
 ## [0.2.0] - 2026-12-26
 
