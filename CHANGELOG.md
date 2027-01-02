@@ -113,6 +113,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 ### Fixed
 
 - A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
+- **Reload** and **Retry** keep the brains stored for offline use.
 - A sign-in page of a public network is no longer stored in place of a file of the viewer.
 - A panel that fails to load after an update is no longer requested repeatedly.
 - The squares beside a deficit's findings are empty while its colours are not on the brain.

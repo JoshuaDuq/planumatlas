@@ -68,6 +68,59 @@ describe('fetchAsset', () => {
     ).rejects.toMatchObject({ code: 'asset-updated' });
   });
 
+  describe('the stored copy of a file that fails its check', () => {
+    const at = (path: string) => `https://example.test/neuroatlas/${path}`;
+    const wrong = async () => new Response(new Uint8Array([9]));
+    function storage(...keys: string[]) {
+      const stored = new Set(keys);
+      vi.stubGlobal('caches', {
+        open: async (name: string) => {
+          expect(name).toBe('planum-models');
+          return { delete: async (url: string) => stored.delete(url) };
+        },
+      });
+      return stored;
+    }
+    const paths = ['a.glb', 'b.glb', 'c.glb'].map((name) => `models/bert/${name}`);
+    const files = Object.fromEntries(paths.map((path, i) => [path, recordOf(bytesOf(i + 1))]));
+    const keys = paths.map((path) => `${at(path)}?v=${files[path]!.sha256.slice(0, 16)}`);
+
+    it('is deleted alone, so the next request downloads it', async () => {
+      publish(files);
+      const stored = storage(...keys);
+      vi.spyOn(globalThis, 'fetch').mockImplementation(wrong);
+      await expect(fetchAsset(at(paths[1]!))).rejects.toMatchObject({ code: 'asset-updated' });
+      expect([...stored]).toEqual([keys[0], keys[2]]);
+    });
+
+    it('stays when the file does not arrive at all', async () => {
+      publish(files);
+      const stored = storage(...keys);
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+        throw new TypeError('Failed to fetch');
+      });
+      await expect(fetchAsset(at(paths[1]!))).rejects.toMatchObject({ code: 'asset-fetch' });
+      expect([...stored]).toEqual(keys);
+    });
+
+    it.each(['SecurityError', 'UnknownError'])(
+      'a %s from storage does not hide the failed check',
+      async (name) => {
+        publish(files);
+        const failure = new DOMException('No storage.', name);
+        vi.stubGlobal('caches', {
+          open: async () => {
+            throw failure;
+          },
+        });
+        const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.spyOn(globalThis, 'fetch').mockImplementation(wrong);
+        await expect(fetchAsset(at(paths[1]!))).rejects.toMatchObject({ code: 'asset-updated' });
+        expect(logged).toHaveBeenCalledWith(expect.any(String), failure);
+      },
+    );
+  });
+
   it('passes the published bytes and names their version in the request', async () => {
     publish({ 'models/bert/manifest.json': recordOf(bytesOf(6)) });
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => responseFor(6));

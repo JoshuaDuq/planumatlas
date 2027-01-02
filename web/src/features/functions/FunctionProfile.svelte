@@ -11,7 +11,7 @@
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { decimal, percent } from '../../lib/core/format.ts';
   import { scaleNumber } from '../../lib/core/user-map/display.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -103,7 +103,7 @@
     <p class="note map-overlap" data-map-overlap role="alert">
       {stale ? t(lang, 'errors').updated : copy.mapFailed}
     </p>
-    <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : retry())}>
+    <button type="button" onclick={() => (stale ? reloadPage() : retry())}>
       {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
     </button>
   {:else if model.mapOverlap}

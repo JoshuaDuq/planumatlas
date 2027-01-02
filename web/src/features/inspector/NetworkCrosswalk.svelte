@@ -26,7 +26,7 @@
   import { readComparison } from '../../lib/core/assets/comparison-assets.ts';
   import { fetchReferenceLibrary } from '../../lib/core/panels/citations.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import * as words from '../../lib/core/i18n/areas/network-crosswalk.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
@@ -195,7 +195,7 @@
       {#if failure}
         {@const stale = codeOf(failure) === 'asset-updated'}
         <p role="alert">{stale ? t(lang, 'errors').updated : copy.error}</p>
-        <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : attempt++)}>
+        <button type="button" onclick={() => (stale ? reloadPage() : attempt++)}>
           {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
         </button>
       {:else if input && matrix && current}

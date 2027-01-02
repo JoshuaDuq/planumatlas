@@ -30,7 +30,7 @@
   import RelatedDeficits from '../deficits/RelatedDeficits.svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { clinicalLayers } from '../../lib/core/state/clinical-navigation.ts';
   import { stageMessage } from '../../lib/core/panels/clinical.ts';
@@ -447,7 +447,7 @@
               : t(current.lang, 'errors').download}
           </p>
           <div class="actions">
-            <button type="button" onclick={() => void reloadWithoutStoredModels()}>
+            <button type="button" onclick={() => void reloadPage()}>
               {t(current.lang, 'errors').reload}
             </button>
           </div>

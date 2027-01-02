@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  fetchPublished,
-  loadOtherAnatomyFiles,
-  reloadWithoutStoredModels,
-} from './published-assets.ts';
+import { fetchPublished, loadOtherAnatomyFiles, reloadPage } from './published-assets.ts';
 import { publish } from './published-test-support.ts';
 
 const record = (fill: string) => ({ sha256: fill.repeat(64), size: 1 });
@@ -51,47 +47,18 @@ describe('fetchPublished', () => {
   });
 });
 
-describe('reloadWithoutStoredModels', () => {
+describe('reloadPage', () => {
   afterEach(() => vi.unstubAllGlobals());
-  const stubReload = () => {
+
+  it('reloads with every stored file kept', async () => {
     const reload = vi.fn();
     vi.stubGlobal('location', { href: 'https://example.test/', pathname: '/', reload });
     recordFetches();
-    return reload;
-  };
-
-  it('deletes only the stored models, then reloads', async () => {
-    const reload = stubReload();
-    const deleted: string[] = [];
-    vi.stubGlobal('caches', {
-      keys: async () => ['planum-models', 'other'],
-      delete: async (name: string) => deleted.push(name),
-    });
-    await reloadWithoutStoredModels();
-    expect(deleted).toEqual(['planum-models']);
+    const remove = vi.fn();
+    vi.stubGlobal('caches', { keys: async () => ['planum-models'], delete: remove });
+    await reloadPage();
     expect(reload).toHaveBeenCalledOnce();
-  });
-
-  it('reloads when Cache Storage is blocked', async () => {
-    const reload = stubReload();
-    vi.stubGlobal('caches', {
-      keys: async () => {
-        throw new DOMException('blocked', 'SecurityError');
-      },
-    });
-    await reloadWithoutStoredModels();
-    expect(reload).toHaveBeenCalledOnce();
-  });
-
-  it('lets any other error surface without reloading', async () => {
-    const reload = stubReload();
-    vi.stubGlobal('caches', {
-      keys: async () => {
-        throw new TypeError('broken');
-      },
-    });
-    await expect(reloadWithoutStoredModels()).rejects.toThrow('broken');
-    expect(reload).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
   });
 });
 

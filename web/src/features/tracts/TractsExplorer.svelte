@@ -11,7 +11,7 @@
   import { tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { tractEnds } from '../../lib/core/diffusion/ends.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
@@ -442,7 +442,7 @@
   }
 
   async function retry() {
-    if (updated) await reloadWithoutStoredModels();
+    if (updated) await reloadPage();
     else await failedLoad!();
   }
 

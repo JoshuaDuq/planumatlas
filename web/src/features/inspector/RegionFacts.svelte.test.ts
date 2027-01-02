@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
-import { AssetError, reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+import { AssetError, reloadPage } from '../../lib/core/assets/published-assets.ts';
 import { createRegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { Manifest, Region } from '../../lib/types/index.ts';
@@ -12,7 +12,7 @@ import RegionFacts from './RegionFacts.svelte';
 
 vi.mock('../../lib/core/assets/published-assets.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/assets/published-assets.ts')>()),
-  reloadWithoutStoredModels: vi.fn(),
+  reloadPage: vi.fn(),
 }));
 
 afterEach(() => {
@@ -150,7 +150,7 @@ describe('THICK-05 the measurements of a cortical region', () => {
     await open();
     await expect.poll(status).toMatch(/^A file on the server no longer matches this page/);
     await userEvent.click(page.getByRole('button', { name: 'Reload', exact: true }));
-    expect(reloadWithoutStoredModels).toHaveBeenCalledOnce();
+    expect(reloadPage).toHaveBeenCalledOnce();
     cleanup();
     const unreadable = store(async () => json({ regions: { [precentral.id]: [2.5] } }));
     await render(RegionFacts, {

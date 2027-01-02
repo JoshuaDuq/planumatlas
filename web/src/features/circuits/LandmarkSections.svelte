@@ -5,7 +5,7 @@
   import { ASSET_BASE } from '../../../build/site.ts';
   import { fetchReferenceLibrary } from '../../lib/core/panels/citations.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { labelOf } from '../../lib/core/catalog/labels.ts';
   import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { formatRas, decimal, withUnit } from '../../lib/core/format.ts';
@@ -222,7 +222,7 @@
         {#if failure}
           {@const stale = codeOf(failure) === 'asset-updated'}
           <p role="alert">{stale ? t(lang, 'errors').updated : copy.error}</p>
-          <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : retry++)}>
+          <button type="button" onclick={() => (stale ? reloadPage() : retry++)}>
             {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
           </button>
         {:else if study && series}

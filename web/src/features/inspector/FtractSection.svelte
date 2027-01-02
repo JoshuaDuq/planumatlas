@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import type { Language, Region } from '../../lib/types/index.ts';
   import {
     ftractFarthest,
@@ -287,7 +287,7 @@
         </p>
         <div class="actions">
           {#if updated}
-            <button type="button" onclick={() => void reloadWithoutStoredModels()}>
+            <button type="button" onclick={() => void reloadPage()}>
               {t(lang, 'errors').reload}
             </button>
           {:else}

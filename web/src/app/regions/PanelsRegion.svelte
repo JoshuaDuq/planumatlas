@@ -4,7 +4,7 @@
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
   import { circuitMapName, t } from '../../lib/core/i18n/index.ts';
   import { keyGround } from '../../lib/core/state/paint.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { documentTitle, offeredNotice, searchLabel } from '../../lib/core/workspace.ts';
   import type { ContextSelection, WorkspaceView } from '../../lib/core/workspace.ts';
   import type { ChromeInsets, ChromeMotion } from '../../lib/engine/api.ts';
@@ -233,7 +233,7 @@
   }
 
   function noticeAction(action: NonNullable<Notice['action']>) {
-    if (action === 'reload') void reloadWithoutStoredModels();
+    if (action === 'reload') void reloadPage();
     else if (action === 'reload-page') window.location.reload();
     else if (action === 'retry') world!.session.retryNotice();
     else if (action === 'restore') return world!.anatomy.restoreBeforeReveal();

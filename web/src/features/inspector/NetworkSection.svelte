@@ -30,7 +30,7 @@
   import * as networksCopy from '../../lib/core/i18n/areas/networks.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import type { Networks17Store } from '../../lib/state/networks-17.svelte.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
@@ -80,7 +80,7 @@
       : [],
   );
   function recover() {
-    if (errorCode === 'asset-updated') return reloadWithoutStoredModels();
+    if (errorCode === 'asset-updated') return reloadPage();
     status17?.focus({ preventScroll: true });
     shares17?.load({ retry: true });
   }

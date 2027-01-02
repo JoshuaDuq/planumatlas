@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import manifest from '../../../../public/models/cdmd/manifest.json';
 import type { Region } from '../../lib/types/index.ts';
 import type { DonorPlate } from '../../lib/core/catalog/donor-sections.ts';
-import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+import { reloadPage } from '../../lib/core/assets/published-assets.ts';
 import { drawnPixels, resetGraphics } from '../../lib/ui/canvas-test-support.ts';
 import { FOCUS_TARGETS, registerFocusTarget } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
@@ -51,7 +51,7 @@ vi.mock('./DonorPair.svelte', async (importOriginal) => {
 });
 vi.mock('../../lib/core/assets/published-assets.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/assets/published-assets.ts')>()),
-  reloadWithoutStoredModels: vi.fn(),
+  reloadPage: vi.fn(),
 }));
 vi.mock('../../lib/core/catalog/brainstem-sections.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/catalog/brainstem-sections.ts')>()),
@@ -336,7 +336,7 @@ test('a plate replaced on the server since the page loaded offers Reload', async
   const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });
   await screen.getByText('Donor tissue').click();
   await screen.getByRole('button', { name: 'Reload', exact: true }).click();
-  expect(reloadWithoutStoredModels).toHaveBeenCalledOnce();
+  expect(reloadPage).toHaveBeenCalledOnce();
   logged.mockRestore();
 });
 

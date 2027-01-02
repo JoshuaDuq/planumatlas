@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Notice } from '../lib/types/index.ts';
 import { onceJudged } from '../lib/core/assets/lost-file.svelte.ts';
-import { reloadWithoutStoredModels } from '../lib/core/assets/published-assets.ts';
+import { reloadPage } from '../lib/core/assets/published-assets.ts';
 import { offerReloadAfterDeploy } from './new-deploy.ts';
 
 const reload = vi.fn();
@@ -99,10 +99,10 @@ test('a server that does not answer is not called updated', async () => {
 
 test('a reload pressed with no connection keeps the page and says why', async () => {
   const { notices } = listening('en');
-  await reloadWithoutStoredModels();
+  await reloadPage();
   expect(reload).toHaveBeenCalledOnce();
   vi.stubGlobal('navigator', { onLine: false });
-  await reloadWithoutStoredModels();
+  await reloadPage();
   expect(reload).toHaveBeenCalledOnce();
   expect(notices.map(({ text }) => text)).toEqual([CONNECTION]);
 });

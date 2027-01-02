@@ -1,5 +1,11 @@
 import { localFile, measuredLocalFile } from './local-anatomy.ts';
-import { AssetError, fetchPublished, publishedRecord, versionOf } from './published-assets.ts';
+import {
+  AssetError,
+  fetchPublished,
+  forgetStored,
+  publishedRecord,
+  versionOf,
+} from './published-assets.ts';
 
 /**
  * One in-flight request per URL.
@@ -201,6 +207,7 @@ async function download(
     )
     .catch(failed);
   if (expected && (await sha256Hex(buffer)) !== expected.sha256) {
+    await forgetStored(key);
     throw new AssetError('asset-updated', `Published file changed since this page loaded: ${key}`);
   }
   // Released while this one downloaded: nothing will take it.
