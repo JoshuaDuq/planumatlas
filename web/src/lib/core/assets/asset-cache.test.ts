@@ -2,6 +2,7 @@ import { gzipSync } from 'node:zlib';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchAsset,
+  giveWay,
   handOverUnseen,
   hasten,
   withoutGivingWay,
@@ -326,6 +327,82 @@ describe('a file fetched ahead of need', () => {
     const prefetched = fetchAsset('https://example.test/ahead-3.glb', { priority: 'low' });
     await expect(lost).rejects.toMatchObject({ code: 'asset-fetch' });
     expect((await prefetched).byteLength).toBe(3);
+  });
+});
+
+describe('a file the reader no longer waits for', () => {
+  const at = (name: string) => `https://example.test/models/${name}`;
+  const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+  /** Requests answered by hand: `finish` sends the whole body, and an aborted one fails as fetch does. */
+  function server() {
+    const requests: { name: string; closed: boolean; finish: () => void }[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          const request = {
+            name: String(url).split('/').at(-1)!,
+            closed: false,
+            finish: () => {
+              controller.enqueue(new Uint8Array([1, 2]));
+              controller.close();
+            },
+          };
+          requests.push(request);
+          init?.signal?.addEventListener('abort', () => {
+            request.closed = true;
+            controller.error(init!.signal!.reason);
+          });
+        },
+      });
+      return new Response(body);
+    });
+    return requests;
+  }
+
+  it('leaves the line to the one they chose, and still reaches every caller', async () => {
+    const requests = server();
+    const callers = [fetchAsset(at('left.glb')), fetchAsset(at('left.glb'))];
+    const chosen = fetchAsset(at('chosen.glb'));
+    await settle();
+    giveWay('left.glb');
+    await settle();
+    expect(requests.map(({ name, closed }) => [name, closed])).toEqual([
+      ['left.glb', true],
+      ['chosen.glb', false],
+    ]);
+    requests[1]!.finish();
+    await chosen;
+    await settle();
+    expect(requests.map(({ name }) => name)).toEqual(['left.glb', 'chosen.glb', 'left.glb']);
+    requests[2]!.finish();
+    for (const buffer of await Promise.all(callers)) expect(buffer.byteLength).toBe(2);
+  });
+
+  it('is sent for at once when they choose it again', async () => {
+    const requests = server();
+    const left = fetchAsset(at('again.glb'));
+    const chosen = fetchAsset(at('chosen-2.glb'));
+    await settle();
+    giveWay('again.glb');
+    await settle();
+    hasten('again.glb');
+    await settle();
+    expect(requests.map(({ name }) => name)).toEqual(['again.glb', 'chosen-2.glb', 'again.glb']);
+    requests[2]!.finish();
+    expect((await left).byteLength).toBe(2);
+    requests[1]!.finish();
+    await chosen;
+  });
+
+  it('goes on while nothing else downloads', async () => {
+    const requests = server();
+    const left = fetchAsset(at('alone.glb'));
+    await settle();
+    giveWay('alone.glb');
+    requests[0]!.finish();
+    expect((await left).byteLength).toBe(2);
+    expect(requests).toHaveLength(1);
   });
 });
 

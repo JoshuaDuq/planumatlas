@@ -9,7 +9,7 @@ import type {
   Object3D,
   Texture,
 } from 'three';
-import { hasten } from '../../core/assets/asset-cache.ts';
+import { giveWay, hasten } from '../../core/assets/asset-cache.ts';
 import { SURFACE_FILE } from '../../core/assets/published-assets.ts';
 import type { Region } from '../../types/index.ts';
 import { loadRibbonSources } from '../tissues/solid-assets.ts';
@@ -116,6 +116,8 @@ export class ModelLayers {
   private readonly geometryJobs = new GeometryJobs();
   /** Who hears each pending download, keyed as `pending` is. */
   private readonly listeners = new Map<string, ProgressCallback[]>();
+  /** Ends the wait for the layer chosen last of each kind (`loadChosen`). */
+  private readonly overtaken = new Map<object, () => void>();
   private readonly host: LayerHost;
   private readonly materials: SurfaceMaterials;
 
@@ -440,6 +442,26 @@ export class ModelLayers {
     this.pending.set(id, loading);
     this.parsed.set(id, parsed);
     return loading;
+  }
+
+  /**
+   * Load the layer chosen last among its kind, whose downloads give way to it. A choice made meanwhile
+   * ends the wait.
+   */
+  async loadChosen(
+    kind: readonly { id: string; file: string }[],
+    chosen: { id: string; file: string },
+    onProgress?: ProgressCallback,
+  ): Promise<void> {
+    this.overtaken.get(kind)?.();
+    const overtaken = new Promise<void>((resolve) => this.overtaken.set(kind, resolve));
+    let waiting = true;
+    const loading = this.loadLayer(chosen.id, chosen.file, (event) => {
+      if (waiting) onProgress?.(event);
+    });
+    giveWay(...kind.filter((entry) => entry !== chosen).map(({ file }) => file));
+    await Promise.race([loading, overtaken]);
+    waiting = false;
   }
 
   /**
