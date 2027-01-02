@@ -99,6 +99,9 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
 
   // Declared first, assigned below: each domain reads the others only inside its methods.
   const sectionsRef: { current?: ReturnType<typeof createFakeSections> } = {};
+  // As the real engine: what lies where the anatomy does is hidden while that is drawn elsewhere.
+  const displaced = () => model.settings.exploded || model.medialPair;
+  let wasDisplaced = false;
   const model = createFakeModel({
     manifest: options.manifest,
     cabNp: options.cabNp,
@@ -121,6 +124,10 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
     changed: () => {
       if (disposed || !sectionsRef.current) return;
       sectionsRef.current.follow();
+      if (displaced() !== wasDisplaced) {
+        wasDisplaced = !wasDisplaced;
+        events.emit('tractsVisibility', undefined);
+      }
       events.emit('change', { model: model.state, sections: sectionsRef.current.state });
     },
   });
@@ -134,6 +141,7 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
     anatomy: options.manifest.anatomy.id,
     tractAnatomy: options.tractAnatomy,
     bundles: options.tractBundles,
+    displaced,
     emit: events.emit,
   });
 
@@ -142,6 +150,7 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
     if (model.settings.exploded) model.setExploded(false);
   };
   const lesion = createFakeLesion({
+    displaced: () => displaced() || tracts.referenceActive,
     assemble,
     bundles:
       (options.tractAnatomy ?? options.manifest.anatomy.id) === options.manifest.anatomy.id

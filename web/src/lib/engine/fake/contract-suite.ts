@@ -1932,6 +1932,27 @@ export function defineEngineContract(
         await assert.rejects(tracts.showLandmarkTract('no-such-bundle'), RangeError);
       });
 
+      it('says no streamline or lesion is drawn while the brain is exploded or paired for the visual-field map', async () => {
+        const { engine } = world();
+        const { model, tracts, lesion, visualField } = engine;
+        if (model.manifest.anatomy.id !== tracts.anatomy) return;
+        await tracts.setActive(true);
+        tracts.setOverlay(true);
+        const drawn = () => [tracts.streamlinesVisible, lesion.drawn];
+        assert.deepEqual(drawn(), [true, true]);
+        const visibility = collect(engine, 'tractsVisibility');
+        model.setExploded(true);
+        assert.deepEqual(drawn(), [false, false], 'exploded');
+        model.setExploded(false);
+        assert.deepEqual(drawn(), [true, true], 'assembled');
+        visualField.show({ dot: null });
+        assert.deepEqual(drawn(), [false, false], 'the map');
+        visualField.show(null);
+        assert.deepEqual(drawn(), [true, true], 'the map closed');
+        assert.equal(visibility.length, 4);
+        tracts.setOverlay(false);
+      });
+
       it('lays the streamlines it draws on a plane through them, and nothing it does not draw', async () => {
         const { engine } = world();
         const { tracts } = engine;

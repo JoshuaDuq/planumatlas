@@ -39,6 +39,8 @@ export interface Tracts extends EngineTracts {
     clearCrossing(): void;
   } | null;
   setClippingPlanes(planes: Plane[]): void;
+  /** Whether the stage draws the layer they lie in; the linked MRI draws them either way. */
+  setLayerShown(shown: boolean): void;
   /** Whether the camera is moving, so the lines it draws are the coarser ones. */
   setMotion(moving: boolean): void;
   dispose(): void;
@@ -64,6 +66,7 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
   // The lesion's streamlines or a landmark's bundle, drawn alone whether or not the overlay is.
   let isolated: 'lesion' | 'landmark' | null = null;
   let isolation = 0;
+  let layerShown = true;
 
   /** Draw `show`'s bundle alone; if its download fails while it is still the latest, nothing is. */
   async function isolate(kind: 'lesion' | 'landmark', show: () => Promise<void>): Promise<void> {
@@ -226,7 +229,7 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
     },
     // A landmark's bundle can show before the Tracts tab ever loads the outline.
     get streamlinesVisible() {
-      return engine.group.visible && engine.anyVisible;
+      return layerShown && engine.group.visible && engine.anyVisible;
     },
     get bounds() {
       return engine.bounds;
@@ -316,6 +319,11 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
     centre: (id) => (matchingAnatomy ? engine.centre(id) : null),
     loadFa,
     setClippingPlanes: engine.setClippingPlanes,
+    setLayerShown(shown) {
+      if (shown === layerShown) return;
+      layerShown = shown;
+      emit('tractsVisibility', undefined);
+    },
     setMotion: engine.setMotion,
     dispose: engine.dispose,
   };

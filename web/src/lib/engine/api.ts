@@ -601,6 +601,8 @@ export interface EngineTracts {
 // ---------------------------------------------------------------------------
 
 export interface EngineLesion {
+  /** Whether the stage draws the sphere given: not in the exploded view, over the visual-field map or behind a tract reference. */
+  readonly drawn: boolean;
   /** Draw the lesion on the stage, or take it away with null. Throws a `RangeError` for a radius that is not positive. */
   show(sphere: LesionSphere | null): void;
   /** While on, a click on the brain or a cut face raises `lesionPoint` instead of choosing a region. */

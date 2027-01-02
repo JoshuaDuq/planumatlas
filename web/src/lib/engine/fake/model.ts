@@ -63,6 +63,7 @@ export interface FakeModel extends EngineModel {
   applySurfaceColor(mode: SurfaceColor): void;
   setCutState(cut: { atlas: string; active: boolean }): void;
   /** The visual-field map pairs the hemispheres, or lets them go (`BrainAtlas.showVisualField`). */
+  readonly medialPair: boolean;
   setMedialPair(paired: boolean): void;
   attachMri(): void;
   /** The map the cerebellar surfaces draw (`BrainAtlas.setCerebellarMap`). */
@@ -660,6 +661,9 @@ export function createFakeModel({
       values.cutActive = active;
       if (active) values.exploded = false;
       update();
+    },
+    get medialPair() {
+      return medialPair;
     },
     setMedialPair(paired) {
       if (paired === medialPair) return;

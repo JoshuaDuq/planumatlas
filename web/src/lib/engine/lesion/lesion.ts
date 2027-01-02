@@ -87,7 +87,7 @@ export function createLesion({
     invalidate();
   }
 
-  const lesion: EngineLesion = {
+  const lesion: Omit<EngineLesion, 'drawn'> = {
     show(sphere) {
       if (sphere) requireRadius(sphere);
       shown = sphere;

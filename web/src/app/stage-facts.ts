@@ -17,7 +17,7 @@ export function stageFacts({ engine, view, circuits, lesion }: World): StageFact
         ? { circuit: circuits.get(lesson.circuit), step: lesson.route ? null : lesson.step }
         : null,
     bundles: tractCatalog(referenceAnatomy).bundles.filter(({ id }) => drawn.has(id)),
-    sphere: lesion.sphere,
+    sphere: engine.lesion.drawn ? lesion.sphere : null,
     coordinate: lesion.coordinate,
     spaces: model.manifest.coordinate_spaces,
   };

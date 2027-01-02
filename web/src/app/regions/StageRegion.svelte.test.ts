@@ -850,7 +850,14 @@ describe('the tract reference', () => {
     app.session.setExplorer('anatomy');
     flushSync();
     await (region as never as { saveImage(): Promise<void> }).saveImage();
-    expect(vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].shown!.circuit).toBeNull();
+    const left = vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].shown!;
+    expect(left.circuit).toBeNull();
+    expect(left.sphere).not.toBeNull();
+    // The exploded view does not draw the sphere.
+    engine.model.setExploded(true);
+    flushSync();
+    await (region as never as { saveImage(): Promise<void> }).saveImage();
+    expect(vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].shown!.sphere).toBeNull();
   });
 
   test('an open cut reaches the snapshot subject', async () => {

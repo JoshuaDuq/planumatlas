@@ -175,7 +175,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A scan on which CerebNet fails for part of the cerebellum opens without lobules and says so. That part was
   left unlabelled without a message.
 - On a scan with an outlined lesion, the note under **Brain volumes** no longer mentions TopoFit's surfaces.
-- Closing a section in which a region was isolated shows the whole brain. The view was empty.
+- The colour key, **Provenance** and the description of the view no longer list tracts or a simulated lesion while
+  the exploded view or the **Visual field map** hides them.
+- Closing a section in which a region was isolated shows the whole brain. The view was empty. Hiding the cortex
+  also ends the isolation of a cortical region.
 - A link copied in **Tracts**, or with the tracts kept on other tabs, keeps the cortex opacity from before the
   tracts. The cortex stayed transparent after leaving **Tracts**.
 - **Coordinate** refuses two values separated by a semicolon, such as `−42,5 ; 22`. It read the decimal comma
