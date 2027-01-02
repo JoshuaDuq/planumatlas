@@ -840,6 +840,18 @@ def validate_nextbrain_regions(config, cut_only, nextbrain_source):
         if region["voxel_count"] != count:
             raise ValueError(f"Cut-only region voxel count disagrees: {region_id}")
         index = region["source_label_id"]
+        record = {
+            **nextbrain.solid_record(config, grid, table, index),
+            "kind": "tissue-region",
+            "voxel_size_mm": grid.spacing_mm,
+        }
+        for field, value in record.items():
+            if region[field] != value:
+                raise ValueError(f"Cut-only region metadata disagrees: {region_id} {field}")
+        if not np.isclose(
+            region["segmentation_volume_mm3"], count * grid.voxel_volume_mm3, rtol=1e-12, atol=0
+        ):
+            raise ValueError(f"Cut-only region volume disagrees: {region_id}")
         if region.get("notes") != nextbrain.region_notes(config, [index], nextbrain.merge_notes(config, index)):
             raise ValueError(f"Cut-only region notes disagree: {region_id}")
         expected = shares.get(region_id)
