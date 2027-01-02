@@ -340,7 +340,10 @@ export async function composeWorld(
       donorSections: sectionRequest,
       highlights,
       userMap,
-      write: () => links.write(),
+      // Work that ends after the app is disposed still asks for a write: the address is the next app's.
+      write: () => {
+        if (!app.disposed) links.write();
+      },
     });
     const context: AppContext = { engine, engineState, session, lesson, view, catalog, link };
 

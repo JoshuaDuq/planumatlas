@@ -194,6 +194,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   site has replaced their file. **Retry** could not work.
 - The message for a `.nii.gz` or `.mgz` file that cannot be decompressed says what to do with one compressed
   in several parts, as by bgzip. It called such a file truncated or damaged.
+- With a scan open, changing the subject while tracts load no longer puts the address of the previous subject
+  back.
 
 ## [0.2.0] - 2026-12-26
 
