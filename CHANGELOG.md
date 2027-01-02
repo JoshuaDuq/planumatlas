@@ -188,6 +188,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A section closed before it has loaded no longer shows a message when its download fails.
 - A table or comparison window left open when a link opens another view no longer opens by itself on the next
   visit.
+- The line under an embedded view keeps updating when both overlays show the same NeuroVault image. It links
+  the image once.
 
 ## [0.2.0] - 2026-12-26
 
