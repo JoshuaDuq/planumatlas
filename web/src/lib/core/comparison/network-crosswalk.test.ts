@@ -154,6 +154,13 @@ test('unassigned labels keep asymmetric uncovered areas without a network Dice s
   assert.equal(empty.shareA, 0);
 });
 
+test('the matrix CSV gives the scale its areas are drawn at: 1 on CDMD', () => {
+  const csv = withoutBuild(networkCsv(cdmd.m, crosswalk(cdmd.index, 'yeo7', 'yeo17', 'both'), ''));
+  const [header, ...rows] = csv.trimEnd().split('\r\n');
+  assert.ok(header!.endsWith(',drawn_scale'));
+  assert.ok(rows.length && rows.every((row) => row.endsWith(',1')));
+});
+
 test('the matrix CSV includes all zero cells, blank scores for margins, provenance and terms', () => {
   const matrix = crosswalk(mni.index, 'cab', 'yeo7', 'right');
   const csv = withoutBuild(networkCsv(mni.m, matrix, 'HCP credit'));
@@ -183,7 +190,7 @@ test('the matrix CSV includes all zero cells, blank scores for margins, provenan
     assert.ok(row.includes(pairFiles(mni.m)!.sha256!));
     assert.match(
       row,
-      /10\.1016\/j\.neuroimage\.2018\.10\.006.*10\.2307\/1932409.*non-commercial.*HCP credit$/,
+      /10\.1016\/j\.neuroimage\.2018\.10\.006.*10\.2307\/1932409.*non-commercial.*HCP credit,0.9$/,
     );
   }
 });

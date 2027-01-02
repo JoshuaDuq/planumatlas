@@ -8,6 +8,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- The brainstem sections in **Donor tissue** outline 27 more nuclei and tracts, such as the medial
+  longitudinal fasciculus, the pontine nuclei and the decussation of the superior cerebellar peduncles.
+- Click an outline on a brainstem section to mark the structure and show its name.
+- The Anatomy search finds the brainstem sections by level, such as "open medulla".
 - **Practice**, in the **Anatomy** tab, asks where structures lie and what they are called, on deep structures,
   cortical gyri or your highlights. Structures missed in a round can be practised again.
 - Definitions of cortical and deep regions link functions they name, such as working memory or
@@ -42,6 +46,19 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The zoom buttons of a brainstem section centre on the marked structure.
+- The caption of a coronal donor section states that it is seen from behind.
+- The brainstem sections use the French names "Substance noire" and "Olive inférieure, noyau principal", as in
+  the rest of the atlas.
+- The region table gives the brain, its source, and the source and licence of each label. A table of HCP-MMP
+  areas includes the HCP acknowledgement.
+- The region table names the network map its largest network comes from, and gives the 17-network name of each
+  Schaefer parcel.
+- The streamline lengths table names its brain, tract catalogue, source and licence. The file is named after
+  the catalogue.
+- The file name of a coordinate table includes the template.
+- **References for this view** cites the template of a published coordinate or an overlay, and Julich-Brain
+  while its probabilities are listed.
 - In the lesion report, a lesion on one side lists deficits reported only after injury to both sides last,
   with a note. The report states that white-matter injury is not mapped.
 - **Deficits** labels a finding "Bilateral" only when all its patients had injury on both sides. Findings
@@ -112,9 +129,27 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- **Restore**, and leaving a circuit or map, draw the stroke cases again over the colours and cortex opacity
+  chosen before them.
+- On a slow connection, the atlas or internal anatomy chosen last no longer waits for the ones chosen before
+  it.
+- The caption of a saved image names only the atlas and the internal anatomy drawn. It also states an exploded
+  view, hidden parts and the PAM50 spinal cord.
+- CSV tables exported on the MNI template state the scale at which the template is drawn, in `drawn_scale` or,
+  for a coordinate, `size_note`.
 - On Android phones and tablets, the position and angle sliders of a section follow the finger. On slower
   devices, the slider and the cut jumped back and forth, and the brain alternated between sharp and blurred.
 - A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
+- A change of **Subject** names an overlay read from a file that it removes, and keeps the colour that was
+  under the overlay.
+- A link opened in a tab where disorder effects or connectivity are painted shows the colour it names, on the
+  pial surface.
+- **Practice** hides tracts kept on other tabs during a round. It is not offered once an overlay, a simulated
+  lesion or a stroke case is drawn while a set is being chosen.
+- When a script of the page cannot be downloaded, a message with **Reload** replaces the empty page.
+- **Reload** and **Retry** keep the brains stored for offline use.
+- A sign-in page of a public network is no longer stored in place of a file of the viewer.
+- When a subject cannot be opened, the Planum mark in the masthead opens the default one.
 - A panel that fails to load after an update is no longer requested repeatedly.
 - The squares beside a deficit's findings are empty while its colours are not on the brain.
 - In French, the explanation of the dorsal horn in the spinothalamic pathway matches the English, and the

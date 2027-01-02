@@ -80,7 +80,8 @@ test('pick and inspect on the real model, then find a region by search', async (
       y: canvas.y + canvas.height * y,
     })),
   );
-  // Probe the model one point per poll until the pointer is over a region.
+  // Probe the model one point per poll until the pointer is over a region. In software WebGL the
+  // first hover's redraw alone can hold the page for over 30 s on a slow runner.
   let probed = 0;
   let point = points[0]!;
   await expect
@@ -90,7 +91,7 @@ test('pick and inspect on the real model, then find a region by search', async (
         await page.mouse.move(point.x, point.y, { steps: 3 });
         return chip.isVisible();
       },
-      { timeout: 30_000 },
+      { timeout: 120_000 },
     )
     .toBe(true);
   const name = (await chip.textContent())!.trim();

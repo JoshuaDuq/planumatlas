@@ -159,6 +159,23 @@ test('Close goes back to the whole brain and forgets a plane being prepared', as
   expect(onClosed).toHaveBeenCalledOnce();
 });
 
+test('Whole brain in the popover closes the cut as the bar does', async () => {
+  const controls = build();
+  await controls.choose('coronal');
+  expect(onClosed).not.toHaveBeenCalled();
+  await controls.choose('off');
+  expect(controls.state.mode).toBe('off');
+  expect(onClosed).toHaveBeenCalledOnce();
+});
+
+test('a plane chosen right after Whole brain keeps the scene that follows a close from replacing it', async () => {
+  const controls = build();
+  await controls.choose('axial');
+  await Promise.all([controls.choose('off'), controls.choose('coronal')]);
+  expect(controls.state.mode).toBe('coronal');
+  expect(onClosed).not.toHaveBeenCalled();
+});
+
 test('a cut closed while it was prepared does not say that its download failed', async () => {
   const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
   const controls = build();

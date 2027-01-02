@@ -209,7 +209,7 @@
     onElsewhere={(mode) => {
       calls.push(`tab ${mode}`);
     }}
-    table={() => ({ anatomy: 'fixture', atlas, detail: 'aseg', regions })}
+    onTable={() => calls.push('table')}
   >
     {#snippet systemPicker()}<p id="system-picker">System picker</p>{/snippet}
   </AnatomyExplorer>

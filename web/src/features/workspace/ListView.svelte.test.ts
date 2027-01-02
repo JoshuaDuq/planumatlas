@@ -74,8 +74,8 @@ test('the region table is offered for a subject folder, and not for a T1, whose 
     saved.push(this.download);
   });
   await table.click();
+  await expect.poll(() => shell.announcer.textContent).toBe('Region table CSV downloaded.');
   expect(saved).toEqual([expect.stringMatching(/^planum-regions-cdmd-destrieux-.+\.csv$/)]);
-  expect(shell.announcer.textContent).toBe('Region table CSV downloaded.');
   shell.close();
   await shell.open({ manifest: scan('fitted') });
   await about();
@@ -133,9 +133,57 @@ test('the MNI template’s region table gives its positions in MNI millimetres t
     press.mockRestore();
   });
   await page.getByRole('button', { name: 'Download table as CSV' }).click();
+  await expect.poll(() => files.length).toBe(1);
   const [header, row] = (await files[0]!.text()).split('\r\n');
   expect(header).toContain('centroid_mni152nlin2009casym_x_mm');
   expect(row).toContain(',-21.9,11.3,-34.2,');
+});
+
+test('an HCP-MMP region table carries the acknowledgement; while it cannot be downloaded none is saved, and Retry saves one', async () => {
+  const measured: Manifest = {
+    ...manifest,
+    regions: manifest.regions.map((region) => ({
+      ...region,
+      centroid_ras_mm: [0, 0, 0],
+      anchor_ras_mm: [0, 0, 0],
+      surface_area_mm2: 1,
+      segmentation_volume_mm3: 1,
+    })),
+  };
+  await shell.open({ manifest: measured, hash: '#atlas=hcp-mmp' });
+  expect(state().atlas).toBe('hcp-mmp');
+  const files: Blob[] = [];
+  const url = vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    files.push(blob as Blob);
+    return 'blob:regions';
+  });
+  const press = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  let served = false;
+  const real = window.fetch;
+  const fetch = vi.spyOn(window, 'fetch').mockImplementation((input, init) => {
+    if (!String(input).endsWith('references.json')) return real(input, init);
+    return Promise.resolve(
+      served
+        ? Response.json({ hcpAcknowledgement: 'Data were provided by the HCP.' })
+        : new Response(null, { status: 503 }),
+    );
+  });
+  onTestFinished(() => {
+    url.mockRestore();
+    press.mockRestore();
+    fetch.mockRestore();
+  });
+  await page.getByText('About this data').first().click();
+  await page.getByRole('button', { name: 'Download table as CSV' }).click();
+  const retry = page.getByRole('button', { name: 'Retry' });
+  await expect.element(retry).toBeVisible();
+  expect(shell.announcer.textContent).toMatch(/^Could not download the region table\./);
+  expect(files).toEqual([]);
+  served = true;
+  await retry.click();
+  await expect.poll(() => files.length).toBe(1);
+  expect(await files[0]!.text()).toContain('Data were provided by the HCP.');
+  await expect.element(retry).not.toBeInTheDocument();
 });
 
 test('with a classic scrollbar the rows and the search fields of every list end on one edge', async () => {

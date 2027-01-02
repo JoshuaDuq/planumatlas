@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { repoRoot } from '../../../../test/repo.ts';
 import type { Manifest, ManifestVolume, Vec3 } from '../../types/index.ts';
 import { readModel } from '../catalog/test-support.ts';
+import { withoutBuild } from '../csv-test-support.ts';
 import {
   coverage,
   csv,
@@ -214,6 +215,21 @@ test('CSV keeps both endpoints, distinguishes missing denominators, and carries 
     () => csv(m, { ...data, atlas: 'hcp-mmp' }, 'both', 50, ''),
     /credit|acknowledgement/,
   );
+});
+
+test('CSV gives the scale its voxels are drawn at: 0.9 on the MNI template, 1 on a person', () => {
+  const data = tiny().compute();
+  const { coordinate_spaces } = readModel<Manifest>('mni152/manifest.json');
+  for (const [manifest, scale] of [
+    [m, '1'],
+    [{ ...m, coordinate_spaces }, '0.9'],
+  ] as const) {
+    const [header, ...rows] = withoutBuild(csv(manifest, data, 'left', 50, ''))
+      .trimEnd()
+      .split('\r\n');
+    assert.ok(header!.endsWith(',drawn_scale'));
+    assert.ok(rows.every((row) => row.endsWith(`,${scale}`)));
+  }
 });
 
 test('CSV gives the first maximum in MNI millimetres too on the template, and in surface RAS alone on a person', () => {

@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import manifest from '../../../../public/models/cdmd/manifest.json';
 import type { Region } from '../../lib/types/index.ts';
 import type { DonorPlate } from '../../lib/core/catalog/donor-sections.ts';
-import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+import { reloadPage } from '../../lib/core/assets/published-assets.ts';
 import { drawnPixels, resetGraphics } from '../../lib/ui/canvas-test-support.ts';
 import { FOCUS_TARGETS, registerFocusTarget } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
@@ -51,7 +51,7 @@ vi.mock('./DonorPair.svelte', async (importOriginal) => {
 });
 vi.mock('../../lib/core/assets/published-assets.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/assets/published-assets.ts')>()),
-  reloadWithoutStoredModels: vi.fn(),
+  reloadPage: vi.fn(),
 }));
 vi.mock('../../lib/core/catalog/brainstem-sections.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/catalog/brainstem-sections.ts')>()),
@@ -115,10 +115,15 @@ test('the red nucleus shows a donor section that says first it is another person
     'Not this brain. Donor 3 of NextBrain’s five, a right hemisphere studied after death. The outline is that donor’s own label, drawn on this section.',
   );
   expect(marks(screen.container)).toEqual(['5 mm', 'S', 'R', 'L']);
+  // The donor's right is on the right of the picture.
+  expect(caption).toContain('Luxol fast blue (myelin) · Coronal section from behind');
   expect(screen.container.textContent).toContain('UCL BrainAtlas P58‑16, block 32, slice 30');
 
   await screen.rerender({ lang: 'fr' });
   expect(screen.container.querySelector('figcaption')!.textContent).toContain('Pas ce cerveau.');
+  expect(screen.container.querySelector('figcaption')!.textContent).toContain(
+    'Coupe coronale, vue de derrière',
+  );
   expect(marks(screen.container).slice(1)).toEqual(['S', 'D', 'G']);
 });
 
@@ -336,7 +341,7 @@ test('a plate replaced on the server since the page loaded offers Reload', async
   const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });
   await screen.getByText('Donor tissue').click();
   await screen.getByRole('button', { name: 'Reload', exact: true }).click();
-  expect(reloadWithoutStoredModels).toHaveBeenCalledOnce();
+  expect(reloadPage).toHaveBeenCalledOnce();
   logged.mockRestore();
 });
 

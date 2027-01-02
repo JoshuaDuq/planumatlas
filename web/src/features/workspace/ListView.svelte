@@ -16,6 +16,8 @@
   import { tractRows, tractsMatching } from '../../lib/core/tracts.ts';
   import { groupsMatching, sharedGroupNames } from '../../lib/core/panels/navigator.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import { t } from '../../lib/core/i18n/index.ts';
   import { focusHeading } from '../../lib/ui/focus.ts';
   import { scrollToTop } from '../../lib/ui/scroll.ts';
   import { insideInternal } from '../../lib/core/state/internal-mode.ts';
@@ -72,6 +74,20 @@
   // screen is here, so none of them walks the regions or builds its rows again.
   const brain = $derived(current.anatomy);
   const bundles = $derived(tractRows(tractCatalog(brain).bundles));
+
+  /** The region table of the atlas and level shown when it is asked for. */
+  async function downloadTable() {
+    const scope = { manifest, atlas: current.atlas, detail: current.detail };
+    try {
+      const { saveRegionTable } = await import('../anatomy/save-region-table.ts');
+      await saveRegionTable(scope);
+    } catch (error) {
+      world.commands.fail('regionTable', error, undefined, () => void downloadTable());
+      return;
+    }
+    world.commands.succeeded('regionTable');
+    announce(t(current.lang, 'navigator').tableDownloaded);
+  }
 
   /** A tract's profile in the detail, under "‹ Tracts"; the selected region stays on the stage. */
   function openTract(key: string) {
@@ -201,7 +217,12 @@
 </script>
 
 {#if PracticePanel}
-  <PracticePanel deps={world} lang={current.lang} touch={app.media.coarsePointer}>
+  <PracticePanel
+    deps={world}
+    lang={current.lang}
+    touch={app.media.coarsePointer}
+    available={practicable}
+  >
     {#snippet bar(leave, position)}
       <LocationBar
         lang={current.lang}
@@ -255,15 +276,7 @@
     onElsewhere={(mode) => carry(mode, current.query)}
     onCoordinate={world.coordinates ? onCoordinate : undefined}
     onPractice={practicable ? openPractice : undefined}
-    table={tabled
-      ? () => ({
-          anatomy: brain,
-          atlas: current.atlas,
-          detail: current.detail,
-          regions: manifest.regions,
-          spaces: manifest.coordinate_spaces,
-        })
-      : null}
+    onTable={tabled ? () => void downloadTable() : null}
   >
     {#snippet systemPicker()}
       <!-- Its options walk every region: they read the catalog's language and settings. -->

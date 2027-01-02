@@ -4,7 +4,7 @@
   import type { TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import type { TractEnds } from '../../lib/core/diffusion/ends.ts';
   import { readDiffusionAsset } from '../../lib/core/assets/diffusion-assets.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import {
     endpointIndex,
     findRegions,
@@ -360,7 +360,7 @@
     {:else if open && failure}
       {@const stale = codeOf(failure) === 'asset-updated'}
       <p role="alert">{stale ? t(lang, 'errors').updated : t(lang, 'errors').download}</p>
-      <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : retry++)}>
+      <button type="button" onclick={() => (stale ? reloadPage() : retry++)}>
         {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
       </button>
     {:else if open}<p role="status">{t(lang, 'diffusion').loading}</p>{/if}

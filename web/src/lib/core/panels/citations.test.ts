@@ -5,6 +5,7 @@ import tracking from '../../../../../public/diffusion/cdmd-sub-013/provenance.js
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import type { Disorder } from '../catalog/disorder-effects.ts';
 import { tractCatalog } from '../diffusion/catalogs.ts';
+import { readRepoJson } from '../../../../test/repo.ts';
 import {
   bibtex,
   citationFields,
@@ -133,6 +134,8 @@ const opening: OnScreen = {
   visualFieldMap: false,
   bodyMap: false,
   languageNetwork: false,
+  coordinate: null,
+  overlays: [],
 };
 const manifest = {
   anatomy: { source_url: 'https://doi.org/10.1/subject' },
@@ -433,6 +436,51 @@ test('LANG-06 the open language network cites the LanA atlas, without the HCP ac
   );
   assert.ok(!cited({ languageNetwork: false }).some((c) => c.startsWith('languageNetwork')));
   assert.equal(viewCitations(manifest, { ...opening, languageNetwork: true }).hcp, false);
+});
+
+/** A published brain's own spaces, atlases and probability maps. */
+const published = (id: string) => readRepoJson<Manifest>(`public/models/${id}/manifest.json`);
+const FONOV = 'https://doi.org/10.1016/S1053-8119(09)70884-5';
+const ASHBURNER = 'https://doi.org/10.1016/j.neuroimage.2005.02.018';
+const behindOf = (from: Partial<Manifest>, behind: string, view: Partial<OnScreen>) =>
+  viewCitations(from, { ...opening, ...view })
+    .cited.filter((work) => work.behind === behind)
+    .map(({ citation }) => citation);
+
+test('a coordinate cites its template, and Julich-Brain while the report lists its probabilities', () => {
+  const maps = readRepoJson<{ space: string; dataset: string; citations: string[] }>(
+    'public/models/mni152nlin2009casym/julich-probabilities.json',
+  );
+  const julich = [...maps.citations, maps.dataset];
+  for (const id of ['cdmd', 'mni152']) {
+    const at = (space: string, reported: boolean) =>
+      behindOf(published(id), 'coordinate', { coordinate: { space, reported } });
+    assert.deepEqual(at(maps.space, true), [FONOV, ...julich]);
+    assert.deepEqual(at(maps.space, false), [FONOV]);
+    // A template not stated is read as MNI152NLin2009cAsym.
+    assert.deepEqual(at('unstated', true), [FONOV, ...julich]);
+    // The probabilities are published for the one template.
+    assert.deepEqual(at('spm12', true), [ASHBURNER]);
+    assert.deepEqual(behindOf(published(id), 'coordinate', {}), []);
+  }
+});
+
+test('a drawn overlay cites the template it is read in; a scan’s own space cites none', () => {
+  const overlays = (from: Partial<Manifest>, ...spaces: string[]) =>
+    behindOf(from, 'overlay', { overlays: spaces });
+  assert.deepEqual(overlays(published('cdmd'), 'unstated', 'spm12'), [FONOV, ASHBURNER]);
+  assert.deepEqual(overlays(published('cdmd')), []);
+  const scan = {
+    coordinate_spaces: {
+      spaces: [{ id: 'scanner', doi: '', native: { scanner: true } }],
+      unstated: { reads_as: 'scanner' },
+    },
+  } as unknown as Partial<Manifest>;
+  assert.deepEqual(overlays(scan, 'scanner'), []);
+  assert.deepEqual(
+    behindOf(scan, 'coordinate', { coordinate: { space: 'scanner', reported: true } }),
+    [],
+  );
 });
 
 const library: ReferenceLibrary = {

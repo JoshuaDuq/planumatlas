@@ -11,7 +11,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { t } from '../../lib/core/i18n/index.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { localAnatomy } from '../../lib/core/assets/local-anatomy.ts';
   import { keepsOpenScan } from '../../lib/state/kept-scan.ts';
   import { captureInvoker } from '../../lib/ui/focus.ts';
@@ -79,7 +79,7 @@
 
   function retry(): void {
     if (shown.dropLink) history.replaceState(null, '', location.pathname + location.search);
-    void reloadWithoutStoredModels();
+    void reloadPage();
   }
 
   const interrupted = (value: LoadStatus | undefined) =>

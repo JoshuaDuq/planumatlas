@@ -15,10 +15,11 @@ never recomputes an earlier one:
     validate  own-model recognition under 5 RNG seeds at 15/7+refine and 20/10, with check measures
 
 Follows DIPY 1.12.1's reconst_mcsd, tracking_pft and bundle_extraction examples.
-Run with: uv run --with dipy==1.12.1 --with cvxpy --with joblib python scripts/cdmd_pilot.py STAGE
+Run with: uv run --with dipy==1.12.1 --with cvxpy==1.9.3 --with joblib==1.6.0 python scripts/cdmd_pilot.py STAGE
 """
 
 import argparse
+import hashlib
 import json
 import multiprocessing
 import os
@@ -36,6 +37,7 @@ if "CDMD_PILOT_WORK" not in os.environ:
 WORK = Path(os.environ["CDMD_PILOT_WORK"])
 SUBJECT = "sub_013"
 SOURCE = WORK / "source"
+SOURCE_SHA256 = Path(__file__).resolve().parents[1] / "data/diffusion-cdmd-source.sha256"
 DWI = SOURCE / SUBJECT / "dwi" / f"{SUBJECT}_dwi"
 T1 = SOURCE / SUBJECT / "anat" / f"{SUBJECT}_t1w.nii.gz"
 FREESURFER = SOURCE / "derivatives/freesurfer" / SUBJECT
@@ -93,6 +95,19 @@ def save_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {path}")
+
+
+def check_source():
+    """Refuse a changed source file. The cluster's copy holds only the files its stages read."""
+    changed = []
+    for line in SOURCE_SHA256.read_text(encoding="utf-8").splitlines():
+        digest, name = line.split("  ", 1)
+        if (SOURCE / name).exists():
+            with (SOURCE / name).open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                    changed.append(name)
+    if changed:
+        sys.exit(f"Source files differ from {SOURCE_SHA256.name}: {', '.join(changed)}")
 
 
 def fsl_scaled(image):
@@ -654,6 +669,7 @@ def main():
     stages.add_parser("fit").add_argument("--slice", type=int, help="fit one sagittal slice only, to time it")
     stages.add_parser("track").add_argument("--seeds", type=int, help="track a random subset, to time it")
     arguments = parser.parse_args()
+    check_source()
     DERIVED.mkdir(parents=True, exist_ok=True)
     globals()[arguments.stage](arguments)
 

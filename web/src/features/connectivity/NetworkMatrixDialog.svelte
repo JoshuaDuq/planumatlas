@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import { fetchAsset } from '../../lib/core/assets/asset-cache.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import {
     MAGMA,
     networkSpans,
@@ -138,11 +138,7 @@
   {#if failure}
     {@const stale = codeOf(failure) === 'asset-updated'}
     <p class="matrix-status" role="alert">{stale ? t(lang, 'errors').updated : copy.failed}</p>
-    <button
-      type="button"
-      class="matrix-command"
-      onclick={() => (stale ? reloadWithoutStoredModels() : again())}
-    >
+    <button type="button" class="matrix-command" onclick={() => (stale ? reloadPage() : again())}>
       {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
     </button>
   {:else if !matrix}

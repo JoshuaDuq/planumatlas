@@ -137,6 +137,20 @@ describe('LINK-06 another subject chosen in the lists', () => {
   });
 });
 
+describe('the mark after a failed start', () => {
+  test('opens the default subject, without the link that failed', async () => {
+    const reopen = vi.fn();
+    await shell.open({ hash: '#anatomy=mni152&lang=en', start: false, reopen });
+    const home = page.getByRole('button', { name: 'Planum: start over', exact: true });
+    await expect.element(home).toBeDisabled();
+    shell.app.fail(new Error('offline'), { text: 'This anatomy could not be opened.' });
+    await expect.element(home).toBeEnabled();
+    await userEvent.click(home);
+    expect(reopen).toHaveBeenCalledOnce();
+    expect(location.hash).toBe('');
+  });
+});
+
 describe('what the masthead region holds', () => {
   test('the one banner is #masthead; the data bar sits between the brand and the buttons', async () => {
     await shell.open();
@@ -749,6 +763,49 @@ describe('References for this view', () => {
     expect(onScreen().tour).toEqual(cited);
     excursions.chooseExplorer('anatomy');
     await expect.poll(() => onScreen().tour).toBeNull();
+  });
+
+  test('a placed coordinate is read with its template, and as reported while its report is in front', async () => {
+    await shell.open();
+    const { anatomy, excursions, lesion } = shell.app.world!;
+    await openProvenance();
+    expect(onScreen().coordinate).toBeNull();
+    lesion.placeCoordinate({ entered: [-42, 22, 6], space: 'spm12' }, [-40, 20, 7], 5);
+    await expect.poll(() => onScreen().coordinate).toEqual({ space: 'spm12', reported: true });
+    // A selected region takes the report's place; the sphere stays on the brain.
+    anatomy.selectRegion('destrieux:left:1');
+    await expect.poll(() => onScreen().coordinate).toEqual({ space: 'spm12', reported: false });
+    anatomy.selectRegion(null);
+    await expect.poll(() => onScreen().coordinate?.reported).toBe(true);
+    excursions.chooseExplorer('circuits');
+    await expect.poll(() => onScreen().coordinate?.reported).toBe(false);
+    lesion.remove();
+    await expect.poll(() => onScreen().coordinate).toBeNull();
+  });
+
+  test('an overlay is read with its template while it is drawn', async () => {
+    await shell.open();
+    const { userMap } = shell.app.world!;
+    void userMap.add(new File(['map'], 'zstat.nii'), 'spm12');
+    const [slot] = shell.engine.userMap.maps;
+    await expect.poll(() => slot!.loading).toBe(true);
+    slot!.settle({
+      shape: [2, 2, 2],
+      voxelMm: [2, 2, 2],
+      range: [0, 1],
+      // A mask is drawn at once; any other map waits for a threshold.
+      binary: true,
+      intent: 5,
+      description: '',
+      volumes: 1,
+      secondsPerVolume: null,
+      cortexCovered: 1,
+    });
+    await expect.poll(() => userMap.drawn).toBe(true);
+    await openProvenance();
+    expect(onScreen().overlays).toEqual(['spm12']);
+    userMap.maps[0]!.setShown(false);
+    await expect.poll(() => onScreen().overlays).toEqual([]);
   });
 
   test('SHARE-4 a disorder’s studies are cited while its paint is drawn', async () => {

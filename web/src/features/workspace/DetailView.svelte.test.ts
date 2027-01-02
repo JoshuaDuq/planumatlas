@@ -8,7 +8,7 @@ import { page, userEvent } from 'vitest/browser';
 import boundaryFile from '../../../../public/models/cdmd/boundary-certainty.json';
 import { createShell } from '../../app/regions/shell-test-support.ts';
 import type { BoundaryCertainty } from '../../lib/core/catalog/boundary-certainty.ts';
-import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+import { reloadPage } from '../../lib/core/assets/published-assets.ts';
 import { expectAxeCleanOnce, withMedia } from '../../lib/ui/a11y-test-support.ts';
 
 // The reports' chunk, refused as a dropped connection refuses it. A failed import stays failed for the
@@ -18,7 +18,7 @@ vi.mock('../lesion/reports.ts', () => {
 });
 vi.mock('../../lib/core/assets/published-assets.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/assets/published-assets.ts')>()),
-  reloadWithoutStoredModels: vi.fn(),
+  reloadPage: vi.fn(),
 }));
 
 vi.mock('../../lib/core/assets/published-anatomy.ts', async (importOriginal) => ({
@@ -324,6 +324,6 @@ describe('a placed lesion', () => {
       .toBe('A file could not be downloaded. Check the connection and try again.');
     expect(detail().querySelector('.lesion-report')).toBeNull();
     await userEvent.click(page.getByRole('button', { name: 'Reload', exact: true }));
-    expect(reloadWithoutStoredModels).toHaveBeenCalledOnce();
+    expect(reloadPage).toHaveBeenCalledOnce();
   });
 });

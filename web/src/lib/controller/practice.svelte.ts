@@ -15,6 +15,7 @@ import type { HighlightsStore } from '../state/highlights.svelte.ts';
 import type { PracticeRound, PracticeStore } from '../state/practice.svelte.ts';
 import type { Paint, Region, Rgb, Vec3, ViewName } from '../types/index.ts';
 import type { AppContext } from './context.ts';
+import type { Excursions } from './excursion.svelte.ts';
 import type { Links } from './links.ts';
 
 /** The asked structure, and a wrong answer: two colours that stay apart under colour-vision deficiency. */
@@ -46,6 +47,7 @@ export interface PracticeDeps extends Pick<AppContext, 'engine' | 'session' | 'c
   links: Pick<Links, 'captureReaderState' | 'applyReaderState'>;
   highlights: Pick<HighlightsStore, 'list'>;
   practice: Pick<PracticeStore, 'begin'>;
+  excursions: Pick<Excursions, 'keepTracts'>;
 }
 
 /**
@@ -53,7 +55,17 @@ export interface PracticeDeps extends Pick<AppContext, 'engine' | 'session' | 'c
  * question and keeps the page's link on the reader's own view, which `end` gives back.
  */
 export function createPractice(
-  { engine, session, catalog, link, commands, links, highlights, practice }: PracticeDeps,
+  {
+    engine,
+    session,
+    catalog,
+    link,
+    commands,
+    links,
+    highlights,
+    practice,
+    excursions,
+  }: PracticeDeps,
   { touch = false, random = Math.random }: { touch?: boolean; random?: () => number } = {},
 ) {
   const { model, camera } = engine;
@@ -111,6 +123,8 @@ export function createPractice(
 
   /** The reader's scene before the first question. */
   let before: ReaderState | null = null;
+  /** The reader keeps the tracts drawn on this tab, where they would cover the structures asked. */
+  let tractsKept = false;
   const held = () => before !== null;
   /** Asked while the panel has been open. */
   const askedBefore = new Set<Region>();
@@ -133,6 +147,8 @@ export function createPractice(
       const current = commands.begin();
       const failures = await links.applyReaderState(scene, current);
       if (failures.length && current()) commands.fail('restore', failures[0]!.error);
+      // After the scene, whose cortex opacity they hold.
+      if (tractsKept && current()) excursions.keepTracts(true);
       link.schedule();
     },
     drop: release,
@@ -284,6 +300,9 @@ export function createPractice(
 
   function start(asked: readonly PracticeQuestion[], review: boolean) {
     if (!before) {
+      // Before the scene is read, so it has the cortex opacity they give back.
+      tractsKept = session.state.keepTracts;
+      if (tractsKept) excursions.keepTracts(false);
       before = links.captureReaderState();
       link.hold(held);
       offWhiteMatter = engine.on('whiteMatterPoint', ({ point }) => met(null, point));

@@ -8,7 +8,7 @@
   import * as words from '../../lib/core/i18n/areas/morphometry.ts';
   import { fetchReferenceLibrary } from '../../lib/core/panels/citations.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import Select from '../../lib/ui/Select.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -409,8 +409,7 @@
           </p>
           <button
             type="button"
-            onclick={() =>
-              changed ? reloadWithoutStoredModels() : thickness?.load({ retry: true })}
+            onclick={() => (changed ? reloadPage() : thickness?.load({ retry: true }))}
           >
             {changed ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
           </button>

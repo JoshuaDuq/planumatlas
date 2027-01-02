@@ -47,7 +47,7 @@ For cut views, each region is closed into a solid between its pial and white sur
 
 ### Schaefer names
 
-We label Schaefer's parcels with their names in the 17-network order, which give an anatomical location for 175 left and 170 right parcels. Colours and groups follow the 7-network order. The network in the name differs from that of the colour for 68 of the 400 parcels ([functional networks](functional-networks.md#the-17-networks)).
+We label Schaefer's parcels with their names in the 17-network order, which give an anatomical location for 175 left and 170 right parcels. Colours and groups follow the 7-network order. The network in the name differs from that of the colour for 68 of the 400 parcels ([functional networks](functional-networks.md#the-17-networks)). The downloaded region table therefore gives both, the largest of the seven networks in `largest_network` and the parcel's network of the 17 in `network_17`.
 
 ## Display
 

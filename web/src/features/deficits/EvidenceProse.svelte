@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import type { ClinicalProse } from '../../lib/core/clinical/types.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
@@ -40,7 +40,7 @@
     {code === 'asset-updated' ? t(lang, 'errors').updated : text.evidenceFailed}
   </p>
   {#if code === 'asset-updated'}
-    <button type="button" onclick={() => void reloadWithoutStoredModels()}>
+    <button type="button" onclick={() => void reloadPage()}>
       {t(lang, 'errors').reload}
     </button>
   {:else if code === 'asset-fetch'}

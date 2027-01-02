@@ -16,9 +16,8 @@
   import Swatch from '../../lib/ui/Swatch.svelte';
   import ExternalLink from '../info/ExternalLink.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
-  import { labelSources } from '../../lib/core/catalog/label-sources.ts';
+  import { anatomySource, labelSources } from '../../lib/core/catalog/label-sources.ts';
   import {
-    anatomySource,
     territoryChoices,
     partners,
     territoryRegions,

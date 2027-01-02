@@ -26,7 +26,7 @@
     type ComparisonManifest,
   } from '../../lib/core/comparison/declarations.ts';
   import { overlapArea, overlapShare } from '../../lib/core/comparison-format.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { failureNotice } from '../../lib/core/i18n/errors.ts';
   import * as comparisonWords from '../../lib/core/i18n/areas/comparison.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
@@ -346,11 +346,7 @@
       />
     {/key}
     {#if notice?.action === 'reload'}
-      <button
-        type="button"
-        class="comparison-retry"
-        onclick={() => void reloadWithoutStoredModels()}
-      >
+      <button type="button" class="comparison-retry" onclick={() => void reloadPage()}>
         {t(lang, 'errors').reload}
       </button>
     {:else if phase === 'error'}

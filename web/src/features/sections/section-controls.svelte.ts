@@ -139,6 +139,10 @@ export function createSectionControls({
     pendingPlane = plane === 'off' ? null : plane;
     try {
       if (!(await commands.cut(plane, commands.begin()))) return;
+      if (plane === 'off') {
+        if (choice === choices) await onClosed();
+        return;
+      }
       // A plane chosen while this one was prepared replaced it; that choice frames its own cut.
       if (!sections.active || sections.state.mode !== plane) return;
       // The new plane meets the region already chosen, not the midline the slider was left on.

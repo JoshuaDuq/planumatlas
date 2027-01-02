@@ -102,6 +102,52 @@ def test_the_definition_refuses_a_region_on_an_unknown_level(tmp_path):
         brainstem.read_definition(path)
 
 
+SELECTION = {"min_area_mm2": 0.2, "min_on_tissue": 0.9, "min_neighbour_agreement": 0.5, "min_piece_share": 0.1,
+             "neighbour_margin_mm": 0.3}
+
+
+def others(change=lambda labels, tissue, beside: None, also=(("b", "posterior", "a", ""),)):
+    """`others` on a section that holds `a` in front of `b`, with b's neighbour the same as it."""
+    labels = np.zeros((60, 60), int)
+    labels[10:20, 30:36], labels[40:46, 30:36] = 1, 2
+    tissue, beside = np.ones(labels.shape, bool), labels.copy()
+    change(labels, tissue, beside)
+    definition = {"structures": {"a": [1], "b": [2], "elsewhere": [3]}, "selection": SELECTION,
+                  "order": {"margin_mm": 0.3}}
+    level = {"id": "x", "anchors": ["a"], "needs": [], "also": [list(relation) for relation in also]}
+    at = brainstem.centroids(labels, definition["structures"], 0.1, IDENTITY, "right")
+    return brainstem.others(level, labels, tissue, [beside], at, definition)
+
+
+def test_a_structure_the_level_does_not_need_is_drawn_when_it_passes_every_check():
+    assert others() == (["b"], {})
+
+
+@pytest.mark.parametrize(("change", "reason"), [
+    (lambda labels, tissue, beside: np.place(labels, labels == 2, [2] * 19 + [0] * 17), "0.19 mm²"),
+    (lambda labels, tissue, beside: tissue.__setitem__((slice(44, 46), slice(None)), False), "on tissue 0.67"),
+    (lambda labels, tissue, beside: beside.__setitem__(beside == 2, 0), "neighbour agreement 0.00")])
+def test_a_structure_that_fails_a_threshold_of_the_selection_is_left_out(change, reason):
+    drawn, refused = others(change)
+    assert drawn == []
+    assert reason in refused["b"]
+
+
+def test_a_structure_out_of_place_or_with_no_place_in_the_source_is_left_out():
+    drawn, refused = others(also=[["b", "anterior", "a", ""]])
+    assert (drawn, list(refused)) == ([], ["b"])
+    assert "b anterior a" in refused["b"]
+    assert others(also=[]) == ([], {"b": "no relation in the source"})
+
+
+def test_the_definition_refuses_a_second_entry_for_a_structure_the_level_needs(tmp_path):
+    path = tmp_path / "definition.yaml"
+    text = brainstem.DEFINITION.read_text(encoding="utf-8")
+    path.write_text(text.replace("[mlf, anterior, oculomotor,", "[red_nucleus, anterior, oculomotor,"), encoding="utf-8")
+    with pytest.raises(ValueError, match="red_nucleus"):
+        brainstem.read_definition(path)
+
+
 def test_the_published_sections_are_the_levels_that_passed():
     definition = brainstem.read_definition()
     facts = json.loads(brainstem.FACTS.read_text(encoding="utf-8"))
@@ -115,10 +161,13 @@ def test_the_published_sections_are_the_levels_that_passed():
             continue
         plate = json.loads((brainstem.OUTPUT / f"{level['id']}.json").read_text(encoding="utf-8"))
         drawn = {structure["id"] for structure in plate["structures"]}
-        assert drawn | set(facts["plates"][level["id"]]["not_drawn"]) == {*level["anchors"], *level["needs"]}
+        also = {name for name, *_ in level["also"]}
+        refused = set(facts["plates"][level["id"]]["not_drawn"])
+        assert {*level["anchors"], *level["needs"], *also} <= drawn | refused
+        assert not drawn & refused
         assert set(level["anchors"]) <= drawn
         # Every structure drawn had its place checked.
-        checked = {name for first, _, second, _ in level["order"]
+        checked = {name for first, _, second, _ in (*level["order"], *level["also"])
                    for name in (first, *(second if isinstance(second, list) else [second]))}
         assert drawn <= checked
 

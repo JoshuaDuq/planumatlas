@@ -11,7 +11,7 @@
   import { tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { tractEnds } from '../../lib/core/diffusion/ends.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
@@ -22,12 +22,12 @@
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import {
-    LENGTHS_CSV_FILENAME,
     LENGTHS_CSV_TYPE,
     MINIMUM_LENGTH,
     buildLengthsCsv,
     bundleName,
     foldForSearch,
+    lengthsCsvFilename,
     settingsReadout,
     tractGroups,
     tractRows,
@@ -442,7 +442,7 @@
   }
 
   async function retry() {
-    if (updated) await reloadWithoutStoredModels();
+    if (updated) await reloadPage();
     else await failedLoad!();
   }
 
@@ -483,8 +483,8 @@
 
   function exportCsv() {
     downloadText(
-      buildLengthsCsv(tracts.snapshot(), minimum, drawnScale),
-      LENGTHS_CSV_FILENAME,
+      buildLengthsCsv(tracts.snapshot(), minimum, drawnScale, catalog),
+      lengthsCsvFilename(catalog),
       LENGTHS_CSV_TYPE,
     );
     announce(text.exported);

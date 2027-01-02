@@ -17,7 +17,7 @@ from nibabel.freesurfer.io import read_geometry
 from brain_model import validate, validate_volumes
 from brain_model.labels import nextbrain
 from brain_model.layers import neurosynth_terms
-from brain_model.sources import read_config
+from brain_model.sources import ROOT, read_config, scoped_sources
 from brain_model.validate_placement import validate_placements
 
 CONFIG = read_config("cdmd")
@@ -46,6 +46,17 @@ def manifest_of(*atlases):
         "detail_levels": [level for level in MANIFEST["detail_levels"] if level["id"] == "aseg"],
         "regions": [region for region in MANIFEST["regions"] if region["atlas"] in kept],
     })
+
+
+@pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
+def test_each_published_manifest_records_the_current_sources(anatomy):
+    manifest = json.loads((ROOT / f"public/models/{anatomy}/manifest.json").read_text(encoding="utf-8"))
+    sources = json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8"))
+    validate.validate_provenance(manifest, scoped_sources(sources, anatomy))
+    section = next(source for source in sources["sources"] if source["path"] == "data/brainstem-sections.json")
+    section["sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="provenance differs from data/sources.json"):
+        validate.validate_provenance(manifest, scoped_sources(sources, anatomy))
 
 
 def region(manifest, region_id):

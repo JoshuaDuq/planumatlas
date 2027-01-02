@@ -396,6 +396,26 @@ describe('the sentences after the list', () => {
     },
   );
 
+  test.for([
+    ['en', 'open medulla', 'Open medulla Brainstem level'],
+    ['fr', 'bulbe ouvert', 'Bulbe rachidien ouvert Niveau du tronc cérébral'],
+  ] as const)(
+    'a level of the donor sections is found by its name and opens with nothing marked (%s)',
+    async ([lang, query, name]) => {
+      const calls = mount({ brainstem: true, lang });
+      await search(query);
+      await expect.element(page.getByRole('option', { name })).toBeInTheDocument();
+      expect(options()).toHaveLength(1);
+      await userEvent.keyboard('{Enter}');
+      expect(calls).toEqual(['select aseg:midline:16']);
+      expect(sectionRequest.for('aseg:midline:16')).toEqual({
+        region: 'aseg:midline:16',
+        level: 'open-medulla',
+        structure: null,
+      });
+    },
+  );
+
   test('the exact label of an outlined structure lists its section after the region so named, which Enter still selects', async () => {
     const calls = mount({ brainstem: true, lang: 'fr' });
     // Another name of the mesencephalic reticular formation begins with it.

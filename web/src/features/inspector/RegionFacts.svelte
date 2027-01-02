@@ -17,7 +17,7 @@
   import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { framed, t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import CopyValue from '../../lib/ui/CopyValue.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import SourceLabel from './SourceLabel.svelte';
@@ -84,7 +84,7 @@
       : ABSENT;
   });
   function recover() {
-    if (errorCode === 'asset-updated') return reloadWithoutStoredModels();
+    if (errorCode === 'asset-updated') return reloadPage();
     thicknessCell?.focus({ preventScroll: true });
     thickness?.load({ retry: true });
   }

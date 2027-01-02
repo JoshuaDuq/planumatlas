@@ -21,7 +21,7 @@ ATLAS_ID = "nextbrain"
 
 # How an anatomy's volume was made, which decides what its limitations say,
 # and the script whose recorded provenance must agree. The MNI152 warp's
-# script was removed in 967fed9; `git show 967fed9^:scripts/warp_nextbrain.py`
+# script was removed in fbdb154; `git show fbdb154^:scripts/warp_nextbrain.py`
 # recovers it, and fsaverage's recorded procedure still names it.
 SUBJECT_SEGMENTATION = "subject-segmentation"
 MNI152_WARP = "mni152-warp"

@@ -63,6 +63,12 @@
 
   /** The view it restores is the reader's own, so a practice round gives that back first. */
   async function startOver() {
+    if (status === 'error') {
+      // A subject that is not stored cannot open offline; the default one can.
+      history.replaceState(null, '', location.pathname + location.search);
+      app.reopen();
+      return;
+    }
     if (world?.practice.open) await world.practice.leave();
     await world?.anatomy.startOver();
   }
@@ -376,7 +382,7 @@
 
   /** What on screen the provenance sheet's reference list cites. */
   function onScreen(current: View): OnScreen {
-    const { circuits, clinical, engine, engineState, lesion, strokeCases } = world!;
+    const { circuits, clinical, engine, engineState, lesion, strokeCases, userMap } = world!;
     const deficit =
       current.explorer === 'deficits' && current.selectedDeficit
         ? clinical
@@ -414,6 +420,12 @@
       visualFieldMap: visualFieldMapOpen(current),
       bodyMap: bodyMapOpen(current),
       languageNetwork: languageNetworkOpen(current),
+      coordinate: lesion.coordinate && {
+        space: lesion.coordinate.space,
+        // DetailView gives a selected region the report's place.
+        reported: current.explorer === 'anatomy' && !current.selectedRegion,
+      },
+      overlays: userMap.drawnMaps.map(({ space }) => space),
     };
   }
 
@@ -440,6 +452,7 @@
   themeChoice={app.theme.choice}
   {singleKeys}
   ready={modelUsable(status)}
+  failed={status === 'error'}
   {snapshotReady}
   {savingImage}
   fullscreen={isFullscreen()}

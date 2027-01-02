@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { percent } from '../../lib/core/format.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import * as words from '../../lib/core/i18n/areas/visualFieldPanel.ts';
@@ -153,11 +153,7 @@
   {@const stale = codeOf(error) === 'asset-updated'}
   <p class="note">
     <span role="alert">{stale ? t(model.lang, 'errors').updated : message}</span>
-    <button
-      type="button"
-      class="link"
-      onclick={() => (stale ? reloadWithoutStoredModels() : void retry())}
-    >
+    <button type="button" class="link" onclick={() => (stale ? reloadPage() : void retry())}>
       {stale ? t(model.lang, 'errors').reload : t(model.lang, 'viewport').retry}
     </button>
   </p>

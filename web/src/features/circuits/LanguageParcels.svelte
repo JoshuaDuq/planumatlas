@@ -33,7 +33,7 @@
   import { matchFigure } from '../../lib/core/comparison/match.ts';
   import { fetchReferenceLibrary } from '../../lib/core/panels/citations.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import * as words from '../../lib/core/i18n/areas/language-parcels.ts';
   import { cutCopy, t } from '../../lib/core/i18n/index.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
@@ -227,7 +227,7 @@
       {#if failure}
         {@const stale = codeOf(failure) === 'asset-updated'}
         <p role="alert">{stale ? t(lang, 'errors').updated : copy.error}</p>
-        <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : attempt++)}>
+        <button type="button" onclick={() => (stale ? reloadPage() : attempt++)}>
           {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
         </button>
       {:else if rows && loaded}

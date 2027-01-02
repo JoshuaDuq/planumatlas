@@ -43,12 +43,30 @@
           "area_mm2": 3.35,
           "outline_iou": 0.968,
           "on_tissue": 1.0
+        },
+        "scp_decussation": {
+          "area_mm2": 7.05,
+          "outline_iou": 0.976,
+          "on_tissue": 0.999
+        },
+        "mlf": {
+          "area_mm2": 0.64,
+          "outline_iou": 0.894,
+          "on_tissue": 1.0
+        },
+        "central_tegmental_tract": {
+          "area_mm2": 2.65,
+          "outline_iou": 0.969,
+          "on_tissue": 1.0
         }
       },
-      "not_drawn": {},
+      "not_drawn": {
+        "mesencephalic_trigeminal": "0.05 mm\u00b2, neighbour agreement 0.20",
+        "lateral_lemniscus": "no relation in the source"
+      },
       "sha256": {
         "webp": "c3d61a8ef46727ee34740e428e62e9034b69b67c13ae809ab0019c7fca268943",
-        "json": "2f02e684f85c887d9ece89b4ddacd416d7807ff892a4ab87305a455d080e7a4b"
+        "json": "3b0e1c8664e605edcd78e276dbd0a75b201fd6fb58ad07f4bcdabc4cac63c2a0"
       }
     },
     "rostral-pons": {
@@ -88,12 +106,27 @@
           "area_mm2": 14.54,
           "outline_iou": 0.92,
           "on_tissue": 0.997
+        },
+        "substantia_nigra": {
+          "area_mm2": 0.96,
+          "outline_iou": 0.9,
+          "on_tissue": 0.998
+        },
+        "inferior_colliculus": {
+          "area_mm2": 13.01,
+          "outline_iou": 0.984,
+          "on_tissue": 0.965
+        },
+        "scp_decussation": {
+          "area_mm2": 29.03,
+          "outline_iou": 0.988,
+          "on_tissue": 0.993
         }
       },
       "not_drawn": {},
       "sha256": {
         "webp": "e835e7b8487d9a9562937d675c47a40611ce7e8b3893ebedb4ae46290d4fe232",
-        "json": "1c9dc5f4a28774b3c450887887d00acd34b0464cf24e98fa606e5b777def1722"
+        "json": "7ecd099338d3330aba5e94b3882ab0519ad821bcce3599f4df5341826d6f647c"
       }
     },
     "trigeminal": {
@@ -123,12 +156,32 @@
           "area_mm2": 70.34,
           "outline_iou": 0.959,
           "on_tissue": 0.997
+        },
+        "mlf": {
+          "area_mm2": 1.07,
+          "outline_iou": 0.906,
+          "on_tissue": 0.968
+        },
+        "mesencephalic_trigeminal": {
+          "area_mm2": 0.22,
+          "outline_iou": 0.873,
+          "on_tissue": 1.0
+        },
+        "superior_cerebellar_peduncle": {
+          "area_mm2": 11.62,
+          "outline_iou": 0.979,
+          "on_tissue": 0.958
+        },
+        "lateral_lemniscus": {
+          "area_mm2": 0.39,
+          "outline_iou": 0.892,
+          "on_tissue": 0.998
         }
       },
       "not_drawn": {},
       "sha256": {
         "webp": "232aecd64ff410f59eb708f5d00b867fe027ddf6bf81c51ce6ac75dcc47f3c81",
-        "json": "89faa8f61582c51cd3eff68370d4fd5ed929f0377ccb068047089fec141a08de"
+        "json": "2aa12befc036c3d8a4956da3afc204328f62ddc6d5b03d3e8af15a5b8065c864"
       }
     },
     "abducens-facial": {
@@ -163,12 +216,42 @@
           "area_mm2": 2.23,
           "outline_iou": 0.963,
           "on_tissue": 1.002
+        },
+        "medial_lemniscus": {
+          "area_mm2": 10.52,
+          "outline_iou": 0.983,
+          "on_tissue": 1.0
+        },
+        "mlf": {
+          "area_mm2": 0.96,
+          "outline_iou": 0.936,
+          "on_tissue": 0.955
+        },
+        "lateral_lemniscus": {
+          "area_mm2": 0.77,
+          "outline_iou": 0.921,
+          "on_tissue": 1.001
+        },
+        "pontine_nuclei": {
+          "area_mm2": 52.75,
+          "outline_iou": 0.971,
+          "on_tissue": 0.997
+        },
+        "medial_vestibular": {
+          "area_mm2": 2.12,
+          "outline_iou": 0.973,
+          "on_tissue": 1.0
+        },
+        "inferior_cerebellar_peduncle": {
+          "area_mm2": 15.03,
+          "outline_iou": 0.986,
+          "on_tissue": 0.942
         }
       },
       "not_drawn": {},
       "sha256": {
         "webp": "f8a94274daef44e1cadc4f85a23a3f7cc10511bc63969eb746555dc8b76ff4c0",
-        "json": "7e8df38dc25a495c734b1b43a29bda412ca76ffc06c26f371ef51e324a6503ec"
+        "json": "67e35f766db843fa72ab981cfd775bfdff6cc1196bf4bfc24f3b9d8d459fe841"
       }
     },
     "pontomedullary": {
@@ -208,12 +291,32 @@
           "area_mm2": 8.26,
           "outline_iou": 0.971,
           "on_tissue": 1.0
+        },
+        "medial_lemniscus": {
+          "area_mm2": 11.02,
+          "outline_iou": 0.973,
+          "on_tissue": 1.0
+        },
+        "mlf": {
+          "area_mm2": 1.45,
+          "outline_iou": 0.925,
+          "on_tissue": 0.999
+        },
+        "pontine_nuclei": {
+          "area_mm2": 8.52,
+          "outline_iou": 0.983,
+          "on_tissue": 1.0
+        },
+        "facial": {
+          "area_mm2": 1.64,
+          "outline_iou": 0.963,
+          "on_tissue": 1.001
         }
       },
       "not_drawn": {},
       "sha256": {
         "webp": "be591ab214204a5afc7b4072e76455673ead8fc6330162e85c47a1333188a126",
-        "json": "f2e67220f89b2266c5a6ac7a34daff5e9b140986e0e914cbbd2f4c7e1c3bd62c"
+        "json": "7e72f39e4aa7ec55ada933b5c228fb49131d2da0cb976825aead5128768cdcc9"
       }
     },
     "open-medulla": {
@@ -263,12 +366,32 @@
           "area_mm2": 9.66,
           "outline_iou": 0.983,
           "on_tissue": 1.0
+        },
+        "mlf": {
+          "area_mm2": 1.8,
+          "outline_iou": 0.958,
+          "on_tissue": 1.0
+        },
+        "central_tegmental_tract": {
+          "area_mm2": 0.68,
+          "outline_iou": 0.914,
+          "on_tissue": 1.0
+        },
+        "inferior_vestibular": {
+          "area_mm2": 0.73,
+          "outline_iou": 0.935,
+          "on_tissue": 1.0
+        },
+        "cuneate": {
+          "area_mm2": 3.61,
+          "outline_iou": 0.971,
+          "on_tissue": 1.0
         }
       },
       "not_drawn": {},
       "sha256": {
         "webp": "2d7748ce953460aa6de2f2b46482f39860cad4330f6439a886ed5c73ee391261",
-        "json": "61e0678a47ffcc85af9c72a59c6c1fa98421e50923f20bed4970da2d1c42f4c0"
+        "json": "8cd782d5b602c72c5d2a6cee27b5571944e798dda1b9ee3f037553bb1a6ad74d"
       }
     },
     "dorsal-column-nuclei": {
@@ -293,14 +416,32 @@
           "area_mm2": 1.75,
           "outline_iou": 0.95,
           "on_tissue": 1.0
+        },
+        "medial_lemniscus": {
+          "area_mm2": 1.33,
+          "outline_iou": 0.937,
+          "on_tissue": 0.928
+        },
+        "inferior_olive": {
+          "area_mm2": 1.35,
+          "outline_iou": 0.886,
+          "on_tissue": 0.999
+        },
+        "solitary": {
+          "area_mm2": 0.76,
+          "outline_iou": 0.908,
+          "on_tissue": 1.0
         }
       },
       "not_drawn": {
-        "hypoglossal": "outline IoU 0.89, on tissue 0.82"
+        "hypoglossal": "outline IoU 0.89, on tissue 0.82",
+        "mlf": "outline IoU 0.90, on tissue 0.69",
+        "inferior_cerebellar_peduncle": "no relation in the source",
+        "dorsal_vagal": "dorsal_vagal lateral hypoglossal: 0.13 mm"
       },
       "sha256": {
         "webp": "68dca9d3ad36fdb2806eb490bcb8bdfbf3d22bb1fb42111623a9fea47b1824ee",
-        "json": "af1f915fe5bc8b2a3e8e44bfc01b249b21d867c38aa9b31294bc373b37cfb1e8"
+        "json": "c20ac152db3dcfa7c922fd94973f69d1b2a8947ea8b57f8b1f43beb14551f1a7"
       }
     }
   },

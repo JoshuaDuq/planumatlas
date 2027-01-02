@@ -35,7 +35,15 @@ describe('the service worker', () => {
     const fetched: string[] = [];
     const fetchOptions: (RequestInit | undefined)[] = [];
     const fetchedRequests: Request[] = [];
-    const responses = new Map<string, { status: number; body: string; redirected?: boolean }>();
+    const responses = new Map<
+      string,
+      {
+        status: number;
+        body: string | ReadableStream<Uint8Array>;
+        redirected?: boolean;
+        type?: string;
+      }
+    >();
 
     const cacheFor = (name: string) => {
       if (!storage.has(name)) storage.set(name, new Map());
@@ -89,7 +97,10 @@ describe('the service worker', () => {
       if (url instanceof Request) fetchedRequests.push(url);
       const path = new URL(address, ORIGIN).pathname.replace('/neuroatlas/', '');
       const made = responses.get(path) ?? { status: 200, body: bodyOf(path) };
-      const response = new Response(made.body, { status: made.status });
+      const response = new Response(made.body, {
+        status: made.status,
+        ...(made.type && { headers: { 'Content-Type': made.type } }),
+      });
       if (made.redirected) Object.defineProperty(response, 'redirected', { value: true });
       return response;
     };
@@ -100,8 +111,8 @@ describe('the service worker', () => {
       fetchStub,
     );
 
-    /** The answer the page gets, after anything the worker kept alive to store has finished. */
-    const request = async (url: string, method = 'GET', mode = 'cors', headers?: HeadersInit) => {
+    /** The worker's answer to a page's request, and what it stays alive for. */
+    const answer = async (url: string, method = 'GET', mode = 'cors', headers?: HeadersInit) => {
       let answered: Promise<Response> | undefined;
       const lifetime: Promise<unknown>[] = [];
       listeners.get('fetch')!({
@@ -115,10 +126,15 @@ describe('the service worker', () => {
           lifetime.push(promise);
         },
       });
-      if (!answered) return undefined;
-      const response = await answered;
+      return { response: await answered, lifetime };
+    };
+    /** The answer read whole by the page, after anything the worker kept alive to store has finished. */
+    const request = async (...asked: Parameters<typeof answer>) => {
+      const { response, lifetime } = await answer(...asked);
+      if (!response) return undefined;
+      const bytes = await response.arrayBuffer();
       await Promise.all(lifetime);
-      return response;
+      return new Response(bytes, response);
     };
     /** The page hands over a file it downloaded before the worker controlled it. */
     const handOver = async (url: string, body: string, headers: [string, string][] = []) => {
@@ -151,6 +167,7 @@ describe('the service worker', () => {
       fetchOptions,
       fetchedRequests,
       responses,
+      answer,
       request,
       handOver,
       install,
@@ -230,6 +247,72 @@ describe('the service worker', () => {
     worker.responses.delete(path);
     await worker.request(urlOf(worker, path));
     expect(stored(worker)).toHaveLength(1);
+  });
+
+  describe('SW-16 a download the page stops reading', () => {
+    const path = 'models/bert/nextbrain.glb';
+    const chunk = (index: number) => new Uint8Array([index]);
+
+    /** A file of 100 chunks, each made only when the worker asks for it. */
+    function slowFile() {
+      const file = { sent: 0, closed: false };
+      const body = new ReadableStream<Uint8Array>(
+        {
+          pull(controller) {
+            controller.enqueue(chunk(file.sent));
+            file.sent += 1;
+            if (file.sent === 100) controller.close();
+          },
+          cancel() {
+            file.closed = true;
+          },
+        },
+        { highWaterMark: 0 },
+      );
+      return { file, body };
+    }
+
+    it('stops arriving, and goes on with the page', async () => {
+      const worker = await bootWorker();
+      const { file, body } = slowFile();
+      const bytes = new Uint8Array(100).map((_, index) => index);
+      const version = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+      worker.responses.set(path, { status: 200, body });
+      const { response, lifetime } = await worker.answer(urlOf(worker, path, version));
+      const reader = response!.body!.getReader();
+      await reader.read();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(file.sent).toBeLessThan(5);
+      while (!(await reader.read()).done);
+      await Promise.all(lifetime);
+      expect(file.sent).toBe(100);
+      expect(stored(worker)).toEqual([`/neuroatlas/${path}?v=${version}`]);
+    });
+
+    it('is closed when the page gives it up, and not stored', async () => {
+      const worker = await bootWorker();
+      const { file, body } = slowFile();
+      worker.responses.set(path, { status: 200, body });
+      const { response, lifetime } = await worker.answer(urlOf(worker, path));
+      const reader = response!.body!.getReader();
+      await reader.read();
+      await reader.cancel();
+      await Promise.all(lifetime);
+      expect(file.closed).toBe(true);
+      expect(stored(worker)).toEqual([]);
+    });
+
+    it('fails for the page when the network does, and is not stored', async () => {
+      const worker = await bootWorker();
+      const body = new ReadableStream<Uint8Array>({
+        pull: (controller) => controller.error(new TypeError('network error')),
+      });
+      worker.responses.set(path, { status: 200, body });
+      const { response, lifetime } = await worker.answer(urlOf(worker, path));
+      await expect(response!.arrayBuffer()).rejects.toThrow('network error');
+      await Promise.all(lifetime);
+      expect(stored(worker)).toEqual([]);
+    });
   });
 
   describe('SW-14 a file a newer deploy publishes', () => {
@@ -354,6 +437,7 @@ describe('the service worker', () => {
 
     it('are this deploy’s page, revalidated, and every build file', async () => {
       const worker = await bootWorker();
+      worker.responses.set('', { status: 200, body: '<!doctype html>', type: 'text/html' });
       await worker.install();
       expect(builtFiles(worker).sort()).toEqual([
         '/neuroatlas/assets/index-abc.js',
@@ -391,6 +475,29 @@ describe('the service worker', () => {
         '/neuroatlas/assets/three-def.js answered 404',
       );
       expect(worker.storage.has('planum-page')).toBe(false);
+    });
+
+    it('fail the install on a page sent in a build file’s place', async () => {
+      const worker = await bootWorker();
+      worker.responses.set('assets/three-def.js', {
+        status: 200,
+        body: '<!doctype html>',
+        type: 'text/html',
+      });
+      await expect(worker.install()).rejects.toThrow('/neuroatlas/assets/three-def.js');
+      expect(builtFiles(worker)).not.toContain('/neuroatlas/assets/three-def.js');
+      expect(worker.storage.has('planum-page')).toBe(false);
+    });
+
+    it('replace a page an earlier worker stored as a build file', async () => {
+      const worker = await bootWorker();
+      const key = '/neuroatlas/assets/index-abc.js';
+      const page = new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } });
+      worker.storage.set('planum-assets', new Map([[key, page]]));
+      await worker.install();
+      expect(await worker.storage.get('planum-assets')!.get(key)!.text()).toBe(
+        bodyOf('assets/index-abc.js'),
+      );
     });
 
     it('stamp a build file stored earlier again, so pruning keeps the current build', async () => {
@@ -532,11 +639,25 @@ describe('the service worker', () => {
       for (const made of [
         { status: 404, body: 'gone' },
         { status: 206, body: 'half' },
+        // A captive portal's sign-in page, or a host's page for every address.
+        { status: 200, body: '<!doctype html>', type: 'text/html; charset=utf-8' },
       ]) {
         worker.responses.set(chunk, made);
         expect((await worker.request(`${ORIGIN}/neuroatlas/${chunk}`))!.status).toBe(made.status);
         expect(builtFiles(worker)).toEqual([]);
       }
+    });
+
+    it('stored as a page by an earlier worker are fetched again and replaced', async () => {
+      const worker = await bootWorker();
+      const key = `/neuroatlas/${chunk}`;
+      const page = new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } });
+      worker.storage.set('planum-assets', new Map([[key, page]]));
+      const answer = await worker.request(`${ORIGIN}${key}`);
+      expect(await answer!.text()).toBe(bodyOf(chunk));
+      worker.self.online = false;
+      const offline = await worker.request(`${ORIGIN}${key}`);
+      expect(await offline!.text()).toBe(bodyOf(chunk));
     });
 
     it('of three builds are kept, the last stored first, trimmed at each page load', async () => {

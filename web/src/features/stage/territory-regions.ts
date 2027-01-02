@@ -5,7 +5,7 @@ import { belongsToDetail } from '../../lib/core/catalog/visibility.ts';
 import { encodeCsv } from '../../lib/core/csv.ts';
 import { decimal, withUnit } from '../../lib/core/format.ts';
 import { foldForSearch } from '../../lib/core/tracts.ts';
-import { labelSources } from '../../lib/core/catalog/label-sources.ts';
+import { anatomySource, labelSources } from '../../lib/core/catalog/label-sources.ts';
 
 export interface TerritoryChoice {
   value: string;
@@ -129,12 +129,6 @@ export function shareText(fraction: number, lang: Language) {
   if (fraction < 1 - 1e-12 && fraction >= 0.9995)
     return '>' + withUnit(decimal(99.9, 1, lang), '%', lang);
   return withUnit(decimal(fraction * 100, 1, lang), '%', lang);
-}
-
-export function anatomySource(manifest: Manifest) {
-  return (
-    manifest.coordinate_spaces?.spaces.find((s) => s.native)?.doi ?? manifest.anatomy.source_url!
-  );
 }
 
 /** One record per reported branch. Repeating the region totals makes the denominator explicit. */

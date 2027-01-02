@@ -195,7 +195,7 @@ Vite prints the local address, normally `http://127.0.0.1:5173/`.
 <details>
 <summary><strong>Rebuild, validate and test</strong></summary>
 
-The pipeline uses [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13. Some build layers need source downloads under `data/cache/`, which the [methods pages](https://planumatlas.com/docs/) identify.
+The pipeline uses [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13. The build and the validator read only files in this repository. The scripts that prepare those files download their sources to `data/cache/`, as the [methods pages](https://planumatlas.com/docs/) describe.
 
 ```bash
 uv sync --locked

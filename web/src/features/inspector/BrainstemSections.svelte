@@ -2,12 +2,14 @@
   The brainstem in one NextBrain donor: Luxol fast blue sections from midbrain to medulla, with the
   donor's own labels outlined and numbered as in the list under the picture. It opens on the level
   that suits the region (`start`), or on the one a search found (`asked`); pointing at a row, or
-  pressing it, marks that structure's outline. The last picture stays until the next one is read.
+  pressing it or the outline, marks that structure and names it on the picture. The last picture
+  stays until the next one is read.
 -->
 <script lang="ts">
   import type { Language } from '../../lib/types/index.ts';
   import {
     readBrainstemLevel,
+    structureAt,
     type BrainstemLevel,
   } from '../../lib/core/catalog/brainstem-sections.ts';
   import * as sectionCopy from '../../lib/core/i18n/areas/brainstem-sections.ts';
@@ -48,6 +50,17 @@
   const position = $derived(levels.indexOf(wanted));
   const level = $derived(shown?.level);
   const marked = $derived(pointed ?? pressed);
+  /** Where a structure's number stands, if it is one of the section's. */
+  const placeOf = (structure: string | null) => {
+    const at = level?.structures.find(({ id }) => id === structure)?.at;
+    return at ? { x: at[0], y: at[1] } : null;
+  };
+  /** Where the zoom goes. */
+  const target = $derived(placeOf(pressed));
+  const name = $derived.by(() => {
+    const place = placeOf(marked);
+    return place && { ...place, text: copy.structures[marked!]! };
+  });
 
   $effect(() => {
     const id = wanted;
@@ -88,6 +101,8 @@
     if (!open) failed = null;
   });
 
+  const press = (id: string) => (pressed = pressed === id ? null : id);
+
   function step(by: number) {
     const next = levels[position + by];
     if (!next) return;
@@ -126,7 +141,12 @@
         label={copy.picture(copy.levels[shown.id]!, level.donor)}
         picture={shown.picture}
         plate={{ pixels: level.pixels, field_mm: level.field_mm, up: 'A', right: 'R' }}
-        target={{ x: level.pixels / 2, y: level.pixels / 2 }}
+        {target}
+        {name}
+        onpress={(x, y) => {
+          const id = structureAt(level.structures, x, y);
+          if (id) press(id);
+        }}
       >
         {#snippet outlines(unit)}
           {#each level.structures as { id, outline } (id)}
@@ -166,7 +186,7 @@
           <button
             type="button"
             aria-pressed={pressed === id}
-            onclick={() => (pressed = pressed === id ? null : id)}
+            onclick={() => press(id)}
             onpointerenter={(event) => event.pointerType === 'mouse' && (pointed = id)}
             onpointerleave={() => (pointed = null)}
           >

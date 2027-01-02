@@ -22,10 +22,14 @@ def registration_arguments(description):
     return parser.parse_args()
 
 
+def declared_build(config):
+    """The pinned install, or the build an anatomy reconstructed elsewhere declares."""
+    return config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
+
+
 def check_freesurfer_build(home, config):
     stamp = (home / "build-stamp.txt").read_text(encoding="utf-8").strip()
-    # An anatomy reconstructed elsewhere is registered with the build it declares.
-    expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
+    expected = declared_build(config)
     if stamp != expected:
         raise SystemExit(f"Expected FreeSurfer {expected}, found {stamp}.")
     return stamp

@@ -244,18 +244,17 @@ def reconstructed(tmp_path, monkeypatch):
     input_path.write_bytes(b"source MRI")
     settings = {
         "input": "input.nii.gz", "input_sha256": prepare.sha256(input_path),
-        "provenance": "reconstruction.json", "completion_marker": "scripts/recon-all.done",
+        "provenance": "reconstruction.json",
     }
     directory = tmp_path / "data/snail"
     config = {
         "source_directory": directory,
         "freesurfer_build": "FreeSurfer-test",
         "anatomy": {"id": "snail", "source_url": "https://hdl.handle.net/1773/38477",
-                    "reconstruction": settings},
+                    "layers": [], "reconstruction": settings},
     }
     for name, value in {
         "mri/brain.mgz": b"brain", "scripts/build-stamp.txt": b"FreeSurfer-test\n",
-        "scripts/recon-all.done": b"done",
     }.items():
         path = directory / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -267,7 +266,6 @@ def reconstructed(tmp_path, monkeypatch):
             name: prepare.sha256(directory / name)
             for name in ["mri/brain.mgz", "scripts/build-stamp.txt"]
         },
-        "completion_marker_sha256": prepare.sha256(directory / "scripts/recon-all.done"),
     }))
     return prepare, config
 
@@ -283,19 +281,7 @@ def test_generated_reconstruction_records_its_input_and_required_outputs(tmp_pat
     assert records["data/snail/mri/brain.mgz"]["derived_from"] == ["input.nii.gz"]
 
 
-def test_a_reconstruction_is_held_to_the_build_its_anatomy_declares(tmp_path, monkeypatch):
-    prepare, config = reconstructed(tmp_path, monkeypatch)
-    settings = config["anatomy"]["reconstruction"]
-    # Reconstructed elsewhere: the anatomy's own build stands in for the one of this machine.
-    config["freesurfer_build"] = "FreeSurfer-here"
-    settings["freesurfer_build"] = "FreeSurfer-test"
-    prepare.obtain_subject(config, {"sources": []})
-    del settings["freesurfer_build"]
-    with pytest.raises(ValueError, match="FreeSurfer build differs"):
-        prepare.obtain_subject(config, {"sources": []})
-
-
-@pytest.mark.parametrize("missing", ["reconstruction.json", "scripts/recon-all.done", "mri/brain.mgz"])
+@pytest.mark.parametrize("missing", ["reconstruction.json", "mri/brain.mgz"])
 def test_incomplete_reconstruction_is_not_recorded(tmp_path, monkeypatch, missing):
     prepare, config = reconstructed(tmp_path, monkeypatch)
     (config["source_directory"] / missing).unlink()
@@ -312,14 +298,11 @@ def test_reconstruction_whose_original_input_changed_is_refused(tmp_path, monkey
         prepare.obtain_subject(config, {"sources": []})
 
 
-@pytest.mark.parametrize("changed", ["mri/brain.mgz", "scripts/recon-all.done"])
-def test_outputs_the_report_does_not_describe_are_never_recorded(
-    tmp_path, monkeypatch, changed
-):
+def test_outputs_the_report_does_not_describe_are_never_recorded(tmp_path, monkeypatch):
     # Even when replacing records is asked for: the report describes the run,
     # so a file that no longer matches it is not that run's output.
     prepare, config = reconstructed(tmp_path, monkeypatch)
-    (config["source_directory"] / changed).write_bytes(b"rewritten")
+    (config["source_directory"] / "mri/brain.mgz").write_bytes(b"rewritten")
     provenance = {"sources": []}
     with pytest.raises(ValueError, match="differ from reconstruction.json"):
         prepare.obtain_subject(config, provenance, rerecord=True)
@@ -421,3 +404,48 @@ def test_an_output_the_report_predates_is_recorded_only_when_declared(tmp_path, 
     provenance = {"sources": []}
     prepare.obtain_subject(config, provenance)
     assert "data/snail/stats/aseg.stats" in {source["path"] for source in provenance["sources"]}
+    # Once a new run's report lists it, it is checked like the rest.
+    path = config["source_directory"] / "reconstruction.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    report["output_sha256"]["stats/aseg.stats"] = "0" * 64
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="differ from reconstruction.json"):
+        prepare.obtain_subject(config, {"sources": []})
+
+
+@pytest.mark.parametrize("linux", [True, False])
+def test_a_reconstruction_is_prepared_with_the_build_its_anatomy_declares(tmp_path, monkeypatch, linux):
+    prepare, config = reconstructed(tmp_path, monkeypatch)
+    config["freesurfer_build"] = "macOS-build"
+    config["anatomy"]["reconstruction"]["freesurfer_build"] = "FreeSurfer-test" if linux else "other-build"
+    if linux:
+        prepare.obtain_subject(config, {"sources": []})
+    else:
+        with pytest.raises(SystemExit, match="Expected FreeSurfer other-build, found FreeSurfer-test"):
+            prepare.obtain_subject(config, {"sources": []})
+
+
+@pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
+def test_the_committed_reconstructions_prepare_without_changing_their_record(anatomy):
+    from brain_model.sources import read_config
+
+    prepare = load_script("prepare_subject")
+    provenance = json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8"))
+    before = json.dumps(provenance)
+    prepare.obtain_subject(read_config(anatomy), provenance)
+    assert json.dumps(provenance) == before
+
+
+@pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
+def test_every_file_recorded_from_recon_all_is_one_the_scripts_copy(anatomy):
+    from brain_model.sources import read_config
+
+    prepare = load_script("prepare_subject")
+    config = read_config(anatomy)
+    directory = config["anatomy"]["directory"]
+    recorded = {
+        source["path"].removeprefix(f"{directory}/")
+        for source in json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8"))["sources"]
+        if source.get("anatomy") == anatomy and source.get("procedure", "").startswith("FreeSurfer recon-all")
+    }
+    assert set(prepare.subject_files(config)) == recorded - {"reconstruction.json"}

@@ -468,7 +468,7 @@ export class BrainAtlas extends EventTarget {
     const atlas = this.manifest.atlases.find((entry) => entry.id === id);
     if (!atlas) throw unknownLayer(`Unknown atlas: ${id}`);
     const request = ++this.atlasRequest;
-    await this.loadLayer(id, atlas.file, onProgress);
+    await this.layerStore.loadChosen(this.manifest.atlases, atlas, onProgress);
     if (request !== this.atlasRequest) return;
     // Shown, the thickness comes with the atlas, so its cortex is never drawn without it. A colour
     // chosen during the downloads below comes with it too.
@@ -502,7 +502,7 @@ export class BrainAtlas extends EventTarget {
     const level = this.manifest.detail_levels.find((entry) => entry.id === id);
     if (!level) throw unknownLayer(`Unknown detail level: ${id}`);
     const request = ++this.detailRequest;
-    await this.loadLayer(id, level.file, onProgress);
+    await this.layerStore.loadChosen(this.manifest.detail_levels, level, onProgress);
     if (request !== this.detailRequest) return;
     if (id !== this.detailId) this.previousDetail = this.detailId;
     this.detailId = id;

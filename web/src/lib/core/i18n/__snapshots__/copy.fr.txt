@@ -938,7 +938,8 @@
    "agreement": "Impossible d’afficher l’accord des segmentations sur l’IRM liée.",
    "networkMaps": "Impossible d’ouvrir la comparaison des cartes de réseaux.",
    "practice": "Impossible d’afficher cette question.",
-   "practicePanel": "Impossible d’ouvrir les exercices."
+   "practicePanel": "Impossible d’ouvrir les exercices.",
+   "regionTable": "Impossible de télécharger le tableau des régions."
   }
  },
  "footer": {
@@ -1471,6 +1472,10 @@
    "[\"\"] → \"Sélection effacée<NNBSP>: .\""
   ],
   "lesionRemoved": "Lésion simulée retirée.",
+  "overlayRemoved": [
+   "[\"Alpha\"] → \"Superposition retirée<NNBSP>: Alpha. Rechoisissez le fichier pour l’afficher sur ce sujet.\"",
+   "[\"\"] → \"Superposition retirée<NNBSP>: . Rechoisissez le fichier pour l’afficher sur ce sujet.\""
+  ],
   "fields": {
    "anatomy": "sujet",
    "atlas": "atlas",
@@ -2983,7 +2988,7 @@
   "outlineJoined": "Le contour réunit les étiquettes de ce donneur pour les parties de cette région, tracées sur cette coupe.",
   "stain": "Luxol fast blue (myéline)",
   "plane": {
-   "coronal": "Coupe coronale",
+   "coronal": "Coupe coronale, vue de derrière",
    "axial": "Coupe axiale",
    "sagittal": "Coupe sagittale"
   },
@@ -3022,8 +3027,10 @@
    "red_nucleus": "Noyau rouge",
    "superior_colliculus": "Colliculus supérieur",
    "periaqueductal_gray": "Substance grise périaqueducale",
-   "substantia_nigra": "Substantia nigra",
+   "substantia_nigra": "Substance noire",
    "crus_cerebri": "Pied du pédoncule cérébral",
+   "inferior_colliculus": "Noyau central du colliculus inférieur",
+   "scp_decussation": "Décussation des pédoncules cérébelleux supérieurs",
    "medial_lemniscus": "Lemnisque médial",
    "mlf": "Faisceau longitudinal médial",
    "mesencephalic_trigeminal": "Noyau mésencéphalique du trijumeau",
@@ -3042,7 +3049,7 @@
    "inferior_vestibular": "Noyau vestibulaire inférieur",
    "ventral_cochlear": "Noyau cochléaire ventral",
    "inferior_cerebellar_peduncle": "Pédoncule cérébelleux inférieur",
-   "inferior_olive": "Noyau olivaire inférieur principal",
+   "inferior_olive": "Olive inférieure, noyau principal",
    "hypoglossal": "Noyau hypoglosse",
    "dorsal_vagal": "Noyau moteur dorsal du vague",
    "solitary": "Noyau solitaire",
@@ -3052,6 +3059,10 @@
    "external_cuneate": "Noyau cunéiforme externe"
   },
   "otherNames": {
+   "substantia_nigra": [
+    "Substantia nigra",
+    "Locus niger"
+   ],
    "crus_cerebri": [
     "Crus cérébral"
    ],
@@ -3059,6 +3070,7 @@
     "Noyau cochléaire antérieur"
    ],
    "inferior_olive": [
+    "Noyau olivaire inférieur principal",
     "Olive bulbaire"
    ],
    "solitary": [
@@ -4305,6 +4317,7 @@
   "title": "Exercices",
   "leave": "Quitter les exercices",
   "choose": "Situez des structures sur le cerveau et nommez celles qui sont colorées.",
+  "unavailable": "Les exercices ne sont pas disponibles tant qu’une carte, une lésion simulée ou un cas d’AVC est affiché sur le cerveau.",
   "sets": {
    "deep": {
     "name": "Structures profondes",
@@ -4451,7 +4464,9 @@
    "strokeCases": "Cas d’AVC",
    "visualField": "Carte du champ visuel",
    "bodyMap": "Carte du corps",
-   "languageNetwork": "Réseau du langage"
+   "languageNetwork": "Réseau du langage",
+   "coordinate": "Coordonnée",
+   "overlay": "Superposition"
   },
   "acknowledgement": "Remerciements",
   "copyReferences": "Copier en texte",
@@ -5377,6 +5392,9 @@
    "[\"Alpha\"] → \"Ouvrir «<NBSP>Alpha<NBSP>» sur le cerveau\"",
    "[\"\"] → \"Ouvrir «<NBSP><NBSP>» sur le cerveau\""
   ]
+ },
+ "snapshot": {
+  "cord": "Moelle épinière<NNBSP>: gabarit PAM50"
  },
  "stroke-case-types": {
   "byType": "Atteinte au moins à moitié, par type d’aphasie",

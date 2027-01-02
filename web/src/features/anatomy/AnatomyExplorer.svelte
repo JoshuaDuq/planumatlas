@@ -8,18 +8,11 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
   import type { CatalogGroup, CatalogRow } from '../../lib/core/catalog/catalog.ts';
-  import {
-    regionTableCsv,
-    regionTableFilename,
-    type RegionTableScope,
-  } from '../../lib/core/catalog/region-table.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
   import type { Elsewhere } from '../../lib/core/elsewhere.ts';
   import { scanCopy, t } from '../../lib/core/i18n/index.ts';
   import type { Explorer, Language } from '../../lib/types/index.ts';
-  import { announce } from '../../lib/ui/announcer.svelte.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
-  import { downloadText } from '../../lib/ui/download.ts';
   import AnatomySearch from './AnatomySearch.svelte';
   import AnatomyTree from './AnatomyTree.svelte';
   import TreeHeader from './TreeHeader.svelte';
@@ -68,8 +61,8 @@
     onPractice?: (() => void) | undefined;
     /** The picker of one internal system, shown while inside the anatomy. */
     systemPicker?: Snippet;
-    /** The shown atlas and level, for the region table in About this data; none of a T1's estimates. */
-    table: (() => RegionTableScope) | null;
+    /** Downloads the region table of the shown atlas and level, from About this data; none of a T1's estimates. */
+    onTable: (() => void) | null;
   }
 
   let {
@@ -100,7 +93,7 @@
     onCoordinate,
     onPractice,
     systemPicker,
-    table,
+    onTable,
   }: Props = $props();
 
   const copy = $derived(t(lang, 'navigator'));
@@ -133,11 +126,6 @@
     void query;
     measurePinned();
   });
-
-  function downloadTable(scope: RegionTableScope) {
-    downloadText(regionTableCsv(scope), regionTableFilename(scope), 'text/csv;charset=utf-8');
-    announce(copy.tableDownloaded);
-  }
 
   let finder: ReturnType<typeof AnatomySearch>;
   let tree: ReturnType<typeof AnatomyTree>;
@@ -218,9 +206,8 @@
       />
       <AboutData place="anatomy" {lang} host="list" {template} {scan}>
         {#if nextbrain}<p class="note">{scanCopy(lang).about.nextbrain}</p>{/if}
-        {#if table}
-          {@const read = table}
-          <button type="button" class="table-download" onclick={() => downloadTable(read())}>
+        {#if onTable}
+          <button type="button" class="table-download" onclick={onTable}>
             {copy.downloadTable}
           </button>
         {/if}

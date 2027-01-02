@@ -938,7 +938,8 @@
    "agreement": "Could not show segmentation agreement on the linked MRI.",
    "networkMaps": "Could not open the network map comparison.",
    "practice": "Could not show this question.",
-   "practicePanel": "Could not open practice."
+   "practicePanel": "Could not open practice.",
+   "regionTable": "Could not download the region table."
   }
  },
  "footer": {
@@ -1471,6 +1472,10 @@
    "[\"\"] → \"Selection cleared: .\""
   ],
   "lesionRemoved": "Simulated lesion removed.",
+  "overlayRemoved": [
+   "[\"Alpha\"] → \"Overlay removed: Alpha. Choose the file again to draw it on this subject.\"",
+   "[\"\"] → \"Overlay removed: . Choose the file again to draw it on this subject.\""
+  ],
   "fields": {
    "anatomy": "subject",
    "atlas": "atlas",
@@ -2983,7 +2988,7 @@
   "outlineJoined": "The outline joins that donor’s own labels for this region’s parts, drawn on this section.",
   "stain": "Luxol fast blue (myelin)",
   "plane": {
-   "coronal": "Coronal section",
+   "coronal": "Coronal section from behind",
    "axial": "Axial section",
    "sagittal": "Sagittal section"
   },
@@ -3024,6 +3029,8 @@
    "periaqueductal_gray": "Periaqueductal grey",
    "substantia_nigra": "Substantia nigra",
    "crus_cerebri": "Crus cerebri",
+   "inferior_colliculus": "Inferior colliculus central nucleus",
+   "scp_decussation": "Decussation of the superior cerebellar peduncles",
    "medial_lemniscus": "Medial lemniscus",
    "mlf": "Medial longitudinal fasciculus",
    "mesencephalic_trigeminal": "Mesencephalic trigeminal nucleus",
@@ -4330,6 +4337,7 @@
   "title": "Practice",
   "leave": "Leave practice",
   "choose": "Find structures on the brain and name the coloured ones.",
+  "unavailable": "Practice is not available while a map, a simulated lesion or a stroke case is drawn on the brain.",
   "sets": {
    "deep": {
     "name": "Deep structures",
@@ -4476,7 +4484,9 @@
    "strokeCases": "Stroke cases",
    "visualField": "Visual field map",
    "bodyMap": "Body map",
-   "languageNetwork": "Language network"
+   "languageNetwork": "Language network",
+   "coordinate": "Coordinate",
+   "overlay": "Overlay"
   },
   "acknowledgement": "Acknowledgement",
   "copyReferences": "Copy as text",
@@ -5402,6 +5412,9 @@
    "[\"Alpha\"] → \"Open Alpha on the brain\"",
    "[\"\"] → \"Open  on the brain\""
   ]
+ },
+ "snapshot": {
+  "cord": "Spinal cord: PAM50 template"
  },
  "stroke-case-types": {
   "byType": "At least half of it damaged, by aphasia type",

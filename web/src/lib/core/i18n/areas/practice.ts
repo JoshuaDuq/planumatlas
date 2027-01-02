@@ -5,6 +5,8 @@ export const en = {
   title: 'Practice',
   leave: 'Leave practice',
   choose: 'Find structures on the brain and name the coloured ones.',
+  unavailable:
+    'Practice is not available while a map, a simulated lesion or a stroke case is drawn on the brain.',
   sets: {
     deep: { name: 'Deep structures', about: 'Basal ganglia, thalamus, limbic system, ventricles' },
     cortex: { name: 'Cortical gyri', about: 'Desikan-Killiany atlas' },
@@ -41,6 +43,8 @@ export const fr: typeof en = {
   title: 'Exercices',
   leave: 'Quitter les exercices',
   choose: 'Situez des structures sur le cerveau et nommez celles qui sont colorées.',
+  unavailable:
+    'Les exercices ne sont pas disponibles tant qu’une carte, une lésion simulée ou un cas d’AVC est affiché sur le cerveau.',
   sets: {
     deep: {
       name: 'Structures profondes',

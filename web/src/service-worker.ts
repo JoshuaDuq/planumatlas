@@ -85,6 +85,13 @@ function isBuildAsset(url: URL): boolean {
 /** Whether a response is whole and final, so it may be stored. */
 const whole = (response: Response) => response.status === 200 && !response.redirected;
 
+/**
+ * Whether a response is a page. No build file is one: under such a name it is a captive portal's
+ * sign-in page or a host's page for every address, sent with status 200.
+ */
+const isPage = (response: Response) =>
+  (response.headers.get('Content-Type') ?? '').startsWith('text/html');
+
 /** A copy of a response to store, stamped with when it was stored. */
 function stamped(response: Response): Response {
   const headers = new Headers(response.headers);
@@ -107,10 +114,12 @@ async function lookUp(name: string, key: string): Promise<{ cache?: Cache; store
 /** A build file from storage, else from the network, stored when it arrives whole. */
 async function buildAsset(event: FetchEvent, key: string): Promise<Response> {
   const { cache, stored } = await lookUp(ASSETS, key);
-  if (stored) return stored;
+  if (stored && !isPage(stored)) return stored;
   // Its name is its content's hash, so the HTTP cache cannot hold other bytes under it.
   const response = await fetch(event.request);
-  if (cache && whole(response)) event.waitUntil(cache.put(key, stamped(response.clone())));
+  if (cache && whole(response) && !isPage(response)) {
+    event.waitUntil(cache.put(key, stamped(response.clone())));
+  }
   return response;
 }
 
@@ -124,8 +133,10 @@ async function storeShell(): Promise<void> {
   await Promise.all(
     PUBLISHED.shell.map(async (path) => {
       const key = `${PUBLISHED.base}${path}`;
-      const response = (await cache.match(key)) ?? (await fetch(key));
+      const stored = await cache.match(key);
+      const response = stored && !isPage(stored) ? stored : await fetch(key);
       if (!whole(response)) throw new Error(`${key} answered ${response.status}`);
+      if (isPage(response)) throw new Error(`${key} answered with a page`);
       await cache.put(key, stamped(response));
     }),
   );
@@ -159,6 +170,39 @@ async function pruneAssets(): Promise<void> {
 
 /** A versioned file's key in storage. */
 const keyOf = (url: URL) => url.pathname + url.search;
+
+/**
+ * A body as the page reads it, and its bytes once it has read them all, or null where it did not. A
+ * clone would read on by itself, and keep downloading a file the page has given up.
+ */
+function gathered(source: ReadableStream<Uint8Array<ArrayBuffer>>) {
+  const reader = source.getReader();
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let settle!: (bytes: Blob | null) => void;
+  const received = new Promise<Blob | null>((resolve) => (settle = resolve));
+  const body = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.close();
+          settle(new Blob(chunks));
+        } else {
+          chunks.push(value);
+          controller.enqueue(value);
+        }
+      } catch (error) {
+        controller.error(error);
+        settle(null);
+      }
+    },
+    cancel(reason) {
+      settle(null);
+      return reader.cancel(reason);
+    },
+  });
+  return { body, received };
+}
 
 /** Store the bytes a URL answered with only if they hash to the version it names. */
 async function store(url: URL, bytes: ArrayBuffer, headers: HeadersInit) {
@@ -230,11 +274,14 @@ worker.addEventListener('fetch', (event) => {
       const response = await fetch(new Request(request, { cache: 'no-cache' }));
       // A partial, failed or mismatched response must not become the copy every
       // later visit gets; the page sees it and reports it.
-      if (cache && whole(response)) {
-        const copy = response.clone();
-        event.waitUntil(copy.arrayBuffer().then((bytes) => store(url, bytes, copy.headers)));
-      }
-      return response;
+      if (!cache || !whole(response)) return response;
+      const { body, received } = gathered(response.body!);
+      event.waitUntil(
+        received.then(async (file) => {
+          if (file) await store(url, await file.arrayBuffer(), response.headers);
+        }),
+      );
+      return new Response(body, { status: 200, headers: response.headers });
     })(),
   );
 });

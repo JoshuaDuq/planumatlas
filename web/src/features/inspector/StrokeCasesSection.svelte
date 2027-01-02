@@ -23,7 +23,7 @@
     type StrokeCase,
   } from '../../lib/core/catalog/stroke-cases.ts';
   import { decimal, grouped, percent } from '../../lib/core/format.ts';
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import * as panelWords from '../../lib/core/i18n/areas/strokeCasesPanel.ts';
   import * as typeWords from '../../lib/core/i18n/areas/stroke-case-types.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
@@ -96,7 +96,7 @@
 
   async function recover() {
     if (failedCode === 'asset-updated') {
-      await reloadWithoutStoredModels();
+      await reloadPage();
       return;
     }
     store.retry();

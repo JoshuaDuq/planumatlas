@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { reloadPage } from '../../lib/core/assets/published-assets.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
@@ -21,7 +21,7 @@
   const code = $derived(codeOf(error));
 
   function recover(event: MouseEvent) {
-    if (code === 'asset-updated') return reloadWithoutStoredModels();
+    if (code === 'asset-updated') return reloadPage();
     const button = event.currentTarget as HTMLButtonElement;
     if (button === document.activeElement) {
       const target =

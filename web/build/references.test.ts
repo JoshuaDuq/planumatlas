@@ -227,6 +227,8 @@ const OPENING: OnScreen = {
   visualFieldMap: false,
   bodyMap: false,
   languageNetwork: false,
+  coordinate: null,
+  overlays: [],
 };
 
 it('the opening view’s references are Planum, the subject’s dataset, Destrieux and the internal anatomy’s segmentations', () => {

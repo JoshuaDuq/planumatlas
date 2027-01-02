@@ -21,7 +21,7 @@ The template is the 1 mm T1-weighted volume of TemplateFlow (`tpl-MNI152NLin2009
 
 ### Size
 
-The template's brain has a volume of 1,548 cm³, against a mean of 1,133 cm³ over the 26 CDMD adults. We multiplied its voxel size by 0.90, the cube root of the ratio of these volumes (0.901) to two decimal places, and left the voxel values unchanged. On the template, lengths, areas and volumes are therefore given at the reduced size, which is 0.9, 0.81 and 0.73 of the original.
+The template's brain has a volume of 1,548 cm³, against a mean of 1,133 cm³ over the 26 CDMD adults. We multiplied its voxel size by 0.90, the cube root of the ratio of these volumes (0.901) to two decimal places, and left the voxel values unchanged. `scripts/reconstruct_subject.py` makes this image from the TemplateFlow file. On the template, lengths, areas and volumes are therefore given at the reduced size, which is 0.9, 0.81 and 0.73 of the original. Exported tables with lengths, areas or volumes state this in a `drawn_scale` column (0.9 on the template, 1 on a person's brain) or in a `size_note`.
 
 ### Reconstruction and segmentation
 
@@ -117,13 +117,13 @@ Code
 : [`scripts/reconstruct_subject.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/reconstruct_subject.py), [`scripts/correct_destrieux.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/correct_destrieux.py) (right superior frontal sulcus), [`scripts/segment_nextbrain.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/segment_nextbrain.py) (subthalamic nucleus), [`brain_model/layers/coordinate_spaces.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/coordinate_spaces.py), [`scripts/prepare_diffusion_mni152.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_diffusion_mni152.py)
 
 Configuration
-: `anatomies.mni152` in [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml); [`data/diffusion-mni152.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/diffusion-mni152.yaml); registration records in `data/mni152/*-registration.json`
+: `anatomies.mni152` in [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml); [`data/diffusion-mni152.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/diffusion-mni152.yaml); the `recon-all` commands and checksums in `data/mni152/reconstruction.json`; registration records in `data/mni152/*-registration.json`
 
 Tests
 : `tests/test_correct_destrieux.py`, `tests/test_coordinate_spaces.py`, `tests/test_prepare_diffusion_mni152.py`
 
 ```bash
-# FreeSurfer 8.2, Linux build; SegmentAAN needs the macOS build
+# FreeSurfer 8.2, Linux build with 8 threads; SegmentAAN needs the macOS build
 uv run python scripts/reconstruct_subject.py --anatomy mni152
 uv run python scripts/prepare_subject.py --anatomy mni152
 uv run python scripts/correct_destrieux.py --anatomy mni152

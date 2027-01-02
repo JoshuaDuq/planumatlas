@@ -132,6 +132,62 @@ test('leaving gives the reader their atlas and link back', async () => {
   await expect.poll(() => world().view.current.selectedRegion?.id).toBe(region.id);
 });
 
+test('tracts kept on other tabs leave the stage for a round and come back after it', async () => {
+  await shell.open({ manifest: published as unknown as Manifest });
+  const { engine, excursions, view } = world();
+  const tracts = vi.spyOn(engine.tracts, 'setOverlay');
+  excursions.keepTracts(true);
+  const seeThrough = view.current.cortexOpacity;
+  expect(seeThrough).toBeLessThan(1);
+  await button('Practice').click();
+  await page.getByRole('button', { name: /^Cortical gyri/ }).click();
+  await expect.element(page.getByText('1 of 12')).toBeVisible();
+  expect(tracts).toHaveBeenLastCalledWith(false);
+  expect(world().view.current.cortexOpacity).toBe(1);
+  await button('Leave practice').click();
+  await expect.poll(() => tracts.mock.lastCall).toEqual([true]);
+  expect(world().view.current).toMatchObject({ keepTracts: true, cortexOpacity: seeThrough });
+  // Letting them go still gives back the opacity from before they were kept.
+  excursions.keepTracts(false);
+  expect(world().view.current.cortexOpacity).toBe(1);
+});
+
+test('a link followed as a round’s scene is given back decides on the tracts itself', async () => {
+  await shell.open({ manifest: published as unknown as Manifest });
+  world().excursions.keepTracts(true);
+  await button('Practice').click();
+  await page.getByRole('button', { name: /^Cortical gyri/ }).click();
+  await expect.element(page.getByText('1 of 12')).toBeVisible();
+  let arrive = () => {};
+  vi.spyOn(world().links, 'applyReaderState').mockImplementationOnce(
+    () => new Promise((resolve) => (arrive = () => resolve([]))),
+  );
+  const left = world().practice.leave();
+  location.hash = '#anatomy=cdmd&view=left&lang=en';
+  await expect.poll(() => world().view.current.view).toBe('left');
+  arrive();
+  await left;
+  expect(world().view.current.keepTracts).toBe(false);
+});
+
+test('a lesion placed while the sets are offered puts them away until it is removed', async () => {
+  await shell.open({ manifest: published as unknown as Manifest });
+  await button('Practice').click();
+  const set = page.getByRole('button', { name: /^Cortical gyri/ });
+  await expect.element(set).toBeVisible();
+  world().lesion.restore({ centre: [-46, 14, 16], radius: 12 }, 'lesion', null);
+  await expect.element(set).not.toBeInTheDocument();
+  await expect
+    .element(
+      page.getByText(
+        'Practice is not available while a map, a simulated lesion or a stroke case is drawn on the brain.',
+      ),
+    )
+    .toBeVisible();
+  world().lesion.remove();
+  await expect.element(set).toBeVisible();
+});
+
 test('starting over ends the round and keeps the reader’s own view to restore', async () => {
   await begin(/^Deep structures/);
   expect(world().view.current.cortexVisible).toBe(false);

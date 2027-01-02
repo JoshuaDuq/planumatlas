@@ -17,6 +17,8 @@ export const en = {
   onlyOn: (items: string, subject: string) => `Only on ${subject}: ${items}.`,
   deselected: (region: string) => `Selection cleared: ${region}.`,
   lesionRemoved: 'Simulated lesion removed.',
+  overlayRemoved: (maps: string) =>
+    `Overlay removed: ${maps}. Choose the file again to draw it on this subject.`,
   fields: {
     anatomy: 'subject',
     atlas: 'atlas',
@@ -84,6 +86,8 @@ export const fr: typeof en = {
   onlyOn: (items: string, subject: string) => `Uniquement sur ${subject}\u202f: ${items}.`,
   deselected: (region: string) => `Sélection effacée\u202f: ${region}.`,
   lesionRemoved: 'Lésion simulée retirée.',
+  overlayRemoved: (maps: string) =>
+    `Superposition retirée\u202f: ${maps}. Rechoisissez le fichier pour l’afficher sur ce sujet.`,
   fields: {
     anatomy: 'sujet',
     atlas: 'atlas',

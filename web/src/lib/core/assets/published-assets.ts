@@ -78,6 +78,17 @@ function versioned(url: string | URL): string {
 export const fetchPublished = (url: string | URL, options?: RequestInit): Promise<Response> =>
   fetch(versioned(url), { ...REVALIDATE, ...options });
 
+/** Deletes the service worker's copy of one file, so the next request downloads it. */
+export async function forgetStored(url: string | URL): Promise<void> {
+  if (!('caches' in globalThis)) return;
+  try {
+    await (await caches.open('planum-models')).delete(versioned(url));
+  } catch (error) {
+    // Logged, not thrown: the caller's own error says what the reader can do.
+    console.error(`The stored copy of ${url} could not be deleted.`, error);
+  }
+}
+
 /** How long the server has to answer before the connection counts as lost. */
 const ANSWER_MS = 8000;
 
@@ -100,22 +111,8 @@ export function onUnreachable(say: () => void): void {
   sayUnreachable = say;
 }
 
-/**
- * Reload without the stored anatomy. A retry follows a failure the reader
- * cannot diagnose, and a bad stored copy would otherwise fail the same way.
- */
-export async function reloadWithoutStoredModels(): Promise<void> {
-  // Offline, a reload would replace the working page with the browser's own error.
+/** Reload, unless the server does not answer: the browser's own error would replace a working page. */
+export async function reloadPage(): Promise<void> {
   if (!(await serverAnswers())) return sayUnreachable();
-  if ('caches' in globalThis) {
-    try {
-      for (const name of await caches.keys()) {
-        if (name.startsWith('planum-models')) await caches.delete(name);
-      }
-    } catch (error) {
-      // Cache Storage blocked by the browser's storage settings: a plain reload is all there is.
-      if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
-    }
-  }
   globalThis.location.reload();
 }

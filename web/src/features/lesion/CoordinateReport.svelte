@@ -213,6 +213,14 @@
         ['landing_structure', landing!.structure ?? ''],
         ['radius_mm', sphere.radius],
         ['sphere_volume_mm3', volume],
+        ...(readout.mni
+          ? [
+              [
+                'size_note',
+                `Radius and volume at the drawn size: ${readout.scale.toFixed(2)} and ${(readout.scale ** 3).toFixed(2)} of the template's own`,
+              ] as const,
+            ]
+          : []),
         ['template_citation', space.citation],
         ['template_doi', space.doi],
         ['template_license', space.license],
@@ -251,7 +259,7 @@
     );
     downloadText(
       csv,
-      `planum-coordinate-${anatomy}-${coordinate.entered.join('_')}.csv`,
+      `planum-coordinate-${anatomy}-${own ? space.id : coordinate.space}-${coordinate.entered.join('_')}.csv`,
       'text/csv;charset=utf-8',
     );
   }

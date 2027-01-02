@@ -4,13 +4,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { localAnatomy } from '../../lib/core/assets/local-anatomy.ts';
-import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+import { reloadPage } from '../../lib/core/assets/published-assets.ts';
 import { keepsOpenScan } from '../../lib/state/kept-scan.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import Fixture from './stage-status-test-support.svelte';
 
 vi.mock('../../lib/core/assets/published-assets.ts', () => ({
-  reloadWithoutStoredModels: vi.fn(),
+  reloadPage: vi.fn(),
 }));
 vi.mock('../../lib/core/assets/local-anatomy.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/assets/local-anatomy.ts')>()),
@@ -351,7 +351,7 @@ describe('error', () => {
     (retry().element() as HTMLElement).focus();
     await userEvent.keyboard('{Enter}');
     await userEvent.keyboard(' ');
-    expect(reloadWithoutStoredModels).toHaveBeenCalledTimes(2);
+    expect(reloadPage).toHaveBeenCalledTimes(2);
     expect(location.hash).toBe('#tab=functions');
   });
 
@@ -363,7 +363,7 @@ describe('error', () => {
     });
     await retry().click();
     expect(location.hash).toBe('');
-    expect(reloadWithoutStoredModels).toHaveBeenCalledTimes(1);
+    expect(reloadPage).toHaveBeenCalledTimes(1);
   });
 
   test('the new-deploy failure offers Reload', async () => {
@@ -372,7 +372,7 @@ describe('error', () => {
       failure: { text: 'Planum was updated. Reload to continue.', button: 'Reload' },
     });
     await retry('Reload').click();
-    expect(reloadWithoutStoredModels).toHaveBeenCalledTimes(1);
+    expect(reloadPage).toHaveBeenCalledTimes(1);
   });
 
   test('Retry is the Tab stop after the hidden dock, and at least 24 px', async () => {

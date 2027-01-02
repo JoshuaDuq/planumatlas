@@ -304,6 +304,7 @@ export function csv(
         sources: refs,
         map_credit: 'Lipkin et al. 2022 · LanA via Planum · ' + lana.license,
         hcp_acknowledgement: data.atlas === 'hcp-mmp' ? credit : '',
+        drawn_scale: readout.scale,
       };
     }),
   );
