@@ -1,4 +1,6 @@
 import { expect, test, vi } from 'vitest';
+import { tick } from 'svelte';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import manifest from '../../../../public/models/cdmd/manifest.json';
 import type { Region } from '../../lib/types/index.ts';
@@ -112,6 +114,95 @@ test('pressing a structure marks its outline, and pressing it again clears it', 
   expect(marked(screen.container)).toEqual([LEVELS['open-medulla']!.structures[1]!.outline]);
   await row.click();
   await expect.element(row).toHaveAttribute('aria-pressed', 'false');
+});
+
+const frameOf = (container: HTMLElement) => container.querySelector<HTMLElement>('.plate-frame')!;
+const viewOf = (container: HTMLElement) =>
+  container.querySelector('.plate-frame > svg')!.getAttribute('viewBox');
+/** Where a picture pixel of the whole plate stands in its frame. */
+const inFrame = (container: HTMLElement, x: number, y: number) => {
+  const scale = frameOf(container).clientWidth / 720;
+  return { x: x * scale, y: y * scale };
+};
+
+test('a click on an outline presses its structure, whose name stands above the picture', async () => {
+  const screen = await openOn(MEDULLA);
+  const row = screen.getByRole('button', { name: '2 Nucleus ambiguus' });
+  await expect.element(row).toHaveAttribute('aria-pressed', 'false');
+  const click = (x: number, y: number) =>
+    userEvent.click(frameOf(screen.container), { position: inFrame(screen.container, x, y) });
+  await click(115, 25);
+  await expect.element(row).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.container.querySelector('.level p')!.textContent).toContain('Nucleus ambiguus');
+  // Bare tissue leaves it marked; the outline itself clears it.
+  await click(400, 400);
+  await expect.element(row).toHaveAttribute('aria-pressed', 'true');
+  await click(115, 25);
+  await expect.element(row).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.container.querySelector('.level p')!.textContent).toContain('3 of 3');
+});
+
+test('a drag or a pinch that starts on an outline presses nothing, and a shaky tap does', async () => {
+  const screen = await openOn(MEDULLA);
+  const row = screen.getByRole('button', { name: '2 Nucleus ambiguus' });
+  await expect.element(row).toBeVisible();
+  const frame = frameOf(screen.container);
+  const point = (type: string, pointerId: number, right = 0) => {
+    const box = frame.getBoundingClientRect();
+    const { x, y } = inFrame(screen.container, 110, 20);
+    frame.dispatchEvent(
+      new PointerEvent(type, {
+        pointerId,
+        bubbles: true,
+        clientX: box.left + x + right,
+        clientY: box.top + y,
+      }),
+    );
+  };
+  // Only a pointer the browser knows can be captured.
+  vi.spyOn(frame, 'setPointerCapture').mockImplementation(() => {});
+  const nothingPressed = async () => {
+    await tick();
+    expect(row.element().getAttribute('aria-pressed')).toBe('false');
+  };
+  point('pointerdown', 1);
+  point('pointermove', 1, 30);
+  point('pointermove', 1);
+  point('pointerup', 1);
+  await nothingPressed();
+  point('pointerdown', 1);
+  point('pointerdown', 2, 60);
+  point('pointerup', 2, 60);
+  point('pointerup', 1);
+  await nothingPressed();
+  point('pointerdown', 1);
+  point('pointercancel', 1);
+  await nothingPressed();
+  point('pointerdown', 1);
+  point('pointermove', 1, 2);
+  point('pointerup', 1, 2);
+  await expect.element(row).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the zoom goes to the structure pressed, and to the next one after a drag', async () => {
+  const screen = await openOn(MEDULLA);
+  const zoomIn = screen.getByRole('button', { name: 'Zoom in' });
+  await zoomIn.click();
+  expect(viewOf(screen.container)).toBe('180 180 360 360');
+  await screen.getByRole('button', { name: 'Zoom out' }).click();
+  // Its number is at (115, 25); the view stops at the plate's edge.
+  await screen.getByRole('button', { name: '2 Nucleus ambiguus' }).click();
+  await zoomIn.click();
+  expect(viewOf(screen.container)).toBe('0 0 360 360');
+  await zoomIn.click();
+  expect(viewOf(screen.container)).toBe('25 0 180 180');
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+  await expect.poll(() => viewOf(screen.container)).toBe('115 0 180 180');
+  await screen.getByRole('button', { name: 'Zoom out' }).click();
+  expect(viewOf(screen.container)).toBe('25 0 360 360');
+  await screen.getByRole('button', { name: '1 Hypoglossal nucleus' }).click();
+  await zoomIn.click();
+  expect(viewOf(screen.container)).toBe('0 0 180 180');
 });
 
 test('a pressed structure is unmarked on the next level, and none there is faint', async () => {

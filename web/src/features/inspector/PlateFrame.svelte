@@ -2,7 +2,7 @@
   A donor section on its black slide: the picture, the outlines the caller draws over it, the
   orientation letters, a scale bar and the zoom. It opens on the whole field; the buttons or a pinch
   zoom up to 4×, and a drag moves the zoomed view. The buttons zoom on `target` until the reader has
-  moved the view. The picture is an image and takes no focus: from a zoom button, the arrow keys move
+  moved the view, and again once it changes. The picture is an image and takes no focus: from a zoom button, the arrow keys move
   the zoomed view, so a button at its limit is `aria-disabled` and keeps its place in the Tab order.
 -->
 <script lang="ts">
@@ -21,6 +21,7 @@
     picture,
     plate,
     target,
+    onpress,
     outlines,
   }: {
     lang: Language;
@@ -28,14 +29,18 @@
     label: string;
     picture: ImageBitmap;
     plate: { pixels: number; field_mm: number; up: 'S' | 'A'; right: 'R' | 'A' };
-    /** The picture pixel the zoom buttons zoom on. */
-    target: { x: number; y: number };
+    /** The picture pixel the zoom buttons zoom on; without one, the centre of the view. */
+    target: { x: number; y: number } | null;
+    /** A click or a tap, at a picture pixel. */
+    onpress?: (x: number, y: number) => void;
     /** What is drawn over the picture, in its pixels, given how many of them one CSS pixel covers. */
     outlines: Snippet<[number]>;
   } = $props();
 
   const OPPOSITE = { R: 'L', A: 'P' } as const;
   const MAX_ZOOM = 4;
+  /** How far a pointer moves, in CSS pixels, before it drags: a finger is never quite still. */
+  const DRAG_START = 4;
   /** The share of the shown field an arrow key moves the view by, right and down. */
   const PAN_KEYS: Record<string, readonly [number, number]> = {
     ArrowLeft: [-0.25, 0],
@@ -56,6 +61,11 @@
   /** Whether a drag, a pinch or an arrow key has moved the view since it last showed the whole plate. */
   let moved = false;
   const pointers = new Map<number, { x: number; y: number }>();
+  /** Whether the pointers now down have dragged or pinched, and so press nothing. */
+  let dragged = false;
+  $effect(() => {
+    if (target) moved = false;
+  });
 
   /** The square of plate pixels in view. */
   const view = $derived({
@@ -110,9 +120,9 @@
     setView(next, x + (centre.x - x) * kept, y + (centre.y - y) * kept);
   }
 
-  /** A zoom button's step: on the label, or on the view's centre once the reader has moved the view. */
+  /** A zoom button's step: on the target, or on the view's centre once the reader has moved the view. */
   function zoomStep(factor: number) {
-    if (moved) zoomBy(factor);
+    if (moved || !target) zoomBy(factor);
     else setView(zoom * factor, target.x, target.y);
   }
 
@@ -133,6 +143,7 @@
   }
 
   function onpointerdown(event: PointerEvent) {
+    dragged = pointers.size > 0;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     frame!.setPointerCapture(event.pointerId);
   }
@@ -142,6 +153,8 @@
     const last = pointers.get(event.pointerId);
     if (!last) return;
     const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1];
+    dragged ||= Math.hypot(event.clientX - last.x, event.clientY - last.y) >= DRAG_START;
+    if (!dragged) return;
     moved = zoom > 1;
     if (other) {
       const before = Math.hypot(last.x - other.x, last.y - other.y);
@@ -158,7 +171,10 @@
   }
 
   function onpointerend(event: PointerEvent) {
-    pointers.delete(event.pointerId);
+    const pressed = pointers.delete(event.pointerId) && !dragged && event.type === 'pointerup';
+    if (!pressed || event.button !== 0) return;
+    const { x, y } = platePoint(event.clientX, event.clientY);
+    onpress?.(x, y);
   }
 
   // A trackpad pinch arrives as a wheel event with ctrlKey; a plain wheel scrolls the panel.
