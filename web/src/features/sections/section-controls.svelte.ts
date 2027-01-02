@@ -170,16 +170,17 @@ export function createSectionControls({
   // One cut build at a time. A newer value replaces the one waiting, so the pointer never queues a stack of
   // planes and the page never builds inside the input event.
   let queued: (() => Promise<void>) | null = null;
-  let sliding = false;
-  function slide(run: () => Promise<void>) {
+  let sliding = $state<'position' | 'angles' | null>(null);
+  function slide(kind: 'position' | 'angles', run: () => Promise<void>) {
     queued = run;
-    if (sliding) return;
-    sliding = true;
+    const building = sliding !== null;
+    sliding = kind;
+    if (building) return;
     const step = () => {
       const next = queued;
       queued = null;
       if (!next) {
-        sliding = false;
+        sliding = null;
         return;
       }
       next().then(step, (error: unknown) => {
@@ -222,7 +223,7 @@ export function createSectionControls({
     get spacing() {
       return measures.spacing;
     },
-    /** A slide is queued or building: the cut's angles lag the sliders until it lands. */
+    /** The sliders whose cut is queued or building: the cut lags them until it lands. */
     get sliding() {
       return sliding;
     },
@@ -280,7 +281,7 @@ export function createSectionControls({
     slideOffset(offset: number, exact = false) {
       act();
       const revision = exactFieldRevision;
-      slide(async () => {
+      slide('position', async () => {
         if (revision !== exactFieldRevision) return;
         await sections.setOffsetReady(toRas(offset));
         if (revision === exactFieldRevision) rememberPosition(offset, exact);
@@ -301,7 +302,7 @@ export function createSectionControls({
 
     slideAngles(tilt: number, azimuth: number) {
       act();
-      slide(() => sections.setAnglesReady(tilt, azimuth));
+      slide('angles', () => sections.setAnglesReady(tilt, azimuth));
     },
 
     setReverse(reverse: boolean) {

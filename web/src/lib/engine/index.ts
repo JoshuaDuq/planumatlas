@@ -537,7 +537,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       await sections.prefetch();
       await (await programsAhead()).cut();
     };
-    const engineSections = createEngineSections(sections, prefetchCut, scene.markMotion);
+    const engineSections = createEngineSections(sections, prefetchCut, scene);
     const redrawStage = () => {
       // A change can set the anatomy moving, which the frame loop steps.
       scene.invalidate();
