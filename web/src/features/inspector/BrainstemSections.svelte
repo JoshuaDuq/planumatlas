@@ -2,7 +2,8 @@
   The brainstem in one NextBrain donor: Luxol fast blue sections from midbrain to medulla, with the
   donor's own labels outlined and numbered as in the list under the picture. It opens on the level
   that suits the region (`start`), or on the one a search found (`asked`); pointing at a row, or
-  pressing it or the outline, marks that structure's outline. The last picture stays until the next one is read.
+  pressing it or the outline, marks that structure and names it on the picture. The last picture
+  stays until the next one is read.
 -->
 <script lang="ts">
   import type { Language } from '../../lib/types/index.ts';
@@ -49,10 +50,16 @@
   const position = $derived(levels.indexOf(wanted));
   const level = $derived(shown?.level);
   const marked = $derived(pointed ?? pressed);
-  /** Where the zoom goes: the number of the structure pressed. */
-  const target = $derived.by(() => {
-    const at = level?.structures.find(({ id }) => id === pressed)?.at;
+  /** Where a structure's number stands, if it is one of the section's. */
+  const placeOf = (structure: string | null) => {
+    const at = level?.structures.find(({ id }) => id === structure)?.at;
     return at ? { x: at[0], y: at[1] } : null;
+  };
+  /** Where the zoom goes. */
+  const target = $derived(placeOf(pressed));
+  const name = $derived.by(() => {
+    const place = placeOf(marked);
+    return place && { ...place, text: copy.structures[marked!]! };
   });
 
   $effect(() => {
@@ -114,7 +121,7 @@
   />
   <p aria-live="polite">
     <strong>{copy.levels[wanted]}</strong>
-    <span>{pressed ? copy.structures[pressed] : copy.progress(position + 1, levels.length)}</span>
+    <span>{copy.progress(position + 1, levels.length)}</span>
   </p>
   <IconButton
     icon="next"
@@ -135,6 +142,7 @@
         picture={shown.picture}
         plate={{ pixels: level.pixels, field_mm: level.field_mm, up: 'A', right: 'R' }}
         {target}
+        {name}
         onpress={(x, y) => {
           const id = structureAt(level.structures, x, y);
           if (id) press(id);

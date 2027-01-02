@@ -1,12 +1,13 @@
 import { expect, test, vi } from 'vitest';
-import { tick } from 'svelte';
+import { createRawSnippet, tick } from 'svelte';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import manifest from '../../../../public/models/cdmd/manifest.json';
 import type { Region } from '../../lib/types/index.ts';
 import type { BrainstemLevel } from '../../lib/core/catalog/brainstem-sections.ts';
-import '../../app/layout.css';
+import '../../styles/index.css';
 import DonorSection from './DonorSection.svelte';
+import PlateFrame from './PlateFrame.svelte';
 import { sectionRequest } from '../../lib/state/section-request.svelte.ts';
 
 const reads = vi.hoisted(() => ({
@@ -125,7 +126,7 @@ const inFrame = (container: HTMLElement, x: number, y: number) => {
   return { x: x * scale, y: y * scale };
 };
 
-test('a click on an outline presses its structure, whose name stands above the picture', async () => {
+test('a click on an outline presses its structure, whose name stands beside its number', async () => {
   const screen = await openOn(MEDULLA);
   const row = screen.getByRole('button', { name: '2 Nucleus ambiguus' });
   await expect.element(row).toHaveAttribute('aria-pressed', 'false');
@@ -133,13 +134,40 @@ test('a click on an outline presses its structure, whose name stands above the p
     userEvent.click(frameOf(screen.container), { position: inFrame(screen.container, x, y) });
   await click(115, 25);
   await expect.element(row).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.container.querySelector('.level p')!.textContent).toContain('Nucleus ambiguus');
+  const name = screen.container.querySelector<HTMLElement>('.plate-marks .name')!;
+  expect(name.textContent!.trim()).toBe('Nucleus ambiguus');
+  const inside = name.getBoundingClientRect();
+  const frame = frameOf(screen.container).getBoundingClientRect();
+  expect(inside.left).toBeGreaterThanOrEqual(frame.left);
+  expect(inside.top - frame.top).toBeGreaterThan(inFrame(screen.container, 0, 25).y);
   // Bare tissue leaves it marked; the outline itself clears it.
   await click(400, 400);
   await expect.element(row).toHaveAttribute('aria-pressed', 'true');
   await click(115, 25);
   await expect.element(row).toHaveAttribute('aria-pressed', 'false');
-  expect(screen.container.querySelector('.level p')!.textContent).toContain('3 of 3');
+  expect(screen.container.querySelector('.plate-marks .name')).toBeNull();
+});
+
+test('the name of a structure low on the section stays in the frame, clear of the zoom', async () => {
+  const picture = await createImageBitmap(new ImageData(720, 720));
+  const screen = await render(PlateFrame, {
+    props: {
+      lang: 'en',
+      label: 'Section',
+      picture,
+      plate: { pixels: 720, field_mm: 16.2, up: 'A', right: 'R' },
+      target: null,
+      name: { text: 'Superior cerebellar peduncle', x: 560, y: 660 },
+      outlines: createRawSnippet(() => ({ render: () => '<g></g>' })),
+    },
+  });
+  const box = (selector: string) =>
+    screen.container.querySelector(selector)!.getBoundingClientRect();
+  // A phone's width.
+  screen.container.style.width = '330px';
+  await expect.poll(() => box('.plate-frame').width).toBe(330);
+  expect(box('.name').right).toBeLessThanOrEqual(box('.plate-frame').right);
+  expect(box('.name').bottom).toBeLessThanOrEqual(box('.plate-zoom').top);
 });
 
 test('a drag or a pinch that starts on an outline presses nothing, and a shaky tap does', async () => {

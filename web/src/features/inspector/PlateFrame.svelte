@@ -21,6 +21,7 @@
     picture,
     plate,
     target,
+    name = null,
     onpress,
     outlines,
   }: {
@@ -31,6 +32,8 @@
     plate: { pixels: number; field_mm: number; up: 'S' | 'A'; right: 'R' | 'A' };
     /** The picture pixel the zoom buttons zoom on; without one, the centre of the view. */
     target: { x: number; y: number } | null;
+    /** A name written under or over a picture pixel, inside the frame. */
+    name?: { text: string; x: number; y: number } | null;
     /** A click or a tap, at a picture pixel. */
     onpress?: (x: number, y: number) => void;
     /** What is drawn over the picture, in its pixels, given how many of them one CSS pixel covers. */
@@ -75,6 +78,13 @@
   });
   const shownMm = $derived(plate.field_mm / zoom);
   const barMm = $derived(scaleBarMm(shownMm));
+  /** Where the name stands, in shares of the frame, or null while its pixel is out of view. */
+  const named = $derived.by(() => {
+    if (!name) return null;
+    const x = (name.x - view.x) / view.width;
+    const y = (name.y - view.y) / view.width;
+    return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { text: name.text, x, y } : null;
+  });
 
   // The canvas matches the frame's device pixels, so the browser never resamples the drawn view.
   $effect(() => {
@@ -214,6 +224,17 @@
         {withUnit(decimal(barMm, barMm < 1 ? 1 : 0, lang), 'mm', lang)}
       </span>
       <span class="rule" style:width="{(barMm / shownMm) * 100}%"></span>
+      {#if named}
+        <!-- Shifted left by its own share of the width, it never leaves the frame. -->
+        <span
+          class={['name', named.y > 0.7 && 'above']}
+          style:left="{named.x * 100}%"
+          style:top="min({named.y * 100}%, 100% - 3rem)"
+          style:--shift="{-named.x * 100}%"
+        >
+          {named.text}
+        </span>
+      {/if}
       <span class="edge" data-edge="top">{marks[plate.up]}</span>
       <span class="edge" data-edge="right">{marks[plate.right]}</span>
       <span class="edge" data-edge="left">{marks[OPPOSITE[plate.right]]}</span>
@@ -286,6 +307,17 @@
     }
     .plate-marks > span {
       position: absolute;
+    }
+    .name {
+      max-width: 100%;
+      padding: 0 var(--space-1);
+      letter-spacing: 0;
+      white-space: nowrap;
+      translate: var(--shift) 7px;
+    }
+    /* Over its pixel, and over the zoom and the scale bar. */
+    .name.above {
+      translate: var(--shift) calc(-100% - 7px);
     }
     [data-edge='top'] {
       top: 2px;
