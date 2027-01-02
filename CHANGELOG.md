@@ -178,6 +178,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The README of a scan archive lists the lesion mask file and the TractSeg folder among the names it holds.
 - A link to a landmark of a circuit names the landmark instead of its number, so it opens the same one when
   the tour changes. Links with a number still open.
+- Dragging a section while an atlas loads fills every cut structure. Those of the new atlas stayed open until
+  the section moved again.
 
 ## [0.2.0] - 2026-12-26
 
