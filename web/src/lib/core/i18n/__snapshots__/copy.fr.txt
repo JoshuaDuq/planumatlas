@@ -1031,14 +1031,14 @@
    "[\"\",\"Alpha\"] → \"Méta-analyse Neurosynth de Alpha utilisant le terme «<NBSP><NBSP>».\""
   ],
   "areas": [
-   "[0,1,\"Alpha\"] → \"0 aires HCP-MMP et 1 structure à z<NBSP>≥<NBSP>Alpha\"",
+   "[0,1,\"Alpha\"] → \"0 aire HCP-MMP et 1 structure à z<NBSP>≥<NBSP>Alpha\"",
    "[1,2,\"\"] → \"1 aire HCP-MMP et 2 structures à z<NBSP>≥<NBSP>\"",
    "[2,183,\"Alpha\"] → \"2 aires HCP-MMP et 183 structures à z<NBSP>≥<NBSP>Alpha\"",
    "[183,12345,\"\"] → \"183 aires HCP-MMP et 12345 structures à z<NBSP>≥<NBSP>\"",
    "[12345,0,\"Alpha\"] → \"12345 aires HCP-MMP à z<NBSP>≥<NBSP>Alpha\""
   ],
   "areasShort": [
-   "[0,1] → \"0 aires, 1 structure\"",
+   "[0,1] → \"0 aire, 1 structure\"",
    "[1,2] → \"1 aire, 2 structures\"",
    "[2,183] → \"2 aires, 183 structures\"",
    "[183,12345] → \"183 aires, 12345 structures\"",
@@ -1674,35 +1674,6 @@
    "[\"Alpha\",\"\",\"Alpha\"] → \"volume Alpha sur  à Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \"volume  sur Alpha\""
   ],
-  "course": "Carte dans le temps",
-  "courseIntro": [
-   "[\"Alpha\"] → \"La moyenne des points non nuls de Alpha dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.\"",
-   "[\"\"] → \"La moyenne des points non nuls de  dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.\""
-  ],
-  "courseCounts": [
-   "[\"Alpha\",\"\"] → \"La moyenne porte sur les Alpha des  millimètres entiers de la région où ce volume a une valeur.\"",
-   "[\"\",\"Alpha\"] → \"La moyenne porte sur les  des Alpha millimètres entiers de la région où ce volume a une valeur.\""
-  ],
-  "courseLoading": "Lecture des volumes de la région…",
-  "courseFailed": "Le décours de la région n’a pas pu être lu.",
-  "courseNone": "Cette région n’a pas de solide sur la scène où lire la carte.",
-  "courseEmpty": "La carte n’a aucune valeur dans cette région.",
-  "courseLabel": [
-   "[\"Alpha\",\"\"] → \"Alpha dans  au fil du temps\"",
-   "[\"\",\"Alpha\"] → \" dans Alpha au fil du temps\""
-  ],
-  "courseValue": [
-   "[\"Alpha\",\"\"] → \"Alpha<NNBSP>: \"",
-   "[\"\",\"Alpha\"] → \"<NNBSP>: Alpha\""
-  ],
-  "courseNoValue": "aucune valeur",
-  "courseTime": "Temps",
-  "courseValues": "Valeurs",
-  "courseMean": [
-   "[\"Alpha\"] → \"Alpha moyen\"",
-   "[\"\"] → \" moyenne\""
-  ],
-  "courseValued": "Millimètres avec une valeur",
   "statistic": "Statistique",
   "captionOver": [
    "[\"Alpha\"] → \"affichée par-dessus Alpha\"",
@@ -1762,7 +1733,7 @@
    "notNifti": "Ce fichier n’est pas une image NIfTI.",
    "surface": "Ce fichier contient des valeurs sur la surface du cortex (CIFTI, GIFTI ou FreeSurfer), et Superposition lit des volumes. Si l’analyse a aussi enregistré cette carte sous forme de volume, ouvrez ce fichier NIfTI.",
    "mgz": "Ceci est un volume FreeSurfer (MGH ou MGZ). Convertissez-le en NIfTI avec mri_convert pour l’ouvrir ici.",
-   "gzip": "Ce fichier .gz n’a pas pu être décompressé<NNBSP>; il est peut-être tronqué ou endommagé.",
+   "gzip": "Ce fichier .gz n’a pas pu être décompressé. Il est peut-être tronqué, endommagé ou compressé en plusieurs parties, comme par bgzip. Dans ce dernier cas, décompressez-le et ouvrez-le de nouveau.",
    "fileSize": [
     "[0,1] → \"Ce fichier fait 0 octets, au-delà de la limite de 1.\"",
     "[1,2] → \"Ce fichier fait 1 octets, au-delà de la limite de 2.\"",
@@ -3255,7 +3226,6 @@
   ],
   "note": "Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales. Les densités sont reportées sur le cerveau affiché d’après le nom de l’aire et sont les mêmes des deux côtés.",
   "failed": "Les densités cellulaires n’ont pas pu être téléchargées.",
-  "retry": "Réessayer",
   "cellData": "Cellules (EBRAINS)"
  },
  "statistics": {
@@ -3562,7 +3532,7 @@
    "placement": "Le qform et le sform de ce fichier placent l’IRM à deux positions. Enregistrez-le avec un seul et rouvrez-le.",
    "segmentation": "La segmentation s’est arrêtée en cours de route. Réessayez, ou dans un autre navigateur.",
    "mgh": "Ce fichier n’est pas un volume MGH de FreeSurfer.",
-   "mghGzip": "Ce fichier .mgz n’a pas pu être décompressé<NNBSP>; il est peut-être tronqué ou endommagé.",
+   "mghGzip": "Ce fichier .mgz n’a pas pu être décompressé. Il est peut-être tronqué, endommagé ou compressé en plusieurs parties, comme par bgzip. Dans ce dernier cas, décompressez-le et ouvrez-le de nouveau.",
    "mghType": "Le type de voxel de ce volume FreeSurfer n’est pas de ceux dont une IRM est lue. mri_convert -odt float l’enregistre en flottants 32 bits.",
    "mghGrid": "Ce volume FreeSurfer n’indique aucune orientation ni taille de voxel valide<NNBSP>: il ne peut pas être placé.",
    "dicomNone": "Aucune image DICOM n’a été trouvée, et ce n’est pas un volume NIfTI ou FreeSurfer.",
@@ -4114,6 +4084,37 @@
    "[\"Alpha\",\"\"] → \"Le nom du fichier indique l’espace Alpha. La carte est lue comme .\"",
    "[\"\",\"Alpha\"] → \"Le nom du fichier indique l’espace . La carte est lue comme Alpha.\""
   ]
+ },
+ "mapCourse": {
+  "course": "Carte dans le temps",
+  "courseIntro": [
+   "[\"Alpha\"] → \"La moyenne des points non nuls de Alpha dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.\"",
+   "[\"\"] → \"La moyenne des points non nuls de  dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.\""
+  ],
+  "courseCounts": [
+   "[\"Alpha\",\"\"] → \"La moyenne porte sur les Alpha des  millimètres entiers de la région où ce volume a une valeur.\"",
+   "[\"\",\"Alpha\"] → \"La moyenne porte sur les  des Alpha millimètres entiers de la région où ce volume a une valeur.\""
+  ],
+  "courseLoading": "Lecture des volumes de la région…",
+  "courseFailed": "Le décours de la région n’a pas pu être lu.",
+  "courseNone": "Cette région n’a pas de solide sur la scène où lire la carte.",
+  "courseEmpty": "La carte n’a aucune valeur dans cette région.",
+  "courseLabel": [
+   "[\"Alpha\",\"\"] → \"Alpha dans  au fil du temps\"",
+   "[\"\",\"Alpha\"] → \" dans Alpha au fil du temps\""
+  ],
+  "courseValue": [
+   "[\"Alpha\",\"\"] → \"Alpha<NNBSP>: \"",
+   "[\"\",\"Alpha\"] → \"<NNBSP>: Alpha\""
+  ],
+  "courseNoValue": "aucune valeur",
+  "courseTime": "Temps",
+  "courseValues": "Valeurs",
+  "courseMean": [
+   "[\"Alpha\"] → \"Alpha moyen\"",
+   "[\"\"] → \" moyenne\""
+  ],
+  "courseValued": "Millimètres avec une valeur"
  },
  "comparison": {
   "heading": [
@@ -4850,7 +4851,6 @@
   "clear": "Effacer la mesure",
   "outside": "Choisissez un point dans la planche.",
   "waiting": "Chargement de la coupe…",
-  "retry": "Réessayer",
   "back": "Retour",
   "frame": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha · donneur  · Alpha\"",

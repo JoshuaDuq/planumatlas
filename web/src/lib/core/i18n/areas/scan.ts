@@ -128,7 +128,8 @@ export const en = {
     segmentation: 'The segmentation stopped partway. Try again, or in another browser.',
     // A FreeSurfer volume (core/user-scan/mgh.ts).
     mgh: 'This file is not a FreeSurfer MGH volume.',
-    mghGzip: 'This .mgz file could not be decompressed; it may be truncated or damaged.',
+    mghGzip:
+      'This .mgz file could not be decompressed. It may be truncated, damaged or compressed in several parts, as by bgzip. In the last case, decompress it and open it again.',
     mghType:
       'This FreeSurfer volume’s voxel type is not one a scan is read from. mri_convert -odt float saves it as 32-bit floats.',
     mghGrid:
@@ -598,7 +599,8 @@ export const fr: typeof en = {
     segmentation:
       'La segmentation s’est arrêtée en cours de route. Réessayez, ou dans un autre navigateur.',
     mgh: 'Ce fichier n’est pas un volume MGH de FreeSurfer.',
-    mghGzip: 'Ce fichier .mgz n’a pas pu être décompressé ; il est peut-être tronqué ou endommagé.',
+    mghGzip:
+      'Ce fichier .mgz n’a pas pu être décompressé. Il est peut-être tronqué, endommagé ou compressé en plusieurs parties, comme par bgzip. Dans ce dernier cas, décompressez-le et ouvrez-le de nouveau.',
     mghType:
       'Le type de voxel de ce volume FreeSurfer n’est pas de ceux dont une IRM est lue. mri_convert -odt float l’enregistre en flottants 32 bits.',
     mghGrid:

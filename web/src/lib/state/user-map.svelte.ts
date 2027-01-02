@@ -141,7 +141,10 @@ export function createUserMapStore({
       if (!map) throw new Error('Every map slot holds a map.');
       const other = listed()[0];
       setTop(map.slot);
-      return map.open(source, named, other?.template);
+      // An image is in the template its record states, which is no choice of the reader's.
+      const from =
+        other && other.image !== null ? { space: other.space, chosen: false } : other?.template;
+      return map.open(source, named, from);
     },
     /** The NeuroVault images a link carries, the one on top last: never the reader's own files. */
     get linked(): LinkedMap[] {
@@ -354,7 +357,6 @@ function createMapLayer({
     signal.throwIfAborted();
     record = found;
     space = asked.space ?? found.space;
-    template = { space, chosen: false };
     return downloadImage(found, signal);
   }
 

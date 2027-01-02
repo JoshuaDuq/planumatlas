@@ -401,6 +401,11 @@ export function createCameraMotion(
   // step is no grab: its zoom changes where the move is going.
   const onGrab = () => {
     if (!transition || !grabbed(controls)) return;
+    // The move's own limits, widened to the distance it was left at, which they must not change.
+    const { minDistance, maxDistance } = transition.plan;
+    const distance = drawn.position.distanceTo(drawn.target);
+    controls.minDistance = Math.min(minDistance, distance);
+    controls.maxDistance = Math.max(maxDistance, distance);
     transition = null;
     camera.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
   };

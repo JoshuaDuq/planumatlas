@@ -170,6 +170,7 @@ function setup(
       openLandmark: async () => true,
       holdRoute() {},
       routeOpacity: () => null,
+      readerOpacity: (opacity) => opacity,
       revealInTree() {},
       showDetail() {},
       openFunction() {},
@@ -321,9 +322,9 @@ describe('another subject', () => {
     id: 'corticospinal',
     name: { en: 'Corticospinal tract', fr: 'Faisceau corticospinal' },
     steps: [
-      { region: 'aseg:left:17', view: 'anterior' },
-      { region: 'destrieux:right:29', view: 'right' },
-      { region: 'pam50:left:gracile-fasciculus', view: 'posterior' },
+      { id: 'hippocampus', region: 'aseg:left:17', view: 'anterior' },
+      { id: 'cortex', region: 'destrieux:right:29', view: 'right' },
+      { id: 'cord', region: 'pam50:left:gracile-fasciculus', view: 'posterior' },
     ],
   };
   const withTract = { all: [TRACT], get: () => TRACT };
@@ -1022,9 +1023,9 @@ describe('the scene as a link carries it', () => {
 const LANGUAGE_CIRCUIT = {
   id: 'language',
   steps: [
-    { region: 'destrieux:left:1' },
-    { region: 'destrieux:left:2' },
-    { region: 'destrieux:left:3' },
+    { id: 'first', region: 'destrieux:left:1' },
+    { id: 'second', region: 'destrieux:left:2' },
+    { id: 'third', region: 'destrieux:left:3' },
   ],
 };
 const circuits = {
@@ -1087,7 +1088,7 @@ describe('the scene as a link writes it', () => {
     });
     await engine.sections.setMode('coronal');
     engine.sections.setOffset(12.34);
-    expect(links.linkState()).toMatchObject({ circuit: 'language', circuitStep: 2 });
+    expect(links.linkState()).toMatchObject({ circuit: 'language', circuitStep: 'third' });
     links.write();
     expect(calls[0]![1]).toMatch(/cut=coronal&pos=12\.3/);
   });
@@ -1096,7 +1097,7 @@ describe('the scene as a link writes it', () => {
     const open = {
       selectedFunction: 'working-memory',
       selectedDeficit: 'aphasia',
-      lesson: { circuit: 'vision', step: 3 },
+      lesson: { circuit: 'language', step: 2 },
     };
     const named = (explorer: string) => {
       const { links, calls } = restorer({ ...open, explorer });
@@ -1112,7 +1113,7 @@ describe('the scene as a link writes it', () => {
     expect(named('diffusion')).toEqual({});
     expect(named('functions')).toEqual({ selectedFunction: 'working-memory' });
     expect(named('deficits')).toEqual({ selectedDeficit: 'aphasia' });
-    expect(named('circuits')).toEqual({ circuit: 'vision', circuitStep: 3 });
+    expect(named('circuits')).toEqual({ circuit: 'language', circuitStep: 'third' });
   });
 
   it('writes the whole route on screen, with the cortex opacity the reader had before it', () => {
@@ -1125,14 +1126,14 @@ describe('the scene as a link writes it', () => {
       { hooks: { routeOpacity: () => 0.8 } },
     );
     const { state } = decodeState(encodeState(links.linkState()));
-    expect(state).toMatchObject({ circuit: 'language', circuitStep: 1, circuitRoute: true });
+    expect(state).toMatchObject({ circuit: 'language', circuitStep: 'second', circuitRoute: true });
     expect(state.cortexOpacity).toBe(0.8);
   });
 
-  it('LINK-03 writes step 0 and no cut fields without a lesson or a cut', () => {
+  it('LINK-03 writes no landmark and no cut fields without a lesson or a cut', () => {
     const { links } = restorer({ lesson: { circuit: null, step: 5 } });
     const state = links.linkState();
-    expect(state).toMatchObject({ circuit: null, circuitStep: 0 });
+    expect(state).toMatchObject({ circuit: null, circuitStep: null });
     expect(state).not.toHaveProperty('cut');
   });
 });
@@ -1601,80 +1602,81 @@ describe('the visual-field map', () => {
   });
 });
 
-describe('a link written on a whole route', () => {
-  /** Links over the lessons and excursions the app wires them to. */
-  function routeScene() {
-    const scene = createScene();
-    const { excursions } = scene;
-    const links = createLinks({
-      engine: scene.engine,
-      session: scene.session,
-      lesson: scene.lesson,
-      view: scene.view,
-      lesion: {
-        sphere: null,
-        mode: 'lesion',
-        selectedTract: null,
-        heldOpacity: null,
-        restore: vi.fn(),
-        remove: vi.fn(),
-        coordinate: null,
-        placeCoordinate: vi.fn(),
-      },
-      donorSections: { shown: null, ask() {}, published: async () => true },
-      strokeCases: {
-        available: false,
-        chosen: [],
-        heldOpacity: null,
-        heldColor: null,
-        show: vi.fn(),
-        clear: vi.fn(),
-        known: vi.fn(),
-      },
-      highlights: { list: [], status: 'drawn', replace: vi.fn() },
-      userMap: {
-        available: false,
-        linked: [],
-        listed: [],
-        heldColor: null,
-        place: () => [],
-        removeLinked() {},
-        setSurface() {},
-      },
-      coordinates: null,
-      link: createLinkWriter(() => {}),
-      commands: scene.commands,
-      clinical: scene.clinical,
-      circuits: scene.circuits,
-      hooks: {
-        chooseExplorer: excursions.chooseExplorer,
-        tractsExcursionOpen: () => excursions.tractsHeld,
-        keepTracts: excursions.keepTracts,
-        forgetScenes: excursions.forget,
-        hidInternal: () => excursions.hidInternal,
-        keepInternalHidden: excursions.keepInternalHidden,
-        frameDeficit: excursions.frameDeficit,
-        rememberLessonScene: () => excursions.holdBeforeLesson(),
-        openLandmark: excursions.openLandmark,
-        holdRoute: excursions.holdRoute,
-        routeOpacity: () => excursions.routeOpacity,
-        revealInTree() {},
-        showDetail() {},
-        openFunction() {},
-        openDeficit() {},
-        showTracts: async () => {},
-        sayMap() {},
-      },
-      defaultAnatomy: 'cdmd',
-      followLanguage: (lang) => lang,
-      page: { history: { replaceState() {} }, location: { pathname: '/', search: '' } } as never,
-      reopen() {},
-    });
-    return { ...scene, links };
-  }
+/** Links over the lessons and excursions the app wires them to. */
+function wiredScene() {
+  const scene = createScene();
+  const { excursions } = scene;
+  const links = createLinks({
+    engine: scene.engine,
+    session: scene.session,
+    lesson: scene.lesson,
+    view: scene.view,
+    lesion: {
+      sphere: null,
+      mode: 'lesion',
+      selectedTract: null,
+      heldOpacity: null,
+      restore: vi.fn(),
+      remove: vi.fn(),
+      coordinate: null,
+      placeCoordinate: vi.fn(),
+    },
+    donorSections: { shown: null, ask() {}, published: async () => true },
+    strokeCases: {
+      available: false,
+      chosen: [],
+      heldOpacity: null,
+      heldColor: null,
+      show: vi.fn(),
+      clear: vi.fn(),
+      known: vi.fn(),
+    },
+    highlights: { list: [], status: 'drawn', replace: vi.fn() },
+    userMap: {
+      available: false,
+      linked: [],
+      listed: [],
+      heldColor: null,
+      place: () => [],
+      removeLinked() {},
+      setSurface() {},
+    },
+    coordinates: null,
+    link: createLinkWriter(() => {}),
+    commands: scene.commands,
+    clinical: scene.clinical,
+    circuits: scene.circuits,
+    hooks: {
+      chooseExplorer: excursions.chooseExplorer,
+      tractsExcursionOpen: () => excursions.tractsHeld,
+      keepTracts: excursions.keepTracts,
+      forgetScenes: excursions.forget,
+      hidInternal: () => excursions.hidInternal,
+      keepInternalHidden: excursions.keepInternalHidden,
+      frameDeficit: excursions.frameDeficit,
+      rememberLessonScene: () => excursions.holdBeforeLesson(),
+      openLandmark: excursions.openLandmark,
+      holdRoute: excursions.holdRoute,
+      routeOpacity: () => excursions.routeOpacity,
+      readerOpacity: excursions.readerOpacity,
+      revealInTree() {},
+      showDetail() {},
+      openFunction() {},
+      openDeficit() {},
+      showTracts: async () => {},
+      sayMap() {},
+    },
+    defaultAnatomy: 'cdmd',
+    followLanguage: (lang) => lang,
+    page: { history: { replaceState() {} }, location: { pathname: '/', search: '' } } as never,
+    reopen() {},
+  });
+  return { ...scene, links };
+}
 
+describe('a link written on a whole route', () => {
   it('reopens as written: the route, the region picked on it, the camera and the reader’s own opacity', async () => {
-    const { links, excursions, engine, circuits, lesson } = routeScene();
+    const { links, excursions, engine, circuits, lesson } = wiredScene();
     const circuit = circuits.all[0]!;
     engine.model.setCortexOpacity(0.6);
     excursions.chooseExplorer('circuits');
@@ -1704,7 +1706,7 @@ describe('a link written on a whole route', () => {
   });
 
   it('opening another lesson on its picked landmark drops the display the open lesson set', async () => {
-    const { links, excursions, circuits } = routeScene();
+    const { links, excursions, circuits } = wiredScene();
     const [first, second] = circuits.all;
     excursions.chooseExplorer('circuits');
     await excursions.openCircuit(second!.id);
@@ -1722,6 +1724,48 @@ describe('a link written on a whole route', () => {
     expect(await links.restore(decodeState(written), {})).toEqual([]);
     // The link's scene stands as a fresh load of it does, counted from the defaults.
     expect(excursions.displayBaseline).toEqual(DEFAULT_DISPLAY);
+  });
+});
+
+describe('a link written over the tracts', () => {
+  const written = (scene: ReturnType<typeof wiredScene>) =>
+    decodeState(encodeState(scene.links.linkState()));
+
+  it('on Tracts, and with the tracts kept on another tab, carries the opacity the cortex had before them', async () => {
+    for (const before of [1, 0.64]) {
+      for (const kept of [false, true]) {
+        const first = wiredScene();
+        first.engine.model.setCortexOpacity(before);
+        first.excursions.chooseExplorer('diffusion');
+        if (kept) {
+          first.excursions.keepTracts(true);
+          first.excursions.chooseExplorer('anatomy');
+        }
+        const shown = first.engine.model.settings.cortexOpacity;
+        const reopened = wiredScene();
+        expect(await reopened.links.restore(written(first), {})).toEqual([]);
+        expect(reopened.engine.model.settings.cortexOpacity).toBe(shown);
+        reopened.excursions.keepTracts(false);
+        reopened.excursions.chooseExplorer('anatomy');
+        expect(reopened.engine.model.settings.cortexOpacity).toBe(before);
+      }
+    }
+  });
+
+  it('carries the opacity the reader chose over them', () => {
+    const scene = wiredScene();
+    scene.excursions.chooseExplorer('diffusion');
+    scene.engine.model.setCortexOpacity(0.4);
+    expect(written(scene).state.cortexOpacity).toBe(0.4);
+  });
+
+  it('on a whole route opened over kept tracts, carries the opacity from before both', async () => {
+    const scene = wiredScene();
+    scene.excursions.chooseExplorer('diffusion');
+    scene.excursions.keepTracts(true);
+    scene.excursions.chooseExplorer('circuits');
+    await scene.excursions.openCircuit(scene.circuits.all[0]!.id);
+    expect(scene.links.linkState()).toMatchObject({ circuitRoute: true, cortexOpacity: 1 });
   });
 });
 

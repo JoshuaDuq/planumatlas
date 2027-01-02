@@ -154,4 +154,12 @@ test('LANG-07 overlap by region pressed before the map closes stays shut when th
   button().click();
   await expect.poll(() => reads).toEqual(['destrieux']);
   expect(document.querySelector('dialog[open]')).not.toBeNull();
+  // A followed link replaces the map under the open dialog; the next visit opens the map alone.
+  current.lesson = { ...shown, map: 'body-map' };
+  flushSync();
+  expect(document.querySelector('dialog')).toBeNull();
+  current.lesson = shown;
+  flushSync();
+  expect(document.querySelector('dialog')).not.toBeNull();
+  expect(document.querySelector('dialog[open]')).toBeNull();
 });

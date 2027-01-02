@@ -107,6 +107,28 @@ test(
   },
 );
 
+test('a solid added while a build was under way is capped by the next update on the same plane', () => {
+  const { sections, source } = fixture();
+  sections.update(new Plane(new Vector3(0, 0, -1), 0));
+  const moved = new Plane(new Vector3(0, 0, -1), 0.01);
+  const { generation } = sections;
+  const built = [
+    { id: sections.solids[0]!.id, ...sectionTriangles(source.geometry, source.matrixWorld, moved) },
+  ];
+  sections.add(source, new MeshBasicMaterial(), 1);
+  assert.equal(sections.applyBuild(moved, built, generation), true);
+  assert.deepEqual(
+    sections.solids.map(({ group }) => group.visible),
+    [true, false],
+  );
+  sections.update(moved);
+  assert.deepEqual(
+    sections.solids.map(({ group }) => group.visible),
+    [true, true],
+  );
+  sections.dispose();
+});
+
 test('a cut draws the plane section instead of stencilling the whole solid', () => {
   const source: SolidSource = new Mesh(
     new BoxGeometry(0.1, 0.1, 0.1, 18, 18, 18),

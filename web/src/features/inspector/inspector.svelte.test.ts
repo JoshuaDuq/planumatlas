@@ -1650,6 +1650,33 @@ describe('receptor densities', () => {
       text(item).startsWith(`${receptor} `),
     );
 
+  test('Research data closed by the reader stays closed on the next regions, its sections still open', async () => {
+    const view = await render(Fixture, { regionId: AREA_44 });
+    const row = document.querySelector<HTMLDetailsElement>('[data-index=research] > details')!;
+    row.open = true;
+    section('Receptor densities').open = true;
+    await new Promise((done) => requestAnimationFrame(done));
+    row.open = false;
+    for (const regionId of [FO1, IFS1]) {
+      await view.rerender({ regionId });
+      // `toggle` is a task after the section is put back.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      expect(row.open).toBe(false);
+    }
+    expect(section('Receptor densities').open).toBe(true);
+  });
+
+  test('a comparison open when another region is shown does not open on that region', async () => {
+    const view = await render(Fixture, { regionId: AREA_44 });
+    document.querySelector<HTMLDetailsElement>('[data-index=research] > details')!.open = true;
+    section('Receptor densities').open = true;
+    section('Receptor densities').querySelector<HTMLButtonElement>('.compare')!.click();
+    await expect.poll(() => document.querySelector('dialog[open]')).not.toBeNull();
+    await view.rerender({ regionId: IFS1 });
+    expect(document.querySelector('dialog')).not.toBeNull();
+    expect(document.querySelector('dialog[open]')).toBeNull();
+  });
+
   test('an area sampled in two parts shows each part’s fingerprint by transmitter', async () => {
     render(Fixture, { regionId: AREA_44 });
     const receptors = section('Receptor densities');

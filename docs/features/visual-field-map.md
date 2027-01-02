@@ -56,7 +56,7 @@ where $P(d)$ is the share of a two-dimensional Gaussian of width σ that lies in
 
 ## Display
 
-The map belongs to the **Circuits** tab and is linked from V1 in the tour of the visual pathway ([circuits](circuits.md)). The two hemispheres are shown from the midline, side by side with their occipital poles together. The right hemisphere is rotated for this view and is not mirrored, so that each half of the visual field is represented on its own side of the image. V1, V2 and V3 have three greys, darker beyond 8°. A dot placed in the visual field gives its response on the cortex and its territory in mm², and a click on V1–V3 gives the predicted pRF centre and σ at that point.
+The map belongs to the **Circuits** tab and is linked from V1 in the tour of the visual pathway ([circuits](circuits.md)). The two hemispheres are shown from the midline, side by side with their occipital poles together. The right hemisphere is rotated for this view and is not mirrored, so that each half of the visual field is represented on its own side of the image. While a section is open, both hemispheres are in their anatomical position. V1, V2 and V3 have three greys, darker beyond 8°. A dot placed in the visual field gives its response on the cortex and its territory in mm², and a click on V1–V3 gives the predicted pRF centre and σ at that point.
 
 **Compare dot positions** gives the territories of nine dots of the same radius, equally spaced on a line through fixation. The hatched part of a bar is the territory with pRF centres beyond 8°. **Name the visual areas** outlines and labels the areas of the Wang atlas.
 

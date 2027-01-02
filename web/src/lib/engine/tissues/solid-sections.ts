@@ -404,7 +404,13 @@ export class SolidSections {
         solid.cutReady = false;
         continue;
       }
-      this.place(solid, byId.get(solid.id) ?? { empty: true });
+      const section = byId.get(solid.id);
+      if (section) this.place(solid, section);
+      else {
+        // Added or shown since the build was asked for: the next update cuts it.
+        solid.group.visible = false;
+        solid.cutReady = false;
+      }
     }
     return true;
   }

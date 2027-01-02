@@ -340,7 +340,10 @@ export async function composeWorld(
       donorSections: sectionRequest,
       highlights,
       userMap,
-      write: () => links.write(),
+      // Work that ends after the app is disposed still asks for a write: the address is the next app's.
+      write: () => {
+        if (!app.disposed) links.write();
+      },
     });
     const context: AppContext = { engine, engineState, session, lesson, view, catalog, link };
 
@@ -426,6 +429,7 @@ export async function composeWorld(
         openLandmark: excursions.openLandmark,
         holdRoute: excursions.holdRoute,
         routeOpacity: () => excursions.routeOpacity,
+        readerOpacity: excursions.readerOpacity,
         revealInTree(id) {
           const group = catalog.groups.find((entry) =>
             entry.rows.some((row) => row.region.id === id),

@@ -428,6 +428,9 @@ describe('the anatomy of a subject', () => {
             ? 'SynthStroke suggested its outline, which was accepted. The labels around it, and any surfaces, were made on the scan with the lesion filled'
             : 'Its outline is the mask file mask.nii.gz. It was not filled',
         );
+        expect(readme).toContain(
+          `What names something: the source file, here and in provenance.json; ${registered ? '' : 'the lesion’s mask file, here and in provenance.json; '}and the browser`,
+        );
         expect(readme).toContain('0 also in the lesion and within 10 mm of it.');
         expect(readme).toContain('The medial wall and the lesion are left out.');
         const labels = inflated(entries.get(EXPORT_LABELS)!);
@@ -499,9 +502,9 @@ describe('the anatomy of a subject', () => {
         [track, new Uint8Array([1, 2, 3]).buffer],
       ]);
       const { name, bytes } = await scanExport(withTracts, new Date(2026, 11, 8));
-      expect(new TextDecoder().decode(readZip(bytes)[0]!.bytes)).toContain(
-        'Planum opens it again from Open your scan',
-      );
+      const readme = new TextDecoder().decode(readZip(bytes)[0]!.bytes).replace(/\s+/g, ' ');
+      expect(readme).toContain('Planum opens it again from Open your scan');
+      expect(readme).toContain('; the TractSeg folder, in tracts/provenance.json; and the browser');
       const subject = subjectFolder(await unpacked([new File([bytes as BlobPart], name)]))!;
       const read = await readSubjectFiles(subject);
       expect(read.hemispheres).toBeNull();

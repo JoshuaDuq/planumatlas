@@ -1674,35 +1674,6 @@
    "[\"Alpha\",\"\",\"Alpha\"] → \"volume Alpha of  at Alpha\"",
    "[\"\",\"Alpha\",\"\"] → \"volume  of Alpha\""
   ],
-  "course": "Map over time",
-  "courseIntro": [
-   "[\"Alpha\"] → \"The mean of the non-zero points of Alpha in this region at each volume, before the threshold. Choose a point to draw that volume.\"",
-   "[\"\"] → \"The mean of the non-zero points of  in this region at each volume, before the threshold. Choose a point to draw that volume.\""
-  ],
-  "courseCounts": [
-   "[\"Alpha\",\"\"] → \"The mean is over the Alpha of the region’s  whole millimetres where this volume has a value.\"",
-   "[\"\",\"Alpha\"] → \"The mean is over the  of the region’s Alpha whole millimetres where this volume has a value.\""
-  ],
-  "courseLoading": "Reading the region’s volumes…",
-  "courseFailed": "The region’s course could not be read.",
-  "courseNone": "This region has no solid on the stage to read the map in.",
-  "courseEmpty": "The map has no value in this region.",
-  "courseLabel": [
-   "[\"Alpha\",\"\"] → \"Alpha in  over time\"",
-   "[\"\",\"Alpha\"] → \" in Alpha over time\""
-  ],
-  "courseValue": [
-   "[\"Alpha\",\"\"] → \"Alpha: \"",
-   "[\"\",\"Alpha\"] → \": Alpha\""
-  ],
-  "courseNoValue": "no value",
-  "courseTime": "Time",
-  "courseValues": "Values",
-  "courseMean": [
-   "[\"Alpha\"] → \"Mean Alpha\"",
-   "[\"\"] → \"Mean \""
-  ],
-  "courseValued": "Millimetres with a value",
   "statistic": "Statistic",
   "captionOver": [
    "[\"Alpha\"] → \"drawn over Alpha\"",
@@ -1762,7 +1733,7 @@
    "notNifti": "This file is not a NIfTI image.",
    "surface": "This file holds values on the cortical surface (CIFTI, GIFTI or FreeSurfer), and Overlay reads volumes. If the analysis also saved this map as a volume, open that NIfTI file.",
    "mgz": "This is a FreeSurfer volume (MGH or MGZ). Convert it to NIfTI with mri_convert to open it here.",
-   "gzip": "This .gz file could not be decompressed; it may be truncated or damaged.",
+   "gzip": "This .gz file could not be decompressed. It may be truncated, damaged or compressed in several parts, as by bgzip. In the last case, decompress it and open it again.",
    "fileSize": [
     "[0,1] → \"This file is 0 bytes, over the limit of 1.\"",
     "[1,2] → \"This file is 1 bytes, over the limit of 2.\"",
@@ -3280,7 +3251,6 @@
   ],
   "note": "The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells. The densities reach the brain shown here by the name of the area, and are the same on both sides.",
   "failed": "The cell densities could not be downloaded.",
-  "retry": "Retry",
   "cellData": "Cells (EBRAINS)"
  },
  "statistics": {
@@ -3587,7 +3557,7 @@
    "placement": "This file’s qform and sform place the scan in two positions. Save it with one and open it again.",
    "segmentation": "The segmentation stopped partway. Try again, or in another browser.",
    "mgh": "This file is not a FreeSurfer MGH volume.",
-   "mghGzip": "This .mgz file could not be decompressed; it may be truncated or damaged.",
+   "mghGzip": "This .mgz file could not be decompressed. It may be truncated, damaged or compressed in several parts, as by bgzip. In the last case, decompress it and open it again.",
    "mghType": "This FreeSurfer volume’s voxel type is not one a scan is read from. mri_convert -odt float saves it as 32-bit floats.",
    "mghGrid": "This FreeSurfer volume states no valid orientation or voxel size, so it cannot be placed.",
    "dicomNone": "No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.",
@@ -4139,6 +4109,37 @@
    "[\"Alpha\",\"\"] → \"The file’s name gives the space Alpha. The map is read as .\"",
    "[\"\",\"Alpha\"] → \"The file’s name gives the space . The map is read as Alpha.\""
   ]
+ },
+ "mapCourse": {
+  "course": "Map over time",
+  "courseIntro": [
+   "[\"Alpha\"] → \"The mean of the non-zero points of Alpha in this region at each volume, before the threshold. Choose a point to draw that volume.\"",
+   "[\"\"] → \"The mean of the non-zero points of  in this region at each volume, before the threshold. Choose a point to draw that volume.\""
+  ],
+  "courseCounts": [
+   "[\"Alpha\",\"\"] → \"The mean is over the Alpha of the region’s  whole millimetres where this volume has a value.\"",
+   "[\"\",\"Alpha\"] → \"The mean is over the  of the region’s Alpha whole millimetres where this volume has a value.\""
+  ],
+  "courseLoading": "Reading the region’s volumes…",
+  "courseFailed": "The region’s course could not be read.",
+  "courseNone": "This region has no solid on the stage to read the map in.",
+  "courseEmpty": "The map has no value in this region.",
+  "courseLabel": [
+   "[\"Alpha\",\"\"] → \"Alpha in  over time\"",
+   "[\"\",\"Alpha\"] → \" in Alpha over time\""
+  ],
+  "courseValue": [
+   "[\"Alpha\",\"\"] → \"Alpha: \"",
+   "[\"\",\"Alpha\"] → \": Alpha\""
+  ],
+  "courseNoValue": "no value",
+  "courseTime": "Time",
+  "courseValues": "Values",
+  "courseMean": [
+   "[\"Alpha\"] → \"Mean Alpha\"",
+   "[\"\"] → \"Mean \""
+  ],
+  "courseValued": "Millimetres with a value"
  },
  "comparison": {
   "heading": [
@@ -4875,7 +4876,6 @@
   "clear": "Clear ruler",
   "outside": "Choose a point inside the plate.",
   "waiting": "Loading donor section…",
-  "retry": "Try again",
   "back": "Back",
   "frame": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha · donor  · Alpha\"",

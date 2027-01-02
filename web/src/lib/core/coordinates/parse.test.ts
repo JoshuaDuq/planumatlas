@@ -36,7 +36,14 @@ test('reads a table row that ends in a semicolon', () => {
 });
 
 test('a decimal comma cannot supply a missing axis in a semicolon-separated coordinate', () => {
-  for (const text of ['−42,5 ; ; 6 mm', '; 22,5 ; 6', '−42 ; 22,5 ;']) {
+  for (const text of [
+    '−42,5 ; ; 6 mm',
+    '; 22,5 ; 6',
+    '−42 ; 22,5 ;',
+    '−42,5 ; 22',
+    '-42 ; 22,5',
+    '(−42,5 ; 22) mm',
+  ]) {
     assert.equal(parseCoordinate(text), null, text);
   }
 });

@@ -12,7 +12,7 @@ import { rasToWorld } from './slices/coordinates.ts';
 const IN_SIGHT_M = 0.0015;
 
 export interface VisualAreasOptions {
-  atlas: Pick<BrainAtlas, 'showVisualAreas' | 'medialPair' | 'layers' | 'settings'>;
+  atlas: Pick<BrainAtlas, 'showVisualAreas' | 'visualFieldDrawn' | 'layers' | 'settings'>;
   camera: Camera;
   hostSize: () => Size;
   /** The nearest drawn surface along a ray, a cut's faces among them. */
@@ -66,7 +66,7 @@ export function createVisualAreas(options: VisualAreasOptions) {
 
     /** See `EngineVisualField.areaNames`. */
     names(): VisualAreaName[] {
-      if (!shown || !anchors || !atlas.medialPair) return [];
+      if (!shown || !anchors || !atlas.visualFieldDrawn) return [];
       camera.updateMatrixWorld();
       camera.getWorldPosition(eye);
       const { width, height } = options.hostSize();

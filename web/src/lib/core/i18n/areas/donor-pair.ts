@@ -24,7 +24,6 @@ export const en = {
   clear: 'Clear ruler',
   outside: 'Choose a point inside the plate.',
   waiting: 'Loading donor section…',
-  retry: 'Try again',
   back: 'Back',
   frame: (name: string, id: number, plane: string) => `${name} · donor ${id} · ${plane}`,
   distinct:
@@ -60,7 +59,6 @@ export const fr: typeof en = {
   clear: 'Effacer la mesure',
   outside: 'Choisissez un point dans la planche.',
   waiting: 'Chargement de la coupe…',
-  retry: 'Réessayer',
   back: 'Retour',
   frame: (name, id, plane) => `${name} · donneur ${id} · ${plane}`,
   distinct:

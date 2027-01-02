@@ -1,4 +1,4 @@
-import { Box3, Plane, SRGBColorSpace, Vector3 } from 'three';
+import { Plane, SRGBColorSpace, Vector3 } from 'three';
 import type { BufferGeometry, Mesh, MeshStandardMaterial, Raycaster } from 'three';
 import type {
   CutMode,
@@ -34,9 +34,10 @@ import type {
   Highlight,
   VolumeMetadata,
 } from '../tissues/gpu-sections.ts';
-import { centeredFrame, clippingPlane, rasToWorld, worldToRas } from './coordinates.ts';
+import { anatomyBounds, projectBounds } from './bounds.ts';
+import type { Bounds } from './bounds.ts';
+import { centeredFrame, clippingPlane } from './coordinates.ts';
 import type { Frame, Ras } from './coordinates.ts';
-import { worldBounds } from './region-at.ts';
 import { sampleSlice, windowSlice } from './sampling.ts';
 import type { SliceMap, SlicePaint, SliceSamples, SliceSelection } from './sampling.ts';
 import { loadVolume } from './volume.ts';
@@ -46,7 +47,6 @@ import type { SurfaceColor } from '../../types/index.ts';
 const MODES: readonly CutMode[] = ['off', 'sagittal', 'coronal', 'axial', 'oblique'];
 const OFFSET_AXIS = { sagittal: 0, coronal: 1, axial: 2, off: 2 } as const;
 
-type Bounds = [[number, number, number], [number, number, number]];
 type SectionsStatus = 'idle' | 'loading' | 'ready' | 'error';
 type SectionsErrorCode = 'asset-fetch' | 'asset-updated' | 'cut-failed';
 
@@ -117,22 +117,6 @@ function boxOf(volume: Volume): { min: Ras; max: Ras } {
   return box;
 }
 
-function projectBounds(bounds: Bounds, normal: Vector3): [number, number] {
-  const [min, max] = bounds;
-  const corners = [
-    [min[0], min[1], min[2]],
-    [min[0], min[1], max[2]],
-    [min[0], max[1], min[2]],
-    [min[0], max[1], max[2]],
-    [max[0], min[1], min[2]],
-    [max[0], min[1], max[2]],
-    [max[0], max[1], min[2]],
-    [max[0], max[1], max[2]],
-  ] as const;
-  const projections = corners.map(([x, y, z]) => x * normal.x + y * normal.y + z * normal.z);
-  return [Math.min(...projections), Math.max(...projections)];
-}
-
 /** A short name for a long text, FNV-1a: what a key needs of a whole palette. */
 function fingerprint(text: string): string {
   let hash = 0x811c9dc5;
@@ -184,6 +168,9 @@ export class BrainSections extends EventTarget {
   private pending: Promise<void> | null = null;
   private disposed = false;
   private requestNumber = 0;
+  /** The plane asked for while its anatomy loads, and when the latest request lands. */
+  private asked: CutMode | null = null;
+  private landed: Promise<void> = Promise.resolve();
   /** The cut atlases the build publishes, which `cutAtlasFor` chooses among. */
   private readonly published: ReadonlySet<string>;
   /** Where the crosshair starts, and stays until something is cut or sought elsewhere. */
@@ -266,7 +253,7 @@ export class BrainSections extends EventTarget {
         else {
           this.group.visible = false;
           // `setMode` has already reported the failure before rejecting.
-          this.setMode(this.state.mode).catch(() => {});
+          this.setMode(this.asked ?? this.state.mode).catch(() => {});
         }
       }
     };
@@ -346,30 +333,10 @@ export class BrainSections extends EventTarget {
     return [low[axis], high[axis]];
   }
 
-  /** The brain's box, with the shown cord's, in whole millimetres; null while no surface is loaded. */
-  private get anatomyBounds(): Bounds | null {
-    const layers = this.model.manifest.supplemental_layers ?? [];
-    const cord = this.model.state.spinalCordVisible && layers.find(({ id }) => id === 'pam50');
-    const box = new Box3();
-    for (const [id, { meshes }] of this.model.layers) {
-      if (layers.some((layer) => layer.id === id)) continue;
-      for (const mesh of meshes) box.union(worldBounds(mesh));
-    }
-    if (box.isEmpty()) return null;
-    if (cord) {
-      for (const corner of cord.bounds_ras_mm ?? []) box.expandByPoint(rasToWorld(corner as Ras));
-    }
-    // The z axis turns over between the two frames, so each end is read from both corners.
-    const [a, b] = [worldToRas(box.min), worldToRas(box.max)];
-    const end = (pick: (...values: number[]) => number, round: (value: number) => number) =>
-      a.map((value, axis) => round(pick(value, b[axis]!))) as [number, number, number];
-    return [end(Math.min, Math.floor), end(Math.max, Math.ceil)];
-  }
-
   /** The part of `offsetRange` where the plane meets the anatomy, which the position slider travels. */
   get anatomyRange(): [number, number] {
     const range = this.offsetRange;
-    const bounds = this.anatomyBounds;
+    const bounds = anatomyBounds(this.model);
     if (!bounds) return range;
     const [low, high] = projectBounds(bounds, this.frame.normal);
     return [Math.max(range[0], Math.floor(low)), Math.min(range[1], Math.ceil(high))];
@@ -520,18 +487,31 @@ export class BrainSections extends EventTarget {
 
   async setMode(mode: CutMode): Promise<void> {
     if (!MODES.includes(mode)) throw new Error(`Unknown cut mode: ${mode}`);
-    const request = ++this.requestNumber;
+    this.asked = mode;
+    this.landed = this.open(mode, ++this.requestNumber);
+    return this.landed;
+  }
+
+  private async open(mode: CutMode, request: number): Promise<void> {
     if (mode !== 'off') {
       try {
         await this.prepare();
       } catch (error) {
         // A load a newer request overtook is not the news: the newer one reports its own outcome.
-        if (request === this.requestNumber) this.report(error);
-        else this.settle();
+        if (request === this.requestNumber) {
+          this.asked = null;
+          this.report(error);
+        } else this.settle();
         throw error;
       }
     }
-    if (request !== this.requestNumber || this.disposed) return this.settle();
+    if (request !== this.requestNumber || this.disposed) {
+      this.settle();
+      // A change of the display asked for the same plane again: whoever chose it waits for that one.
+      if (this.asked === mode && !this.disposed) await this.landed;
+      return;
+    }
+    this.asked = null;
     this.state.mode = mode;
     this.update();
     if (mode !== 'off') this.tissues.solids.warm();

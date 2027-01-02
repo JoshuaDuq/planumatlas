@@ -14,22 +14,6 @@ export const en = {
   keyVolume: (title: string, at: string) => `${title} · ${at}`,
   captionVolume: (place: string, count: string, time: string | null) =>
     `volume ${place} of ${count}${time ? ` at ${time}` : ''}`,
-  course: 'Map over time',
-  courseIntro: (title: string) =>
-    `The mean of the non-zero points of ${title} in this region at each volume, before the threshold. Choose a point to draw that volume.`,
-  courseCounts: (valued: string, total: string) =>
-    `The mean is over the ${valued} of the region’s ${total} whole millimetres where this volume has a value.`,
-  courseLoading: 'Reading the region’s volumes…',
-  courseFailed: 'The region’s course could not be read.',
-  courseNone: 'This region has no solid on the stage to read the map in.',
-  courseEmpty: 'The map has no value in this region.',
-  courseLabel: (title: string, region: string) => `${title} in ${region} over time`,
-  courseValue: (at: string, value: string) => `${at}: ${value}`,
-  courseNoValue: 'no value',
-  courseTime: 'Time',
-  courseValues: 'Values',
-  courseMean: (statistic: string | null) => `Mean ${statistic ?? 'value'}`,
-  courseValued: 'Millimetres with a value',
   statistic: 'Statistic',
   captionOver: (title: string) => `drawn over ${title}`,
   captionMinVoxels: (count: string) => `clusters of ${count} voxels or more`,
@@ -62,7 +46,7 @@ export const en = {
     surface:
       'This file holds values on the cortical surface (CIFTI, GIFTI or FreeSurfer), and Overlay reads volumes. If the analysis also saved this map as a volume, open that NIfTI file.',
     mgz: 'This is a FreeSurfer volume (MGH or MGZ). Convert it to NIfTI with mri_convert to open it here.',
-    gzip: 'This .gz file could not be decompressed; it may be truncated or damaged.',
+    gzip: 'This .gz file could not be decompressed. It may be truncated, damaged or compressed in several parts, as by bgzip. In the last case, decompress it and open it again.',
     fileSize: (size: number, limit: number) =>
       `This file is ${grouped(size)} bytes, over the limit of ${grouped(limit)}.`,
     declared: (size: number, limit: number) =>
@@ -132,23 +116,6 @@ export const fr: typeof en = {
   keyVolume: (title: string, at: string) => `${title} · ${at}`,
   captionVolume: (place: string, count: string, time: string | null) =>
     `volume ${place} sur ${count}${time ? ` à ${time}` : ''}`,
-  course: 'Carte dans le temps',
-  courseIntro: (title: string) =>
-    `La moyenne des points non nuls de ${title} dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.`,
-  courseCounts: (valued: string, total: string) =>
-    `La moyenne porte sur les ${valued} des ${total} millimètres entiers de la région où ce volume a une valeur.`,
-  courseLoading: 'Lecture des volumes de la région…',
-  courseFailed: 'Le décours de la région n’a pas pu être lu.',
-  courseNone: 'Cette région n’a pas de solide sur la scène où lire la carte.',
-  courseEmpty: 'La carte n’a aucune valeur dans cette région.',
-  courseLabel: (title: string, region: string) => `${title} dans ${region} au fil du temps`,
-  courseValue: (at: string, value: string) => `${at} : ${value}`,
-  courseNoValue: 'aucune valeur',
-  courseTime: 'Temps',
-  courseValues: 'Valeurs',
-  courseMean: (statistic: string | null) =>
-    `${statistic ?? 'Valeur'} moyen${statistic ? '' : 'ne'}`,
-  courseValued: 'Millimètres avec une valeur',
   statistic: 'Statistique',
   captionOver: (title: string) => `affichée par-dessus ${title}`,
   captionMinVoxels: (count: string) => `amas de ${count} voxels ou plus`,
@@ -181,7 +148,7 @@ export const fr: typeof en = {
     surface:
       'Ce fichier contient des valeurs sur la surface du cortex (CIFTI, GIFTI ou FreeSurfer), et Superposition lit des volumes. Si l’analyse a aussi enregistré cette carte sous forme de volume, ouvrez ce fichier NIfTI.',
     mgz: 'Ceci est un volume FreeSurfer (MGH ou MGZ). Convertissez-le en NIfTI avec mri_convert pour l’ouvrir ici.',
-    gzip: 'Ce fichier .gz n’a pas pu être décompressé ; il est peut-être tronqué ou endommagé.',
+    gzip: 'Ce fichier .gz n’a pas pu être décompressé. Il est peut-être tronqué, endommagé ou compressé en plusieurs parties, comme par bgzip. Dans ce dernier cas, décompressez-le et ouvrez-le de nouveau.',
     fileSize: (size: number, limit: number) =>
       `Ce fichier fait ${grouped(size)} octets, au-delà de la limite de ${grouped(limit)}.`,
     declared: (size: number, limit: number) =>

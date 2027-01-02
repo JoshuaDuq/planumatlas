@@ -110,6 +110,7 @@ function build({ announce }: { announce: boolean }) {
           openLandmark: async () => true,
           holdRoute() {},
           routeOpacity: () => null,
+          readerOpacity: (opacity) => opacity,
           revealInTree() {},
           showDetail() {},
           showTracts: async () => {},

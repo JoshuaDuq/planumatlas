@@ -164,6 +164,9 @@ CORTEX = "nextbrain:left:2005", "nextbrain:left:2017"
 @pytest.mark.parametrize(("field", "message"), [
     ("voxel_count", "Cut-only region voxel count disagrees: "),
     ("networks", "Cut-only region network composition disagrees: "),
+    *((field, f"Cut-only region metadata disagrees: {CORTEX[0]} {field}")
+      for field in ("label", "source_name", "source_published_name")),
+    ("segmentation_volume_mm3", f"Cut-only region volume disagrees: {CORTEX[0]}"),
 ])
 def test_exchanged_values_of_two_regions_drawn_only_on_cuts_are_refused(field, message, nextbrain_source, monkeypatch):
     # Recomputing the shares takes seconds; the published ones stand in for them.
@@ -177,6 +180,22 @@ def test_exchanged_values_of_two_regions_drawn_only_on_cuts_are_refused(field, m
 
     with pytest.raises(ValueError, match=message):
         validate.validate_nextbrain_regions(CONFIG, cut_only(change), nextbrain_source)
+
+
+def test_a_region_drawn_only_on_cuts_on_the_other_side_is_refused(nextbrain_source, monkeypatch):
+    monkeypatch.setattr(nextbrain, "cortical_network_compositions", lambda *_: {})
+    regions = cut_only(lambda regions: regions[CORTEX[0]].update(hemisphere="right"))
+    with pytest.raises(ValueError, match=f"Cut-only region metadata disagrees: {CORTEX[0]} hemisphere"):
+        validate.validate_nextbrain_regions(CONFIG, {CORTEX[0]: regions[CORTEX[0]]}, nextbrain_source)
+
+
+def test_a_source_checksum_the_build_did_not_read_is_refused():
+    provenance = validate.verify_sources(CONFIG)
+    validate.validate_provenance(MANIFEST, provenance)
+    altered = copy.deepcopy(MANIFEST)
+    altered["provenance"]["sources"][0]["sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="provenance differs from data/sources.json"):
+        validate.validate_provenance(altered, provenance)
 
 
 def test_terms_moved_to_the_next_region_are_refused(tmp_path):

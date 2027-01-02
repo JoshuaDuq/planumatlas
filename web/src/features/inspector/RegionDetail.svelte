@@ -365,16 +365,12 @@
     moreRow?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   // The research data is one closed row; a section inside that opens itself (a linked stroke case, the
-  // reader's map) opens it.
+  // reader's map) opens it. A section drawn again still open, for another region, does not.
   let researchOpen = $state(false);
   $effect(() => {
     if (sectionRequest.for(region?.id)) researchOpen = true;
   });
   let limitsOpen = $state(false);
-  function onResearchToggle(event: Event) {
-    const details = event.target as HTMLDetailsElement;
-    if (details.open && details.parentElement?.closest('details')) researchOpen = true;
-  }
   // No more than the most a set holds: the toggle stays in reach, says why, and adds nothing.
   const highlightBlocked = $derived(Boolean(highlight?.full && !highlight.pressed));
   const hints = $derived({
@@ -635,12 +631,7 @@
   {/if}
 </div>
 <div class="region-detail region-research">
-  <!-- `toggle` does not bubble, so a section opening inside is heard on the way down. -->
-  <div
-    class="region-index evidence-section"
-    data-index="research"
-    ontogglecapture={onResearchToggle}
-  >
+  <div class="region-index evidence-section" data-index="research">
     <Disclosure variant="section" summary={copy.researchIndex} bind:open={researchOpen}>
       {#if BoundarySection}
         <BoundarySection

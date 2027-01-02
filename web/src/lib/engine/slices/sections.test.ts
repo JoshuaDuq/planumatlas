@@ -113,6 +113,31 @@ test('the position slider travels the loaded anatomy; the cord counts only while
   sections.dispose();
 });
 
+test('a plane chosen while an atlas loads is drawn after the display changes, for whoever chose it', async () => {
+  const { model, tissues, sections } = fixture();
+  await sections.setMode('coronal');
+  const loads: (() => void)[] = [];
+  tissues.load = (atlas: string) =>
+    new Promise<void>((done) => {
+      loads.push(() => {
+        tissues.layers.set(atlas, {});
+        done();
+      });
+    });
+  model.state = { ...model.state, atlas: 'hcp-mmp' };
+  model.dispatchEvent(new Event('change'));
+  const drawn = sections.setMode('sagittal').then(() => sections.state.mode);
+  model.state = { ...model.state, hemisphere: 'left' };
+  model.dispatchEvent(new Event('change'));
+  // The load the display's change waits on is the last to end.
+  const last = loads.pop()!;
+  for (const end of loads) end();
+  await new Promise((turn) => setTimeout(turn));
+  last();
+  assert.equal(await drawn, 'sagittal');
+  sections.dispose();
+});
+
 test('a later appearance choice wins while MRI is loading', async () => {
   const { model, tissues, sections } = fixture();
   let finish: (value?: unknown) => void = () => {};

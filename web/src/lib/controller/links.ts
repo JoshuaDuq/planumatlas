@@ -135,6 +135,8 @@ export interface LinkHooks {
   holdRoute(circuit: Circuit): void;
   /** The reader's own cortex opacity, while the whole route on screen sees through it. */
   routeOpacity(): number | null;
+  /** The reader's own cortex opacity behind the see-through one Tracts set; any other comes back as it is. */
+  readerOpacity(opacity: number): number;
   /** Open the tree branch that holds a region. */
   revealInTree(id: string): void;
   /** Show the workspace's detail, without raising a phone's sheet over the camera. */
@@ -289,7 +291,9 @@ export function createLinks({
     regions: model.regions,
     gatherers: gatherersAt(model.regions, 'nextbrain'),
     deficits: new Set(clinical.search('', 'en').map((deficit) => deficit.id)),
-    circuits: new Map(circuits.all.map((circuit) => [circuit.id, circuit.steps.length])),
+    circuits: new Map(
+      circuits.all.map((circuit) => [circuit.id, circuit.steps.map(({ id }) => id)]),
+    ),
     maps: new Set([
       ...(model.manifest.retinotopy ? ['visual-field'] : []),
       ...(model.manifest.body_map ? ['body-map'] : []),
@@ -404,18 +408,19 @@ export function createLinks({
       selectedDeficit: explorer === 'deficits' ? current.selectedDeficit : null,
       ...cutState(),
       circuit,
-      circuitStep: circuit ? current.lesson.step : 0,
+      circuitStep: circuit ? circuits.get(circuit).steps[current.lesson.step]!.id : null,
       circuitRoute: circuit ? current.lesson.route : false,
       circuitMap: map,
       mapDot: map ? current.lesson.dot! : null,
       orbit: camera.orbitLink(),
       mriWindow: sections.mriWindowLink(),
-      // The see-through cortex the drawn streamlines, stroke cases or route asked for comes back with them.
-      cortexOpacity:
+      // The see-through cortex the tracts, stroke cases or route asked for comes back with them.
+      cortexOpacity: hooks.readerOpacity(
         lesion.heldOpacity ??
-        strokeCases.heldOpacity ??
-        (circuit && current.lesson.route ? hooks.routeOpacity() : null) ??
-        current.cortexOpacity,
+          strokeCases.heldOpacity ??
+          (circuit && current.lesson.route ? hooks.routeOpacity() : null) ??
+          current.cortexOpacity,
+      ),
       surfaceColor: strokeCases.heldColor ?? userMap.heldColor ?? current.surfaceColor,
       // A coordinate's sphere travels as the coordinate; its landing is the field's to find again.
       lesion:
@@ -461,7 +466,7 @@ export function createLinks({
       set.internalVisible = false;
     } else if (circuit) {
       const { steps } = circuits.get(circuit);
-      const landmark = circuitRoute ? null : steps[circuitStep!]!;
+      const landmark = circuitRoute ? null : steps.find(({ id }) => id === circuitStep)!;
       if (landmark) {
         const { hemisphere, kind } = model.regions.get(landmark.region)!;
         set.view = landmark.view;
@@ -761,7 +766,8 @@ export function createLinks({
       if (left?.hidInternal) hooks.keepInternalHidden();
       if (valid.circuit) {
         lesson.start(valid.circuit);
-        lesson.go(valid.circuitStep ?? 0);
+        const { steps } = circuits.get(valid.circuit);
+        if (valid.circuitStep) lesson.go(steps.findIndex(({ id }) => id === valid.circuitStep));
       } else if (valid.circuitMap) {
         // The link carries the map's own scene; the map comes back over it, on its dot.
         if (valid.circuitMap === 'visual-field') {

@@ -1,7 +1,9 @@
 import { afterEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { AssetError } from '../../lib/core/assets/published-assets.ts';
 import type { CorticalLayers } from '../../lib/core/catalog/cortical-layers.ts';
+import { t } from '../../lib/core/i18n/index.ts';
 import { createCorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
 import { expectAxeClean } from '../../lib/ui/a11y-test-support.ts';
 import type { Region } from '../../lib/types/index.ts';
@@ -103,7 +105,7 @@ test('INSP-58 · a Julich-Brain area downloads the densities once and lists its 
 
 test('INSP-58 · a failed download says so and Retry asks again', async () => {
   const { store, asked, answer } = await shown(MOTOR);
-  answer(new Error('offline'));
+  answer(new AssetError('asset-fetch', 'offline'));
   await expect.poll(() => store.state.status).toBe('error');
   details()!.open = true;
   expect(text(details()!)).toContain('The cell densities could not be downloaded.');
@@ -112,4 +114,13 @@ test('INSP-58 · a failed download says so and Retry asks again', async () => {
   answer(published);
   await expect.poll(() => store.data).not.toBeNull();
   expect(text(details()!.querySelector('summary')!)).toBe('Cell density by layer (BigBrain)');
+});
+
+test('densities replaced by a newer version of the site offer Reload', async () => {
+  const { store, answer } = await shown(MOTOR);
+  answer(new AssetError('asset-updated', 'replaced'));
+  await expect.poll(() => store.state.status).toBe('error');
+  details()!.open = true;
+  expect(text(details()!.querySelector('[role=alert]')!)).toBe(t('en', 'errors').updated);
+  expect([...details()!.querySelectorAll('button')].map(text)).toEqual([t('en', 'errors').reload]);
 });

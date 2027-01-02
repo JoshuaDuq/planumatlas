@@ -56,6 +56,12 @@
     } else dialog.close();
   });
 
+  // Taken off the page while open, as when a followed link replaces the scene, it is closed: the owner's
+  // flag would open it by itself on the next visit.
+  $effect(() => () => {
+    open = false;
+  });
+
   // Fires for Escape, the close button and `open = false` alike, a task after the element closed.
   function onclose(event: Event) {
     // `open` already follows the request (`oncancel`, the close button), so the owner may have

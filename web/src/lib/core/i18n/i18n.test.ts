@@ -168,6 +168,7 @@ test('every area file is composed into both languages, once', () => {
           'neurovault',
           'overlayPopover',
           'overlayTable',
+          'mapCourse',
           'comparison',
           'lesion',
           'provenance',

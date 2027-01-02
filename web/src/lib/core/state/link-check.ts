@@ -16,8 +16,8 @@ export interface KnownLinkIds {
   /** Curated functions, searched terms, the overview and comparisons of them. */
   functions: Pick<ReadonlySet<string>, 'has'>;
   deficits: ReadonlySet<string>;
-  /** Each circuit's step count. */
-  circuits: ReadonlyMap<string, number>;
+  /** Each circuit's landmarks, in the tour's order. */
+  circuits: ReadonlyMap<string, readonly string[]>;
   /** The interactive maps this anatomy can show. */
   maps: ReadonlySet<string>;
   spinalCord: boolean;
@@ -105,8 +105,13 @@ export function checkLink(
   if ('atlasBorders' in state && !known.borders.get(shown)?.has(state.atlasBorders!)) {
     reject('atlasBorders');
   }
-  if ('circuitStep' in state && !(state.circuitStep! < (known.circuits.get(state.circuit!) ?? 0))) {
-    reject('circuitStep');
+  if (state.circuitStep) {
+    const landmarks = known.circuits.get(state.circuit!) ?? [];
+    const named = landmarks.includes(state.circuitStep)
+      ? state.circuitStep
+      : landmarks[Number(state.circuitStep) - 1];
+    if (named) state.circuitStep = named;
+    else reject('circuitStep');
   }
   if ('circuitRoute' in state && !state.circuit) reject('circuitRoute');
   // A map opens in place of a lesson, and its dot means nothing without it.

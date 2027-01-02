@@ -677,6 +677,30 @@ describe('the visual field map', () => {
   });
 });
 
+describe('a cut over the visual field map', () => {
+  const closeCut = () =>
+    userEvent.click(page.getByRole('button', { name: 'Close section and show the whole brain' }));
+  const framed = () => engine.calls.filter((call) => call.method === 'frameLandmark').length;
+
+  test('closing it puts the map’s scene back; with no map the view stays', async () => {
+    await boot();
+    await userEvent.click(page.getByRole('button', { name: 'Section', exact: true }));
+    await userEvent.click(page.getByRole('button', { name: 'Coronal', exact: true }));
+    await closeCut();
+    await vi.waitFor(() => expect(engine.sections.active).toBe(false));
+    expect(framed()).toBe(0);
+    app.session.setExplorer('circuits');
+    app.world!.lesson.openMap('visual-field', { x: 2, y: 2, radius: 1 });
+    await userEvent.click(page.getByRole('button', { name: 'Section', exact: true }));
+    await userEvent.click(page.getByRole('button', { name: 'Coronal', exact: true }));
+    await vi.waitFor(() => expect(engine.sections.active).toBe(true));
+    expect(framed()).toBe(0);
+    await closeCut();
+    await vi.waitFor(() => expect(framed()).toBe(1));
+    expect(engine.sections.active).toBe(false);
+  });
+});
+
 describe('the lobe key', () => {
   test('a camera preset, a selection or a moved cut walks no region for it; a hidden region, the language or the atlas does', async () => {
     await boot();

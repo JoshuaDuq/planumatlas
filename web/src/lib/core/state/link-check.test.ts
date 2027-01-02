@@ -30,7 +30,7 @@ const known: KnownLinkIds = {
   ]),
   functions: new Set(['all', 'language']),
   deficits: new Set(['aphasia']),
-  circuits: new Map([['visual', 4]]),
+  circuits: new Map([['visual', ['chiasm', 'tract', 'lgn', 'v1']]]),
   maps: new Set(['visual-field']),
   spinalCord: true,
   // The left bundle while the sphere reaches the left of the midline.
@@ -48,7 +48,7 @@ const check = (hash: string, published = known) => {
 test('a link naming only what this anatomy publishes passes whole', () => {
   const hash =
     '#atlas=hcp-mmp&detail=aseg&view=left&colors=cab-np&region=destrieux:left:29' +
-    '&isolate=aseg:left:17&hidden=destrieux:left:medial-wall&tab=circuits&function=language&deficit=aphasia&circuit=visual&step=4';
+    '&isolate=aseg:left:17&hidden=destrieux:left:medial-wall&tab=circuits&function=language&deficit=aphasia&circuit=visual&step=v1';
   const { state, rejected } = check(hash);
   assert.deepEqual(rejected, []);
   assert.deepEqual(state, decodeState(hash).state);
@@ -115,7 +115,10 @@ test('focus needs a selected region that exists', () => {
 test('a lesson step must exist in its circuit', () => {
   assert.deepEqual(check('#circuit=visual&step=5').rejected, ['step']);
   assert.deepEqual(check('#step=2').rejected, ['step']);
-  assert.equal(check('#circuit=visual&step=4').state.circuitStep, 3);
+  assert.deepEqual(check('#circuit=visual&step=elsewhere').rejected, ['step']);
+  assert.deepEqual(check('#circuit=visual&step=0').rejected, ['step']);
+  assert.equal(check('#circuit=visual&step=lgn').state.circuitStep, 'lgn');
+  assert.equal(check('#circuit=visual&step=4').state.circuitStep, 'v1', 'a link made with numbers');
 });
 
 test('a whole route needs its circuit', () => {
@@ -129,7 +132,9 @@ test('links to withdrawn tours reject only the circuit and step while retained p
   const archived = readRepoYaml<CircuitData>('data/archived-circuit-tours.yaml');
   const published = {
     ...known,
-    circuits: new Map(active.circuits.map((circuit) => [circuit.id, circuit.steps.length])),
+    circuits: new Map(
+      active.circuits.map((circuit) => [circuit.id, circuit.steps.map(({ id }) => id)]),
+    ),
   };
   for (const circuit of archived.circuits) {
     const link = decodeState(`#tab=circuits&circuit=${circuit.id}&step=1&lang=fr`).state;
@@ -138,8 +143,12 @@ test('links to withdrawn tours reject only the circuit and step while retained p
     assert.deepEqual(result.state, { explorer: 'circuits', lang: 'fr' });
   }
   for (const circuit of active.circuits) {
-    const link = decodeState(`#tab=circuits&circuit=${circuit.id}&step=1`).state;
-    assert.deepEqual(checkLink(link, published), { state: link, rejected: [], missing: [] });
+    for (const [index, { id }] of circuit.steps.entries()) {
+      const named = decodeState(`#tab=circuits&circuit=${circuit.id}&step=${id}`).state;
+      const numbered = decodeState(`#tab=circuits&circuit=${circuit.id}&step=${index + 1}`).state;
+      assert.deepEqual(checkLink(named, published), { state: named, rejected: [], missing: [] });
+      assert.deepEqual(checkLink(numbered, published).state, named);
+    }
   }
 });
 
