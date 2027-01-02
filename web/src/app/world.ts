@@ -368,6 +368,7 @@ export async function composeWorld(
       render: flushSync,
       lesion,
       strokeCases,
+      userMap,
       // Read once both exist: the anatomy commands take the excursions' entry points.
       selectionIntent: () => anatomy.selectionIntent,
     });

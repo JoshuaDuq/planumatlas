@@ -14,9 +14,15 @@ import { prepareCircuitMri, showCircuitLandmark } from './navigation/learning.ts
 
 /** Captures and puts back a whole scene, which the link restore owns. */
 export interface SceneReader {
-  capture(): ReaderState;
-  apply(target: ReaderState, current: () => boolean): Promise<ReaderFailure[]>;
+  capture(): HeldScene;
+  apply(target: HeldScene, current: () => boolean): Promise<ReaderFailure[]>;
 }
+
+/** A scene with the reader's own cortex opacity and colour, and what was drawn over them. */
+export type HeldScene = ReaderState & {
+  /** The stroke cases drawn, and the opacity and colour that they, a lesion's tract or a map had set. */
+  held?: Pick<ReaderState, 'cortexOpacity' | 'surfaceColor'> & { cases: readonly string[] };
+};
 
 /** What the workspace and the phone sheet do when the controller opens a profile or a list. */
 export interface Shell {
@@ -58,6 +64,7 @@ export function createLessons({
   circuits,
   commands,
   reader,
+  clearCases,
   shell,
   mri,
   chooseExplorer,
@@ -77,6 +84,8 @@ export function createLessons({
     'begin' | 'download' | 'openRegion' | 'revealRegions' | 'prepareCut' | 'fail' | 'showSpinalCord'
   >;
   reader: SceneReader;
+  /** Takes the stroke cases off the stage, which a lesson's scene is not drawn under. */
+  clearCases: () => void;
   shell: Shell;
   mri: MriDialog;
   chooseExplorer: (value: Explorer) => void;
@@ -99,14 +108,14 @@ export function createLessons({
   let crosshairLeftAt = sections.opening;
   // The scene before the open lesson, put back when the reader leaves it. Null for a lesson a link
   // opened on its landmark: that scene is the link's own.
-  let beforeLesson: ReaderState | null = null;
+  let beforeLesson: HeldScene | null = null;
   // A shared link can be the lesson's own scene. While a new landmark loads, Back can still
   // restore the one the reader actually saw, including the atlas under its selection.
   let pendingStep: {
-    before: ReaderState;
+    before: HeldScene;
     routeOpacity: number | null;
     current: () => boolean;
-    catalogue?: { held: ReaderState | null; changed: boolean };
+    catalogue?: { held: HeldScene | null; changed: boolean };
   } | null = null;
   // A step of the open lesson said what it changed, so leaving it says the scene came back.
   let changesSaid = false;
@@ -268,10 +277,12 @@ export function createLessons({
   }
 
   /** The scene a lesson opens over, unless one is already open and holds it. Focus ends with it. */
-  function rememberBeforeLesson(scene?: ReaderState) {
+  function rememberBeforeLesson(scene?: HeldScene) {
     if (!lesson.state.circuit && !lesson.state.map) {
       beforeLesson = scene ?? reader.capture();
       changesSaid = false;
+      // Not left to the selection's clearing, which comes after the lesson has read the cortex's opacity.
+      clearCases();
     }
     if (model.settings.focused) model.setFocused(false);
   }
@@ -307,6 +318,8 @@ export function createLessons({
     }
     if (catalogue && visible.selectedRegion === before.selectedRegion && !visible.focused)
       visible.focused = before.focused;
+    // So are the stroke cases, which the circuit took off as it opened.
+    if (catalogue && before.held) visible.held = before.held;
     return visible;
   }
 
@@ -411,7 +424,7 @@ export function createLessons({
     },
 
     /** The scene a lesson holds for its landmark, taken: an excursion that ends the lesson keeps it. */
-    takeBeforeLesson(): ReaderState | null {
+    takeBeforeLesson(): HeldScene | null {
       const before = beforeLesson;
       beforeLesson = null;
       changesSaid = false;

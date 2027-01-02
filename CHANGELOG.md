@@ -129,6 +129,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- **Restore**, and leaving a circuit or map, draw the stroke cases again over the colours and cortex opacity
+  chosen before them.
+- On a slow connection, the atlas or internal anatomy chosen last no longer waits for the ones chosen before
+  it.
 - The caption of a saved image names only the atlas and the internal anatomy drawn. It also states an exploded
   view, hidden parts and the PAM50 spinal cord.
 - CSV tables exported on the MNI template state the scale at which the template is drawn, in `drawn_scale` or,

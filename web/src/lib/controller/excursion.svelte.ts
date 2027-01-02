@@ -22,20 +22,20 @@ import type { CircuitCatalog } from '../core/learning/catalog.ts';
 import { revealNotice, revealSettings as settingsOf } from '../core/panels/clinical.ts';
 import type { RevealSettings } from '../core/panels/clinical.ts';
 import { createInvolvement } from '../core/panels/related.ts';
-import type { ReaderState } from '../core/state/reader-state.ts';
 import { clinicalDetail, showClinicalRegions } from '../core/state/clinical-navigation.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import type { AppContext } from './context.ts';
 import { DEFAULT_DISPLAY } from '../state/display-state.ts';
 import type { PreparedDisplay } from '../state/display-state.ts';
 import { createLessons } from './lesson.ts';
-import type { MriDialog, SceneReader, Shell } from './lesson.ts';
+import type { HeldScene, MriDialog, SceneReader, Shell } from './lesson.ts';
 import type { EngineModel } from '../engine/api.ts';
 import { improvable, showsMuchMore } from '../engine/sight.ts';
 import type { LesionStore } from '../state/lesion.svelte.ts';
 import { visibilityOf } from '../core/catalog/visibility.ts';
 import { paintKind } from '../core/state/paint.ts';
 import type { StrokeCasesStore } from '../state/stroke-cases.svelte.ts';
+import type { UserMapStore } from '../state/user-map.svelte.ts';
 import type { ViewStore } from '../state/view.svelte.ts';
 import { createExplorerChoice, createModes } from './modes.ts';
 import type { Explorer, Language } from '../types/index.ts';
@@ -92,6 +92,7 @@ export interface ExcursionDeps {
   render: () => void;
   lesion: Pick<LesionStore, 'sphere' | 'selectedTract' | 'clearTract' | 'heldOpacity'>;
   strokeCases: Pick<StrokeCasesStore, 'chosen' | 'show' | 'clear' | 'heldOpacity' | 'heldColor'>;
+  userMap: Pick<UserMapStore, 'heldColor' | 'holdsColor'>;
   /** The anatomy commands' count of the reader's region choices, clearing included. */
   selectionIntent: () => number;
 }
@@ -108,13 +109,14 @@ export function createExcursions(
     clinical,
     circuits,
     commands,
-    reader,
+    reader: wholeScene,
     shell,
     mri,
     panels,
     render,
     lesion,
     strokeCases,
+    userMap,
     selectionIntent,
   }: ExcursionDeps,
 ) {
@@ -147,14 +149,11 @@ export function createExcursions(
   // The scene before this excursion's first function or deficit. Kept until it is restored or the
   // function or deficit closes, so Restore returns there whatever was changed since, as its label says.
   let beforeExcursion = $state.raw<{
-    scene: ReaderState;
+    scene: HeldScene;
     restoreRow?: (() => Promise<boolean>) | undefined;
   } | null>(null);
   // The tab that scene was shown in, which Restore returns to with it.
   let excursionOrigin: Explorer | null = null;
-  // The stroke cases that scene showed. The excursion clears them, giving back the display they found,
-  // and Restore draws them again over it.
-  let casesBefore: readonly string[] = [];
   // The deficit in front hid the internal anatomy that covers its regions. Leaving it gives that back,
   // unless the reader has shown it since: hidden after that, it is their own choice.
   let hidInternal = false;
@@ -164,7 +163,7 @@ export function createExcursions(
     if (internalVisible) hidInternal = false;
   });
   // The scenes kept meanwhile: with one put back, it is the deficit that hides it again.
-  const hidIn = new WeakSet<ReaderState>();
+  const hidIn = new WeakSet<HeldScene>();
   // It came back while the deficit stays open, which is drawn anew when its tab is next in front.
   let internalBack = false;
   // The display the open lesson's step or route set on the stage, which its readout and reset start from.
@@ -184,6 +183,46 @@ export function createExcursions(
     }
     explorerChoice.chooseExplorer(value);
   }
+  /** The scenes every command holds and puts back: the reader's own display, and what was drawn over it. */
+  const reader: SceneReader = {
+    capture() {
+      const scene = wholeScene.capture();
+      const { cortexOpacity, surfaceColor } = scene;
+      const cases = strokeCases.chosen;
+      const own = {
+        cortexOpacity: strokeCases.heldOpacity ?? lesion.heldOpacity ?? cortexOpacity,
+        surfaceColor: strokeCases.heldColor ?? userMap.heldColor ?? surfaceColor,
+      };
+      if (!cases.length && own.cortexOpacity === cortexOpacity && own.surfaceColor === surfaceColor)
+        return scene;
+      return { ...scene, ...own, held: { cortexOpacity, surfaceColor, cases } };
+    },
+    /**
+     * Cases still drawn as they were keep what they hold; any others are taken off, and the scene's
+     * own drawn again over the reader's display.
+     */
+    async apply(scene, current) {
+      const { held } = scene;
+      const cases = held?.cases ?? [];
+      const kept = cases.length > 0 && strokeCases.chosen === cases;
+      if (!kept) clearCases();
+      const target = held
+        ? {
+            ...scene,
+            // A tract or map still drawn holds the display by itself.
+            ...((kept || lesion.selectedTract) && { cortexOpacity: held.cortexOpacity }),
+            ...((kept || userMap.holdsColor) && { surfaceColor: held.surfaceColor }),
+          }
+        : scene;
+      const failures = await wholeScene.apply(target, current);
+      if (!current() || !cases.length || strokeCases.chosen === cases) return failures;
+      // The selection ended on the way, as where the scene hides the region in front, and the cases with it.
+      if (kept) return reader.apply(scene, current);
+      strokeCases.show(cases);
+      return failures;
+    },
+  };
+
   const lessons = createLessons({
     engine,
     session,
@@ -191,6 +230,7 @@ export function createExcursions(
     circuits,
     commands,
     reader: { ...reader, capture: () => withInternal(reader.capture()) },
+    clearCases,
     shell,
     mri,
     chooseExplorer,
@@ -237,32 +277,21 @@ export function createExcursions(
     });
   }
 
-  /** The scene in front, over the display its cases found rather than the see-through one they hold. */
-  function sceneUnderCases(): ReaderState {
-    const scene = reader.capture();
-    if (!strokeCases.chosen.length) return scene;
-    return {
-      ...scene,
-      cortexOpacity: strokeCases.heldOpacity ?? scene.cortexOpacity,
-      surfaceColor: strokeCases.heldColor ?? scene.surfaceColor,
-    };
-  }
-
   function showInternalAgain() {
     if (hidInternal) model.setInternalVisible(true);
   }
 
   /** A scene to come back to after the deficit, with the internal anatomy it hid. */
-  const withInternal = (scene: ReaderState): ReaderState =>
+  const withInternal = (scene: HeldScene): HeldScene =>
     hidInternal ? { ...scene, internalVisible: true } : scene;
 
   /** A scene to come back to with the deficit still open. */
-  function keepOpen(scene: ReaderState): ReaderState {
+  function keepOpen(scene: HeldScene): HeldScene {
     if (hidInternal) hidIn.add(scene);
     return scene;
   }
 
-  function reopened(scene: ReaderState) {
+  function reopened(scene: HeldScene) {
     hidInternal = hidIn.has(scene) && !model.settings.internalVisible;
   }
 
@@ -273,19 +302,17 @@ export function createExcursions(
 
   /** The scene an excursion leaves, and its tab, held once: later steps of the excursion keep the first. */
   function holdBeforeExcursion(
-    fromLesson: ReaderState | null = null,
+    fromLesson: HeldScene | null = null,
     restoreRow?: () => Promise<boolean>,
   ) {
     if (beforeExcursion) return;
     excursionOrigin = fromLesson ? 'circuits' : session.state.explorer;
-    casesBefore = fromLesson ? [] : [...strokeCases.chosen];
-    // Restore draws the cases again over the display they found, not the one they hold.
     beforeExcursion = {
       restoreRow: fromLesson ? undefined : restoreRow,
-      scene: fromLesson ?? withInternal(sceneUnderCases()),
+      scene: fromLesson ?? withInternal(reader.capture()),
     };
     // Not left to the selection's clearing: an excursion that keeps the selection would keep them.
-    if (casesBefore.length) strokeCases.clear();
+    clearCases();
   }
 
   /** A function or deficit ends Focus, once the scene Restore returns to has it. */
@@ -327,7 +354,6 @@ export function createExcursions(
     // The function or deficit in front opened the excursion, so the view from before it has it closed.
     if (excursion === 'functions') session.setFunction(null);
     else session.setDeficit(null);
-    if (casesBefore.length) strokeCases.show(casesBefore);
     session.notify({ kind: 'info', text: t(lang(), 'clinical').stageRestored });
     render();
     return true;
@@ -352,13 +378,11 @@ export function createExcursions(
    */
   async function putBack({ confirm }: { confirm: boolean }): Promise<void> {
     const current = commands.begin();
-    clearCases();
     const failures = await reader.apply(beforeExcursion!.scene, current);
     if (!current()) return;
     beforeExcursion = null;
     excursionOrigin = null;
     hidInternal = false;
-    if (casesBefore.length) strokeCases.show(casesBefore);
     // Drawn first, so the workspace has drilled into the restored selection before the list replaces it.
     render();
     shell.showList();
@@ -654,9 +678,8 @@ export function createExcursions(
   }
 
   /** Return from a region to the map as it was read, keeping the earlier excursion available. */
-  async function restoreDeficitView(scene: ReaderState): Promise<boolean> {
+  async function restoreDeficitView(scene: HeldScene): Promise<boolean> {
     const current = commands.begin();
-    clearCases();
     const failures = await reader.apply(scene, current);
     if (!current()) return false;
     if (failures.length) {
@@ -852,7 +875,12 @@ export function createExcursions(
     openFunctionMri,
     openDeficitMri,
     openListedRegion,
-    captureDeficitView: () => keepOpen(sceneUnderCases()),
+    /** Without its stroke cases, which would keep the deficit's colours off. */
+    captureDeficitView() {
+      const scene = reader.capture();
+      if (scene.held) scene.held.cases = [];
+      return keepOpen(scene);
+    },
     /** The scene reader for the commands whose notice puts back a scene in place. */
     inPlace: {
       capture: () => keepOpen(reader.capture()),

@@ -127,6 +127,8 @@ export function createScene() {
       Object.assign(strokeCases, { chosen: [], heldOpacity: null, heldColor: null });
     }),
   };
+  // The reader's maps, and the colour they replaced.
+  const userMap = { heldColor: null as SurfaceColor | null, holdsColor: false };
   // The reader's region choices, counted as the anatomy commands count them.
   let selectionIntent = 0;
   const excursions = createExcursions(
@@ -144,6 +146,7 @@ export function createScene() {
       render,
       lesion,
       strokeCases,
+      userMap,
       selectionIntent: () => selectionIntent,
     },
   );
@@ -156,6 +159,7 @@ export function createScene() {
     engine,
     lesion,
     strokeCases,
+    userMap,
     session,
     lesson,
     view,

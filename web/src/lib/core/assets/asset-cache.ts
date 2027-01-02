@@ -26,18 +26,21 @@ export interface AssetProgress {
 type ProgressListener = (event: AssetProgress) => void;
 
 interface Transfer {
+  key: string;
   promise: Promise<ArrayBuffer>;
   listeners: ProgressListener[];
   /** Fetched ahead of need: it gives way while a file the reader waits for is downloading. */
   ahead: boolean;
   /** Its body has been left unread, which a server may answer by closing it. */
   paused: boolean;
+  /** Ends the request under way, which is then sent again in its turn (`giveWay`). */
+  request: AbortController;
 }
 
 const inflight = new Map<string, Transfer>();
 
 /** Downloads the reader waits for, and the ones fetched ahead that wait on them. */
-let awaited = 0;
+const awaited = new Set<Transfer>();
 /** Loads the reader waits for that may share, stage by stage, what a prefetch asks for. */
 let sharing = 0;
 let held: (() => void)[] = [];
@@ -50,7 +53,7 @@ function release() {
 
 /** Resolves once a file fetched ahead may take the line. Unread, its stream stops the server. */
 async function turn(transfer: Transfer): Promise<void> {
-  while (transfer.ahead && awaited > 0 && !sharing) {
+  while (transfer.ahead && awaited.size && !sharing) {
     transfer.paused = true;
     await new Promise<void>((resolve) => held.push(resolve));
   }
@@ -59,13 +62,14 @@ async function turn(transfer: Transfer): Promise<void> {
 /** Counts a transfer among those the reader waits for until it ends. */
 function awaitTransfer(transfer: Transfer): void {
   transfer.ahead = false;
-  awaited += 1;
+  awaited.add(transfer);
   release();
-  const settled = () => {
-    awaited -= 1;
-    if (!awaited) release();
-  };
+  const settled = () => stopAwaiting(transfer);
   transfer.promise.then(settled, settled);
+}
+
+function stopAwaiting(transfer: Transfer): void {
+  if (awaited.delete(transfer) && !awaited.size) release();
 }
 
 /**
@@ -75,6 +79,20 @@ function awaitTransfer(transfer: Transfer): void {
 export function hasten(...files: string[]): void {
   for (const [key, transfer] of inflight) {
     if (transfer.ahead && files.some((file) => key.endsWith(`/${file}`))) awaitTransfer(transfer);
+  }
+}
+
+/**
+ * The reader no longer waits for `files`, by the end of their paths: each becomes a file fetched ahead.
+ * Its request is closed, since the browser can go on receiving a body left unread, and is sent again
+ * once nothing the reader waits for is downloading, so whoever still holds the promise gets the file.
+ */
+export function giveWay(...files: string[]): void {
+  for (const transfer of awaited) {
+    if (!files.some((file) => transfer.key.endsWith(`/${file}`))) continue;
+    transfer.ahead = true;
+    stopAwaiting(transfer);
+    if (awaited.size) transfer.request.abort();
   }
 }
 
@@ -179,9 +197,12 @@ async function download(
     import.meta.env.PROD && 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
   let expected: { sha256: string; size: number } | undefined = record ?? undefined;
   const receive = async (early?: Promise<Response>) => {
+    const { signal } = (transfer.request = new AbortController());
     await turn(transfer);
     transfer.paused = false;
-    const response = early ? await early : await fetchPublished(key, priority && { priority });
+    const response = early
+      ? await early
+      : await fetchPublished(key, { signal, ...(priority && { priority }) });
     if (!response.ok) {
       throw new AssetError(
         'asset-fetch',
@@ -200,10 +221,18 @@ async function download(
     if (!(error instanceof TypeError)) throw error;
     throw new AssetError('asset-fetch', `Asset download failed: ${key}`, { cause: error });
   };
-  const { response, buffer } = await receive(early)
+  const receiveInTurn = async (early?: Promise<Response>): ReturnType<typeof receive> => {
+    try {
+      return await receive(early);
+    } catch (error) {
+      if (!transfer.request.signal.aborted) throw error;
+      return receiveInTurn();
+    }
+  };
+  const { response, buffer } = await receiveInTurn(early)
     // Closed while it waited its turn: asked for once more.
     .catch((error: unknown) =>
-      transfer.paused && error instanceof TypeError ? receive() : failed(error),
+      transfer.paused && error instanceof TypeError ? receiveInTurn() : failed(error),
     )
     .catch(failed);
   if (expected && (await sha256Hex(buffer)) !== expected.sha256) {
@@ -268,7 +297,7 @@ export function fetchAsset(
   };
   const early = globalThis.__planumAssets?.[key];
   if (early) delete globalThis.__planumAssets![key];
-  const transfer = { listeners, ahead: priority === 'low', paused: false } as Transfer;
+  const transfer = { key, listeners, ahead: priority === 'low', paused: false } as Transfer;
   transfer.promise = download(key, early, notify, priority, transfer).finally(() =>
     inflight.delete(key),
   );

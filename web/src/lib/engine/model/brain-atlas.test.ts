@@ -20,6 +20,7 @@ import type { Object3D, RenderItem } from 'three';
 import type { AtlasMesh } from './layers.ts';
 import { readRepoYaml } from '../../../../test/repo.ts';
 import type { Region } from '../../types/index.ts';
+import { fetchAsset } from '../../core/assets/asset-cache.ts';
 import { visibilityOf } from '../../core/catalog/visibility.ts';
 import { TissueSections } from '../tissues/gpu-sections.ts';
 import { regionAt } from '../slices/region-at.ts';
@@ -737,6 +738,106 @@ test('invalid dissection identifiers fail before changing visibility', async () 
   assert.throws(() => atlas.hideRegions(['a-left', 'missing']), /Unknown region/);
   assert.equal(atlas.state.hiddenRegions.size, 0);
   assert.equal(atlas.state.dissectionCanUndo, false);
+  atlas.dispose();
+});
+
+/** A model whose files are downloaded, each request answered when the test says so. */
+async function downloading() {
+  const { atlas } = fixture();
+  await atlas.initialize('a');
+  const load = atlas.loader.loadAsync;
+  const requests: { file: string; closed: boolean; finish: () => void }[] = [];
+  vi.spyOn(globalThis, 'fetch').mockImplementation(
+    (url, init) =>
+      new Promise((resolve, reject) => {
+        // As fetch does: a request given up before it is sent never leaves.
+        init?.signal?.throwIfAborted();
+        const request = {
+          file: String(url).split('/').at(-1)!,
+          closed: false,
+          finish: () => resolve(new Response(new Uint8Array([1]))),
+        };
+        requests.push(request);
+        init?.signal?.addEventListener('abort', () => {
+          request.closed = true;
+          reject(init!.signal!.reason);
+        });
+      }),
+  );
+  atlas.loader.loadAsync = async (file, onProgress, priority) => {
+    await fetchAsset(`https://example.test/models/${file}`, { priority });
+    return load(file, onProgress);
+  };
+  const finish = (file: string) =>
+    requests.findLast((entry) => entry.file === file && !entry.closed)!.finish();
+  return { atlas, requests, finish };
+}
+
+test('an atlas left for another gives way to it, then arrives for its next showing', async () => {
+  const { atlas, requests, finish } = await downloading();
+  const heard: unknown[] = [];
+  const left = atlas.setAtlas('b', (event) => heard.push(event));
+  await vi.waitFor(() => assert.equal(requests.length, 1));
+  const chosen = atlas.setAtlas('c');
+  await left;
+  assert.equal(atlas.settings.atlas, 'a');
+  await vi.waitFor(() => assert.equal(requests.length, 2));
+  assert.deepEqual(
+    requests.map(({ file, closed }) => [file, closed]),
+    [
+      ['b.glb', true],
+      ['c.glb', false],
+    ],
+  );
+  finish('c.glb');
+  await chosen;
+  assert.equal(atlas.settings.atlas, 'c');
+  await vi.waitFor(() => assert.equal(requests.length, 3));
+  finish('b.glb');
+  await vi.waitFor(() => assert.ok(atlas.hasLayer('b')));
+  assert.equal(atlas.settings.atlas, 'c');
+  assert.deepEqual(heard, [], 'the choice it was made for has ended');
+  atlas.dispose();
+});
+
+test('an atlas chosen again while it gives way is the one that downloads', async () => {
+  const { atlas, requests, finish } = await downloading();
+  void atlas.setAtlas('b');
+  void atlas.setAtlas('c');
+  const again = atlas.setAtlas('b');
+  await vi.waitFor(() =>
+    assert.deepEqual(
+      requests.filter(({ closed }) => !closed).map(({ file }) => file),
+      ['b.glb'],
+    ),
+  );
+  finish('b.glb');
+  await again;
+  assert.equal(atlas.settings.atlas, 'b');
+  await vi.waitFor(() => assert.equal(requests.at(-1)!.file, 'c.glb'));
+  finish('c.glb');
+  await vi.waitFor(() => assert.ok(atlas.hasLayer('c')));
+  atlas.dispose();
+});
+
+test('a detail level left for another gives way to it, and the atlas loading beside it does not', async () => {
+  const { atlas, requests, finish } = await downloading();
+  const switching = atlas.setAtlas('b');
+  const left = atlas.setDetail('deep');
+  const chosen = atlas.setDetail('fine');
+  await left;
+  const open = () => requests.filter(({ closed }) => !closed).map(({ file }) => file);
+  const [deep, fine] = ['deep', 'fine'].map(
+    (id) => atlas.manifest.detail_levels.find((level) => level.id === id)!.file,
+  );
+  await vi.waitFor(() => assert.deepEqual(open(), ['b.glb', fine]));
+  finish('b.glb');
+  finish(fine!);
+  await Promise.all([switching, chosen]);
+  assert.deepEqual([atlas.settings.atlas, atlas.settings.detail], ['b', 'fine']);
+  await vi.waitFor(() => assert.equal(open().at(-1), deep));
+  finish(deep!);
+  await vi.waitFor(() => assert.ok(atlas.hasLayer('deep')));
   atlas.dispose();
 });
 

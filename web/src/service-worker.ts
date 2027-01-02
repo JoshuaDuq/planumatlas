@@ -171,6 +171,39 @@ async function pruneAssets(): Promise<void> {
 /** A versioned file's key in storage. */
 const keyOf = (url: URL) => url.pathname + url.search;
 
+/**
+ * A body as the page reads it, and its bytes once it has read them all, or null where it did not. A
+ * clone would read on by itself, and keep downloading a file the page has given up.
+ */
+function gathered(source: ReadableStream<Uint8Array<ArrayBuffer>>) {
+  const reader = source.getReader();
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let settle!: (bytes: Blob | null) => void;
+  const received = new Promise<Blob | null>((resolve) => (settle = resolve));
+  const body = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.close();
+          settle(new Blob(chunks));
+        } else {
+          chunks.push(value);
+          controller.enqueue(value);
+        }
+      } catch (error) {
+        controller.error(error);
+        settle(null);
+      }
+    },
+    cancel(reason) {
+      settle(null);
+      return reader.cancel(reason);
+    },
+  });
+  return { body, received };
+}
+
 /** Store the bytes a URL answered with only if they hash to the version it names. */
 async function store(url: URL, bytes: ArrayBuffer, headers: HeadersInit) {
   const received = await versionOf(bytes);
@@ -241,11 +274,14 @@ worker.addEventListener('fetch', (event) => {
       const response = await fetch(new Request(request, { cache: 'no-cache' }));
       // A partial, failed or mismatched response must not become the copy every
       // later visit gets; the page sees it and reports it.
-      if (cache && whole(response)) {
-        const copy = response.clone();
-        event.waitUntil(copy.arrayBuffer().then((bytes) => store(url, bytes, copy.headers)));
-      }
-      return response;
+      if (!cache || !whole(response)) return response;
+      const { body, received } = gathered(response.body!);
+      event.waitUntil(
+        received.then(async (file) => {
+          if (file) await store(url, await file.arrayBuffer(), response.headers);
+        }),
+      );
+      return new Response(body, { status: 200, headers: response.headers });
     })(),
   );
 });
