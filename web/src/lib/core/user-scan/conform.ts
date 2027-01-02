@@ -113,6 +113,8 @@ export const FLOOR_SHARE = 0.01;
 
 /** The share of a scan's voxels at exactly 0 that is a background and no tissue crossing 0. */
 const ZERO_SHARE = 0.2;
+/** How far below 0 such a scan's floor lies, in its white matter's signal: resampling a cut-out brain rings by less. */
+const RINGING_SHARE = 0.1;
 
 /**
  * The value `FLOOR_SHARE` of the scan's values lie below, NaN left out: one voxel's value, so a
@@ -186,7 +188,8 @@ export function scanBytes(
       zero: floor,
       backgroundHidden:
         scan.some((v) => v !== v) ||
-        scan.reduce((zeros, v) => zeros + Number(v === 0), 0) > ZERO_SHARE * scan.length,
+        (floor < -signal * RINGING_SHARE &&
+          scan.reduce((zeros, v) => zeros + Number(v === 0), 0) > ZERO_SHARE * scan.length),
     };
   return {
     bytes: toBytes(minimum > 0 ? lowered(minimum) : values, white),

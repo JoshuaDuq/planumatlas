@@ -165,6 +165,15 @@ describe('scanBytes', () => {
     // 0 lies between the darkest tissue and the white matter.
     expect(standardised.bytes[10]).toBeGreaterThan(standardised.bytes[1]!);
     expect(standardised.backgroundHidden).toBe(true);
+    // Zeros are a background above a fifth of the voxels.
+    const filled = [...brain, ...Array<number>(9).fill(0.5)];
+    const of = (zeros: number) =>
+      wide([...filled.slice(0, 20 - zeros), ...Array<number>(zeros).fill(0)]).backgroundHidden;
+    expect([of(3), of(5)]).toEqual([false, true]);
+    // A brain cut out of 0 and resampled rings below it by a few percent of the white matter.
+    expect(
+      wide([-3, 50, 100, 100, 100, 100, 100, 100, ...Array<number>(12).fill(0)]).backgroundHidden,
+    ).toBe(false);
     // A few voxels at 0 are tissue, and a scan whose background holds its least value hides none.
     expect(wide([...brain, 0, ...Array<number>(11).fill(-2)]).backgroundHidden).toBe(false);
     expect(wide([...brain.map((v) => v + 2), ...Array<number>(12).fill(0)]).backgroundHidden).toBe(

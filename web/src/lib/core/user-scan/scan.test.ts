@@ -293,10 +293,10 @@ describe('labelsAtEdge', () => {
     [0, 0, 1, 0],
     [0, 0, 0, 1],
   ];
-  // One labelled voxel of the conformed grid, at (x, y, 100).
-  const labelled = (x: number, y: number) => {
+  // One labelled voxel of the conformed grid.
+  const labelled = (x: number, y: number, z = 100) => {
     const codes = new Uint16Array(256 ** 3);
-    codes[x + 256 * (y + 256 * 100)] = 17;
+    codes[x + 256 * (y + 256 * z)] = 17;
     return codes;
   };
 
@@ -342,5 +342,9 @@ describe('labelsAtEdge', () => {
     };
     expect(labelsAtEdge(labelled(100, 10), low, identity)).toBe(false);
     expect(labelsAtEdge(labelled(100, 9), low, identity)).toBe(true);
+    // The far end of z.
+    const deep = { dims: [256, 256, 300] as [number, number, number], voxelToWorld: identity };
+    expect(labelsAtEdge(labelled(100, 100, 245), deep, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(100, 100, 246), deep, identity)).toBe(true);
   });
 });

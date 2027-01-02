@@ -128,8 +128,8 @@ const CUT_MM = 10;
 /**
  * Whether mindsnap's labels reach the edge of the scan's field of view: a labelled voxel of the
  * conformed grid lies on or beside one whose centre the scan does not cover, beyond its first or last
- * voxel on an axis or beyond the grid, or within `CUT_MM` of a side the scan continues past. This can
- * indicate incomplete coverage.
+ * voxel on an axis, or within `CUT_MM` of a side of the grid the scan continues past. This can indicate
+ * incomplete coverage.
  */
 export function labelsAtEdge(codes: Uint16Array, scan: Grid, labels: number[][]): boolean {
   const [n] = GRID;
@@ -144,7 +144,6 @@ export function labelsAtEdge(codes: Uint16Array, scan: Grid, labels: number[][])
   for (let v = 0; v < codes.length; v++) {
     if (!codes[v]) continue;
     const [x, y, z] = [v % n, Math.floor(v / n) % n, Math.floor(v / (n * n))];
-    if (Math.min(x, y, z) < 1 || Math.max(x, y, z) > n - 2) return true;
     for (let a = 0; a < 3; a++) {
       const at = [x, y, z];
       const side = at[a]! < CUT_MM ? -1 : at[a]! > n - 1 - CUT_MM ? n : null;
