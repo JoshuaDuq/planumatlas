@@ -96,6 +96,7 @@ def validate_ribbon_labels(config, atlas, record):
     if published.max() >= len(record["region_ids"]):
         raise ValueError(f"{record['file']}: label index outside the published regions")
     defects = {"wedges": 0, "holes": 0, "pinches": 0}
+    region_ids = []
     at = 0
     for prefix, hemisphere in HEMISPHERES.items():
         faces, labels = _read_atlas(config, atlas, prefix)
@@ -109,8 +110,12 @@ def validate_ribbon_labels(config, atlas, record):
             np.unique(labels, return_inverse=True)[1],
         ):
             raise ValueError(f"{record['file']}: {hemisphere} labels differ from source")
+        region_ids += [f"{atlas['id']}:{hemisphere}:{label}" for label in np.unique(labels)]
         for key, value in wedge_defects(faces, labels).items():
             defects[key] += value
+    # The index a vertex holds is read through this table, so its order is checked too.
+    if record["region_ids"] != region_ids:
+        raise ValueError(f"{record['file']}: region_ids differ from the annotations' labels")
     return {
         "file": record["file"],
         "sha256": record["sha256"],
