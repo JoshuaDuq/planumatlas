@@ -180,6 +180,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   the tour changes. Links with a number still open.
 - Dragging a section while an atlas loads fills every cut structure. Those of the new atlas stayed open until
   the section moved again.
+- A section plane chosen while an atlas loads is kept when the hemisphere or another display setting changes
+  in the meantime.
 
 ## [0.2.0] - 2026-12-26
 

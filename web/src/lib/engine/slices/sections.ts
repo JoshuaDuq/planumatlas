@@ -184,6 +184,9 @@ export class BrainSections extends EventTarget {
   private pending: Promise<void> | null = null;
   private disposed = false;
   private requestNumber = 0;
+  /** The plane asked for while its anatomy loads, and when the latest request lands. */
+  private asked: CutMode | null = null;
+  private landed: Promise<void> = Promise.resolve();
   /** The cut atlases the build publishes, which `cutAtlasFor` chooses among. */
   private readonly published: ReadonlySet<string>;
   /** Where the crosshair starts, and stays until something is cut or sought elsewhere. */
@@ -266,7 +269,7 @@ export class BrainSections extends EventTarget {
         else {
           this.group.visible = false;
           // `setMode` has already reported the failure before rejecting.
-          this.setMode(this.state.mode).catch(() => {});
+          this.setMode(this.asked ?? this.state.mode).catch(() => {});
         }
       }
     };
@@ -520,18 +523,31 @@ export class BrainSections extends EventTarget {
 
   async setMode(mode: CutMode): Promise<void> {
     if (!MODES.includes(mode)) throw new Error(`Unknown cut mode: ${mode}`);
-    const request = ++this.requestNumber;
+    this.asked = mode;
+    this.landed = this.open(mode, ++this.requestNumber);
+    return this.landed;
+  }
+
+  private async open(mode: CutMode, request: number): Promise<void> {
     if (mode !== 'off') {
       try {
         await this.prepare();
       } catch (error) {
         // A load a newer request overtook is not the news: the newer one reports its own outcome.
-        if (request === this.requestNumber) this.report(error);
-        else this.settle();
+        if (request === this.requestNumber) {
+          this.asked = null;
+          this.report(error);
+        } else this.settle();
         throw error;
       }
     }
-    if (request !== this.requestNumber || this.disposed) return this.settle();
+    if (request !== this.requestNumber || this.disposed) {
+      this.settle();
+      // A change of the display asked for the same plane again: whoever chose it waits for that one.
+      if (this.asked === mode && !this.disposed) await this.landed;
+      return;
+    }
+    this.asked = null;
     this.state.mode = mode;
     this.update();
     if (mode !== 'off') this.tissues.solids.warm();
