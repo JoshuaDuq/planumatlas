@@ -328,10 +328,10 @@ describe('FIG-4 the position the caption gives', () => {
     controls.setOffset(18.75);
     expect(controls.current).toMatchObject({ plane: 'coronal', exactOffset: 18.75 });
     controls.slideOffset(19.75, true);
-    await vi.waitFor(() => expect(controls.sliding).toBe(false));
+    await vi.waitFor(() => expect(controls.sliding).toBeNull());
     expect(controls.current).toMatchObject({ offset: 19.75, exactOffset: 19.75 });
     controls.slideOffset(20);
-    await vi.waitFor(() => expect(controls.sliding).toBe(false));
+    await vi.waitFor(() => expect(controls.sliding).toBeNull());
     expect(controls.offset).toBe(20);
     expect(controls.current).not.toHaveProperty('exactOffset');
   });
@@ -342,7 +342,7 @@ describe('FIG-4 the position the caption gives', () => {
     controls.setOffset(1.49);
     expect(controls.exactPlane).toBe('sagittal');
     controls.slideOffset(2);
-    await vi.waitFor(() => expect(controls.sliding).toBe(false));
+    await vi.waitFor(() => expect(controls.sliding).toBeNull());
     expect(controls.exactPlane).toBeNull();
     await controls.choose('oblique');
     controls.setOffset(1.49);

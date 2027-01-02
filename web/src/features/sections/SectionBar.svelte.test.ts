@@ -58,20 +58,27 @@ interface Live {
 let engine: FakeEngine;
 let stage: StageLayout;
 let controls: SectionControls;
-let live: Live;
+let live: LiveState;
 let cut: Mock<(plane: CutMode, current: () => boolean) => Promise<boolean>>;
 let openLinkedMri: Mock<SectionControlsDeps['openLinkedMri']>;
 let cleanups: (() => void)[];
 
-function liveState(overrides: Partial<Live>): Live {
-  const state = $state<Live>({
-    lang: 'en',
-    phone: false,
-    tractReference: false,
-    view: { surfaceColor: 'atlas', paint: null },
-    ...overrides,
-  });
-  return state;
+/** What the app hands the row. Its language is read from a view that is replaced at every engine change. */
+class LiveState implements Live {
+  words = $state.raw<{ lang: Language }>({ lang: 'en' });
+  phone = $state(false);
+  tractReference = $state(false);
+  view = $state<Live['view']>({ surfaceColor: 'atlas', paint: null });
+
+  constructor(overrides: Partial<Live>) {
+    Object.assign(this, overrides);
+  }
+  get lang() {
+    return this.words.lang;
+  }
+  set lang(lang: Language) {
+    this.words = { lang };
+  }
 }
 
 async function mount(
@@ -83,7 +90,7 @@ async function mount(
   }: { width?: number; height?: number; anatomy?: Manifest } = {},
 ) {
   engine = createFakeEngine({ manifest: anatomy, hostSize: { width, height } });
-  live = liveState(overrides);
+  live = new LiveState(overrides);
   cut = vi.fn(async (plane: CutMode) => {
     await engine.sections.setMode(plane);
     return true;
@@ -382,6 +389,93 @@ describe('the section row', () => {
     position().blur();
     flushSync();
     expect(position().value).toBe('20');
+  });
+
+  /** Holds each cut `method` builds until its turn to land. */
+  function slowCuts(method: 'setOffsetReady' | 'setAnglesReady') {
+    const landings: (() => void)[] = [];
+    const original = engine.sections[method].bind(engine.sections) as (
+      ...values: number[]
+    ) => Promise<void>;
+    vi.spyOn(engine.sections, method).mockImplementation(async (...values: number[]) => {
+      await new Promise<void>((resolve) => landings.push(resolve));
+      return original(...values);
+    });
+    return landings;
+  }
+
+  /** A finger on a slider: Chrome on Android sends its input events without ever focusing it. */
+  function touchTo(slider: HTMLInputElement, value: string) {
+    slider.value = value;
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    expect(active()).not.toBe(slider);
+  }
+
+  test('a touch drag keeps its place while slower cuts land behind it', async () => {
+    await mount();
+    await cutPlane('axial');
+    const landings = slowCuts('setOffsetReady');
+    touchTo(position(), '5');
+    touchTo(position(), '9');
+    landings[0]!();
+    await vi.waitFor(() => expect(landings).toHaveLength(2));
+    flushSync();
+    expect(controls.offset).toBe(5);
+    expect([position().value, exact().value]).toEqual(['9', '9.0']);
+
+    touchTo(position(), '12');
+    position().dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    landings[1]!();
+    await vi.waitFor(() => expect(landings).toHaveLength(3));
+    flushSync();
+    expect(controls.offset).toBe(9);
+    expect([position().value, exact().value]).toEqual(['12', '12.0']);
+
+    landings[2]!();
+    await vi.waitFor(() => expect(controls.sliding).toBeNull());
+    controls.setOffset(20);
+    flushSync();
+    expect([position().value, exact().value]).toEqual(['20', '20.0']);
+  });
+
+  test('a touch drag whose cut fails gives the slider back the position of the cut', async () => {
+    await mount();
+    await cutPlane('axial');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(engine.sections, 'setOffsetReady').mockRejectedValue(new Error('cut failed'));
+    touchTo(position(), '5');
+    position().dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    await vi.waitFor(() => expect(controls.failure).not.toBeNull());
+    await vi.waitFor(() => expect([position().value, exact().value]).toEqual(['0', '0.0']));
+  });
+
+  test('a touch drag of an angle keeps its place while slower cuts land behind it', async () => {
+    await mount();
+    await cutPlane('oblique');
+    const tilt = control('slider', 'Tilt') as HTMLInputElement;
+    const landings = slowCuts('setAnglesReady');
+    touchTo(tilt, '40');
+    touchTo(tilt, '50');
+    landings[0]!();
+    await vi.waitFor(() => expect(landings).toHaveLength(2));
+    flushSync();
+    expect(controls.state.tilt).toBe(40);
+    expect(tilt.value).toBe('50');
+
+    touchTo(tilt, '55');
+    tilt.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    landings[1]!();
+    await vi.waitFor(() => expect(landings).toHaveLength(3));
+    flushSync();
+    expect(controls.state.tilt).toBe(50);
+    expect(tilt.value).toBe('55');
+
+    landings[2]!();
+    await vi.waitFor(() => expect(controls.sliding).toBeNull());
+    engine.sections.setAngles(60, -90);
+    flushSync();
+    expect(tilt.value).toBe('60');
   });
 
   test('the exact field: empty puts the position back without moving the cut; valid values move it', async () => {
@@ -930,6 +1024,24 @@ describe('the compact row', () => {
     await controls.close();
     flushSync();
     expect(stage.sectionNeed).toBe(0);
+  });
+
+  test('is not measured again when a cut lands: a touch then would be read on the unfolded slider', async () => {
+    await mount({ phone: true }, { width: 390, height: 600 });
+    await cutPlane('axial');
+    await document.fonts.ready;
+    flushSync();
+    const measures = new MutationObserver(() => {});
+    measures.observe(bar(), { attributeFilter: ['data-measure'] });
+    await engine.sections.setOffsetReady(5);
+    live.words = { ...live.words };
+    flushSync();
+    expect(controls.offset).toBe(5);
+    expect(measures.takeRecords()).toEqual([]);
+    live.lang = 'fr';
+    flushSync();
+    expect(measures.takeRecords().length).toBeGreaterThan(0);
+    measures.disconnect();
   });
 
   test('is measured whole while it is folded, so it unfolds once the stage has room', async () => {

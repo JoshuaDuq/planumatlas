@@ -112,6 +112,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- On Android phones and tablets, the position and angle sliders of a section follow the finger. On slower
+  devices, the slider and the cut jumped back and forth, and the brain alternated between sharp and blurred.
 - A simulated lesion is removed when the **Subject** changes, with a notice. It was drawn at another place.
 - A panel that fails to load after an update is no longer requested repeatedly.
 - The squares beside a deficit's findings are empty while its colours are not on the brain.

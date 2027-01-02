@@ -66,6 +66,8 @@
   const errorId = `cut-error-${uid}`;
 
   const copy = $derived(cutCopy(lang, controls.mni));
+  // `lang` is read from a view replaced at every cut; this changes only with the language.
+  const words = $derived(lang);
   const plane = $derived(controls.plane);
   const shown = $derived(plane !== 'off' && !tractReference);
   const pending = $derived(controls.pending);
@@ -85,7 +87,8 @@
   // The slider and the field each keep what the reader is doing with them until they leave.
   let rangeFocused = $state(false);
   let numberFocused = $state(false);
-  let dragging = $state(false);
+  // Chrome does not focus a slider dragged by touch, so focus alone would let each cut pull the thumb back.
+  let dragging = $state<'position' | 'angles' | null>(null);
   let draft = $state(0);
   let numberText = $state('');
   let exactOffset = $state<number | null>(null);
@@ -107,6 +110,7 @@
 
   $effect.pre(() => {
     const offset = controls.offset;
+    if (dragging === 'position' || controls.sliding === 'position') return;
     if (!untrack(() => rangeFocused || wheeling === 'position')) draft = offset;
     if (!untrack(() => numberFocused)) {
       // Untracked: a step's exact value comes ahead of its cut, and would be read on the old offset.
@@ -119,6 +123,7 @@
   });
   $effect.pre(() => {
     const { tilt: nextTilt, azimuth: nextAzimuth } = controls.state;
+    if (dragging === 'angles' || controls.sliding === 'angles') return;
     if (untrack(() => angleFocused || wheeling === 'angles')) return;
     tilt = nextTilt;
     azimuth = nextAzimuth;
@@ -159,7 +164,7 @@
 
   /** A slider's drag lasts from its first input until it is released, cancelled or left (`trackDrag`). */
   const tracked: Attachment<HTMLInputElement> = (slider) => {
-    const drag = trackDrag([slider], () => (dragging = false));
+    const drag = trackDrag([slider], () => (dragging = null));
     return () => drag.dispose();
   };
 
@@ -300,10 +305,11 @@
 
   /**
    * The first line's natural width, the slider asking for none, in one forced layout, read again only
-   * when its words, its plane or the webfont change.
+   * when its words, its plane or the webfont change. Chrome reads a touch that follows on the measured
+   * width, so a measure at every cut made a drag jump.
    */
   $effect(() => {
-    void [lang, plane, pending, stage.fontEpoch];
+    void [words, plane, pending, stage.fontEpoch];
     if (!shown) {
       stage.sectionNeed = 0;
       return;
@@ -329,7 +335,7 @@
   function catchUpAngles() {
     if (angleFocused || wheeling === 'angles') return;
     // While a slide is building the cut lags the sliders: the cut catches up when it lands.
-    if (!controls.sliding) ({ tilt, azimuth } = controls.state);
+    if (controls.sliding !== 'angles') ({ tilt, azimuth } = controls.state);
   }
 
   function closeSection() {
@@ -397,7 +403,7 @@
                 leavePosition();
               }}
               oninput={(event) => {
-                dragging = true;
+                dragging = 'position';
                 // The thumb moves on the original half-millimetre grid. Exact entries can sit between ticks.
                 const tick = Math.round((event.currentTarget.valueAsNumber - start) * 2);
                 const offset = start + Math.min(tick, Math.floor((end - start) * 2)) / 2;
@@ -504,7 +510,7 @@
               onfocus={() => (angleFocused = true)}
               onblur={leaveAngles}
               oninput={(event) => {
-                dragging = true;
+                dragging = 'angles';
                 moveAngles(event.currentTarget.valueAsNumber, azimuth);
               }}
             />
@@ -530,7 +536,7 @@
               onfocus={() => (angleFocused = true)}
               onblur={leaveAngles}
               oninput={(event) => {
-                dragging = true;
+                dragging = 'angles';
                 moveAngles(tilt, event.currentTarget.valueAsNumber);
               }}
             />
