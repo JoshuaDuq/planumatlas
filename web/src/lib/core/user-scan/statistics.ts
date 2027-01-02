@@ -71,13 +71,13 @@ export interface ScanStatistics {
    */
   white_to_cortex: number;
   /**
-   * Of a scan segmented here: whether mindsnap's labels reach the edge of its field of view
+   * Of a scan segmented here: whether mindsnap's labels reach or nearly reach the edge of its field of view
    * (scan.ts `labelsAtEdge`), and of its archive as its provenance's cautions say. Absent of a
    * FreeSurfer subject.
    */
   labels_at_edge?: boolean;
   /**
-   * Of a scan segmented here: its values are offset from 0 and some of its voxels hold none, so the
+   * Of a scan segmented here: its values are offset from 0 and some of its voxels hold none, or many exactly 0, so the
    * background its intensities are scaled from may be the dimmest tissue (conform.ts `scanBytes`).
    * Of its archive, as its provenance's cautions say.
    */

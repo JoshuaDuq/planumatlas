@@ -149,6 +149,38 @@ describe('scanBytes', () => {
     expect(read(scan.map((value) => value + 1000)).backgroundHidden).toBe(false);
   });
 
+  it('says the background may be hidden where a standardised scan leaves it at 0', () => {
+    // A brain of 8 voxels standardised to mean 0, in 12 of background.
+    const brain = [-2, -1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+    const wide = (scan: number[]) => {
+      const dims: Dims = [scan.length, 1, 1];
+      return scanBytes(
+        Float32Array.from(scan),
+        grid(dims, 0),
+        grid(dims, 0),
+        (v) => v > 1 && v < 8,
+      );
+    };
+    const standardised = wide([...brain, ...Array<number>(12).fill(0)]);
+    // 0 lies between the darkest tissue and the white matter.
+    expect(standardised.bytes[10]).toBeGreaterThan(standardised.bytes[1]!);
+    expect(standardised.backgroundHidden).toBe(true);
+    // Zeros are a background above a fifth of the voxels.
+    const filled = [...brain, ...Array<number>(9).fill(0.5)];
+    const of = (zeros: number) =>
+      wide([...filled.slice(0, 20 - zeros), ...Array<number>(zeros).fill(0)]).backgroundHidden;
+    expect([of(3), of(5)]).toEqual([false, true]);
+    // A brain cut out of 0 and resampled rings below it by a few percent of the white matter.
+    expect(
+      wide([-3, 50, 100, 100, 100, 100, 100, 100, ...Array<number>(12).fill(0)]).backgroundHidden,
+    ).toBe(false);
+    // A few voxels at 0 are tissue, and a scan whose background holds its least value hides none.
+    expect(wide([...brain, 0, ...Array<number>(11).fill(-2)]).backgroundHidden).toBe(false);
+    expect(wide([...brain.map((v) => v + 2), ...Array<number>(12).fill(0)]).backgroundHidden).toBe(
+      false,
+    );
+  });
+
   it('keeps 0 as no signal where the scan reaches below it by no more than 1% of the white matter', () => {
     // Ringing below 0, as in CDMD sub_013 as acquired.
     expect(bytes(Float32Array.of(-1, 100, 200, 200))).toEqual(bytes(scan));

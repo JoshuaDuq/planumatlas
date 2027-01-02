@@ -666,6 +666,45 @@ describe('the dock and the keys', () => {
     expect(await capture()).toBe('network');
   });
 
+  test('on a scan, an overlay’s tables give the scan’s file', async () => {
+    engine = createFakeEngine({
+      manifest: { ...manifest, scan_statistics: { input_file: 'sub-01_T1w.nii.gz' } } as Manifest,
+      domains: domains as never,
+    });
+    const slot = engine.userMap.maps[0]!;
+    vi.spyOn(slot, 'clusters').mockResolvedValue([
+      { id: 1, sign: 1, voxels: 10, sizeMm3: 80, peaks: [{ mm: [1, 2, 3], value: 6 }] },
+    ]);
+    await boot();
+    const map = app.world!.userMap.maps[0]!;
+    const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
+    await vi.waitFor(() => expect(slot.loading).toBe(true));
+    slot.settle({
+      shape: [97, 115, 97],
+      voxelMm: [2, 2, 2],
+      range: [-5, 7],
+      binary: false,
+      intent: 5,
+      description: '',
+      volumes: 1,
+      secondsPerVolume: null,
+      cortexCovered: 0.99,
+    });
+    await reading;
+    map.setSettings({ ...map.settings, threshold: 3 });
+    const saved: Promise<string>[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push(fetch(this.href).then((file) => file.text()));
+    });
+    await userEvent.click(page.getByRole('button', { name: 'Add', exact: true }));
+    await userEvent.click(page.getByRole('radio', { name: 'Overlay' }));
+    await userEvent.click(page.getByRole('button', { name: 'Download CSV' }));
+    await vi.waitFor(() => expect(saved.length).toBe(1));
+    expect(await saved[0]).toContain(',sub-01_T1w.nii.gz,unstated,');
+  });
+
   test('streamlines drawn show the direction key', async () => {
     await boot();
     expect(document.getElementById('direction-key')).toBeNull();
@@ -715,6 +754,27 @@ describe('a cut over the visual field map', () => {
     await closeCut();
     await vi.waitFor(() => expect(framed()).toBe(1));
     expect(engine.sections.active).toBe(false);
+  });
+});
+
+describe('a map left open in Circuits', () => {
+  test('closing a cut from another tab leaves the scene as it is', async () => {
+    await boot();
+    app.session.setExplorer('circuits');
+    app.world!.lesson.openMap('visual-field', { x: 2, y: 2, radius: 1 });
+    app.session.setExplorer('anatomy');
+    engine.model.setHemisphere('left');
+    await userEvent.click(page.getByRole('button', { name: 'Section', exact: true }));
+    await userEvent.click(page.getByRole('button', { name: 'Coronal', exact: true }));
+    await vi.waitFor(() => expect(engine.sections.active).toBe(true));
+    await userEvent.click(
+      page.getByRole('button', { name: 'Close section and show the whole brain' }),
+    );
+    await vi.waitFor(() => expect(engine.sections.active).toBe(false));
+    // A click ends after anything the close set going.
+    await userEvent.click(page.getByRole('button', { name: 'Section', exact: true }));
+    expect(engine.model.settings.hemisphere).toBe('left');
+    expect(engine.calls.filter((call) => call.method === 'frameLandmark')).toEqual([]);
   });
 });
 
@@ -846,7 +906,14 @@ describe('the tract reference', () => {
     app.session.setExplorer('anatomy');
     flushSync();
     await (region as never as { saveImage(): Promise<void> }).saveImage();
-    expect(vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].shown!.circuit).toBeNull();
+    const left = vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].shown!;
+    expect(left.circuit).toBeNull();
+    expect(left.sphere).not.toBeNull();
+    // The exploded view does not draw the sphere.
+    engine.model.setExploded(true);
+    flushSync();
+    await (region as never as { saveImage(): Promise<void> }).saveImage();
+    expect(vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].shown!.sphere).toBeNull();
   });
 
   test('an open cut reaches the snapshot subject', async () => {

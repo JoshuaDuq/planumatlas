@@ -20,16 +20,25 @@ export function clusterCsv(
     readAs,
     statistic,
     threshold,
+    minVoxels,
+    volume,
+    scan,
   }: {
     title: string;
     /** The map's file or its NeuroVault number, empty where the reader's title stands for the file. */
     file: string;
-    /** The space chosen for the map, `unstated` where the reader named no template. */
+    /** The space chosen for the map: `unstated` where the reader named no template, `scanner` for the scan's own. */
     space: string;
     /** The space its coordinates were read in. */
     readAs: string;
     statistic: string | null;
     threshold: number;
+    /** Smaller clusters, in voxels, are not listed; 0 lists all. */
+    minVoxels: number;
+    /** The volume of a series the clusters are of, from 0; null for a single map. */
+    volume: number | null;
+    /** The file of the reader's scan the map is on; null on a published brain. */
+    scan: string | null;
   },
 ): string {
   return encodeCsv(
@@ -45,6 +54,9 @@ export function clusterCsv(
         cluster_size_mm3: index ? '' : cluster.sizeMm3,
         cluster_voxels: index ? '' : cluster.voxels,
         threshold,
+        min_cluster_voxels: minVoxels,
+        volume: volume === null ? '' : volume + 1,
+        ...(scan !== null && { scan }),
         space,
         read_as: readAs,
         title,

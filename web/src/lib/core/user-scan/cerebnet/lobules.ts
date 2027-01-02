@@ -94,7 +94,7 @@ export async function scanLobules(
     const lobules = await cerebellarLobules(t1, codes, open);
     if (!lobules) return 'no-cerebellum';
     if (lobules.some(Boolean)) return lobules;
-    // A cerebellum the networks label nowhere, as logits that are not numbers do: the device failed.
+    // A cerebellum the networks label nowhere: the device failed.
     console.error(new Error('CerebNet labelled no voxel of the cerebellum'));
     return 'failed';
   } catch (error) {

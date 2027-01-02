@@ -54,64 +54,79 @@ bundles:
     file: cdmd-sub-013/af.left.trk.gz
     name: { en: Arcuate fasciculus · left, fr: Faisceau arqué · gauche }
     class: association
+    past_midline_mm: 3.5
     initial: true
   - id: af-right
     file: cdmd-sub-013/af.right.trk.gz
     name: { en: Arcuate fasciculus · right, fr: Faisceau arqué · droit }
     class: association
+    past_midline_mm: 6.1
   - id: cst-left
     file: cdmd-sub-013/cst.left.trk.gz
     name: { en: Corticospinal tract · left, fr: Faisceau corticospinal · gauche }
     class: projection
+    past_midline_mm: 9.8
   - id: cst-right
     file: cdmd-sub-013/cst.right.trk.gz
     name: { en: Corticospinal tract · right, fr: Faisceau corticospinal · droit }
     class: projection
+    past_midline_mm: 13.0
     initial: true
   - id: cg-left
     file: cdmd-sub-013/cg.left.trk.gz
     name: { en: Cingulum · left, fr: Cingulum · gauche }
     class: association
+    past_midline_mm: 13.4
   - id: cg-right
     file: cdmd-sub-013/cg.right.trk.gz
     name: { en: Cingulum · right, fr: Cingulum · droit }
     class: association
+    past_midline_mm: 10.9
   - id: uf-left
     file: cdmd-sub-013/uf.left.trk.gz
     name: { en: Uncinate fasciculus · left, fr: Faisceau unciné · gauche }
     class: association
+    past_midline_mm: 10.0
   - id: uf-right
     file: cdmd-sub-013/uf.right.trk.gz
     name: { en: Uncinate fasciculus · right, fr: Faisceau unciné · droit }
     class: association
+    past_midline_mm: 8.5
   - id: ifof-left
     file: cdmd-sub-013/ifof.left.trk.gz
     name: { en: Inferior fronto-occipital fasciculus · left, fr: Faisceau fronto-occipital inférieur · gauche }
     class: association
+    past_midline_mm: 0.8
   - id: ifof-right
     file: cdmd-sub-013/ifof.right.trk.gz
     name: { en: Inferior fronto-occipital fasciculus · right, fr: Faisceau fronto-occipital inférieur · droit }
     class: association
+    past_midline_mm: 9.8
   - id: ilf-left
     file: cdmd-sub-013/ilf.left.trk.gz
     name: { en: Inferior longitudinal fasciculus · left, fr: Faisceau longitudinal inférieur · gauche }
     class: association
+    past_midline_mm: 6.9
   - id: ilf-right
     file: cdmd-sub-013/ilf.right.trk.gz
     name: { en: Inferior longitudinal fasciculus · right, fr: Faisceau longitudinal inférieur · droit }
     class: association
+    past_midline_mm: 8.8
   - id: mdlf-left
     file: cdmd-sub-013/mdlf.left.trk.gz
     name: { en: Middle longitudinal fasciculus · left, fr: Faisceau longitudinal moyen · gauche }
     class: association
+    past_midline_mm: 4.8
   - id: mdlf-right
     file: cdmd-sub-013/mdlf.right.trk.gz
     name: { en: Middle longitudinal fasciculus · right, fr: Faisceau longitudinal moyen · droit }
     class: association
+    past_midline_mm: 8.1
   - id: slf-left
     file: cdmd-sub-013/slf.left.trk.gz
     name: { en: Superior longitudinal fasciculus · left, fr: Faisceau longitudinal supérieur · gauche }
     class: association
+    past_midline_mm: 4.4
   - id: slf-right
     file: cdmd-sub-013/slf.right.trk.gz
     name: { en: Superior longitudinal fasciculus · right, fr: Faisceau longitudinal supérieur · droit }
@@ -197,6 +212,7 @@ bundles:
     file: cdmd-sub-013/icp.right.trk.gz
     name: { en: Inferior cerebellar peduncle · right, fr: Pédoncule cérébelleux inférieur · droit }
     class: cerebellar
+    past_midline_mm: 3.3
   - id: atr-left
     file: cdmd-sub-013/atr.left.trk.gz
     name: { en: Anterior thalamic radiation · left, fr: Radiation thalamique antérieure · gauche }

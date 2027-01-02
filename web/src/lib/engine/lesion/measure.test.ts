@@ -166,8 +166,34 @@ test('brainstem and cerebellar cortex contribute their own volumes, separate fro
   assert.equal(tissue.cerebellar, 2);
   assert.equal(
     Object.values(tissue).reduce((a, b) => a + b, 0),
-    4,
+    // Every integer point within 3 of the centre; the row's four voxels are among them.
+    123,
   );
+});
+
+test('a sphere past the edge of the label grid keeps its whole volume, the rest outside', () => {
+  // 9 × 9 × 9 voxels of 1 mm, all cortex; the sphere is centred on the middle of one face.
+  const volume = new Volume(
+    { shape: [9, 9, 9], order: 'F', voxel_to_surface_ras_mm: identity },
+    new Uint8Array(729).fill(1),
+  );
+  const labels = [
+    { name: 'Unknown', kind: 'tissue', region_id: null },
+    { kind: 'cortex', region_id: 'a:left:1' },
+  ];
+  // Integer points within 3 of the origin: 123, of which 29 lie on the plane x = 0.
+  const { cortex, outside } = tissueInSphere(volume, labels, { centre: [0, 4, 4], radius: 3 });
+  assert.deepEqual({ cortex, outside }, { cortex: 76, outside: 47 });
+  // The same on voxels of 2 mm, each 8 mm³.
+  const double = identity.map((row, r) =>
+    row.map((value, c) => (r < 3 && c < 3 ? value * 2 : value)),
+  );
+  const coarse = new Volume(
+    { shape: [9, 9, 9], order: 'F', voxel_to_surface_ras_mm: double },
+    new Uint8Array(729).fill(1),
+  );
+  const twice = tissueInSphere(coarse, labels, { centre: [0, 8, 8], radius: 6 });
+  assert.deepEqual([twice.cortex, twice.outside], [76 * 8, 47 * 8]);
 });
 
 test('reports each labelled region inside the sphere with its whole size, in mm³', () => {

@@ -74,12 +74,12 @@ export const en = {
   // the version it names, or null.
   olderFolder: (version: string | null): string =>
     `${version ? `FreeSurfer ${version} wrote this folder.` : 'This folder does not name the FreeSurfer that wrote it.'} Planum measures it as FreeSurfer 8.2 does, so the folder’s own stats files may differ. Cortical and total grey matter and the curvature columns are left out: FreeSurfer 8.2 measures them otherwise than FreeSurfer 5.2 did, the one earlier version tested.`,
-  // Above the measurements, where MindSnap's labels reach the edge of the scan's field of view.
+  // Above the measurements, where MindSnap's labels reach the edge of the scan or of its grid.
   labelsAtEdge:
-    'MindSnap’s labels reach the image boundary. Check for missing anatomy before using volumes or areas.',
-  // Above the measurements, where the scan's values are offset from 0 and some voxels hold none.
+    'MindSnap’s labels come close to the edge of the image, or of the 256 mm of it that is segmented. Check for missing anatomy before using volumes or areas.',
+  // Above the measurements, where the scan's values are offset from 0 and many voxels hold 0 or none.
   backgroundHidden:
-    'The scan’s values are offset from 0 and some of its voxels hold none, so its background may be hidden. Planum scaled it from its dimmest voxels, which may be tissue: the intensities shown and the surfaces may be off.',
+    'The scan’s values are offset from 0, and the voxels that hold 0 or no value may be its background. Planum scaled it from its dimmest voxels, which may be tissue: the labels, the intensities shown and the surfaces may be off.',
   // Above the measurements, where a caudate's label lies mostly in CSF.
   csfCaudate:
     'A caudate label lies mostly in cerebrospinal fluid, as can happen beside an enlarged ventricle. Its volume is not given.',
@@ -250,9 +250,9 @@ export const fr: typeof en = {
   olderFolder: (version: string | null): string =>
     `${version ? `FreeSurfer ${version} a produit ce dossier.` : 'Ce dossier ne nomme pas la version de FreeSurfer qui l’a produit.'} Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises\u202f: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2, la seule version antérieure testée.`,
   labelsAtEdge:
-    'Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.',
+    'Les étiquettes de MindSnap arrivent près du bord de l’image, ou des 256 mm qui en sont segmentés. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.',
   backgroundHidden:
-    'Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu\u202f: les intensités affichées et les surfaces peuvent en être faussées.',
+    'Les valeurs de l’IRM sont décalées de 0, et les voxels qui valent 0 ou n’ont aucune valeur peuvent être son fond. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu\u202f: les étiquettes, les intensités affichées et les surfaces peuvent en être faussées.',
   csfCaudate:
     'Une étiquette du noyau caudé se trouve surtout dans le liquide cérébro-spinal, ce qui peut arriver à côté d’un ventricule élargi. Son volume n’est pas donné.',
   mostlyCsf: 'Surtout du LCR',

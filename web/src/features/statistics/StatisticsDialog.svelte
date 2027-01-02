@@ -184,7 +184,9 @@
       {@render table(sheet.volumes, copy.volumes)}
       <p class="statistics-note statistics-after">
         {copy.volumesNote(
-          statistics.cortex === 'subject' || statistics.cortex === 'fitted'
+          statistics.cortex === 'subject' ||
+            // Around a lesion the volumes are counted on the labels alone (scan.ts).
+            (statistics.cortex === 'fitted' && !statistics.lesion)
             ? statistics.cortex
             : 'labels',
         )}

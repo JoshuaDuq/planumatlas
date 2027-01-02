@@ -293,10 +293,10 @@ describe('labelsAtEdge', () => {
     [0, 0, 1, 0],
     [0, 0, 0, 1],
   ];
-  // One labelled voxel of the conformed grid, at (x, y, 100).
-  const labelled = (x: number, y: number) => {
+  // One labelled voxel of the conformed grid.
+  const labelled = (x: number, y: number, z = 100) => {
     const codes = new Uint16Array(256 ** 3);
-    codes[x + 256 * (y + 256 * 100)] = 17;
+    codes[x + 256 * (y + 256 * z)] = 17;
     return codes;
   };
 
@@ -324,7 +324,27 @@ describe('labelsAtEdge', () => {
       dims: [296, 256, 256] as [number, number, number],
       voxelToWorld: [[1, 0, 0, -20], ...identity.slice(1)],
     };
-    expect(labelsAtEdge(labelled(254, 100), wide, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(128, 100), wide, identity)).toBe(false);
     expect(labelsAtEdge(labelled(255, 100), wide, identity)).toBe(true);
+  });
+
+  it('says where a label ends within 10 mm of a side of the grid the scan continues past', () => {
+    // A scan that continues past the grid's far end of x alone.
+    const tall = { dims: [300, 256, 256] as [number, number, number], voxelToWorld: identity };
+    expect(labelsAtEdge(labelled(245, 100), tall, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(246, 100), tall, identity)).toBe(true);
+    expect(labelsAtEdge(labelled(5, 100), tall, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(100, 250), tall, identity)).toBe(false);
+    // The near end of y, on a scan shifted past it.
+    const low = {
+      dims: [256, 300, 256] as [number, number, number],
+      voxelToWorld: [identity[0]!, [0, 1, 0, -44], ...identity.slice(2)],
+    };
+    expect(labelsAtEdge(labelled(100, 10), low, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(100, 9), low, identity)).toBe(true);
+    // The far end of z.
+    const deep = { dims: [256, 256, 300] as [number, number, number], voxelToWorld: identity };
+    expect(labelsAtEdge(labelled(100, 100, 245), deep, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(100, 100, 246), deep, identity)).toBe(true);
   });
 });

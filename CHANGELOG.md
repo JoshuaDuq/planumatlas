@@ -124,6 +124,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The title given to an overlay replaces the file name in saved images and tables, and both tables have a
   `title` column.
 - **Overlay** identifies CIFTI, GIFTI and FreeSurfer files and says what to open instead.
+- The cluster table of an overlay gives the minimum cluster size and, for a series, the number of the volume,
+  which is also in the file name. Both overlay tables give the name of the scan's file on **Your scan**.
+- On a scan, **Overlay** reports a map whose header or file name gives a group template, since the map is read
+  in the scan's own space.
 - The option to keep a scan in the browser states that the MRI is stored.
 - The WebGL 2 message mentions graphics acceleration.
 
@@ -205,7 +209,20 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   laptop at 300% zoom.
 - A section opened over the **Visual field map** shows both hemispheres in their anatomical position, with the
   correct side letters. Closing it restores the view of the map.
-- Closing a section in which a region was isolated shows the whole brain. The view was empty.
+- The lesion report gives the whole volume of a simulated lesion near the surface of the brain. A sphere of
+  30 mm radius over the left temporal lobe read 75 cm³ instead of 113 cm³. The tissue around a coordinate at
+  the surface is corrected in the same way.
+- The lesion report counts tracts of the other side that pass the midline into the lesion, such as the right
+  corticospinal tract in the brainstem.
+- **Statistics…** on a T1 scan warns when the top or bottom of the brain may lie outside the 256 mm that are
+  segmented, and when a background left at 0 in a standardised scan may be read as tissue.
+- A scan on which CerebNet fails for part of the cerebellum opens without lobules and says so. That part was
+  left unlabelled without a message.
+- On a scan with an outlined lesion, the note under **Brain volumes** no longer mentions TopoFit's surfaces.
+- The colour key, **Provenance** and the description of the view no longer list tracts or a simulated lesion while
+  the exploded view or the **Visual field map** hides them.
+- Closing a section in which a region was isolated shows the whole brain. The view was empty. Hiding the cortex
+  also ends the isolation of a cortical region.
 - A link copied in **Tracts**, or with the tracts kept on other tabs, keeps the cortex opacity from before the
   tracts. The cortex stayed transparent after leaving **Tracts**.
 - **Coordinate** refuses two values separated by a semicolon, such as `−42,5 ; 22`. It read the decimal comma

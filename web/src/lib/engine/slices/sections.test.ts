@@ -138,6 +138,24 @@ test('a plane chosen while an atlas loads is drawn after the display changes, fo
   sections.dispose();
 });
 
+test('a plane that failed to load is not asked for again by a change of the display', async () => {
+  const { model, tissues, sections } = fixture();
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await sections.setMode('coronal');
+  tissues.load = async () => {
+    throw new Error('offline');
+  };
+  model.state = { ...model.state, atlas: 'hcp-mmp' };
+  model.dispatchEvent(new Event('change'));
+  await assert.rejects(sections.setMode('sagittal'), /offline/);
+  const setMode = vi.spyOn(sections, 'setMode');
+  model.state = { ...model.state, hemisphere: 'left' };
+  model.dispatchEvent(new Event('change'));
+  assert.deepEqual(setMode.mock.calls, [['coronal']]);
+  await setMode.mock.results[0]!.value.catch(() => {});
+  sections.dispose();
+});
+
 test('a later appearance choice wins while MRI is loading', async () => {
   const { model, tissues, sections } = fixture();
   let finish: (value?: unknown) => void = () => {};

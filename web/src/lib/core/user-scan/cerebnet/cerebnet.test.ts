@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DeviceFailure } from '../network.ts';
 import {
   CEREBNET_CODES,
   cerebellarLobules,
@@ -128,6 +129,21 @@ describe('CerebNet’s three views', () => {
       // Nothing is labelled outside the box.
       expect(lobules![at(63, 64, 64)]).toBe(0);
     }
+  });
+
+  it('fail as the device does where one batch is no number, rather than leave its slices unlabelled', async () => {
+    let batch = 0;
+    const run = cerebellarLobules(new Uint8Array(N ** 3), codes, async (opened) => {
+      const classes = opened === 'sagittal' ? 17 : 28;
+      if (opened !== 'coronal') return silent(classes);
+      return {
+        run: async (_, count) =>
+          new Float32Array(count * classes * P * P).fill(batch++ === 1 ? Number.NaN : 1),
+        release: async () => {},
+      };
+    });
+    // Not the volume itself, which a failure would print.
+    await expect(run.then(() => 'labelled')).rejects.toThrow(DeviceFailure);
   });
 });
 

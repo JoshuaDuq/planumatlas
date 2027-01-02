@@ -747,6 +747,20 @@ describe('NeuroVault images', () => {
     }
   });
 
+  test('a file whose name gives its template is read in it, beside an image in another', async () => {
+    neurovault();
+    const { engines, maps } = setup();
+    const opened = maps.maps[0]!.open(image(3155, { space: 'spm12' }));
+    await loading(engines.maps[0]!);
+    engines.maps[0]!.settle(summary);
+    await opened;
+    const mine = maps.add(file('mine.nii'), 'mni152nlin2009casym');
+    await loading(engines.maps[1]!);
+    engines.maps[1]!.settle(summary);
+    await mine;
+    expect(engines.maps[1]!.loaded).toBe('mni152nlin2009casym');
+  });
+
   test('NVLT-10 · a failed image stays in the link, and opens when it is asked for again', async () => {
     const site = neurovault();
     site.refuse = true;

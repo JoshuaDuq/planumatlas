@@ -651,6 +651,7 @@
           <OverlayPopover
             map={world.userMap}
             spaces={model.manifest.coordinate_spaces!}
+            scan={model.manifest.scan_statistics?.input_file ?? null}
             lang={current.lang}
             onPlace={async (mm, space, title) => {
               if (await world.coordinates!.place(mm, space, title)) showReport(close);

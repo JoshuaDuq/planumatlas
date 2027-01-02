@@ -72,6 +72,7 @@ function heldLesion() {
   const shown: (LesionSphere | null)[] = [];
   const placing: boolean[] = [];
   const lesion: EngineLesion = {
+    drawn: true,
     show: (sphere) => void shown.push(sphere),
     setPlacing: (next) => void placing.push(next),
     measure: (sphere) => new Promise((settle) => pending.push({ sphere, settle })),

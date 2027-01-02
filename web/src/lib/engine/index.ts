@@ -507,6 +507,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       const moved = exploded || atlas.medialPair;
       lesionLayer.visible = !referenceOnly && !moved;
       tractsLayer.visible = referenceOnly || !moved;
+      tracts.setLayerShown(tractsLayer.visible);
       // The pair stands side by side only seen from near level; above or below, the half-turned
       // hemisphere's anterior and posterior would reach the top and bottom edges reversed.
       const level = atlas.medialPair ? Math.PI / 4 : 0;
@@ -659,6 +660,9 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       comparison,
       tracts,
       lesion: {
+        get drawn() {
+          return lesionLayer.visible;
+        },
         show(sphere) {
           lesion.show(sphere);
           if (sphere) assemble();

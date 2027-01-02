@@ -34,6 +34,7 @@ const stage = vi.hoisted(() => ({
   overlayVisible: [] as boolean[],
   warmFails: false,
   scene: null as import('three').Scene | null,
+  controls: null as { minPolarAngle: number; maxPolarAngle: number } | null,
   mriAppearance: [] as boolean[],
   rendererDisposed: 0,
   model: null as import('./model/brain-atlas.ts').BrainAtlas | null,
@@ -145,6 +146,7 @@ vi.mock('./render/scene.ts', async (importOriginal) => {
             };
           }
           if (key === 'scene') stage.scene = target.scene;
+          if (key === 'controls') stage.controls = target.controls;
           if (key === 'compile') {
             return (root: Object3D) => {
               stage.compiled.push(root);
@@ -628,6 +630,35 @@ describe('the engine facade', () => {
     engine.lesion.setPlacing(false);
     click();
     assert.equal(readings.length, 2);
+    engine.dispose();
+  });
+
+  it('draws the visual-field pair from near level, without the sphere and the streamlines, until a cut opens', async () => {
+    const engine = await boot();
+    const drawn = () => ({
+      tilt: [stage.controls!.minPolarAngle, stage.controls!.maxPolarAngle],
+      hidden: stage.scene!.children.filter(({ visible }) => !visible).length,
+    });
+    const { hidden } = drawn();
+    engine.visualField.show({ dot: null });
+    assert.deepEqual(drawn(), { tilt: [Math.PI / 4, (3 * Math.PI) / 4], hidden: hidden + 2 });
+    stage.model!.setCutState({ atlas: 'aseg', active: true });
+    assert.deepEqual(drawn(), { tilt: [0, Math.PI], hidden });
+    engine.dispose();
+  });
+
+  it('draws the tract reference alone beside an exploded brain, and no lesion with it', async () => {
+    const engine = await boot();
+    await engine.tracts.setActive(true);
+    engine.tracts.setOverlay(true);
+    const drawn = () => [engine.tracts.streamlinesVisible, engine.lesion.drawn];
+    assert.deepEqual(drawn(), [true, true]);
+    engine.present({ lang: 'en', referenceOnly: true });
+    assert.deepEqual(drawn(), [true, false]);
+    engine.model.setExploded(true);
+    assert.deepEqual(drawn(), [true, false]);
+    engine.present({ lang: 'en', referenceOnly: false });
+    assert.deepEqual(drawn(), [false, false]);
     engine.dispose();
   });
 

@@ -537,8 +537,10 @@ export interface EngineTracts {
   readonly anatomy: string;
   /** The loaded outline and the first bundles. */
   readonly ready: boolean;
-  /** Any streamline is drawn. */
+  /** Any streamline is drawn on the brain. */
   readonly streamlinesVisible: boolean;
+  /** Any is drawn on the linked MRI's planes, also while the brain that hides them is exploded. */
+  readonly streamlinesOnPlanes: boolean;
   /** The cortex opacity the overlay opens with. */
   readonly defaultOpacity: number;
   /** An FA map is published with the anatomy's own tracts; an averaged atlas has none. */
@@ -601,6 +603,8 @@ export interface EngineTracts {
 // ---------------------------------------------------------------------------
 
 export interface EngineLesion {
+  /** Whether the stage draws the sphere given: not in the exploded view, over the visual-field map or behind a tract reference. */
+  readonly drawn: boolean;
   /** Draw the lesion on the stage, or take it away with null. Throws a `RangeError` for a radius that is not positive. */
   show(sphere: LesionSphere | null): void;
   /** While on, a click on the brain or a cut face raises `lesionPoint` instead of choosing a region. */

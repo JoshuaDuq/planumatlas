@@ -41,6 +41,7 @@ const named = {
   statistic: 't',
   secondsPerVolume: null,
   registered: true,
+  scan: null,
 };
 
 test('a map gives each region’s mean, SD and median with its coverage, named as its atlas names it', () => {
@@ -91,19 +92,20 @@ test('a series gives the region × volume matrix, with the repetition time and t
           statistic: null,
           secondsPerVolume,
           registered: false,
+          scan: 'sub-01_T1w.nii.gz',
         },
       ),
     ).split('\r\n');
   expect(csv(2)).toEqual([
-    'atlas,hemisphere,region,source_name,source_code,points,points_nonzero,coverage_nonzero,withheld,anatomy,statistic,space,read_as,title,file,repetition_time_s,mean_nonzero_volume_1,mean_nonzero_volume_2,mean_nonzero_volume_3',
-    'aseg,left,Left Thalamus,Left-Thalamus,10,10,9,0.9,,your-scan,,scanner,scanner,Faces > Houses,zstat1.nii.gz,2,1,2,3',
-    'hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,4,0,0,,your-scan,,scanner,scanner,Faces > Houses,zstat1.nii.gz,2,0.5,,-0.5',
-    'hcp-mmp,right,R MST ROI,R_MST_ROI,2,0,0,,,your-scan,,scanner,scanner,Faces > Houses,zstat1.nii.gz,2,,,',
+    'atlas,hemisphere,region,source_name,source_code,points,points_nonzero,coverage_nonzero,withheld,anatomy,scan,statistic,space,read_as,title,file,repetition_time_s,mean_nonzero_volume_1,mean_nonzero_volume_2,mean_nonzero_volume_3',
+    'aseg,left,Left Thalamus,Left-Thalamus,10,10,9,0.9,,your-scan,sub-01_T1w.nii.gz,,scanner,scanner,Faces > Houses,zstat1.nii.gz,2,1,2,3',
+    'hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,4,0,0,,your-scan,sub-01_T1w.nii.gz,,scanner,scanner,Faces > Houses,zstat1.nii.gz,2,0.5,,-0.5',
+    'hcp-mmp,right,R MST ROI,R_MST_ROI,2,0,0,,,your-scan,sub-01_T1w.nii.gz,,scanner,scanner,Faces > Houses,zstat1.nii.gz,2,,,',
     '',
   ]);
   // A file whose header gives no spacing numbers its volumes only.
   expect(csv(null)[1]).toBe(
-    'aseg,left,Left Thalamus,Left-Thalamus,10,10,9,0.9,,your-scan,,scanner,scanner,Faces > Houses,zstat1.nii.gz,,1,2,3',
+    'aseg,left,Left Thalamus,Left-Thalamus,10,10,9,0.9,,your-scan,sub-01_T1w.nii.gz,,scanner,scanner,Faces > Houses,zstat1.nii.gz,,1,2,3',
   );
 });
 

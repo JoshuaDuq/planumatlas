@@ -431,10 +431,10 @@ describe('the Statistics sheet', () => {
     const [contrast, edge] = sheet(cut).cautions;
     expect(contrast).toMatch(/^White matter reads/);
     expect(edge).toBe(
-      'MindSnap’s labels reach the image boundary. Check for missing anatomy before using volumes or areas.',
+      'MindSnap’s labels come close to the edge of the image, or of the 256 mm of it that is segmented. Check for missing anatomy before using volumes or areas.',
     );
     expect(sheet({ ...registered, labels_at_edge: true }, 'fr').cautions).toEqual([
-      'Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.',
+      'Les étiquettes de MindSnap arrivent près du bord de l’image, ou des 256 mm qui en sont segmentés. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.',
     ]);
     expect(sheet({ ...registered, labels_at_edge: false }).cautions).toEqual([]);
   });
@@ -465,7 +465,9 @@ describe('the Statistics sheet', () => {
 
   it('says where the scan’s background may be hidden, in either language', () => {
     const hidden = { ...registered, labels_at_edge: true, background_hidden: true } as const;
-    expect(sheet(hidden).cautions[1]).toMatch(/^The scan’s values are offset from 0 and some/);
+    expect(sheet(hidden).cautions[1]).toMatch(
+      /^The scan’s values are offset from 0, and the voxels/,
+    );
     expect(sheet(hidden, 'fr').cautions[1]).toMatch(/^Les valeurs de l’IRM sont décalées de 0/);
   });
 

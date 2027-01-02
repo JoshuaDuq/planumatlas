@@ -17,14 +17,20 @@ const EMPTY: LesionMeasurement = {
  */
 export function createFakeLesion({
   bundles,
+  displaced,
   assemble,
 }: {
   /** The anatomy's own bundles, or null when its tracts are another subject's. */
   bundles: readonly { id: string }[] | null;
+  /** The anatomy is drawn away from where it lies, which hides the sphere. */
+  displaced: () => boolean;
   /** What is drawn where the anatomy lies puts an exploded brain back together. */
   assemble: () => void;
 }): EngineLesion {
   const lesion: EngineLesion = {
+    get drawn() {
+      return !displaced();
+    },
     show(sphere) {
       if (!sphere) return;
       requireRadius(sphere);

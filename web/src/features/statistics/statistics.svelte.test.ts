@@ -191,6 +191,25 @@ describe('Statistics sheet', () => {
     );
   });
 
+  test('around an outlined lesion the volumes are said to come from the labels alone', async () => {
+    render(
+      Fixture,
+      props({
+        ...registered,
+        lesion: {
+          from: 'suggestion',
+          volumes_mm3: { left: 1200, right: 0 },
+          filled: true,
+          mirrored_in_lesion: 0,
+        },
+      }),
+    );
+    await open();
+    expect(dialog().querySelector('.statistics-after')!.textContent!.trim()).toBe(
+      'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels. Only some of its measures are given for a T1.',
+    );
+  });
+
   test('a registration past the test scans is said before the measurements', async () => {
     render(Fixture, props(folded));
     await open();

@@ -22,12 +22,15 @@
   let {
     map,
     spaces,
+    scan = null,
     lang,
     onPlace,
     onFound,
   }: {
     map: UserMapStore;
     spaces: CoordinateSpaces;
+    /** The file of the reader's scan this brain is; null on a published one. */
+    scan?: string | null;
     lang: Language;
     /** Place a peak (template mm in `space`) as a published coordinate and show its report. */
     onPlace: (mm: [number, number, number], space: string, map: string) => void;
@@ -134,6 +137,7 @@
         ready={current}
         {map}
         {spaces}
+        {scan}
         {lang}
         {onPlace}
         {onFound}

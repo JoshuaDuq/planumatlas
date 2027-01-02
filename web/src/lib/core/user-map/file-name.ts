@@ -23,6 +23,15 @@ export function otherSpace(
   return named === label || (named === 'IXI549Space' && id === 'spm12') ? null : named;
 }
 
+/** The group template a file's name gives as its space, by BIDS's labels; null for a person's own space. */
+export function templateSpace(name: string): string | null {
+  const named = entity(name, 'space');
+  return named &&
+    /^(MNI|ICBM|IXI549Space$|NIHPD|OASIS30|UNCInfant|Talairach$|fsaverage)/i.test(named)
+    ? named
+    : null;
+}
+
 /**
  * Whether a file holds p values, by its intent code or its name. FSL's 1 − p maps are not among them:
  * they carry no code from randomise, but fslmaths keeps that of the p map they were made from.

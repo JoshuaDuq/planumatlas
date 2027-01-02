@@ -19,6 +19,14 @@ export const en = {
   /** The label of the BIDS `space` entity in the file's name, where the map is read in another space. */
   nameSays: (named: string, template: string): string =>
     `The file’s name gives the space ${named}. The map is read as ${template}.`,
+  /** The same of a map read in the reader's scan's own space, which a template is not. */
+  onScan: {
+    header: { 3: 'Talairach coordinates', 4: 'MNI152 coordinates' } as Record<number, string>,
+    headerSays: (named: string): string =>
+      `The file’s header gives ${named}. The map is read in this scan’s own space, so it may be misplaced.`,
+    nameSays: (named: string): string =>
+      `The file’s name gives the space ${named}. The map is read in this scan’s own space, so it may be misplaced.`,
+  },
 };
 
 export const fr: typeof en = {
@@ -36,4 +44,11 @@ export const fr: typeof en = {
     `L’en-tête du fichier indique ${named}. La carte est lue comme ${template}.`,
   nameSays: (named, template) =>
     `Le nom du fichier indique l’espace ${named}. La carte est lue comme ${template}.`,
+  onScan: {
+    header: { 3: 'des coordonnées de Talairach', 4: 'des coordonnées MNI152' },
+    headerSays: (named) =>
+      `L’en-tête du fichier indique ${named}. La carte est lue dans l’espace de l’IRM et peut donc être mal placée.`,
+    nameSays: (named) =>
+      `Le nom du fichier indique l’espace ${named}. La carte est lue dans l’espace de l’IRM et peut donc être mal placée.`,
+  },
 };

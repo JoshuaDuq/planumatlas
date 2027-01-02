@@ -10,7 +10,7 @@
   import * as tableWords from '../../lib/core/i18n/areas/overlayTable.ts';
   import { inScannerSpace, readIn } from '../../lib/core/coordinates/spaces.ts';
   import { clusterCsv, peakLabel } from '../../lib/core/user-map/cluster-csv.ts';
-  import { otherSpace as spaceInName } from '../../lib/core/user-map/file-name.ts';
+  import { otherSpace as spaceInName, templateSpace } from '../../lib/core/user-map/file-name.ts';
   import { SMALL_MM3, regionCsv } from '../../lib/core/user-map/region-csv.ts';
   import {
     COLOUR_SCALE_IDS,
@@ -41,6 +41,7 @@
     ready,
     map,
     spaces,
+    scan,
     lang,
     onPlace,
     onFound,
@@ -51,6 +52,8 @@
     ready: Extract<UserMapState, { status: 'ready' }>;
     map: UserMapStore;
     spaces: CoordinateSpaces;
+    /** The file of the reader's scan this brain is; null on a published one. */
+    scan: string | null;
     lang: Language;
     /** Place a peak (template mm) as a published coordinate and show its report. */
     onPlace: (mm: [number, number, number], space: string, map: string) => void;
@@ -198,18 +201,31 @@
     layer.image === null && layer.title !== mapTitle(ready.name) ? '' : ready.name,
   );
 
+  /** What both tables say of the map. */
+  const described = () => {
+    const readAs = readIn(spaces, layer.space).id;
+    return {
+      title: layer.title,
+      file: savedFile,
+      space: inScannerSpace(spaces, layer.space) ? readAs : layer.space,
+      readAs,
+      statistic: layer.statistic,
+      scan,
+    };
+  };
+
   function download() {
     if (layer.clusters.status !== 'ready') return;
+    const { data, threshold, minVoxels, volume } = layer.clusters;
+    const series = ready.summary.volumes > 1;
     downloadText(
-      clusterCsv(layer.clusters.data, {
-        title: layer.title,
-        file: savedFile,
-        space: layer.space,
-        readAs: readIn(spaces, layer.space).id,
-        statistic: layer.statistic,
-        threshold: layer.clusters.threshold,
+      clusterCsv(data, {
+        ...described(),
+        threshold,
+        minVoxels,
+        volume: series ? volume : null,
       }),
-      `planum-clusters-${layer.title.replace(/[^\w.-]+/g, '_')}.csv`,
+      `planum-clusters-${layer.title.replace(/[^\w.-]+/g, '_')}${series ? `-volume-${volume + 1}` : ''}.csv`,
       'text/csv;charset=utf-8',
     );
   }
@@ -219,11 +235,17 @@
   let tabling = $state<'idle' | 'loading' | 'error'>('idle');
   // What the file says of its space against the template it is read in: its name, else its header.
   const otherSpace = $derived.by(() => {
-    if (inScannerSpace(spaces, layer.space)) return null;
+    const xform = ready.summary.xform ?? 0;
+    if (inScannerSpace(spaces, layer.space)) {
+      const { onScan } = tableCopy;
+      const template = templateSpace(layer.fileName);
+      if (template) return onScan.nameSays(template);
+      return onScan.header[xform] ? onScan.headerSays(onScan.header[xform]) : null;
+    }
     const read = readIn(spaces, layer.space);
     const named = spaceInName(layer.fileName, read);
     if (named) return tableCopy.nameSays(named, read.label);
-    const header = tableCopy.header[ready.summary.xform ?? 0];
+    const header = tableCopy.header[xform];
     return header ? tableCopy.headerSays(header, read.label) : null;
   });
   // A map in this brain's own space is placed without a registration.
@@ -234,11 +256,7 @@
     if (tabling === 'loading') return;
     tabling = 'loading';
     const named = {
-      title: layer.title,
-      file: savedFile,
-      space: layer.space,
-      readAs: readIn(spaces, layer.space).id,
-      statistic: layer.statistic,
+      ...described(),
       secondsPerVolume: ready.summary.secondsPerVolume,
       registered,
     };

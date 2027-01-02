@@ -15,6 +15,8 @@ export interface FakeTractsOptions {
   tractAnatomy?: string;
   bundles?: FakeBundle[];
   defaultOpacity?: number;
+  /** The anatomy is drawn away from where it lies, which hides the streamlines on it. */
+  displaced: () => boolean;
   emit: Emit;
 }
 
@@ -42,6 +44,7 @@ export function createFakeTracts({
   tractAnatomy = anatomy,
   bundles = DEFAULT_BUNDLES,
   defaultOpacity = 0.16,
+  displaced,
   emit,
 }: FakeTractsOptions): FakeTracts {
   const catalog = new Map(bundles.map((bundle) => [bundle.id, bundle]));
@@ -74,7 +77,7 @@ export function createFakeTracts({
     };
   };
 
-  const streamlinesVisible = () =>
+  const streamlinesShown = () =>
     landmarkTract !== null ||
     (ready && (anatomy === tractAnatomy ? overlay : active) && [...loaded.values()].some(Boolean));
 
@@ -96,7 +99,7 @@ export function createFakeTracts({
       ? []
       : landmarkTract
         ? [landmarkTract]
-        : streamlinesVisible()
+        : streamlinesShown()
           ? [...loaded].filter(([, visible]) => visible).map(([id]) => id)
           : [];
     return {
@@ -114,7 +117,10 @@ export function createFakeTracts({
       return ready;
     },
     get streamlinesVisible() {
-      return streamlinesVisible();
+      return streamlinesShown() && (referenceActive || !displaced());
+    },
+    get streamlinesOnPlanes() {
+      return anatomy === tractAnatomy && streamlinesShown();
     },
     defaultOpacity,
     hasFa: anatomy === tractAnatomy,
@@ -180,7 +186,7 @@ export function createFakeTracts({
       if (anatomy !== tractAnatomy) return null;
       const drawn = landmarkTract
         ? [landmarkTract]
-        : streamlinesVisible()
+        : streamlinesShown()
           ? [...loaded.keys()].filter((key) => loaded.get(key))
           : [];
       const shown = id !== null && drawn.includes(id) ? id : drawn.at(-1);
