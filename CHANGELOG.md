@@ -8,7 +8,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
-- The brainstem sections in **Donor tissue** outline 28 more nuclei and tracts, such as the medial
+- The brainstem sections in **Donor tissue** outline 27 more nuclei and tracts, such as the medial
   longitudinal fasciculus, the pontine nuclei and the decussation of the superior cerebellar peduncles.
 - Click an outline on a brainstem section to mark the structure and show its name.
 - The Anatomy search finds the brainstem sections by level, such as "open medulla".

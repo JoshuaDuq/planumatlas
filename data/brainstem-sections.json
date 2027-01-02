@@ -427,11 +427,6 @@
           "outline_iou": 0.886,
           "on_tissue": 0.999
         },
-        "dorsal_vagal": {
-          "area_mm2": 0.3,
-          "outline_iou": 0.882,
-          "on_tissue": 0.986
-        },
         "solitary": {
           "area_mm2": 0.76,
           "outline_iou": 0.908,
@@ -441,11 +436,12 @@
       "not_drawn": {
         "hypoglossal": "outline IoU 0.89, on tissue 0.82",
         "mlf": "outline IoU 0.90, on tissue 0.69",
-        "inferior_cerebellar_peduncle": "no relation in the source"
+        "inferior_cerebellar_peduncle": "no relation in the source",
+        "dorsal_vagal": "dorsal_vagal lateral hypoglossal: 0.13 mm"
       },
       "sha256": {
         "webp": "68dca9d3ad36fdb2806eb490bcb8bdfbf3d22bb1fb42111623a9fea47b1824ee",
-        "json": "d2a2efeb84be9a4f9f7e088f3b3ca7cebbd7b558bc8fa484155f0e5b02a8cf65"
+        "json": "c20ac152db3dcfa7c922fd94973f69d1b2a8947ea8b57f8b1f43beb14551f1a7"
       }
     }
   },

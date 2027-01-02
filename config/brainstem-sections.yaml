@@ -65,15 +65,17 @@ structures:
   cuneate: [755]
   external_cuneate: [726]
 
-# [structure, relation, structure, page of `order.source`]. `between` takes two structures: the
-# centroid falls between theirs along the line that joins them.
+# [structure, relation, structure, page of `order.source`], or two pages when the structures are
+# marked on different ones. `between` takes two structures: the centroid falls between theirs along
+# the line that joins them.
 #
 # `also` names the other structures drawn on the section `anchors` and `needs` chose, each with the
 # relations it has to show. They take no part in choosing the section. One that fails a threshold of
 # `selection`, a relation or a check of `plate` is left out. Written on 2027-01-02, before any of
-# their positions was measured. The lateral lemniscus at the superior colliculus and the inferior
-# cerebellar peduncle at the dorsal column nuclei have no entry: the source gives the fibres there
-# other names (L7/Lab07p17, L3/Lab03p18).
+# their positions was measured. The dorsal vagal nucleus at the dorsal column nuclei was first given
+# as posterior to the hypoglossal nucleus, which the source does not say. The lateral lemniscus at
+# the superior colliculus and the inferior cerebellar peduncle at the dorsal column nuclei have no
+# entry: the source gives the fibres there other names (L7/Lab07p17, L3/Lab03p18).
 levels:
   - id: superior-colliculus
     anchors: [oculomotor, red_nucleus, superior_colliculus]
@@ -85,7 +87,7 @@ levels:
       - [substantia_nigra, posterior, crus_cerebri, L7/Lab07p17]
     also:
       - [scp_decussation, medial, medial_lemniscus, L2/Lab02p21]
-      - [central_tegmental_tract, posterior, red_nucleus, L7/Lab07p24]
+      - [central_tegmental_tract, posterior, red_nucleus, L7/Lab07p24 L9/Lab09p32]
       - [mlf, anterior, oculomotor, L8/Lab08p24]
       - [mesencephalic_trigeminal, lateral, periaqueductal_gray, L9/Lab09p31]
   - id: inferior-colliculus
@@ -116,10 +118,10 @@ levels:
       - [central_tegmental_tract, posterior, medial_lemniscus, L3/Lab03p13]
       - [medial_lemniscus, posterior, pontine_nuclei, L2/Lab02p21]
     also:
-      - [mlf, medial, motor_trigeminal, L7/Lab07p21]
+      - [mlf, medial, motor_trigeminal, L7/Lab07p21 L9/Lab09p27]
       - [mesencephalic_trigeminal, posterior, motor_trigeminal, L9/Lab09p27]
-      - [superior_cerebellar_peduncle, lateral, mlf, L7/Lab07p14]
-      - [lateral_lemniscus, lateral, medial_lemniscus, L7/Lab07p14]
+      - [superior_cerebellar_peduncle, lateral, mlf, L7/Lab07p16 L7/Lab07p21]
+      - [lateral_lemniscus, lateral, medial_lemniscus, L7/Lab07p14 L7/Lab07p15]
   - id: abducens-facial
     anchors: [abducens, facial, superior_olive]
     needs: [central_tegmental_tract, spinal_trigeminal, lateral_vestibular]
@@ -131,10 +133,10 @@ levels:
       - [spinal_trigeminal, anterior, lateral_vestibular, L9/Lab09p17]
     also:
       - [medial_lemniscus, anterior, central_tegmental_tract, L3/Lab03p13]
-      - [pontine_nuclei, anterior, medial_lemniscus, L2/Lab02p21]
-      - [mlf, medial, abducens, L9/Lab09p18]
+      - [pontine_nuclei, anterior, medial_lemniscus, L9/Lab09p18]
+      - [mlf, medial, abducens, L9/Lab09p17 L9/Lab09p18]
       - [lateral_lemniscus, lateral, superior_olive, L7/Lab07p14]
-      - [medial_vestibular, posterior, spinal_trigeminal, L9/Lab09p17]
+      - [medial_vestibular, posterior, spinal_trigeminal, L7/Lab07p19 L9/Lab09p09]
       - [inferior_cerebellar_peduncle, lateral, medial_vestibular, L7/Lab07p19]
   - id: pontomedullary
     anchors: [ventral_cochlear, inferior_cerebellar_peduncle, inferior_olive]
@@ -146,8 +148,8 @@ levels:
       - [spinal_trigeminal, anterior, inferior_vestibular, L9/Lab09p13]
       - [central_tegmental_tract, posterior, inferior_olive, L3/Lab03p13]
     also:
-      - [medial_lemniscus, medial, inferior_olive, L2/Lab02p21]
-      - [pontine_nuclei, anterior, medial_lemniscus, L2/Lab02p21]
+      - [medial_lemniscus, medial, inferior_olive, L7/Lab07p19]
+      - [pontine_nuclei, anterior, medial_lemniscus, L2/Lab02p21 L9/Lab09p18]
       - [mlf, medial, medial_vestibular, L7/Lab07p19]
       - [facial, lateral, central_tegmental_tract, L9/Lab09p17]
   - id: open-medulla
@@ -164,9 +166,9 @@ levels:
       - [medial_lemniscus, medial, inferior_olive, L2/Lab02p21]
     also:
       - [central_tegmental_tract, posterior, inferior_olive, L3/Lab03p13]
-      - [mlf, medial, hypoglossal, L7/Lab07p19]
+      - [mlf, medial, hypoglossal, L2/Lab02p22 L7/Lab07p19]
       - [inferior_vestibular, lateral, medial_vestibular, L7/Lab07p19]
-      - [cuneate, lateral, solitary, L2/Lab02p23]
+      - [cuneate, lateral, solitary, L2/Lab02p23 L9/Lab09p04]
   - id: dorsal-column-nuclei
     anchors: [gracile, cuneate]
     needs: [external_cuneate, spinal_trigeminal, hypoglossal]
@@ -177,9 +179,9 @@ levels:
       - [hypoglossal, anterior, gracile, L9/Lab09p06]
     also:
       - [medial_lemniscus, medial, inferior_olive, L2/Lab02p22]
-      - [inferior_olive, anterior, spinal_trigeminal, L2/Lab02p23]
-      - [dorsal_vagal, posterior, hypoglossal, L2/Lab02p21]
-      - [mlf, anterior, gracile, L9/Lab09p07]
+      - [inferior_olive, anterior, spinal_trigeminal, L2/Lab02p22 L2/Lab02p23]
+      - [dorsal_vagal, lateral, hypoglossal, L9/Lab09p09]
+      - [mlf, anterior, gracile, L9/Lab09p06]
       - [solitary, lateral, hypoglossal, L9/Lab09p04]
 
 # The sections are drawn whole, on a square `field_factor` times the tissue's extent.
